@@ -19,6 +19,7 @@ import { RollHistory } from "@/components/play/RollHistory";
 import { DicePanel } from "@/components/play/DicePanel";
 import { ActiveConditionChips } from "@/components/play/ConditionPicker";
 import { PLAY_THEME } from "@/components/play/theme";
+import { Icon } from "@/components/ui/Icon";
 import { SheetHeader, SheetProgressBtn } from "@/components/sheet/SheetHeader";
 import { SheetShell, SheetVitals } from "@/components/sheet/SheetShell";
 import { SheetSection } from "@/components/sheet/SheetSection";
@@ -472,7 +473,7 @@ export function SheetClient({ character }: Props) {
                       style={{ ...pillBtn, color: ACCENT_LIGHT, borderColor: ACCENT_BORD, background: ACCENT_DIM }}
                       title={`Rolar Mythos ${mythosTotal}% para conjurar`}
                     >
-                      🎲 Conjurar
+                      <Icon name="dice" size={16} className="sheet-ic" />Conjurar
                     </button>
                     <button
                       onClick={() => removeSpell(sp.id)}
@@ -553,7 +554,7 @@ export function SheetClient({ character }: Props) {
           )}
           {spellOpen === "closed" && (
             <div style={{ display: "flex", gap: 8 }}>
-              <button onClick={() => setSpellOpen("grimoire")} style={{ ...pillBtn, padding: "7px 16px", color: ACCENT_LIGHT, borderColor: ACCENT_BORD, background: ACCENT_DIM }}>📖 Do Grimório</button>
+              <button onClick={() => setSpellOpen("grimoire")} style={{ ...pillBtn, padding: "7px 16px", color: ACCENT_LIGHT, borderColor: ACCENT_BORD, background: ACCENT_DIM }}><Icon name="book" size={16} className="sheet-ic" />Do Grimório</button>
               <button onClick={() => setSpellOpen("manual")} style={{ ...pillBtn, padding: "7px 16px" }}>+ Personalizado</button>
             </div>
           )}
@@ -579,7 +580,7 @@ export function SheetClient({ character }: Props) {
                     <span style={{ fontSize: "0.68rem", color: "var(--text-subtle)" }}>/ {threshold} (SAN/5)</span>
                     {insanity.sessionLoss >= threshold && <span style={{ fontSize: "0.68rem", color: "#f87171" }}>— LIMITE</span>}
                   </div>
-                  <button onClick={() => setInsanity({ sessionLoss: 0, status: "normal" })} title="Resetar para nova sessão" style={{ ...pillBtn, fontSize: "0.7rem" }}>↺ Nova Sessão</button>
+                  <button onClick={() => setInsanity({ sessionLoss: 0, status: "normal" })} title="Resetar para nova sessão" style={{ ...pillBtn, fontSize: "0.7rem" }}><Icon name="reset" size={16} className="sheet-ic" />Nova Sessão</button>
                 </div>
                 {/* Manual loss input */}
                 <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
@@ -689,10 +690,10 @@ export function SheetClient({ character }: Props) {
                     ) : (
                       <>
                         <button onClick={() => rollCheck(`Ataque · ${w.name} (${skillTot}%)`, skillTot)} style={pillBtn}>
-                          🎯 Atacar
+                          <Icon name="target" size={16} className="sheet-ic" />Atacar
                         </button>
                         <button onClick={() => rollDamage(w)} style={{ ...pillBtn, color: "#e0b94e", borderColor: "rgba(224,185,78,0.4)" }}>
-                          🎲 Dano
+                          <Icon name="dice" size={16} className="sheet-ic" />Dano
                         </button>
                       </>
                     )}
@@ -748,7 +749,7 @@ export function SheetClient({ character }: Props) {
               ? "Modo edição: ajuste o valor total de cada perícia."
               : <>Clique para rolar. Marque <b style={{ color: ACCENT_LIGHT }}>◼</b> a perícia ao ter sucesso — na Fase de Desenvolvimento elas podem subir 1D10. {marked.length > 0 && <span style={{ color: ACCENT_LIGHT }}>({marked.length} marcada{marked.length > 1 ? "s" : ""})</span>}</>}
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(280px, 100%), 1fr))", gap: 4 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(250px, 100%), 1fr))", gap: 4 }}>
             {allSkills.map((sk) => {
               const isMarked = marked.includes(sk.id);
               if (editMode) {
@@ -760,7 +761,7 @@ export function SheetClient({ character }: Props) {
                       onChange={(e) => setSkillTotal(sk.id, sk.base, parseInt(e.target.value))}
                       style={{ ...editInput, width: 64, textAlign: "center" }}
                     />
-                    <span style={{ fontSize: "0.62rem", color: "var(--text-subtle)" }}>base {sk.base}</span>
+                    <span style={{ fontSize: "0.8125rem", color: "var(--text-subtle)" }}>base {sk.base}</span>
                   </div>
                 );
               }
@@ -768,7 +769,7 @@ export function SheetClient({ character }: Props) {
                 <div
                   key={sk.id}
                   style={{
-                    display: "flex", alignItems: "center", gap: 6, padding: "5px 8px",
+                    display: "flex", alignItems: "center", gap: 6, padding: "6px 8px",
                     background: sk.added > 0 ? ACCENT_DIM : "transparent",
                     border: `1px solid ${isMarked ? ACCENT_BORD : sk.added > 0 ? "rgba(125,156,62,0.15)" : "transparent"}`,
                     borderRadius: "var(--radius-xs)",
@@ -784,12 +785,13 @@ export function SheetClient({ character }: Props) {
                   <button
                     onClick={() => rollCheck(`${sk.name} (${sk.total}%)`, sk.total)}
                     title={`Rolar teste de ${sk.name}`}
-                    style={{ flex: 1, textAlign: "left", cursor: "pointer", background: "none", border: "none", display: "flex", alignItems: "center", gap: 8, padding: "2px 0" }}
+                    className="cth-skill-roll-row"
+                    style={{ flex: 1, minWidth: 0, textAlign: "left", cursor: "pointer", background: "none", border: "none", display: "flex", alignItems: "center", gap: 8, padding: "2px 0" }}
                   >
-                    <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: "0.78rem", color: sk.added > 0 ? "var(--text)" : "var(--text-muted)" }}>{sk.name}</span>
-                    <span style={{ fontSize: "0.78rem", fontWeight: 700, color: sk.added > 0 ? ACCENT_LIGHT : "var(--text-subtle)" }}>{sk.total}%</span>
-                    <span style={{ fontSize: "0.67rem", color: "var(--text-subtle)", minWidth: 30, textAlign: "right" }}>½ {half(sk.total)}</span>
-                    <span style={{ fontSize: "0.62rem", color: "var(--text-subtle)" }}>🎲</span>
+                    <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: "0.85rem", color: sk.added > 0 ? "var(--text)" : "var(--text-muted)" }}>{sk.name}</span>
+                    <span style={{ fontSize: "0.9rem", fontWeight: 700, color: sk.added > 0 ? ACCENT_LIGHT : "var(--text-subtle)" }}>{sk.total}%</span>
+                    <span style={{ fontSize: "0.8125rem", color: "var(--text-muted)", minWidth: 36, textAlign: "right" }}>½ {half(sk.total)}</span>
+                    <span aria-hidden style={{ color: "var(--text-subtle)", lineHeight: 0 }}><Icon name="dice" size={16} /></span>
                   </button>
                 </div>
               );
@@ -826,12 +828,12 @@ export function SheetClient({ character }: Props) {
                   onMouseEnter={(e) => (e.currentTarget.style.background = ACCENT_DIM)}
                   onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
                 >
-                  <span style={{ width: 40, fontSize: "0.74rem", fontWeight: 700, color: ACCENT_LIGHT }}>{ATTR_ABBR[k]}</span>
-                  <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: "0.8rem", color: "var(--text-muted)" }}>{ATTR_LABELS[k]}</span>
+                  <span style={{ width: 40, fontSize: "0.8125rem", fontWeight: 700, color: ACCENT_LIGHT }}>{ATTR_ABBR[k]}</span>
+                  <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: "0.85rem", color: "var(--text-muted)" }}>{ATTR_LABELS[k]}</span>
                   <span style={{ fontSize: "1.1rem", fontWeight: 800, fontFamily: "var(--font-cinzel), serif", color: "var(--text)", minWidth: 32, textAlign: "right" }}>{v}</span>
-                  <span style={{ fontSize: "0.7rem", color: "var(--text-muted)", minWidth: 28, textAlign: "right" }}>½ {half(v)}</span>
-                  <span style={{ fontSize: "0.7rem", color: "var(--text-muted)", minWidth: 26, textAlign: "right" }}>⅕ {fifth(v)}</span>
-                  <span style={{ fontSize: "0.7rem", color: "var(--text-subtle)", flexShrink: 0 }}>🎲</span>
+                  <span style={{ fontSize: "0.8125rem", color: "var(--text-muted)", minWidth: 36, textAlign: "right" }}>½ {half(v)}</span>
+                  <span style={{ fontSize: "0.8125rem", color: "var(--text-muted)", minWidth: 36, textAlign: "right" }}>⅕ {fifth(v)}</span>
+                  <span aria-hidden style={{ color: "var(--text-subtle)", flexShrink: 0, lineHeight: 0 }}><Icon name="dice" size={16} /></span>
                 </button>
               );
             })}
@@ -980,7 +982,7 @@ export function SheetClient({ character }: Props) {
             // O CoC não sobe de nível: o equivalente é a Fase de Desenvolvimento,
             // que converte em perícia o que foi usado com sucesso na sessão.
             <SheetProgressBtn onClick={() => { setDevOpen(true); setDevResults(null); }} title="Fase de Desenvolvimento">
-              📈 Desenvolvimento
+              Desenvolvimento
             </SheetProgressBtn>
           }
           status={saving ? <span style={{ fontSize: "0.74rem", color: "var(--accent-light)" }}>Salvando…</span> : null}
@@ -1032,7 +1034,7 @@ export function SheetClient({ character }: Props) {
 
                 {(pvCurrent === 0 || insanity.status !== "normal") && (
                   <PlayAlert
-                    title={pvCurrent === 0 ? "💀 Inconsciente — sem Pontos de Vida" : insanity.status === "temp_insane" ? "🌀 Temporariamente Insano" : "🌀 Indefinidamente Insano"}
+                    title={<><Icon name={pvCurrent === 0 ? "skull" : "brain"} size={16} className="sheet-ic" />{pvCurrent === 0 ? "Inconsciente — sem Pontos de Vida" : insanity.status === "temp_insane" ? "Temporariamente Insano" : "Indefinidamente Insano"}</>}
                     tone={insanity.status === "temp_insane" && pvCurrent > 0 ? "warn" : "danger"}
                   >
                     <p style={{ fontSize: "0.74rem", color: "var(--text-muted)", lineHeight: 1.5 }}>
@@ -1300,7 +1302,7 @@ export function SheetClient({ character }: Props) {
                     disabled={marked.length === 0}
                     style={{ ...pillBtn, width: "100%", padding: "10px", background: marked.length ? ACCENT : "var(--surface-2)", color: marked.length ? "#06090f" : "var(--text-subtle)", border: "none", cursor: marked.length ? "pointer" : "default" }}
                   >
-                    🎲 Rolar Desenvolvimento
+                    <Icon name="dice" size={16} className="sheet-ic" />Rolar Desenvolvimento
                   </button>
                 </>
               ) : (
@@ -1344,26 +1346,26 @@ function Tracker({
 }) {
   const step = stepLabel === "±5" ? 5 : 1;
   return (
-    <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", padding: "14px 16px" }}>
+    <div className="vital-card">
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
-        <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+        <span className="vital-card__label">
           {label}
         </span>
         {onRoll && (
-          <button onClick={onRoll} title={`Rolar teste de ${label}`} style={{ background: "none", border: "none", cursor: "pointer", fontSize: "0.8rem", padding: 0 }}>🎲</button>
+          <button onClick={onRoll} title={`Rolar teste de ${label}`} aria-label={`Rolar teste de ${label}`} style={{ background: "none", border: "none", cursor: "pointer", padding: 4, lineHeight: 0, color: "var(--text-muted)" }}><Icon name="dice" size={16} /></button>
         )}
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
         <button onClick={() => onDelta(-step)} style={btnStyle}>−</button>
         <div style={{ flex: 1, textAlign: "center" }}>
-          <span style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1.6rem", fontWeight: 800, color: "var(--text)" }}>{current}</span>
+          <span className="vital-card__num" style={{ color: "var(--text)" }}>{current}</span>
           {temp > 0 && <span style={{ fontSize: "0.9rem", fontWeight: 800, color: "#5aa9e6" }}> +{temp}</span>}
-          <span style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}> / {max}</span>
+          <span className="vital-card__max"> / {max}</span>
         </div>
         <button onClick={() => onDelta(step)} style={btnStyle}>+</button>
       </div>
-      <div style={{ height: 5, borderRadius: 3, background: "var(--surface-2)", overflow: "hidden" }}>
-        <div style={{ height: "100%", width: `${pct}%`, background: barColor, borderRadius: 3, transition: "width 0.25s ease" }} />
+      <div className="vital-card__bar">
+        <div style={{ width: `${pct}%`, background: barColor }} />
       </div>
       {onTemp ? (
         <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 8 }}>

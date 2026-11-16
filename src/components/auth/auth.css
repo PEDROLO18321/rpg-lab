@@ -1,0 +1,33 @@
+/* Login e cadastro: duas colunas no desktop (marca + formulário), só o
+   formulário no celular. */
+.auth { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.auth__aside {
+  display: flex; flex-direction: column; justify-content: center; gap: var(--sp-8);
+  padding: var(--sp-12) var(--sp-18);
+  border-right: 1px solid var(--border);
+  background: linear-gradient(160deg, var(--accent-dim) 0%, transparent 55%);
+}
+.auth__headline { font-family: var(--font-cinzel), serif; font-size: var(--fs-36); font-weight: 700; line-height: var(--lh-title); color: var(--text); max-width: 440px; }
+.auth__points { list-style: none; display: flex; flex-direction: column; gap: var(--sp-4); }
+.auth__points li { display: flex; align-items: center; gap: var(--sp-3); font-size: var(--fs-16); color: var(--text-muted); }
+.auth__points .auth__point-icon {
+  width: 40px; height: 40px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--surface); border: 1px solid var(--border-accent); border-radius: var(--r-md);
+  color: var(--accent-light);
+}
+.auth__panel { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-6); padding: var(--sp-6); }
+.auth__card { width: 100%; max-width: 420px; }
+.auth__mobile-brand { display: none; }
+.auth__title { font-family: var(--font-cinzel), serif; font-size: var(--fs-28); font-weight: 700; line-height: var(--lh-title); color: var(--text); text-align: center; margin-bottom: var(--sp-2); }
+.auth__sub { font-size: var(--fs-14); color: var(--text-muted); text-align: center; margin-bottom: var(--sp-6); }
+.auth__form { display: flex; flex-direction: column; gap: var(--sp-4); }
+.auth__footer { font-size: var(--fs-14); color: var(--text-muted); text-align: center; }
+.auth__footer a { color: var(--accent-light); font-weight: 600; text-decoration: none; display: inline-block; min-height: 24px; }
+.auth__footer a:hover { text-decoration: underline; }
+
+@media (max-width: 900px) {
+  .auth { grid-template-columns: minmax(0, 1fr); }
+  .auth__aside { display: none; }
+  .auth__mobile-brand { display: block; }
+}

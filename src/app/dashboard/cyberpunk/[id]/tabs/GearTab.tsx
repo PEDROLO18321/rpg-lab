@@ -54,7 +54,7 @@ export function GearTab({ sh, patch }: TabProps) {
       ))}
 
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <select aria-label="Adicionar item do catálogo" value={pick} onChange={(e) => setPick(e.target.value)} style={{ ...inputStyle, flex: "1 1 200px", width: "auto" }}>
+        <select aria-label="Adicionar item do catálogo" value={pick} onChange={(e) => setPick(e.target.value)} style={{ ...inputStyle, flex: "1 1 200px", width: "auto", minWidth: 0, maxWidth: "100%" }}>
           <option value="">Adicionar do catálogo…</option>
           {ALL_GEAR.map((g) => <option key={g.key} value={g.key}>{g.name} · {g.cost} eb</option>)}
         </select>

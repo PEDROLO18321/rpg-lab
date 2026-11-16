@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useState } from "react";
 import { ARMORS, armorToSheetSlot } from "@/lib/cyberpunk/armor";
 import {
@@ -134,15 +135,15 @@ export function CombatTab({ sh, patch, roll, rollDamage }: TabProps) {
                 )}
               </div>
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                <button type="button" onClick={() => attack(w)} disabled={empty} style={{ ...pillBtn, color: CP.accentLight, borderColor: CP.accentBord, background: CP.accentDim, opacity: empty ? 0.5 : 1 }}>🎯 Atacar</button>
-                <button type="button" onClick={() => rollDamage(`Dano · ${w.name}`, w.damage)} style={{ ...pillBtn, color: CP.warn, borderColor: "rgba(240,180,41,0.4)" }}>🎲 Dano {w.damage}</button>
+                <button type="button" onClick={() => attack(w)} disabled={empty} style={{ ...pillBtn, color: CP.accentLight, borderColor: CP.accentBord, background: CP.accentDim, opacity: empty ? 0.5 : 1 }}><Icon name="target" size={16} className="sheet-ic" />Atacar</button>
+                <button type="button" onClick={() => rollDamage(`Dano · ${w.name}`, w.damage)} style={{ ...pillBtn, color: CP.warn, borderColor: "rgba(240,180,41,0.4)" }}><Icon name="dice" size={16} className="sheet-ic" />Dano {w.damage}</button>
                 <button type="button" onClick={() => patch({ weapons: sh.weapons.filter((x) => x.id !== w.id) })} aria-label={`Remover ${w.name}`} style={dangerBtn}>×</button>
               </div>
             </div>
           );
         })}
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <select aria-label="Adicionar arma" value={pick} onChange={(e) => setPick(e.target.value)} style={{ ...inputStyle, flex: "1 1 200px", width: "auto" }}>
+          <select aria-label="Adicionar arma" value={pick} onChange={(e) => setPick(e.target.value)} style={{ ...inputStyle, flex: "1 1 200px", width: "auto", minWidth: 0, maxWidth: "100%" }}>
             <option value="">Adicionar arma…</option>
             {WEAPONS.map((w) => <option key={w.key} value={w.key}>{w.name} · {w.damage}</option>)}
           </select>

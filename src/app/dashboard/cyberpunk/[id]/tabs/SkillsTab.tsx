@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useState } from "react";
 import {
   SKILLS, SKILL_CATEGORIES, STATS, getSkillDef, type SkillCategory,
@@ -94,7 +95,7 @@ export function SkillsTab({ sh, patch, roll }: TabProps) {
                         title={`Subir para ${level + 1}: ${cost} IP`} aria-label={`Subir ${skillLabel(key)} por ${cost} IP`}
                         style={{ ...pillBtn, padding: "0 8px", opacity: sh.improvementPoints < cost ? 0.4 : 1 }}
                       >
-                        ▲
+                        <Icon name="arrowUp" size={16} />
                       </button>
                     )}
                     {key.includes(":") && (

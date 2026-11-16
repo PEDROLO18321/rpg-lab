@@ -10,6 +10,7 @@ import { PartyTab } from "@/components/party/PartyTab";
 import { ERA_LABEL } from "@/lib/cthulhu/cthulhuCampaignClient";
 import { useCthulhuCampaign } from "@/lib/cthulhu/useCthulhuCampaign";
 import { GuardianDiceRoller } from "../../GuardianDiceRoller";
+import Carregando from "@/components/ui/Carregando";
 
 const CthulhuNpcCreator = dynamic(() => import("./CthulhuNpcCreator").then((m) => m.CthulhuNpcCreator));
 const CthulhuInitiative = dynamic(() => import("./CthulhuInitiative").then((m) => m.CthulhuInitiative));
@@ -60,7 +61,7 @@ export default function CthulhuCenarioPage({ params }: { params: Promise<{ id: s
   if (status === "unauthenticated") { router.push("/login"); return null; }
 
   if (status === "loading" || cStatus === "loading") {
-    return <div style={{ minHeight: "100vh", background: "transparent", display: "flex", alignItems: "center", justifyContent: "center" }}><p style={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>Carregando...</p></div>;
+    return <div style={{ minHeight: "100vh", background: "transparent", display: "flex", alignItems: "center", justifyContent: "center" }}><Carregando /></div>;
   }
 
   if (cStatus === "notfound" || !api) {

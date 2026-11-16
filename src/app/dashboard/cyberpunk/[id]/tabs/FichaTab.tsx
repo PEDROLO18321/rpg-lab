@@ -9,6 +9,7 @@ import { netActionsForRank } from "@/lib/cyberpunk/netrunning";
 import {
   currentEmp, deathSaveSucceeds, isCyberpsycho, rollD, roleRankCost, seriousThreshold,
 } from "@/lib/cyberpunk/rules";
+import { Icon } from "@/components/ui/Icon";
 import { PlayAlert } from "@/components/play/PlayShell";
 import { PlayCard } from "@/components/play/PlayCard";
 import { VitalBar } from "@/components/play/VitalBar";
@@ -111,7 +112,7 @@ export function FichaTab({ sh, patch, roll, push, log, onClearLog, onDice }: Pro
             Estabilizar exige Primeiros Socorros ou Paramédico (DV {wound.stabilizeDv}).
           </p>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <PrimaryButton onClick={rollDeathSave}>🎲 Rolar salvaguarda</PrimaryButton>
+            <PrimaryButton onClick={rollDeathSave}><Icon name="dice" size={16} className="sheet-ic" />Rolar salvaguarda</PrimaryButton>
             <GhostButton onClick={() => patch({ hpCurrent: 1, deathSavePenalty: 0 })}>Estabilizado: HP 1</GhostButton>
           </div>
         </PlayAlert>
@@ -128,7 +129,7 @@ export function FichaTab({ sh, patch, roll, push, log, onClearLog, onDice }: Pro
   );
 
   const stats = (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(150px, 100%), 1fr))", gap: 8 }}>
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(104px, 100%), 1fr))", gap: 8 }}>
       {STATS.map((s) => {
         const v = sh[s.key];
         const mod = autoModifier(sh, s.key);
@@ -146,9 +147,9 @@ export function FichaTab({ sh, patch, roll, push, log, onClearLog, onDice }: Pro
             title={`${s.desc} Toque para rolar.`}
             style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2, padding: "10px 6px", minHeight: 64, background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", cursor: "pointer", fontFamily: "inherit", color: "var(--text)" }}
           >
-            <span style={{ fontSize: "0.66rem", fontWeight: 800, color: CP.accentLight, letterSpacing: "0.05em" }}>{s.short}</span>
+            <span style={{ fontSize: "0.75rem", fontWeight: 800, color: CP.accentLight, letterSpacing: "0.05em" }}>{s.short}</span>
             <span style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1.35rem", fontWeight: 800, lineHeight: 1 }}>{v}</span>
-            <span style={{ fontSize: "0.62rem", color: CP.textSubtle }}>{s.name}</span>
+            <span style={{ fontSize: "0.75rem", color: CP.textSubtle }}>{s.name}</span>
           </button>
         );
       })}

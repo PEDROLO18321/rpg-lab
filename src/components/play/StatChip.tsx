@@ -1,7 +1,10 @@
 "use client";
 
 // Chip de valor derivado: Defesa, Deslocamento, NEX, Carga, CA, dinheiro.
-// Funde o Badge (Ordem, Star Wars) com o QuickStat (D&D, Tormenta).
+// Usa o mesmo ladrilho do SheetChip/SheetStat (sheet.css), então a Ficha e o
+// Jogar mostram o mesmo dado com a mesma cara.
+
+import "@/components/sheet/sheet.css";
 
 export function StatChip({
   label, value, warn, onClick, title,
@@ -16,28 +19,16 @@ export function StatChip({
 }) {
   const body = (
     <>
-      <p style={{ fontSize: "0.58rem", color: "var(--text-subtle)", fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase" }}>
-        {label}
-      </p>
-      <p style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: warn ? "#e0843c" : "var(--text)", marginTop: 2 }}>
-        {value}
-      </p>
+      <span className="sheet-tile__label">{label}</span>
+      <span className="sheet-tile__value">{value}</span>
     </>
   );
+  const cls = `sheet-tile${warn ? " sheet-tile--warn" : ""}${onClick ? " sheet-tile--btn" : ""}`;
 
-  const style: React.CSSProperties = {
-    padding: "7px 14px",
-    background: "var(--surface-2)",
-    border: `1px solid ${warn ? "rgba(224,132,60,0.5)" : "var(--border)"}`,
-    borderRadius: "var(--radius)",
-    textAlign: "center",
-    minWidth: 58,
-  };
-
-  if (!onClick) return <div style={style}>{body}</div>;
+  if (!onClick) return <div className={cls} title={title}>{body}</div>;
 
   return (
-    <button onClick={onClick} title={title} style={{ ...style, cursor: "pointer", fontFamily: "inherit" }}>
+    <button type="button" onClick={onClick} title={title} className={cls}>
       {body}
     </button>
   );

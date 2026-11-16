@@ -13,6 +13,7 @@ import {
   type TormentaCampaignSummary,
 } from "@/lib/tormenta/tormentaCampaignClient";
 import { Field } from "@/components/ui/Field";
+import Carregando from "@/components/ui/Carregando";
 
 const ACCENT = "#a01818";
 const ACCENT_LIGHT = "#d56c6c";
@@ -62,7 +63,7 @@ export default function MestrePage() {
   if (status === "loading") {
     return (
       <main id="conteudo" style={{ minHeight: "100vh", background: "transparent", display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <p style={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>Carregando...</p>
+        <Carregando />
       </main>
     );
   }

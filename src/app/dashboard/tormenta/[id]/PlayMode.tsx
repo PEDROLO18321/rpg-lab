@@ -19,13 +19,14 @@ import {
 import { RollToast } from "@/components/three/DiceRollFx";
 import { rollDie } from "@/components/dice/DieSvg";
 import { PlayShell, PlayVitals, PlayChips, PlayAlert } from "@/components/play/PlayShell";
-import { PlayCard, playLabelStyle as labelStyle } from "@/components/play/PlayCard";
+import { Icon, type IconName } from "@/components/ui/Icon";
+import { PlayCard } from "@/components/play/PlayCard";
 import { VitalBar } from "@/components/play/VitalBar";
 import { StatChip } from "@/components/play/StatChip";
 import { RollHistory } from "@/components/play/RollHistory";
 import { DicePanel, type DiceResult } from "@/components/play/DicePanel";
 import { ConditionPicker, ActiveConditionChips } from "@/components/play/ConditionPicker";
-import { PLAY_THEME } from "@/components/play/theme";
+import { PLAY_THEME, hpColor } from "@/components/play/theme";
 import type { PlayRollEntry } from "@/components/play/types";
 import { useEscapeKey } from "@/lib/useEscapeKey";
 import "../tormenta-responsive.css";
@@ -300,8 +301,7 @@ export function PlayMode({
   }
 
   const weapons = weaponIds.map((id) => WEAPON_BY_ID[id]).filter((w) => w != null);
-  const pvPct = pv.max > 0 ? Math.max(0, pv.cur) / pv.max : 0;
-  const pvColor = pvPct > 0.5 ? "#2d8b2d" : pvPct > 0.25 ? "#b8860b" : "#8b0000";
+  const pvColor = hpColor(pv.cur, pv.max);
 
   const pickerItems =
     itemGroup === "Armas"
@@ -351,7 +351,7 @@ export function PlayMode({
             </PlayChips>
 
             {dying && (
-              <PlayAlert title={dead ? "💀 Morto" : "💀 Inconsciente e sangrando"}>
+              <PlayAlert title={<><Icon name="skull" size={16} className="sheet-ic" />{dead ? "Morto" : "Inconsciente e sangrando"}</>}>
                 <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
                   <p style={{ fontSize: "0.76rem", color: "var(--text-muted)" }}>
                     {dead
@@ -361,7 +361,7 @@ export function PlayMode({
                   {!dead && (
                     <button onClick={rollStabilize}
                       style={{ padding: "6px 16px", borderRadius: "var(--radius)", background: "rgba(139,0,0,0.3)", border: "1px solid #8b0000", color: "#ff6b6b", fontWeight: 700, fontSize: "0.8rem", cursor: "pointer", fontFamily: "inherit" }}>
-                      🎲 Testar Constituição
+                      <Icon name="dice" size={16} className="sheet-ic" />Testar Constituição
                     </button>
                   )}
                 </div>
@@ -374,7 +374,7 @@ export function PlayMode({
         left={
           <>
             <PlayCard>
-              <p style={labelStyle}>Atributos</p>
+              <p className="sheet-card__title" style={{ marginBottom: 10 }}>Atributos</p>
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                 {ATTR_KEYS.map((k) => {
                   const m = attrMod(attrs[k]);
@@ -390,7 +390,7 @@ export function PlayMode({
                         <p style={{ fontSize: "0.64rem", fontWeight: 700, color: "var(--text-subtle)", textTransform: "uppercase", letterSpacing: "0.05em" }}>{ATTR_ABBR[k]}</p>
                         <p style={{ fontSize: "0.82rem", fontWeight: 700, color: m >= 0 ? ACCENT_LIGHT : "var(--text-muted)" }}>{signed(m)}</p>
                       </div>
-                      <span style={{ marginLeft: "auto", fontSize: "0.7rem", color: "var(--text-subtle)" }} aria-hidden>🎲</span>
+                      <span aria-hidden style={{ marginLeft: "auto", color: "var(--text-subtle)", lineHeight: 0 }}><Icon name="dice" size={16} /></span>
                     </button>
                   );
                 })}
@@ -403,8 +403,8 @@ export function PlayMode({
                 aria-expanded={skillsOpen}
                 style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", background: "none", border: "none", cursor: "pointer", padding: 0, marginBottom: skillsOpen ? 6 : 0, fontFamily: "inherit" }}
               >
-                <p style={labelStyle}>Perícias</p>
-                <span aria-hidden style={{ fontSize: "0.65rem", color: "var(--text-muted)", display: "inline-block", transform: skillsOpen ? "rotate(180deg)" : "none", transition: "transform 0.2s" }}>▼</span>
+                <p className="sheet-card__title">Perícias</p>
+                <span aria-hidden className="sheet-card__chev" data-open={skillsOpen}><Icon name="chevronDown" size={16} /></span>
               </button>
               {skillsOpen && (
                 <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
@@ -436,12 +436,12 @@ export function PlayMode({
             </PlayCard>
 
             <PlayCard>
-              <p style={labelStyle}>Ações Rápidas</p>
+              <p className="sheet-card__title" style={{ marginBottom: 10 }}>Ações Rápidas</p>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                <QuickActionBtn label="⚡ Iniciativa" onClick={() => rollSkill("iniciativa", "Iniciativa")} />
-                <QuickActionBtn label="🛡 Fortitude" onClick={() => rollSkill("fortitude", "Fortitude")} />
-                <QuickActionBtn label="💨 Reflexos" onClick={() => rollSkill("reflexos", "Reflexos")} />
-                <QuickActionBtn label="🧠 Vontade" onClick={() => rollSkill("vontade", "Vontade")} />
+                <QuickActionBtn icon="zap" label="Iniciativa" onClick={() => rollSkill("iniciativa", "Iniciativa")} />
+                <QuickActionBtn icon="shieldHalf" label="Fortitude" onClick={() => rollSkill("fortitude", "Fortitude")} />
+                <QuickActionBtn icon="wind" label="Reflexos" onClick={() => rollSkill("reflexos", "Reflexos")} />
+                <QuickActionBtn icon="brain" label="Vontade" onClick={() => rollSkill("vontade", "Vontade")} />
               </div>
 
               {weapons.length > 0 && (
@@ -465,7 +465,7 @@ export function PlayMode({
                               </button>
                               {crit && (
                                 <button onClick={() => rollDamage(w, true)} style={dmgBtn} title={`Margem de ameaça ${crit.threat} · multiplicador x${crit.multiplier}`}>
-                                  ✦ x{crit.multiplier}
+                                  Crítico x{crit.multiplier}
                                 </button>
                               )}
                             </>
@@ -505,7 +505,7 @@ export function PlayMode({
             {/* Magias */}
             {knownSpells.length > 0 && (
               <PlayCard>
-                <p style={labelStyle}>Magias — custo em PM</p>
+                <p className="sheet-card__title" style={{ marginBottom: 10 }}>Magias — custo em PM</p>
                 {alquebrado && (
                   <p style={{ fontSize: "0.68rem", color: ACCENT_LIGHT, marginBottom: 8 }}>
                     Alquebrado: todo custo em PM está +1.
@@ -549,7 +549,7 @@ export function PlayMode({
             {/* Inventário */}
             <PlayCard>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
-                <p style={{ ...labelStyle, marginBottom: 0 }}>Inventário</p>
+                <p className="sheet-card__title">Inventário</p>
                 <button
                   onClick={() => setShowItemPicker(true)}
                   style={{ padding: "4px 10px", borderRadius: "var(--radius)", background: ACCENT_DIM, border: `1px solid ${ACCENT_BORD}`, color: ACCENT_LIGHT, fontSize: "0.72rem", fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}
@@ -591,7 +591,7 @@ export function PlayMode({
 
             {/* Descanso */}
             <PlayCard>
-              <p style={labelStyle}>Descanso</p>
+              <p className="sheet-card__title" style={{ marginBottom: 10 }}>Descanso</p>
               <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginBottom: 8, lineHeight: 1.5 }}>
                 Oito horas de sono recuperam PV e PM conforme o nível e a condição do descanso.
               </p>
@@ -609,13 +609,13 @@ export function PlayMode({
                 onClick={doRest}
                 style={{ width: "100%", padding: "8px", borderRadius: "var(--radius-lg)", background: ACCENT_DIM, border: `1px solid ${ACCENT_BORD}`, color: ACCENT_LIGHT, fontSize: "0.8rem", fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}
               >
-                🌙 Descansar — +{restRecovery(level, restQuality)} PV e PM
+                <Icon name="moon" size={16} className="sheet-ic" />Descansar — +{restRecovery(level, restQuality)} PV e PM
               </button>
             </PlayCard>
 
             {/* Dinheiro */}
             <PlayCard>
-              <p style={labelStyle}>Tibares (T$)</p>
+              <p className="sheet-card__title" style={{ marginBottom: 10 }}>Tibares (T$)</p>
               <p style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1.6rem", fontWeight: 900, color: ACCENT_LIGHT, textAlign: "center", marginBottom: 8 }}>
                 T$ {money}
               </p>
@@ -641,8 +641,8 @@ export function PlayMode({
                   aria-expanded={powersOpen}
                   style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", background: "none", border: "none", cursor: "pointer", padding: 0, fontFamily: "inherit" }}
                 >
-                  <p style={{ ...labelStyle, marginBottom: 0 }}>Poderes ({powers.length})</p>
-                  <span aria-hidden style={{ fontSize: "0.65rem", color: "var(--text-muted)", transform: powersOpen ? "rotate(180deg)" : "none", display: "inline-block", transition: "transform 0.2s" }}>▼</span>
+                  <p className="sheet-card__title">Poderes ({powers.length})</p>
+                  <span aria-hidden className="sheet-card__chev" data-open={powersOpen}><Icon name="chevronDown" size={16} /></span>
                 </button>
                 {powersOpen && (
                   <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 8 }}>
@@ -677,7 +677,7 @@ export function PlayMode({
             <div style={{ padding: "16px 20px", borderBottom: "1px solid var(--border)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
               <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)" }}>Equipamento</h2>
               <button onClick={() => setShowItemPicker(false)} aria-label="Fechar"
-                style={{ background: "none", border: "none", color: "var(--text-muted)", fontSize: "1.2rem", cursor: "pointer" }}>✕</button>
+                style={{ background: "none", border: "none", color: "var(--text-muted)", lineHeight: 0, cursor: "pointer" }}><Icon name="close" size={20} /></button>
             </div>
 
             <div style={{ padding: "10px 20px", display: "flex", gap: 6, flexWrap: "wrap", borderBottom: "1px solid var(--border)" }}>
@@ -747,12 +747,13 @@ const moneyBtn: React.CSSProperties = {
   cursor: "pointer", fontFamily: "inherit",
 };
 
-function QuickActionBtn({ label, onClick }: { label: string; onClick: () => void }) {
+function QuickActionBtn({ label, icon, onClick }: { label: string; icon?: IconName; onClick: () => void }) {
   return (
     <button
       onClick={onClick}
       style={{ padding: "6px 12px", borderRadius: "var(--radius)", background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text-muted)", fontSize: "0.76rem", fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}
     >
+      {icon && <Icon name={icon} size={16} className="sheet-ic" />}
       {label}
     </button>
   );
@@ -763,7 +764,7 @@ function ItemChip({ label, onRemove, accent }: { label: string; onRemove: () => 
     <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.74rem", padding: "4px 8px", borderRadius: "var(--radius)", background: accent ? ACCENT_DIM : "var(--surface-2)", border: `1px solid ${accent ? ACCENT_BORD : "var(--border)"}`, color: accent ? ACCENT_LIGHT : "var(--text-muted)" }}>
       {label}
       <button onClick={onRemove} aria-label={`Remover ${label}`}
-        style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", fontSize: "0.72rem", padding: 0, lineHeight: 1 }}>✕</button>
+        style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 4, lineHeight: 0 }}><Icon name="close" size={16} /></button>
     </span>
   );
 }

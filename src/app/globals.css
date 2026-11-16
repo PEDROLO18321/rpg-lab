@@ -51,6 +51,61 @@ html { scroll-behavior: smooth; }
   --radius-xl: 24px;
   --radius-2xl: 32px;
   --radius-full: 9999px;
+
+  /* Escala tipográfica: só estes degraus nas telas públicas. Nada abaixo de 12px
+     (rótulo de campo/eyebrow); Cinzel fica para H1/H2 e números de destaque. */
+  --fs-12: 0.75rem;
+  --fs-13: 0.8125rem;
+  --fs-14: 0.875rem;
+  --fs-16: 1rem;
+  --fs-18: 1.125rem;
+  --fs-22: 1.375rem;
+  --fs-28: 1.75rem;
+  --fs-36: 2.25rem;
+  --fs-48: 3rem;
+  --fs-64: 4rem;
+  --lh-title: 1.2;
+  --lh-body: 1.55;
+
+  /* Espaçamento: base de 4px. */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-12: 48px;
+  --sp-18: 72px;
+
+  /* Raios semânticos (apontam para os tokens acima, que continuam valendo). */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 16px;
+  --r-xl: 24px;
+
+  /* Elevação: base = só borda; elevado = sombra suave; destaque = halo do accent. */
+  --elev-1: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --elev-2: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --elev-3: 0 16px 48px rgba(0, 0, 0, 0.45), 0 0 32px var(--accent-glow);
+
+  /* Movimento. */
+  --dur-fast: 150ms;
+  --dur-base: 250ms;
+  --dur-slow: 500ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Texto sobre fundo --accent. O sistema pode trocar (Tormenta usa branco). */
+  --on-accent: #06090f;
+
+  /* Destrutivo: vermelho semântico fixo, independente do accent do sistema
+     (Tormenta é vermelha e "excluir" não pode parecer a ação principal). */
+  --danger: #f87171;
+  --danger-dim: rgba(239, 68, 68, 0.12);
+  --danger-ring: rgba(239, 68, 68, 0.32);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0.01ms; --dur-base: 0.01ms; --dur-slow: 0.01ms; }
 }
 
 /* ── Print (export de ficha em PDF via window.print) ─────────────────────── */
@@ -135,6 +190,14 @@ body {
   50%       { transform: translateY(-8px); }
 }
 .float { animation: float 5s ease-in-out infinite; }
+
+/* Barras do <Carregando />: pulsam só em opacidade; sob prefers-reduced-motion a
+   regra global acima já congela a animação. */
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 0.45; }
+  50%      { opacity: 1; }
+}
+.skeleton-bar { animation: skeleton-pulse 1.4s ease-in-out infinite; }
 
 @keyframes pulse-glow {
   0%, 100% { box-shadow: 0 0 20px var(--accent-glow); }
@@ -333,7 +396,6 @@ button:disabled { cursor: not-allowed; }
 @media (max-width: 720px) {
   .sys-sidebar-grid { grid-template-columns: 1fr !important; }
   .sys-sidebar-aside { position: static !important; }
-  .home-demo-grid { grid-template-columns: 1fr !important; }
 }
 
 /* ── Dashboard: breadcrumb do nav compartilhado (bug real, não só mobile —
@@ -355,36 +417,6 @@ button:disabled { cursor: not-allowed; }
 
 @media (max-width: 480px) {
   .dashboard-nav-bar { padding: 0 14px !important; gap: 8px !important; }
-}
-
-@media (max-width: 640px) {
-  /* HomeClient.tsx — AboutSection: mínimo de 320px é maior que a área útil em 375px */
-  .home-about-grid { grid-template-columns: 1fr !important; }
-
-  /* HomeClient.tsx — StatsStrip: 4 colunas fixas ficam apertadas demais em telas pequenas */
-  .home-stats-grid { grid-template-columns: repeat(2, 1fr) !important; }
-  .home-stats-card-img { width: 60px !important; height: 60px !important; }
-
-  /* dashboard/page.tsx (Laboratório) — card de sistema empilha em vez de espremer */
-  .dashboard-system-card { flex-direction: column !important; }
-  /* A arte dos sistemas é quadrada (1080×1080 e 1254×1254), então a moldura
-     também é — e aí o recorte é zero: a ilustração inteira aparece, idêntica em
-     qualquer largura. Antes a faixa de 320×140 descartava 56% dela no celular,
-     enquanto o desktop via tudo; dois usuários viam imagens diferentes do
-     mesmo cartão. Quadrado em todo lugar acaba com essa divergência. */
-  .dashboard-system-card-img {
-    /* Quadrado centralizado, não sangrando até a borda: em largura cheia a
-       arte ficava com 327px de altura num telefone de 375 — um cartão por
-       tela. Contida e centrada, ela respira dentro do cartão e três cabem na
-       mesma rolagem, sem perder nada da ilustração. */
-    width: min(100%, 240px) !important;
-    height: auto !important;
-    aspect-ratio: 1 / 1 !important;
-    margin: 16px auto 4px !important;
-    border-radius: var(--radius-lg) !important;
-    overflow: hidden !important;
-  }
-
 }
 
 /* ── Sinal de navegação em curso (components/dashboard/LinkPending.tsx) ──────
@@ -443,19 +475,17 @@ button:disabled { cursor: not-allowed; }
   }
 }
 
-/* ── Ação destrutiva flutuante ──────────────────────────────────────────────
-   Em ponteiro grosso ela sai do flutuante: `position: fixed` está fora do
-   fluxo, então nenhum `padding-bottom` no fim do documento abre espaço no meio
-   da rolagem, que é justamente onde o botão cobria o conteúdo. Deixar de ser
-   fixo é o único conserto possível — e também o correto, porque excluir
-   personagem não é ação de acesso rápido. */
-@media (pointer: coarse) {
-  .acao-destrutiva {
-    position: static !important;
-    display: flex !important;
-    justify-content: center !important;
-    margin: 32px auto 48px !important;
-    padding: 0 20px !important;
-    max-width: 420px !important;
-  }
+/* ── Ação destrutiva ────────────────────────────────────────────────────────
+   Já foi flutuante (`position: fixed`), e fora do fluxo nenhum padding abre
+   espaço no meio da rolagem: o botão cobria campos em qualquer largura estreita
+   e ficava solto na borda no desktop. Em fluxo, no fim da ficha, ele não cobre
+   nada — e excluir personagem não é ação de acesso rápido. */
+.acao-destrutiva {
+  position: static !important;
+  display: flex !important;
+  justify-content: center !important;
+  margin: 32px auto 48px !important;
+  padding: 0 20px !important;
+  max-width: 420px !important;
 }
+

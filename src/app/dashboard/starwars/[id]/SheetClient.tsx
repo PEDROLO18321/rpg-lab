@@ -37,6 +37,7 @@ import { PLAY_THEME } from "@/components/play/theme";
 import type { PlayRollEntry } from "@/components/play/types";
 import { parseJsonField } from "@/lib/characterTransfer";
 import { useEscapeKey } from "@/lib/useEscapeKey";
+import { Icon } from "@/components/ui/Icon";
 import { SheetHeader, SheetProgressBtn, SHEET_TABS } from "@/components/sheet/SheetHeader";
 import { SheetShell, SheetVitals, SheetChips } from "@/components/sheet/SheetShell";
 import { SheetSection, SheetChip } from "@/components/sheet/SheetSection";
@@ -143,9 +144,9 @@ function VitalCard({
 }) {
   const pct = Math.max(0, Math.min(100, (cur / Math.max(1, max)) * 100));
   return (
-    <div style={{ padding: "16px 18px", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)" }}>
+    <div className="vital-card">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 8 }}>
-        <span style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", letterSpacing: "0.04em", textTransform: "uppercase" }}>{label}</span>
+        <span className="vital-card__label">{label}</span>
         {note && <span style={{ fontSize: "0.7rem", fontWeight: 700, color: warn ? "#e0524c" : "var(--text-subtle)" }}>{note}</span>}
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
@@ -153,12 +154,12 @@ function VitalCard({
         {onDelta && <button onClick={() => onDelta(-1)} style={vBtn}>−</button>}
         <div style={{ flex: 1 }}>
           <div style={{ display: "flex", alignItems: "baseline", gap: 4 }}>
-            <span style={{ fontSize: "1.6rem", fontWeight: 800, color, fontFamily: "var(--font-cinzel), serif" }}>{cur}</span>
+            <span className="vital-card__num" style={{ color }}>{cur}</span>
             {temp > 0 && <span style={{ fontSize: "0.74rem", fontWeight: 700, color: TEMP_BLUE }}>(+{temp})</span>}
-            <span style={{ fontSize: "0.9rem", color: "var(--text-subtle)" }}> / {max}</span>
+            <span className="vital-card__max"> / {max}</span>
           </div>
-          <div style={{ height: 4, borderRadius: 2, background: "var(--surface-2)", overflow: "hidden", marginTop: 8 }}>
-            <div style={{ height: "100%", width: `${pct}%`, background: color, borderRadius: 2, transition: "width 0.3s" }} />
+          <div className="vital-card__bar" style={{ marginTop: 8 }}>
+            <div style={{ width: `${pct}%`, background: color }} />
           </div>
         </div>
         {onDelta && <button onClick={() => onDelta(1)} style={vBtn}>+</button>}
@@ -485,10 +486,10 @@ export function SheetClient({ character }: { character: CharacterProp }) {
           mode={mode}
           onMode={(id) => setMode(id as SheetMode)}
           tabs={[...SHEET_TABS, { id: "regras", label: "Regras" }]}
-          progression={<SheetProgressBtn onClick={() => setShowLevelUp(true)}>⬆ Subir de Nível</SheetProgressBtn>}
+          progression={<SheetProgressBtn onClick={() => setShowLevelUp(true)}>Subir de Nível</SheetProgressBtn>}
           status={
             <span style={{ fontSize: "0.74rem", color: saved === "ok" ? "#7dc864" : "var(--text-muted)", minWidth: 60, textAlign: "right" }}>
-              {saved === "saving" ? "Salvando…" : saved === "ok" ? "✓ Salvo" : ""}
+              {saved === "saving" ? "Salvando…" : saved === "ok" ? "Salvo" : ""}
             </span>
           }
           actions={
@@ -943,7 +944,7 @@ function PlayMode({
             </PlayChips>
 
             {pvCur <= 0 && (
-              <PlayAlert title="⚠ Incapacitado">
+              <PlayAlert title={<><Icon name="alert" size={16} className="sheet-ic" />Incapacitado</>}>
                 <p style={{ fontSize: "0.76rem", color: "var(--text-muted)" }}>
                   Com 0 Pontos de Vida o personagem não age até ser estabilizado ou curado.
                 </p>
@@ -1036,7 +1037,7 @@ function PlayMode({
                   <Tag key={i} onClick={r.notation ? () => rollDamageRow(r) : undefined} title={r.notation ? "Rolar dano" : undefined}
                     style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: "6px 10px", background: "var(--surface-2)", borderRadius: "var(--radius)", border: `1px solid ${r.notation ? "rgba(224,82,76,0.4)" : "var(--border)"}`, width: "100%", textAlign: "left", cursor: r.notation ? "pointer" : "default", font: "inherit", color: "inherit" }}>
                     <span style={{ fontSize: "0.78rem", color: "var(--text)", display: "flex", alignItems: "center", gap: 6 }}>
-                      {r.notation && <span aria-hidden>🎲</span>}
+                      {r.notation && <Icon name="dice" size={16} />}
                       {r.name}
                     </span>
                     {r.scales ? (
@@ -1060,7 +1061,7 @@ function PlayMode({
                   <Tag key={i} onClick={r.notation ? () => rollDamageRow(r) : undefined} title={r.notation ? "Rolar dano" : undefined}
                     style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: "6px 10px", background: "var(--surface-2)", borderRadius: "var(--radius)", border: `1px solid ${r.notation ? "rgba(224,82,76,0.4)" : "var(--border)"}`, width: "100%", textAlign: "left", cursor: r.notation ? "pointer" : "default", font: "inherit", color: "inherit" }}>
                     <span style={{ fontSize: "0.78rem", color: "var(--text)", display: "flex", alignItems: "center", gap: 6 }}>
-                      {r.notation && <span aria-hidden>🎲</span>}
+                      {r.notation && <Icon name="dice" size={16} />}
                       {r.name}
                     </span>
                     <span style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>
@@ -1330,7 +1331,7 @@ function EditMode({ characterId, characterName, portraitUrl: initialPortrait, sh
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
       <div style={{ background: ACCENT_DIM, border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-lg)", padding: "12px 16px" }}>
-        <p style={{ fontSize: "0.78rem", color: ACCENT_LIGHT, fontWeight: 700, marginBottom: 2 }}>⚠️ Atenção: edição manual da ficha</p>
+        <p style={{ fontSize: "0.78rem", color: ACCENT_LIGHT, fontWeight: 700, marginBottom: 2 }}><Icon name="alert" size={16} className="sheet-ic" />Atenção: edição manual da ficha</p>
         <p style={{ fontSize: "0.74rem", color: "var(--text-muted)", lineHeight: 1.5 }}>
           Ao salvar, os valores desta tela substituem os atuais. Use pra corrigir erros — não concede recursos automáticos (pra isso, use &quot;Subir de Nível&quot;).
         </p>

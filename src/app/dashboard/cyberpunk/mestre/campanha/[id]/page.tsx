@@ -11,6 +11,7 @@ import { useCyberpunkCampaign } from "@/lib/cyberpunk/useCyberpunkCampaign";
 import { CyberpunkMasterDiceRoller } from "../../CyberpunkMasterDiceRoller";
 import { CP, SectionTitle } from "../../../ui";
 import "../../../cyberpunk-responsive.css";
+import Carregando from "@/components/ui/Carregando";
 
 const NpcCreator = dynamic(() => import("./NpcCreator").then((m) => m.NpcCreator));
 const CyberpunkBestiary = dynamic(() => import("./CyberpunkBestiary").then((m) => m.CyberpunkBestiary));
@@ -59,7 +60,7 @@ export default function CyberpunkCampaignPage({ params }: { params: Promise<{ id
   if (status === "loading" || cStatus === "loading") {
     return (
       <main id="conteudo" style={{ minHeight: "100vh", background: "transparent", display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <p style={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>Carregando...</p>
+        <Carregando />
       </main>
     );
   }

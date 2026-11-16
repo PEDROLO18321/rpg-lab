@@ -4,6 +4,7 @@
 // esta ficha para uma campanha dele. A ficha continua sendo do jogador — o link
 // só concede leitura.
 import { useEffect, useRef, useState } from "react";
+import Carregando from "@/components/ui/Carregando";
 
 interface ShareState {
   enabled: boolean;
@@ -164,7 +165,7 @@ export function ShareSheetButton({ characterId }: { characterId: string }) {
               A ficha continua sendo sua.
             </p>
 
-            {!state && <p style={{ fontSize: "0.82rem", color: "var(--text-muted)" }}>Carregando…</p>}
+            {!state && <Carregando compacto />}
 
             {state && !state.enabled && (
               <button onClick={() => call("POST")} disabled={busy} style={{ ...action, width: "100%", borderColor: "var(--border-accent)", color: "var(--accent-light)" }}>

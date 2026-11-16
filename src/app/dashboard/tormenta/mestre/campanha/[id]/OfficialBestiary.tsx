@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { TormentaApi } from "@/lib/tormenta/useTormentaCampaign";
+import Carregando from "@/components/ui/Carregando";
 
 interface OfficialCreature {
   name: string; nd: number; type: string; size: string; alignment: string; typeLine: string;
@@ -100,7 +101,7 @@ export function OfficialBestiary({ api }: { api: TormentaApi }) {
   const labelStyle: React.CSSProperties = { fontSize: "0.62rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 3 };
 
   if (!creatures) {
-    return <p style={{ fontSize: "0.86rem", color: "var(--text-subtle)", textAlign: "center", padding: "32px 0" }}>Carregando bestiário...</p>;
+    return <Carregando compacto texto="Carregando bestiário…" />;
   }
 
   return (

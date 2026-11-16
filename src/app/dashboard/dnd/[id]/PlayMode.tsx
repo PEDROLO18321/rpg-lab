@@ -18,13 +18,15 @@ import type { SpellcastingConfig } from "@/lib/dnd/spellcasting";
 import { SpellbookPanel } from "@/components/dashboard/SpellbookPanel";
 import { RollToast } from "@/components/three/DiceRollFx";
 import { PlayShell, PlayVitals, PlayChips, PlayAlert } from "@/components/play/PlayShell";
-import { PlayCard, playLabelStyle as labelStyle } from "@/components/play/PlayCard";
+import { PlayCard } from "@/components/play/PlayCard";
 import { VitalBar } from "@/components/play/VitalBar";
 import { StatChip } from "@/components/play/StatChip";
 import { RollHistory } from "@/components/play/RollHistory";
 import { DicePanel, type DiceResult } from "@/components/play/DicePanel";
+import { Icon, type IconName } from "@/components/ui/Icon";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { ActiveConditionChips } from "@/components/play/ConditionPicker";
-import { PLAY_THEME } from "@/components/play/theme";
+import { PLAY_THEME, hpColor } from "@/components/play/theme";
 import type { PlayRollEntry } from "@/components/play/types";
 import { rollDie } from "@/components/dice/DieSvg";
 import { ABILITIES, ABILITY_SHORT, CONDITIONS, CONDITION_COLOR, CP_VALUE, CURRENCY_COLOR, CURRENCY_LABEL, DiceType, RollEntry, SKILL_MAP, SheetRow, SlotState, mod, signed, smallBtn } from "./sheetShared";
@@ -341,8 +343,7 @@ export function PlayMode({
     patchSheet({ [convertFrom]: newFrom, [convertTo]: newTo });
   }
 
-  const hpPct = sheet.hpMax > 0 ? hpCurrent / sheet.hpMax : 0;
-  const hpColor = hpPct > 0.5 ? "#2d8b2d" : hpPct > 0.25 ? "#b8860b" : "#8b0000";
+  const hpBarColor = hpColor(hpCurrent, sheet.hpMax);
 
   // Filtered item picker list
   const filteredItems = ALL_PHB_ITEMS.filter((item) => {
@@ -381,7 +382,7 @@ export function PlayMode({
           <>
             <PlayVitals>
               <VitalBar
-                label="Pontos de Vida" color={hpColor} cur={hpCurrent} max={sheet.hpMax} temp={hpTemp} bigStep={5}
+                label="Pontos de Vida" color={hpBarColor} cur={hpCurrent} max={sheet.hpMax} temp={hpTemp} bigStep={5}
                 onDelta={(d) => (d < 0 ? applyDamage(-d) : applyHeal(d))}
                 onTemp={(t) => { setHpTemp(t); patchSheet({ hpTemp: t }); }}
                 note={isDying ? "Inconsciente" : undefined}
@@ -407,13 +408,13 @@ export function PlayMode({
               ) : (
                 <button onClick={() => setConfirmRestore(true)} title="Restaura PV, dados de vida e espaços de magia ao máximo"
                   style={{ padding: "7px 14px", borderRadius: "var(--radius)", fontSize: "0.78rem", fontWeight: 700, cursor: "pointer", fontFamily: "inherit", background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text-muted)" }}>
-                  ✨ Restaurar Ficha
+                  <Icon name="reset" size={16} className="sheet-ic" />Restaurar Ficha
                 </button>
               )}
             </PlayChips>
 
             {isDying && (
-              <PlayAlert title="💀 Inconsciente — Resistências à Morte">
+              <PlayAlert title={<><Icon name="skull" size={16} className="sheet-ic" />Inconsciente — Resistências à Morte</>}>
                 <div style={{ display: "flex", alignItems: "center", gap: 20, flexWrap: "wrap" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                     <span style={{ fontSize: "0.72rem", color: "#4fc3f7", fontWeight: 700 }}>Sucesso:</span>
@@ -429,10 +430,10 @@ export function PlayMode({
                   </div>
                   <button onClick={rollDeathSave}
                     style={{ padding: "6px 16px", borderRadius: "var(--radius)", background: "rgba(139,0,0,0.3)", border: "1px solid #8b0000", color: "#ff6b6b", fontWeight: 700, fontSize: "0.8rem", cursor: "pointer", fontFamily: "inherit" }}>
-                    🎲 Rolar Resistência
+                    <Icon name="dice" size={16} className="sheet-ic" />Rolar Resistência
                   </button>
-                  {dsSuccess >= 3 && <span style={{ fontSize: "0.8rem", color: "#4fc3f7", fontWeight: 700 }}>✦ Estabilizado!</span>}
-                  {dsFailure >= 3 && <span style={{ fontSize: "0.8rem", color: "#ff4444", fontWeight: 700 }}>💀 Morto!</span>}
+                  {dsSuccess >= 3 && <span style={{ fontSize: "0.8rem", color: "#4fc3f7", fontWeight: 700 }}>Estabilizado!</span>}
+                  {dsFailure >= 3 && <span style={{ fontSize: "0.8rem", color: "#ff4444", fontWeight: 700 }}><Icon name="skull" size={16} className="sheet-ic" />Morto!</span>}
                 </div>
               </PlayAlert>
             )}
@@ -447,7 +448,7 @@ export function PlayMode({
         left={
           <>
             <PlayCard>
-              <p style={labelStyle}>Atributos</p>
+              <p className="sheet-card__title" style={{ marginBottom: 10 }}>Atributos</p>
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                 {ABILITIES.map((k) => {
                   const score = scores[k];
@@ -468,7 +469,7 @@ export function PlayMode({
                         <p style={{ fontSize: "0.64rem", fontWeight: 700, color: "var(--text-subtle)", textTransform: "uppercase", letterSpacing: "0.05em" }}>{ABILITY_SHORT[k]}</p>
                         <p style={{ fontSize: "0.82rem", fontWeight: 700, color: m >= 0 ? "var(--accent-light)" : "var(--text-muted)" }}>{signed(m)}</p>
                       </div>
-                      <span style={{ marginLeft: "auto", fontSize: "0.7rem", color: "var(--text-subtle)" }}>🎲</span>
+                      <span aria-hidden style={{ marginLeft: "auto", color: "var(--text-subtle)", lineHeight: 0 }}><Icon name="dice" size={16} /></span>
                     </button>
                   );
                 })}
@@ -480,8 +481,8 @@ export function PlayMode({
                 onClick={() => setSkillsOpen((v) => !v)}
                 style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", background: "none", border: "none", cursor: "pointer", padding: 0, marginBottom: skillsOpen ? 6 : 0, fontFamily: "inherit" }}
               >
-                <p style={labelStyle}>Perícias</p>
-                <span style={{ fontSize: "0.65rem", color: "var(--text-muted)", display: "inline-block", transition: "transform 0.2s", transform: skillsOpen ? "rotate(180deg)" : "none" }}>▼</span>
+                <p className="sheet-card__title">Perícias</p>
+                <span aria-hidden className="sheet-card__chev" data-open={skillsOpen}><Icon name="chevronDown" size={16} /></span>
               </button>
               {skillsOpen && (
                 <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
@@ -508,11 +509,11 @@ export function PlayMode({
 
             {/* Quick Actions */}
             <PlayCard>
-              <p style={labelStyle}>Ações Rápidas</p>
+              <p className="sheet-card__title" style={{ marginBottom: 10 }}>Ações Rápidas</p>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                 {/* Initiative always shown */}
                 <QuickActionBtn
-                  label={`🎯 Iniciativa (${signed(dexMod)})`}
+                  icon="target" label={`Iniciativa (${signed(dexMod)})`}
                   onClick={() => quickRoll("Iniciativa", dexMod)}
                 />
 
@@ -520,7 +521,7 @@ export function PlayMode({
                 {weaponAttacks.length > 0 && weaponAttacks.map((atk) => (
                   <div key={atk.id} style={{ display: "flex", gap: 4 }}>
                     <QuickActionBtn
-                      label={`⚔️ ${atk.name} (${signed(atk.atkMod)})`}
+                      icon="sword" label={`${atk.name} (${signed(atk.atkMod)})`}
                       onClick={() => quickRoll(`Ataque — ${atk.name}`, atk.atkMod)}
                     />
                     <button
@@ -547,7 +548,7 @@ export function PlayMode({
                     return (
                       <div key={e.id} style={{ display: "flex", gap: 4 }}>
                         <QuickActionBtn
-                          label={`⚡ ${e.itemName} (${signed(atkBonus)})`}
+                          icon="zap" label={`${e.itemName} (${signed(atkBonus)})`}
                           onClick={() => quickRoll(`Ataque — ${e.itemName}`, atkBonus)}
                         />
                         {w && (
@@ -566,7 +567,7 @@ export function PlayMode({
                 {/* Spell attack if caster */}
                 {isCaster && (
                   <QuickActionBtn
-                    label={`✨ Magia (${signed(spellAttackBonus)}) CD${spellSaveDC}`}
+                    icon="sparkles" label={`Magia (${signed(spellAttackBonus)}) CD${spellSaveDC}`}
                     onClick={() => quickRoll("Ataque Mágico", spellAttackBonus)}
                   />
                 )}
@@ -591,7 +592,7 @@ export function PlayMode({
             {/* Spell Slots — individual per-slot bubbles */}
             {isCaster && spellConfig && (
               <PlayCard>
-                <p style={labelStyle}>Espaços de Magia</p>
+                <p className="sheet-card__title" style={{ marginBottom: 10 }}>Espaços de Magia</p>
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                   {/* Atributo de conjuração (escolhível) + valores derivados */}
                   <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 4 }}>
@@ -662,7 +663,7 @@ export function PlayMode({
               {/* Inventory — placed here, below spells */}
               <PlayCard>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-                  <p style={labelStyle}>Inventário ({equipment.length} itens)</p>
+                  <p className="sheet-card__title">Inventário ({equipment.length} itens)</p>
                   <button
                     onClick={() => setShowItemPicker(true)}
                     style={{
@@ -676,9 +677,7 @@ export function PlayMode({
                 </div>
 
                 {equipment.length === 0 ? (
-                  <div style={{ padding: "24px", textAlign: "center", color: "var(--text-subtle)", fontSize: "0.8rem", background: "var(--surface-2)", borderRadius: "var(--radius-lg)", border: "1px dashed var(--border)" }}>
-                    Inventário vazio. Adicione itens clicando no botão acima.
-                  </div>
+                  <EmptyState compact icon="layers" title="Inventário vazio" text="Use o botão Adicionar Item para registrar o que o personagem carrega." />
                 ) : (
                   <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
                     {equipment.map((item) => {
@@ -723,7 +722,7 @@ export function PlayMode({
                             <div style={{ flex: 1, minWidth: 0 }}>
                               <p style={{ fontSize: "0.8rem", fontWeight: item.equipped ? 700 : 400, color: item.equipped ? "var(--accent-light)" : "var(--text-muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                                 {item.itemName}
-                                {isQuick && <span style={{ marginLeft: 6, fontSize: "0.6rem", color: "#5fbf7f" }}>⚡</span>}
+                                {isQuick && <span aria-label="Ação rápida" style={{ marginLeft: 6, color: "#5fbf7f", lineHeight: 0, display: "inline-block", verticalAlign: "middle" }}><Icon name="zap" size={16} /></span>}
                               </p>
                               {w && (
                                 <p style={{ fontSize: "0.64rem", color: "var(--text-subtle)", marginTop: 1 }}>
@@ -738,13 +737,13 @@ export function PlayMode({
                                 ×{item.quantity}
                               </span>
                             )}
-                            <span style={{ fontSize: "0.6rem", color: "var(--text-subtle)", marginLeft: 4 }}>{isExpanded ? "▲" : "▼"}</span>
+                            <span aria-hidden className="sheet-card__chev" data-open={isExpanded} style={{ color: "var(--text-subtle)", marginLeft: 4 }}><Icon name="chevronDown" size={16} /></span>
                             <button
                               onClick={(e) => { e.stopPropagation(); removeItem(item.id); }}
                               style={{ fontSize: "0.7rem", color: "var(--text-subtle)", background: "none", border: "none", cursor: "pointer", padding: "2px 4px", lineHeight: 1, flexShrink: 0 }}
-                              title="Remover item"
+                              title="Remover item" aria-label="Remover item"
                             >
-                              ✕
+                              <Icon name="close" size={16} />
                             </button>
                           </div>
 
@@ -843,7 +842,7 @@ export function PlayMode({
                                   transition: "all 0.12s",
                                 }}
                               >
-                                {isQuick ? "⚡ Remover das ações rápidas" : "⚡ Adicionar às ações rápidas"}
+                                <Icon name="zap" size={16} className="sheet-ic" />{isQuick ? "Remover das ações rápidas" : "Adicionar às ações rápidas"}
                               </button>
                             </div>
                           )}
@@ -872,7 +871,7 @@ export function PlayMode({
             {/* Conditions */}
             <PlayCard>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
-                <p style={labelStyle}>Condições</p>
+                <p className="sheet-card__title">Condições</p>
                 <button onClick={() => setShowConditionPicker((v) => !v)} style={{ fontSize: "0.72rem", color: "var(--accent-light)", background: "none", border: "none", cursor: "pointer", fontFamily: "inherit" }}>+ Adicionar</button>
               </div>
               {showConditionPicker && (
@@ -916,7 +915,7 @@ export function PlayMode({
 
             {/* Rest */}
             <PlayCard>
-              <p style={labelStyle}>Descanso</p>
+              <p className="sheet-card__title" style={{ marginBottom: 10 }}>Descanso</p>
               <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginBottom: 8 }}>
                 Dados de Vida: {availableHitDice}/{totalHitDice} (D{hitDie}) disponíveis
               </p>
@@ -928,14 +927,14 @@ export function PlayMode({
                     disabled={availableHitDice === 0 || isDying}
                     style={{ flex: 1, padding: "8px 6px", borderRadius: "var(--radius)", background: "var(--surface-2)", border: "1px solid var(--border)", color: availableHitDice === 0 ? "var(--text-subtle)" : "var(--text-muted)", fontSize: "0.78rem", fontWeight: 700, cursor: availableHitDice === 0 ? "not-allowed" : "pointer", fontFamily: "inherit" }}
                   >
-                    ☕ Curto<br /><span style={{ fontSize: "0.64rem", fontWeight: 400 }}>1 hora</span>
+                    <Icon name="coffee" size={16} className="sheet-ic" />Curto<br /><span style={{ fontSize: "0.64rem", fontWeight: 400 }}>1 hora</span>
                   </button>
                   <button
                     onClick={() => setRestMode("confirm-long")}
                     disabled={isDying && hpCurrent === 0}
                     style={{ flex: 1, padding: "8px 6px", borderRadius: "var(--radius)", background: "var(--accent-dim)", border: "1px solid var(--border-accent)", color: "var(--accent-light)", fontSize: "0.78rem", fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}
                   >
-                    🌙 Longo<br /><span style={{ fontSize: "0.64rem", fontWeight: 400 }}>8 horas</span>
+                    <Icon name="moon" size={16} className="sheet-ic" />Longo<br /><span style={{ fontSize: "0.64rem", fontWeight: 400 }}>8 horas</span>
                   </button>
                 </div>
               )}
@@ -967,7 +966,7 @@ export function PlayMode({
                     </ul>
                   </div>
                   <div style={{ display: "flex", gap: 6 }}>
-                    <button onClick={doLongRest} style={{ flex: 1, padding: "7px", borderRadius: "var(--radius)", background: "rgba(201,148,31,0.2)", border: "1px solid var(--accent)", color: "var(--accent-light)", fontWeight: 700, fontSize: "0.78rem", cursor: "pointer", fontFamily: "inherit" }}>🌙 Confirmar</button>
+                    <button onClick={doLongRest} style={{ flex: 1, padding: "7px", borderRadius: "var(--radius)", background: "rgba(201,148,31,0.2)", border: "1px solid var(--accent)", color: "var(--accent-light)", fontWeight: 700, fontSize: "0.78rem", cursor: "pointer", fontFamily: "inherit" }}><Icon name="moon" size={16} className="sheet-ic" />Confirmar</button>
                     <button onClick={() => setRestMode("none")} style={{ flex: 1, padding: "7px", borderRadius: "var(--radius)", background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text-muted)", fontSize: "0.78rem", cursor: "pointer", fontFamily: "inherit" }}>Cancelar</button>
                   </div>
                 </div>
@@ -976,7 +975,7 @@ export function PlayMode({
 
             {/* Currency */}
             <PlayCard>
-              <p style={labelStyle}>Moedas</p>
+              <p className="sheet-card__title" style={{ marginBottom: 10 }}>Moedas</p>
 
               {/* Currency display */}
               <div className="dnd-currency-grid" style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 5, marginBottom: 10 }}>
@@ -1026,9 +1025,9 @@ export function PlayMode({
               {/* Conversion */}
               <button
                 onClick={() => setShowConvert((v) => !v)}
-                style={{ fontSize: "0.7rem", color: "var(--accent-light)", background: "none", border: "none", cursor: "pointer", fontFamily: "inherit", paddingLeft: 0, marginBottom: showConvert ? 8 : 0 }}
+                style={{ display: "flex", alignItems: "center", minHeight: 28, fontSize: "0.8rem", color: "var(--accent-light)", background: "none", border: "none", cursor: "pointer", fontFamily: "inherit", paddingLeft: 0, marginBottom: showConvert ? 8 : 0 }}
               >
-                {showConvert ? "▲" : "▼"} Converter moedas
+                <span className="sheet-card__chev" data-open={showConvert} style={{ marginRight: 4 }}><Icon name="chevronDown" size={16} /></span>Converter moedas
               </button>
               {showConvert && (
                 <div style={{ display: "flex", flexDirection: "column", gap: 6, padding: "10px 12px", background: "var(--surface-2)", borderRadius: "var(--radius)", border: "1px solid var(--border)", marginBottom: 6 }}>
@@ -1087,9 +1086,9 @@ export function PlayMode({
               {/* Exchange rate table */}
               <button
                 onClick={() => setShowRates((v) => !v)}
-                style={{ fontSize: "0.7rem", color: "var(--accent-light)", background: "none", border: "none", cursor: "pointer", fontFamily: "inherit", paddingLeft: 0, marginBottom: showRates ? 8 : 0 }}
+                style={{ display: "flex", alignItems: "center", minHeight: 28, fontSize: "0.8rem", color: "var(--accent-light)", background: "none", border: "none", cursor: "pointer", fontFamily: "inherit", paddingLeft: 0, marginBottom: showRates ? 8 : 0 }}
               >
-                {showRates ? "▲" : "▼"} Tabela de câmbio
+                <span className="sheet-card__chev" data-open={showRates} style={{ marginRight: 4 }}><Icon name="chevronDown" size={16} /></span>Tabela de câmbio
               </button>
               {showRates && (
                 <div style={{ display: "flex", flexDirection: "column", gap: 3, padding: "10px 12px", background: "var(--surface-2)", borderRadius: "var(--radius)", border: "1px solid var(--border)" }}>
@@ -1150,7 +1149,7 @@ export function PlayMode({
               <p style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)" }}>
                 Adicionar Item
               </p>
-              <button onClick={() => setShowItemPicker(false)} style={{ background: "none", border: "none", color: "var(--text-muted)", fontSize: "1.2rem", cursor: "pointer", lineHeight: 1 }}>✕</button>
+              <button onClick={() => setShowItemPicker(false)} style={{ background: "none", border: "none", color: "var(--text-muted)", fontSize: "1.2rem", cursor: "pointer", lineHeight: 0 }} aria-label="Fechar"><Icon name="close" size={20} /></button>
             </div>
 
             {/* Search */}
@@ -1213,7 +1212,7 @@ export function PlayMode({
                         <span style={{ fontSize: "0.66rem", color: "var(--text-subtle)" }}>{item.group}</span>
                         {item.cost && <span style={{ fontSize: "0.66rem", color: "var(--accent-light)" }}>{item.cost}</span>}
                         {w && <span style={{ fontSize: "0.66rem", color: "var(--text-muted)" }}>{w.damage} {w.damageType}</span>}
-                        {alreadyHas && <span style={{ fontSize: "0.62rem", color: "#4fc3f7" }}>✓ no inventário</span>}
+                        {alreadyHas && <span style={{ fontSize: "0.62rem", color: "#4fc3f7" }}><Icon name="check" size={16} className="sheet-ic" />no inventário</span>}
                       </div>
                     </div>
                     <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
@@ -1260,7 +1259,7 @@ export function PlayMode({
 
 // ── Subcomponentes do modo Jogar ──────────────────────────────────────────────
 
-function QuickActionBtn({ label, onClick }: { label: string; onClick: () => void }) {
+function QuickActionBtn({ label, icon, onClick }: { label: string; icon?: IconName; onClick: () => void }) {
   return (
     <button
       onClick={onClick}
@@ -1270,6 +1269,7 @@ function QuickActionBtn({ label, onClick }: { label: string; onClick: () => void
         cursor: "pointer", fontFamily: "inherit", transition: "all 0.15s", fontWeight: 600,
       }}
     >
+      {icon && <Icon name={icon} size={16} className="sheet-ic" />}
       {label}
     </button>
   );

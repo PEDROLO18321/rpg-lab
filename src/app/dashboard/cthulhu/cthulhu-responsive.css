@@ -66,4 +66,9 @@
   .cth-attr-roll-row > span:nth-child(4),
   .cth-attr-roll-row > span:nth-child(5) { min-width: 0 !important; }
   .cth-attr-roll-row > span:last-child { display: none !important; }
+
+  /* Linha de perícia rolável: com os números em 13px, nome + % + metade + dado
+     passam dos 320px. O dado some (a linha toda já é o botão) e o nome encolhe. */
+  .cth-skill-roll-row { gap: 6px !important; }
+  .cth-skill-roll-row > span:last-child { display: none !important; }
 }

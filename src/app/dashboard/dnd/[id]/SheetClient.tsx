@@ -4,7 +4,6 @@ import { useState, useRef } from "react";
 import dynamic from "next/dynamic";
 import { parseJsonField } from "@/lib/characterTransfer";
 import { useEscapeKey } from "@/lib/useEscapeKey";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { RACES, ABILITY_LABELS } from "@/lib/dnd/races";
 import { CLASSES } from "@/lib/dnd/classes";
@@ -32,6 +31,8 @@ import "../dnd-responsive.css";
 // bundle inicial de quem só queria olhar a ficha.
 const PlayMode = dynamic(() => import("./PlayMode").then((m) => m.PlayMode), { ssr: false, loading: () => null });
 import { SheetHeader } from "@/components/sheet/SheetHeader";
+import { Icon } from "@/components/ui/Icon";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { SheetSaveBar } from "@/components/sheet/SheetSaveBar";
 import { SheetShell, SheetVitals } from "@/components/sheet/SheetShell";
 import { SheetSection, SheetStat } from "@/components/sheet/SheetSection";
@@ -218,12 +219,6 @@ export function SheetClient({ characterId, characterName, sheet: initial, notes,
       />
 
       <main id="conteudo" className="no-print" style={{ maxWidth: 1100, margin: "0 auto", padding: "28px 20px 80px" }}>
-        {/* `inline-flex` com altura mínima: como `inline-block` a âncora ficava
-            com 21px de altura, abaixo do alvo mínimo de 24px do nível AA. */}
-        <Link href="/dashboard/dnd/jogador" style={{ fontSize: "0.8rem", color: "var(--text-muted)", textDecoration: "none", display: "inline-flex", alignItems: "center", minHeight: 24, marginBottom: 20 }}>
-          ← Meus Personagens
-        </Link>
-
         {/* Header */}
         <SheetHeader
           system="dnd"
@@ -361,12 +356,8 @@ export function SheetClient({ characterId, characterName, sheet: initial, notes,
         spells={spells}
       />
 
-      {/* Excluir é destrutivo e raro; flutuando fixo ele cobria a ficha o tempo
-          todo da rolagem — a medição pegou "Perc. Passiva" debaixo dele em
-          375px e "Velocidade" em 320px, variando conforme onde o usuário
-          parou. Em tela de toque ele desce para o fim do conteúdo, onde uma
-          ação de exclusão pertence. No desktop segue flutuando, onde há
-          margem de sobra e ele não cobre nada. */}
+      {/* Excluir é destrutivo e raro: `.acao-destrutiva` (globals.css) o põe no
+          fim da ficha, em fluxo, para nunca cobrir conteúdo. */}
       <div className="no-print acao-destrutiva" style={{ position: "fixed", bottom: 28, right: 28, zIndex: 40 }}>
         <DeleteCharacterButton characterId={characterId} characterName={characterName} />
       </div>
@@ -422,7 +413,7 @@ function ViewMode({ characterName, sheet, scores, raceName, race, subrace, cls, 
     <SheetShell
       system="dnd"
       band={
-        <SheetVitals>
+        <SheetVitals minCard={150}>
           <SheetStat label="Pontos de Vida" value={`${hpCurrent}${hpTemp > 0 ? `+${hpTemp}` : ""} / ${sheet.hpMax}`} accent />
           <SheetStat label="Classe de Armadura" value={String(sheet.armorClass)} />
           <SheetStat label="Iniciativa" value={signed(sheet.initiative)} />
@@ -451,53 +442,16 @@ function ViewMode({ characterName, sheet, scores, raceName, race, subrace, cls, 
             </div>
           </SheetSection>
 
-          {/* Saves */}
-          <SheetSection title="Testes de Resistência">
-            {Object.entries(SAVE_ABILITY).map(([label, key]) => {
-              const prof = proficientSaves.includes(label);
-              const bonus = mod(scores[key]) + (prof ? PROF_BONUS : 0);
-              return <ViewSaveRow key={key} label={label} bonus={bonus} prof={prof} />;
-            })}
-          </SheetSection>
-
           {/* Skills */}
           <SheetSection title="Perícias">
-            {Object.entries(SKILL_MAP).map(([skill, abilityKey]) => {
-              const prof = proficientSkills.has(skill);
-              const bonus = mod(scores[abilityKey]) + (prof ? PROF_BONUS : 0);
-              return <ViewSaveRow key={skill} label={`${skill} (${ABILITY_SHORT[abilityKey]})`} bonus={bonus} prof={prof} />;
-            })}
-          </SheetSection>
-
-          {/* Traits */}
-          {(race || sheet.classes.length > 0 || bg) && (
-            <SheetSection title="Traços & Características">
-              {race && <TraitGroup label={`Raça — ${raceName}`} color="#7ec8e3" items={[...(race as { traits: string[] }).traits, ...((subrace as { traits: string[] } | undefined)?.traits ?? [])]} />}
-              {sheet.classes.map((ce: { id: string; className: string; level: number }) => {
-                const cl = CLASSES.find((c) => c.id === ce.className);
-                if (!cl) return null;
-                return (
-                  <TraitGroup
-                    key={ce.id}
-                    label={sheet.classes.length > 1 ? `${cl.name} — Nível ${ce.level}` : cl.name}
-                    color="#c9941f"
-                    items={cl.keyFeatures.filter((f: string) => {
-                      const m = f.match(/\((\d+)°\)/);
-                      return !m || parseInt(m[1]) <= ce.level;
-                    })}
-                  />
-                );
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", columnGap: 12, rowGap: 6 }}>
+              {Object.entries(SKILL_MAP).map(([skill, abilityKey]) => {
+                const prof = proficientSkills.has(skill);
+                const bonus = mod(scores[abilityKey]) + (prof ? PROF_BONUS : 0);
+                return <ViewSaveRow key={skill} label={`${skill} (${ABILITY_SHORT[abilityKey]})`} bonus={bonus} prof={prof} />;
               })}
-              {sheet.features.length > 0 && (
-                <TraitGroup
-                  label="Adquiridas ao subir de nível"
-                  color="#5fbf7f"
-                  items={sheet.features.map((f) => `${f.name}${f.source ? ` (${f.source})` : ""} — ${f.description ?? ""}`)}
-                />
-              )}
-              {bg && <TraitGroup label={`Antecedente — ${bg.name}`} color="#e09c5b" items={[`${bg.feature}: ${bg.featureDesc}`]} />}
-            </SheetSection>
-          )}
+            </div>
+          </SheetSection>
 
           {/* Spells */}
           {(cantrips.length > 0 || spells1.length > 0) && (
@@ -562,6 +516,15 @@ function ViewMode({ characterName, sheet, scores, raceName, race, subrace, cls, 
             </div>
           )}
 
+          {/* Saves */}
+          <SheetSection title="Testes de Resistência">
+            {Object.entries(SAVE_ABILITY).map(([label, key]) => {
+              const prof = proficientSaves.includes(label);
+              const bonus = mod(scores[key]) + (prof ? PROF_BONUS : 0);
+              return <ViewSaveRow key={key} label={label} bonus={bonus} prof={prof} />;
+            })}
+          </SheetSection>
+
           {/* Equipment */}
           <SheetSection title="Equipamento">
             {equipment.length > 0 ? (
@@ -574,7 +537,7 @@ function ViewMode({ characterName, sheet, scores, raceName, race, subrace, cls, 
                 ))}
               </div>
             ) : (
-              <p style={{ fontSize: "0.8rem", color: "var(--text-subtle)", fontStyle: "italic" }}>Sem itens registrados.</p>
+              <EmptyState compact icon="layers" title="Sem itens registrados" text="Adicione equipamento no modo Editar ou no Jogar." />
             )}
           </SheetSection>
 
@@ -592,6 +555,36 @@ function ViewMode({ characterName, sheet, scores, raceName, race, subrace, cls, 
               })}
             </div>
           </SheetSection>
+
+          {/* Traits */}
+          {(race || sheet.classes.length > 0 || bg) && (
+            <SheetSection title="Traços & Características">
+              {race && <TraitGroup label={`Raça — ${raceName}`} color="#7ec8e3" items={[...(race as { traits: string[] }).traits, ...((subrace as { traits: string[] } | undefined)?.traits ?? [])]} />}
+              {sheet.classes.map((ce: { id: string; className: string; level: number }) => {
+                const cl = CLASSES.find((c) => c.id === ce.className);
+                if (!cl) return null;
+                return (
+                  <TraitGroup
+                    key={ce.id}
+                    label={sheet.classes.length > 1 ? `${cl.name} — Nível ${ce.level}` : cl.name}
+                    color="#c9941f"
+                    items={cl.keyFeatures.filter((f: string) => {
+                      const m = f.match(/\((\d+)°\)/);
+                      return !m || parseInt(m[1]) <= ce.level;
+                    })}
+                  />
+                );
+              })}
+              {sheet.features.length > 0 && (
+                <TraitGroup
+                  label="Adquiridas ao subir de nível"
+                  color="#5fbf7f"
+                  items={sheet.features.map((f) => `${f.name}${f.source ? ` (${f.source})` : ""} — ${f.description ?? ""}`)}
+                />
+              )}
+              {bg && <TraitGroup label={`Antecedente — ${bg.name}`} color="#e09c5b" items={[`${bg.feature}: ${bg.featureDesc}`]} />}
+            </SheetSection>
+          )}
         </>
       }
       full={
@@ -818,7 +811,7 @@ function EditMode({
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
       <div style={{ background: "rgba(201,148,31,0.08)", border: "1px solid var(--border-accent)", borderRadius: "var(--radius-lg)", padding: "12px 16px" }}>
-        <p style={{ fontSize: "0.78rem", color: "var(--accent-light)", fontWeight: 700, marginBottom: 2 }}>⚠️ Atenção: edição manual da ficha</p>
+        <p style={{ fontSize: "0.78rem", color: "var(--accent-light)", fontWeight: 700, marginBottom: 2 }}><Icon name="alert" size={16} className="sheet-ic" />Atenção: edição manual da ficha</p>
         <p style={{ fontSize: "0.74rem", color: "var(--text-muted)", lineHeight: 1.5 }}>
           Ao salvar, as informações antigas serão substituídas pelos valores atuais desta tela. Revise com cuidado antes de confirmar, especialmente ajustes manuais, itens, bônus e recursos do personagem.
         </p>
@@ -927,7 +920,7 @@ function EditMode({
                 title={item.equipped ? "Equipado" : "Guardado"}
               />
               <span style={{ flex: 1, fontSize: "0.84rem", color: "var(--text)" }}>{item.itemName}{item.quantity > 1 ? ` ×${item.quantity}` : ""}</span>
-              <button onClick={() => removeItem(item.id)} style={{ ...miniBtn, color: "#ff6b6b", borderColor: "#ff6b6b44" }}>✕</button>
+              <button onClick={() => removeItem(item.id)} style={{ ...miniBtn, color: "#ff6b6b", borderColor: "#ff6b6b44" }} aria-label={`Remover ${item.itemName}`}><Icon name="close" size={16} /></button>
             </div>
           ))}
           <button
@@ -960,8 +953,8 @@ function EditMode({
           <button onClick={adjustCurrency} style={{ padding: "5px 10px", borderRadius: "var(--radius)", background: "var(--accent-dim)", border: "1px solid var(--accent)", color: "var(--accent-light)", fontWeight: 700, fontSize: "0.8rem", cursor: "pointer", fontFamily: "inherit" }}>OK</button>
         </div>
         <p style={{ fontSize: "0.62rem", color: "var(--text-subtle)", marginBottom: 6 }}>Use +N para ganhar, −N para gastar</p>
-        <button onClick={() => setShowConvert((v) => !v)} style={{ fontSize: "0.7rem", color: "var(--accent-light)", background: "none", border: "none", cursor: "pointer", fontFamily: "inherit", paddingLeft: 0, marginBottom: showConvert ? 8 : 0 }}>
-          {showConvert ? "▲" : "▼"} Converter moedas
+        <button onClick={() => setShowConvert((v) => !v)} style={{ display: "flex", alignItems: "center", minHeight: 28, fontSize: "0.8rem", color: "var(--accent-light)", background: "none", border: "none", cursor: "pointer", fontFamily: "inherit", paddingLeft: 0, marginBottom: showConvert ? 8 : 0 }}>
+          <span className="sheet-card__chev" data-open={showConvert} style={{ marginRight: 4 }}><Icon name="chevronDown" size={16} /></span>Converter moedas
         </button>
         {showConvert && (
           <div style={{ display: "flex", flexDirection: "column", gap: 6, padding: "10px 12px", background: "var(--surface-2)", borderRadius: "var(--radius)", border: "1px solid var(--border)" }}>
@@ -1006,7 +999,7 @@ function EditMode({
           <div style={{ background: "var(--surface)", border: "1px solid var(--border-accent)", borderRadius: "var(--radius-xl)", width: "100%", maxWidth: 680, maxHeight: "85vh", display: "flex", flexDirection: "column", boxShadow: "0 24px 80px rgba(0,0,0,0.6)" }}>
             <div style={{ padding: "18px 20px", borderBottom: "1px solid var(--border)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
               <p style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)" }}>Adicionar Item</p>
-              <button onClick={() => setShowItemPicker(false)} style={{ background: "none", border: "none", color: "var(--text-muted)", fontSize: "1.2rem", cursor: "pointer", lineHeight: 1 }}>✕</button>
+              <button onClick={() => setShowItemPicker(false)} style={{ background: "none", border: "none", color: "var(--text-muted)", fontSize: "1.2rem", cursor: "pointer", lineHeight: 0 }} aria-label="Fechar"><Icon name="close" size={20} /></button>
             </div>
             <div style={{ padding: "12px 20px", borderBottom: "1px solid var(--border)" }}>
               <input autoFocus value={itemSearch} onChange={(e) => setItemSearch(e.target.value)} placeholder="Buscar item..." style={{ width: "100%", padding: "8px 12px", borderRadius: "var(--radius)", background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text)", fontSize: "0.88rem", fontFamily: "inherit", boxSizing: "border-box" }} />
@@ -1030,7 +1023,7 @@ function EditMode({
                         <span style={{ fontSize: "0.66rem", color: "var(--text-subtle)" }}>{item.group}</span>
                         {item.cost && <span style={{ fontSize: "0.66rem", color: "var(--accent-light)" }}>{item.cost}</span>}
                         {w && <span style={{ fontSize: "0.66rem", color: "var(--text-muted)" }}>{w.damage} {w.damageType}</span>}
-                        {alreadyHas && <span style={{ fontSize: "0.62rem", color: "#4fc3f7" }}>✓ no inventário</span>}
+                        {alreadyHas && <span style={{ fontSize: "0.62rem", color: "#4fc3f7" }}><Icon name="check" size={16} className="sheet-ic" />no inventário</span>}
                       </div>
                     </div>
                     <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>

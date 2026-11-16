@@ -10,6 +10,7 @@ import { PartyTab } from "@/components/party/PartyTab";
 import { TIER_LABEL } from "@/lib/ordem/ordemCampaignClient";
 import { useOperacao } from "@/lib/ordem/useOperacao";
 import { OrdemMasterDiceRoller } from "../../OrdemMasterDiceRoller";
+import Carregando from "@/components/ui/Carregando";
 
 const OrdemScenario = dynamic(() => import("./OrdemScenario").then((m) => m.OrdemScenario));
 const OrdemItems = dynamic(() => import("./OrdemItems").then((m) => m.OrdemItems));
@@ -71,7 +72,7 @@ export default function OrdemOperacaoPage({ params }: { params: Promise<{ id: st
   if (status === "loading" || opStatus === "loading") {
     return (
       <main id="conteudo" style={{ minHeight: "100vh", background: "transparent", display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <p style={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>Carregando...</p>
+        <Carregando />
       </main>
     );
   }

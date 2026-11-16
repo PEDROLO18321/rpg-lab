@@ -8,7 +8,8 @@
 // Antes eram três formatos: D&D e Cthulhu em `1fr 1fr`, Ordem e Star Wars em
 // `1.4fr / 1fr`, e o Tormenta sem colunas nenhuma, só empilhando.
 
-import { PLAY_THEME, type PlaySystem } from "@/components/play/theme";
+import type { PlaySystem } from "@/components/play/theme";
+import { systemVars } from "@/components/ui/systemTheme";
 import "./sheet.css";
 
 interface Props {
@@ -29,20 +30,14 @@ interface Props {
 }
 
 export function SheetShell({ system, band, left, right, full }: Props) {
-  const t = PLAY_THEME[system];
-
   return (
     <div
       style={{
         display: "flex",
         flexDirection: "column",
         gap: 20,
-        "--accent": t.accent,
-        "--accent-light": t.accentLight,
-        "--accent-dim": t.accentDim,
-        "--border-accent": t.accentBorder,
-        "--accent-glow": t.glow,
-      } as React.CSSProperties}
+        ...systemVars(system),
+      }}
     >
       {band}
 
@@ -65,11 +60,11 @@ export function SheetShell({ system, band, left, right, full }: Props) {
 }
 
 /** Faixa de vitais: PV, PM, Sanidade, Sorte — os cartões grandes do topo. */
-export function SheetVitals({ children }: { children: React.ReactNode }) {
+export function SheetVitals({ children, minCard = 200 }: { children: React.ReactNode; minCard?: number }) {
   return (
     <div
       className="sheet-vitals"
-      style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 12 }}
+      style={{ display: "grid", gridTemplateColumns: `repeat(auto-fit, minmax(${minCard}px, 1fr))`, gap: 12 }}
     >
       {children}
     </div>
@@ -78,5 +73,5 @@ export function SheetVitals({ children }: { children: React.ReactNode }) {
 
 /** Linha de chips derivados: Defesa, Deslocamento, NEX, dinheiro. */
 export function SheetChips({ children }: { children: React.ReactNode }) {
-  return <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>{children}</div>;
+  return <div className="sheet-chips">{children}</div>;
 }

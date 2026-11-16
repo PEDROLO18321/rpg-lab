@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useState } from "react";
 import { describeEnemy, rollLifepath, type Lifepath } from "@/lib/cyberpunk/lifepath";
 import { SheetShell } from "@/components/sheet/SheetShell";
@@ -60,7 +61,7 @@ export function LifepathTab({ sh, patch }: TabProps) {
   const left = (
     <SheetSection
       title="Caminho de vida" accent
-      action={<GhostButton onClick={reroll} style={{ padding: "4px 12px", minHeight: 28, fontSize: "0.74rem" }}>{confirm ? "Confirmar: substituir tudo" : "🎲 Rolar de novo"}</GhostButton>}
+      action={<GhostButton onClick={reroll} style={{ padding: "4px 12px", minHeight: 28, fontSize: "0.74rem" }}>{confirm ? "Confirmar: substituir tudo" : <><Icon name="dice" size={16} className="sheet-ic" />Rolar de novo</>}</GhostButton>}
     >
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(250px, 100%), 1fr))", gap: 12 }}>
         {FIELDS.map((f) => (

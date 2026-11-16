@@ -5,6 +5,7 @@
 // estatísticas, perícias). Somente leitura — o único botão que escreve remove o
 // vínculo, nunca a ficha do jogador.
 import { useEffect, useState } from "react";
+import Carregando from "@/components/ui/Carregando";
 
 interface Vital { label: string; current: number; max: number; temp: number }
 interface Attr { label: string; value: number; detail?: string }
@@ -259,7 +260,7 @@ export function PartyTab({ system, campaignId, accentColor }: Props) {
   }
 
   if (error) return <p role="alert" style={{ fontSize: "0.86rem", color: "#f87171" }}>{error}</p>;
-  if (!party) return <p style={{ fontSize: "0.86rem", color: "var(--text-muted)" }}>Carregando fichas…</p>;
+  if (!party) return <Carregando compacto texto="Carregando fichas…" />;
 
   if (party.length === 0) {
     return (

@@ -5,12 +5,15 @@ import Link from "next/link";
 import Image from "next/image";
 import { signOut } from "next-auth/react";
 import type { Session } from "next-auth";
-
-import dndImg      from "@/assets/systems/D&D.webp";
-import cthulhuImg  from "@/assets/systems/CallofCthulhu.webp";
-import ordemImg    from "@/assets/systems/OrdemParanormal.webp";
-import tormentaImg from "@/assets/systems/Tormenta.webp";
-import cyberpunkImg from "@/assets/systems/Cyberpunk.webp";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Icon, type IconName } from "@/components/ui/Icon";
+import { BrandLink } from "@/components/ui/BrandMark";
+import { SiteFooter } from "@/components/ui/SiteFooter";
+import { SYSTEM_ART, SYSTEM_NAME, SYSTEM_ORDER } from "@/components/ui/systemArt";
+import { systemVars } from "@/components/ui/systemTheme";
+import "@/components/ui/page-header.css";
+import "./home.css";
 
 // Fora do componente: a aleatoriedade roda em handlers de evento, não no
 // render — mantém o componente puro para o React Compiler.
@@ -63,17 +66,31 @@ const STATUS_POOL = [
   { label:"Alerta",       color:"#fb923c", bg:"rgba(251,146,60,0.12)"  },
 ];
 
-const QUESTS = [
-  { type:"MISSÃO PRINCIPAL", title:"Escolher Campanha", desc:"Selecione o sistema de RPG, escolha seu papel e inicie sua aventura criando um novo personagem.", reward:"A jornada começa aqui", href:"/dashboard", diff:3, accent:true },
+const QUEST = { type:"Missão principal", title:"Escolher Campanha", desc:"Selecione o sistema de RPG, escolha seu papel e inicie sua aventura criando um novo personagem.", reward:"A jornada começa aqui", href:"/dashboard" };
+
+const FEATURES: { icon: IconName; title: string; desc: string }[] = [
+  { icon:"calculator", title:"Mecânicas Automáticas",  desc:"Modificadores, proficiências e bônus calculados em tempo real. Zero cálculo manual — para qualquer sistema."  },
+  { icon:"scroll",     title:"Fichas Completas",       desc:"D&D 5e, Call of Cthulhu e mais. Cada sistema com suas mecânicas, atributos e regras próprias, fielmente implementadas." },
+  { icon:"share",      title:"Compartilhamento",       desc:"Gere um link único para sua ficha e compartilhe com o mestre ou grupo na hora."                               },
+  { icon:"cloud",      title:"Salvo na Nuvem",         desc:"Seus dados sincronizados e seguros. Acesse de qualquer dispositivo sem perder nada."                          },
+  { icon:"dice",       title:"Modo de Jogo",           desc:"Fichas interativas com rolagem de dados, controle de recursos e rastreamento de status em tempo real."         },
+  { icon:"layers",     title:"Multi-sistema",          desc:"D&D 5e, Call of Cthulhu, Ordem Paranormal, Tormenta 20, Cyberpunk RED e Star Wars: Além da Fronteira — todos disponíveis agora."                     },
 ];
 
-const FEATURES = [
-  { title:"Mecânicas Automáticas",  desc:"Modificadores, proficiências e bônus calculados em tempo real. Zero cálculo manual — para qualquer sistema."  },
-  { title:"Fichas Completas",       desc:"D&D 5e, Call of Cthulhu e mais. Cada sistema com suas mecânicas, atributos e regras próprias, fielmente implementadas." },
-  { title:"Compartilhamento",       desc:"Gere um link único para sua ficha e compartilhe com o mestre ou grupo na hora."                               },
-  { title:"Salvo na Nuvem",         desc:"Seus dados sincronizados e seguros. Acesse de qualquer dispositivo sem perder nada."                          },
-  { title:"Modo de Jogo",           desc:"Fichas interativas com rolagem de dados, controle de recursos e rastreamento de status em tempo real."         },
-  { title:"Multi-sistema",          desc:"D&D 5e, Call of Cthulhu, Ordem Paranormal, Tormenta 20 e Cyberpunk RED — todos disponíveis agora."                     },
+const SYSTEM_TAG: Record<(typeof SYSTEM_ORDER)[number], string> = {
+  dnd: "D&D 5e · 5ª Edição",
+  cthulhu: "7ª Edição",
+  ordem: "Versão 1.3",
+  tormenta: "Edição 2020",
+  cyberpunk: "Night City, 2045",
+  starwars: "Sistema autoral",
+};
+
+const HOW_IT_WORKS: { icon: IconName; title: string; desc: string }[] = [
+  { icon:"userPlus", title:"Crie sua conta",     desc:"Cadastro gratuito em segundos. Sem cartão de crédito." },
+  { icon:"book",     title:"Escolha o sistema",  desc:"6 sistemas disponíveis — D&D, Cthulhu, Ordem, Tormenta, Cyberpunk ou Star Wars." },
+  { icon:"scroll",   title:"Monte sua ficha",    desc:"Preencha os dados do personagem. As mecânicas são calculadas sozinhas." },
+  { icon:"share",    title:"Jogue e compartilhe", desc:"Role dados, acompanhe recursos e compartilhe a ficha com seu grupo." },
 ];
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -129,7 +146,10 @@ export function HomeClient({ session }: Props) {
   const isAuthed = !!session?.user;
   const userName = session?.user?.name ?? session?.user?.email ?? "Aventureiro";
 
-  const [char,         setChar]         = useState<Char | null>(null);
+  // Começa em um personagem fixo: o visual do herói precisa existir já no HTML
+  // do servidor, senão a metade direita nasce vazia e "pula" depois da
+  // hidratação. O sorteio só vale para quem está logado.
+  const [char,         setChar]         = useState<Char>(CHARACTERS[0]);
   const [classIdx,     setClassIdx]     = useState(0);
   const [classVisible, setClassVisible] = useState(true);
   const [statuses,     setStatuses]     = useState<typeof STATUS_POOL>([]);
@@ -140,71 +160,66 @@ export function HomeClient({ session }: Props) {
   // calculados no render, o HTML do servidor divergiria do da hidratação.
   // Este é o caso em que o setState dentro do efeito é a solução correta.
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setChar(CHARACTERS[randomInt(CHARACTERS.length)]);
-    setStatuses(pickRandom(STATUS_POOL, 3));
-    setFlavor(FLAVOR_TEXTS[randomInt(FLAVOR_TEXTS.length)]);
-    setTimeData(getTimeData());
-  }, []);
+    if (isAuthed) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setChar(CHARACTERS[randomInt(CHARACTERS.length)]);
+      setStatuses(pickRandom(STATUS_POOL, 3));
+      setFlavor(FLAVOR_TEXTS[randomInt(FLAVOR_TEXTS.length)]);
+      setTimeData(getTimeData());
+    }
+  }, [isAuthed]);
 
   useEffect(() => {
+    if (!isAuthed) return;
     const cycle = setInterval(() => {
       setClassVisible(false);
       setTimeout(() => { setClassIdx((i) => (i + 1) % CLASS_CYCLE.length); setClassVisible(true); }, 280);
     }, 2400);
     return () => clearInterval(cycle);
-  }, []);
+  }, [isAuthed]);
 
   return (
     <div style={{ minHeight:"100vh", background:"transparent", overflowX:"hidden" }}>
       <TopNav isAuthed={isAuthed} userName={userName} />
 
       <main id="conteudo">
-      <section style={{ position:"relative", minHeight:"100vh", display:"flex", alignItems:"center", overflow:"hidden" }}>
-        <Background isAuthed={isAuthed} />
+        <section className="home-hero">
+          <Background isAuthed={isAuthed} />
 
-        <div style={{ maxWidth:1160, margin:"0 auto", width:"100%", padding:"120px 28px 80px", display:"grid", gridTemplateColumns:"1fr auto", gap:56, alignItems:"center" }}>
-          <div style={{ display:"flex", flexDirection:"column", gap:0, maxWidth:600 }}>
-            {isAuthed ? (
-              <AuthedHero
-                name={userName}
-                classText={CLASS_CYCLE[classIdx]}
-                classVisible={classVisible}
-                statuses={statuses}
-                flavor={flavor}
-                timeData={timeData}
-              />
-            ) : (
-              <PublicContent classText={CLASS_CYCLE[classIdx]} classVisible={classVisible} />
-            )}
+          <div className="home-wrap home-hero__grid" style={{ width:"100%", position:"relative" }}>
+            <div className="home-hero__text">
+              {isAuthed ? (
+                <AuthedHero
+                  name={userName}
+                  classText={CLASS_CYCLE[classIdx]}
+                  classVisible={classVisible}
+                  statuses={statuses}
+                  flavor={flavor}
+                  timeData={timeData}
+                />
+              ) : (
+                <PublicContent />
+              )}
+            </div>
+
+            <HeroVisual char={char} />
           </div>
+        </section>
 
-          <div className="hidden lg:flex" style={{ justifyContent:"center", flexShrink:0, position:"relative" }}>
-            {char && (
-              <>
-                <SheetCard char={char} />
-              </>
-            )}
-          </div>
-        </div>
-
-        <div aria-hidden style={{ position:"absolute", bottom:0, left:0, right:0, height:160, pointerEvents:"none", background:"linear-gradient(to bottom, transparent, var(--bg))" }} />
-      </section>
-
-      {isAuthed && <QuestBoard />}
-      {isAuthed && <SystemsShowcase />}
-
-      {!isAuthed && (
-        <>
-          <StatsStrip />
-          <AboutSection />
-          <DemoSection />
-          <FeaturesSection />
-          <SystemsSection />
-          <CtaSection />
-        </>
-      )}
-
+        {isAuthed ? (
+          <>
+            <QuestBoard />
+            <SystemsSection />
+          </>
+        ) : (
+          <>
+            <DemoSection />
+            <SystemsSection />
+            <FeaturesSection />
+            <HowSection />
+            <CtaSection />
+          </>
+        )}
       </main>
 
       <SiteFooter isAuthed={isAuthed} />
@@ -241,7 +256,7 @@ function AuthedHero({ name, classText, classVisible, statuses, flavor, timeData 
   return (
     <>
       <div className="anim-fade-up" style={{ animationDelay:"0s", display:"inline-flex", alignItems:"center", gap:8, padding:"6px 14px", background:"rgba(168,85,247,0.1)", border:"1px solid rgba(168,85,247,0.28)", borderRadius:"var(--radius-full)", alignSelf:"flex-start", marginBottom:22 }}>
-        <span style={{ fontSize:"0.72rem", fontWeight:700, color:"#c084fc", letterSpacing:"0.06em" }}>{timeData.period} · {timeData.greeting}</span>
+        <span style={{ fontSize:"var(--fs-12)", fontWeight:700, color:"#c084fc", letterSpacing:"0.06em" }}>{timeData.period} · {timeData.greeting}</span>
       </div>
 
       <h1 style={{ fontFamily:"var(--font-cinzel), serif", fontSize:"clamp(2rem,4vw,3.4rem)", fontWeight:700, lineHeight:1.1, letterSpacing:"-0.01em", color:"var(--text)", marginBottom:6, minHeight:"3.8rem" }}>
@@ -252,29 +267,29 @@ function AuthedHero({ name, classText, classVisible, statuses, flavor, timeData 
       </h1>
 
       <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:20, height:34, overflow:"hidden" }}>
-        <span style={{ fontSize:"0.95rem", color:"var(--text-muted)" }}>Hoje você é um</span>
-        <span style={{ fontFamily:"var(--font-cinzel), serif", fontSize:"1rem", fontWeight:700, color:"var(--accent-light)", transition:"opacity 0.26s, transform 0.26s", opacity:classVisible?1:0, transform:classVisible?"translateY(0)":"translateY(-8px)", display:"inline-block" }}>
+        <span style={{ fontSize:"var(--fs-16)", color:"var(--text-muted)" }}>Hoje você é um</span>
+        <span style={{ fontFamily:"var(--font-cinzel), serif", fontSize:"var(--fs-18)", fontWeight:700, color:"var(--accent-light)", transition:"opacity 0.26s, transform 0.26s", opacity:classVisible?1:0, transform:classVisible?"translateY(0)":"translateY(-8px)", display:"inline-block" }}>
           {classText}
         </span>
       </div>
 
       {flavor && (
-        <p className="anim-fade-up" style={{ animationDelay:"0.6s", fontSize:"0.9rem", color:"var(--text-muted)", fontStyle:"italic", marginBottom:24, borderLeft:"2px solid var(--accent)", paddingLeft:12, lineHeight:1.6, maxWidth:400 }}>
+        <p className="anim-fade-up" style={{ animationDelay:"0.6s", fontSize:"var(--fs-14)", color:"var(--text-muted)", fontStyle:"italic", marginBottom:24, borderLeft:"2px solid var(--accent)", paddingLeft:12, lineHeight:1.6, maxWidth:400 }}>
           &ldquo;{flavor}&rdquo;
         </p>
       )}
 
       <div className="anim-fade-up" style={{ animationDelay:"0.8s", display:"flex", flexWrap:"wrap", gap:7, marginBottom:28 }}>
         {statuses.map((s) => (
-          <span key={s.label} style={{ display:"inline-flex", alignItems:"center", padding:"4px 12px", borderRadius:"var(--radius-full)", background:s.bg, border:`1px solid ${s.color}44`, fontSize:"0.72rem", fontWeight:700, color:s.color, letterSpacing:"0.04em" }}>
+          <span key={s.label} style={{ display:"inline-flex", alignItems:"center", padding:"4px 12px", borderRadius:"var(--radius-full)", background:s.bg, border:`1px solid ${s.color}44`, fontSize:"var(--fs-12)", fontWeight:700, color:s.color, letterSpacing:"0.04em" }}>
             {s.label}
           </span>
         ))}
       </div>
 
       <div className="anim-fade-up" style={{ animationDelay:"1s", display:"flex", flexWrap:"wrap", gap:12 }}>
-        <GoldBtn href="/dashboard">Laboratório</GoldBtn>
-        <GhostBtn href="#systems">Ver sistemas</GhostBtn>
+        <Button href="/dashboard" size="lg" className="home-cta" iconRight="arrowRight">Laboratório</Button>
+        <Button href="#systems" variant="secondary" size="lg">Ver sistemas</Button>
       </div>
     </>
   );
@@ -282,332 +297,127 @@ function AuthedHero({ name, classText, classVisible, statuses, flavor, timeData 
 
 // ── Public hero ───────────────────────────────────────────────────────────────
 
-function PublicContent({ classText, classVisible }: { classText: string; classVisible: boolean }) {
+function PublicContent() {
   return (
     <>
-      <div className="anim-fade-up" style={{ animationDelay:"0.05s", display:"inline-flex", alignItems:"center", gap:8, padding:"6px 16px", background:"var(--accent-dim)", border:"1px solid var(--border-accent)", borderRadius:"var(--radius-full)", alignSelf:"flex-start", marginBottom:28 }}>
-        <span style={{ fontSize:"0.72rem", fontWeight:700, color:"var(--accent-light)", letterSpacing:"0.06em" }}>5 sistemas de RPG · D&amp;D · Cthulhu · Ordem · Tormenta · Cyberpunk</span>
-      </div>
+      <span className="ui-badge ui-badge--accent anim-fade-up" style={{ animationDelay:"0.05s", marginBottom:24 }}>
+        <Icon name="sparkles" size={16} />Fichas de RPG para vários sistemas
+      </span>
 
       <h1 className="anim-fade-up" style={{ animationDelay:"0.12s", fontFamily:"var(--font-cinzel), serif", fontSize:"clamp(2.4rem,4.8vw,4rem)", fontWeight:700, lineHeight:1.08, letterSpacing:"-0.01em", color:"var(--text)", marginBottom:20 }}>
         Forje o seu<br />
         <span className="text-shimmer">Personagem.</span>
       </h1>
 
-      <div className="anim-fade-up" style={{ animationDelay:"0.2s", display:"flex", alignItems:"center", gap:10, marginBottom:22, height:36, overflow:"hidden" }}>
-        <span style={{ fontSize:"1rem", color:"var(--text-muted)" }}>Você é um</span>
-        <span style={{ fontFamily:"var(--font-cinzel), serif", fontSize:"1.1rem", fontWeight:700, color:"var(--accent-light)", transition:"opacity 0.28s, transform 0.28s", opacity:classVisible?1:0, transform:classVisible?"translateY(0)":"translateY(-8px)", display:"inline-block" }}>
-          {classText}
-        </span>
-      </div>
-
-      <p className="anim-fade-up" style={{ animationDelay:"0.28s", fontSize:"clamp(0.95rem,1.6vw,1.05rem)", color:"var(--text-muted)", lineHeight:1.8, maxWidth:480, marginBottom:36 }}>
+      <p className="anim-fade-up" style={{ animationDelay:"0.2s", fontSize:"var(--fs-18)", color:"var(--text-muted)", lineHeight:1.7, maxWidth:500, marginBottom:32 }}>
         Crie e gerencie fichas de personagem para os principais sistemas de RPG.
         Mecânicas calculadas automaticamente, modo interativo de jogo e tudo salvo na nuvem.
       </p>
 
-      <div className="anim-fade-up" style={{ animationDelay:"0.36s", display:"flex", flexWrap:"wrap", gap:12, marginBottom:20 }}>
-        <GoldBtn href="/register">Começar gratuitamente</GoldBtn>
-        <GhostBtn href="#features">Ver recursos</GhostBtn>
+      <div className="anim-fade-up" style={{ animationDelay:"0.28s", display:"flex", flexWrap:"wrap", gap:12 }}>
+        <Button href="/register" size="lg" className="home-cta" iconRight="arrowRight">Começar gratuitamente</Button>
+        <Button href="#demo" variant="secondary" size="lg">Experimentar agora</Button>
       </div>
 
-      <p className="anim-fade-up" style={{ animationDelay:"0.42s", fontSize:"0.76rem", color:"var(--text-subtle)" }}>
-        Gratuito · Sem cartão de crédito · Qualquer dispositivo
-      </p>
+      <div className="home-hero__stats anim-fade-up" style={{ animationDelay:"0.36s" }}>
+        <div className="home-hero__stat"><strong>6</strong><span>sistemas de RPG</span></div>
+        <div className="home-hero__stat"><strong>Grátis</strong><span>sem cartão de crédito</span></div>
+        <div className="home-hero__stat"><strong>Nuvem</strong><span>qualquer dispositivo</span></div>
+      </div>
     </>
   );
 }
 
-// ── Floating character card ───────────────────────────────────────────────────
+// ── Visual do produto (herói) ─────────────────────────────────────────────────
+
+function HeroVisual({ char }: { char: Char }) {
+  // O recorte de rolagem usa a primeira perícia da própria ficha: o número bate
+  // com o que está no cartão ao lado, em vez de ser um texto solto.
+  const skill = char.skills[0];
+  const dice = 14;
+  const total = dice + (parseInt(skill.mod, 10) || 0);
+
+  return (
+    <div className="hv">
+      <SheetCard char={char} />
+      <div className="hv__chip hv__chip--saved float" aria-hidden>
+        <Icon name="cloud" size={16} />Salvo na nuvem
+      </div>
+      <div className="hv__chip hv__chip--roll float" style={{ animationDelay:"1.2s" }} aria-hidden>
+        <span className="hv__roll-n">{total}</span>
+        <span className="hv__roll-t"><b>{skill.name}</b>d20 ({dice}) {skill.mod}</span>
+      </div>
+    </div>
+  );
+}
 
 function SheetCard({ char }: { char: Char }) {
   const pct = Math.round((char.hp / char.hpMax) * 100);
   return (
-    <div className="float anim-scale-in" style={{ animationDelay:"0.4s", background:"var(--surface)", border:"1px solid var(--border)", borderRadius:"var(--radius-xl)", padding:"24px", width:320, boxShadow:"0 32px 80px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.04) inset, 0 0 50px rgba(201,148,31,0.08)", backdropFilter:"blur(8px)" }}>
-      <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:18 }}>
-        <div>
-          <div style={{ fontFamily:"var(--font-cinzel), serif", fontSize:"0.98rem", fontWeight:700, color:"var(--text)" }}>{char.name}</div>
-          <div style={{ fontSize:"0.72rem", color:"var(--text-muted)", marginTop:2 }}>{char.subtitle}</div>
+    <Card variant="elevated" className="anim-scale-in" style={{ animationDelay:"0.3s", padding:24, boxShadow:"0 32px 80px rgba(0,0,0,0.55), 0 0 50px var(--accent-glow)" }}>
+      <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:18, gap:12 }}>
+        <div style={{ minWidth:0 }}>
+          <div style={{ fontFamily:"var(--font-cinzel), serif", fontSize:"var(--fs-18)", fontWeight:700, color:"var(--text)" }}>{char.name}</div>
+          <div style={{ fontSize:"var(--fs-13)", color:"var(--text-muted)", marginTop:2 }}>{char.subtitle}</div>
         </div>
-        <div style={{ textAlign:"right" }}>
-          <div style={{ fontSize:"0.6rem", color:"var(--text-subtle)", marginBottom:3 }}>CA</div>
-          <div style={{ width:36, height:36, background:"var(--accent-dim)", border:"1px solid var(--border-accent)", borderRadius:"var(--radius)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:"0.88rem", fontWeight:700, color:"var(--accent-light)" }}>{char.ac}</div>
+        <div style={{ textAlign:"center", flexShrink:0 }}>
+          <div style={{ fontSize:"var(--fs-12)", color:"var(--text-subtle)", marginBottom:3 }}>CA</div>
+          <div style={{ width:40, height:40, background:"var(--accent-dim)", border:"1px solid var(--border-accent)", borderRadius:"var(--r-md)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:"var(--fs-16)", fontWeight:700, color:"var(--accent-light)" }}>{char.ac}</div>
         </div>
       </div>
 
       <div style={{ marginBottom:18 }}>
-        <div style={{ display:"flex", justifyContent:"space-between", marginBottom:5 }}>
-          <span style={{ fontSize:"0.68rem", color:"var(--text-subtle)", fontWeight:600, letterSpacing:"0.06em" }}>PONTOS DE VIDA</span>
-          <span style={{ fontSize:"0.76rem", fontWeight:700, color:char.hpColor }}>{char.hp} / {char.hpMax}</span>
+        <div style={{ display:"flex", justifyContent:"space-between", marginBottom:6 }}>
+          <span className="demo-label">Pontos de vida</span>
+          <span style={{ fontSize:"var(--fs-13)", fontWeight:700, color:char.hpColor }}>{char.hp} / {char.hpMax}</span>
         </div>
-        <div style={{ height:5, background:"var(--surface-3)", borderRadius:3, overflow:"hidden" }}>
-          <div style={{ height:"100%", width:`${pct}%`, background:`linear-gradient(90deg, ${char.hpColor}, ${char.hpColor}cc)`, borderRadius:3, transition:"width 0.5s ease" }} />
+        <div style={{ height:6, background:"var(--surface-3)", borderRadius:3, overflow:"hidden" }}>
+          <div style={{ height:"100%", width:`${pct}%`, background:char.hpColor, borderRadius:3 }} />
         </div>
       </div>
 
       <div style={{ display:"grid", gridTemplateColumns:"repeat(3, 1fr)", gap:8, marginBottom:18 }}>
         {char.stats.map((s) => (
-          <div key={s.abbr} style={{ background:"var(--surface-2)", border:"1px solid var(--border)", borderRadius:"var(--radius)", padding:"10px 0", textAlign:"center" }}>
-            <div style={{ fontSize:"0.58rem", color:"var(--text-subtle)", letterSpacing:"0.08em", marginBottom:3 }}>{s.abbr}</div>
-            <div style={{ fontFamily:"var(--font-cinzel), serif", fontSize:"1.15rem", fontWeight:700, color:"var(--text)", lineHeight:1 }}>{s.score}</div>
-            <div style={{ fontSize:"0.7rem", color:"var(--accent-light)", fontWeight:600, marginTop:2 }}>{s.mod}</div>
+          <div key={s.abbr} style={{ background:"var(--surface-2)", border:"1px solid var(--border)", borderRadius:"var(--r-md)", padding:"10px 0", textAlign:"center" }}>
+            <div style={{ fontSize:"var(--fs-12)", color:"var(--text-subtle)", letterSpacing:"0.08em", marginBottom:3 }}>{s.abbr}</div>
+            <div style={{ fontFamily:"var(--font-cinzel), serif", fontSize:"var(--fs-22)", fontWeight:700, color:"var(--text)", lineHeight:1 }}>{s.score}</div>
+            <div style={{ fontSize:"var(--fs-13)", color:"var(--accent-light)", fontWeight:600, marginTop:3 }}>{s.mod}</div>
           </div>
         ))}
       </div>
 
-      <div style={{ display:"flex", flexDirection:"column", gap:6, marginBottom:16 }}>
+      <div style={{ display:"flex", flexDirection:"column", gap:8, marginBottom:16 }}>
         {char.skills.map((sk) => (
           <div key={sk.name} style={{ display:"flex", alignItems:"center", justifyContent:"space-between" }}>
-            <div style={{ display:"flex", alignItems:"center", gap:7 }}>
-              <div style={{ width:7, height:7, borderRadius:"50%", background:sk.prof?"var(--accent)":"var(--surface-3)", border:sk.prof?"none":"1px solid var(--border)", flexShrink:0 }} />
-              <span style={{ fontSize:"0.76rem", color:"var(--text-muted)" }}>{sk.name}</span>
+            <div style={{ display:"flex", alignItems:"center", gap:8 }}>
+              <div style={{ width:8, height:8, borderRadius:"50%", background:sk.prof?"var(--accent)":"var(--surface-3)", border:sk.prof?"none":"1px solid var(--border)", flexShrink:0 }} />
+              <span style={{ fontSize:"var(--fs-13)", color:"var(--text-muted)" }}>{sk.name}</span>
             </div>
-            <span style={{ fontSize:"0.78rem", fontWeight:700, color:sk.prof?"var(--accent-light)":"var(--text-muted)" }}>{sk.mod}</span>
+            <span style={{ fontSize:"var(--fs-13)", fontWeight:700, color:sk.prof?"var(--accent-light)":"var(--text-muted)" }}>{sk.mod}</span>
           </div>
         ))}
       </div>
 
       <div style={{ borderTop:"1px solid var(--border)", paddingTop:14, display:"flex", alignItems:"center", justifyContent:"space-between" }}>
-        <span style={{ fontSize:"0.66rem", color:"var(--text-subtle)" }}>D&amp;D 5e</span>
-        <div style={{ padding:"3px 10px", background:"var(--accent-dim)", border:"1px solid var(--border-accent)", borderRadius:"var(--radius-full)", fontSize:"0.62rem", fontWeight:700, color:"var(--accent-light)", letterSpacing:"0.05em" }}>{char.badge}</div>
+        <span style={{ fontSize:"var(--fs-12)", color:"var(--text-subtle)" }}>D&amp;D 5e</span>
+        <span className="ui-badge ui-badge--accent">{char.badge}</span>
       </div>
-    </div>
+    </Card>
   );
 }
-
-// ── Floating d20 (authed only) ────────────────────────────────────────────────
-
 
 // ── Quest board (authed) ──────────────────────────────────────────────────────
 
 function QuestBoard() {
   return (
-    <section style={{ maxWidth:1060, margin:"0 auto", padding:"0 28px 100px" }}>
-      <div style={{ display:"flex", alignItems:"center", gap:14, marginBottom:28 }}>
-        <div style={{ flex:1, height:1, background:"linear-gradient(to right, transparent, var(--border))" }} />
-        <div style={{ display:"flex", alignItems:"center", gap:10, padding:"8px 20px", background:"var(--surface)", border:"1px solid var(--border-accent)", borderRadius:"var(--radius-full)" }}>
-          <span style={{ fontFamily:"var(--font-cinzel), serif", fontSize:"0.78rem", fontWeight:700, color:"var(--accent-light)", letterSpacing:"0.1em", textTransform:"uppercase" }}>Quadro de Missões</span>
-        </div>
-        <div style={{ flex:1, height:1, background:"linear-gradient(to left, transparent, var(--border))" }} />
-      </div>
-
-      <div style={{ display:"grid", gridTemplateColumns:"minmax(0, 520px)", gap:20, justifyContent:"center" }}>
-        {QUESTS.map((q) => <QuestCard key={q.title} quest={q} />)}
-      </div>
-
-      <p style={{ textAlign:"center", fontSize:"0.72rem", color:"var(--text-subtle)", marginTop:32, fontStyle:"italic" }}>
-        Toda grande jornada começa com o primeiro rolo de dados. — Livro dos Aventureiros, Cap. 1
-      </p>
-    </section>
-  );
-}
-
-// ── Systems Showcase (authed) ─────────────────────────────────────────────────
-
-const SHOWCASE_SYSTEMS = [
-  { id:"dnd",      name:"Dungeons & Dragons", label:"D&D 5e",            image:dndImg,      color:"#c9941f", dot:"#4ade80", statusLabel:"Disponível",         available:true  },
-  { id:"cthulhu",  name:"Call of Cthulhu",   label:"CoC 7ª Ed.",        image:cthulhuImg,  color:"#6b7a3a", dot:"#4ade80", statusLabel:"Disponível",         available:true  },
-  { id:"ordem",    name:"Ordem Paranormal",   label:"OP RPG",            image:ordemImg,    color:"#b0b8c8", dot:"#4ade80", statusLabel:"Disponível",         available:true  },
-  { id:"tormenta", name:"Tormenta 20",        label:"T20",               image:tormentaImg, color:"#a01818", dot:"#4ade80", statusLabel:"Disponível",         available:true  },
-  { id:"cyberpunk", name:"Cyberpunk RED",     label:"Night City 2045",   image:cyberpunkImg, color:"#a855f7", dot:"#4ade80", statusLabel:"Disponível",         available:true  },
-];
-
-function SystemsShowcase() {
-  return (
-    <section id="systems" style={{ maxWidth:1060, margin:"0 auto", padding:"0 28px 100px" }}>
-      {/* Header divider */}
-      <div style={{ display:"flex", alignItems:"center", gap:14, marginBottom:28 }}>
-        <div style={{ flex:1, height:1, background:"linear-gradient(to right, transparent, var(--border))" }} />
-        <div style={{ display:"flex", alignItems:"center", gap:10, padding:"8px 20px", background:"var(--surface)", border:"1px solid var(--border)", borderRadius:"var(--radius-full)" }}>
-          <span style={{ fontFamily:"var(--font-cinzel), serif", fontSize:"0.78rem", fontWeight:700, color:"var(--text-muted)", letterSpacing:"0.1em", textTransform:"uppercase" }}>Sistemas</span>
-        </div>
-        <div style={{ flex:1, height:1, background:"linear-gradient(to left, transparent, var(--border))" }} />
-      </div>
-
-      {/* Cards grid */}
-      <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(220px, 1fr))", gap:16 }}>
-        {SHOWCASE_SYSTEMS.map((s) => (
-          <Link key={s.id} href={`/system/${s.id}`} style={{ textDecoration:"none" }}>
-            <div
-              style={{ display:"flex", flexDirection:"column", borderRadius:"var(--radius-xl)", overflow:"hidden", background:"var(--surface)", border:"1px solid var(--border)", transition:"border-color 0.2s, transform 0.2s, box-shadow 0.2s" }}
-              onMouseEnter={(e) => { const el=e.currentTarget; el.style.borderColor=s.color+"66"; el.style.transform="translateY(-3px)"; el.style.boxShadow=`0 12px 32px rgba(0,0,0,0.4), 0 0 0 1px ${s.color}33`; }}
-              onMouseLeave={(e) => { const el=e.currentTarget; el.style.borderColor="var(--border)"; el.style.transform="translateY(0)"; el.style.boxShadow="none"; }}
-            >
-              {/* Image */}
-              {/* Quadrado, não altura fixa: a arte é 1/1, então a moldura quadrada mostra
-                  a ilustração inteira. Com `height: 200` sobre largura fluida, a
-                  fração visível ia de 64% a 84% conforme a janela — redimensionar
-                  o navegador revelava e escondia faixa de imagem. */}
-              <div style={{ position:"relative", width:"100%", aspectRatio:"1 / 1", borderRadius:"var(--radius-xl) var(--radius-xl) 0 0", overflow:"hidden" }}>
-                <Image src={s.image} alt={s.name} fill style={{ objectFit:"cover", objectPosition:"center top", filter: s.available ? "none" : "grayscale(40%) brightness(0.7)" }} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 320px" />
-                <div style={{ position:"absolute", inset:0, background:"linear-gradient(to bottom, rgba(7,9,15,0.05) 0%, rgba(7,9,15,0.65) 100%)" }} />
-                <div style={{ position:"absolute", bottom:10, left:12 }}>
-                  <span style={{ fontSize:"0.6rem", fontWeight:700, color: s.available ? "#4ade80" : "var(--text-subtle)", letterSpacing:"0.08em", textTransform:"uppercase", background:"rgba(7,9,15,0.7)", padding:"3px 8px", borderRadius:"var(--radius-full)", border:`1px solid ${s.available ? "#4ade8033" : "var(--border)"}` }}>
-                    {s.statusLabel}
-                  </span>
-                </div>
-              </div>
-
-              {/* Info */}
-              <div style={{ padding:"14px 16px", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
-                <div>
-                  <p style={{ fontFamily:"var(--font-cinzel), serif", fontSize:"0.82rem", fontWeight:700, color:"var(--text)", margin:0, marginBottom:2 }}>{s.name}</p>
-                  <p style={{ fontSize:"0.7rem", color:"var(--text-subtle)", margin:0 }}>{s.label}</p>
-                </div>
-                <span style={{ fontSize:"0.85rem", color: s.available ? s.color : "var(--text-subtle)" }}>→</span>
-              </div>
-            </div>
-          </Link>
-        ))}
-      </div>
-
-      <p style={{ textAlign:"center", fontSize:"0.72rem", color:"var(--text-subtle)", marginTop:24, fontStyle:"italic" }}>
-        Clique em qualquer sistema para conhecer seu universo e mecânicas.
-      </p>
-    </section>
-  );
-}
-
-function QuestCard({ quest }: { quest: typeof QUESTS[number] }) {
-  const [hovered, setHovered] = useState(false);
-  const diffStars = Array.from({ length: 3 }, (_, i) => i < quest.diff);
-
-  return (
-    <Link
-      href={quest.href}
-      style={{ textDecoration:"none", display:"block" }}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-    >
-      <div style={{
-        position:"relative", padding:"26px 22px 22px",
-        background: quest.accent
-          ? "linear-gradient(135deg, rgba(201,148,31,0.12) 0%, rgba(201,148,31,0.04) 100%)"
-          : "linear-gradient(135deg, rgba(21,28,40,1) 0%, rgba(16,21,31,1) 100%)",
-        border: `1px solid ${quest.accent ? "rgba(201,148,31,0.4)" : "rgba(255,255,255,0.07)"}`,
-        borderRadius:"var(--radius-xl)",
-        boxShadow: hovered
-          ? quest.accent ? "0 20px 48px rgba(0,0,0,0.5), 0 0 32px rgba(201,148,31,0.18)" : "0 20px 48px rgba(0,0,0,0.5)"
-          : quest.accent ? "0 8px 24px rgba(0,0,0,0.3), 0 0 20px rgba(201,148,31,0.1)"   : "0 4px 16px rgba(0,0,0,0.25)",
-        transform: hovered ? "translateY(-4px) scale(1.01)" : "translateY(0) scale(1)",
-        transition:"all 0.22s cubic-bezier(0.16,1,0.3,1)",
-        cursor:"pointer", overflow:"hidden",
-      }}>
-        <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:14 }}>
-          <span style={{ fontSize:"0.6rem", fontWeight:700, color: quest.accent ? "var(--accent)" : "var(--text-subtle)", letterSpacing:"0.12em", textTransform:"uppercase" }}>
-            {quest.type}
-          </span>
-          <div style={{ display:"flex", gap:3 }}>
-            {diffStars.map((filled, i) => (
-              <span key={i} style={{ fontSize:"0.7rem", color: filled ? "var(--accent)" : "var(--surface-3)" }}>★</span>
-            ))}
-          </div>
-        </div>
-
-        <h3 style={{ fontFamily:"var(--font-cinzel), serif", fontSize:"0.95rem", fontWeight:700, color: quest.accent ? "var(--accent-light)" : "var(--text)", lineHeight:1.2, marginBottom:12 }}>
-          {quest.title}
-        </h3>
-
-        <p style={{ fontSize:"0.8rem", color:"var(--text-muted)", lineHeight:1.65, marginBottom:18 }}>
-          {quest.desc}
-        </p>
-
-        <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", paddingTop:14, borderTop:`1px solid ${quest.accent ? "rgba(201,148,31,0.2)" : "var(--border)"}` }}>
-          <span style={{ fontSize:"0.68rem", color:"var(--text-subtle)" }}>{quest.reward}</span>
-          <span style={{ fontSize:"0.78rem", fontWeight:700, color: quest.accent ? "var(--accent-light)" : "var(--text-muted)", display:"flex", alignItems:"center", gap:4 }}>
-            Aceitar
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6h8M6 2l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
-          </span>
-        </div>
-      </div>
-    </Link>
-  );
-}
-
-// ── Stats strip ───────────────────────────────────────────────────────────────
-
-const STRIP_SYSTEMS = [
-  { id:"dnd",      name:"D&D 5e",           image:dndImg,      color:"#c9941f", dot:"#4ade80", statusLabel:"Disponível"         },
-  { id:"cthulhu",  name:"Call of Cthulhu",  image:cthulhuImg,  color:"#6b7a3a", dot:"#4ade80", statusLabel:"Disponível"         },
-  { id:"ordem",    name:"Ordem Paranormal", image:ordemImg,    color:"#b0b8c8", dot:"#4ade80", statusLabel:"Disponível"         },
-  { id:"tormenta", name:"Tormenta 20",      image:tormentaImg, color:"#a01818", dot:"#4ade80", statusLabel:"Disponível"         },
-  { id:"cyberpunk", name:"Cyberpunk RED",    image:cyberpunkImg, color:"#a855f7", dot:"#4ade80", statusLabel:"Disponível"         },
-];
-
-function StatsStrip() {
-  return (
-    <div style={{ padding:"48px 28px 20px" }}>
-      <div className="home-stats-grid" style={{ maxWidth:920, margin:"0 auto", display:"grid", gridTemplateColumns:"repeat(4, 1fr)", gap:16 }}>
-        {STRIP_SYSTEMS.map((s) => (
-          <Link key={s.id} href={`/system/${s.id}`} style={{ textDecoration:"none" }}>
-            <div
-              className="home-stats-card"
-              style={{
-                display:"flex", flexDirection:"column", alignItems:"center", textAlign:"center", gap:10,
-                padding:"20px 12px",
-                background:"var(--surface)",
-                border:"1px solid var(--border)",
-                borderRadius:"var(--radius-xl)",
-                cursor:"pointer",
-                transition:"border-color 0.2s, transform 0.2s, box-shadow 0.2s",
-              }}
-              onMouseEnter={(e) => {
-                const el = e.currentTarget;
-                el.style.borderColor = s.color + "66";
-                el.style.transform = "translateY(-3px)";
-                el.style.boxShadow = `0 10px 28px rgba(0,0,0,0.45), 0 0 0 1px ${s.color}33`;
-              }}
-              onMouseLeave={(e) => {
-                const el = e.currentTarget;
-                el.style.borderColor = "var(--border)";
-                el.style.transform = "translateY(0)";
-                el.style.boxShadow = "none";
-              }}
-            >
-              <div className="home-stats-card-img" style={{ width:72, height:72, borderRadius:"var(--radius-lg)", overflow:"hidden", flexShrink:0, position:"relative" }}>
-                <Image src={s.image} alt={s.name} fill style={{ objectFit:"cover" }} sizes="72px" />
-              </div>
-              <span style={{ fontFamily:"var(--font-cinzel), serif", fontSize:"0.92rem", fontWeight:700, color:"var(--text)", lineHeight:1.25 }}>
-                {s.name}
-              </span>
-              <div style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:6 }}>
-                <div style={{ width:7, height:7, borderRadius:"50%", background:s.dot, flexShrink:0 }} />
-                <span style={{ fontSize:"0.72rem", fontWeight:700, color:s.dot }}>{s.statusLabel}</span>
-              </div>
-            </div>
-          </Link>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-// ── Features ──────────────────────────────────────────────────────────────────
-
-function FeaturesSection() {
-  return (
-    <section id="features" style={{ padding:"48px 28px 20px" }}>
-      <div style={{ maxWidth:1060, margin:"0 auto" }}>
-        <div style={{ textAlign:"center", marginBottom:56 }}>
-          <p className="section-label" style={{ marginBottom:12 }}>Recursos</p>
-          <h2 style={{ fontFamily:"var(--font-cinzel), serif", fontSize:"clamp(1.6rem,3vw,2.4rem)", fontWeight:700, color:"var(--text)" }}>
-            Tudo que um aventureiro precisa
-          </h2>
-          <p style={{ fontSize:"0.95rem", color:"var(--text-muted)", marginTop:12, maxWidth:440, margin:"12px auto 0" }}>
-            Desenvolvido do zero para jogadores reais, com as regras que importam.
-          </p>
-        </div>
-        <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill, minmax(300px, 1fr))", gap:20 }}>
-          {FEATURES.map((f) => (
-            <div key={f.title}
-              style={{ background:"var(--surface)", border:"1px solid var(--border)", borderRadius:"var(--radius-xl)", padding:"28px 24px", display:"flex", flexDirection:"column", gap:12, transition:"border-color 0.2s, transform 0.2s, box-shadow 0.2s" }}
-              onMouseEnter={(e) => { const el=e.currentTarget; el.style.borderColor="var(--border-accent)"; el.style.transform="translateY(-3px)"; el.style.boxShadow="0 16px 40px rgba(0,0,0,0.3)"; }}
-              onMouseLeave={(e) => { const el=e.currentTarget; el.style.borderColor="var(--border)"; el.style.transform="translateY(0)"; el.style.boxShadow="none"; }}>
-              <h3 style={{ fontFamily:"var(--font-cinzel), serif", fontSize:"0.92rem", fontWeight:700, color:"var(--text)" }}>{f.title}</h3>
-              <p style={{ fontSize:"0.84rem", color:"var(--text-muted)", lineHeight:1.65 }}>{f.desc}</p>
-            </div>
-          ))}
-        </div>
+    <section className="home-sec home-sec--tight">
+      <div className="home-wrap">
+        <Link href={QUEST.href} className="ui-card ui-card--interactive home-quest">
+          <span className="ui-eyebrow" style={{ marginBottom:0 }}>{QUEST.type}</span>
+          <h2 className="home-quest__title">{QUEST.title}</h2>
+          <p className="home-quest__desc">{QUEST.desc}</p>
+          <span className="home-quest__go">{QUEST.reward}<Icon name="arrowRight" size={16} /></span>
+        </Link>
       </div>
     </section>
   );
@@ -616,35 +426,35 @@ function FeaturesSection() {
 // ── Systems ───────────────────────────────────────────────────────────────────
 
 function SystemsSection() {
-  const systems = [
-    { id:"dnd",      name:"D&D 5e",              status:"Disponível", statusColor:"#4ade80" },
-    { id:"cthulhu",  name:"Call of Cthulhu",     status:"Disponível", statusColor:"#4ade80" },
-    { id:"ordem",    name:"Ordem Paranormal",    status:"Disponível", statusColor:"#4ade80" },
-    { id:"tormenta", name:"Tormenta 20",         status:"Disponível", statusColor:"#4ade80" },
-    { id:"cyberpunk", name:"Cyberpunk RED",      status:"Disponível", statusColor:"#4ade80" },
-  ];
   return (
-    <section id="systems" style={{ padding:"48px 28px 20px" }}>
-      <div style={{ maxWidth:1060, margin:"0 auto" }}>
-        <div style={{ textAlign:"center", marginBottom:48 }}>
-          <p className="section-label" style={{ marginBottom:12 }}>Sistemas</p>
-          <h2 style={{ fontFamily:"var(--font-cinzel), serif", fontSize:"clamp(1.5rem,2.8vw,2.2rem)", fontWeight:700, color:"var(--text)" }}>Multi-sistema</h2>
-          <p style={{ fontSize:"0.9rem", color:"var(--text-muted)", marginTop:12, maxWidth:440, margin:"12px auto 0" }}>
-            5 sistemas prontos pra jogar. Clique em qualquer um pra conhecer o universo e as mecânicas.
-          </p>
+    <section id="systems" className="home-sec">
+      <div className="home-wrap">
+        <div className="home-sec__head">
+          <p className="ui-eyebrow">Sistemas</p>
+          <h2 className="home-sec__title">Um laboratório, seis sistemas</h2>
+          <p className="home-sec__sub">Cada sistema com suas próprias mecânicas e atributos. Abra o guia de qualquer um para conhecer o universo.</p>
         </div>
-        <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill, minmax(190px, 1fr))", gap:16 }}>
-          {systems.map((s) => (
-            <Link key={s.id} href={`/system/${s.id}`} style={{ textDecoration:"none" }}>
-              <div
-                style={{ background:"var(--surface)", border:"1px solid var(--border)", borderRadius:"var(--radius-xl)", padding:"24px 20px", textAlign:"center", display:"flex", flexDirection:"column", alignItems:"center", gap:10, cursor:"pointer", transition:"border-color 0.2s, transform 0.2s, box-shadow 0.2s" }}
-                onMouseEnter={(e) => { const el=e.currentTarget; el.style.borderColor="var(--border-accent)"; el.style.transform="translateY(-3px)"; el.style.boxShadow="0 14px 32px rgba(0,0,0,0.35)"; }}
-                onMouseLeave={(e) => { const el=e.currentTarget; el.style.borderColor="var(--border)"; el.style.transform="translateY(0)"; el.style.boxShadow="none"; }}
-              >
-                <p style={{ fontFamily:"var(--font-cinzel), serif", fontSize:"0.85rem", fontWeight:700, color:"var(--text)" }}>{s.name}</p>
-                <span style={{ fontSize:"0.64rem", fontWeight:700, color:s.statusColor, padding:"2px 10px", borderRadius:"var(--radius-full)", background:`${s.statusColor}15`, border:`1px solid ${s.statusColor}33` }}>{s.status}</span>
-              </div>
-            </Link>
+
+        <div className="home-systems">
+          {SYSTEM_ORDER.map((id) => (
+            // O wrapper só carrega as variáveis: hover e seta já usam o accent do sistema.
+            <div key={id} style={systemVars(id)}>
+              <Card variant="interactive" padding="none">
+                <Link href={`/system/${id}`} className="home-sys">
+                  <div className="home-sys__art">
+                    <Image src={SYSTEM_ART[id]} alt="" fill style={{ objectFit:"cover", objectPosition:"center top" }} sizes="(max-width: 560px) 100vw, (max-width: 1023px) 50vw, 360px" />
+                    <div className="home-sys__shade" aria-hidden />
+                  </div>
+                  <div className="home-sys__body">
+                    <div>
+                      <p className="home-sys__name">{SYSTEM_NAME[id]}</p>
+                      <p className="home-sys__tag">{SYSTEM_TAG[id]}</p>
+                    </div>
+                    <span className="home-sys__go"><Icon name="arrowRight" /></span>
+                  </div>
+                </Link>
+              </Card>
+            </div>
           ))}
         </div>
       </div>
@@ -652,28 +462,48 @@ function SystemsSection() {
   );
 }
 
-// ── About / O que é RPG ───────────────────────────────────────────────────────
+// ── Features ──────────────────────────────────────────────────────────────────
 
-const HOW_IT_WORKS = [
-  { num:"01", icon:"🧙", title:"Crie sua conta",   desc:"Cadastro gratuito em segundos. Sem cartão de crédito." },
-  { num:"02", icon:"📖", title:"Escolha o sistema", desc:"5 sistemas disponíveis — D&D, Cthulhu, Ordem, Tormenta ou Cyberpunk." },
-  { num:"03", icon:"📋", title:"Monte sua ficha",   desc:"Preencha os dados do personagem. As mecânicas são calculadas sozinhas." },
-  { num:"04", icon:"🔗", title:"Jogue e compartilhe", desc:"Role dados, acompanhe recursos e compartilhe a ficha com seu grupo." },
-];
-
-function AboutSection() {
+function FeaturesSection() {
   return (
-    <section id="sobre" style={{ padding:"48px 28px 20px" }}>
-      <div style={{ maxWidth:1060, margin:"0 auto" }}>
-        <div style={{ textAlign:"center", marginBottom:48 }}>
-          <p className="section-label" style={{ marginBottom:12 }}>Sobre</p>
-          <h2 style={{ fontFamily:"var(--font-cinzel), serif", fontSize:"clamp(1.6rem,3vw,2.4rem)", fontWeight:700, color:"var(--text)" }}>
-            O que é RPG de mesa?
-          </h2>
+    <section id="features" className="home-sec home-sec--tight">
+      <div className="home-wrap">
+        <div className="home-sec__head">
+          <h2 className="home-sec__title">Tudo que um aventureiro precisa</h2>
+          <p className="home-sec__sub">Desenvolvido do zero para jogadores reais, com as regras que importam.</p>
         </div>
+        <div className="home-feats">
+          {FEATURES.map((f, i) => (
+            <Card key={f.title} className={`home-feat${i === 0 ? " home-feat--lead" : ""}`}>
+              <span className="home-feat__icon"><Icon name={f.icon} size={i === 0 ? 28 : 20} /></span>
+              {i === 0 && (
+                <div className="home-calc" aria-hidden>
+                  <span className="home-calc__box"><small>FOR</small><b>20</b></span>
+                  <Icon name="arrowRight" />
+                  <span className="home-calc__box home-calc__box--out"><small>MOD</small><b>+5</b></span>
+                  <span>+ proficiência = Atletismo <b style={{ color: "var(--accent-light)" }}>+9</b></span>
+                </div>
+              )}
+              <h3 className="home-feat__title">{f.title}</h3>
+              <p className="home-feat__desc">{f.desc}</p>
+            </Card>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
 
-        <div className="home-about-grid" style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(320px, 1fr))", gap:40, marginBottom:56, alignItems:"start" }}>
-          <p style={{ fontSize:"0.94rem", color:"var(--text-muted)", lineHeight:1.85 }}>
+// ── Como funciona / O que é RPG ──────────────────────────────────────────────
+
+function HowSection() {
+  return (
+    <section id="sobre" className="home-sec home-sec--tight">
+      <div className="home-wrap home-how">
+        <div className="home-how__prose">
+          <p className="ui-eyebrow">Sobre</p>
+          <h2 className="home-sec__title">O que é RPG de mesa?</h2>
+          <p>
             RPG (<em>Role-Playing Game</em>) de mesa é um jogo colaborativo de contar
             histórias. Um grupo de jogadores cria personagens — heróis, investigadores,
             agentes, o que o sistema pedir — e vive aventuras narradas por um Mestre
@@ -682,33 +512,30 @@ function AboutSection() {
             personagens fazem, e os dados determinam se dá certo. Cada mesa conta uma
             história única, que não se repete em lugar nenhum.
           </p>
-          <p style={{ fontSize:"0.94rem", color:"var(--text-muted)", lineHeight:1.85 }}>
+          <p>
             Toda essa criatividade esbarra num problema chato: papelada. Cada sistema
             tem sua própria ficha, suas próprias contas, suas próprias regras de bônus
-            e penalidade. O <strong style={{ color:"var(--text)" }}>RPG Lab</strong> existe
+            e penalidade. O <strong>RPG Lab</strong> existe
             pra tirar esse peso das suas costas — a ficha calcula sozinha, guarda tudo
             na nuvem e libera o grupo inteiro pra focar no que importa: jogar. Quer
             conhecer um sistema específico?{" "}
-            <a href="#systems" style={{ color:"var(--accent-light)" }}>Veja os 4 disponíveis</a>.
+            <a href="#systems" style={{ color:"var(--accent-light)" }}>Veja os 6 disponíveis</a>.
           </p>
         </div>
 
-        <p style={{ textAlign:"center", fontSize:"0.68rem", fontWeight:800, color:"var(--text-subtle)", letterSpacing:"0.1em", textTransform:"uppercase", marginBottom:20 }}>
-          Como funciona o RPG Lab
-        </p>
-        <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(220px, 1fr))", gap:16 }}>
-          {HOW_IT_WORKS.map((s) => (
-            <div key={s.num} style={{ display:"flex", flexDirection:"column", gap:12, padding:"22px 20px", background:"var(--surface)", border:"1px solid var(--border)", borderRadius:"var(--radius-lg)" }}>
-              <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between" }}>
-                <span style={{ fontFamily:"var(--font-cinzel), serif", fontSize:"0.7rem", fontWeight:700, color:"var(--accent)", letterSpacing:"0.1em" }}>{s.num}</span>
-                <span style={{ fontSize:"1.15rem" }}>{s.icon}</span>
-              </div>
-              <div>
-                <p style={{ fontSize:"0.88rem", fontWeight:700, color:"var(--text)", marginBottom:5 }}>{s.title}</p>
-                <p style={{ fontSize:"0.8rem", color:"var(--text-muted)", lineHeight:1.6 }}>{s.desc}</p>
-              </div>
-            </div>
-          ))}
+        <div>
+          <p className="demo-label" style={{ marginBottom:"var(--sp-6)" }}>Como funciona o RPG Lab</p>
+          <ol className="home-steps">
+            {HOW_IT_WORKS.map((s) => (
+              <li key={s.title} className="home-step">
+                <span className="home-step__n"><Icon name={s.icon} /></span>
+                <div>
+                  <h3 className="home-step__title">{s.title}</h3>
+                  <p className="home-step__desc">{s.desc}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
     </section>
@@ -750,92 +577,89 @@ function DemoSection() {
 
   const isCrit   = !!roll && !roll.rolling && roll.dice === 20;
   const isFumble = !!roll && !roll.rolling && roll.dice === 1;
-  const resultColor = isCrit ? "var(--accent-light)" : isFumble ? "#ef4444" : "var(--text)";
+  const resultColor = isCrit ? "var(--accent-light)" : isFumble ? "var(--danger)" : "var(--text)";
 
   return (
-    <section id="demo" style={{ padding:"48px 28px 20px" }}>
-      <div style={{ maxWidth:920, margin:"0 auto" }}>
-        <div style={{ textAlign:"center", marginBottom:36 }}>
-          <p className="section-label" style={{ marginBottom:12 }}>Experimente agora</p>
-          <h2 style={{ fontFamily:"var(--font-cinzel), serif", fontSize:"clamp(1.6rem,3vw,2.4rem)", fontWeight:700, color:"var(--text)" }}>
-            Sem cadastro. Sem compromisso.
-          </h2>
-          <p style={{ fontSize:"0.92rem", color:"var(--text-muted)", marginTop:12, maxWidth:460, margin:"12px auto 0" }}>
+    <section id="demo" className="home-sec" style={{ paddingTop: "var(--sp-8)" }}>
+      <div className="home-wrap" style={{ maxWidth: 960 }}>
+        <div className="home-sec__head" style={{ marginBottom: "var(--sp-8)" }}>
+          <p className="ui-eyebrow">Experimente agora</p>
+          <h2 className="home-sec__title">Sem cadastro. Sem compromisso.</h2>
+          <p className="home-sec__sub">
             Escolha um personagem pronto e clique numa perícia pra rolar o dado —
             é exatamente assim que uma ficha do RPG Lab funciona de verdade.
           </p>
         </div>
 
-        <div style={{ display:"flex", flexWrap:"wrap", gap:8, justifyContent:"center", marginBottom:28 }}>
+        <div className="demo-tabs" role="group" aria-label="Personagens de exemplo">
           {CHARACTERS.map((c, i) => (
-            <button key={c.name} onClick={() => pickChar(i)}
-              style={{ padding:"6px 14px", fontSize:"0.78rem", fontWeight:600, borderRadius:"var(--radius-full)", cursor:"pointer", background: i===charIdx ? "var(--accent-dim)" : "var(--surface)", border: `1px solid ${i===charIdx ? "var(--border-accent)" : "var(--border)"}`, color: i===charIdx ? "var(--accent-light)" : "var(--text-muted)", transition:"all 0.15s" }}>
+            <button key={c.name} type="button" className="demo-tab" aria-pressed={i === charIdx} onClick={() => pickChar(i)}>
               {c.name}
             </button>
           ))}
         </div>
 
-        <div style={{ display:"grid", gridTemplateColumns:"minmax(0,1fr) 300px", gap:20 }} className="home-demo-grid">
-          <div style={{ background:"var(--surface)", border:"1px solid var(--border)", borderRadius:"var(--radius-xl)", padding:"22px 24px" }}>
-            <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:16 }}>
-              <div>
-                <p style={{ fontFamily:"var(--font-cinzel), serif", fontSize:"1rem", fontWeight:700, color:"var(--text)" }}>{char.name}</p>
-                <p style={{ fontSize:"0.76rem", color:"var(--text-muted)", marginTop:2 }}>{char.subtitle}</p>
+        <div className="demo-grid">
+          <Card variant="elevated" padding="lg">
+            <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:12, marginBottom:20 }}>
+              <div style={{ minWidth:0 }}>
+                <p style={{ fontFamily:"var(--font-cinzel), serif", fontSize:"var(--fs-22)", fontWeight:700, color:"var(--text)" }}>{char.name}</p>
+                <p style={{ fontSize:"var(--fs-14)", color:"var(--text-muted)", marginTop:2 }}>{char.subtitle}</p>
               </div>
-              <div style={{ padding:"3px 10px", background:"var(--accent-dim)", border:"1px solid var(--border-accent)", borderRadius:"var(--radius-full)", fontSize:"0.62rem", fontWeight:700, color:"var(--accent-light)" }}>{char.badge}</div>
+              <span className="ui-badge ui-badge--accent">{char.badge}</span>
             </div>
 
-            <div style={{ display:"grid", gridTemplateColumns:"repeat(3, 1fr)", gap:8, marginBottom:18 }}>
+            <div style={{ display:"grid", gridTemplateColumns:"repeat(3, 1fr)", gap:12, marginBottom:24 }}>
               {char.stats.map((s) => (
-                <div key={s.abbr} style={{ background:"var(--surface-2)", border:"1px solid var(--border)", borderRadius:"var(--radius)", padding:"9px 0", textAlign:"center" }}>
-                  <div style={{ fontSize:"0.58rem", color:"var(--text-subtle)", letterSpacing:"0.08em", marginBottom:3 }}>{s.abbr}</div>
-                  <div style={{ fontFamily:"var(--font-cinzel), serif", fontSize:"1.05rem", fontWeight:700, color:"var(--text)", lineHeight:1 }}>{s.score}</div>
-                  <div style={{ fontSize:"0.68rem", color:"var(--accent-light)", fontWeight:600, marginTop:2 }}>{s.mod}</div>
+                <div key={s.abbr} style={{ background:"var(--surface-2)", border:"1px solid var(--border)", borderRadius:"var(--r-md)", padding:"12px 0", textAlign:"center" }}>
+                  <div style={{ fontSize:"var(--fs-12)", color:"var(--text-subtle)", letterSpacing:"0.08em", marginBottom:4 }}>{s.abbr}</div>
+                  <div style={{ fontFamily:"var(--font-cinzel), serif", fontSize:"var(--fs-28)", fontWeight:700, color:"var(--text)", lineHeight:1 }}>{s.score}</div>
+                  <div style={{ fontSize:"var(--fs-14)", color:"var(--accent-light)", fontWeight:600, marginTop:4 }}>{s.mod}</div>
                 </div>
               ))}
             </div>
 
-            <p style={{ fontSize:"0.64rem", fontWeight:800, color:"var(--text-subtle)", letterSpacing:"0.08em", textTransform:"uppercase", marginBottom:8 }}>
-              Perícias — clique pra rolar
-            </p>
-            <div style={{ display:"flex", flexDirection:"column", gap:6 }}>
+            <p className="demo-label" style={{ marginBottom:12 }}>Perícias — clique pra rolar</p>
+            <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
               {char.skills.map((sk) => {
                 const active = roll?.skillName === sk.name;
                 return (
-                  <button key={sk.name} onClick={() => rollSkill(sk.name, sk.mod)}
-                    style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"8px 12px", background: active ? "var(--accent-dim)" : "var(--surface-2)", border:`1px solid ${active ? "var(--border-accent)" : "var(--border)"}`, borderRadius:"var(--radius)", cursor:"pointer", transition:"all 0.15s" }}>
-                    <span style={{ display:"flex", alignItems:"center", gap:7 }}>
-                      <span style={{ width:7, height:7, borderRadius:"50%", background: sk.prof ? "var(--accent)" : "var(--surface-3)", border: sk.prof ? "none" : "1px solid var(--border)" }} />
-                      <span style={{ fontSize:"0.82rem", color:"var(--text-muted)" }}>{sk.name}</span>
+                  <button key={sk.name} type="button" className="demo-skill" aria-pressed={active} onClick={() => rollSkill(sk.name, sk.mod)}>
+                    <span style={{ display:"flex", alignItems:"center", gap:10 }}>
+                      <span style={{ width:8, height:8, borderRadius:"50%", background: sk.prof ? "var(--accent)" : "var(--surface-3)", border: sk.prof ? "none" : "1px solid var(--border)" }} />
+                      <span style={{ fontSize:"var(--fs-14)", color:"var(--text-muted)" }}>{sk.name}</span>
                     </span>
-                    <span style={{ fontSize:"0.82rem", fontWeight:700, color: sk.prof ? "var(--accent-light)" : "var(--text-muted)" }}>{sk.mod}</span>
+                    <span style={{ fontSize:"var(--fs-14)", fontWeight:700, color: sk.prof ? "var(--accent-light)" : "var(--text-muted)" }}>{sk.mod}</span>
                   </button>
                 );
               })}
             </div>
-          </div>
+          </Card>
 
-          <div style={{ background:"var(--surface)", border:"1px solid var(--border)", borderRadius:"var(--radius-xl)", padding:"22px 20px", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", textAlign:"center", minHeight:220 }}>
-            <p style={{ fontSize:"0.64rem", fontWeight:800, color:"var(--text-subtle)", letterSpacing:"0.08em", textTransform:"uppercase", marginBottom:14 }}>Resultado</p>
+          <Card variant="elevated" padding="lg" aria-live="polite" style={{ display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", textAlign:"center", minHeight:240 }}>
+            <p className="demo-label" style={{ marginBottom:16 }}>Resultado</p>
             {roll ? (
               <>
-                <p style={{ fontSize:"0.78rem", color:"var(--text-muted)", marginBottom:8 }}>{roll.skillName}</p>
-                <p style={{ fontFamily:"var(--font-cinzel), serif", fontSize:"2.6rem", fontWeight:900, color:resultColor, lineHeight:1, marginBottom:8 }}>
+                <p style={{ fontSize:"var(--fs-14)", color:"var(--text-muted)", marginBottom:8 }}>{roll.skillName}</p>
+                <p style={{ fontFamily:"var(--font-cinzel), serif", fontSize:"var(--fs-64)", fontWeight:700, color:resultColor, lineHeight:1, marginBottom:8 }}>
                   {roll.rolling ? roll.dice || "—" : roll.total}
                 </p>
-                <p style={{ fontSize:"0.72rem", color:"var(--text-subtle)" }}>
+                <p style={{ fontSize:"var(--fs-13)", color:"var(--text-muted)" }}>
                   {roll.rolling ? "rolando..." : `d20 (${roll.dice}) ${roll.skillMod >= 0 ? "+" : ""}${roll.skillMod}`}
                 </p>
-                {isCrit && <p style={{ fontSize:"0.68rem", fontWeight:700, color:"var(--accent-light)", marginTop:6, letterSpacing:"0.06em", textTransform:"uppercase" }}>Crítico!</p>}
-                {isFumble && <p style={{ fontSize:"0.68rem", fontWeight:700, color:"#ef4444", marginTop:6, letterSpacing:"0.06em", textTransform:"uppercase" }}>Falha crítica</p>}
+                {isCrit && <p style={{ fontSize:"var(--fs-12)", fontWeight:700, color:"var(--accent-light)", marginTop:8, letterSpacing:"0.08em", textTransform:"uppercase" }}>Crítico!</p>}
+                {isFumble && <p style={{ fontSize:"var(--fs-12)", fontWeight:700, color:"var(--danger)", marginTop:8, letterSpacing:"0.08em", textTransform:"uppercase" }}>Falha crítica</p>}
               </>
             ) : (
-              <p style={{ fontSize:"0.82rem", color:"var(--text-subtle)" }}>Clique numa perícia ao lado pra rolar o dado</p>
+              <>
+                <span style={{ color:"var(--accent-light)", marginBottom:12 }}><Icon name="dice" size={32} /></span>
+                <p style={{ fontSize:"var(--fs-14)", color:"var(--text-muted)", maxWidth:200 }}>Clique numa perícia pra rolar o dado</p>
+              </>
             )}
-          </div>
+          </Card>
         </div>
 
-        <p style={{ textAlign:"center", fontSize:"0.8rem", color:"var(--text-muted)", marginTop:28 }}>
+        <p style={{ textAlign:"center", fontSize:"var(--fs-14)", color:"var(--text-muted)", marginTop:32 }}>
           Gostou? <Link href="/register" style={{ color:"var(--accent-light)", textDecoration:"none", fontWeight:700 }}>Crie sua conta grátis</Link> e monte a sua própria ficha.
         </p>
       </div>
@@ -847,19 +671,20 @@ function DemoSection() {
 
 function CtaSection() {
   return (
-    <section style={{ padding:"48px 28px 80px" }}>
-      <div style={{ maxWidth:640, margin:"0 auto", textAlign:"center", display:"flex", flexDirection:"column", alignItems:"center", gap:20 }}>
-        <p className="section-label">Comece agora</p>
-        <h2 style={{ fontFamily:"var(--font-cinzel), serif", fontSize:"clamp(1.8rem,3.5vw,2.8rem)", fontWeight:700, color:"var(--text)", lineHeight:1.15 }}>
-          Sua próxima aventura<br />começa aqui.
-        </h2>
-        <p style={{ fontSize:"0.95rem", color:"var(--text-muted)", lineHeight:1.7, maxWidth:420 }}>
-          Crie sua primeira ficha em minutos, totalmente grátis.
-        </p>
-        <GoldBtn href="/register" large>Criar conta gratuita</GoldBtn>
-        <p style={{ fontSize:"0.74rem", color:"var(--text-subtle)" }}>
-          Já tem conta?{" "}<Link href="/login" style={{ color:"var(--accent-light)", textDecoration:"none" }}>Entrar</Link>
-        </p>
+    <section className="home-sec home-sec--tight" style={{ paddingBottom: "var(--sp-18)" }}>
+      <div className="home-wrap">
+        <Card variant="highlight" padding="none" className="home-final">
+          <h2 className="home-sec__title" style={{ lineHeight:1.15 }}>
+            Sua próxima aventura<br />começa aqui.
+          </h2>
+          <p className="home-sec__sub" style={{ marginTop:0 }}>
+            Crie sua primeira ficha em minutos, totalmente grátis.
+          </p>
+          <Button href="/register" size="lg" className="home-cta" iconRight="arrowRight">Criar conta gratuita</Button>
+          <p style={{ fontSize:"var(--fs-14)", color:"var(--text-muted)" }}>
+            Já tem conta?{" "}<Link href="/login" style={{ color:"var(--accent-light)", textDecoration:"none", fontWeight:600 }}>Entrar</Link>
+          </p>
+        </Card>
       </div>
     </section>
   );
@@ -891,17 +716,12 @@ function TopNav({ isAuthed, userName }: { isAuthed: boolean; userName: string })
   return (
     <header style={{ position:"fixed", top:0, left:0, right:0, zIndex:100, transition:"background 0.3s, backdrop-filter 0.3s, border-color 0.3s", background:scrolled?"rgba(7,9,15,0.9)":"transparent", backdropFilter:scrolled?"blur(20px)":"none", WebkitBackdropFilter:scrolled?"blur(20px)":"none", borderBottom:`1px solid ${scrolled?"var(--border)":"transparent"}` }}>
       <div className="home-nav-bar" style={{ maxWidth:1160, margin:"0 auto", padding:"0 28px", height:66, display:"flex", alignItems:"center", justifyContent:"space-between", gap:24 }}>
-        <Link href="/" style={{ display:"flex", alignItems:"center", gap:10, textDecoration:"none", flexShrink:0 }}>
-          <div style={{ width:34, height:34, background:"var(--accent-dim)", border:"1px solid var(--border-accent)", borderRadius:"var(--radius)", display:"flex", alignItems:"center", justifyContent:"center" }}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-          </div>
-          <span style={{ fontFamily:"var(--font-cinzel), serif", fontSize:"0.92rem", fontWeight:700, color:"var(--text)", letterSpacing:"0.06em" }}>RPG Lab</span>
-        </Link>
+        <BrandLink />
 
         {!isAuthed && (
-          <nav className="hidden md:flex" style={{ gap:2, flex:1, justifyContent:"center" }}>
-            {[["Sobre","#sobre"],["Demonstração","#demo"],["Recursos","#features"],["Sistemas","#systems"]].map(([label, href]) => (
-              <a key={label} href={href} style={{ padding:"6px 15px", fontSize:"0.865rem", color:"var(--text-muted)", textDecoration:"none", borderRadius:"var(--radius)", transition:"color 0.15s, background 0.15s" }}
+          <nav aria-label="Seções" className="hidden md:flex" style={{ gap:2, flex:1, justifyContent:"center" }}>
+            {[["Demonstração","#demo"],["Sistemas","#systems"],["Recursos","#features"],["Sobre","#sobre"]].map(([label, href]) => (
+              <a key={label} href={href} style={{ display:"inline-flex", alignItems:"center", minHeight:36, padding:"0 15px", fontSize:"var(--fs-14)", color:"var(--text-muted)", textDecoration:"none", borderRadius:"var(--r-md)", transition:"color 0.15s, background 0.15s" }}
                 onMouseEnter={(e) => { e.currentTarget.style.color="var(--text)"; e.currentTarget.style.background="rgba(255,255,255,0.05)"; }}
                 onMouseLeave={(e) => { e.currentTarget.style.color="var(--text-muted)"; e.currentTarget.style.background="transparent"; }}>
                 {label}
@@ -913,37 +733,32 @@ function TopNav({ isAuthed, userName }: { isAuthed: boolean; userName: string })
         <div style={{ display:"flex", alignItems:"center", gap:8, flexShrink:0 }}>
           {isAuthed ? (
             <>
-              <Link href="/dashboard" className="hidden sm:inline-flex"
-                style={{ padding:"7px 18px", fontSize:"0.865rem", fontWeight:600, color:"#06090f", background:"linear-gradient(135deg, var(--accent-light) 0%, var(--accent) 100%)", textDecoration:"none", borderRadius:"var(--radius)", boxShadow:"0 0 18px var(--accent-glow)", transition:"filter 0.2s, transform 0.2s" }}
-                onMouseEnter={(e) => { const el=e.currentTarget as HTMLAnchorElement; el.style.filter="brightness(1.1)"; el.style.transform="translateY(-1px)"; }}
-                onMouseLeave={(e) => { const el=e.currentTarget as HTMLAnchorElement; el.style.filter=""; el.style.transform=""; }}>
+              <Link href="/dashboard" className="hidden sm:inline-flex ui-btn ui-btn--primary ui-btn--md home-cta">
                 Laboratório
               </Link>
 
               <div ref={ref} style={{ position:"relative" }}>
-                <button onClick={() => setMenuOpen((v) => !v)}
-                  style={{ display:"flex", alignItems:"center", gap:8, padding:"5px 12px 5px 6px", background:"rgba(255,255,255,0.04)", border:"1px solid var(--border)", borderRadius:"var(--radius-full)", cursor:"pointer" }}>
-                  <div style={{ width:28, height:28, borderRadius:"50%", background:"linear-gradient(135deg, var(--accent-light) 0%, var(--accent) 100%)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:"0.78rem", fontWeight:700, color:"#06090f" }}>{initial}</div>
-                  <span style={{ fontSize:"0.86rem", fontWeight:600, color:"var(--text)" }}>{userName.split(" ")[0]}</span>
-                  <svg width="11" height="11" viewBox="0 0 12 12" fill="none" style={{ color:"var(--text-muted)", transform:menuOpen?"rotate(180deg)":"none", transition:"transform 0.2s" }}><path d="M2 4l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                <button type="button" onClick={() => setMenuOpen((v) => !v)} aria-haspopup="menu" aria-expanded={menuOpen} aria-label="Menu do usuário"
+                  style={{ display:"flex", alignItems:"center", gap:8, minHeight:40, padding:"5px 12px 5px 6px", background:"rgba(255,255,255,0.04)", border:"1px solid var(--border)", borderRadius:"var(--radius-full)", cursor:"pointer" }}>
+                  <div style={{ width:28, height:28, borderRadius:"50%", background:"linear-gradient(135deg, var(--accent-light) 0%, var(--accent) 100%)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:"var(--fs-13)", fontWeight:700, color:"var(--on-accent)" }}>{initial}</div>
+                  <span style={{ fontSize:"var(--fs-14)", fontWeight:600, color:"var(--text)" }}>{userName.split(" ")[0]}</span>
+                  <span style={{ color:"var(--text-muted)", display:"inline-flex", transform:menuOpen?"rotate(180deg)":"none", transition:"transform 0.2s" }}><Icon name="chevronDown" size={16} /></span>
                 </button>
                 {menuOpen && (
-                  <div style={{ position:"absolute", top:"calc(100% + 8px)", right:0, minWidth:190, background:"var(--surface)", border:"1px solid var(--border)", borderRadius:"var(--radius-lg)", boxShadow:"0 16px 40px rgba(0,0,0,0.5)", overflow:"hidden", zIndex:200 }}>
+                  <div role="menu" style={{ position:"absolute", top:"calc(100% + 8px)", right:0, minWidth:200, background:"var(--surface)", border:"1px solid var(--border)", borderRadius:"var(--r-lg)", boxShadow:"var(--elev-2)", overflow:"hidden", zIndex:200 }}>
                     <div style={{ padding:"12px 14px 10px", borderBottom:"1px solid var(--border)" }}>
-                      <p style={{ fontSize:"0.7rem", color:"var(--text-muted)", marginBottom:2 }}>Aventureiro</p>
-                      <p style={{ fontSize:"0.86rem", fontWeight:700, color:"var(--text)" }}>{userName}</p>
+                      <p style={{ fontSize:"var(--fs-12)", color:"var(--text-muted)", marginBottom:2 }}>Aventureiro</p>
+                      <p style={{ fontSize:"var(--fs-14)", fontWeight:700, color:"var(--text)" }}>{userName}</p>
                     </div>
-                    {[{ href:"/dashboard", label:"Dashboard" }].map(({ href, label }) => (
-                      <Link key={href} href={href} onClick={() => setMenuOpen(false)}
-                        style={{ display:"block", padding:"10px 14px", fontSize:"0.86rem", color:"var(--text-muted)", textDecoration:"none", borderBottom:"1px solid var(--border)", transition:"color 0.15s, background 0.15s" }}
-                        onMouseEnter={(e) => { const el=e.currentTarget as HTMLAnchorElement; el.style.color="var(--text)"; el.style.background="rgba(255,255,255,0.04)"; }}
-                        onMouseLeave={(e) => { const el=e.currentTarget as HTMLAnchorElement; el.style.color="var(--text-muted)"; el.style.background="transparent"; }}>
-                        {label}
-                      </Link>
-                    ))}
-                    <button onClick={() => signOut({ callbackUrl:"/" })}
-                      style={{ width:"100%", padding:"10px 14px", background:"transparent", border:"none", textAlign:"left", fontSize:"0.86rem", color:"#f87171", cursor:"pointer", transition:"background 0.15s" }}
-                      onMouseEnter={(e) => e.currentTarget.style.background="rgba(239,68,68,0.08)"}
+                    <Link role="menuitem" href="/dashboard" onClick={() => setMenuOpen(false)}
+                      style={{ display:"block", padding:"12px 14px", fontSize:"var(--fs-14)", color:"var(--text-muted)", textDecoration:"none", borderBottom:"1px solid var(--border)", transition:"color 0.15s, background 0.15s" }}
+                      onMouseEnter={(e) => { const el=e.currentTarget as HTMLAnchorElement; el.style.color="var(--text)"; el.style.background="rgba(255,255,255,0.04)"; }}
+                      onMouseLeave={(e) => { const el=e.currentTarget as HTMLAnchorElement; el.style.color="var(--text-muted)"; el.style.background="transparent"; }}>
+                      Dashboard
+                    </Link>
+                    <button type="button" role="menuitem" onClick={() => signOut({ callbackUrl:"/" })}
+                      style={{ width:"100%", padding:"12px 14px", background:"transparent", border:"none", textAlign:"left", fontSize:"var(--fs-14)", color:"var(--danger)", cursor:"pointer", transition:"background 0.15s" }}
+                      onMouseEnter={(e) => e.currentTarget.style.background="var(--danger-dim)"}
                       onMouseLeave={(e) => e.currentTarget.style.background="transparent"}>
                       Sair da conta
                     </button>
@@ -953,16 +768,10 @@ function TopNav({ isAuthed, userName }: { isAuthed: boolean; userName: string })
             </>
           ) : (
             <>
-              <Link href="/login" className="home-nav-cta"
-                style={{ padding:"7px 16px", fontSize:"0.865rem", fontWeight:500, color:"var(--text-muted)", textDecoration:"none", borderRadius:"var(--radius)", transition:"color 0.15s", whiteSpace:"nowrap" }}
-                onMouseEnter={(e) => (e.currentTarget as HTMLAnchorElement).style.color="var(--text)"}
-                onMouseLeave={(e) => (e.currentTarget as HTMLAnchorElement).style.color="var(--text-muted)"}>
+              <Link href="/login" className="home-nav-cta ui-btn ui-btn--ghost ui-btn--md">
                 Entrar
               </Link>
-              <Link href="/register" className="home-nav-cta"
-                style={{ padding:"7px 20px", fontSize:"0.865rem", fontWeight:600, color:"#06090f", background:"linear-gradient(135deg, var(--accent-light) 0%, var(--accent) 100%)", textDecoration:"none", borderRadius:"var(--radius)", boxShadow:"0 0 18px var(--accent-glow)", transition:"filter 0.2s, transform 0.2s", whiteSpace:"nowrap" }}
-                onMouseEnter={(e) => { const el=e.currentTarget as HTMLAnchorElement; el.style.filter="brightness(1.1)"; el.style.transform="translateY(-1px)"; }}
-                onMouseLeave={(e) => { const el=e.currentTarget as HTMLAnchorElement; el.style.filter=""; el.style.transform=""; }}>
+              <Link href="/register" className="home-nav-cta ui-btn ui-btn--primary ui-btn--md home-cta">
                 <span className="home-nav-cta-full">Começar grátis</span>
                 <span className="home-nav-cta-short">Começar</span>
               </Link>
@@ -971,48 +780,5 @@ function TopNav({ isAuthed, userName }: { isAuthed: boolean; userName: string })
         </div>
       </div>
     </header>
-  );
-}
-
-// ── Footer ────────────────────────────────────────────────────────────────────
-
-function SiteFooter({ isAuthed }: { isAuthed: boolean }) {
-  return (
-    <footer style={{ borderTop:"1px solid var(--border)", padding:"36px 28px" }}>
-      <div style={{ maxWidth:1160, margin:"0 auto", display:"flex", alignItems:"center", justifyContent:"space-between", flexWrap:"wrap", gap:16 }}>
-        <span style={{ fontFamily:"var(--font-cinzel), serif", fontSize:"0.82rem", fontWeight:700, color:"var(--text-muted)", letterSpacing:"0.06em" }}>RPG Lab</span>
-        <p style={{ fontSize:"0.74rem", color:"var(--text-subtle)" }}>Laboratório de fichas de RPG · D&amp;D 5e · Call of Cthulhu · Cyberpunk RED · {new Date().getFullYear()}</p>
-        {!isAuthed && (
-          <div style={{ display:"flex", gap:20 }}>
-            <Link href="/login"    style={{ fontSize:"0.76rem", color:"var(--text-subtle)", textDecoration:"none" }}>Entrar</Link>
-            <Link href="/register" style={{ fontSize:"0.76rem", color:"var(--text-subtle)", textDecoration:"none" }}>Cadastrar</Link>
-          </div>
-        )}
-      </div>
-    </footer>
-  );
-}
-
-// ── Shared buttons ────────────────────────────────────────────────────────────
-
-function GoldBtn({ href, children, large }: { href: string; children: React.ReactNode; large?: boolean }) {
-  return (
-    <Link href={href} className="pulse-glow"
-      style={{ padding:large?"14px 36px":"12px 28px", fontSize:large?"1rem":"0.925rem", fontWeight:700, color:"#06090f", background:"linear-gradient(135deg, var(--accent-light) 0%, var(--accent) 100%)", textDecoration:"none", borderRadius:"var(--radius)", boxShadow:"0 0 28px var(--accent-glow), 0 4px 14px rgba(0,0,0,0.35)", transition:"filter 0.2s, transform 0.2s", display:"inline-block" }}
-      onMouseEnter={(e) => { const el=e.currentTarget as HTMLAnchorElement; el.style.filter="brightness(1.12)"; el.style.transform="translateY(-2px)"; }}
-      onMouseLeave={(e) => { const el=e.currentTarget as HTMLAnchorElement; el.style.filter=""; el.style.transform=""; }}>
-      {children}
-    </Link>
-  );
-}
-
-function GhostBtn({ href, children }: { href: string; children: React.ReactNode }) {
-  return (
-    <a href={href}
-      style={{ padding:"12px 26px", fontSize:"0.925rem", fontWeight:500, color:"var(--text-muted)", border:"1px solid var(--border)", background:"rgba(255,255,255,0.025)", textDecoration:"none", borderRadius:"var(--radius)", transition:"color 0.2s, border-color 0.2s, background 0.2s, transform 0.2s", display:"inline-block" }}
-      onMouseEnter={(e) => { const el=e.currentTarget as HTMLAnchorElement; el.style.color="var(--text)"; el.style.borderColor="var(--border-hover)"; el.style.background="rgba(255,255,255,0.06)"; el.style.transform="translateY(-2px)"; }}
-      onMouseLeave={(e) => { const el=e.currentTarget as HTMLAnchorElement; el.style.color="var(--text-muted)"; el.style.borderColor="var(--border)"; el.style.background="rgba(255,255,255,0.025)"; el.style.transform=""; }}>
-      {children}
-    </a>
   );
 }

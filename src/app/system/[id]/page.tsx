@@ -1,5 +1,12 @@
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
+import type { PlaySystem } from "@/components/play/theme";
+import { Button } from "@/components/ui/Button";
+import { PublicBar } from "@/components/ui/PublicBar";
+import { SiteFooter } from "@/components/ui/SiteFooter";
+import { SYSTEM_ART } from "@/components/ui/systemArt";
+import { systemVars } from "@/components/ui/systemTheme";
 
 /* ─── Types ─────────────────────────────────────────────── */
 
@@ -324,6 +331,64 @@ const SYSTEMS: Record<string, SystemData> = {
       ],
     },
   },
+  starwars: {
+    name: "Star Wars: Além da Fronteira",
+    tagline: "Exploração e Força nas Regiões Desconhecidas",
+    orbColor: "rgba(93,158,214,0.22)",
+    accentColor: "#5d9ed6",
+    ctaHref: "/dashboard/starwars",
+    lore: "Numa galáxia em que Anakin Skywalker nunca existiu, a história tomou outro rumo. Além dos mapas conhecidos, as Regiões Desconhecidas esperam por quem tiver coragem de atravessar a fronteira.",
+    wiki: {
+      intro:
+        "Star Wars: Além da Fronteira é um sistema de RPG de mesa autoral, feito para este laboratório e inspirado na estrutura de Ordem Paranormal. A história acontece numa linha do tempo alternativa, em que Anakin Skywalker nunca existiu, e o foco está em explorar as Regiões Desconhecidas: territórios sem mapa, cheios de criaturas, ruínas, facções e segredos ligados à Força. Não é um produto oficial da Lucasfilm; é um jogo de fã com regras próprias.",
+      quickFacts: [
+        { label: "Tipo",              value: "Sistema autoral" },
+        { label: "Cenário",           value: "Linha do tempo alternativa" },
+        { label: "Foco",              value: "Regiões Desconhecidas" },
+        { label: "Atributos",         value: "6 (AGI, INT, FOR, VIG, PRE, SEN)" },
+        { label: "Espécies",          value: "35" },
+        { label: "Planetas de origem", value: "28" },
+        { label: "Classes",           value: "25" },
+        { label: "Nível máximo",      value: "1111" },
+      ],
+      sections: [
+        {
+          title: "O que é este sistema?",
+          body:
+            "Num RPG de mesa, um grupo cria personagens e vive uma história narrada por um Mestre. Aqui, o cenário é a galáxia de Star Wars como ela seria se Anakin nunca tivesse nascido: sem a queda de um herói, a ordem das coisas muda, e as grandes potências disputam um espaço que ninguém dominou, as Regiões Desconhecidas.\n\nOs personagens são exploradores, soldados, contrabandistas, técnicos ou sensitivos da Força que cruzam a fronteira em busca de respostas, recursos ou simples sobrevivência. O Mestre conduz a narrativa e os jogadores decidem o que seus personagens fazem.",
+          highlight:
+            "\"Quando o mapa acaba, a aventura começa.\"",
+        },
+        {
+          title: "O Universo: Além da Fronteira",
+          body:
+            "A galáxia que conhecemos tem rotas, planetas catalogados e governos. As Regiões Desconhecidas são o oposto disso: faixas do espaço inexploradas, onde a fauna é imprevisível, as ruínas são antigas e a presença da Força pode ser mais forte do que em qualquer mundo civilizado.\n\nCada personagem vem de um dos 28 planetas de origem, e cada planeta concede uma Habilidade Natal, um bônus em perícias que reflete a criação do personagem. Por isso, um nativo de um mundo desértico e outro de uma metrópole planetária jogam de maneiras diferentes desde o primeiro nível.\n\nO Bestiário do Mestre reúne mais de uma centena de criaturas e NPCs: fauna de planetas conhecidos, Jedi, Sith, sensitivos de ordens antigas, mandalorianos, militares das grandes facções, mercenários, caçadores de recompensa e civis.",
+        },
+        {
+          title: "Criando um personagem",
+          body:
+            "A criação segue uma ordem simples:\n\n• Espécie — são 35 espécies jogáveis. Cada uma concede perícias iniciais, um modificador de atributo e uma faixa de vida e energia.\n\n• Planeta de origem — define a Habilidade Natal.\n\n• Caminho — é a relação do personagem com a Força.\n\n• Classe — define o papel principal e a área de talento. São 25 classes, entre comuns, classes de Caminho e classes de Profecia, que só se abrem quando o personagem descobre a profecia correspondente.\n\nOs atributos são distribuídos com uma reserva de pontos inicial, e a ficha digital calcula vida, energia, pontos de poder e perícias treinadas a partir das escolhas feitas.",
+        },
+        {
+          title: "Como Funciona: Mecânicas",
+          body:
+            "O personagem tem seis atributos: Agilidade, Inteligência, Força, Vigor, Presença e Sensitividade. Há um conjunto de perícias, cada uma ligada a um ou dois atributos, e cada perícia tem um grau de treinamento que vai de Inexperiente a Mestre.\n\n• Arquétipos — toda classe pertence a um de três arquétipos: Marcial (combate físico), Especialista (conhecimento técnico, hacking, pilotagem, investigação) e Sensível à Força (poderes e Domínio da Força). O arquétipo define como crescem os pontos de vida e de energia.\n\n• Pontos de Poder — são o recurso gasto para usar poderes. Poderes instantâneos custam uma vez; poderes sustentados continuam custando enquanto durarem. Existe um limite de gasto por turno que cresce com o nível.\n\n• Poderes Gerais — uma lista de poderes que qualquer classe ou espécie pode aprender, divididos em básicos e avançados, estes com pré-requisito.",
+        },
+        {
+          title: "Progressão e Multiclasse",
+          body:
+            "A progressão é muito mais longa do que na maioria dos sistemas: o personagem pode ir até o nível 1111. Cada classe tem seu próprio teto de 40 níveis, então para continuar crescendo é preciso combinar classes ou investir em níveis bônus, que contam para o nível total sem pertencer a nenhuma classe.\n\nAo subir de nível, vida, energia e pontos de poder aumentam automaticamente. As outras evoluções são escolhas do jogador: atributo, Poder Geral, habilidade de classe ou grau de perícia. A multiclasse tem uma janela livre no nível 2 e, depois dela, cada classe nova exige investimento em perícias.",
+          highlight:
+            "Um herói no auge das regras pode ter as mãos em quase tudo, mas cada escolha deixa outra para trás.",
+        },
+        {
+          title: "Por que jogar?",
+          body:
+            "É um sistema para quem quer a galáxia de Star Wars sem o peso de uma história já escrita. A linha do tempo alternativa dá liberdade ao Mestre, e a exploração das Regiões Desconhecidas favorece campanhas de descoberta, em que cada sessão pode revelar um lugar novo.\n\nNo RPG Lab, a ficha digital cuida das contas, do progresso de nível e da rolagem de dados, e a área do Mestre traz o bestiário, a iniciativa e o controle da campanha, para você se concentrar na história.",
+        },
+      ],
+    },
+  },
 };
 
 /* ─── Page ───────────────────────────────────────────────── */
@@ -338,7 +403,7 @@ export default async function SystemPage({
   if (!sys) notFound();
 
   return sys.wiki ? (
-    <WikiPage sys={sys} />
+    <WikiPage id={id as PlaySystem} sys={sys} />
   ) : (
     <PlaceholderPage sys={sys} />
   );
@@ -346,12 +411,12 @@ export default async function SystemPage({
 
 /* ─── Wiki Page (D&D and future full systems) ────────────── */
 
-function WikiPage({ sys }: { sys: SystemData }) {
+function WikiPage({ id, sys }: { id: PlaySystem; sys: SystemData }) {
   const w = sys.wiki!;
   const accent = sys.accentColor;
 
   return (
-    <div style={{ minHeight: "100vh", background: "var(--bg)", position: "relative", overflow: "hidden" }}>
+    <div style={{ ...systemVars(id), minHeight: "100vh", background: "var(--bg)", position: "relative", overflow: "hidden" }}>
 
       {/* Orbs */}
       <div aria-hidden style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 0 }}>
@@ -376,62 +441,47 @@ function WikiPage({ sys }: { sys: SystemData }) {
         backgroundSize: "72px 72px",
       }} />
 
-      {/* Back */}
-      <div style={{ position: "fixed", top: 24, left: 28, zIndex: 20 }}>
-        <Link href="/" style={{
-          display: "inline-flex", alignItems: "center", gap: 6,
-          fontSize: "0.82rem", color: "var(--text-muted)", textDecoration: "none",
-          padding: "6px 14px", border: "1px solid var(--border)",
-          borderRadius: "var(--radius)", background: "var(--surface)",
-        }}>
-          ← Início
-        </Link>
-      </div>
+      <PublicBar>
+        <Button href="/" variant="ghost" size="sm" icon="arrowLeft">Início</Button>
+        <Button href="/dashboard" variant="secondary" size="sm">Ver sistemas</Button>
+      </PublicBar>
 
       {/* ── Hero ── */}
       <header style={{
         position: "relative", zIndex: 1,
-        padding: "120px 28px 72px",
-        textAlign: "center",
+        padding: "72px 28px",
         borderBottom: `1px solid ${accent}22`,
       }}>
-        <div style={{ maxWidth: 700, margin: "0 auto", display: "flex", flexDirection: "column", alignItems: "center", gap: 20 }}>
+        <div className="syshero">
+          <div className="syshero__text">
+            <span className="ui-badge ui-badge--accent">Guia do sistema</span>
 
-          {/* Badge */}
-          <div style={{
-            display: "inline-flex", alignItems: "center", gap: 8,
-            padding: "5px 16px",
-            background: `${accent}18`,
-            border: `1px solid ${accent}44`,
-            borderRadius: "var(--radius-full)",
-          }}>
-            <div style={{ width: 6, height: 6, borderRadius: "50%", background: accent }} />
-            <span style={{ fontSize: "0.7rem", fontWeight: 700, color: accent, letterSpacing: "0.1em", textTransform: "uppercase" }}>
-              Guia do sistema
-            </span>
+            <h1 style={{
+              fontFamily: "var(--font-cinzel), serif",
+              fontSize: "clamp(2.2rem, 6vw, 3.8rem)",
+              fontWeight: 700, color: "var(--text)", lineHeight: 1.08, margin: 0,
+              overflowWrap: "anywhere",
+            }}>
+              {sys.name}
+            </h1>
+
+            <p style={{ fontSize: "var(--fs-18)", color: "var(--accent-light)", margin: 0 }}>
+              {sys.tagline}
+            </p>
+
+            <p style={{ fontSize: "var(--fs-16)", color: "var(--text-muted)", lineHeight: 1.8, maxWidth: 560, margin: 0 }}>
+              {w.intro}
+            </p>
+
+            <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 8 }}>
+              <Button href={sys.ctaHref} size="lg" iconRight="arrowRight">Criar personagem</Button>
+              <Button href="#conteudo" variant="secondary" size="lg">Ler o guia</Button>
+            </div>
           </div>
 
-          <h1 style={{
-            fontFamily: "var(--font-cinzel), serif",
-            fontSize: "clamp(2.2rem, 6vw, 3.8rem)",
-            fontWeight: 700, color: "var(--text)", lineHeight: 1.05, margin: 0,
-          }}>
-            {sys.name}
-          </h1>
-
-          <p style={{ fontSize: "1.05rem", color: "var(--text-muted)", fontStyle: "italic", margin: 0 }}>
-            {sys.tagline}
-          </p>
-
-          <div style={{
-            width: 56, height: 2,
-            background: `linear-gradient(90deg, transparent, ${accent}, transparent)`,
-            borderRadius: 2,
-          }} />
-
-          <p style={{ fontSize: "0.975rem", color: "var(--text-muted)", lineHeight: 1.85, maxWidth: 580, margin: 0 }}>
-            {w.intro}
-          </p>
+          <div className="syshero__art" style={{ boxShadow: `0 24px 80px ${sys.orbColor}` }}>
+            <Image src={SYSTEM_ART[id]} alt={`Arte de ${sys.name}`} fill priority sizes="(max-width: 900px) 280px, 400px" style={{ objectFit: "cover" }} />
+          </div>
         </div>
       </header>
 
@@ -443,13 +493,13 @@ function WikiPage({ sys }: { sys: SystemData }) {
           <article>
             <h2 style={{
               fontFamily: "var(--font-cinzel), serif",
-              fontSize: "1.15rem", fontWeight: 700, color: "var(--text)",
+              fontSize: "var(--fs-22)", fontWeight: 700, color: "var(--text)",
               marginBottom: 20, paddingBottom: 12,
               borderBottom: `1px solid ${accent}33`,
             }}>
               {w.sections[0].title}
             </h2>
-            <div style={{ fontSize: "0.93rem", color: "var(--text-muted)", lineHeight: 1.9 }}>
+            <div style={{ fontSize: "var(--fs-16)", color: "var(--text-muted)", lineHeight: 1.8 }}>
               {w.sections[0].body.split("\n\n").map((para, i) => (
                 <p key={i} style={{ marginBottom: 16, whiteSpace: "pre-line" }}>{para}</p>
               ))}
@@ -505,13 +555,13 @@ function WikiPage({ sys }: { sys: SystemData }) {
             <article key={sec.title}>
               <h2 style={{
                 fontFamily: "var(--font-cinzel), serif",
-                fontSize: "1.15rem", fontWeight: 700, color: "var(--text)",
+                fontSize: "var(--fs-22)", fontWeight: 700, color: "var(--text)",
                 marginBottom: 20, paddingBottom: 12,
                 borderBottom: `1px solid ${accent}33`,
               }}>
                 {sec.title}
               </h2>
-              <div style={{ fontSize: "0.93rem", color: "var(--text-muted)", lineHeight: 1.9 }}>
+              <div style={{ fontSize: "var(--fs-16)", color: "var(--text-muted)", lineHeight: 1.8 }}>
                 {sec.body.split("\n\n").map((para, i) => (
                   <p key={i} style={{ marginBottom: 16, whiteSpace: "pre-line" }}>{para}</p>
                 ))}
@@ -542,17 +592,12 @@ function WikiPage({ sys }: { sys: SystemData }) {
             <p style={{ fontSize: "0.85rem", color: "var(--text-muted)", margin: 0 }}>
               A ficha digital cuida dos cálculos. Você cuida da história.
             </p>
-            <Link href={sys.ctaHref} style={{
-              padding: "11px 32px", fontSize: "0.9rem", fontWeight: 600,
-              color: "#06090f",
-              background: `linear-gradient(135deg, ${accent}ee 0%, ${accent} 100%)`,
-              textDecoration: "none", borderRadius: "var(--radius)",
-            }}>
-              Criar personagem →
-            </Link>
+            <Button href={sys.ctaHref} size="lg" iconRight="arrowRight">Criar personagem</Button>
           </div>
         </div>
       </main>
+
+      <SiteFooter isAuthed={false} />
     </div>
   );
 }

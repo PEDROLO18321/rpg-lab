@@ -10,7 +10,9 @@
 // não muda em nada.
 
 import { PLAY_THEME, type PlaySystem } from "./theme";
+import { systemVars } from "@/components/ui/systemTheme";
 import "./play.css";
+import "@/components/sheet/sheet.css";
 
 interface Props {
   system: PlaySystem;
@@ -33,11 +35,7 @@ export function PlayShell({ system, band, left, right }: Props) {
         gap: 20,
         // Projeção do tema: os mesmos valores que vão para o three.js como
         // literais, aqui na forma que o CSS inline já consome.
-        "--accent": t.accent,
-        "--accent-light": t.accentLight,
-        "--accent-dim": t.accentDim,
-        "--border-accent": t.accentBorder,
-        "--accent-glow": t.glow,
+        ...systemVars(system),
         "--play-temp": t.temp,
       } as React.CSSProperties}
     >
@@ -73,7 +71,7 @@ export function PlayVitals({ children }: { children: React.ReactNode }) {
 
 /** Linha de chips derivados (Defesa, Deslocamento, NEX, dinheiro…). */
 export function PlayChips({ children }: { children: React.ReactNode }) {
-  return <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>{children}</div>;
+  return <div className="sheet-chips">{children}</div>;
 }
 
 /**
@@ -83,7 +81,7 @@ export function PlayChips({ children }: { children: React.ReactNode }) {
 export function PlayAlert({
   title, tone = "danger", children,
 }: {
-  title: string;
+  title: React.ReactNode;
   tone?: "danger" | "warn";
   children?: React.ReactNode;
 }) {

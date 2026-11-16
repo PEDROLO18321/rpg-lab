@@ -1,5 +1,8 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
+import "@/components/sheet/sheet.css";
+
 // ─── Cartão de recurso ───────────────────────────────────────────────────────
 // PV, PM, PE, Sanidade, Pontos de Poder, Sorte. União das três variantes que
 // existiam (Ordem, Star Wars, Cthulhu): cada slot opcional aqui tem pelo menos
@@ -40,9 +43,9 @@ export function VitalBar({
   const canLower = cur > min || temp > 0;
 
   return (
-    <div style={{ padding: "14px 16px", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)" }}>
+    <div className="vital-card">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8, marginBottom: 8 }}>
-        <span style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", letterSpacing: "0.04em", textTransform: "uppercase" }}>
+        <span className="vital-card__label">
           {label}
         </span>
         <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -54,9 +57,9 @@ export function VitalBar({
               onClick={onRoll}
               aria-label={`Rolar teste de ${label}`}
               title={`Rolar teste de ${label}`}
-              style={{ background: "none", border: "none", cursor: "pointer", fontSize: "0.8rem", padding: 0, lineHeight: 1 }}
+              style={{ background: "none", border: "none", cursor: "pointer", padding: 4, lineHeight: 0, color: "var(--text-muted)" }}
             >
-              🎲
+              <Icon name="dice" size={16} />
             </button>
           )}
         </span>
@@ -68,7 +71,7 @@ export function VitalBar({
 
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: "flex", alignItems: "baseline", justifyContent: "center", gap: 4 }}>
-            <span style={{ fontSize: "1.55rem", fontWeight: 800, color, fontFamily: "var(--font-cinzel), serif", lineHeight: 1 }}>{cur}</span>
+            <span className="vital-card__num" style={{ color }}>{cur}</span>
             {temp > 0 && <span style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--play-temp)" }}>(+{temp})</span>}
             <span style={{ fontSize: "0.86rem", color: "var(--text-subtle)" }}>/</span>
             {onMaxChange ? (
@@ -79,11 +82,11 @@ export function VitalBar({
                 style={{ width: 38, background: "none", border: "none", color: "var(--text-muted)", fontSize: "0.95rem", fontWeight: 700, textAlign: "center", fontFamily: "inherit" }}
               />
             ) : (
-              <span style={{ fontSize: "0.9rem", color: "var(--text-muted)", fontWeight: 700 }}>{max}</span>
+              <span className="vital-card__max">{max}</span>
             )}
           </div>
-          <div style={{ height: 5, borderRadius: 3, background: "var(--surface-2)", overflow: "hidden", marginTop: 8, border: "1px solid var(--border)" }}>
-            <div style={{ height: "100%", width: `${pct}%`, background: color, borderRadius: 3, transition: "width 0.3s ease" }} />
+          <div className="vital-card__bar" style={{ marginTop: 8 }}>
+            <div style={{ width: `${pct}%`, background: color }} />
           </div>
         </div>
 

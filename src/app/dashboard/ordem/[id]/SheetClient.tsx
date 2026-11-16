@@ -12,6 +12,8 @@ import { parseJsonField } from "@/lib/characterTransfer";
 import { DashboardNav } from "@/components/dashboard/DashboardNav";
 import { ExportJsonButton } from "@/components/dashboard/ExportJsonButton";
 import { RollToast, type DiceFxRoll } from "@/components/three/DiceRollFx";
+import { Icon } from "@/components/ui/Icon";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { SheetHeader, SheetProgressBtn } from "@/components/sheet/SheetHeader";
 import { SheetShell, SheetVitals, SheetChips } from "@/components/sheet/SheetShell";
 import { SheetSection, SheetChip } from "@/components/sheet/SheetSection";
@@ -268,13 +270,13 @@ export function SheetClient({ character }: { character: AnyChar }) {
           progression={
             cls && nextNexValue(nex) != null ? (
               <SheetProgressBtn onClick={() => setShowLevelUp(true)}>
-                ⬆ Subir NEX → {nextNexValue(nex)}%
+                Subir NEX → {nextNexValue(nex)}%
               </SheetProgressBtn>
             ) : undefined
           }
           status={
             <span style={{ fontSize: "0.74rem", color: saved === "ok" ? "#7dc864" : "var(--text-muted)", minWidth: 60, textAlign: "right", marginRight: 4 }}>
-              {saved === "saving" ? "Salvando…" : saved === "ok" ? "✓ Salvo" : ""}
+              {saved === "saving" ? "Salvando…" : saved === "ok" ? "Salvo" : ""}
             </span>
           }
           actions={
@@ -441,53 +443,6 @@ function ViewMode({ sheet, cls, origin, attrs, nex, patente, pv, pe, san, skills
             </div>
           </SheetSection>
 
-          {/* Class abilities */}
-          {unlockedAbilities.length > 0 && (
-            <SheetSection title={`Habilidades de Classe — ${cls?.name}`}>
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                {unlockedAbilities.map((a) => (
-                  <div key={a.nex} style={{ display: "flex", gap: 10, padding: "8px 12px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)" }}>
-                    <span style={{ fontSize: "0.66rem", fontWeight: 700, color: "var(--accent-light)", whiteSpace: "nowrap", marginTop: 1 }}>{a.nex}%</span>
-                    <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", lineHeight: 1.5 }}>{a.description}</p>
-                  </div>
-                ))}
-              </div>
-            </SheetSection>
-          )}
-
-          {/* Origin power */}
-          {origin && (
-            <SheetSection title={`Poder de Origem · ${origin.powerName}`}>
-              <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", lineHeight: 1.65 }}>{origin.powerDesc}</p>
-            </SheetSection>
-          )}
-
-          {/* Trilha escolhida */}
-          {chosenTrail ? (
-            <SheetSection title={`Trilha · ${chosenTrail.name}`}>
-              <p style={{ fontSize: "0.74rem", color: "var(--text-subtle)", marginBottom: 10 }}>{chosenTrail.description}</p>
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                {chosenTrail.powers.map((p) => {
-                  const unlocked = p.nex <= nex;
-                  return (
-                    <div key={p.nex} style={{ background: "var(--surface-2)", border: `1px solid ${unlocked ? "var(--border-accent)" : "var(--border)"}`, borderRadius: "var(--radius)", padding: "10px 12px", opacity: unlocked ? 1 : 0.5 }}>
-                      <p style={{ fontSize: "0.78rem", fontWeight: 700, color: unlocked ? "var(--accent-light)" : "var(--text-subtle)" }}>
-                        {unlocked ? "" : "🔒 "}{p.name} <span style={{ fontWeight: 400, color: "var(--text-subtle)" }}>· NEX {p.nex}%</span>
-                      </p>
-                      <p style={{ fontSize: "0.74rem", color: "var(--text-subtle)", lineHeight: 1.5, marginTop: 2 }}>{p.description}</p>
-                    </div>
-                  );
-                })}
-              </div>
-            </SheetSection>
-          ) : classTrails.length > 0 && nex >= 10 ? (
-            <SheetSection title="Trilha de Classe">
-              <p style={{ fontSize: "0.78rem", color: "#e0843c", lineHeight: 1.5 }}>
-                Nenhuma trilha escolhida. Use <strong>⬆ Subir NEX</strong> (ou Editar) para definir sua trilha — ela concede poderes em NEX 10%, 40%, 65% e 99%.
-              </p>
-            </SheetSection>
-          ) : null}
-
           {/* Poderes de classe escolhidos */}
           {chosenPowers.length > 0 && (
             <SheetSection title={`Poderes de ${cls?.name}`}>
@@ -520,9 +475,7 @@ function ViewMode({ sheet, cls, origin, attrs, nex, patente, pv, pe, san, skills
           {sheet.className === "ocultista" && (
             <SheetSection title={`Rituais${maxCircle ? ` (até ${maxCircle}º círculo)` : ""}`}>
               {knownRituals.length === 0 ? (
-                <p style={{ fontSize: "0.8rem", color: "var(--text-subtle)", fontStyle: "italic" }}>
-                  Nenhum ritual registrado. Edite a ficha para adicionar rituais.
-                </p>
+                <EmptyState compact icon="scroll" title="Nenhum ritual registrado" text="Use o modo Editar para adicionar rituais à ficha." />
               ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                   {(["conhecimento", "energia", "morte", "sangue", "medo"] as Element[]).map((el) => {
@@ -536,7 +489,7 @@ function ViewMode({ sheet, cls, origin, attrs, nex, patente, pv, pe, san, skills
                           style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", background: "var(--surface-2)", border: `1px solid ${ELEMENT_COLOR_UI[el]}44`, borderRadius: "var(--radius)", padding: "8px 12px", cursor: "pointer", fontFamily: "inherit" }}
                         >
                           <span style={{ fontSize: "0.82rem", fontWeight: 700, color: ELEMENT_COLOR_UI[el] }}>{ELEMENT_LABEL_PT[el]} ({elRituals.length})</span>
-                          <span style={{ fontSize: "0.64rem", color: "var(--text-muted)" }}>{isOpen ? "▲" : "▼"}</span>
+                          <span aria-hidden className="sheet-card__chev" data-open={isOpen}><Icon name="chevronDown" size={16} /></span>
                         </button>
                         {isOpen && (
                           <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 6 }}>
@@ -553,7 +506,7 @@ function ViewMode({ sheet, cls, origin, attrs, nex, patente, pv, pe, san, skills
                                   {r.resistance && <span style={{ fontSize: "0.64rem", color: "#c9941f", background: "rgba(201,148,31,0.1)", border: "1px solid rgba(201,148,31,0.3)", borderRadius: "var(--radius-xs)", padding: "1px 7px" }}>{r.resistance}</span>}
                                 </div>
                                 <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", lineHeight: 1.55 }}>{r.description}</p>
-                                {r.upgrade && <p style={{ fontSize: "0.72rem", color: "#5a9fd4", lineHeight: 1.5, marginTop: 4 }}>⬆ {r.upgrade}</p>}
+                                {r.upgrade && <p style={{ fontSize: "0.72rem", color: "#5a9fd4", lineHeight: 1.5, marginTop: 4 }}><Icon name="arrowUp" size={16} className="sheet-ic" />{r.upgrade}</p>}
                               </div>
                             ))}
                           </div>
@@ -569,6 +522,53 @@ function ViewMode({ sheet, cls, origin, attrs, nex, patente, pv, pe, san, skills
       }
       right={
         <>
+          {/* Class abilities */}
+          {unlockedAbilities.length > 0 && (
+            <SheetSection title={`Habilidades de Classe — ${cls?.name}`}>
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                {unlockedAbilities.map((a) => (
+                  <div key={a.nex} style={{ display: "flex", gap: 10, padding: "8px 12px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)" }}>
+                    <span style={{ fontSize: "0.66rem", fontWeight: 700, color: "var(--accent-light)", whiteSpace: "nowrap", marginTop: 1 }}>{a.nex}%</span>
+                    <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", lineHeight: 1.5 }}>{a.description}</p>
+                  </div>
+                ))}
+              </div>
+            </SheetSection>
+          )}
+
+          {/* Origin power */}
+          {origin && (
+            <SheetSection title={`Poder de Origem · ${origin.powerName}`}>
+              <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", lineHeight: 1.65 }}>{origin.powerDesc}</p>
+            </SheetSection>
+          )}
+
+          {/* Trilha escolhida */}
+          {chosenTrail ? (
+            <SheetSection title={`Trilha · ${chosenTrail.name}`}>
+              <p style={{ fontSize: "0.74rem", color: "var(--text-subtle)", marginBottom: 10 }}>{chosenTrail.description}</p>
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                {chosenTrail.powers.map((p) => {
+                  const unlocked = p.nex <= nex;
+                  return (
+                    <div key={p.nex} style={{ background: "var(--surface-2)", border: `1px solid ${unlocked ? "var(--border-accent)" : "var(--border)"}`, borderRadius: "var(--radius)", padding: "10px 12px", opacity: unlocked ? 1 : 0.5 }}>
+                      <p style={{ fontSize: "0.78rem", fontWeight: 700, color: unlocked ? "var(--accent-light)" : "var(--text-subtle)" }}>
+                        {unlocked ? "" : <Icon name="lock" size={16} className="sheet-ic" />}{p.name} <span style={{ fontWeight: 400, color: "var(--text-subtle)" }}>· NEX {p.nex}%</span>
+                      </p>
+                      <p style={{ fontSize: "0.74rem", color: "var(--text-subtle)", lineHeight: 1.5, marginTop: 2 }}>{p.description}</p>
+                    </div>
+                  );
+                })}
+              </div>
+            </SheetSection>
+          ) : classTrails.length > 0 && nex >= 10 ? (
+            <SheetSection title="Trilha de Classe">
+              <p style={{ fontSize: "0.78rem", color: "#e0843c", lineHeight: 1.5 }}>
+                Nenhuma trilha escolhida. Use <strong>Subir NEX</strong> (ou Editar) para definir sua trilha — ela concede poderes em NEX 10%, 40%, 65% e 99%.
+              </p>
+            </SheetSection>
+          ) : null}
+
           {/* Identity */}
           {(background.appearance || background.personality || background.history || background.objective) && (
             <SheetSection title="Identidade">
@@ -678,7 +678,7 @@ function PlayMode({ sheet, origin, attrs, nex, pv, pe, san, skills, skillAttr, n
             </PlayChips>
 
             {(lifeStat === "morrendo" || sanStatus === "insano") && (
-              <PlayAlert title={lifeStat === "morrendo" ? "☠ Morrendo" : "🧠 Sanidade esgotada"}>
+              <PlayAlert title={lifeStat === "morrendo" ? <><Icon name="skull" size={16} className="sheet-ic" />Morrendo</> : <><Icon name="brain" size={16} className="sheet-ic" />Sanidade esgotada</>}>
                 <p style={{ fontSize: "0.76rem", color: "var(--text-muted)" }}>
                   {lifeStat === "morrendo"
                     ? "Com 0 PV o agente cai e precisa de estabilização."
@@ -834,7 +834,7 @@ function ModTags({ mods, curses, modMap, curseMap }: {
       ))}
       {curses.map((id) => curseMap[id] && (
         <span key={id} title={curseMap[id].element} style={{ fontSize: "0.58rem", fontWeight: 700, padding: "1px 6px", borderRadius: "var(--radius-full)", background: "rgba(0,0,0,0.25)", border: `1px solid ${ELEM_UI_COLOR[curseMap[id].element] ?? "#fff"}`, color: ELEM_UI_COLOR[curseMap[id].element] ?? "#fff" }}>
-          ⛧ {curseMap[id].name}
+          <Icon name="skull" size={16} className="sheet-ic" />{curseMap[id].name}
         </span>
       ))}
     </div>
@@ -892,7 +892,7 @@ function ProtectionCard({ item }: { item: ConfiguredItem }) {
   return (
     <div style={{ padding: "12px 14px", background: "var(--surface-2)", border: "1px solid rgba(255,255,255,0.16)", borderRadius: "var(--radius-lg)" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-        <p style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--text)" }}>🛡 {p.name}</p>
+        <p style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--text)" }}><Icon name="shieldHalf" size={16} className="sheet-ic" />{p.name}</p>
         <CatBadge base={p.category} eff={cat} />
       </div>
       <p style={{ fontSize: "0.68rem", color: "var(--text-subtle)", marginTop: 2 }}>Defesa +{p.defense + defBonus}{p.note ? ` · ${p.note}` : ""}</p>
@@ -926,7 +926,7 @@ function CursePricePanel({ weapons, protections, generals }: { weapons: Configur
   if (elements.size === 0) return null;
   return (
     <div style={{ marginTop: 12, padding: "10px 14px", background: "rgba(160,24,24,0.08)", border: "1px solid rgba(224,80,76,0.35)", borderRadius: "var(--radius-lg)" }}>
-      <p style={{ fontSize: "0.7rem", fontWeight: 800, color: "#e0524c", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 4 }}>⛧ Preço da Maldição</p>
+      <p style={{ fontSize: "0.7rem", fontWeight: 800, color: "#e0524c", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 4 }}><Icon name="skull" size={16} className="sheet-ic" />Preço da Maldição</p>
       <ul style={{ margin: 0, paddingLeft: 16, listStyle: "disc" }}>
         {[...elements].map((el) => (
           <li key={el} style={{ fontSize: "0.68rem", color: "var(--text-muted)", lineHeight: 1.45 }}>{CURSE_PRICE[el]}</li>
@@ -966,7 +966,7 @@ function RituaisPanel({ sheet, nex, pe }: { sheet: AnyChar; nex: number; pe: { c
                 style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", background: isElOpen ? `${ELEMENT_COLOR_UI[el]}18` : "var(--surface-2)", border: `1px solid ${ELEMENT_COLOR_UI[el]}${isElOpen ? "55" : "30"}`, borderRadius: "var(--radius)", padding: "8px 12px", cursor: "pointer", fontFamily: "inherit", transition: "all 0.15s" }}
               >
                 <span style={{ fontSize: "0.82rem", fontWeight: 700, color: ELEMENT_COLOR_UI[el] }}>{ELEMENT_LABEL_PT[el]} ({rituals.length})</span>
-                <span style={{ fontSize: "0.64rem", color: "var(--text-muted)" }}>{isElOpen ? "▲" : "▼"}</span>
+                <span aria-hidden className="sheet-card__chev" data-open={isElOpen}><Icon name="chevronDown" size={16} /></span>
               </button>
 
               {isElOpen && (
@@ -1000,7 +1000,7 @@ function RituaisPanel({ sheet, nex, pe }: { sheet: AnyChar; nex: number; pe: { c
                             <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", lineHeight: 1.6 }}>{r.description}</p>
                             {r.upgrade && (
                               <p style={{ fontSize: "0.72rem", color: "#5a9fd4", lineHeight: 1.5, marginTop: 6 }}>
-                                ⬆ {r.upgrade}
+                                <Icon name="arrowUp" size={16} className="sheet-ic" />{r.upgrade}
                               </p>
                             )}
                             {!canAfford && (
@@ -1169,7 +1169,7 @@ function EditMode({ character, sheet, onSaved }: EditModeProps) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
       <div style={{ background: `${ACCENT_DIM}`, border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-lg)", padding: "12px 16px" }}>
-        <p style={{ fontSize: "0.78rem", color: ACCENT_LIGHT, fontWeight: 700, marginBottom: 2 }}>⚙️ Modo de Edição completo</p>
+        <p style={{ fontSize: "0.78rem", color: ACCENT_LIGHT, fontWeight: 700, marginBottom: 2 }}><Icon name="alert" size={16} className="sheet-ic" />Modo de Edição completo</p>
         <p style={{ fontSize: "0.74rem", color: "var(--text-muted)", lineHeight: 1.5 }}>
           Edite tudo: identidade, foto, atributos, vitais, perícias, poderes, rituais e itens. Modo sandbox — sem validação de regras.
         </p>
@@ -1183,7 +1183,7 @@ function EditMode({ character, sheet, onSaved }: EditModeProps) {
               {portraitUrl ? <img src={portraitUrl} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : "Sem foto"}
             </div>
             <label style={{ ...smallActionBtn, cursor: "pointer" }}>
-              📷 Enviar
+              <Icon name="camera" size={16} className="sheet-ic" />Enviar
               <input type="file" accept="image/*" onChange={onPickPhoto} style={{ display: "none" }} />
             </label>
             {portraitUrl && <button onClick={() => setPortraitUrl(null)} style={{ ...smallActionBtn, color: "#ff8080" }}>Remover</button>}
@@ -1390,18 +1390,18 @@ function PickerGrid({ items, selected, onToggle, search }: { items: { id: string
 function VitalView({ label, color, cur, max, temp = 0, note, warn }: { label: string; color: string; cur: number; max: number; temp?: number; note?: string; warn?: boolean }) {
   const pct = Math.max(0, Math.min(100, (cur / Math.max(1, max)) * 100));
   return (
-    <div style={{ padding: "16px 18px", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)" }}>
+    <div className="vital-card">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 8 }}>
-        <span style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", letterSpacing: "0.04em", textTransform: "uppercase" }}>{label}</span>
+        <span className="vital-card__label">{label}</span>
         {note && <span style={{ fontSize: "0.7rem", fontWeight: 700, color: warn ? "#e0843c" : "var(--text-subtle)" }}>{note}</span>}
       </div>
       <div style={{ display: "flex", alignItems: "baseline", gap: 4 }}>
-        <span style={{ fontSize: "1.6rem", fontWeight: 800, color, fontFamily: "var(--font-cinzel), serif" }}>{cur + temp}</span>
+        <span className="vital-card__num" style={{ color }}>{cur + temp}</span>
         {temp > 0 && <span style={{ fontSize: "0.74rem", fontWeight: 700, color: ACCENT_LIGHT }}>(+{temp})</span>}
-        <span style={{ fontSize: "0.9rem", color: "var(--text-subtle)" }}> / {max}</span>
+        <span className="vital-card__max"> / {max}</span>
       </div>
-      <div style={{ height: 4, borderRadius: 2, background: "var(--surface-2)", overflow: "hidden", marginTop: 10 }}>
-        <div style={{ height: "100%", width: `${pct}%`, background: color, borderRadius: 2, transition: "width 0.3s" }} />
+      <div className="vital-card__bar" style={{ marginTop: 10 }}>
+        <div style={{ width: `${pct}%`, background: color }} />
       </div>
     </div>
   );
@@ -1499,7 +1499,7 @@ function StatusPanel({
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", margin: "16px 0 8px" }}>
         <p style={{ fontSize: "0.68rem", color: "var(--text-subtle)", fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase" }}>Efeitos de Insanidade</p>
         {!readOnly && (
-          <button onClick={() => addTrauma(rollInsanity().effect)} style={{ fontSize: "0.72rem", color: ACCENT_LIGHT, background: "none", border: "none", cursor: "pointer", fontFamily: "inherit" }}>🎲 Rolar (1d20)</button>
+          <button onClick={() => addTrauma(rollInsanity().effect)} style={{ fontSize: "0.72rem", color: ACCENT_LIGHT, background: "none", border: "none", cursor: "pointer", fontFamily: "inherit" }}><Icon name="dice" size={16} className="sheet-ic" />Rolar (1d20)</button>
         )}
       </div>
       {insanity.traumas.length === 0 ? (
@@ -1511,7 +1511,7 @@ function StatusPanel({
               <span style={{ flex: 1, fontSize: "0.78rem", color: "var(--text-muted)", lineHeight: 1.45 }}>{t}</span>
               {!readOnly && (
                 <button onClick={() => persistIns({ ...insanity, traumas: insanity.traumas.filter((_, j) => j !== i) })}
-                  style={{ flexShrink: 0, background: "none", border: "none", color: "var(--text-subtle)", cursor: "pointer", fontSize: "0.8rem" }} title="Remover">✕</button>
+                  style={{ flexShrink: 0, background: "none", border: "none", color: "var(--text-subtle)", cursor: "pointer", fontSize: "0.8rem" }} title="Remover" aria-label="Remover"><Icon name="close" size={16} /></button>
               )}
             </div>
           ))}

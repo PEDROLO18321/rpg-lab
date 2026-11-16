@@ -90,3 +90,13 @@ export const PLAY_THEME: Record<PlaySystem, PlayTheme> = {
     temp: "#e879f9",
   },
 };
+
+/**
+ * Cor semântica de PV pela fração restante — única para Ficha e Jogar de todos
+ * os sistemas. São tons claros de propósito: os antigos #2d8b2d e #8b0000 davam
+ * 4,3:1 e 1,9:1 sobre o cartão escuro, abaixo dos 4,5:1 do WCAG AA para o número.
+ */
+export function hpColor(cur: number, max: number): string {
+  const pct = max > 0 ? Math.max(0, cur) / max : 0;
+  return pct > 0.5 ? "#4ade80" : pct > 0.25 ? "#fbbf24" : "#f87171";
+}

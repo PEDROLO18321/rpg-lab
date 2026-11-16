@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -64,32 +65,14 @@ export function LevelUpButton({
 }) {
   const router   = useRouter();
   const [open,    setOpen]    = useState(false);
-  const [hovered, setHovered] = useState(false);
 
   if (currentLevel >= 20 || classes.length === 0) return null;
 
   return (
     <>
-      <button
-        onClick={() => setOpen(true)}
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
-        style={{
-          padding: "8px 16px",
-          borderRadius: "var(--radius)",
-          background: hovered ? "rgba(95,191,127,0.22)" : GREEN_DIM,
-          border: `1px solid ${GREEN_BORDER}`,
-          color: GREEN,
-          fontFamily: "var(--font-cinzel), serif",
-          fontSize: "0.78rem",
-          fontWeight: 700,
-          letterSpacing: "0.04em",
-          cursor: "pointer",
-          boxShadow: hovered ? "0 0 16px rgba(95,191,127,0.3)" : "0 0 8px rgba(95,191,127,0.12)",
-          transition: "all 0.15s",
-        }}
-      >
-        ▲ Subir de Nível
+      <button type="button" onClick={() => setOpen(true)} className="sheet-progress">
+        <Icon name="arrowUp" size={16} />
+        Subir de Nível
       </button>
 
       {open && (

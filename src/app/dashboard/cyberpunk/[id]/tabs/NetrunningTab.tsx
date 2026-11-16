@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useState } from "react";
 import {
   BLACK_ICE, BLACK_ICE_SLOTS, CYBERDECK, CYBERDECK_HARDWARE, INTERFACE_ABILITIES, PROGRAMS, getProgram,
@@ -46,7 +47,7 @@ export function NetrunningTab({ sh, patch, roll }: TabProps) {
               onClick={() => roll(`Interface · ${a.name}`, 0, sh.roleRank, { modifier: mod })}
               style={{ textAlign: "left", padding: "9px 11px", minHeight: 44, background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", cursor: "pointer", color: "var(--text)", fontFamily: "inherit" }}
             >
-              <span style={{ display: "block", fontWeight: 700, fontSize: "0.84rem", color: CP.accentLight }}>🎲 {a.name}</span>
+              <span style={{ display: "block", fontWeight: 700, fontSize: "0.84rem", color: CP.accentLight }}><Icon name="dice" size={16} className="sheet-ic" />{a.name}</span>
               <span style={{ display: "block", fontSize: "0.7rem", color: CP.textMuted, lineHeight: 1.4, marginTop: 2 }}>{a.desc}</span>
             </button>
           ))}
@@ -66,7 +67,7 @@ export function NetrunningTab({ sh, patch, roll }: TabProps) {
                 <p style={{ fontSize: "0.74rem", color: "var(--text-muted)", lineHeight: 1.5, marginTop: 2 }}>{p.effect}</p>
               </div>
               {p.atk > 0 && (
-                <button type="button" onClick={() => roll(`NET · ${p.name}`, 0, sh.roleRank, { modifier: mod + p.atk })} style={pillBtn}>🎲 ATQ</button>
+                <button type="button" onClick={() => roll(`NET · ${p.name}`, 0, sh.roleRank, { modifier: mod + p.atk })} style={pillBtn}><Icon name="dice" size={16} className="sheet-ic" />ATQ</button>
               )}
               <button type="button" onClick={() => setDeck(deck.filter((_, j) => j !== i))} aria-label={`Remover ${p.name}`} style={dangerBtn}>×</button>
             </div>

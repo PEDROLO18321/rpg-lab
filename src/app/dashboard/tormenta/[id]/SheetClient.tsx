@@ -7,11 +7,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { DashboardNav } from "@/components/dashboard/DashboardNav";
 import { DeleteCharacterButton } from "@/components/dashboard/DeleteCharacterButton";
+import { Icon } from "@/components/ui/Icon";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { SheetHeader, SheetProgressBtn } from "@/components/sheet/SheetHeader";
 import { SheetShell, SheetVitals, SheetChips } from "@/components/sheet/SheetShell";
 import { SheetSection, SheetChip } from "@/components/sheet/SheetSection";
 import { SheetSaveBar } from "@/components/sheet/SheetSaveBar";
-import { PLAY_THEME } from "@/components/play/theme";
+import { PLAY_THEME, hpColor } from "@/components/play/theme";
 import { WEAPON_BY_ID } from "@/lib/tormenta/items";
 import { ATTR_KEYS, ATTR_LABEL, attrMod, SKILLS, skillModifier } from "@/lib/tormenta/data";
 import { XP_THRESHOLDS, MAX_LEVEL, type ChosenPower } from "@/lib/tormenta/leveling";
@@ -127,7 +129,7 @@ export function SheetClient({ character, labels }: { character: AnyChar; labels:
           mode={mode}
           onMode={(id) => setMode(id as "ficha" | "jogar" | "editar")}
           progression={sheet.level < 20 && mode === "ficha" ? (
-            <SheetProgressBtn onClick={() => setLevelingUp(true)}>⬆ Subir de Nível</SheetProgressBtn>
+            <SheetProgressBtn onClick={() => setLevelingUp(true)}>Subir de Nível</SheetProgressBtn>
           ) : undefined}
           status={saving ? <p style={{ fontSize: "0.72rem", color: "var(--text-subtle)" }}>Salvando…</p> : undefined}
           actions={<ExportJsonButton exportUrl={`/api/tormenta/characters/${character.id}/export`} characterName={character.name} systemSlug="tormenta" />}
@@ -167,7 +169,7 @@ export function SheetClient({ character, labels }: { character: AnyChar; labels:
           band={
             <>
               <SheetVitals>
-                <VitalCard label="Pontos de Vida" color="var(--accent-light)" data={pv} onDelta={adjustPv} />
+                <VitalCard label="Pontos de Vida" color={hpColor(pv.cur, pv.max)} data={pv} onDelta={adjustPv} />
                 <VitalCard label="Pontos de Mana" color="var(--accent-light)" data={pm} onDelta={adjustPm} />
               </SheetVitals>
               <SheetChips>
@@ -182,10 +184,10 @@ export function SheetClient({ character, labels }: { character: AnyChar; labels:
           left={
             <>
               <SheetSection title="Atributos">
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(90px, 1fr))", gap: 10 }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10 }}>
                   {ATTR_KEYS.map((k) => (
                     <div key={k} style={{ textAlign: "center", padding: "10px 6px", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)" }}>
-                      <p style={{ fontSize: "0.66rem", color: "var(--text-subtle)", fontWeight: 700, textTransform: "uppercase" }}>{ATTR_LABEL[k]}</p>
+                      <p style={{ fontSize: "0.75rem", color: "var(--text-subtle)", fontWeight: 700, textTransform: "uppercase" }}>{ATTR_LABEL[k]}</p>
                       <p style={{ fontSize: "1.3rem", fontWeight: 800, color: "var(--accent-light)", fontFamily: "var(--font-cinzel), serif" }}>{attrs[k]}</p>
                       <p style={{ fontSize: "0.76rem", color: "var(--text-muted)" }}>{attrMod(attrs[k]) >= 0 ? "+" : ""}{attrMod(attrs[k])}</p>
                     </div>
@@ -244,10 +246,14 @@ export function SheetClient({ character, labels }: { character: AnyChar; labels:
           right={
             <>
               <SheetSection title="Equipamento">
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                  {weaponIds.map((id) => <Tag key={id}>{WEAPON_BY_ID[id]?.name ?? id}</Tag>)}
-                  {equipment.map((e, i) => <Tag key={`${e}-${i}`}>{e}</Tag>)}
-                </div>
+                {weaponIds.length + equipment.length === 0 ? (
+                  <EmptyState compact icon="layers" title="Sem equipamento" text="Armas e itens registrados no modo Jogar aparecem aqui." />
+                ) : (
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                    {weaponIds.map((id) => <Tag key={id}>{WEAPON_BY_ID[id]?.name ?? id}</Tag>)}
+                    {equipment.map((e, i) => <Tag key={`${e}-${i}`}>{e}</Tag>)}
+                  </div>
+                )}
               </SheetSection>
 
               <SheetSection title="Antecedentes">
@@ -288,12 +294,8 @@ export function SheetClient({ character, labels }: { character: AnyChar; labels:
         )}
       </main>
 
-      {/* Excluir é destrutivo e raro; flutuando fixo ele cobria a ficha o tempo
-          todo da rolagem — a medição pegou "Perc. Passiva" debaixo dele em
-          375px e "Velocidade" em 320px, variando conforme onde o usuário
-          parou. Em tela de toque ele desce para o fim do conteúdo, onde uma
-          ação de exclusão pertence. No desktop segue flutuando, onde há
-          margem de sobra e ele não cobre nada. */}
+      {/* Excluir é destrutivo e raro: `.acao-destrutiva` (globals.css) o põe no
+          fim da ficha, em fluxo, para nunca cobrir conteúdo. */}
       <div className="acao-destrutiva" style={{ position: "fixed", bottom: 28, right: 28, zIndex: 40 }}>
         <DeleteCharacterButton
           characterId={character.id}
@@ -393,7 +395,7 @@ function EditMode({ characterId, characterName, sheet, portraitUrl, setPortraitU
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
       <div style={{ background: ACCENT_DIM, border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-lg)", padding: "12px 16px" }}>
-        <p style={{ fontSize: "0.78rem", color: ACCENT_LIGHT, fontWeight: 700, marginBottom: 2 }}>⚠ Atenção: edição manual da ficha</p>
+        <p style={{ fontSize: "0.78rem", color: ACCENT_LIGHT, fontWeight: 700, marginBottom: 2 }}><Icon name="alert" size={16} className="sheet-ic" />Atenção: edição manual da ficha</p>
         <p style={{ fontSize: "0.74rem", color: "var(--text-muted)", lineHeight: 1.5 }}>
           Ao salvar, os valores atuais desta tela substituem os antigos. Use com liberdade para ajustar nome, retrato, atributos e vitais — revise antes de confirmar.
         </p>
@@ -480,13 +482,13 @@ const miniBtn: React.CSSProperties = { padding: "5px 12px", background: "var(--s
 function VitalCard({ label, color, data, onDelta }: { label: string; color: string; data: { cur: number; max: number; temp: number }; onDelta: (d: number) => void }) {
   const pct = Math.max(0, Math.min(100, (data.cur / Math.max(1, data.max)) * 100));
   return (
-    <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", padding: "16px 18px", display: "flex", flexDirection: "column", gap: 10 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <span style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.06em" }}>{label}</span>
-        <span style={{ fontSize: "1rem", fontWeight: 800, color }}>{data.cur}{data.temp > 0 ? `+${data.temp}` : ""}<span style={{ color: "var(--text-subtle)", fontWeight: 400 }}>/{data.max}</span></span>
+    <div className="vital-card" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+        <span className="vital-card__label">{label}</span>
+        <span><span className="vital-card__num" style={{ color }}>{data.cur}{data.temp > 0 ? `+${data.temp}` : ""}</span> <span className="vital-card__max">/ {data.max}</span></span>
       </div>
-      <div style={{ height: 6, borderRadius: 3, background: "var(--surface-2)", overflow: "hidden" }}>
-        <div style={{ height: "100%", width: `${pct}%`, background: color, borderRadius: 3, transition: "width 0.3s ease" }} />
+      <div className="vital-card__bar">
+        <div style={{ width: `${pct}%`, background: color }} />
       </div>
       <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>
         <button onClick={() => onDelta(-1)} style={btnStyle}>−1</button>
@@ -502,8 +504,8 @@ const btnStyle: React.CSSProperties = { padding: "4px 10px", background: "var(--
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", padding: "18px 20px", display: "flex", flexDirection: "column", gap: 12 }}>
-      <p style={{ fontSize: "0.7rem", fontWeight: 700, color: ACCENT_LIGHT, letterSpacing: "0.06em", textTransform: "uppercase" }}>{title}</p>
+    <div className="sheet-card" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+      <p className="sheet-card__title">{title}</p>
       {children}
     </div>
   );

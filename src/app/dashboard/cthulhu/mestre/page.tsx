@@ -14,6 +14,7 @@ import {
   type Era,
 } from "@/lib/cthulhu/cthulhuCampaignClient";
 import { Field } from "@/components/ui/Field";
+import Carregando from "@/components/ui/Carregando";
 
 const ERA_OPTIONS: { value: Era; label: string }[] = [
   { value: "1920s", label: "Anos 1920" },
@@ -65,7 +66,7 @@ export default function GuardiaoPage() {
   if (status === "loading") {
     return (
       <main id="conteudo" style={{ minHeight: "100vh", background: "transparent", display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <p style={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>Carregando...</p>
+        <Carregando />
       </main>
     );
   }

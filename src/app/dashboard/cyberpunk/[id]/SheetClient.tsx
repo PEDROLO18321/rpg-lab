@@ -201,7 +201,7 @@ export function SheetClient({ character }: Props) {
           tabs={tabs}
           status={
             <span role="status" style={{ fontSize: "0.74rem", color: save.state === "error" ? CP.danger : "var(--accent-light)" }}>
-              {save.state === "saving" ? "Salvando…" : save.state === "saved" ? "✓ Salvo" : save.state === "error" ? save.msg : ""}
+              {save.state === "saving" ? "Salvando…" : save.state === "saved" ? "Salvo" : save.state === "error" ? save.msg : ""}
             </span>
           }
           actions={<ExportJsonButton exportUrl={`/api/cyberpunk/characters/${character.id}/export`} characterName={sh.name} systemSlug="cyberpunk" />}

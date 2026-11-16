@@ -1,0 +1,28 @@
+/* Cabeçalho de página: eyebrow + título + subtítulo + ações. */
+.ui-eyebrow {
+  font-size: var(--fs-12);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-light);
+  margin-bottom: var(--sp-2);
+}
+.ui-hl { color: var(--accent-light); }
+.ui-pagehead { display: flex; gap: var(--sp-6); margin-bottom: var(--sp-12); }
+.ui-pagehead--start { align-items: flex-end; justify-content: space-between; flex-wrap: wrap; }
+.ui-pagehead--center { flex-direction: column; align-items: center; text-align: center; }
+.ui-pagehead__title {
+  font-family: var(--font-cinzel), serif;
+  font-size: clamp(var(--fs-28), 4vw, var(--fs-36));
+  font-weight: 700;
+  line-height: var(--lh-title);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.ui-pagehead__sub { margin-top: var(--sp-3); font-size: var(--fs-16); line-height: var(--lh-body); color: var(--text-muted); max-width: 480px; }
+.ui-pagehead--center .ui-pagehead__sub { margin-left: auto; margin-right: auto; }
+@media (max-width: 640px) {
+  .ui-pagehead { margin-bottom: var(--sp-8); }
+  .ui-pagehead--start .ui-pagehead__actions { width: 100%; }
+  .ui-pagehead--start .ui-pagehead__actions .ui-btn { width: 100%; }
+}

@@ -13,6 +13,7 @@ import {
   type DndCampaignSummary,
 } from "@/lib/dnd/dndCampaignClient";
 import { Field } from "@/components/ui/Field";
+import Carregando from "@/components/ui/Carregando";
 
 export default function MestrePage() {
   const { data: session, status } = useSession();
@@ -57,7 +58,7 @@ export default function MestrePage() {
   if (status === "loading") {
     return (
       <main id="conteudo" style={{ minHeight: "100vh", background: "transparent", display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <p style={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>Carregando...</p>
+        <Carregando />
       </main>
     );
   }

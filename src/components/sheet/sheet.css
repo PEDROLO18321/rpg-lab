@@ -1,6 +1,202 @@
-/* Fichas — as regras responsivas da moldura comum.
-   Mesmo padrão de play.css e dos *-responsive.css do projeto: !important para
-   vencer o estilo inline em tela pequena, e nada que afete o desktop. */
+/* Fichas e áreas de Jogar — a moldura visual comum aos seis sistemas.
+   Classes em vez de estilo inline porque aqui precisamos de :hover, :focus e
+   media query. Só lê variáveis CSS: o accent vem do ancestral (systemVars). */
+
+/* ── Cabeçalho ──────────────────────────────────────────────────────────── */
+.sheet-header {
+  background: var(--surface);
+  border: 1px solid var(--border-accent);
+  border-radius: var(--r-xl);
+  padding: var(--sp-4) var(--sp-6) 0;
+  margin-bottom: var(--sp-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+.sheet-header__top { display: flex; align-items: center; gap: var(--sp-4); min-width: 0; }
+.sheet-header__avatar {
+  width: 52px; height: 52px; flex-shrink: 0;
+  border-radius: var(--r-lg);
+  background: var(--accent-dim);
+  border: 1px solid var(--border-accent);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+  font-family: var(--font-cinzel), serif;
+  font-size: var(--fs-12); font-weight: 900; letter-spacing: 0.04em;
+  color: var(--accent-light);
+}
+.sheet-header__avatar img { width: 100%; height: 100%; object-fit: cover; }
+.sheet-header__id { flex: 1; min-width: 0; }
+.sheet-header__id h1 {
+  font-family: var(--font-cinzel), serif;
+  font-size: var(--fs-22); font-weight: 700; line-height: var(--lh-title);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.sheet-header__id p { font-size: var(--fs-13); color: var(--text-muted); margin-top: var(--sp-1); }
+.sheet-header__side { display: flex; align-items: center; gap: var(--sp-2); flex-shrink: 0; }
+
+/* Progressão: o único primário do cabeçalho. */
+.sheet-progress {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 36px; padding: 0 var(--sp-4);
+  background: var(--accent); color: var(--on-accent);
+  border: 1px solid transparent; border-radius: var(--r-md);
+  font-family: inherit; font-size: var(--fs-13); font-weight: 700; white-space: nowrap;
+  cursor: pointer; box-shadow: var(--elev-1);
+  transition: filter var(--dur-fast), box-shadow var(--dur-fast);
+}
+.sheet-progress:hover { filter: brightness(1.1); box-shadow: var(--elev-2); }
+
+/* Menu "Mais ações" */
+.sheet-menu { position: relative; }
+.sheet-menu__btn {
+  width: 36px; height: 36px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; color: var(--text-muted);
+  border: 1px solid var(--border); border-radius: var(--r-md);
+  cursor: pointer; transition: background var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast);
+}
+.sheet-menu__btn:hover, .sheet-menu__btn[aria-expanded="true"] {
+  background: var(--surface-2); color: var(--text); border-color: var(--border-accent);
+}
+.sheet-menu__panel {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 30;
+  min-width: 190px; padding: var(--sp-1);
+  background: var(--surface-2); border: 1px solid var(--border-hover);
+  border-radius: var(--r-md); box-shadow: var(--elev-2);
+}
+.sheet-menu__item {
+  display: flex; align-items: center; gap: var(--sp-2); width: 100%;
+  min-height: 40px; padding: 0 var(--sp-3);
+  background: transparent; border: none; border-radius: var(--r-sm);
+  color: var(--text); font-family: inherit; font-size: var(--fs-14); text-align: left; cursor: pointer;
+}
+.sheet-menu__item:hover:not(:disabled) { background: var(--surface-3); }
+.sheet-menu__item:disabled { cursor: default; opacity: 0.7; }
+
+/* Faixa de abas: rola na horizontal em vez de quebrar em 2-3 linhas. O fade
+   da direita só aparece onde há o que rolar (padding-right garante que a
+   última aba termine fora da máscara). */
+.sheet-tabs-wrap {
+  position: relative;
+  border-top: 1px solid var(--border);
+  margin: 0 calc(var(--sp-6) * -1);
+  padding: 0 var(--sp-6);
+}
+.sheet-tabs {
+  display: flex; gap: var(--sp-1);
+  overflow-x: auto; scrollbar-width: none;
+  padding-right: var(--sp-6);
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+.sheet-tabs::-webkit-scrollbar { display: none; }
+@media (min-width: 900px) {
+  /* Com espaço de sobra a máscara só escureceria a borda sem necessidade. */
+  .sheet-tabs { -webkit-mask-image: none; mask-image: none; }
+}
+.sheet-tab {
+  position: relative; flex-shrink: 0;
+  min-height: 44px; padding: 0 var(--sp-4);
+  background: transparent; border: none;
+  color: var(--text-muted); font-family: inherit; font-size: var(--fs-14); font-weight: 500;
+  cursor: pointer; white-space: nowrap;
+  transition: color var(--dur-fast);
+}
+.sheet-tab:hover { color: var(--text); }
+.sheet-tab[aria-pressed="true"] { color: var(--accent-light); font-weight: 700; }
+.sheet-tab[aria-pressed="true"]::after {
+  content: ""; position: absolute; left: var(--sp-3); right: var(--sp-3); bottom: 0;
+  height: 2px; border-radius: 2px 2px 0 0; background: var(--accent);
+}
+
+/* ── Cartão e título de seção ───────────────────────────────────────────── */
+/* Um só título para Ficha e Jogar: rótulo em sans, caixa-alta, com uma barra
+   do accent à esquerda. O Cinzel fica para o nome e para os números. */
+.sheet-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  padding: var(--sp-4) var(--sp-6);
+  min-width: 0;
+}
+.sheet-card--accent { border-color: var(--border-accent); }
+.sheet-card__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+.sheet-card__title {
+  display: flex; align-items: center; gap: var(--sp-2);
+  font-family: inherit;
+  font-size: var(--fs-12); font-weight: 700; line-height: 1.3;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text-muted);
+}
+.sheet-card__title::before {
+  content: ""; width: 3px; height: 14px; border-radius: 2px;
+  background: var(--accent); flex-shrink: 0;
+}
+.sheet-card__toggle {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2);
+  flex: 1; min-height: 28px; padding: 0;
+  background: none; border: none; cursor: pointer; font-family: inherit; text-align: left;
+  color: var(--text-muted);
+}
+.sheet-card__chev { transition: transform var(--dur-base); display: inline-flex; }
+.sheet-card__chev[data-open="true"] { transform: rotate(180deg); }
+
+/* Ícone em linha com texto de botão (substitui os emojis). */
+.sheet-ic { display: inline-block; vertical-align: -3px; margin-right: 6px; flex-shrink: 0; }
+
+/* ── Faixa de vitais e chips ────────────────────────────────────────────── */
+/* Os chips ocupam a largura toda em ladrilhos iguais: a faixa vira um
+   retângulo alinhado nas duas bordas, em vez de pílulas soltas à esquerda. */
+.sheet-chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: var(--sp-3); }
+.sheet-tile {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  padding: var(--sp-3) var(--sp-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  text-align: center; min-width: 0;
+  font-family: inherit; color: inherit;
+}
+.sheet-tile--accent { background: var(--accent-dim); border-color: var(--border-accent); }
+.sheet-tile--warn { border-color: rgba(224, 132, 60, 0.5); }
+.sheet-tile--btn { cursor: pointer; }
+.sheet-tile--btn:hover { border-color: var(--border-accent); }
+.sheet-tile__label {
+  font-size: var(--fs-12); font-weight: 700; line-height: 1.2;
+  letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted);
+}
+.sheet-tile__value {
+  font-family: var(--font-cinzel), serif;
+  font-size: var(--fs-18); font-weight: 700; line-height: 1.2; color: var(--text);
+  overflow-wrap: anywhere;
+}
+.sheet-tile--accent .sheet-tile__value { color: var(--accent-light); }
+.sheet-tile--warn .sheet-tile__value { color: #e0843c; }
+
+/* Cartão de recurso (PV, PM, Sanidade…): mesma moldura e mesma tipografia nos
+   seis sistemas, na Ficha e no Jogar. A cor da barra e do número é semântica
+   do recurso e continua inline. */
+.vital-card {
+  padding: var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  min-width: 0;
+}
+.vital-card__label {
+  font-size: var(--fs-12); font-weight: 700; letter-spacing: 0.05em;
+  text-transform: uppercase; color: var(--text-muted);
+}
+.vital-card__num { font-family: var(--font-cinzel), serif; font-size: 1.6rem; font-weight: 800; line-height: 1; }
+.vital-card__max { font-size: var(--fs-14); font-weight: 700; color: var(--text-muted); }
+.vital-card__bar {
+  height: 6px; border-radius: 3px; background: var(--surface-2);
+  border: 1px solid var(--border); overflow: hidden;
+}
+.vital-card__bar > div { height: 100%; border-radius: 3px; transition: width 0.3s ease; }
 
 @media (max-width: 640px) {
   /* Grade canônica 1.4fr / 1fr → uma coluna só */
@@ -9,19 +205,18 @@
     gap: 14px !important;
   }
 
-  .sheet-vitals {
-    grid-template-columns: 1fr !important;
-  }
+  .sheet-vitals { grid-template-columns: 1fr !important; }
+  .sheet-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
 
-  /* O cabeçalho vira coluna: identidade em cima, ações embaixo e alinhadas
-     à esquerda — em 375px as abas não cabem na mesma linha do nome. */
-  .sheet-header {
-    padding: 16px !important;
-    gap: 12px !important;
-  }
+  .sheet-card { padding: var(--sp-4); }
 
-  .sheet-header-actions {
-    width: 100% !important;
-    justify-content: flex-start !important;
-  }
+  .sheet-header { padding: var(--sp-3) var(--sp-4) 0; margin-bottom: var(--sp-4); }
+  .sheet-header__avatar { width: 44px; height: 44px; }
+  .sheet-header__id h1 { font-size: var(--fs-18); }
+  .sheet-tabs-wrap { margin: 0 calc(var(--sp-4) * -1); padding: 0 var(--sp-4); }
+  /* Com progressão, as ações descem para uma linha própria: ao lado do nome
+     elas espremeriam o título a uma palavra por linha. */
+  .sheet-header__top { flex-wrap: wrap; }
+  .sheet-header__side:has(.sheet-progress) { width: 100%; justify-content: flex-end; order: 3; }
+  .sheet-header__side:has(.sheet-progress) .sheet-progress { margin-right: auto; }
 }

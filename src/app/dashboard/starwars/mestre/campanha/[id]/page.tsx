@@ -10,6 +10,7 @@ import { PartyTab } from "@/components/party/PartyTab";
 import { useStarWarsCampaign } from "@/lib/starwars/useStarWarsCampaign";
 import { StarWarsMasterDiceRoller } from "../../StarWarsMasterDiceRoller";
 import { SW, SectionTitle } from "../../../ui";
+import Carregando from "@/components/ui/Carregando";
 
 const NpcCreator = dynamic(() => import("./NpcCreator").then((m) => m.NpcCreator));
 const StarWarsBestiary = dynamic(() => import("./StarWarsBestiary").then((m) => m.StarWarsBestiary));
@@ -58,7 +59,7 @@ export default function StarWarsCampaignPage({ params }: { params: Promise<{ id:
   if (status === "loading" || cStatus === "loading") {
     return (
       <main id="conteudo" style={{ minHeight: "100vh", background: "transparent", display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <p style={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>Carregando...</p>
+        <Carregando />
       </main>
     );
   }

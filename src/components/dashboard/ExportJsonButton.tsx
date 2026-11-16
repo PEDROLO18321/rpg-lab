@@ -2,15 +2,16 @@
 
 import { useState } from "react";
 import { safeFileName } from "@/lib/characterTransfer";
+import { Icon } from "@/components/ui/Icon";
+import "@/components/sheet/sheet.css";
 
 interface Props {
   exportUrl: string;
   characterName: string;
   systemSlug: string;
-  style?: React.CSSProperties;
 }
 
-export function ExportJsonButton({ exportUrl, characterName, systemSlug, style }: Props) {
+export function ExportJsonButton({ exportUrl, characterName, systemSlug }: Props) {
   const [state, setState] = useState<"idle" | "loading" | "error">("idle");
 
   async function handleClick() {
@@ -34,25 +35,16 @@ export function ExportJsonButton({ exportUrl, characterName, systemSlug, style }
     }
   }
 
+  // Item do menu "Mais ações" do SheetHeader — a única casa deste botão.
   return (
     <button
+      type="button"
       onClick={handleClick}
       disabled={state === "loading"}
-      style={{
-        padding: "8px 18px",
-        borderRadius: "var(--radius-lg)",
-        background: "var(--surface-2)",
-        border: "1px solid var(--border)",
-        color: state === "error" ? "#f87171" : "var(--text-muted)",
-        fontWeight: 400,
-        fontSize: "0.84rem",
-        cursor: state === "loading" ? "default" : "pointer",
-        transition: "all 0.15s",
-        fontFamily: "inherit",
-        ...style,
-        ...(state === "error" ? { color: "#f87171" } : null),
-      }}
+      className="sheet-menu__item"
+      style={state === "error" ? { color: "#f87171" } : undefined}
     >
+      <Icon name="download" size={16} />
       {state === "loading" ? "Gerando…" : state === "error" ? "Erro ao baixar" : "Baixar JSON"}
     </button>
   );

@@ -9,6 +9,7 @@ import { DashboardNav } from "@/components/dashboard/DashboardNav";
 import { PartyTab } from "@/components/party/PartyTab";
 import { useTormentaCampaign } from "@/lib/tormenta/useTormentaCampaign";
 import { MasterDiceRoller } from "../../MasterDiceRoller";
+import Carregando from "@/components/ui/Carregando";
 
 const NpcCreator = dynamic(() => import("./NpcCreator").then((m) => m.NpcCreator));
 const InitiativeTracker = dynamic(() => import("./InitiativeTracker").then((m) => m.InitiativeTracker));
@@ -63,7 +64,7 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
   if (status === "loading" || cStatus === "loading") {
     return (
       <main id="conteudo" style={{ minHeight: "100vh", background: "transparent", display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <p style={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>Carregando...</p>
+        <Carregando />
       </main>
     );
   }

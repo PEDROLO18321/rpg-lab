@@ -1,0 +1,175 @@
+/* Primitivas de interface (Button, Card, Badge, TextField, EmptyState).
+   Classes em vez de estilo inline porque aqui precisamos de :hover, :focus e
+   media query — coisas que `style={{}}` não expressa. Só lê variáveis CSS; o
+   accent vem do ancestral (systemVars / PlayShell), então nada é literal. */
+
+/* ── Button ─────────────────────────────────────────────────────────────── */
+.ui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  font-family: inherit;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--dur-fast), border-color var(--dur-fast),
+              color var(--dur-fast), filter var(--dur-fast), box-shadow var(--dur-fast);
+}
+.ui-btn--sm { min-height: 32px; padding: 0 var(--sp-3); font-size: var(--fs-13); }
+.ui-btn--md { min-height: 40px; padding: 0 var(--sp-4); font-size: var(--fs-14); }
+.ui-btn--lg { min-height: 48px; padding: 0 var(--sp-6); font-size: var(--fs-16); }
+.ui-btn--block { display: flex; width: 100%; }
+
+.ui-btn--primary { background: var(--accent); color: var(--on-accent); box-shadow: var(--elev-1); }
+.ui-btn--primary:hover:not(:disabled):not([aria-disabled="true"]) { filter: brightness(1.1); box-shadow: var(--elev-2); }
+
+.ui-btn--secondary { background: transparent; color: var(--text); border-color: var(--border-hover); }
+.ui-btn--secondary:hover:not(:disabled):not([aria-disabled="true"]) { background: var(--surface-2); border-color: var(--border-accent); }
+
+.ui-btn--ghost { background: transparent; color: var(--text-muted); }
+.ui-btn--ghost:hover:not(:disabled):not([aria-disabled="true"]) { background: var(--surface-2); color: var(--text); }
+
+.ui-btn--danger { background: var(--danger-dim); color: var(--danger); border-color: var(--danger-ring); }
+.ui-btn--danger:hover:not(:disabled):not([aria-disabled="true"]) { background: var(--danger-ring); }
+
+.ui-btn:disabled, .ui-btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+
+.ui-btn__spin {
+  width: 1em; height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--radius-full);
+  animation: ui-spin 0.7s linear infinite;
+}
+@keyframes ui-spin { to { transform: rotate(360deg); } }
+
+/* Toque não tem hover e o dedo precisa de alvo maior. */
+@media (pointer: coarse) {
+  .ui-btn--sm { min-height: 40px; }
+  .ui-btn--md { min-height: 44px; }
+}
+
+/* ── Card ───────────────────────────────────────────────────────────────── */
+.ui-card {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: var(--sp-6);
+  min-width: 0;
+  transition: border-color var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out),
+              box-shadow var(--dur-base) var(--ease-out);
+}
+.ui-card--pad-none { padding: 0; }
+.ui-card--pad-lg { padding: var(--sp-8); }
+.ui-card--elevated { border-color: var(--border-hover); box-shadow: var(--elev-2); }
+.ui-card--highlight { border-color: var(--border-accent); box-shadow: var(--elev-3); }
+.ui-card--interactive { cursor: pointer; }
+.ui-card--interactive:hover,
+.ui-card--interactive:focus-within {
+  border-color: var(--border-accent);
+  transform: translateY(-2px);
+  box-shadow: var(--elev-2);
+}
+@media (max-width: 640px) {
+  .ui-card { padding: var(--sp-4); }
+  .ui-card--pad-lg { padding: var(--sp-6); }
+}
+
+/* ── Badge ──────────────────────────────────────────────────────────────── */
+.ui-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  background: var(--surface-2);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.ui-badge--accent { background: var(--accent-dim); border-color: var(--border-accent); color: var(--accent-light); }
+.ui-badge--success { background: var(--green-dim); border-color: var(--green-ring); color: var(--green); }
+
+/* ── TextField ──────────────────────────────────────────────────────────── */
+.ui-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ui-field__label { font-size: var(--fs-12); font-weight: 600; color: var(--text-muted); letter-spacing: 0.03em; }
+.ui-field__control { position: relative; display: flex; }
+.ui-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--sp-4);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--fs-14);
+  outline: none;
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+}
+.ui-input::placeholder { color: var(--text-subtle); }
+.ui-input:hover { border-color: var(--border-hover); }
+.ui-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
+.ui-input[aria-invalid="true"] { border-color: var(--danger-ring); }
+.ui-input--reveal { padding-right: 48px; }
+.ui-field__reveal {
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+  width: 36px; height: 36px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; border: none; border-radius: var(--r-sm);
+  color: var(--text-muted); cursor: pointer;
+}
+.ui-field__reveal:hover { color: var(--text); background: var(--surface-3); }
+.ui-field__hint { font-size: var(--fs-12); color: var(--text-subtle); }
+.ui-field__error { display: flex; align-items: center; gap: 6px; font-size: var(--fs-13); color: var(--danger); }
+
+/* ── EmptyState ─────────────────────────────────────────────────────────── */
+.ui-empty {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  gap: var(--sp-3);
+  padding: var(--sp-12) var(--sp-6);
+  background: var(--surface);
+  border: 1px dashed var(--border-accent);
+  border-radius: var(--r-xl);
+}
+.ui-empty__icon {
+  width: 64px; height: 64px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--accent-dim);
+  border: 1px solid var(--border-accent);
+  border-radius: var(--r-lg);
+  color: var(--accent-light);
+  margin-bottom: var(--sp-1);
+}
+.ui-empty__title { font-family: var(--font-cinzel), serif; font-size: var(--fs-22); font-weight: 700; color: var(--text); line-height: var(--lh-title); }
+.ui-empty__text { font-size: var(--fs-14); color: var(--text-muted); line-height: var(--lh-body); max-width: 360px; }
+.ui-empty__action { margin-top: var(--sp-2); }
+.ui-empty--compact { padding: var(--sp-6) var(--sp-4); gap: var(--sp-2); border-radius: var(--r-lg); background: var(--surface-2); }
+.ui-empty--compact .ui-empty__icon { width: 40px; height: 40px; border-radius: var(--r-md); }
+.ui-empty--compact .ui-empty__title { font-family: inherit; font-size: var(--fs-14); font-weight: 700; }
+.ui-empty--compact .ui-empty__text { font-size: var(--fs-13); }
+
+/* ── Alert (erro/sucesso de formulário) ─────────────────────────────────── */
+.ui-alert {
+  display: flex; align-items: flex-start; gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--danger-ring);
+  border-radius: var(--r-md);
+  background: var(--danger-dim);
+  color: var(--danger);
+  font-size: var(--fs-14);
+  line-height: 1.45;
+}
+.ui-alert svg { flex-shrink: 0; margin-top: 2px; }
+.ui-alert--success { border-color: var(--green-ring); background: var(--green-dim); color: var(--green); }
