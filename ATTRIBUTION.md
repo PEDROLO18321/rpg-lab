@@ -65,6 +65,20 @@ sanidade e fase de desenvolvimento. Uso acadêmico, sem fins lucrativos.
 Call of Cthulhu é marca registrada da Chaosium Inc. Este trabalho não é afiliado
 nem endossado pela Chaosium.
 
+## Cyberpunk RED
+
+Apenas os elementos mecânicos necessários ao preenchimento da ficha e à mesa,
+tirados do livro básico e do suplemento *Black Chrome*: STATs e derivados,
+papéis e suas habilidades, perícias, tabelas de criação, caminho de vida,
+armas, armaduras, ciberware (custo e perda de Humanidade), equipamento,
+ferimentos críticos, programas e Black ICE de NET e fichas de NPC. Nomes,
+números e fórmulas; **nenhuma prosa do livro**. Cada descrição em
+`src/lib/cyberpunk/` é uma **paráfrase curta escrita com palavras próprias**.
+Uso acadêmico, sem fins lucrativos.
+
+Cyberpunk e Cyberpunk RED são marcas registradas da R. Talsorian Games. Este
+trabalho não é afiliado nem endossado pela editora.
+
 ## Star Wars: Além da Fronteira — autoral
 
 Sistema de regras de autoria própria, criado para este trabalho; as regras

@@ -82,10 +82,10 @@ const FAMOUS_CHARACTERS: FamousCharacter[] = [
     pv: 70, agi: 5, int: 3, forca: 3, vig: 4, pre: 4, sen: 7,
     personality: "Idealista, compassivo, recusa-se a desistir de quem ama.",
     description: "Herói da Aliança Rebelde, treinado por Obi-Wan e Yoda, restaurou a Ordem Jedi." },
-  { name: "Luke Skywalker 100% (potencial máximo)", source: "Canon", species: "Humano", role: "Grão-Mestre Jedi / O Lado da Luz — nível 40 em Padawan Jedi + 40 em O Lado da Luz (liberada aos 20) + 1031 em Bônus", level: 1111,
+  { name: "Luke Skywalker 100% (potencial máximo)", source: "Canon", species: "Humano", role: "Grão-Mestre Jedi / O Lado da Luz — nível 40 em Padawan Jedi + 40 em O Lado da Luz (liberada aos 20) + 1920 em Bônus", level: 2000,
     pv: 746, agi: 9, int: 6, forca: 6, vig: 7, pre: 6, sen: 10,
     personality: "A mesma compaixão e recusa em desistir de sempre, agora sustentadas por um domínio total da Força — nem sombra de dúvida o abala mais.",
-    description: "Cenário hipotético — Luke leva Padawan Jedi ao nível 40 (teto por classe), libera e maxa O Lado da Luz (também 40) e investe cada nível restante até o teto do sistema (1111) como Bônus. PV calculado pela fórmula real do arquétipo Sensível à Força nas duas classes — o auge absoluto que as regras permitem." },
+    description: "Cenário hipotético — Luke leva Padawan Jedi ao nível 40 (teto por classe), libera e maxa O Lado da Luz (também 40) e investe cada nível restante até o teto do sistema (2000) como Bônus. PV calculado pela fórmula real do arquétipo Sensível à Força nas duas classes — o auge absoluto que as regras permitem." },
   { name: "Anakin Skywalker", source: "Canon", species: "Humano", role: "Cavaleiro Jedi / General", level: 55,
     pv: 100, agi: 8, int: 4, forca: 4, vig: 5, pre: 5, sen: 9,
     personality: "Impulsivo, brilhante piloto e duelista, teme perder quem ama.",
@@ -504,7 +504,7 @@ const FAMOUS_CHARACTERS: FamousCharacter[] = [
     description: "Droide assassino construído por Revan, personalidade sarcástica icônica, refere-se a humanos como \"meatbags\"." },
 
   // ─── Builds Máximos por Classe (nível 40 — teto por classe, potencial máximo) ─
-  // Não são personagens de lore — são o build de referência de cada uma das 25 classes
+  // Não são personagens de lore — são o build de referência de cada uma das 18 classes
   // no nível máximo por classe (40), pra uso rápido como NPC de topo de poder. PV
   // calculado pela fórmula real do arquétipo (Base × (1 + Nível/5) não se aplica a PV —
   // é o cálculo por nível de leveling.ts: pv1 + vig + (nível-1) × (pvPerLevel + vig)).

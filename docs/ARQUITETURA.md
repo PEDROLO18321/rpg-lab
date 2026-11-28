@@ -5,9 +5,9 @@ de dados, o fluxo de criação de ficha e — a parte mais importante para a
 avaliação — **como as regras de cada sistema de RPG foram adaptadas**, incluindo
 o que foi simplificado e por quê.
 
-> Escopo em números: ~74.000 linhas de TypeScript em `src/` (fora o client gerado
-> pelo Prisma), 5 sistemas de RPG, 56 modelos no banco, 283 testes automatizados
-> mais uma suíte ponta a ponta.
+> Escopo em números: ~83.000 linhas de TypeScript em `src/` (fora o client gerado
+> pelo Prisma), 6 sistemas de RPG, 64 modelos no banco, 23 migrations, 398 testes
+> de regra, 87 testes ponta a ponta e 129 medições de layout em navegador real.
 
 ---
 
@@ -50,8 +50,9 @@ recusa um item malformado.
 ```
 src/app/dashboard/<sistema>/    UI  — assistente, ficha, área do Mestre
 src/app/api/                    HTTP — autenticação, validação, persistência
-src/components/play/            UI  — moldura comum das cinco áreas de Jogar
-src/components/sheet/           UI  — moldura comum das cinco Fichas
+src/components/play/            UI  — moldura comum das seis áreas de Jogar
+src/components/sheet/           UI  — moldura comum das seis Fichas
+src/components/ui/              UI  — peças visuais base (botão, cartão, ícone…)
 src/lib/<sistema>/              REGRAS — dados e funções puras, sem I/O
 src/lib/campaign/               INFRA compartilhada da área do Mestre
 src/lib/party/                  VÍNCULO ficha→campanha e visão do Mestre
@@ -71,16 +72,17 @@ clientes de campanha (`<sistema>CampaignClient.ts`) e os hooks de tela
 (`use<Sistema>Campaign.ts`), que apenas tipam e repassam para
 `src/lib/campaign/`.
 
-As cinco áreas de Jogar compartilham `src/components/play/`: `PlayShell`
+As seis áreas de Jogar compartilham `src/components/play/`: `PlayShell`
 (faixa de vitais em largura cheia + duas colunas `1.4fr / 1fr`), `PlayCard`,
 `VitalBar`, `StatChip`, `RollHistory`, `DicePanel` e `ConditionPicker`. A
 divisão é sempre a mesma — **à esquerda o que o personagem faz** (atributos,
 perícias, ações, recursos, inventário), **à direita a mesa** (dados, histórico,
 condições, descanso, dinheiro, referência).
 
-As cinco **Fichas** compartilham `src/components/sheet/`, pelo mesmo princípio e
-com a mesma grade: `SheetHeader` (identidade à esquerda, ações à direita, sempre
-na ordem progressão → `SHEET_TABS` "Editar · Ficha · Jogar" → exportar),
+As seis **Fichas** compartilham `src/components/sheet/`, pelo mesmo princípio e
+com a mesma grade: `SheetHeader` (identidade, status de salvamento, botão de
+progressão e um menu "Mais ações" com exportar; abaixo, a faixa de abas, que
+rola na horizontal quando não cabe — o Cyberpunk tem nove),
 `SheetShell` (faixa em largura cheia + duas colunas `1.4fr / 1fr`),
 `SheetSection`, `SheetStat`, `SheetChip` e `SheetSaveBar`.
 
@@ -109,7 +111,7 @@ Cada sistema escreve um adaptador curto do seu tipo de rolagem para
 `PlayRollEntry`. É o que deixa os níveis de sucesso do Cthulhu e o "maior/pior"
 da Ordem sobreviverem sem poluir o componente comum. Inventário, descanso,
 dinheiro, espaços de magia e listas de perícia **não** viraram componentes
-compartilhados: os cinco formatos de dados são genuinamente diferentes, e
+compartilhados: os seis formatos de dados são genuinamente diferentes, e
 compartilhar a moldura já entrega a padronização.
 
 O cálculo e a persistência são separados de propósito. O padrão aparece no
@@ -145,13 +147,15 @@ model Character {
   tormentaSheet TormentaSheet?
   cthulhuSheet  CthulhuSheet?
   ordemSheet    OrdemSheet?
-  starWarsSheet StarWarsSheet?
+  starWarsSheet  StarWarsSheet?
+  cyberpunkSheet CyberpunkSheet?
 }
 ```
 
 **Por que não uma tabela única com todos os campos?** Porque os sistemas não
 compartilham atributos: D&D tem Força/Destreza/…, Cthulhu tem percentuais
-(FOR/CON/TAM/POD/EDU), Ordem tem cinco atributos numa escala curta. Uma tabela
+(FOR/CON/TAM/POD/EDU), Ordem tem cinco atributos numa escala curta, Cyberpunk
+tem dez STATs de 2 a 8 mais Humanidade derivada de Empatia. Uma tabela
 única seria uma colcha de colunas nulas. **Por que não JSON puro?** Porque
 perderia tipagem e integridade referencial. A chave compartilhada dá o melhor
 dos dois: um núcleo comum consultável e uma ficha fortemente tipada por sistema.
@@ -163,15 +167,16 @@ Esta é a inconsistência mais visível do schema, e é **deliberada**:
 | Sistema | Estratégia | Motivo |
 |---|---|---|
 | D&D 5e | Relacional — `DndClass`, `DndSkill`, `DndSpell`, `DndEquipment`, `DndFeature` | Primeiro sistema implementado; multiclasse exige consultar classes individualmente; grimório cresce e é filtrado |
-| Tormenta, Cthulhu, Ordem, Star Wars | Colunas `Json` | Sempre lidos e gravados como bloco inteiro junto com a ficha; nenhuma consulta filtra por perícia ou item isolado |
+| Tormenta, Cthulhu, Ordem, Star Wars, Cyberpunk | Colunas `Json` | Sempre lidos e gravados como bloco inteiro junto com a ficha; nenhuma consulta filtra por perícia ou item isolado |
 
 O custo é real: as fichas em JSON não podem ser consultadas por campo interno
 (“quantos personagens têm a perícia Furtividade?”). O benefício é que
 adicionar um sistema novo custa **uma tabela**, não seis — o que viabilizou
-chegar a cinco sistemas no prazo.
+chegar a seis sistemas no prazo. O Cyberpunk, o último, confirmou a conta: uma
+tabela de ficha e as sete de campanha, sem tocar nas outras.
 
 **Limite da escolha:** se o trabalho evoluir para relatórios ou busca por
-conteúdo de ficha, os quatro sistemas precisarão migrar para o formato
+conteúdo de ficha, os cinco sistemas em JSON precisarão migrar para o formato
 relacional de D&D.
 
 ### 3.3 `Json` nativo, não texto
@@ -220,7 +225,7 @@ fronteira de Suspense e de prefetch na navegação (§9).
 
 ### 3.5 Campanhas: configuração como dado
 
-A área do Mestre tem a mesma mecânica nos cinco sistemas (listar, criar, editar,
+A área do Mestre tem a mesma mecânica nos seis sistemas (listar, criar, editar,
 gerenciar sub-recursos) e varia só na configuração. Essa variação vive em
 [`registry.ts`](../src/lib/campaign/registry.ts):
 
@@ -240,7 +245,7 @@ export const CAMPAIGNS: Record<SystemKey, CampaignConfig> = {
 };
 ```
 
-Com isso, **4 rotas genéricas** em `/api/campaigns/[system]/…` atendem os cinco
+Com isso, **4 rotas genéricas** em `/api/campaigns/[system]/…` atendem os seis
 sistemas, no lugar das 20 rotas duplicadas anteriores. O campo `fields` é uma
 *whitelist*: só o que está listado pode ser gravado, o que fecha a porta para
 escrita de campos arbitrários.
@@ -277,6 +282,7 @@ Etapas por sistema (o vocabulário acompanha o sistema — “origem” em Ordem
 | Ordem Paranormal | Atributos → Origem → Classe → *(Rituais)* → Perícias → Equipamento → Conceito → Revisão |
 | Call of Cthulhu | Atributos → Perícias → Antecedentes → Equipamento → Revisão |
 | Star Wars | Espécie → Planeta → Classe → Atributos → Perícias → Caminho → Descrição → Revisão |
+| Cyberpunk RED | Papel → Atributos → Perícias → Caminho de Vida → Equipamento e Ciberware → Revisão |
 
 A ordem não é a mesma em todos porque acompanha a **dependência das regras de
 cada sistema**: em D&D a raça define bônus de atributo, então vem antes dos
@@ -499,6 +505,69 @@ progressão (fala em 23 classes e desbloqueio no nível 30; o implementado são 
 classes e o esquema de nível bônus acima) — e é por isso que está marcado como
 rascunho. **O código é a fonte**; aquilo é registro de processo.
 
+> **Pendência de documentação:** `StarWars-Teste/00-indice.md` e
+> `04-caminho-classe.md`, fora do rascunho, ainda descrevem 23 classes com
+> desbloqueio no nível 30. Os números válidos são os do código: **18 classes**
+> (13 comuns, das quais 3 ligadas à Força na base, mais 3 de Caminho e 2 de
+> Profecia) e nível máximo **2000**.
+
+### 5.6 Cyberpunk RED
+
+**Base:** livro básico de Cyberpunk RED e o suplemento *Black Chrome*. O
+último sistema implementado, e o único cujas regras foram extraídas dos livros
+em PDF já com o resto da arquitetura pronta.
+
+**Método de transcrição.** O texto dos PDFs foi extraído e virou uma
+especificação com referência de página. Os pontos ambíguos foram reconferidos no
+livro antes de virar código: o Teste de Morte passa só com rolagem **estritamente
+menor** que CORPO (*"If you roll under your BODY, you live"*), e
+o ataque corpo a corpo ignora metade do SP arredondando para cima. Item cuja
+tabela saiu embaralhada no PDF e não pôde ser confirmado (parte do Black Chrome)
+**ficou de fora** em vez de ser estimado.
+
+**Conferência por soma.** Duas checagens viraram teste e funcionam como prova
+de que a transcrição está certa:
+
+- o pacote de perícias de cada um dos dez papéis soma **exatamente 86 pontos**,
+  com as perícias ×2 contadas em dobro;
+- a perda de Humanidade do ciberware inicial de cada papel bate com o total
+  impresso no livro (9, 14, 14, 12, 12, 10, 10, 12, 16, 14).
+
+Conteúdo: 10 papéis, 10 STATs, 66 perícias, 54 armas, 22 armaduras, 94 itens de
+ciberware, 71 de equipamento geral, 15 programas e 12 Black ICE de NET, 22
+ferimentos críticos e 10 fichas de NPC para o bestiário do Mestre.
+
+Implementado e testado ([`rules.ts`](../src/lib/cyberpunk/rules.ts), 98 testes):
+
+- PV = 10 + 5 × ⌈(CORPO + VONTADE) / 2⌉, conferido contra a tabela do livro
+- Ferimento grave abaixo de ⌈PV / 2⌉; Teste de Morte com penalidade cumulativa
+- Humanidade = EMP × 10, e o **EMP atual calculado** a partir da Humanidade
+  restante — não gravado, porque alguns valores impressos no livro não batem com
+  a regra do próprio livro
+- Armadura: SP pela metade contra corpo a corpo, ablação de 1 SP por acerto que
+  penetra
+- Crítico em dois ou mais 6 no dado de dano, com +5 de dano
+- d10 que explode no 10 e implode no 1
+- DV de tiro por tipo de arma e distância, e de rajada
+- Custo de Pontos de Melhoria: 20 × novo nível (perícia), 40 × (perícia ×2),
+  60 × (Grau do Papel)
+
+**Criação nos três métodos do livro.** Streetrat (tabela do papel), Edgerunner
+(1d10 **uma vez** por atributo, e os valores travam — p. 77) e Pacote Completo
+(62 pontos de STAT entre 2 e 8, 86 de perícia). O Caminho de Vida aceita rolar,
+escolher da tabela ou escrever à mão, porque o livro permite (p. 43–44); a origem
+cultural fica só entre rolar e escolher, pois define o idioma inicial. O
+equipamento é um carrinho com orçamento do livro — 500 eb no Streetrat e
+Edgerunner (p. 98), 2.550 eb no Pacote Completo (p. 104) — e mostra a perda de
+Humanidade e o EMP resultante antes de confirmar.
+
+**Não há nível de personagem.** A evolução é peça por peça, com Pontos de
+Melhoria dados pelo Mestre. Atributos não sobem com pontos.
+
+**Simplificações:** lifepath específico de cada papel, golpes de artes marciais,
+arquitetura de NET, PV de cobertura e os suplementos *Danger Gal Dossier* e
+*Interface RED* não foram implementados.
+
 ---
 
 ## 6. Vínculo Mestre↔Jogador
@@ -533,8 +602,8 @@ modelava. A migração `20260917180000_party_link` removeu `CampaignMember`, deu
 `Campaign.ownerId` a chave estrangeira que faltava, e acrescentou `linkedAt` mais
 os índices das duas direções de consulta.
 
-**Uma ficha, cinco sistemas, uma tela.** O Mestre vê fichas dos cinco sistemas na
-mesma aba. Em vez de renderizar cinco fichas completas,
+**Uma ficha, seis sistemas, uma tela.** O Mestre vê fichas dos seis sistemas na
+mesma aba. Em vez de renderizar seis fichas completas,
 [`party/summary.ts`](../src/lib/party/summary.ts) reduz cada sistema a uma forma
 comum — vitais, atributos, estatísticas, perícias — e a UI é uma só.
 
@@ -542,7 +611,7 @@ comum — vitais, atributos, estatísticas, perícias — e a UI é uma só.
 
 | Risco | Guarda |
 |---|---|
-| Link adivinhado | Token é `randomUUID()`; ficha não pública devolve 404 |
+| Link adivinhado | Token é UUID v4 (122 bits aleatórios), tanto no valor inicial (`@default(uuid(4))`) quanto ao regerar (`randomUUID()`); ficha não pública devolve 404 |
 | Enumeração de fichas | Token inválido e ficha fechada devolvem **a mesma** resposta — não revelamos qual dos dois é |
 | Ficha em campanha alheia | `campaign.ownerId !== viewerId → 404` |
 | Ficha em sistema errado | `campaign.systemId !== character.systemId → 409`, checado no servidor e não só na lista de campanhas |
@@ -595,7 +664,38 @@ pelo Mestre em modo somente leitura, sob as guardas da seção 6.
 
 Senhas com bcrypt (custo 12). E-mail normalizado para minúsculas tanto no
 cadastro quanto no login — caso contrário `Pedro@x.com` cria um registro que o
-próprio dono não consegue acessar.
+próprio dono não consegue acessar. Cookies de sessão `HttpOnly` e
+`SameSite=Lax`; nenhum SQL cru no código da aplicação.
+
+**Token de compartilhamento.** O valor inicial nascia de `cuid()`. Tokens reais
+mostram a estrutura — `cmvpiubn7|0001|gkd8|8gxu8g5u` —: tempo, contador e
+impressão da máquina **iguais entre fichas do mesmo servidor**, com só os
+últimos oito caracteres variando, uns 41 bits. Regerar já usava
+`randomUUID()`, mas o valor inicial é o que quase todo mundo usa. Passou a
+`uuid(4)`, 122 bits.
+
+**Limite de tentativas** ([`rateLimit.ts`](../src/lib/rateLimit.ts)). Medido
+antes de escrever: vinte senhas erradas seguidas, nenhum bloqueio. Hoje o login
+para na **décima tentativa em 15 minutos, contada por e-mail** — um ataque
+distribuído troca de endereço, mas continua mirando a mesma conta — e zera
+quando o login dá certo. O cadastro aceita **20 por hora por IP**, e não 5:
+limitar por IP pune rede compartilhada, e numa sala de aula todos saem pelo
+mesmo endereço. **Limitação declarada:** a contagem vive na memória do processo,
+e na Vercel cada instância tem a sua. Isso atrasa um ataque, não o impede; a
+forma completa usa armazenamento compartilhado (Redis). Está escrito no próprio
+arquivo, para não ser confundido com proteção completa.
+
+**Cabeçalhos** ([`next.config.ts`](../next.config.ts)): `X-Frame-Options: DENY`,
+`X-Content-Type-Options: nosniff`, `Referrer-Policy:
+strict-origin-when-cross-origin` (o caminho da ficha carrega o id do
+personagem, que vazava inteiro no `Referer` de links externos),
+`Permissions-Policy` negando câmera, microfone e localização, e HSTS de dois
+anos.
+
+**Segredos.** `.env` nunca foi versionado (`.gitignore` cobre `.env*`, exceto
+`.env.example`, que tem os valores vazios), e não há credencial em nenhum ponto
+do histórico do git. A URL do banco de produção não fica no `.env` local, de
+propósito, para nenhum comando de teste escrever em produção por engano.
 
 ---
 
@@ -709,12 +809,19 @@ não está coberto pelos testes automáticos.
 
 ## 10. Testes
 
-283 testes em 13 arquivos, sem banco e sem servidor (`npm test`).
+Quatro camadas, cada uma enxergando o que a outra não enxerga:
 
-> O número é o que o Vitest executa e reporta. No código estão escritos **241
-> blocos** `it`/`test`; três deles são `it.each`, que o Vitest expande em um
-> teste por linha da tabela. As duas contagens estão certas, por caminhos
-> diferentes — quem reconferir com `grep` vai achar 241.
+| Camada | Ferramenta | Quantidade | Exige |
+|---|---|---|---|
+| Regras | Vitest | **398** em 15 arquivos | nada |
+| Ponta a ponta | Vitest + HTTP | **87** em 2 arquivos | servidor e banco |
+| Layout | Playwright | **129** medições | servidor, banco e navegador |
+| Estática | `tsc` + ESLint (`jsx-a11y`) | — | nada |
+
+> O 398 é o que o Vitest executa e reporta. No código estão escritos **347
+> blocos** `it`/`test`; alguns são `it.each`, que o Vitest expande em um teste
+> por linha da tabela. As duas contagens estão certas, por caminhos diferentes —
+> quem reconferir com `grep` vai achar 347.
 
 | Arquivo | Cobre |
 |---|---|
@@ -722,9 +829,11 @@ não está coberto pelos testes automáticos.
 | `cthulhu-rules.test.ts` | PV/PM, bônus de dano, MOV, modificadores de idade, faixa das rolagens, dados de bônus e penalidade |
 | `tormenta-ordem-rules.test.ts` | Vitais T20, atributo-chave, bônus racial; marcos de NEX da Ordem |
 | `starwars-rules.test.ts` | Pool de dados, atributos por espécie, vitais, Habilidade Natal |
-| `auto-generate.test.ts` | Geração automática produz ficha válida nos 5 sistemas (60 execuções por asserção) |
+| `cyberpunk-rules.test.ts` | 98 testes: PV pela tabela, Teste de Morte estrito, SP contra corpo a corpo, ablação, crítico, d10 que explode, DV de tiro e rajada com os exemplos do livro, custos de PM, Pacote Completo 62/86, e integridade dos dados (pacotes somando 86, Humanidade inicial batendo com o livro) |
+| `cyberpunk-play.test.ts` | Guardas de escrita da ficha, registro de campanha e resumo para o Mestre |
+| `auto-generate.test.ts` | Geração automática produz ficha válida nos 5 sistemas anteriores (60 execuções por asserção); a do Cyberpunk (`generateEdgerunner`, dez papéis nos dois métodos) é testada em `cyberpunk-rules.test.ts` |
 | `character-transfer.test.ts` | Guardas de importação: faixa, tamanho, tipo, JSON corrompido |
-| `party-summary.test.ts` | Normalização da ficha para a visão do Mestre nos 5 sistemas |
+| `party-summary.test.ts` | Normalização da ficha para a visão do Mestre nos 6 sistemas |
 | `tormenta-play.test.ts` | Mesa do T20: crítico por margem/multiplicador, dano por tipo de arma, descanso, limiar de morte, pontos temporários, custo de magia |
 | `cthulhu-play.test.ts` | Mesa do CoC: níveis de sucesso de `resolveCheck` nas fronteiras exatas, dano de arma com Dano Extra, aprimoramento de perícia |
 | `ordem-play.test.ts` | Mesa da Ordem: grau de treinamento e regra do maior/pior, defesa, limite de PE por NEX, estados de sanidade e vida, carga e proteção |
@@ -734,7 +843,7 @@ não está coberto pelos testes automáticos.
 
 A ênfase é deliberada: **testar as regras**, que é onde um erro passa
 despercebido — um bônus de proficiência errado não quebra a tela, só entrega um
-personagem inválido. Os cinco arquivos `*-play.test.ts` cobrem a mecânica das
+personagem inválido. Os seis arquivos `*-play.test.ts` cobrem a mecânica das
 áreas de mesa, que é a parte demonstrada ao vivo; os testes atacam as fronteiras
 (o valor exato do limiar, o valor logo abaixo, zero, o máximo) em vez do caso
 feliz, e onde há `Math.random` afirmam o invariante em laço.
@@ -757,7 +866,7 @@ Dois casos fogem desse molde de propósito:
   indevidas no meio (campanha alheia, sistema errado, link desligado). Exige
   servidor no ar e banco real, então fica **fora** do `npm test`, em configuração
   separada e sem paralelismo (as etapas são encadeadas).
-- **`scripts/e2e-play.test.ts`** cobre as cinco áreas de Jogar por onde elas
+- **`scripts/e2e-play.test.ts`** cobre as seis áreas de Jogar por onde elas
   podem quebrar sem ninguém ver: a página responde e renderiza no servidor, e
   tudo que a área altera — PV, temporários, condições, estados, insanidade,
   moedas — sobrevive a uma leitura nova do banco, que é o que "recarregar a
@@ -775,18 +884,45 @@ Dois casos fogem desse molde de propósito:
   revele quais personagens existem.
 
 ```bash
-npm test                                    # 283 testes de regra, sem infraestrutura
+npm test                                    # 398 testes de regra, sem infraestrutura
 
-# e2e: precisa do servidor e do banco. AUTH_TRUST_HOST porque o NextAuth v5
-# recusa host não confiável fora da Vercel, e o teste fala com localhost.
+# e2e e layout: precisam do servidor e do banco. AUTH_TRUST_HOST porque o
+# NextAuth v5 recusa host não confiável fora da Vercel, e o teste fala com localhost.
+npx next build
 AUTH_TRUST_HOST=true npx next start -p 3100
-npm run test:e2e
+npm run test:e2e                            # 87 testes ponta a ponta
+npm run test:responsivo                     # 129 medições de layout
 ```
 
-**O que o e2e não cobre:** ele fala HTTP, não desenha. A aba Jogar é estado de
-cliente, então o HTML do servidor traz a aba padrão — a cor do dado 3D, o
-empilhamento das colunas em telas estreitas e o `localStorage` do atributo-base
-da Ordem continuam dependendo de olho humano.
+**O que o e2e não cobre:** ele fala HTTP, não desenha. Por isso existe a
+quarta camada.
+
+**Layout medido, não afirmado** ([`tests-responsivo/`](../tests-responsivo/)).
+O Playwright abre cada tela num Chromium de verdade em cinco larguras — 320
+(menor celular em uso), 375, 768, 1024 e 1440 — e mede:
+
+1. rolagem horizontal, o sintoma de que algo não coube;
+2. **qual elemento** vazou, ignorando o que um ancestral com `overflow: hidden`
+   recorta, para que o conserto seja dirigido e o fundo decorativo não vire
+   falso positivo;
+3. alvo de toque abaixo de 24×24 px (WCAG 2.5.8, nível AA), em celular e tablet.
+
+O login acontece uma vez só e os cookies vão para disco (`storageState`): com
+login por teste, a suíte levava 43 minutos. As fichas de teste são criadas antes
+por um script `tsx` à parte, porque o carregador do Playwright compila para
+CommonJS e o client gerado do Prisma usa `import.meta`.
+
+A suíte já pegou defeito real que nenhuma outra camada via: em 768 px, as oito
+abas da ficha do Cyberpunk iam até 999 px, porque `flexShrink: 0` sem
+`maxWidth` mantinha a largura do conteúdo e o `flexWrap` nunca agia. E serve de
+alerta sobre si mesma: uma rodada deu verde medindo uma página de erro, porque o
+id da ficha de teste não tinha sido criado — o teste mede a tela que recebe, e
+por isso confere-se que a tela é a certa.
+
+**O que continua dependendo de olho humano:** a cor e o desempenho do dado 3D
+(o Chromium sem cabeça não tem WebGL), a estética — o teste responde "cabe?" e
+"dá para tocar?", não "está bonito?" — e o `localStorage` do atributo-base da
+Ordem.
 
 ---
 
@@ -799,12 +935,14 @@ esquecidas.
 |---|---|
 | **Vínculo só por link, sem convite** | O Mestre não convida um jogador nem o encontra por e-mail: depende do jogador gerar e enviar o link (seção 6). Foi a troca consciente por um fluxo que não exige cadastro de membro. |
 | **Mestre não acompanha a ficha ao vivo** | A aba *Grupo* lê a ficha no momento da requisição; não há atualização em tempo real nem notificação de mudança. |
-| **Tabelas de campanha duplicadas** | Aplicação unificada pelo registro de configuração, banco ainda com um conjunto de tabelas por sistema — 56 modelos no total. |
+| **Tabelas de campanha duplicadas** | Aplicação unificada pelo registro de configuração, banco ainda com um conjunto de tabelas por sistema — 64 modelos no total. |
 | **Fichas em JSON não são consultáveis** | Trade-off da seção 3.2. |
 | **Export em PDF do visual desativado** | Só o layout estruturado de D&D exporta (`DndPrintSheet.tsx`). |
-| **Responsividade por sobrescrita** | Cada sistema tem sua folha `*-responsive.css`, e todas vencem o estilo inline com `!important` dentro de `@media (max-width: 640px)`. Funciona, mas é sintoma dos estilos inline: o layout mobile é correção, não projeto. |
-| **Estilos inline** | cerca de 6 mil objetos `style={{…}}` (`grep -ro "style={{" --include=*.tsx src/ | wc -l`); Tailwind está instalado e praticamente não é usado. |
-| **Componentes monolíticos** | A moldura foi unificada em `components/play/` e `components/sheet/`, mas o conteúdo não: `HomeClient.tsx` e os `SheetClient` de Ordem (1631), Star Wars (1471) e Cthulhu (1508) seguem passando de mil linhas. O que saiu desses arquivos foi o esqueleto repetido; as listas de perícia, inventário e poderes continuam onde estavam, porque os cinco formatos de dados são genuinamente diferentes. |
+| **Responsividade por sobrescrita** | Cada sistema tem sua folha `*-responsive.css`, e todas vencem o estilo inline com `!important` dentro de `@media (max-width: 640px)`. Hoje é **medida** em cinco larguras (seção 10), mas continua sendo sintoma dos estilos inline: o layout mobile é correção, não projeto. |
+| **Estilos inline** | cerca de 6 mil objetos `style={{…}}` (`grep -ro "style={{" --include=*.tsx src/ | wc -l`); Tailwind está instalado e praticamente não é usado. O upgrade visual criou uma camada de tokens (`--fs-*`, `--sp-*`, `--r-*`, `--elev-*` em `globals.css`) e primitivos em `components/ui/` que leem só variáveis CSS, aplicados nas telas públicas, listas e fichas — a área do Mestre e os assistentes de criação ainda não migraram. |
+| **Componentes monolíticos** | A moldura foi unificada em `components/play/`, `components/sheet/` e `components/ui/`, mas o conteúdo não: os `SheetClient` de Ordem (1631), Cthulhu (1511), Star Wars (1472) e D&D (1150) seguem passando de mil linhas. A `HomeClient.tsx` caiu para 784 na reescrita da landing. As listas de perícia, inventário e poderes continuam onde estavam, porque os seis formatos de dados são genuinamente diferentes. |
+| **Limite de tentativas em memória** | Cada instância da Vercel conta separado; atrasa ataque, não impede (seção 7). |
+| **Cyberpunk parcial nos suplementos** | Só o livro básico e o *Black Chrome* confirmado; ver §5.6. |
 
 ---
 
@@ -817,7 +955,8 @@ esquecidas.
 | Banco | PostgreSQL + Prisma 7 (adapter `@prisma/adapter-pg`) |
 | Autenticação | NextAuth v5 (credenciais, JWT, bcrypt custo 12) |
 | 3D | Three.js / React Three Fiber / drei |
-| Testes | Vitest 4 |
+| Testes | Vitest 4 (regra e ponta a ponta) + Playwright 1.64 (layout) |
+| Ícones | lucide-react, por um wrapper `Icon` com nomes semânticos |
 | Acessibilidade | ESLint 9 + `eslint-plugin-jsx-a11y` (conjunto recomendado) |
 | Produção | Vercel + Neon Postgres |
 | Licença do código | MIT ([LICENSE](../LICENSE)) |

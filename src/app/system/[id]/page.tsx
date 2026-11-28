@@ -349,7 +349,7 @@ const SYSTEMS: Record<string, SystemData> = {
         { label: "Espécies",          value: "35" },
         { label: "Planetas de origem", value: "28" },
         { label: "Classes",           value: "25" },
-        { label: "Nível máximo",      value: "1111" },
+        { label: "Nível máximo",      value: "2000" },
       ],
       sections: [
         {
@@ -367,7 +367,7 @@ const SYSTEMS: Record<string, SystemData> = {
         {
           title: "Criando um personagem",
           body:
-            "A criação segue uma ordem simples:\n\n• Espécie — são 35 espécies jogáveis. Cada uma concede perícias iniciais, um modificador de atributo e uma faixa de vida e energia.\n\n• Planeta de origem — define a Habilidade Natal.\n\n• Caminho — é a relação do personagem com a Força.\n\n• Classe — define o papel principal e a área de talento. São 25 classes, entre comuns, classes de Caminho e classes de Profecia, que só se abrem quando o personagem descobre a profecia correspondente.\n\nOs atributos são distribuídos com uma reserva de pontos inicial, e a ficha digital calcula vida, energia, pontos de poder e perícias treinadas a partir das escolhas feitas.",
+            "A criação segue uma ordem simples:\n\n• Espécie — são 35 espécies jogáveis. Cada uma concede perícias iniciais, um modificador de atributo e uma faixa de vida e energia.\n\n• Planeta de origem — define a Habilidade Natal.\n\n• Caminho — é a relação do personagem com a Força.\n\n• Classe — define o papel principal e a área de talento. São 18 classes, entre comuns, classes de Caminho e classes de Profecia, que só se abrem quando o personagem descobre a profecia correspondente.\n\nOs atributos são distribuídos com uma reserva de pontos inicial, e a ficha digital calcula vida, energia, pontos de poder e perícias treinadas a partir das escolhas feitas.",
         },
         {
           title: "Como Funciona: Mecânicas",
@@ -377,7 +377,7 @@ const SYSTEMS: Record<string, SystemData> = {
         {
           title: "Progressão e Multiclasse",
           body:
-            "A progressão é muito mais longa do que na maioria dos sistemas: o personagem pode ir até o nível 1111. Cada classe tem seu próprio teto de 40 níveis, então para continuar crescendo é preciso combinar classes ou investir em níveis bônus, que contam para o nível total sem pertencer a nenhuma classe.\n\nAo subir de nível, vida, energia e pontos de poder aumentam automaticamente. As outras evoluções são escolhas do jogador: atributo, Poder Geral, habilidade de classe ou grau de perícia. A multiclasse tem uma janela livre no nível 2 e, depois dela, cada classe nova exige investimento em perícias.",
+            "A progressão é muito mais longa do que na maioria dos sistemas: o personagem pode ir até o nível 2000. Cada classe tem seu próprio teto de 40 níveis, então para continuar crescendo é preciso combinar classes ou investir em níveis bônus, que contam para o nível total sem pertencer a nenhuma classe.\n\nAo subir de nível, vida, energia e pontos de poder aumentam automaticamente. As outras evoluções são escolhas do jogador: atributo, Poder Geral, habilidade de classe ou grau de perícia. A multiclasse tem uma janela livre no nível 2 e, depois dela, cada classe nova exige investimento em perícias.",
           highlight:
             "Um herói no auge das regras pode ter as mãos em quase tudo, mas cada escolha deixa outra para trás.",
         },

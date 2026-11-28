@@ -57,7 +57,7 @@ const SECTIONS: Section[] = [
     id: "classes",
     icon: "🛡️",
     title: "Classes e Arquétipos",
-    note: "25 classes: 20 comuns + 3 de Caminho + 2 de Profecia.",
+    note: "18 classes: 13 comuns + 3 de Caminho + 2 de Profecia.",
     blocks: [
       {
         heading: "Arquétipos (PV/PE por nível)",

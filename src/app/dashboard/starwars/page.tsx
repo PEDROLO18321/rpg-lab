@@ -17,7 +17,7 @@ export default async function StarWarsRolePage() {
       roles={[
         {
           label: "Jogador", subtitle: "Player Character", icon: "user",
-          desc: "Crie e gerencie seus personagens da galáxia. Espécie, planeta, caminho, classe e progressão até o nível 1111.",
+          desc: "Crie e gerencie seus personagens da galáxia. Espécie, planeta, caminho, classe e progressão até o nível 2000.",
           href: "/dashboard/starwars/jogador", cta: "Entrar como Jogador",
         },
         {

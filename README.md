@@ -8,7 +8,9 @@ Sistemas suportados atualmente:
 - **Tormenta 20**
 - **Ordem Paranormal**
 - **Call of Cthulhu** (7ª Edição)
+- **Cyberpunk RED** (livro básico e *Black Chrome*)
 - **Star Wars: Além da Fronteira** — sistema autoral, criado para este trabalho
+  (18 classes, nível máximo 2000)
 
 Cada sistema tem duas áreas principais:
 
@@ -33,8 +35,9 @@ sabor do bestiário de Tormenta 20 foram removidos justamente por isso.
   (`src/lib/tormenta/officialBestiary.json`) traz o bloco de estatísticas das
   criaturas — ND, atributos, CA, PV, ataques, habilidades especiais — sem o
   texto descritivo que acompanha cada verbete no livro.
-- **Ordem Paranormal** e **Call of Cthulhu** — apenas os elementos mecânicos
-  necessários ao preenchimento da ficha, em contexto acadêmico e sem fins lucrativos.
+- **Ordem Paranormal**, **Call of Cthulhu** e **Cyberpunk RED** — apenas os
+  elementos mecânicos necessários ao preenchimento da ficha, em contexto
+  acadêmico e sem fins lucrativos. As descrições são paráfrases curtas próprias.
 - **Star Wars: Além da Fronteira** — sistema autoral; as regras completas estão em
   `StarWars-Teste/` e são de autoria própria.
 
@@ -50,13 +53,25 @@ A atribuição completa, sistema por sistema, está em
 - **[docs/ARQUITETURA.md](docs/ARQUITETURA.md)** — decisões de projeto, modelo de
   dados, fluxo de criação de ficha e a adaptação das regras de cada sistema
   (incluindo o que foi simplificado e por quê).
+- **[explicacao.md](explicacao.md)** — visão geral completa do projeto em
+  linguagem de estudo: o que faz, como foi feito, números, limitações e
+  perguntas prováveis da banca.
+
+## Em números
+
+6 sistemas · ~83 mil linhas de TypeScript · 64 modelos no banco · 23 migrations ·
+398 testes de regra · 87 testes ponta a ponta · 129 medições de layout em 5
+larguras de tela.
 
 ## Stack
 
 - [Next.js 16](https://nextjs.org) (App Router + Turbopack)
 - [Prisma ORM](https://www.prisma.io) + PostgreSQL
 - [NextAuth v5](https://authjs.dev) (login por e-mail e senha, hash bcrypt)
-- [Three.js](https://threejs.org) / React Three Fiber (fundo 3D imersivo)
+- [Three.js](https://threejs.org) / React Three Fiber (dados 3D e fundo imersivo)
+- [Vitest](https://vitest.dev) (regras e ponta a ponta) e
+  [Playwright](https://playwright.dev) (layout em navegador real)
+- Produção: [Vercel](https://vercel.com) + [Neon](https://neon.tech) (Postgres serverless)
 
 ## Rodando localmente
 
@@ -89,7 +104,7 @@ cp .env.example .env
 
 ```bash
 npx prisma migrate dev   # cria as tabelas
-npm run seed              # cadastra os cinco sistemas no banco
+npm run seed              # cadastra os seis sistemas no banco
 ```
 
 ### 5. Rodar o servidor de desenvolvimento
@@ -108,7 +123,17 @@ Abra [http://localhost:3000](http://localhost:3000).
 | `npm run build` | Gera o cliente Prisma e cria o build de produção |
 | `npm run start` | Roda o build de produção |
 | `npm run lint` | ESLint |
-| `npm run seed` | Cadastra os cinco sistemas no banco (o catálogo de regras vive em `src/lib/`, não no banco) |
+| `npm run seed` | Cadastra os seis sistemas no banco (o catálogo de regras vive em `src/lib/`, não no banco). Só faz *upsert*: rodar de novo é seguro |
+| `npm run migrate:deploy` | Aplica as migrations pendentes — passo separado do build (ver `docs/ARQUITETURA.md` §12) |
 | `npx prisma generate` | Regera o cliente do Prisma — necessário sempre que `prisma/schema.prisma` mudar |
-| `npm test` | Roda a suíte de testes (Vitest) |
+| `npm test` | 398 testes de regra (Vitest), sem banco nem servidor |
 | `npm run test:watch` | Testes em modo observador |
+| `npm run test:e2e` | 87 testes ponta a ponta — exigem o servidor no ar (abaixo) |
+| `npm run test:responsivo` | 129 medições de layout com Playwright em 320, 375, 768, 1024 e 1440 px — exigem o servidor no ar |
+
+Para os dois últimos:
+
+```bash
+npx next build
+AUTH_TRUST_HOST=true npx next start -p 3100
+```

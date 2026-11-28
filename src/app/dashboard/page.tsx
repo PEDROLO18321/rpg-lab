@@ -47,7 +47,7 @@ const SYSTEMS: Record<PlaySystem, { name: string; edition: string; description: 
     name: "Star Wars: Além da Fronteira",
     edition: "Sistema Autoral",
     description:
-      "Sistema de RPG autoral numa linha do tempo alternativa, focado na exploração das Regiões Desconhecidas. 35 espécies, 25 classes e progressão até o nível 1111.",
+      "Sistema de RPG autoral numa linha do tempo alternativa, focado na exploração das Regiões Desconhecidas. 35 espécies, 18 classes e progressão até o nível 2000.",
   },
 };
 

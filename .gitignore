@@ -60,3 +60,6 @@ next-env.d.ts
 # Playwright: resultado de execução, não fonte
 test-results/
 playwright-report/
+
+# snapshots temporarios
+_snapshot_*.tgz

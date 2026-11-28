@@ -27,7 +27,7 @@ export function StepClass({ classId, classAbilityChoice, onChange }: Props) {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 26 }}>
-      <SectionTitle eyebrow="Etapa 3 de 8" title="Classe" desc="Sua classe define papel, arquétipo (Marcial / Especialista / Sensível à Força) e progressão de habilidades até o nível 1111." />
+      <SectionTitle eyebrow="Etapa 3 de 8" title="Classe" desc="Sua classe define papel, arquétipo (Marcial / Especialista / Sensível à Força) e progressão de habilidades até o nível 2000." />
 
       <div style={gridAutoFill(175)}>
         {selectable.map((c) => (

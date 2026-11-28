@@ -1,4 +1,4 @@
-// Star Wars: Além da Fronteira — as 25 classes (20 comuns + 3 de Caminho + 2 de Profecia)
+// Star Wars: Além da Fronteira — as 18 classes (13 comuns + 3 de Caminho + 2 de Profecia)
 
 export type Archetype = "marcial" | "especialista" | "sensivel";
 
