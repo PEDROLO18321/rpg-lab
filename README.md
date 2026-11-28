@@ -17,6 +17,11 @@ Cada sistema tem duas áreas principais:
 - **Jogador** — criação e gerenciamento de fichas de personagem, com cálculos automáticos (atributos, perícias, magias, combate).
 - **Mestre** — workspace de campanha: NPCs, bestiário, pistas, relógios de tensão, itens, geradores de conteúdo, agenda de sessões, entre outras ferramentas por sistema.
 
+Há também o **Mestre IA**: a pessoa cola a chave da IA que já usa (Claude,
+ChatGPT ou Gemini) e recebe ideias de campanha, histórias de personagem ou
+joga uma aventura rápida, sempre presa ao sistema escolhido. A chave vai do
+navegador direto ao provedor, sem passar pelo servidor.
+
 A criação de ficha oferece três caminhos: **assistente passo a passo**, **geração
 automática** (personagem completo e já progredido até o nível escolhido) e
 **importação** de uma ficha exportada em JSON.
@@ -60,7 +65,7 @@ A atribuição completa, sistema por sistema, está em
 ## Em números
 
 6 sistemas · ~83 mil linhas de TypeScript · 64 modelos no banco · 23 migrations ·
-398 testes de regra · 87 testes ponta a ponta · 129 medições de layout em 5
+406 testes de regra · 87 testes ponta a ponta · 134 medições de layout em 5
 larguras de tela.
 
 ## Stack
@@ -126,10 +131,10 @@ Abra [http://localhost:3000](http://localhost:3000).
 | `npm run seed` | Cadastra os seis sistemas no banco (o catálogo de regras vive em `src/lib/`, não no banco). Só faz *upsert*: rodar de novo é seguro |
 | `npm run migrate:deploy` | Aplica as migrations pendentes — passo separado do build (ver `docs/ARQUITETURA.md` §12) |
 | `npx prisma generate` | Regera o cliente do Prisma — necessário sempre que `prisma/schema.prisma` mudar |
-| `npm test` | 398 testes de regra (Vitest), sem banco nem servidor |
+| `npm test` | 406 testes de regra (Vitest), sem banco nem servidor |
 | `npm run test:watch` | Testes em modo observador |
 | `npm run test:e2e` | 87 testes ponta a ponta — exigem o servidor no ar (abaixo) |
-| `npm run test:responsivo` | 129 medições de layout com Playwright em 320, 375, 768, 1024 e 1440 px — exigem o servidor no ar |
+| `npm run test:responsivo` | 134 medições de layout com Playwright em 320, 375, 768, 1024 e 1440 px — exigem o servidor no ar |
 
 Para os dois últimos:
 

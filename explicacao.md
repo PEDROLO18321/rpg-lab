@@ -109,7 +109,7 @@ técnico central do trabalho: separar o que é comum do que é específico.
 | Migrations | **23** |
 | Páginas (rotas de tela) | **42** |
 | Rotas de API | **48** |
-| Testes de regra (Vitest) | **398** em 15 arquivos |
+| Testes de regra (Vitest) | **406** em 15 arquivos |
 | Testes ponta a ponta (HTTP + banco) | **87** em 2 arquivos |
 | Testes de responsividade (Playwright) | **129** medições em 5 larguras de tela |
 | Commits | 50 |
@@ -223,7 +223,7 @@ sobre dados tipados**:
 - não faz `fetch`;
 - não lê `window`.
 
-**Consequência:** os 398 testes de regra rodam em segundos, sem banco e sem
+**Consequência:** os 406 testes de regra rodam em segundos, sem banco e sem
 servidor. É isso que torna viável testar a fundo.
 
 ### Regras são dados, não código imperativo
@@ -721,6 +721,33 @@ O mestre cria campanhas por sistema. Cada campanha tem abas de ferramentas:
 
 Todas as ferramentas usam as **4 rotas genéricas** de campanha (seção 7).
 
+### 11.1 Mestre IA
+
+Entrada própria no laboratório (`/dashboard/ia`). A pessoa cola a chave de API
+da IA que já usa (**Claude, ChatGPT ou Gemini**), escolhe o sistema e um de três
+modos:
+
+| Modo | O que entrega |
+|---|---|
+| **Ideia de campanha** | Premissa, tom, vilão, três locais, cinco NPCs, ganchos, arco em três atos e a primeira sessão. Aceita o resumo de uma campanha que já existe, para as ideias encaixarem nela. |
+| **História de personagem** | Origem, o momento que mudou tudo, motivação e medo, personalidade, aliados e inimigos, dois segredos, sugestão de construção no sistema e ganchos para o Mestre. |
+| **Aventura rápida** | A IA mestra uma sessão curta (6 a 10 cenas). Termina cada cena com "O que você faz?", pede testes na mecânica do sistema e espera o jogador rolar com os dados da própria tela (`[d20: 14]`). |
+
+Depois da primeira resposta, a conversa continua: dá para pedir ajustes ou
+seguir jogando.
+
+**Como é "pré-programada para RPG":** o arquivo `src/lib/ia/prompts.ts` monta a
+instrução de sistema com um resumo das regras do sistema escolhido (por
+exemplo, d100 contra perícia no Cthulhu, d10 + STAT + perícia no Cyberpunk, 18
+classes e nível 2000 no Star Wars), a tarefa do modo e regras de conduta:
+responder em português, falar só de RPG e não copiar texto dos livros. São
+funções puras, testadas sem chave e sem internet.
+
+**Segurança da chave:** a chamada sai do navegador direto para o provedor. A
+chave não passa pelo servidor do RPG Lab, não vai para log nem para o banco, e
+fica no `sessionStorage` (some ao fechar a aba), a menos que a pessoa marque
+"lembrar neste navegador". O uso é cobrado na conta dela.
+
 ---
 
 ## 12. Vínculo Mestre ↔ Jogador por link
@@ -846,7 +873,7 @@ O que ele mede:
    pai recorta com `overflow: hidden`);
 3. **alvos de toque menores que 24×24**.
 
-Resultado atual: **129 medições, todas passando.**
+Resultado atual: **134 medições, todas passando.**
 
 **Exemplo real do que o teste pegou:** em 768 px, as 8 abas da ficha do
 Cyberpunk iam até 999 px. A causa era `flexShrink: 0` sem largura máxima, então
@@ -957,7 +984,7 @@ primeira hipótese.**
 
 | Camada | Ferramenta | Quantidade | Precisa de | O que verifica |
 |---|---|---|---|---|
-| **Regras** | Vitest | **398** em 15 arquivos | Nada | Fórmulas, tabelas, fronteiras, geração automática, contraste de cor |
+| **Regras** | Vitest | **406** em 15 arquivos | Nada | Fórmulas, tabelas, fronteiras, geração automática, contraste de cor |
 | **Ponta a ponta** | Vitest + HTTP | **87** em 2 arquivos | Servidor + banco | Rotas, persistência, guardas que recusam abuso, vínculo por link |
 | **Responsividade** | Playwright | **129** | Servidor + banco + navegador | Nada vaza da tela em 5 larguras, alvos de toque ≥ 24 px |
 | **Estática** | `tsc` + ESLint | — | Nada | Tipos e acessibilidade de markup |
@@ -1107,7 +1134,6 @@ Registradas de propósito. São o roteiro de continuidade, não esquecimentos.
 
 | Pendência | Detalhe | Risco |
 |---|---|---|
-| **Documentos de regra do Star Wars** | O site já diz 18 classes e nível 2000. Mas `StarWars-Teste/00-indice.md` e `04-caminho-classe.md` ainda descrevem 23 classes com desbloqueio no nível 30. | Médio: é a especificação autoral, e a banca pode abrir. |
 | **Dependências com vulnerabilidade** | `npm audit` acusou 18 vulnerabilidades (4 críticas). Duas atingem o app: `@auth/core` (falha de homóglifo no normalizador de e-mail) e `next` 16.2.4 (negação de serviço em Server Components). O `next` corrige em **16.4.3**, sem quebra de versão principal. | Médio. Atualizar o framework perto da defesa pode quebrar algo. A decisão ficou com o autor. |
 | **Rotação de segredos** | A senha do Neon e o `AUTH_SECRET` apareceram em texto numa conversa de desenvolvimento. Gerar novos pelo painel do Neon e atualizar na Vercel. | Médio. Adiado por escolha do autor. |
 | **Ordem Cyberpunk/Star Wars** | O pedido de "inverter a ordem" foi feito no laboratório (Cyberpunk antes de Star Wars), mas o autor indicou que não era bem isso. Falta esclarecer qual ordem. | Baixo. |
@@ -1125,7 +1151,7 @@ não provaria isso. Seis provam: o Cyberpunk, o último, foi plugado nessa
 moldura e é dos menores em código.
 
 **2. Como você garante que as regras estão certas?**
-As regras são funções puras com 398 testes, que atacam as fronteiras e usam
+As regras são funções puras com 406 testes, que atacam as fronteiras e usam
 exemplos tirados dos próprios livros. A geração automática é testada 60 vezes
 por verificação. No Cyberpunk, a transcrição foi conferida por soma: cada pacote
 de perícias soma 86, e a perda de Humanidade inicial bate com o total impresso.
@@ -1155,7 +1181,7 @@ cabeçalhos de segurança e token UUID. E há testes provando que a guarda recus
 o abuso, não só que ela existe.
 
 **7. O site funciona no celular?**
-Funciona, e isso é **medido**: 129 verificações do Playwright em 5 larguras,
+Funciona, e isso é **medido**: 134 verificações do Playwright em 5 larguras,
 procurando rolagem horizontal e alvo de toque menor que 24 px. O teste já pegou
 defeito real, como as abas do Cyberpunk que vazavam até 999 px em 768 px.
 
@@ -1176,6 +1202,12 @@ Para ter um sistema em que a implementação **é** a especificação, sem fonte
 externa. Isso mostra a arquitetura servindo também a regras novas, não só a
 regras transcritas. O risco correspondente é não haver referência externa para
 conferir o balanceamento.
+
+**11. Por que a IA usa a chave do usuário e chama direto do navegador?**
+Três motivos: a chave nunca toca o servidor do projeto (nada a vazar do lado
+de cá), o custo fica com quem usa, e respostas longas não esbarram no limite
+de tempo das funções da Vercel. O que garantimos e testamos é o enquadramento
+(sistema certo, modo certo, regras de conduta); o texto gerado é da IA.
 
 ---
 
@@ -1270,14 +1302,14 @@ Para gerar o `AUTH_SECRET`: `openssl rand -base64 32`.
 ### Testes
 
 ```bash
-npm test                    # 398 testes de regra, sem banco
+npm test                    # 406 testes de regra, sem banco
 
 # Os próximos precisam do servidor de produção no ar:
 npx next build
 AUTH_TRUST_HOST=true npx next start -p 3100
 
 npm run test:e2e            # 87 testes ponta a ponta
-npm run test:responsivo     # 129 medições de layout (cria as fichas de teste antes)
+npm run test:responsivo     # 134 medições de layout (cria as fichas de teste antes)
 ```
 
 `AUTH_TRUST_HOST=true` é necessário porque, fora da Vercel, o NextAuth recusa o

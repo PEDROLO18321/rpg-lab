@@ -23,37 +23,39 @@ O **Caminho** representa a filosofia, os valores e a forma como seu personagem e
 
 A **Classe** define o papel principal do personagem na galáxia — sua origem, treinamento, área de talento e forma de atuar.
 
-**Total: 23 classes** (20 iniciais + 3 avançadas, ver regra abaixo). Ordem alfabética.
+**Total: 18 classes** — 13 comuns (escolhidas na criação) + 3 de Caminho + 2 de Profecia, ver regras abaixo. Nível máximo do sistema: **2000**. Ordem alfabética.
 
 | Classe | Descrição |
 |---|---|
 | **Acólito Sith** | Aprendiz do Lado Sombrio, treinado por um Lorde Sith para dominar a Força e seus ensinamentos. |
 | **Andarilho da Força** | Sensível à Força nascido fora das ordens Jedi ou Sith — lutador nato que desenvolveu sozinho sua conexão com a Força, sem doutrina de Luz ou Sombra. Caminho Neutro por natureza. |
-| **Arqueólogo** | Especialista em civilizações antigas, ruínas e artefatos espalhados pela galáxia. |
-| **Caçador de Recompensas** | Rastreia, captura ou elimina alvos em troca de créditos. |
 | **Cientista** | Pesquisador dedicado ao avanço da tecnologia, biologia, física ou outras áreas da ciência. |
-| **Comerciante** | Especialista em negociações, rotas comerciais, compra, venda e administração de recursos. |
-| **Contrabandista** | Transporta cargas e passageiros por rotas clandestinas, evitando autoridades e organizações criminosas rivais. |
 | **Diplomata** | Atua como negociador entre governos, organizações e diferentes povos da galáxia. |
 | **Engenheiro** | Constrói, repara e aprimora naves, droides, armas e equipamentos tecnológicos. |
 | **Espião** | Especialista em infiltração, espionagem e obtenção de informações sigilosas. |
 | **Explorador** | Desbrava regiões desconhecidas, rastreia caminhos e sobrevive em ambientes hostis. |
-| **Guarda Planetário** | Responsável por manter a ordem e proteger uma cidade, planeta ou sistema. |
 | **Mandaloriano** | Guerreiro treinado nas tradições de Mandalore, famoso por sua disciplina, armadura e habilidade em combate. |
 | **Médico** | Especialista em medicina, primeiros socorros, cirurgias e uso de bacta. |
-| **Mercenário** | Combatente independente que presta serviços militares ou de segurança para quem pagar melhor. |
 | **Padawan Jedi** | Aprendiz Jedi que busca aperfeiçoar sua conexão com a Força sob a orientação de um Mestre. |
 | **Piloto** | Especialista na condução de naves espaciais e veículos de diversos tipos. |
 | **Pirata Espacial** | Fora da lei que vive de saques, ataques a cargueiros e atividades criminosas no espaço. |
 | **Soldado da República** | Militar treinado para cumprir missões de combate, defesa e manutenção da paz. |
-| **Vigilante** | Justiceiro independente que protege pessoas ou comunidades sem responder diretamente a governos ou facções. |
 
-### 2.1 Classes avançadas — "Despertar no nível 30"
+### 2.1 Classes de Caminho — liberadas no nível 20
 
-Três classes não são escolhidas na criação do personagem. Elas são **destravadas automaticamente ao nível 30**, exigindo que o personagem tenha trilhado uma classe base específica até lá. Substituem o foco em combate físico da classe base por **poderes da Força quase puros**, aproveitando o melhor do canon e Legends.
+Três classes não são escolhidas na criação. Elas aparecem como opção quando o personagem tem **nível 20 ou mais em qualquer uma** das três classes-base ligadas à Força (Padawan Jedi, Acólito Sith ou Andarilho da Força). O personagem só pode ter **uma** classe de Caminho, e não pode combinar duas classes-base ligadas à Força.
 
-| Classe avançada | Pré-requisito | Descrição |
-|---|---|---|
-| **Xamã da Força** | Andarilho da Força (nível 30) | Enquanto o Andarilho da Força é focado em combate, o Xamã da Força abandona a luta física pela busca de poderes da Força fora das ordens Jedi/Sith — tradições místicas, culturas e seitas antigas. Caminho Neutro. |
-| **O Lado da Luz** | Padawan Jedi (nível 30) | Ascensão do Padawan que se aprofunda nos ensinamentos Jedi, deixando o treinamento de aprendiz para trás e dominando poderes da Força ligados à Luz. Caminho Lado da Luz. |
-| **O Lado Negro** | Acólito Sith (nível 30) | Ascensão do Acólito que abraça completamente os ensinamentos Sith, superando a fase de aprendiz e dominando poderes da Força ligados ao Lado Sombrio. Caminho Lado Sombrio. |
+| Classe de Caminho | Descrição |
+|---|---|
+| **O Lado da Luz** | Classe de definição do caminho luminoso — proteção, cura, serenidade, justiça e poder puro da Luz. |
+| **O Equilíbrio** | Classe de definição do caminho do meio — harmonia, dualidade, adaptação e poder neutro da Força. |
+| **O Lado Negro** | Classe de definição do caminho sombrio — poder, medo, raiva, domínio e destruição. |
+
+### 2.2 Classes de Profecia
+
+Duas classes só são desbloqueadas quando o personagem descobre sua profecia na campanha.
+
+| Classe de Profecia | Descrição |
+|---|---|
+| **O Cântico do Alvorecer** | Classe de profecia do Lado da Luz — desbloqueada quando o personagem descobre sua profecia luminosa. |
+| **A Litania da Queda** | Classe de profecia do Lado Negro — desbloqueada quando o personagem descobre sua profecia sombria. |

@@ -174,3 +174,18 @@
   .sys-grid { grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
   .syscard__body { padding: var(--sp-4); }
 }
+
+/* Entrada do Mestre IA, abaixo dos sistemas. */
+.ia-banner {
+  display: flex; align-items: center; gap: 16px; margin-top: 32px; padding: 20px 24px;
+  border-radius: var(--r-lg, 16px); border: 1px solid var(--border-accent);
+  background: linear-gradient(120deg, var(--accent-dim), transparent 70%), var(--surface-2, #151c28);
+  color: var(--text); text-decoration: none; transition: border-color .15s, transform .15s;
+}
+.ia-banner:hover { border-color: var(--accent); transform: translateY(-1px); }
+.ia-banner:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.ia-banner__icon { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 12px; background: var(--accent-dim); color: var(--accent-light); }
+.ia-banner__text { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+.ia-banner__text strong { font-size: var(--fs-18, 1.125rem); }
+.ia-banner__text span { font-size: var(--fs-14, 0.875rem); color: var(--text-muted); line-height: 1.45; }
+@media (prefers-reduced-motion: reduce) { .ia-banner { transition: none; } }

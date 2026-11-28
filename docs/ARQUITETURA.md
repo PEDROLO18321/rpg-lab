@@ -6,8 +6,8 @@ avaliação — **como as regras de cada sistema de RPG foram adaptadas**, inclu
 o que foi simplificado e por quê.
 
 > Escopo em números: ~83.000 linhas de TypeScript em `src/` (fora o client gerado
-> pelo Prisma), 6 sistemas de RPG, 64 modelos no banco, 23 migrations, 398 testes
-> de regra, 87 testes ponta a ponta e 129 medições de layout em navegador real.
+> pelo Prisma), 6 sistemas de RPG, 64 modelos no banco, 23 migrations, 406 testes
+> de regra, 87 testes ponta a ponta e 134 medições de layout em navegador real.
 
 ---
 
@@ -505,11 +505,10 @@ progressão (fala em 23 classes e desbloqueio no nível 30; o implementado são 
 classes e o esquema de nível bônus acima) — e é por isso que está marcado como
 rascunho. **O código é a fonte**; aquilo é registro de processo.
 
-> **Pendência de documentação:** `StarWars-Teste/00-indice.md` e
-> `04-caminho-classe.md`, fora do rascunho, ainda descrevem 23 classes com
-> desbloqueio no nível 30. Os números válidos são os do código: **18 classes**
-> (13 comuns, das quais 3 ligadas à Força na base, mais 3 de Caminho e 2 de
-> Profecia) e nível máximo **2000**.
+> **Regra vigente** (`00-indice.md` e `04-caminho-classe.md`, alinhados ao
+> código): **18 classes** (13 comuns, das quais 3 ligadas à Força, mais 3 de
+> Caminho liberadas com nível 20 numa classe-base da Força, e 2 de Profecia) e
+> nível máximo **2000**.
 
 ### 5.6 Cyberpunk RED
 
@@ -813,12 +812,12 @@ Quatro camadas, cada uma enxergando o que a outra não enxerga:
 
 | Camada | Ferramenta | Quantidade | Exige |
 |---|---|---|---|
-| Regras | Vitest | **398** em 15 arquivos | nada |
+| Regras | Vitest | **406** em 15 arquivos | nada |
 | Ponta a ponta | Vitest + HTTP | **87** em 2 arquivos | servidor e banco |
 | Layout | Playwright | **129** medições | servidor, banco e navegador |
 | Estática | `tsc` + ESLint (`jsx-a11y`) | — | nada |
 
-> O 398 é o que o Vitest executa e reporta. No código estão escritos **347
+> O 406 é o que o Vitest executa e reporta. No código estão escritos **347
 > blocos** `it`/`test`; alguns são `it.each`, que o Vitest expande em um teste
 > por linha da tabela. As duas contagens estão certas, por caminhos diferentes —
 > quem reconferir com `grep` vai achar 347.
@@ -884,14 +883,14 @@ Dois casos fogem desse molde de propósito:
   revele quais personagens existem.
 
 ```bash
-npm test                                    # 398 testes de regra, sem infraestrutura
+npm test                                    # 406 testes de regra, sem infraestrutura
 
 # e2e e layout: precisam do servidor e do banco. AUTH_TRUST_HOST porque o
 # NextAuth v5 recusa host não confiável fora da Vercel, e o teste fala com localhost.
 npx next build
 AUTH_TRUST_HOST=true npx next start -p 3100
 npm run test:e2e                            # 87 testes ponta a ponta
-npm run test:responsivo                     # 129 medições de layout
+npm run test:responsivo                     # 134 medições de layout
 ```
 
 **O que o e2e não cobre:** ele fala HTTP, não desenha. Por isso existe a
@@ -943,6 +942,29 @@ esquecidas.
 | **Componentes monolíticos** | A moldura foi unificada em `components/play/`, `components/sheet/` e `components/ui/`, mas o conteúdo não: os `SheetClient` de Ordem (1631), Cthulhu (1511), Star Wars (1472) e D&D (1150) seguem passando de mil linhas. A `HomeClient.tsx` caiu para 784 na reescrita da landing. As listas de perícia, inventário e poderes continuam onde estavam, porque os seis formatos de dados são genuinamente diferentes. |
 | **Limite de tentativas em memória** | Cada instância da Vercel conta separado; atrasa ataque, não impede (seção 7). |
 | **Cyberpunk parcial nos suplementos** | Só o livro básico e o *Black Chrome* confirmado; ver §5.6. |
+| **Mestre IA sem memória** | A conversa vive só na aba aberta; não é salva no banco nem ligada a uma campanha ou ficha. Streaming só no Claude; ChatGPT e Gemini devolvem a resposta inteira de uma vez. |
+
+---
+
+## 11.1 Mestre IA (`/dashboard/ia`)
+
+Área onde o usuário cola a chave de API da IA que já usa (Claude, ChatGPT ou
+Gemini) e escolhe um de três modos: **ideia de campanha**, **história de
+personagem** ou **aventura rápida** (a IA mestra uma sessão curta, cena a
+cena, e o jogador rola os dados na própria tela).
+
+| Peça | Onde | Papel |
+|---|---|---|
+| Prompts | `src/lib/ia/prompts.ts` | Funções puras: resumo de regras de cada um dos seis sistemas, a tarefa de cada modo, as regras de conduta (português, só RPG, nada de texto dos livros) e a rolagem `[d20: 14]`. Testadas em `tests/ia-prompts.test.ts`. |
+| Provedores | `src/lib/ia/providers.ts` | Claude pelo SDK oficial (`@anthropic-ai/sdk`, com streaming e *fallback* do servidor quando um filtro recusa ficção legítima); ChatGPT e Gemini por `fetch` nas APIs REST. Erros viram mensagens em português (chave recusada, crédito esgotado, modelo inexistente). |
+| Tela | `src/app/dashboard/ia/` | Formulário, conversa, dados e um renderizador de Markdown mínimo que só cria nós de texto do React (sem `innerHTML`). |
+
+**Decisão central: a chamada sai do navegador, não do servidor.** A chave
+nunca passa pelo backend do RPG Lab, não entra em log nem no banco; a resposta
+longa não esbarra no limite de tempo das funções da Vercel; e o custo é de
+quem tem a chave. A chave fica no `sessionStorage` (some ao fechar a aba) e só
+vai para o `localStorage` se o usuário marcar "lembrar neste navegador". O
+preço declarado: quem usa o mesmo navegador consegue ver a chave.
 
 ---
 

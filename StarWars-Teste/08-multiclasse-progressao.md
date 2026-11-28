@@ -1,4 +1,7 @@
 # Star Wars: Além da Fronteira
+
+> **Regra vigente:** 18 classes, nível máximo 2000, classes de Caminho (O Lado da Luz, O Equilíbrio, O Lado Negro) liberadas com nível 20 numa classe-base ligada à Força — ver `04-caminho-classe.md`. As menções a "classe avançada no nível 30" e "Xamã da Força" abaixo são do desenho anterior.
+
 ## Multiclasse e Progressão de Nível
 
 ### Índice

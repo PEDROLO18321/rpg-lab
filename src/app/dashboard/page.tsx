@@ -111,6 +111,15 @@ export default async function SystemSelectPage() {
             );
           })}
         </div>
+
+        <Link href="/dashboard/ia" className="ia-banner">
+          <span className="ia-banner__icon"><Icon name="sparkles" size={24} /></span>
+          <span className="ia-banner__text">
+            <strong>Mestre IA</strong>
+            <span>Use a chave da sua IA para ter ideias de campanha, histórias de personagem ou jogar uma aventura rápida.</span>
+          </span>
+          <Icon name="arrowRight" size={20} />
+        </Link>
       </main>
     </div>
   );
