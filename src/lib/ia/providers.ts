@@ -24,7 +24,7 @@ export const IA_PROVIDERS: { id: IaProvider; label: string; modelos: string[]; c
   },
   {
     id: "gemini", label: "Gemini (Google)",
-    modelos: ["gemini-2.5-flash", "gemini-2.5-pro"],
+    modelos: ["gemini-3.8-flash", "gemini-flash-latest", "gemini-pro-latest"],
     chaveDica: "AIza…", painel: "https://aistudio.google.com/app/apikey",
   },
 ];
@@ -119,8 +119,8 @@ async function chamaGemini(c: IaChamada): Promise<string> {
   });
   if (!res.ok) throw new Error(explica(res.status, await res.text()));
   const data = await res.json();
-  const partes: { text?: string }[] = data?.candidates?.[0]?.content?.parts ?? [];
-  const texto = partes.map((p) => p.text ?? "").join("");
+  const partes: { text?: string; thought?: boolean }[] = data?.candidates?.[0]?.content?.parts ?? [];
+  const texto = partes.filter((p) => !p.thought).map((p) => p.text ?? "").join("");
   c.onText?.(texto);
   return texto;
 }
