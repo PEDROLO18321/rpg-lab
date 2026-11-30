@@ -16,6 +16,51 @@ import "./ia.css";
 const STORE = "rpglab:ia";
 const DADOS = [4, 6, 8, 10, 12, 20, 100] as const;
 
+// Frases que giram enquanto a IA trabalha, no clima de cada modo.
+const FRASES: Record<IaMode, string[]> = {
+  campanha: [
+    "Rolando os dados do destino…",
+    "Desenhando o mapa do mundo…",
+    "Acordando o vilão…",
+    "Escondendo segredos nas tavernas…",
+    "Afiando os ganchos da trama…",
+    "Preparando a primeira sessão…",
+  ],
+  personagem: [
+    "Folheando o passado do herói…",
+    "Forjando cicatrizes e lembranças…",
+    "Sussurrando um segredo…",
+    "Escolhendo aliados e inimigos…",
+    "Dando voz ao personagem…",
+  ],
+  aventura: [
+    "O Mestre ajeita o escudo…",
+    "Acendendo as tochas…",
+    "Montando a cena de abertura…",
+    "Rolando atrás do escudo…",
+    "Algo se move nas sombras…",
+  ],
+};
+
+function Pensando({ mode }: { mode: IaMode }) {
+  const frases = FRASES[mode];
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setI((n) => (n + 1) % frases.length), 2200);
+    return () => clearInterval(t);
+  }, [frases.length]);
+
+  return (
+    <div className="ia-thinking" role="status" aria-label="A IA está escrevendo">
+      <span className="ia-thinking__die" aria-hidden><Icon name="dice" size={28} /></span>
+      <div className="ia-thinking__body">
+        <p key={i} className="ia-thinking__text">{frases[i]}</p>
+        <span className="ia-thinking__dots" aria-hidden><i /><i /><i /></span>
+      </div>
+    </div>
+  );
+}
+
 interface Config { provider: IaProvider; model: string; apiKey: string; lembrar: boolean }
 
 // A chave fica no sessionStorage (some ao fechar a aba). Só vai para o
@@ -254,9 +299,9 @@ export function IaClient() {
                   </div>
                 ))}
                 {carregando && (
-                  <div className="ia-msg ia-msg--assistant">
-                    {parcial ? <Markdown texto={parcial} /> : <p className="ia-pensando">A IA está pensando…</p>}
-                  </div>
+                  parcial
+                    ? <div className="ia-msg ia-msg--assistant"><Markdown texto={parcial} /></div>
+                    : <Pensando mode={mode} />
                 )}
                 <div ref={fimRef} />
               </div>
