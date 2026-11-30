@@ -56,7 +56,12 @@ export function IaClient() {
 
   useEffect(() => {
     const salvo = lerConfig();
-    if (salvo) setCfg(salvo); // eslint-disable-line react-hooks/set-state-in-effect -- leitura única do storage
+    if (!salvo) return;
+    // Modelo salvo que saiu da lista (ex.: um Gemini aposentado) volta ao padrão.
+    const p = IA_PROVIDERS.find((x) => x.id === salvo.provider) ?? IA_PROVIDERS[0];
+    if (!p.modelos.includes(salvo.model)) salvo.model = p.modelos[0];
+    salvo.provider = p.id;
+    setCfg(salvo); // eslint-disable-line react-hooks/set-state-in-effect -- leitura única do storage
   }, []);
   useEffect(() => { fimRef.current?.scrollIntoView({ block: "end", behavior: "smooth" }); }, [msgs.length, parcial]);
 
@@ -146,12 +151,16 @@ export function IaClient() {
             </select>
 
             <label className="ia-label" htmlFor="ia-model">Modelo</label>
-            <input id="ia-model" className="ui-input" list="ia-modelos" value={cfg.model}
-              onChange={(e) => atualiza({ model: e.target.value.trim() })} />
-            <datalist id="ia-modelos">{prov.modelos.map((m) => <option key={m} value={m} />)}</datalist>
+            {/* Lista fechada, não campo de texto: o Chrome tratava o texto livre
+                como "usuário" do campo de senha logo abaixo e oferecia logins salvos. */}
+            <select id="ia-model" className="ui-input" value={cfg.model}
+              onChange={(e) => atualiza({ model: e.target.value })}>
+              {prov.modelos.map((m) => <option key={m} value={m}>{m}</option>)}
+            </select>
 
             <label className="ia-label" htmlFor="ia-key">Chave de API</label>
-            <input id="ia-key" className="ui-input" type="password" autoComplete="off" spellCheck={false}
+            <input id="ia-key" name="ia-api-key" className="ui-input" type="password" autoComplete="new-password"
+              data-1p-ignore data-lpignore="true" spellCheck={false}
               placeholder={prov.chaveDica} value={cfg.apiKey}
               onChange={(e) => atualiza({ apiKey: e.target.value.trim() })} />
 
