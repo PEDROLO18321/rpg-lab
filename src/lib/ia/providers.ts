@@ -24,7 +24,7 @@ export const IA_PROVIDERS: { id: IaProvider; label: string; modelos: string[]; c
   },
   {
     id: "gemini", label: "Gemini (Google)",
-    modelos: ["gemini-3.8-flash", "gemini-flash-latest", "gemini-pro-latest"],
+    modelos: ["gemini-3.1-flash-lite", "gemini-flash-lite-latest", "gemini-3-flash-preview", "gemini-3.8-flash"],
     chaveDica: "AIza…", painel: "https://aistudio.google.com/app/apikey",
   },
 ];
@@ -105,8 +105,28 @@ async function chamaOpenAI(c: IaChamada): Promise<string> {
   return texto;
 }
 
+// O Google devolve 503 ("high demand") com frequência no plano gratuito, e
+// cada modelo lota de forma independente. Em vez de mostrar erro, tenta o
+// modelo escolhido e depois os outros da lista, na ordem.
 async function chamaGemini(c: IaChamada): Promise<string> {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(c.model)}:generateContent`;
+  const lista = IA_PROVIDERS.find((p) => p.id === "gemini")!.modelos;
+  const ordem = [c.model, ...lista.filter((m) => m !== c.model)];
+  let ultimo: Error | null = null;
+  for (const model of ordem) {
+    try {
+      return await chamaGeminiModelo(c, model);
+    } catch (e) {
+      if (!(e instanceof ErroLotado)) throw e;
+      ultimo = e;
+    }
+  }
+  throw ultimo ?? new Error(explica(503, ""));
+}
+
+class ErroLotado extends Error {}
+
+async function chamaGeminiModelo(c: IaChamada, model: string): Promise<string> {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   const res = await fetch(url, {
     method: "POST",
     signal: c.signal,
@@ -117,7 +137,10 @@ async function chamaGemini(c: IaChamada): Promise<string> {
       generationConfig: { maxOutputTokens: MAX_TOKENS },
     }),
   });
-  if (!res.ok) throw new Error(explica(res.status, await res.text()));
+  if (!res.ok) {
+    const msg = explica(res.status, await res.text());
+    throw res.status === 503 || res.status === 500 || res.status === 404 ? new ErroLotado(msg) : new Error(msg);
+  }
   const data = await res.json();
   const partes: { text?: string; thought?: boolean }[] = data?.candidates?.[0]?.content?.parts ?? [];
   const texto = partes.filter((p) => !p.thought).map((p) => p.text ?? "").join("");
