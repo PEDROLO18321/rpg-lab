@@ -1,34 +1,34 @@
 import { describe, it, expect } from "vitest";
-import { attrMod } from "@/lib/tormenta/data";
-import { computeVitals, resolveKeyAttribute, racialAttrBonus, resolveClassFixedSkills } from "@/lib/tormenta/creation";
+import { attrMod, type TormentaAttrs } from "@/lib/tormenta/data";
+import {
+  computeVitals, resolveKeyAttribute, resolveClassFixedSkills, finalAttrsFor,
+  attrsValid, attrPointsRemaining, validateCreation, grantedPowerCount,
+  availableStartingSpells, startingSpellCount, ZERO_ATTRS, type TormentaCreationInput,
+} from "@/lib/tormenta/creation";
 import { MAX_LEVEL, XP_THRESHOLDS as T20_XP } from "@/lib/tormenta/leveling";
 import { CLASS_BY_ID } from "@/lib/tormenta/classes";
 import { RACE_BY_ID } from "@/lib/tormenta/races";
+import { GOD_BY_ID } from "@/lib/tormenta/gods";
 import { MAX_NEX, nextNexValue, buildNexPlan, emptyProgression, normalizeProgression } from "@/lib/ordem/leveling";
 
-describe("Tormenta 20 — modificador de atributo", () => {
-  // ATENÇÃO — divergência consciente do livro: o Tormenta 20 oficial usa o
-  // valor do atributo já como modificador (faixa curta, -1 a +4). Esta
-  // implementação adota a escala 3–20 com modificador derivado, como em D&D.
-  // A adaptação é internamente consistente (criação, evolução e exibição usam
-  // a mesma convenção) e está documentada aqui para não se perder de vista.
-  it("deriva o modificador da escala 3–20, no formato floor((valor - 10) / 2)", () => {
-    expect(attrMod(10)).toBe(0);
-    expect(attrMod(11)).toBe(0);
-    expect(attrMod(12)).toBe(1);
-    expect(attrMod(18)).toBe(4);
-    expect(attrMod(8)).toBe(-1);
+describe("Tormenta 20 (JdA) — atributo é o próprio bônus", () => {
+  it("attrMod é identidade (sem tabela de modificador)", () => {
+    for (const v of [-2, -1, 0, 1, 2, 3, 4]) expect(attrMod(v)).toBe(v);
   });
 
-  it("é monotônico", () => {
-    for (let v = 3; v < 20; v++) {
-      expect(attrMod(v + 1)).toBeGreaterThanOrEqual(attrMod(v));
-    }
+  it("compra por pontos: 10 pontos, faixa -1 a 4, custo não linear", () => {
+    expect(attrPointsRemaining(ZERO_ATTRS)).toBe(10);
+    const a: TormentaAttrs = { for: 4, des: 2, con: 1, int: 0, sab: 0, car: -1 }; // 7+2+1-1 = 9
+    expect(attrPointsRemaining(a)).toBe(1);
+    expect(attrsValid(a)).toBe(true);
+    expect(attrsValid({ ...a, des: 3 })).toBe(false);  // 11 pontos
+    expect(attrsValid({ ...ZERO_ATTRS, for: 5 })).toBe(false);
+    expect(attrsValid({ ...ZERO_ATTRS, for: -2 })).toBe(false);
   });
 });
 
 describe("Tormenta 20 — vitais no 1º nível", () => {
-  it("PV = base da classe + mod. Constituição", () => {
+  it("PV = PV inicial da classe + Constituição (valor)", () => {
     const guerreiro = CLASS_BY_ID["guerreiro"];
     expect(computeVitals("guerreiro", 2, 0).pvMax).toBe(guerreiro.pvBase + 2);
   });
@@ -62,27 +62,83 @@ describe("Tormenta 20 — atributo-chave de conjuração", () => {
   });
 });
 
-describe("Tormenta 20 — bônus racial de atributo", () => {
-  it("soma as escolhas do jogador quando a raça permite", () => {
+describe("Tormenta 20 — raça soma nos atributos finais", () => {
+  it("aplica as escolhas do Humano sobre a base", () => {
     const humano = RACE_BY_ID["humano"];
-    if (humano?.attrChoiceBonus) {
-      const bonus = racialAttrBonus("humano", null, ["for", "des", "con"]);
-      const total = Object.values(bonus).reduce<number>((s, v) => s + (v ?? 0), 0);
-      expect(total).toBe(humano.attrChoiceBonus.count * humano.attrChoiceBonus.amount);
-    }
+    const choice = humano.attrChoiceBonus!;
+    const final = finalAttrsFor(ZERO_ATTRS, "humano", { racialAttrChoices: ["for", "des", "con"] });
+    const total = Object.values(final).reduce((s, v) => s + v, 0);
+    expect(total).toBe(choice.count * choice.amount);
   });
 
-  it("respeita o limite de escolhas da raça", () => {
-    const humano = RACE_BY_ID["humano"];
-    if (humano?.attrChoiceBonus) {
-      const excesso = racialAttrBonus("humano", null, ["for", "des", "con", "int", "sab", "car"]);
-      const total = Object.values(excesso).reduce<number>((s, v) => s + (v ?? 0), 0);
-      expect(total).toBe(humano.attrChoiceBonus.count * humano.attrChoiceBonus.amount);
-    }
+  it("ignora escolhas além do limite da raça", () => {
+    const choice = RACE_BY_ID["humano"].attrChoiceBonus!;
+    const final = finalAttrsFor(ZERO_ATTRS, "humano", { racialAttrChoices: ["for", "des", "con", "int", "sab", "car"] });
+    expect(Object.values(final).reduce((s, v) => s + v, 0)).toBe(choice.count * choice.amount);
   });
 
-  it("raça inexistente devolve objeto vazio", () => {
-    expect(racialAttrBonus("dragao", null, [])).toEqual({});
+  it("bônus fixo da raça entra no valor final", () => {
+    const anao = RACE_BY_ID["anao"];
+    const final = finalAttrsFor(ZERO_ATTRS, "anao", {});
+    for (const [k, v] of Object.entries(anao.attrBonus)) expect(final[k as keyof TormentaAttrs]).toBe(v);
+  });
+
+  it("raça inexistente devolve a base", () => {
+    expect(finalAttrsFor(ZERO_ATTRS, "dragao", {})).toEqual(ZERO_ATTRS);
+  });
+});
+
+describe("Tormenta 20 — deuses, magias e validação da criação", () => {
+  it("1 poder concedido para devoto comum, 2 para clérigo/druida/paladino, 0 sem deus", () => {
+    expect(grantedPowerCount("guerreiro", "khalmyr")).toBe(1);
+    expect(grantedPowerCount("clerigo", "khalmyr")).toBe(2);
+    expect(grantedPowerCount("paladino", null)).toBe(0);
+  });
+
+  it("Bardo vê todas as magias de 1º círculo das 3 escolas escolhidas", () => {
+    const schools = ["Encantamento", "Ilusão", "Evocação"];
+    const spells = availableStartingSpells("bardo", schools);
+    expect(spells.length).toBeGreaterThan(0);
+    expect(spells.every((s) => schools.includes(s.school) && s.circle === 1)).toBe(true);
+    expect(availableStartingSpells("bardo", ["Encantamento"])).toEqual([]);
+  });
+
+  it("Mago conhece uma magia a mais", () => {
+    expect(startingSpellCount("arcanista", "mago")).toBe(startingSpellCount("arcanista", "bruxo") + 1);
+  });
+
+  const base: TormentaCreationInput = {
+    charName: "Teste", raceId: "humano", racialAttrChoices: ["for", "con", "des"],
+    classId: "guerreiro", originId: "acolito", originSkillChoices: ["cura", "religiao"],
+    classSkillChoices: CLASS_BY_ID["guerreiro"].skillChoices.filter((s) => !["cura", "religiao"].includes(s)).slice(0, CLASS_BY_ID["guerreiro"].skillChoiceCount),
+    classFixedChoice: Object.fromEntries(CLASS_BY_ID["guerreiro"].skillsFixed.filter((f) => f.includes("|")).map((f) => [f, f.split("|")[0]])),
+    intBonusSkillChoices: [], attrMethod: "pontos",
+    attrBases: { for: 3, des: 2, con: 2, int: 0, sab: 0, car: 0 },
+  };
+
+  it("aceita uma criação válida", () => {
+    expect(validateCreation(base).errors).toEqual([]);
+  });
+
+  it("recusa compra de pontos acima de 10", () => {
+    expect(validateCreation({ ...base, attrBases: { ...base.attrBases, for: 4, des: 3 } }).errors.length).toBeGreaterThan(0);
+  });
+
+  it("recusa escolha racial inválida", () => {
+    expect(validateCreation({ ...base, racialAttrChoices: ["for", "for", "con"] }).errors.length).toBeGreaterThan(0);
+  });
+
+  it("exige o número certo de poderes concedidos, do próprio deus", () => {
+    const god = GOD_BY_ID["khalmyr"];
+    expect(validateCreation({ ...base, godId: "khalmyr", grantedPowerChoices: [] }).errors.length).toBeGreaterThan(0);
+    expect(validateCreation({ ...base, godId: "khalmyr", grantedPowerChoices: god.grantedPowers.slice(0, 2) }).errors.length).toBeGreaterThan(0);
+    const ok = validateCreation({ ...base, godId: "khalmyr", grantedPowerChoices: [god.grantedPowers[0]] });
+    expect(ok.errors).toEqual([]);
+    expect(ok.resolved!.powers.map((p) => p.id)).toContain(god.grantedPowers[0]);
+  });
+
+  it("grava os atributos finais (base + raça)", () => {
+    expect(validateCreation(base).resolved!.finalAttrs).toEqual({ for: 4, des: 3, con: 3, int: 0, sab: 0, car: 0 });
   });
 });
 

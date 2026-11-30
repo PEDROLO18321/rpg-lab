@@ -1,360 +1,79 @@
-// ─── TORMENTA 20 — Poderes de Destino, Magia e Tormenta (Cap. 2, pág. 129-134) ─
+// ─── TORMENTA 20 (JdA) — Poderes de Destino, Magia e da Tormenta (cap. 2, pág. 129–137) ──
+// Descrições parafraseadas. Poderes da Tormenta: cada um custa Carisma (1 pelo
+// primeiro e +1 a cada dois outros) — ver TORMENTA_CHA_LOSS abaixo.
+import { gp } from "./build";
 import type { Power } from "./types";
 
+const d = (name: string, description: string, prerequisite?: string, req?: Power["req"]) =>
+  gp("destino", name, description, prerequisite, req);
+const m = (name: string, description: string, prerequisite = "Lançar magias", req: Power["req"] = { other: "Lançar magias" }) =>
+  gp("magia", name, description, prerequisite, req);
+const t = (name: string, description: string, prerequisite?: string, req?: Power["req"]) =>
+  gp("tormenta", name, description, prerequisite, req);
+
 export const DESTINY_POWERS: Power[] = [
-  {
-    id: "acrobatico",
-    name: "Acrobático",
-    category: "destino",
-    prerequisite: "Des 15",
-    description:
-      "Você pode usar seu modificador de Destreza em vez de Força em testes de Atletismo. Além disso, terreno difícil não reduz seu deslocamento nem o impede de realizar investidas.",
-  },
-  {
-    id: "ao-sabor-do-destino",
-    name: "Ao Sabor do Destino",
-    category: "destino",
-    prerequisite: "5º nível de personagem",
-    description:
-      'Você recebe diversos benefícios, de acordo com seu nível de personagem e a tabela abaixo: 5º — +2 em uma perícia; 6º — +1 na Defesa; 7º — +1 nas rolagens de dano; 8º — +2 em um atributo; 10º — +2 em uma perícia; 11º — +2 na Defesa; 12º — +2 nas rolagens de dano; 13º — +2 em um atributo; 15º — +2 em uma perícia; 16º — +3 na Defesa; 17º — +3 nas rolagens de dano; 18º — +2 em um atributo; 20º — +2 em uma perícia. Os bônus não são cumulativos (os bônus em atributos e perícias devem ser aplicados num atributo ou perícia diferente a cada vez). Quando você utiliza voluntariamente qualquer item mágico (exceto poções), perde o benefício deste poder até o fim da aventura. Você ainda pode lançar magias, receber magias benéficas ou beneficiar-se de itens usados por outros — por exemplo, pode "ir de carona" em um tapete voador, mas não pode você mesmo conduzi-lo.',
-  },
-  {
-    id: "aparencia-inofensiva",
-    name: "Aparência Inofensiva",
-    category: "destino",
-    prerequisite: "Car 13",
-    description:
-      "A primeira criatura inteligente (Int 3 ou mais) que atacar você em uma cena deve fazer um teste de Vontade (CD Car). Se falhar, perderá sua ação. Este poder só funciona uma vez por cena; independentemente de a criatura falhar ou não no teste, poderá atacá-lo nas rodadas seguintes.",
-  },
-  {
-    id: "atletico",
-    name: "Atlético",
-    category: "destino",
-    prerequisite: "For 15",
-    description: "Você recebe +2 em Atletismo e +3m em seu deslocamento.",
-  },
-  {
-    id: "atraente",
-    name: "Atraente",
-    category: "destino",
-    prerequisite: "Car 13",
-    description:
-      "Você recebe +2 em testes de perícias baseadas em Carisma contra criaturas que possam se sentir fisicamente atraídas por você.",
-  },
-  {
-    id: "comandar",
-    name: "Comandar",
-    category: "destino",
-    prerequisite: "Car 13",
-    description:
-      "Você pode gastar uma ação de movimento e 1 PM para gritar ordens para seus aliados em alcance médio. Eles recebem +1 em testes de perícia até o fim da cena.",
-  },
-  {
-    id: "foco-em-pericia",
-    name: "Foco em Perícia",
-    category: "destino",
-    prerequisite: "Treinado na perícia escolhida",
-    description:
-      "Escolha uma perícia. Quando faz um teste dessa perícia, você pode gastar 1 PM para rolar dois dados e usar o melhor resultado. Você pode escolher este poder outras vezes para perícias diferentes. Este poder não pode ser aplicado em Luta e Pontaria (mas veja Foco em Arma).",
-  },
-  {
-    id: "investigador",
-    name: "Investigador",
-    category: "destino",
-    prerequisite: "Int 13",
-    description:
-      "Você recebe +2 em Investigação e soma seu bônus de Inteligência em Intuição.",
-  },
-  {
-    id: "lobo-solitario",
-    name: "Lobo Solitário",
-    category: "destino",
-    prerequisite: "—",
-    description:
-      "Você recebe +1 em testes de perícia e Defesa se estiver sem nenhum aliado em alcance curto. Você não sofre penalidade por usar a perícia Cura em si mesmo.",
-  },
-  {
-    id: "medicina",
-    name: "Medicina",
-    category: "destino",
-    prerequisite: "Sab 13, treinado em Cura",
-    description:
-      "Você pode gastar uma ação completa para fazer um teste de Cura (CD 15) em uma criatura. Se você passar, ela recupera 1d6 PV, mais 1d6 para cada 5 pontos pelos quais o resultado do teste exceder a CD (2d6 com um resultado 20, 3d6 com um resultado 25 e assim por diante). Você só pode usar este poder uma vez por dia numa mesma criatura.",
-  },
-  {
-    id: "parceiro",
-    name: "Parceiro",
-    category: "destino",
-    prerequisite:
-      "Treinado em Adestramento (parceiro animal) ou Diplomacia (parceiro humanoide), 6º nível de personagem",
-    description:
-      "Você possui um parceiro animal ou humanoide que o acompanha em aventuras. Escolha os detalhes dele, como nome, aparência e personalidade. Em termos de jogo, é um aliado iniciante de um tipo a sua escolha (veja a página 246). O parceiro obedece às suas ordens e se arrisca para ajudá-lo. Entretanto, se for maltratado, pode parar de segui-lo (de acordo com o mestre). Se perder seu parceiro, você recebe outro no início da próxima aventura.",
-  },
-  {
-    id: "sentidos-acucados",
-    name: "Sentidos Aguçados",
-    category: "destino",
-    prerequisite: "Sab 13, treinado em Percepção",
-    description:
-      "Você recebe +2 em Percepção, não fica desprevenido contra inimigos que não possa ver e, sempre que erra um ataque devido a camuflagem ou camuflagem total, pode rolar mais uma vez o dado da chance de falha.",
-  },
-  {
-    id: "sortudo",
-    name: "Sortudo",
-    category: "destino",
-    prerequisite: "—",
-    description:
-      "Você pode gastar 3 PM para rolar novamente um teste recém realizado (apenas uma vez por teste).",
-  },
-  {
-    id: "surto-heroico",
-    name: "Surto Heroico",
-    category: "destino",
-    prerequisite: "—",
-    description:
-      "Uma vez por rodada, você pode gastar 5 PM para realizar uma ação padrão ou de movimento adicional.",
-  },
-  {
-    id: "torcida",
-    name: "Torcida",
-    category: "destino",
-    prerequisite: "Car 13",
-    description:
-      'Você recebe +2 em testes de perícia e Defesa quando tem a torcida a seu favor. Entenda-se por "torcida" qualquer número de criaturas inteligentes em alcance médio que não esteja realizando nenhuma ação além de torcer por você.',
-  },
-  {
-    id: "treinamento-em-pericia",
-    name: "Treinamento em Perícia",
-    category: "destino",
-    prerequisite: "—",
-    description:
-      "Você se torna treinado em uma perícia a sua escolha. Você pode escolher este poder outras vezes para perícias diferentes.",
-  },
-  {
-    id: "veneficio",
-    name: "Venefício",
-    category: "destino",
-    prerequisite: "Treinado em Ofício (alquimia)",
-    description:
-      "Quando usa um veneno, você não corre risco de se envenenar acidentalmente. Além disso, a CD para resistir aos seus venenos aumenta em +2.",
-  },
-  {
-    id: "vontade-de-ferro",
-    name: "Vontade de Ferro",
-    category: "destino",
-    prerequisite: "Sab 13",
-    description:
-      "Você recebe +1 PM para cada dois níveis de personagem e +2 em Vontade.",
-  },
+  d("Acrobático", "Pode usar Destreza no lugar de Força em Atletismo; terreno difícil não reduz seu deslocamento nem impede investidas.", "Des 2", { attrs: { des: 2 } }),
+  d("Ao Sabor do Destino", "Abrindo mão de itens mágicos, ganha benefícios crescentes por nível (a partir do 6º, nos níveis 6–9, 11–14 e 16–19): +2 em uma perícia, +1/+2/+3 na Defesa e no dano, +1 em um atributo — não cumulativos e aplicados a perícia/atributo diferente a cada vez. Usar item mágico voluntariamente (exceto poção) suspende o benefício até o fim da aventura.", "6º nível de personagem", { level: 6 }),
+  d("Aparência Inofensiva", "A primeira criatura inteligente que o atacar na cena faz Vontade (CD Car) ou perde a ação; só uma vez por cena.", "Car 1", { attrs: { car: 1 } }),
+  d("Atlético", "+2 em Atletismo e +3m de deslocamento.", "For 2", { attrs: { for: 2 } }),
+  d("Atraente", "+2 em perícias de Carisma contra criaturas que possam se sentir atraídas fisicamente por você.", "Car 1", { attrs: { car: 1 } }),
+  d("Comandar", "Ação de movimento + 1 PM: aliados em alcance médio ganham +1 em testes de perícia até o fim da cena.", "Car 1", { attrs: { car: 1 } }),
+  d("Costas Largas", "+5 espaços no limite de carga e um item vestido adicional.", "Con 1, For 1", { attrs: { con: 1, for: 1 } }),
+  d("Foco em Perícia", "Escolha uma perícia: ao testá-la, gasta 1 PM para rolar dois dados e usar o melhor (não vale para Luta e Pontaria). Repetível.", "Treinado na perícia escolhida", { other: "Treinado na perícia escolhida" }),
+  d("Inventário Organizado", "Soma Inteligência no limite de espaços; itens que ocupam meio espaço passam a ocupar 1/4.", "Int 1", { attrs: { int: 1 } }),
+  d("Investigador", "+2 em Investigação e soma Inteligência em Intuição.", "Int 1", { attrs: { int: 1 } }),
+  d("Lobo Solitário", "+1 em testes de perícia e Defesa sem aliados em alcance curto; sem penalidade por usar Cura em si mesmo."),
+  d("Medicina", "Ação completa e Cura (CD 15): a criatura recupera 1d6 PV, +1d6 a cada 5 pontos acima da CD; uma vez por dia por criatura.", "Sab 1, treinado em Cura", { attrs: { sab: 1 }, skills: ["cura"] }),
+  d("Parceiro", "Você ganha um parceiro (animal ou humanoide) iniciante de um tipo à sua escolha; se o perder, recebe outro na próxima aventura.", "Treinado em Adestramento (animal) ou Diplomacia (humanoide), 5º nível de personagem", { level: 5, other: "Treinado em Adestramento ou Diplomacia" }),
+  d("Sentidos Aguçados", "+2 em Percepção, não fica desprevenido contra inimigos que não vê e rerrola a chance de falha por camuflagem.", "Sab 1, treinado em Percepção", { attrs: { sab: 1 }, skills: ["percepcao"] }),
+  d("Sortudo", "Gasta 3 PM para rerrolar um teste recém feito (uma vez por teste)."),
+  d("Surto Heroico", "Uma vez por rodada, gasta 5 PM para uma ação padrão ou de movimento adicional."),
+  d("Torcida", "+2 em perícias e Defesa quando há criaturas inteligentes em alcance médio só torcendo por você.", "Car 1", { attrs: { car: 1 } }),
+  d("Treinamento em Perícia", "Fica treinado em uma perícia à escolha. Repetível para perícias diferentes."),
+  d("Venefício", "Não se envenena acidentalmente ao usar veneno e +2 na CD dos seus venenos.", "Treinado em Ofício (alquimista)", { skills: ["oficio"] }),
+  d("Vontade de Ferro", "+1 PM a cada dois níveis de personagem e +2 em Vontade.", "Sab 1", { attrs: { sab: 1 } }),
 ];
 
-// Nota: o livro afirma que "todos os poderes deste grupo possuem como
-// pré-requisito lançar magias" — ou seja, a habilidade de classe Magias (ou
-// lançar magias por qualquer outro meio) é sempre exigida além do que consta
-// no campo `prerequisite` de cada poder abaixo.
 export const MAGIC_POWERS: Power[] = [
-  {
-    id: "celebrar-ritual",
-    name: "Celebrar Ritual",
-    category: "magia",
-    prerequisite: "Treinado em Misticismo ou Religião, 8º nível de personagem",
-    description:
-      "Você pode lançar magias na forma de rituais. Isso dobra seu limite de PM, mas muda a execução para 1 hora (ou o dobro, o que for maior). Você gasta T$ 10 em incensos, oferendas etc. por PM do custo total. Após esse gasto, paga apenas metade do custo em PM da magia (após aplicar quaisquer outros efeitos de redução). Assim, um arcanista de 8º nível pode lançar uma magia de 16 PM gastando T$ 160 e 8 PM.",
-  },
-  {
-    id: "escrever-pergaminho",
-    name: "Escrever Pergaminho",
-    category: "magia",
-    prerequisite: "Habilidade de classe Magias, treinado em Ofício (escriba)",
-    description:
-      "Você pode usar a perícia Ofício (escriba) para fabricar pergaminhos com magias que conheça. Veja a página 121 para a regra de fabricar itens e a página 327 para a regra de pergaminhos. De acordo com o mestre, você pode usar outros objetos similares, como runas, tabuletas de argila etc.",
-  },
-  {
-    id: "foco-em-magia",
-    name: "Foco em Magia",
-    category: "magia",
-    prerequisite: "Lançar magias",
-    description:
-      "Escolha uma magia. Seu custo diminui em –1 PM (cumulativo com outras reduções de custo). Você pode escolher este poder outras vezes para magias diferentes.",
-  },
-  {
-    id: "magia-acelerada",
-    name: "Magia Acelerada",
-    category: "magia",
-    prerequisite: "Lançar magias de 2º círculo",
-    description:
-      "Muda a execução da magia para ação livre. Você só pode aplicar este aprimoramento em magias com execução de movimento, padrão ou completa e só pode lançar uma magia como ação livre por rodada. Custo: +4 PM.",
-  },
-  {
-    id: "magia-ampliada",
-    name: "Magia Ampliada",
-    category: "magia",
-    prerequisite: "Lançar magias",
-    description:
-      "Aumenta o alcance da magia em um passo (de curto para médio, de médio para longo) ou dobra a área de efeito da magia. Por exemplo, uma Bola de Fogo ampliada tem seu alcance aumentado para longo ou sua área aumentada para 12m de raio. Custo: +2 PM.",
-  },
-  {
-    id: "magia-discreta",
-    name: "Magia Discreta",
-    category: "magia",
-    prerequisite: "Lançar magias",
-    description:
-      "Você lança a magia sem gesticular e falar, usando apenas concentração. Isso permite lançar magias com as mãos presas, amordaçado etc. Também permite lançar magias arcanas usando armadura sem teste de Misticismo. Outros personagens só percebem que você lançou uma magia se passarem num teste de Misticismo (CD 20). Custo: +2 PM.",
-  },
-  {
-    id: "magia-ilimitada",
-    name: "Magia Ilimitada",
-    category: "magia",
-    prerequisite: "Lançar magias",
-    description:
-      "Você soma seu modificador do atributo-chave no limite de PM que pode gastar numa magia. Por exemplo, um mago de 5º nível com Int 18 (+4) e este poder pode gastar até 9 PM em cada magia.",
-  },
-  {
-    id: "preparar-pocao",
-    name: "Preparar Poção",
-    category: "magia",
-    prerequisite: "Habilidade de classe Magias, treinado em Ofício (alquimia)",
-    description:
-      "Você pode usar a perícia Ofício (alquimia) para fabricar poções com magias que conheça de 1º e 2º círculos. Veja a página 121 para a regra de fabricar itens e a página 327 para a regra de poções.",
-  },
+  m("Celebrar Ritual", "Lança magias como rituais: dobra o limite de PM, mas a execução vira 1 hora (ou o dobro) e custa T$ 10 por PM gasto. Não podem ser armazenadas em itens.", "Lançar magias, treinado em Misticismo ou Religião, 8º nível de personagem", { level: 8, other: "Lançar magias; treinado em Misticismo ou Religião" }),
+  m("Escrever Pergaminho", "Fabrica pergaminhos de magias que conheça com Ofício (escriba).", "Habilidade de classe Magias, treinado em Ofício (escriba)", { skills: ["oficio"], other: "Habilidade de classe Magias" }),
+  m("Foco em Magia", "Escolha uma magia: seu custo cai –1 PM (cumulativo). Repetível para magias diferentes."),
+  m("Magia Acelerada", "Aprimoramento (+4 PM): muda a execução para ação livre; só magias de movimento, padrão ou completa e uma por rodada.", "Lançar magias de 2º círculo", { other: "Lançar magias de 2º círculo" }),
+  m("Magia Ampliada", "Aprimoramento (+2 PM): alcance sobe um passo ou a área dobra."),
+  m("Magia Discreta", "Aprimoramento (+2 PM): lança sem gesticular nem falar (também em armadura sem teste de Misticismo); só percebem com Misticismo CD 20."),
+  m("Magia Ilimitada", "Soma o atributo-chave ao limite de PM por magia."),
+  m("Preparar Poção", "Fabrica poções de magias de 1º e 2º círculos que conheça com Ofício (alquimista).", "Habilidade de classe Magias, treinado em Ofício (alquimista)", { skills: ["oficio"], other: "Habilidade de classe Magias" }),
 ];
 
-// Poderes da Tormenta (pág. 134): concedem habilidades ligadas à tempestade
-// rubra. Regra do grupo: para cada poder da Tormenta escolhido, o personagem
-// perde 1 ponto de Carisma (deformidades físicas + perda gradual da própria
-// identidade); um personagem reduzido a Car 0 vira NPC sob controle do mestre.
-//
-// No livro, esta lista de 15 poderes aparece sob um único título ("Poderes da
-// Tormenta") e um único parágrafo introdutório — não há uma categoria
-// "Poderes Aberrantes" separada. Na diagramação original em duas colunas, o
-// bloco de referência rápida foi apenas dividido visualmente em duas partes
-// (uma com os poderes de mutação insetoide/aberrante — Anatomia Insana,
-// Antenas, Armamento Aberrante, Articulações Flexíveis, Asas Insetoides,
-// Carapaça, Corpo Aberrante, Dentes Afiados — e outra com os poderes de
-// mutação "rubra" — Empunhadura Rubra, Mãos Membranosas, Membros Extras,
-// Olhos Vermelhos, Pele Corrompida, Sangue Ácido, Visco Rubro), mas todos são
-// tratados como intercambiáveis nos pré-requisitos uns dos outros ("outro
-// poder da Tormenta", "quatro outros poderes da Tormenta"). Por isso, ambos
-// os grupos foram unificados aqui em TORMENTA_POWERS, category: "tormenta".
+// Perda de Carisma ao possuir N poderes da Tormenta: 1 pelo primeiro e +1 a cada
+// dois outros (ou seja, 1 + floor((N-1)/2) para N >= 1). Abaixo de Car –5 o
+// personagem vira NPC.
+export function tormentaCharismaLoss(powerCount: number): number {
+  if (powerCount <= 0) return 0;
+  return 1 + Math.floor((powerCount - 1) / 2);
+}
+
 export const TORMENTA_POWERS: Power[] = [
-  {
-    id: "anatomia-insana",
-    name: "Anatomia Insana",
-    category: "tormenta",
-    prerequisite: "—",
-    description:
-      'Você tem 25% de chance (resultado "1" em 1d4) de ignorar o dano adicional de um acerto crítico ou ataque furtivo. A chance aumenta em +25% para cada dois outros poderes da Tormenta que você possui.',
-  },
-  {
-    id: "antenas",
-    name: "Antenas",
-    category: "tormenta",
-    prerequisite: "—",
-    description:
-      "Você recebe +1 em Iniciativa, Percepção e Vontade. Este bônus aumenta em +1 para cada dois outros poderes da Tormenta que você possui.",
-  },
-  {
-    id: "armamento-aberrante",
-    name: "Armamento Aberrante",
-    category: "tormenta",
-    prerequisite: "Outro poder da Tormenta",
-    description:
-      "Você pode gastar uma ação de movimento e 1 PM para produzir uma arma orgânica macabra — ela brota do seu braço, ombro ou costas como uma planta grotesca e então se desprende. Você pode produzir qualquer arma corpo a corpo ou de arremesso com a qual seja proficiente. O dano da arma aumenta em um passo para cada dois outros poderes da Tormenta que você possui. A arma dura pela cena, então se desfaz numa poça de gosma.",
-  },
-  {
-    id: "articulacoes-flexiveis",
-    name: "Articulações Flexíveis",
-    category: "tormenta",
-    prerequisite: "—",
-    description:
-      "Você recebe +1 em Acrobacia, Furtividade e Reflexos. Este bônus aumenta em +1 para cada dois outros poderes da Tormenta que você possui.",
-  },
-  {
-    id: "asas-insetoides",
-    name: "Asas Insetoides",
-    category: "tormenta",
-    prerequisite: "Quatro outros poderes da Tormenta",
-    description:
-      "Você pode gastar 1 PM para receber deslocamento de voo 9m até o fim da rodada. O deslocamento aumenta em 1,5m para cada outro poder da Tormenta que você possui.",
-  },
-  {
-    id: "carapaca",
-    name: "Carapaça",
-    category: "tormenta",
-    prerequisite: "—",
-    description:
-      "Sua pele é recoberta por placas quitinosas. Você recebe +1 na Defesa. Este bônus aumenta em +1 para cada dois outros poderes da Tormenta que você possui.",
-  },
-  {
-    id: "corpo-aberrante",
-    name: "Corpo Aberrante",
-    category: "tormenta",
-    prerequisite: "Outro poder da Tormenta",
-    description:
-      "Crostas vermelhas em várias partes de seu corpo tornam seus ataques mais perigosos. Seu dano desarmado aumenta em um passo, mais um passo para cada quatro outros poderes da Tormenta que você possui.",
-  },
-  {
-    id: "dentes-afiados",
-    name: "Dentes Afiados",
-    category: "tormenta",
-    prerequisite: "—",
-    description:
-      "Você recebe uma arma natural de mordida (dano 1d4, crítico x2, corte). Quando usa a ação atacar, pode gastar 1 PM para fazer um ataque corpo a corpo extra com a mordida.",
-  },
-  {
-    id: "empunhadura-rubra",
-    name: "Empunhadura Rubra",
-    category: "tormenta",
-    prerequisite: "—",
-    description:
-      "Você pode gastar 1 PM para cobrir suas mãos com uma carapaça rubra. Até o final da cena, você recebe +1 em Luta. Este bônus aumenta em +1 para cada dois outros poderes da Tormenta que você possui.",
-  },
-  {
-    id: "maos-membranosas",
-    name: "Mãos Membranosas",
-    category: "tormenta",
-    prerequisite: "—",
-    description:
-      "Você recebe +1 em Atletismo, Fortitude e testes de agarrar. Este bônus aumenta em +1 para cada dois outros poderes da Tormenta que você possui.",
-  },
-  {
-    id: "membros-extras",
-    name: "Membros Extras",
-    category: "tormenta",
-    prerequisite: "Quatro outros poderes da Tormenta",
-    description:
-      "Você possui um par de patas insetoides que saem de suas costas, ombros ou flancos. Quando usa a ação atacar, pode gastar 2 PM para fazer um ataque corpo a corpo extra com cada um (dano 1d4, crítico x2, corte). Se possuir Ambidestria ou Estilo de Duas Armas, pode empunhar armas leves em suas patas insetoides (mas ainda precisa pagar 2 PM para atacar com elas e sofre a penalidade de –2 em todos os ataques).",
-  },
-  {
-    id: "olhos-vermelhos",
-    name: "Olhos Vermelhos",
-    category: "tormenta",
-    prerequisite: "—",
-    description:
-      "Você recebe visão no escuro e +1 em Intimidação. Este bônus aumenta em +1 para cada dois outros poderes da Tormenta que você possui.",
-  },
-  {
-    id: "pele-corrompida",
-    name: "Pele Corrompida",
-    category: "tormenta",
-    prerequisite: "—",
-    description:
-      "Sua carne foi mesclada à matéria vermelha. Você recebe resistência a ácido, eletricidade, fogo, frio, luz e trevas 2. Esta RD aumenta em +2 para cada dois outros poderes da Tormenta que você possui.",
-  },
-  {
-    id: "sangue-acido",
-    name: "Sangue Ácido",
-    category: "tormenta",
-    prerequisite: "—",
-    description:
-      "Quando você sofre dano por um ataque corpo a corpo, o atacante sofre 1 ponto de dano de ácido. Este dano aumenta em +1 para cada outro poder da Tormenta que você possui.",
-  },
-  {
-    id: "visco-rubro",
-    name: "Visco Rubro",
-    category: "tormenta",
-    prerequisite: "—",
-    description:
-      "Você pode gastar 1 PM para expelir um líquido escuro, grosso e corrosivo. Até o final da cena, você recebe +1 nas rolagens de dano corpo a corpo. Este bônus aumenta em +1 para cada dois outros poderes da Tormenta que você possui.",
-  },
+  t("Anatomia Insana", "25% de chance (1 em 1d4) de ignorar o dano adicional de crítico ou ataque furtivo; +25% a cada dois outros poderes da Tormenta."),
+  t("Antenas", "+1 em Iniciativa, Percepção e Vontade; +1 a cada dois outros poderes da Tormenta."),
+  t("Armamento Aberrante", "Ação de movimento + 1 PM: cria uma arma corpo a corpo ou de arremesso orgânica (proficiente) por uma cena; dano sobe um passo a cada dois outros poderes da Tormenta.", "Outro poder da Tormenta", { other: "1 poder da Tormenta" }),
+  t("Articulações Flexíveis", "+1 em Acrobacia, Furtividade e Reflexos; +1 a cada dois outros poderes da Tormenta."),
+  t("Asas Insetoides", "Gasta 1 PM para voo 9m até o fim do turno (+1,5m por outro poder da Tormenta).", "Quatro outros poderes da Tormenta", { other: "4 poderes da Tormenta" }),
+  t("Carapaça", "+1 na Defesa; +1 a cada dois outros poderes da Tormenta."),
+  t("Corpo Aberrante", "Dano desarmado sobe um passo, mais um passo a cada quatro outros poderes da Tormenta.", "Outro poder da Tormenta", { other: "1 poder da Tormenta" }),
+  t("Cuspir Enxame", "Ação completa + 2 PM: enxame de insetos Médio (sustentado, alcance curto, move 9m) que causa 2d6 de ácido por turno; +1 PM por +1d6 a cada dois outros poderes da Tormenta."),
+  t("Dentes Afiados", "Arma natural de mordida (1d4, crítico x2, corte); uma vez por rodada, gasta 1 PM para um ataque extra de mordida ao agredir com outra arma."),
+  t("Desprezar a Realidade", "Gasta 2 PM: até seu próximo turno ignora terreno difícil e há 20% de falha em efeitos usados contra você (+5% a cada dois outros poderes, máx. 50%).", "Quatro outros poderes da Tormenta", { other: "4 poderes da Tormenta" }),
+  t("Empunhadura Rubra", "Gasta 1 PM: até o fim da cena +1 em Luta (+1 a cada dois outros poderes da Tormenta)."),
+  t("Fome de Mana", "Ao passar em resistência contra habilidade mágica, ganha 1 PM temporário cumulativo (máx. por cena = nº de poderes da Tormenta)."),
+  t("Larva Explosiva", "Criatura ferida por sua mordida nesta cena que chegue a 0 PV explode: 4d4 de ácido nos adjacentes (+2d4 a cada dois outros poderes); você é imune.", "Dentes Afiados", { powers: ["dentes-afiados"] }),
+  t("Legião Aberrante", "Corpo de insetos: atravessa espaços onde passe uma moeda (terreno difícil) e +1 contra manobras e resistências a efeitos que o escolham como alvo (+1 a cada dois outros poderes).", "Anatomia Insana, três outros poderes da Tormenta", { powers: ["anatomia-insana"], other: "3 outros poderes da Tormenta" }),
+  t("Mãos Membranosas", "+1 em Atletismo, Fortitude e agarrar; +1 a cada dois outros poderes da Tormenta."),
+  t("Membros Estendidos", "+1,5m de alcance natural corpo a corpo, +1,5m a cada quatro outros poderes da Tormenta."),
+  t("Membros Extras", "Duas armas naturais de patas insetoides: uma vez por rodada, gasta 2 PM para um ataque extra com cada (1d4, crítico x2, corte).", "Quatro outros poderes da Tormenta", { other: "4 poderes da Tormenta" }),
+  t("Mente Aberrante", "Resistência a efeitos mentais +1; ao resistir a uma habilidade com Vontade, o usuário sofre 1d6 psíquico (bônus e dano sobem a cada dois outros poderes)."),
+  t("Olhos Vermelhos", "Visão no escuro e +1 em Intimidação; +1 a cada dois outros poderes da Tormenta."),
+  t("Pele Corrompida", "RD 2 a ácido, eletricidade, fogo, frio, luz e trevas; +2 a cada dois outros poderes da Tormenta."),
+  t("Sangue Ácido", "Quando sofre dano corpo a corpo, o atacante sofre 1 de ácido por poder da Tormenta que você possui."),
+  t("Visco Rubro", "Gasta 1 PM: +1 no dano corpo a corpo até o fim da cena (+1 a cada dois outros poderes da Tormenta)."),
 ];

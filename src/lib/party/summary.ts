@@ -9,9 +9,14 @@ import { RACES as DND_RACES, ABILITY_LABELS } from "@/lib/dnd/races";
 import { CLASS_LABELS as DND_CLASS_LABELS } from "@/lib/dnd/classes";
 
 import {
-  ATTR_KEYS as T20_KEYS, ATTR_LABEL as T20_LABEL, attrMod,
-  SKILL_BY_ID as T20_SKILL,
+  ATTR_KEYS as T20_KEYS, ATTR_LABEL as T20_LABEL,
+  SKILL_BY_ID as T20_SKILL, skillBonus as t20SkillBonus, type AttrKey as T20AttrKey,
 } from "@/lib/tormenta/data";
+import { CONDITION_BY_ID as T20_COND } from "@/lib/tormenta/conditions";
+import { WEAPON_BY_ID as T20_WEAPON, ARMOR_BY_ID as T20_ARMOR, ARMORS as T20_ARMORS, GEAR_BY_ID as T20_GEAR } from "@/lib/tormenta/items";
+import { GOD_BY_ID as T20_GOD } from "@/lib/tormenta/gods";
+import { findPower, findSpell, grantingGods, legacySpellName } from "@/lib/tormenta/sheetRules";
+import { condicoesNaFicha, defesaSobCondicoes, deslocamentoSobCondicoes } from "@/lib/tormenta/play";
 import { RACE_BY_ID as T20_RACE } from "@/lib/tormenta/races";
 import { CLASS_BY_ID as T20_CLASS } from "@/lib/tormenta/classes";
 import { ORIGIN_BY_ID as T20_ORIGIN } from "@/lib/tormenta/origins";
@@ -42,6 +47,9 @@ export interface PartyVital { label: string; current: number; max: number; temp:
 export interface PartyAttr { label: string; value: number; detail?: string }
 export interface PartyStat { label: string; value: string }
 export interface PartySkill { name: string; detail: string }
+/** Lista nomeada (poderes, magias, armas...) — o mestre lê, não calcula. */
+export interface PartyListItem { name: string; detail?: string }
+export interface PartyList { title: string; items: PartyListItem[] }
 
 export interface PartySheet {
   id: string;
@@ -56,6 +64,8 @@ export interface PartySheet {
   attrs: PartyAttr[];
   stats: PartyStat[];
   skills: PartySkill[];
+  /** Listas extras do sistema; vazias quando o sistema não as tem. */
+  lists: PartyList[];
   conditions: string[];
   notes: string | null;
 }
@@ -63,8 +73,8 @@ export interface PartySheet {
 /** Parte da ficha que depende do sistema; o resto vem do Character. */
 type SystemPart = Omit<
   PartySheet,
-  "id" | "name" | "portraitUrl" | "system" | "ownerName" | "linkedAt"
->;
+  "id" | "name" | "portraitUrl" | "system" | "ownerName" | "linkedAt" | "lists"
+> & { lists?: PartyList[] };
 
 // As colunas variam por sistema e o acesso é guiado pelo mapa BUILDERS. Como
 // nada aqui escreve no banco, a tipagem frouxa não abre brecha de segurança.
@@ -132,18 +142,69 @@ function fromDnd(s: Row): SystemPart {
 
 // ── Tormenta 20 ──────────────────────────────────────────────────────────────
 
+const strings = (raw: unknown): string[] => {
+  const list = parseJsonField<unknown[]>(raw, []);
+  return Array.isArray(list) ? list.filter((x): x is string => typeof x === "string") : [];
+};
+
 function fromTormenta(s: Row): SystemPart {
-  const attrs: PartyAttr[] = T20_KEYS.map((k) => {
-    const value = k === "for" ? s.forca : s[k];
-    return { label: T20_LABEL[k], value, detail: signed(attrMod(value)) };
-  });
+  // JdA: o valor do atributo é o que se soma no teste — não há modificador.
+  const val = (k: T20AttrKey): number => Number(k === "for" ? s.forca : s[k]) || 0;
+  const attrs: PartyAttr[] = T20_KEYS.map((k) => ({ label: T20_LABEL[k], value: val(k) }));
+  const level = Number(s.level) || 1;
 
   const trained = parseJsonField<Record<string, boolean>>(s.skills, {});
   const skills: PartySkill[] = Object.entries(trained)
     .filter(([, on]) => on)
-    .map(([id]) => ({ name: T20_SKILL[id]?.name ?? id, detail: "Treinada" }));
+    .map(([id]) => {
+      const sk = T20_SKILL[id];
+      return { name: sk?.name ?? id, detail: sk ? `Treinada ${signed(t20SkillBonus(level, val(sk.attr), true))}` : "Treinada" };
+    });
 
   const bg = parseJsonField<Row>(s.background, {});
+
+  // Poderes: nome salvo na ficha; o catálogo só completa deus/categoria (ids antigos caem no nome).
+  const godName = s.godId ? T20_GOD[s.godId]?.name : undefined;
+  const powers = parseJsonField<Row[]>(s.powers, []);
+  const powerItems: PartyListItem[] = (Array.isArray(powers) ? powers : [])
+    .filter((p) => p && typeof p.name === "string")
+    .sort((a, b) => (Number(a.level) || 0) - (Number(b.level) || 0))
+    .map((p) => {
+      const cat = findPower({ id: String(p.id ?? ""), name: p.name, classId: p.classId });
+      const concedido = p.category === "concedido" || cat?.category === "concedido";
+      const gods = grantingGods(cat);
+      const deus = concedido ? (godName && (gods.length === 0 || gods.includes(godName)) ? godName : gods.join("/")) : "";
+      const attr = p.attrKey ? ` (${T20_LABEL[p.attrKey as T20AttrKey] ?? p.attrKey} +${p.attrAmount ?? 1})` : "";
+      return {
+        name: `${p.name}${attr}`,
+        detail: line(concedido ? `Concedido${deus ? ` · ${deus}` : ""}` : null, p.level ? `nível ${p.level}` : null, p.fixed ? "automático" : null),
+      };
+    });
+
+  const spellItems: PartyListItem[] = strings(s.spellsKnown).map((id) => {
+    const sp = findSpell(id);
+    return sp
+      ? { name: sp.name, detail: `${sp.circle}º círculo · ${sp.school}` }
+      : { name: legacySpellName(id), detail: "versão antiga" };
+  });
+
+  const weaponItems: PartyListItem[] = strings(s.weapons).map((id) => {
+    const w = T20_WEAPON[id];
+    return w ? { name: w.name, detail: `${w.damage} · ${w.critical}` } : { name: id };
+  });
+
+  const gearItems: PartyListItem[] = strings(s.equipment).map((e) => {
+    const a = T20_ARMOR[e] ?? T20_ARMORS.find((x) => x.name === e);
+    if (a) return { name: a.name, detail: `Defesa +${a.defenseBonus}` };
+    return { name: T20_GEAR[e]?.name ?? e };
+  });
+
+  // Condições mudam a ficha: Defesa e deslocamento já com o acúmulo aplicado.
+  const condIds = strings(s.conditions);
+  const { r } = condicoesNaFicha(condIds);
+  const defesa = defesaSobCondicoes(Number(s.defense) || 0, r);
+  const desloc = deslocamentoSobCondicoes(Number(s.movement) || 0, r);
+  const conditionNames = [...new Set(r.ativas)].map((id) => T20_COND[id]?.name ?? id);
 
   return {
     subtitle: line(
@@ -159,13 +220,19 @@ function fromTormenta(s: Row): SystemPart {
     ],
     attrs,
     stats: [
-      { label: "Defesa", value: String(s.defense) },
-      { label: "Deslocamento", value: `${s.movement} m` },
+      { label: "Defesa", value: defesa.efetivo !== defesa.base ? `${defesa.efetivo} (base ${defesa.base})` : String(defesa.base) },
+      { label: "Deslocamento", value: desloc.efetivo !== desloc.base ? `${desloc.efetivo} m (base ${desloc.base})` : `${desloc.base} m` },
       { label: "Dinheiro", value: `T$ ${s.money}` },
       { label: "XP", value: String(s.xp) },
     ],
     skills,
-    conditions: conditionsOf(s.conditions),
+    lists: [
+      { title: "Poderes", items: powerItems },
+      { title: "Magias", items: spellItems },
+      { title: "Armas", items: weaponItems },
+      { title: "Equipamento", items: gearItems },
+    ].filter((l) => l.items.length > 0),
+    conditions: [...conditionNames, ...r.avisos],
     notes: [bg.objective, s.notes].filter(Boolean).join("\n\n") || null,
   };
 }
@@ -401,6 +468,7 @@ export function toPartySheet(system: SystemKey, character: Row, linkedAt: Date):
     system,
     ownerName: character.user?.name ?? character.user?.email ?? "Jogador",
     linkedAt: linkedAt.toISOString(),
+    lists: [],
     ...build(sheet),
   };
 }

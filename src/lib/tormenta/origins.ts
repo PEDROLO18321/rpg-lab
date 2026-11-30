@@ -1,162 +1,169 @@
-// ─── TORMENTA 20 — Origens (Tabela 1-18) ─────────────────────────────────────
-// Regra simplificada (o próprio livro sugere, pág. 84: "se preferir regras mais
-// rápidas, escolha apenas perícias"): cada origem concede um item inicial e um
-// número fixo de perícias treinadas, escolhidas dentro do conjunto listado.
-// O poder único da origem é mostrado como referência na ficha, mas não é
-// obrigatório escolher — mantém o padrão enxuto usado no Guia do Mestre.
+// ─── TORMENTA 20 — Origens (JdA, cap. 1, Tabela 1-19) ────────────────────────
+// 35 origens. Cada origem dá itens iniciais e uma lista de benefícios; o
+// jogador escolhe DOIS benefícios (duas perícias, dois poderes, ou um de cada).
+// O poder único da origem pode ser um dos dois, e só quem tem a origem o pega.
+// Regra rápida do livro: escolher apenas perícias.
+// O Ameaças de Arton não traz origens. Textos parafraseados (ver ATTRIBUTION.md).
 
 export interface Origin {
   id: string;
   name: string;
-  skillPool: string[]; // ids de perícia (Tabela 1-18)
-  chooseCount: number;  // quantas perícias do pool são treinadas
+  source: "JdA";
+  page?: number;
+  /** Perícias da lista de benefícios (ids de SKILLS). */
+  skillPool: string[];
+  /** Especialização exigida em uma perícia (ex.: oficio → "alquimista"). */
+  skillSpecialty?: Record<string, string>;
+  /** Poderes gerais da lista de benefícios (nomes), sem o poder único. */
+  powers: string[];
+  /** Há também "um poder de combate a sua escolha" na lista. */
+  anyCombatPower?: boolean;
+  /** Há também "um poder da Tormenta a sua escolha" na lista. */
+  anyTormentaPower?: boolean;
+  /** Quantos benefícios o jogador escolhe (perícias + poderes). */
+  benefitCount: number;
+  /** Compat: nº de escolhas na lista (igual a benefitCount; 0 se o mestre escolhe). */
+  chooseCount: number;
+  /** Amnésico: o mestre escolhe uma perícia e um poder, e o jogador recebe o poder único. */
+  mestreEscolhe?: boolean;
+  uniquePower: { name: string; description: string };
+  /** Compat com a API anterior (= uniquePower). */
   powerName: string;
   powerDesc: string;
   items: string;
   description: string;
 }
 
+interface OriginInput {
+  id: string; name: string; page: number;
+  skills: string[]; specialty?: Record<string, string>;
+  powers?: string[]; combat?: boolean; tormenta?: boolean;
+  unique: [string, string];
+  items: string; description: string;
+  mestreEscolhe?: boolean;
+}
+
+function origin(i: OriginInput): Origin {
+  const benefitCount = i.mestreEscolhe ? 0 : 2;
+  return {
+    id: i.id, name: i.name, source: "JdA", page: i.page,
+    skillPool: i.skills, skillSpecialty: i.specialty,
+    powers: i.powers ?? [], anyCombatPower: i.combat, anyTormentaPower: i.tormenta,
+    benefitCount, chooseCount: benefitCount, mestreEscolhe: i.mestreEscolhe,
+    uniquePower: { name: i.unique[0], description: i.unique[1] },
+    powerName: i.unique[0], powerDesc: i.unique[1],
+    items: i.items, description: i.description,
+  };
+}
+
 export const ORIGINS: Origin[] = [
-  { id: "acolito", name: "Acólito", skillPool: ["cura", "religiao", "vontade"], chooseCount: 2,
-    powerName: "Membro da Igreja", powerDesc: "Você consegue hospedagem e informação em qualquer templo de sua divindade, para você e seus aliados.",
-    items: "Símbolo sagrado, traje de sacerdote.",
-    description: "Ingressou cedo em uma ordem religiosa, por fé, tradição familiar ou acolhimento." },
-  { id: "amigo-dos-animais", name: "Amigo dos Animais", skillPool: ["adestramento", "cavalgar"], chooseCount: 2,
-    powerName: "Amigo Especial", powerDesc: "Você recebe +5 em testes de Adestramento com animais comuns. Além disso, possui um animal de estimação que o auxilia e fornece +2 em uma perícia a sua escolha (exceto Luta ou Pontaria), sem contar em seu limite de aliados.",
-    items: "Cão de guarda, cavalo, pônei ou trobo (escolha um).",
-    description: "Cavalariço, criador de gado, ginete ou apenas alguém com facilidade natural para lidar com animais." },
-  { id: "amnesico", name: "Amnésico", skillPool: ["acrobacia","adestramento","atletismo","atuacao","cavalgar","conhecimento","cura","diplomacia","enganacao","fortitude","furtividade","guerra","iniciativa","intimidacao","intuicao","investigacao","jogatina","ladinagem","luta","misticismo","nobreza","oficio","percepcao","pilotagem","pontaria","reflexos","religiao","sobrevivencia","vontade"], chooseCount: 1,
-    powerName: "Lembranças Graduais", powerDesc: "Durante suas aventuras, em determinados momentos a critério do mestre, você pode fazer um teste de Sabedoria (CD 10) para reconhecer pessoas, criaturas ou lugares que tenha encontrado antes de perder a memória.",
-    items: "Um ou mais itens somando até T$ 100, possivelmente pistas da sua vida antiga.",
-    description: "Perdeu a maior parte da memória; só seus companheiros atuais são a família que conhece." },
-  { id: "aristocrata", name: "Aristocrata", skillPool: ["diplomacia", "enganacao", "nobreza"], chooseCount: 2,
-    powerName: "Sangue Azul", powerDesc: "Você tem alguma influência política, suficiente para ser tratado com mais leniência pela guarda, conseguir uma audiência com o nobre local etc.",
-    items: "Joia de família (T$ 100), traje da corte.",
-    description: "Nasceu na nobreza, com educação sofisticada em política, academia ou cavalaria." },
-  { id: "artesao", name: "Artesão", skillPool: ["oficio", "vontade"], chooseCount: 2,
-    powerName: "Frutos do Trabalho", powerDesc: "Quando passa em um teste de Ofício para sustento, você recebe o dobro do dinheiro.",
-    items: "Kit de ofício (qualquer), um item que possa fabricar de até T$ 50.",
-    description: "Treinado por família, mestre, escola ou guilda para fabricar itens importantes." },
-  { id: "artista", name: "Artista", skillPool: ["atuacao", "enganacao"], chooseCount: 2,
-    powerName: "Dom Artístico", powerDesc: "Quando usa a perícia Atuação para fazer uma apresentação e passa no teste, você ganha o dobro de tibares.",
-    items: "Kit de disfarces ou instrumento musical.",
-    description: "Possui talento nato (ou muito treino) para música, dança ou atuação." },
-  { id: "assistente-laboratorio", name: "Assistente de Laboratório", skillPool: ["oficio", "misticismo"], chooseCount: 2,
-    powerName: "Esse Cheiro...", powerDesc: "Você recebe +2 em Fortitude e passa automaticamente em testes de Ofício (alquimia) para identificar itens alquímicos.",
-    items: "Kit de Ofício (alquimia).",
-    description: "Ex-ajudante de alquimista, inventor ou mago, exposto a substâncias e experimentos perigosos." },
-  { id: "batedor", name: "Batedor", skillPool: ["furtividade", "percepcao", "sobrevivencia"], chooseCount: 2,
-    powerName: "À Prova de Tudo", powerDesc: "Você não sofre penalidade em deslocamento e Sobrevivência por clima ruim e por terreno difícil natural.",
-    items: "Barraca, uma arma simples ou marcial de ataque à distância.",
-    description: "Guia experiente de caravanas, exploradores ou caçadores de recompensas." },
-  { id: "capanga", name: "Capanga", skillPool: ["luta", "intimidacao"], chooseCount: 2,
-    powerName: "Confissão", powerDesc: "Você pode usar Intimidação para obter informação sem custo (como a perícia Investigação).",
-    items: "Tatuagem ou adereço de gangue (+2 em Intimidação), uma arma simples corpo a corpo.",
-    description: "Ex-\"músculo\" de bandido ou quadrilha, grande, forte ou mal-encarado." },
-  { id: "charlatao", name: "Charlatão", skillPool: ["enganacao", "jogatina"], chooseCount: 2,
-    powerName: "Alpinista Social", powerDesc: "Você pode substituir testes de Diplomacia por testes de Enganação.",
-    items: "Joia falsificada (aparência de T$ 100, sem valor real), kit de disfarces.",
-    description: "Trapaceiro nato que resolve problemas através da conversa, sincera ou não." },
-  { id: "circense", name: "Circense", skillPool: ["acrobacia", "atuacao", "reflexos"], chooseCount: 2,
-    powerName: "Truque de Mágica", powerDesc: "Você pode lançar Explosão de Chamas, Hipnotismo e Transmutar Objetos, mas apenas com o aprimoramento Truque. Esta não é uma habilidade mágica — os efeitos provêm de prestidigitação.",
-    items: "Traje de artista, três bolas coloridas para malabarismo, um baralho.",
-    description: "Artista circense treinado em acrobacia, malabarismo ou mágica de palco." },
-  { id: "criminoso", name: "Criminoso", skillPool: ["enganacao", "furtividade", "ladinagem"], chooseCount: 2,
-    powerName: "Punguista", powerDesc: "Você pode fazer testes de Ladinagem para sustento, como a perícia Ofício.",
-    items: "Kit de ladrão ou kit de disfarces.",
-    description: "Ex-bandido de rua, batedor de carteiras ou membro de guilda de ladrões." },
-  { id: "curandeiro", name: "Curandeiro", skillPool: ["cura", "vontade"], chooseCount: 2,
-    powerName: "Médico de Campo", powerDesc: "Quando você faz primeiros socorros em um personagem com 0 ou menos PV, ele recupera 1d6 PV.",
-    items: "Bálsamo restaurador, kit de medicamentos.",
-    description: "Treinado em cura por remédios e tratamentos naturais, sem magia." },
-  { id: "eremita", name: "Eremita", skillPool: ["misticismo", "religiao", "sobrevivencia"], chooseCount: 2,
-    powerName: "Busca Interior", powerDesc: "Quando você e seus companheiros estão diante de um mistério, incapazes de prosseguir, você pode gastar 1 PM para meditar sozinho e receber uma dica do mestre.",
-    items: "Barraca, kit de medicamentos.",
-    description: "Viveu isolado da sociedade, por exílio, busca espiritual ou clausura monástica." },
-  { id: "escravo", name: "Escravo", skillPool: ["atletismo", "fortitude", "furtividade"], chooseCount: 2,
-    powerName: "Desejo de Liberdade", powerDesc: "Ninguém voltará a torná-lo um escravo! Você recebe +5 em testes contra efeitos que possam aprisioná-lo, como a manobra agarrar ou a magia Imobilizar.",
-    items: "Algemas, uma ferramenta pesada (estatísticas de maça).",
-    description: "Ex-escravo, nascido em cativeiro ou capturado, agora liberto ou fugitivo." },
-  { id: "estudioso", name: "Estudioso", skillPool: ["conhecimento", "guerra", "misticismo"], chooseCount: 2,
-    powerName: "Palpite Fundamentado", powerDesc: "Você pode gastar 2 PM para substituir um teste de qualquer perícia originalmente baseada em Inteligência ou Sabedoria por um teste de Conhecimento.",
-    items: "Um livro aprimorado (+2 em Conhecimento, Guerra ou Misticismo), outros três livros comuns.",
-    description: "Passou anos estudando livros e pergaminhos em algum campo do conhecimento." },
-  { id: "fazendeiro", name: "Fazendeiro", skillPool: ["adestramento", "cavalgar", "oficio", "sobrevivencia"], chooseCount: 2,
-    powerName: "Água no Feijão", powerDesc: "Você gasta apenas metade da matéria-prima para testes de Ofício (cozinheiro).",
-    items: "Uma ferramenta agrícola (estatísticas de lança), 10 rações de viagem, um animal não combativo.",
-    description: "Trabalhou a terra ou criou animais antes de ser atraído pela aventura." },
-  { id: "forasteiro", name: "Forasteiro", skillPool: ["cavalgar", "pilotagem", "sobrevivencia"], chooseCount: 2,
-    powerName: "Cultura Exótica", powerDesc: "Por sua diferente visão de mundo, você pode gastar 1 PM para fazer um teste de perícia somente treinada, mesmo sem ser treinado nela.",
-    items: "Um diário de viagens, um traje de viagem estrangeiro, um instrumento musical exótico.",
-    description: "Veio de terras distantes, com cultura desconhecida no Reinado." },
-  { id: "gladiador", name: "Gladiador", skillPool: ["atuacao", "luta"], chooseCount: 2,
-    powerName: "Pão e Circo", powerDesc: "Por seu treino em combates de exibição, você pode escolher causar dano não letal sem sofrer a penalidade de –5.",
-    items: "Uma arma marcial ou exótica, um item sem valor recebido de um admirador.",
-    description: "Ex-combatente de arena, em duelos até a morte ou encenações de exibição." },
-  { id: "guarda", name: "Guarda", skillPool: ["investigacao", "luta", "percepcao"], chooseCount: 2,
-    powerName: "Detetive", powerDesc: "Você pode substituir testes de Percepção e Intuição por testes de Investigação.",
-    items: "Apito, insígnia da milícia, uma arma marcial.",
-    description: "Ex-agente da lei de vila ou cidade, com treino em investigação e combate." },
-  { id: "herdeiro", name: "Herdeiro", skillPool: ["misticismo", "nobreza", "oficio"], chooseCount: 2,
-    powerName: "Herança", powerDesc: "Você herdou um item de preço de até T$ 1.000. Você pode escolher este poder duas vezes, para um item de até T$ 2.000.",
-    items: "Um símbolo de sua herança (anel de sinete, manto cerimonial) que permite ser reconhecido por sua descendência.",
-    description: "Nascido em linhagem tradicional de nobres, mercadores, conjuradores ou família de destaque." },
-  { id: "heroi-campones", name: "Herói Camponês", skillPool: ["adestramento", "oficio"], chooseCount: 2,
-    powerName: "Amigo dos Plebeus", powerDesc: "Você consegue hospedagem gratuita, para você e seus aliados, em famílias ou comunidades plebeias.",
-    items: "Kit de ofício ou uma arma simples, traje de plebeu.",
-    description: "Campeão local amado pelo povo por atos de heroísmo em sua vila natal." },
-  { id: "marujo", name: "Marujo", skillPool: ["atletismo", "jogatina", "pilotagem"], chooseCount: 2,
-    powerName: "Passagem de Navio", powerDesc: "Você consegue transporte marítimo gratuito para você e companheiros, desde que todos paguem com trabalho (um teste de perícia adequado durante a viagem).",
-    items: "T$ 2d6 (último salário), corda.",
-    description: "Ex-tripulante de embarcação, marítima ou até mágica/exótica." },
-  { id: "mateiro", name: "Mateiro", skillPool: ["atletismo", "furtividade", "sobrevivencia"], chooseCount: 2,
-    powerName: "Vendedor de Carcaças", powerDesc: "Você pode fazer testes de Sobrevivência para sustento, como a perícia Ofício.",
-    items: "Uma barraca, um arco curto, 20 flechas.",
-    description: "Caçador experiente de comunidades que sobrevivem da caça de animais selvagens." },
-  { id: "membro-guilda", name: "Membro de Guilda", skillPool: ["diplomacia", "enganacao", "misticismo", "oficio"], chooseCount: 2,
-    powerName: "Rede de Contatos", powerDesc: "Graças à influência de sua guilda, você pode usar Diplomacia para obter informação sem custo.",
-    items: "Kit de ladrão ou kit de ofício.",
-    description: "Membro ativo (ou ex-membro) de uma grande guilda de artesãos, mercadores, magos ou criminosos." },
-  { id: "mercador", name: "Mercador", skillPool: ["diplomacia", "intuicao", "oficio"], chooseCount: 2,
-    powerName: "Negociação", powerDesc: "Você pode vender itens 10% mais caro (não cumulativo com barganha).",
-    items: "Uma carroça, um trobo, mercadorias para vender no valor de T$ 100.",
-    description: "Comerciante experiente, seja em tenda, caravana ou bazar." },
-  { id: "minerador", name: "Minerador", skillPool: ["atletismo", "fortitude", "oficio"], chooseCount: 2,
-    powerName: "Escavador", powerDesc: "Você se torna proficiente em picareta e não sofre penalidade em deslocamento por terreno difícil em masmorras e subterrâneos.",
-    items: "Gemas preciosas (T$ 100), picareta.",
-    description: "Mergulhou nas profundezas da terra em busca de metais ou gemas preciosas." },
-  { id: "nomade", name: "Nômade", skillPool: ["cavalgar", "pilotagem", "sobrevivencia"], chooseCount: 2,
-    powerName: "Mochileiro", powerDesc: "Você não sofre a penalidade de armadura e a redução de deslocamento por transportar carga pesada.",
-    items: "Bordão, bússola.",
-    description: "Nunca pertenceu a um só lugar; vida em constante viagem por caravana ou peregrinação." },
-  { id: "pivete", name: "Pivete", skillPool: ["furtividade", "iniciativa", "ladinagem"], chooseCount: 2,
-    powerName: "Quebra-Galho", powerDesc: "Em cidades ou metrópoles, você pode comprar qualquer item não superior ou mágico por metade do custo normal (itens velhos/sujos/furtados, não podem ser revendidos).",
-    items: "Kit de ladrão, traje de plebeu, um animal urbano (cão, gato, rato ou pombo).",
-    description: "Criança de rua que aprendeu a sobreviver por conta própria em grandes cidades." },
-  { id: "refugiado", name: "Refugiado", skillPool: ["fortitude", "reflexos", "vontade"], chooseCount: 2,
-    powerName: "Estoico", powerDesc: "Sua recuperação de PV e PM com descanso aumenta em uma categoria (normal em condições ruins, confortável em condições normais e assim por diante).",
-    items: "Um item estrangeiro de até T$ 100.",
-    description: "Sobrevivente de alguma grande guerra ou tragédia que assolou Arton." },
-  { id: "seguidor", name: "Seguidor", skillPool: ["adestramento", "oficio"], chooseCount: 2,
-    powerName: "Antigo Mestre", powerDesc: "Você ainda mantém contato com o herói que costumava servir. A critério do mestre, em uma emergência, você pode receber alguma ajuda dele.",
-    items: "Um item recebido de seu mestre de até T$ 100.",
-    description: "Ex-ajudante ou escudeiro de um verdadeiro herói aventureiro." },
-  { id: "selvagem", name: "Selvagem", skillPool: ["percepcao", "reflexos", "sobrevivencia"], chooseCount: 2,
-    powerName: "Vida Rústica", powerDesc: "Você come coisas que fariam um avestruz vomitar e consegue descansar nos lugares mais desconfortáveis: mesmo dormindo ao relento, sua recuperação de PV e PM nunca é inferior a seu nível.",
-    items: "Uma arma simples, um pequeno animal de estimação (pássaro ou esquilo).",
-    description: "Criado por tribo bárbara, eremita, animais ou origem sobrenatural." },
-  { id: "soldado", name: "Soldado", skillPool: ["fortitude", "guerra", "luta", "pontaria"], chooseCount: 2,
-    powerName: "Influência Militar", powerDesc: "Onde houver acampamentos ou bases militares, você pode conseguir hospedagem e informações para você e seus aliados.",
-    items: "Uma arma marcial, um uniforme militar, uma insígnia de seu exército.",
-    description: "Ex-soldado de um grande exército, alistado ou convocado." },
-  { id: "taverneiro", name: "Taverneiro", skillPool: ["diplomacia", "jogatina", "oficio"], chooseCount: 2,
-    powerName: "Gororoba", powerDesc: "Você prepara comidas em uma categoria de tempo menor (ex.: uma hora para comidas de até T$ 10). Pode sofrer –5 no teste de Ofício para diminuir mais uma categoria.",
-    items: "Rolo de macarrão ou martelo de carne (estatísticas de clava), uma panela, um avental, uma caneca, um pano sujo.",
-    description: "Dono, filho do dono ou empregado de taverna frequentada por aventureiros." },
-  { id: "trabalhador", name: "Trabalhador", skillPool: ["atletismo", "fortitude"], chooseCount: 2,
-    powerName: "Esforçado", powerDesc: "Você não teme trabalho duro nem prazos apertados. Você recebe +2 em todos os testes de perícias estendidos.",
-    items: "Uma ferramenta pesada (estatísticas de maça ou lança, à escolha).",
-    description: "Origem humilde de trabalho braçal pesado, sem grandes chances na vida." },
+  origin({ id: "acolito", name: "Acólito", page: 85, skills: ["cura", "religiao", "vontade"], powers: ["Medicina", "Vontade de Ferro"],
+    unique: ["Membro da Igreja", "Hospedagem confortável e informação em qualquer templo da sua divindade, para você e aliados."],
+    items: "Símbolo sagrado, traje de sacerdote.", description: "Cresceu numa ordem religiosa." }),
+  origin({ id: "amigo-dos-animais", name: "Amigo dos Animais", page: 85, skills: ["adestramento", "cavalgar"],
+    unique: ["Amigo Especial", "+5 em Adestramento com animais; um animal de estimação é parceiro que dá +2 em uma perícia (exceto Luta e Pontaria, com aval do mestre) e não conta no limite de parceiros."],
+    items: "Cão de caça, cavalo, pônei ou trobo (um).", description: "Sempre teve afinidade com animais." }),
+  origin({ id: "amnesico", name: "Amnésico", page: 86, skills: [], mestreEscolhe: true,
+    unique: ["Lembranças Graduais", "Em momentos a critério do mestre, teste de Sabedoria (CD 10) para reconhecer pessoas, criaturas ou lugares de antes da perda de memória."],
+    items: "Um ou mais itens somando até T$ 500, aprovados pelo mestre (possível pista do passado).",
+    description: "Perdeu a memória; o mestre escolhe uma perícia e um poder, e você recebe o poder único." }),
+  origin({ id: "aristocrata", name: "Aristocrata", page: 86, skills: ["diplomacia", "enganacao", "nobreza"], powers: ["Comandar"],
+    unique: ["Sangue Azul", "Influência política: leniência da guarda, audiência com o nobre local etc."],
+    items: "Joia de família (T$ 300), traje da corte.", description: "Nasceu na nobreza." }),
+  origin({ id: "artesao", name: "Artesão", page: 86, skills: ["oficio", "vontade"], powers: ["Sortudo"],
+    unique: ["Frutos do Trabalho", "No início de cada aventura recebe até 5 itens gerais que possa fabricar, até T$ 50 no total (T$ 100 veterano, T$ 300 heroico, T$ 500 lenda)."],
+    items: "Instrumentos de ofício (qualquer), um item que possa fabricar de até T$ 50.", description: "Treinado para fabricar itens." }),
+  origin({ id: "artista", name: "Artista", page: 86, skills: ["atuacao", "enganacao"], powers: ["Atraente", "Sortudo", "Torcida"],
+    unique: ["Dom Artístico", "+2 em Atuação e dobro de tibares em apresentações."],
+    items: "Estojo de disfarces ou um instrumento musical à escolha.", description: "Vive de entreter." }),
+  origin({ id: "assistente-de-laboratorio", name: "Assistente de Laboratório", page: 87, skills: ["oficio", "misticismo"], specialty: { oficio: "alquimista" },
+    powers: ["Venefício"], tormenta: true,
+    unique: ["Esse Cheiro...", "+2 em Fortitude e detecta a presença (não a localização) de itens alquímicos em alcance curto."],
+    items: "Instrumentos de Ofício (alquimista).", description: "Ajudou um alquimista, inventor ou mago." }),
+  origin({ id: "batedor", name: "Batedor", page: 88, skills: ["furtividade", "percepcao", "sobrevivencia"], powers: ["Estilo de Disparo", "Sentidos Aguçados"],
+    unique: ["À Prova de Tudo", "Sem penalidade em deslocamento e Sobrevivência por clima ruim e terreno difícil natural."],
+    items: "Barraca, equipamento de viagem, uma arma simples ou marcial de ataque à distância.", description: "Guia e rastreador." }),
+  origin({ id: "capanga", name: "Capanga", page: 88, skills: ["luta", "intimidacao"], combat: true,
+    unique: ["Confissão", "Usa Intimidação para interrogar sem custo e em uma hora."],
+    items: "Tatuagem ou adereço da gangue (+1 em Intimidação), uma arma simples corpo a corpo.", description: "Músculo de bandidos." }),
+  origin({ id: "charlatao", name: "Charlatão", page: 88, skills: ["enganacao", "jogatina"], powers: ["Aparência Inofensiva", "Sortudo"],
+    unique: ["Alpinista Social", "Pode substituir testes de Diplomacia por testes de Enganação."],
+    items: "Estojo de disfarces, joia falsificada (aparenta T$ 100, sem valor real).", description: "Resolve problemas na lábia." }),
+  origin({ id: "circense", name: "Circense", page: 89, skills: ["acrobacia", "atuacao", "reflexos"], powers: ["Acrobático", "Torcida"],
+    unique: ["Truque de Mágica", "Lança Explosão de Chamas, Hipnotismo e Queda Suave, só com o aprimoramento Truque; é prestidigitação, não magia."],
+    items: "Três bolas de malabarismo (+1 em Atuação).", description: "Treinou artes circenses." }),
+  origin({ id: "criminoso", name: "Criminoso", page: 89, skills: ["enganacao", "furtividade", "ladinagem"], powers: ["Venefício"],
+    unique: ["Punguista", "Ladinagem serve para sustento (como Ofício), em um dia; se passar, dobro do dinheiro; se falhar, pode haver problemas com a lei."],
+    items: "Estojo de disfarces ou gazua.", description: "Viveu fora da lei." }),
+  origin({ id: "curandeiro", name: "Curandeiro", page: 89, skills: ["cura", "vontade"], powers: ["Medicina", "Venefício"],
+    unique: ["Médico de Campo", "Soma Sabedoria aos PV restaurados por suas habilidades e itens mundanos de cura."],
+    items: "Bálsamo restaurador x2, maleta de medicamentos.", description: "Trata doenças e ferimentos sem magia." }),
+  origin({ id: "eremita", name: "Eremita", page: 89, skills: ["misticismo", "religiao", "sobrevivencia"], powers: ["Lobo Solitário"],
+    unique: ["Busca Interior", "Diante de um mistério sem saída, gaste 1 PM para meditar a sós e receber uma dica do mestre."],
+    items: "Barraca, equipamento de viagem.", description: "Viveu isolado da sociedade." }),
+  origin({ id: "escravo", name: "Escravo", page: 89, skills: ["atletismo", "fortitude", "furtividade"], powers: ["Vitalidade"],
+    unique: ["Desejo de Liberdade", "+5 em testes contra a manobra agarrar e contra efeitos de movimento."],
+    items: "Algemas, uma ferramenta pesada (estatísticas de maça).", description: "Já foi escravizado." }),
+  origin({ id: "estudioso", name: "Estudioso", page: 90, skills: ["conhecimento", "guerra", "misticismo"], powers: ["Aparência Inofensiva"],
+    unique: ["Palpite Fundamentado", "Gaste 2 PM para substituir um teste de perícia baseada em Inteligência ou Sabedoria por Conhecimento."],
+    items: "Coleção de livros (+1 em Conhecimento, Guerra, Misticismo ou Nobreza, à escolha).", description: "Passou anos entre livros." }),
+  origin({ id: "fazendeiro", name: "Fazendeiro", page: 90, skills: ["adestramento", "cavalgar", "oficio", "sobrevivencia"], powers: ["Ginete"],
+    unique: ["Água no Feijão", "Sem a penalidade de −5 nem matéria-prima extra para fabricar pratos para cinco pessoas."],
+    items: "Carroça, ferramenta agrícola (estatísticas de lança), 10 rações de viagem, um animal não combativo.", description: "Trabalhou no campo." }),
+  origin({ id: "forasteiro", name: "Forasteiro", page: 90, skills: ["cavalgar", "pilotagem", "sobrevivencia"], powers: ["Lobo Solitário"],
+    unique: ["Cultura Exótica", "Gaste 1 PM para fazer um teste de perícia só-treinada mesmo sem treino."],
+    items: "Equipamento de viagem, instrumento musical exótico (+1 em uma perícia de Carisma aprovada pelo mestre), traje estrangeiro.", description: "Vem de uma cultura distante." }),
+  origin({ id: "gladiador", name: "Gladiador", page: 90, skills: ["atuacao", "luta"], powers: ["Atraente", "Torcida"], combat: true,
+    unique: ["Pão e Circo", "Pode causar dano não letal sem a penalidade de −5."],
+    items: "Uma arma marcial ou exótica, um item sem valor dado por um admirador.", description: "Lutou em arenas." }),
+  origin({ id: "guarda", name: "Guarda", page: 91, skills: ["investigacao", "luta", "percepcao"], powers: ["Investigador"], combat: true,
+    unique: ["Detetive", "Gaste 1 PM para trocar testes de Percepção e Intuição por Investigação até o fim da cena."],
+    items: "Apito, insígnia da milícia, uma arma marcial.", description: "Agente da lei de vila ou cidade." }),
+  origin({ id: "herdeiro", name: "Herdeiro", page: 91, skills: ["misticismo", "nobreza", "oficio"], powers: ["Comandar"],
+    unique: ["Herança", "Recebe um item de até T$ 1.000; pode pegar o poder duas vezes para um item de até T$ 2.000."],
+    items: "Símbolo da herança (anel de sinete, manto cerimonial etc.); com ele você pode ser reconhecido pela descendência.", description: "Descende de linhagem tradicional." }),
+  origin({ id: "heroi-campones", name: "Herói Camponês", page: 91, skills: ["adestramento", "oficio"], powers: ["Sortudo", "Surto Heroico", "Torcida"],
+    unique: ["Coração Heroico", "+3 PM; mais +3 PM ao atingir cada novo patamar (5º, 11º e 17º níveis)."],
+    items: "Instrumentos de ofício ou uma arma simples, traje de plebeu.", description: "Campeão local de uma vila." }),
+  origin({ id: "marujo", name: "Marujo", page: 92, skills: ["atletismo", "jogatina", "pilotagem"], powers: ["Acrobático"],
+    unique: ["Passagem de Navio", "Transporte marítimo gratuito para você e aliados, se todos pagarem com trabalho (passar em ao menos um teste de perícia adequado na viagem)."],
+    items: "T$ 2d6 (último salário), corda.", description: "Tripulou embarcações." }),
+  origin({ id: "mateiro", name: "Mateiro", page: 92, skills: ["atletismo", "furtividade", "sobrevivencia"], powers: ["Lobo Solitário", "Sentidos Aguçados"],
+    unique: ["Vendedor de Carcaças", "Extrai recursos de criaturas em um minuto (em vez de uma hora) e com +5 no teste."],
+    items: "Arco curto, barraca, equipamento de viagem, 20 flechas.", description: "Caçador." }),
+  origin({ id: "membro-de-guilda", name: "Membro de Guilda", page: 92, skills: ["diplomacia", "enganacao", "misticismo", "oficio"], powers: ["Foco em Perícia"],
+    unique: ["Rede de Contatos", "Usa Diplomacia para interrogar sem custo e em uma hora."],
+    items: "Gazua ou instrumentos de ofício.", description: "Pertenceu a uma grande guilda." }),
+  origin({ id: "mercador", name: "Mercador", page: 93, skills: ["diplomacia", "intuicao", "oficio"], powers: ["Proficiência", "Sortudo"],
+    unique: ["Negociação", "Vende itens 10% mais caro (não cumulativo com barganha)."],
+    items: "Carroça, trobo, mercadorias para vender no valor de T$ 100.", description: "Atuou como comerciante." }),
+  origin({ id: "minerador", name: "Minerador", page: 93, skills: ["atletismo", "fortitude", "oficio"], specialty: { oficio: "minerador" }, powers: ["Ataque Poderoso", "Sentidos Aguçados"],
+    unique: ["Escavador", "Proficiência em picaretas, +1 de dano com elas e ignora terreno difícil em masmorras e subterrâneos."],
+    items: "Gemas preciosas no valor de T$ 100, picareta.", description: "Trabalhou em minas." }),
+  origin({ id: "nomade", name: "Nômade", page: 93, skills: ["cavalgar", "pilotagem", "sobrevivencia"], powers: ["Lobo Solitário", "Sentidos Aguçados"],
+    unique: ["Mochileiro", "Seu limite de carga aumenta em 5 espaços."],
+    items: "Bordão, equipamento de viagem.", description: "Nunca teve lar fixo." }),
+  origin({ id: "pivete", name: "Pivete", page: 93, skills: ["furtividade", "iniciativa", "ladinagem"], powers: ["Acrobático", "Aparência Inofensiva"],
+    unique: ["Quebra-Galho", "Em cidades ou metrópoles, compra qualquer item mundano não superior por metade do preço (não matéria-prima; não pode revender)."],
+    items: "Gazua, traje de plebeu, um animal urbano (cão, gato, rato ou pombo).", description: "Criança de rua." }),
+  origin({ id: "refugiado", name: "Refugiado", page: 93, skills: ["fortitude", "reflexos", "vontade"], powers: ["Vontade de Ferro"],
+    unique: ["Estoico", "Sua condição de descanso sobe uma categoria (normal em condições ruins, confortável em normais, luxuosa em confortáveis ou melhores)."],
+    items: "Um item estrangeiro de até T$ 100.", description: "Sobrevivente de guerra ou tragédia." }),
+  origin({ id: "seguidor", name: "Seguidor", page: 94, skills: ["adestramento", "oficio"], powers: ["Proficiência", "Surto Heroico"],
+    unique: ["Antigo Mestre", "Uma vez por aventura, o herói que você servia surge para ajudar por uma cena, como parceiro mestre de tipo à escolha que não conta no limite de aliados."],
+    items: "Um item recebido do mestre de até T$ 100.", description: "Ajudante de um aventureiro de verdade." }),
+  origin({ id: "selvagem", name: "Selvagem", page: 94, skills: ["percepcao", "reflexos", "sobrevivencia"], powers: ["Lobo Solitário", "Vitalidade"],
+    unique: ["Vida Rústica", "Imune a efeitos prejudiciais de itens ingeríveis e, mesmo dormindo ao relento, recupera PV e PM no mínimo igual ao seu nível."],
+    items: "Uma arma simples, um pequeno animal de estimação (pássaro ou esquilo).", description: "Criado fora da civilização." }),
+  origin({ id: "soldado", name: "Soldado", page: 94, skills: ["fortitude", "guerra", "luta", "pontaria"], combat: true,
+    unique: ["Influência Militar", "Onde houver acampamentos ou bases militares, consegue hospedagem e informações para você e aliados."],
+    items: "Uma arma marcial, um uniforme militar, uma insígnia do exército.", description: "Serviu em um exército." }),
+  origin({ id: "taverneiro", name: "Taverneiro", page: 94, skills: ["diplomacia", "jogatina", "oficio"], specialty: { oficio: "cozinheiro" }, powers: ["Proficiência", "Vitalidade"],
+    unique: ["Gororoba", "Sem a penalidade de −5 para fabricar um prato especial adicional."],
+    items: "Rolo de macarrão ou martelo de carne (estatísticas de clava), panela, avental, caneca, pano sujo.", description: "Cresceu em taverna de aventureiros." }),
+  origin({ id: "trabalhador", name: "Trabalhador", page: 95, skills: ["atletismo", "fortitude"], powers: ["Atlético"],
+    unique: ["Esforçado", "+2 em todos os testes de perícias estendidos (incluindo perigos complexos)."],
+    items: "Uma ferramenta pesada (estatísticas de maça ou lança, à escolha).", description: "Trabalho braçal pesado." }),
 ];
 
 export const ORIGIN_BY_ID: Record<string, Origin> = Object.fromEntries(

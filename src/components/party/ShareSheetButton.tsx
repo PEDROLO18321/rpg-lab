@@ -1,5 +1,7 @@
 "use client";
 
+import { createPortal } from "react-dom";
+
 // Botão do jogador na barra da ficha: gera o link que o mestre usa para puxar
 // esta ficha para uma campanha dele. A ficha continua sendo do jogador — o link
 // só concede leitura.
@@ -123,7 +125,10 @@ export function ShareSheetButton({ characterId }: { characterId: string }) {
         🔗 Campanha
       </button>
 
-      {open && (
+      {/* Portal: o botão mora na barra do topo, que tem backdrop-filter; um
+          position:fixed lá dentro fica preso à barra e o pop-up subia colado no
+          topo do celular. No body, ele centraliza na tela de verdade. */}
+      {open && createPortal(
         <div role="presentation"
           style={{
             position: "fixed", inset: 0, zIndex: 200,
@@ -232,7 +237,7 @@ export function ShareSheetButton({ characterId }: { characterId: string }) {
             </button>
           </div>
         </div>
-      )}
+      , document.body)}
     </>
   );
 }

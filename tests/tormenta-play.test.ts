@@ -1,6 +1,14 @@
 // ─── Regras de mesa do Tormenta 20 (modo Jogar) ──────────────────────────────
 // Fonte: Livro Básico — Capítulo 5 (Combate, pág. 216-217), Recuperando PV e PM
 // (pág. 108) e Apêndice (Condições, pág. 392-393).
+import { SKILL_BY_ID } from "@/lib/tormenta/data";
+import { modificadorDePericia } from "@/lib/tormenta/effects";
+import { SPELLS } from "@/lib/tormenta/spells";
+import { POWER_BY_ID } from "@/lib/tormenta/powers/registry";
+import { findSpell, legacySpellName, findPower, learnableSpells, unmetRequirements } from "@/lib/tormenta/sheetRules";
+import {
+  condicoesNaFicha, defesaSobCondicoes, periciaSobCondicoes, deslocamentoSobCondicoes, explicarOrigens,
+} from "@/lib/tormenta/play";
 import { describe, it, expect } from "vitest";
 import {
   parseCritical, parseDamageDice, criticalDamageDice, attackSkillId, isRanged,
@@ -32,7 +40,7 @@ describe("crítico", () => {
     for (const w of WEAPONS) {
       const crit = parseCritical(w.critical);
       if (!crit) continue;
-      expect(crit.threat).toBeGreaterThanOrEqual(18);
+      expect(crit.threat).toBeGreaterThanOrEqual(17); // Presa de serpente (JdA): 17
       expect(crit.threat).toBeLessThanOrEqual(20);
       expect(crit.multiplier).toBeGreaterThanOrEqual(2);
       expect(crit.multiplier).toBeLessThanOrEqual(4);
@@ -64,7 +72,8 @@ describe("dano da arma", () => {
     expect(damageUsesStrength(WEAPON_BY_ID["espada-longa"])).toBe(true);
     expect(damageUsesStrength(WEAPON_BY_ID["azagaia"])).toBe(true);   // arremessável
     expect(damageUsesStrength(WEAPON_BY_ID["funda"])).toBe(true);     // exceção na coluna Especial
-    expect(damageUsesStrength(WEAPON_BY_ID["arco-longo"])).toBe(false);
+    expect(damageUsesStrength(WEAPON_BY_ID["arco-longo"])).toBe(true); // JdA: arco longo aplica Força
+    expect(damageUsesStrength(WEAPON_BY_ID["arco-curto"] ?? WEAPON_BY_ID["besta-leve"])).toBe(false);
     expect(damageUsesStrength(WEAPON_BY_ID["besta-pesada"])).toBe(false);
     expect(damageUsesStrength(WEAPON_BY_ID["mosquete"])).toBe(false);
   });
@@ -144,9 +153,9 @@ describe("custo de magia", () => {
 });
 
 describe("condições (Apêndice)", () => {
-  it("traz as 33 condições do livro, sem id repetido", () => {
-    expect(CONDITIONS).toHaveLength(33);
-    expect(new Set(CONDITIONS.map((c) => c.id)).size).toBe(33);
+  it("traz as 35 condições do JdA (com Enfeitiçado e Sobrecarregado), sem id repetido", () => {
+    expect(CONDITIONS).toHaveLength(35);
+    expect(new Set(CONDITIONS.map((c) => c.id)).size).toBe(35);
   });
 
   it("indexa por id e classifica as condições de categoria", () => {
@@ -160,5 +169,78 @@ describe("condições (Apêndice)", () => {
 
   it("toda condição tem descrição", () => {
     for (const c of CONDITIONS) expect(c.desc.length).toBeGreaterThan(10);
+  });
+});
+
+describe("condições aplicadas na ficha (JdA)", () => {
+  it("vulnerável + desprevenido: Defesa −5, vulnerável ignorado e explicado", () => {
+    const { r } = condicoesNaFicha(["vulneravel", "desprevenido"]);
+    const d = defesaSobCondicoes(17, r);
+    expect(d.efetivo).toBe(12);
+    const txt = explicarOrigens(d.origens);
+    expect(txt).toContain("Desprevenido −5");
+    expect(txt).toContain("Vulnerável −2 ignorado");
+    expect(txt).toContain("acúmulo de efeitos");
+  });
+
+  it("perícia efetiva bate com modificadorDePericia e lista a origem", () => {
+    const { r } = condicoesNaFicha(["abalado", "fraco"]);
+    const v = periciaSobCondicoes(SKILL_BY_ID["atletismo"], 7, r);
+    expect(v.efetivo).toBe(7 + modificadorDePericia(r.modificadores, SKILL_BY_ID["atletismo"]));
+    expect(v.efetivo).toBeLessThan(7);
+    expect(v.origens.map((o) => o.condicao).sort()).toEqual(["abalado", "fraco"]);
+    // Mental não sofre o fraco
+    expect(periciaSobCondicoes(SKILL_BY_ID["vontade"], 5, r).origens.map((o) => o.condicao)).toEqual(["abalado"]);
+  });
+
+  it("fatigado duas vezes vira exausto, com aviso e condições derivadas", () => {
+    const { r, derivadas } = condicoesNaFicha(["fatigado", "fatigado"]);
+    expect(r.ativas).toContain("exausto");
+    expect(r.avisos.join(" ")).toMatch(/Fatigado duas vezes/);
+    expect(derivadas.map((d) => d.id)).toContain("exausto");
+    expect(derivadas.find((d) => d.id === "vulneravel")?.origem).toMatch(/imposta por/);
+  });
+
+  it("alquebrado aumenta o custo de magia via modificadores", () => {
+    const { r } = condicoesNaFicha(["alquebrado"]);
+    expect(spellPmCost(1, r.modificadores.custoPM)).toBe(SPELL_PM_COST[1] + 1);
+  });
+
+  it("deslocamento efetivo usa deslocamentoFinal", () => {
+    const { r } = condicoesNaFicha(["lento"]);
+    const d = deslocamentoSobCondicoes(9, r);
+    expect(d.efetivo).toBeLessThan(9);
+    expect(d.origens.join(" ")).toContain("Lento");
+  });
+});
+
+describe("fichas antigas e subir de nível", () => {
+  it("acha magia pelo id antigo arcana-<slug>", () => {
+    const sp = SPELLS[0];
+    expect(findSpell(`arcana-${sp.id}`)?.id).toBe(sp.id);
+    expect(findSpell("arcana-magia-que-nao-existe")).toBeNull();
+    expect(legacySpellName("divina-luz-antiga")).toBe("Luz antiga");
+  });
+
+  it("acha poder pelo nome quando o id mudou", () => {
+    const p = Object.values(POWER_BY_ID).find((x) => x.category === "combate")!;
+    expect(findPower({ id: "id-velho", name: p.name })?.id).toBe(p.id);
+  });
+
+  it("magias aprendíveis incluem universais e respeitam o círculo", () => {
+    const list = learnableSpells("arcanista", 1, [], []);
+    expect(list.every((s) => s.circle === 1)).toBe(true);
+    expect(list.some((s) => s.tradition === "universal")).toBe(true);
+    expect(list.some((s) => s.tradition === "divina")).toBe(false);
+    expect(learnableSpells("arcanista", 5, [], []).some((s) => s.circle === 2)).toBe(true);
+  });
+
+  it("pré-requisito de atributo bloqueia o poder", () => {
+    const p = Object.values(POWER_BY_ID).find((x) => x.req?.attrs && Object.keys(x.req.attrs).length)!;
+    const zero = { for: 0, des: 0, con: 0, int: 0, sab: 0, car: 0 };
+    const ctx = { attrs: zero, trained: {}, level: 20, owned: [], godId: null };
+    expect(unmetRequirements(p, ctx).length).toBeGreaterThan(0);
+    const max = { for: 9, des: 9, con: 9, int: 9, sab: 9, car: 9 };
+    expect(unmetRequirements(p, { ...ctx, attrs: max }).some((m) => /^(Força|Destreza|Constituição|Inteligência|Sabedoria|Carisma) /.test(m))).toBe(false);
   });
 });

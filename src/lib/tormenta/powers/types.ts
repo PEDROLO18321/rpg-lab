@@ -1,35 +1,58 @@
-// ─── TORMENTA 20 — Poderes (Capítulo 2 + Poderes de Classe do Capítulo 1) ────
-// Tipo compartilhado por todos os catálogos de poder (geral e de classe).
-// Poderes são escolhidos ao subir de nível (a partir do 2º) e ficam
-// registrados na ficha como referência de regra — o texto mecânico completo
-// fica visível para o jogador, mas não é simulado automaticamente (mesmo
-// espírito das magias de 2º-5º círculo: escolha real, efeito é aplicado
-// manualmente pela mesa). Exceção: "Aumento de Atributo" (ver attributeIncrease.ts)
-// altera atributos diretamente e por isso é tratado à parte, fora destes catálogos.
+// ─── TORMENTA 20 (Jogo do Ano) — Tipo comum dos Poderes ──────────────────────
+// Poderes de classe, gerais (combate/destino/magia/tormenta) e concedidos
+// compartilham este formato. Os textos em `description` são PARÁFRASES curtas
+// (ver ATTRIBUTION.md): só a mecânica, sem copiar a prosa do livro.
+// Funções puras, sem I/O — a ficha apenas guarda o id escolhido.
+
+import type { AttrKey } from "../data";
 
 export type PowerCategory = "combate" | "destino" | "magia" | "tormenta" | "concedido" | "classe";
+export type RuleSource = "JdA" | "Ameaças";
+
+// Pré-requisito estruturado. `text` (Power.prerequisite) continua sendo a
+// versão legível; este objeto existe para a tela filtrar/validar sem parsear.
+export interface PowerReq {
+  attrs?: Partial<Record<AttrKey, number>>; // valor mínimo do atributo (JdA usa o valor direto)
+  skills?: string[];   // ids de perícia que precisam estar treinadas
+  classLevel?: number; // nível NA CLASSE dona do poder (poder de classe)
+  level?: number;      // nível de personagem (poder geral)
+  powers?: string[];   // ids de outros poderes exigidos
+  other?: string;      // exigência que não cabe nos campos acima (caminho, raça, devoção...)
+}
 
 export interface Power {
   id: string;
   name: string;
   category: PowerCategory;
   classId?: string;        // só para category "classe": id da classe dona do poder
-  prerequisite: string;    // texto do livro; "—" quando não há pré-requisito
-  description: string;     // texto mecânico completo, verbatim do livro
-  magic?: boolean;         // poderes marcados com o símbolo "☾" (mágicos) no livro
-  special?: "attribute-increase"; // "Aumento de Atributo": altera atributos de verdade, tratado à parte na UI
+  prerequisite: string;    // texto legível; "—" quando não há pré-requisito
+  req?: PowerReq;          // forma estruturada (ausente = sem pré-requisito)
+  description: string;     // paráfrase curta do efeito
+  gods?: string[];         // só poderes concedidos: ids dos deuses que o oferecem
+  magic?: boolean;         // poderes marcados com o símbolo de magia no livro
+  special?: "attribute-increase"; // altera atributos de verdade, tratado à parte na UI
+  source: RuleSource;
+  page?: number;
 }
 
-// "Aumento de Atributo" (pág. 37 e repetido em toda classe): +2 num atributo à
-// escolha; da 2ª vez em diante no mesmo atributo, o aumento cai para +1. Como o
-// texto é idêntico nas 14 classes, fica centralizado aqui em vez de duplicado
-// pelos catálogos por classe (os extratores de poder de classe pulam este poder).
+// "Aumento de Atributo" (JdA): +1 num atributo, escolhível várias vezes, mas só
+// UMA vez por patamar de jogo para o mesmo atributo (patamares: 1–4, 5–10,
+// 11–16, 17–20). Texto idêntico nas 14 classes, então fica centralizado aqui.
 export const ATTRIBUTE_INCREASE_POWER: Power = {
   id: "aumento-de-atributo",
   name: "Aumento de Atributo",
   category: "classe",
   prerequisite: "—",
   description:
-    "Você recebe +2 em um atributo a sua escolha. Você pode escolher este poder várias vezes. A partir da segunda vez que escolhê-lo para o mesmo atributo, o aumento diminui para +1.",
+    "Você recebe +1 em um atributo à sua escolha. Pode escolher este poder várias vezes, mas apenas uma vez por patamar de jogo para o mesmo atributo.",
   special: "attribute-increase",
+  source: "JdA",
+  page: 37,
 };
+
+// Slug estável para ids ("Voz da Natureza" -> "voz-da-natureza").
+export function slug(name: string): string {
+  return name
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}

@@ -7,19 +7,22 @@
 // sendo feita pelo endpoint HTTP já existente (POST .../levelup), chamado em
 // sequência pelo formulário (nenhuma rota nova no servidor é necessária).
 
-import { RACES, type Race } from "./races";
+import { RACES, activeAttrChoice, type Race } from "./races";
 import { CLASSES, CLASS_BY_ID, type TormentaClass } from "./classes";
 import { ORIGINS } from "./origins";
-import { GODS } from "./gods";
+import { GODS, GOD_BY_ID, podeSerDevoto } from "./gods";
 import {
   ATTR_KEYS, POINT_BUY_COST, POINT_BUY_TOTAL, POINT_BUY_MAX,
-  SKILL_BY_ID, attrMod, type AttrKey, type TormentaAttrs, type MagicSchool,
+  SKILL_BY_ID, type AttrKey, type TormentaAttrs, type MagicSchool,
 } from "./data";
-import { resolveClassFixedSkills, resolveKeyAttribute } from "./creation";
+import {
+  ZERO_ATTRS, resolveClassFixedSkills, resolveKeyAttribute, finalAttrsFor, raceTraitChoices,
+  originPowerOptions, grantedPowerCount, availableStartingSpells, startingSpellCount,
+} from "./creation";
 import { WEAPONS, ARMORS } from "./items";
-import { SPELLS, getSpellsForTradition, getSpellsForSchools, MAGIC_SCHOOLS } from "./spells";
+import { MAGIC_SCHOOLS, spellsBy, CLASS_SPELL_ACCESS } from "./spells";
 import { randomTormentaName } from "./names";
-import { casterProgressionFor, maxCircleAtLevel, type ChosenPower, type LevelUpPlan } from "./leveling";
+import { casterProgressionFor, maxCircleAtLevel, canIncreaseAttribute, type ChosenPower, type LevelUpPlan } from "./leveling";
 import { getClassPowers, GENERAL_POWERS, type Power } from "./powers/registry";
 import { ATTRIBUTE_INCREASE_POWER } from "./powers/types";
 
@@ -59,20 +62,18 @@ function buildPriorityOrder(primary: AttrKey): AttrKey[] {
   return order;
 }
 
-// Distribui os 20 pontos de compra (Tabela 1-2) priorizando a habilidade-
-// chave, depois Constituição, depois o resto — sobra é gasta na mesma ordem.
+// Distribui os 10 pontos (Tabela 1-1 do JdA, valores 0..4) priorizando o
+// atributo-chave, depois Constituição, depois o resto.
 function distributeAttrs(priority: AttrKey[]): TormentaAttrs {
-  const attrs: TormentaAttrs = { for: 10, des: 10, con: 10, int: 10, sab: 10, car: 10 };
+  const attrs: TormentaAttrs = { ...ZERO_ATTRS };
   let budget = POINT_BUY_TOTAL;
-  const RANK_TARGET = [16, 14, 12, 10, 10, 10];
+  const RANK_TARGET = [3, 2, 1, 1, 0, 0];
+  const step = (key: AttrKey) => POINT_BUY_COST[attrs[key] + 1] - POINT_BUY_COST[attrs[key]];
 
   priority.forEach((key, i) => {
-    const target = Math.min(RANK_TARGET[i] ?? 10, POINT_BUY_MAX);
-    while (attrs[key] < target) {
-      const delta = POINT_BUY_COST[attrs[key] + 1] - POINT_BUY_COST[attrs[key]];
-      if (delta > budget) break;
+    while (attrs[key] < Math.min(RANK_TARGET[i] ?? 0, POINT_BUY_MAX) && step(key) <= budget) {
+      budget -= step(key);
       attrs[key]++;
-      budget -= delta;
     }
   });
 
@@ -80,46 +81,44 @@ function distributeAttrs(priority: AttrKey[]): TormentaAttrs {
   while (budget > 0 && progress) {
     progress = false;
     for (const key of priority) {
-      if (attrs[key] >= POINT_BUY_MAX) continue;
-      const delta = POINT_BUY_COST[attrs[key] + 1] - POINT_BUY_COST[attrs[key]];
-      if (delta <= budget) {
-        attrs[key]++;
-        budget -= delta;
-        progress = true;
-      }
+      if (attrs[key] >= POINT_BUY_MAX || step(key) > budget) continue;
+      budget -= step(key);
+      attrs[key]++;
+      progress = true;
       if (budget === 0) break;
     }
   }
   return attrs;
 }
 
-function pickRaceSetup(): { race: Race; raceVariantId?: string; racialAttrChoices?: AttrKey[] } {
-  const race = pick(RACES);
-  const raceVariantId = race.variants && race.variants.length > 0 ? pick(race.variants).id : undefined;
-  let racialAttrChoices: AttrKey[] | undefined;
-  if (race.attrChoiceBonus) {
-    const excluded = new Set(race.attrChoiceBonus.exclude ?? []);
-    const pool = ATTR_KEYS.filter((k) => !excluded.has(k));
-    racialAttrChoices = sampleDistinct(pool, race.attrChoiceBonus.count);
+function pickRaceSetup() {
+  const race: Race = pick(RACES);
+  const raceVariantId = race.variants && race.variants.length > 0 && !race.variantOptional ? pick(race.variants).id : undefined;
+  const raceOption = race.attrChoiceAlternatives ? Math.floor(Math.random() * race.attrChoiceAlternatives.length) : undefined;
+  const raceSize = race.sizeOptions ? pick(race.sizeOptions).size : undefined;
+  const choice = activeAttrChoice(race, { variantId: raceVariantId, option: raceOption });
+  const racialAttrChoices = choice
+    ? sampleDistinct(ATTR_KEYS.filter((k) => !(choice.exclude ?? []).includes(k)), choice.count)
+    : [];
+  const raceTraitPicks: Record<string, string[]> = {};
+  for (const t of raceTraitChoices(race, raceVariantId)) {
+    raceTraitPicks[t.name] = sampleDistinct(t.options!.map((o) => o.name), t.pick ?? 1);
   }
-  return { race, raceVariantId, racialAttrChoices };
+  return { race, raceVariantId, raceOption, raceSize, racialAttrChoices, raceTraitPicks };
 }
 
-function pickClassSetup(cls: TormentaClass): { pathId?: string; schoolsChosen?: string[]; godId?: string | null } {
+function pickClassSetup(cls: TormentaClass, raceId: string) {
   const pathId = cls.paths && cls.paths.length > 0 ? pick(cls.paths).id : undefined;
   const schoolsChosen = cls.spellcasting?.schoolChoiceCount
     ? sampleDistinct(MAGIC_SCHOOLS, cls.spellcasting.schoolChoiceCount)
-    : undefined;
+    : [];
 
-  let godId: string | null | undefined;
-  if (cls.godChoice) {
-    const eligible = GODS.filter((g) =>
-      (cls.spellcasting?.tradition === "divina" || cls.id === "paladino") &&
-      (cls.id === "clerigo" ? g.clericAllowed : cls.id === "paladino" ? g.paladinAllowed : true),
-    ).filter((g) => cls.godChoice!.allowedGodIds.length === 0 || cls.godChoice!.allowedGodIds.includes(g.id));
-    godId = eligible.length > 0 ? pick(eligible).id : (cls.godChoice.allowNone ? null : undefined);
-  }
-  return { pathId, schoolsChosen, godId };
+  // Classes divinas sempre têm deus; as demais viram devotas metade das vezes.
+  const eligible = GODS.filter((g) => podeSerDevoto(g.id, raceId, cls.id));
+  const wantsGod = !!cls.godChoice || Math.random() < 0.5;
+  const godId: string | null = wantsGod && eligible.length > 0 ? pick(eligible).id : null;
+  const grantedPowerChoices = godId ? sampleDistinct(GOD_BY_ID[godId].grantedPowers, grantedPowerCount(cls.id, godId)) : [];
+  return { pathId, schoolsChosen, godId, grantedPowerChoices };
 }
 
 function pickClassFixedChoice(cls: TormentaClass): Record<string, string> {
@@ -149,52 +148,66 @@ export interface AutoGenerateOptions { charName?: string; classId?: string }
 /** Monta o payload de criação (nível 1) com todas as escolhas sorteadas. */
 export function generateLevel1Build(opts: AutoGenerateOptions = {}) {
   const cls = (opts.classId && CLASS_BY_ID[opts.classId]) || pick(CLASSES);
-  const { race, raceVariantId, racialAttrChoices } = pickRaceSetup();
-  const origin = pick(ORIGINS);
-  const { pathId, schoolsChosen, godId } = pickClassSetup(cls);
+  const raceSetup = pickRaceSetup();
+  const { race } = raceSetup;
+  const { pathId, schoolsChosen, godId, grantedPowerChoices } = pickClassSetup(cls, race.id);
 
   const primary = primaryAttrFor(cls.id, pathId ?? null);
-  const priority = buildPriorityOrder(primary);
-  const attrBases = distributeAttrs(priority);
+  const attrBases = distributeAttrs(buildPriorityOrder(primary));
+  const finalAttrs = finalAttrsFor(attrBases, race.id, raceSetup);
 
   const classFixedChoice = pickClassFixedChoice(cls);
   const resolvedClassFixed = resolveClassFixedSkills(cls.id, classFixedChoice);
 
-  const originSkillChoices = sampleDistinct(origin.skillPool, origin.chooseCount);
+  // Origem: 2 benefícios entre perícias (sem repetir as da classe) e poderes da lista.
+  const origin = race.noOrigin ? null : pick(ORIGINS);
+  let originSkillChoices: string[] = [];
+  let originPowerChoices: string[] = [];
+  if (origin && origin.benefitCount > 0) {
+    const skillPool = origin.skillPool.filter((id) => !resolvedClassFixed.includes(id));
+    const powerPool = originPowerOptions(origin).map((o) => o.id);
+    const nPowers = Math.min(powerPool.length, Math.floor(Math.random() * (origin.benefitCount + 1)));
+    originPowerChoices = sampleDistinct(powerPool, nPowers);
+    originSkillChoices = sampleDistinct(skillPool, origin.benefitCount - originPowerChoices.length);
+    if (originSkillChoices.length + originPowerChoices.length < origin.benefitCount) {
+      originPowerChoices = sampleDistinct(powerPool, origin.benefitCount - originSkillChoices.length);
+    }
+  }
+
   const classPool = cls.skillChoices.filter((id) => !resolvedClassFixed.includes(id) && !originSkillChoices.includes(id));
   const classSkillChoices = sampleDistinct(classPool, cls.skillChoiceCount);
 
-  const intMod = Math.max(0, attrMod(attrBases.int));
   const usedSoFar = new Set([...resolvedClassFixed, ...originSkillChoices, ...classSkillChoices]);
   const intPool = Object.keys(SKILL_BY_ID).filter((id) => !usedSoFar.has(id));
-  const intBonusSkillChoices = sampleDistinct(intPool, intMod);
+  const intBonusSkillChoices = sampleDistinct(intPool, Math.max(0, finalAttrs.int));
 
-  const selectedSpells = cls.spellcasting
-    ? sampleDistinct(
-        (cls.spellcasting.schoolChoiceCount
-          ? getSpellsForSchools(cls.spellcasting.tradition, (schoolsChosen ?? []) as MagicSchool[], 1)
-          : getSpellsForTradition(cls.spellcasting.tradition, 1)
-        ).map((s) => s.id),
-        cls.spellcasting.startingSpells,
-      )
-    : [];
+  const selectedSpells = sampleDistinct(
+    availableStartingSpells(cls.id, schoolsChosen).map((s) => s.id),
+    startingSpellCount(cls.id, pathId),
+  );
 
   const { weaponId, armorId, shieldId } = pickEquipment(cls);
 
   return {
     charName: opts.charName?.trim() || randomTormentaName(),
     raceId: race.id,
-    raceVariantId,
-    racialAttrChoices,
+    raceVariantId: raceSetup.raceVariantId,
+    racialAttrChoices: raceSetup.racialAttrChoices,
+    raceOption: raceSetup.raceOption,
+    raceSize: raceSetup.raceSize,
+    raceTraitPicks: raceSetup.raceTraitPicks,
     classId: cls.id,
     pathId,
     schoolsChosen,
     godId,
-    originId: origin.id,
+    grantedPowerChoices,
+    originId: origin?.id ?? null,
     originSkillChoices,
+    originPowerChoices,
     classSkillChoices,
     classFixedChoice,
     intBonusSkillChoices,
+    attrMethod: "pontos" as const,
     attrBases,
     selectedSpells,
     weaponId,
@@ -229,7 +242,7 @@ export function pickLevelUpChoice(
   const generalPowers = GENERAL_POWERS.filter((p) => !ownedIds.has(p.id));
 
   const wantsAttrIncrease = plan.toLevel % 3 === 0;
-  const attrTarget = priority.find((k) => currentAttrs[k] < 18);
+  const attrTarget = priority.find((k) => canIncreaseAttribute(existingPowers, k, plan.toLevel));
 
   let power: Power;
   let attrKey: AttrKey | undefined;
@@ -250,12 +263,11 @@ export function pickLevelUpChoice(
     const prog = casterProgressionFor(cls);
     const maxCircle = prog ? maxCircleAtLevel(prog, plan.toLevel) : 1;
     const known = new Set(spellsKnown);
-    const pool = SPELLS.filter((s) =>
-      s.tradition === cls.spellcasting!.tradition &&
-      s.circle <= maxCircle &&
-      (!cls.spellcasting!.schoolChoiceCount || schoolsChosen.includes(s.school)) &&
-      !known.has(s.id),
-    );
+    const acc = CLASS_SPELL_ACCESS[classId];
+    const pool = acc
+      ? spellsBy({ tradicao: acc.tradicao, circuloMax: maxCircle, escolas: acc.escolasEscolhidas > 0 ? (schoolsChosen as MagicSchool[]) : undefined })
+          .filter((s) => !known.has(s.id))
+      : [];
     newSpells = sampleDistinct(pool.map((s) => s.id), plan.spellsGained);
   }
 

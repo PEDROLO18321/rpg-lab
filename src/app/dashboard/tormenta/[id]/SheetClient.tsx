@@ -15,7 +15,7 @@ import { SheetSection, SheetChip } from "@/components/sheet/SheetSection";
 import { SheetSaveBar } from "@/components/sheet/SheetSaveBar";
 import { PLAY_THEME, hpColor } from "@/components/play/theme";
 import { WEAPON_BY_ID } from "@/lib/tormenta/items";
-import { ATTR_KEYS, ATTR_LABEL, attrMod, SKILLS, skillModifier } from "@/lib/tormenta/data";
+import { ATTR_KEYS, ATTR_LABEL, SKILLS, skillBonus } from "@/lib/tormenta/data";
 import { XP_THRESHOLDS, MAX_LEVEL, type ChosenPower } from "@/lib/tormenta/leveling";
 import { deathThreshold } from "@/lib/tormenta/play";
 // Dinâmico: só abre por clique, e arrasta o catálogo de magias junto.
@@ -71,7 +71,6 @@ export function SheetClient({ character, labels }: { character: AnyChar; labels:
 
   const attrs = { for: sheet.forca, des: sheet.des, con: sheet.con, int: sheet.int, sab: sheet.sab, car: sheet.car };
   const skillsData = parse<Record<string, boolean>>(sheet.skills, {});
-  const spellIds = parse<string[]>(sheet.spellsKnown, []);
   const powers = parse<ChosenPower[]>(sheet.powers, []);
   const xpForNext = sheet.level < MAX_LEVEL ? XP_THRESHOLDS[sheet.level + 1] : null;
 
@@ -156,7 +155,7 @@ export function SheetClient({ character, labels }: { character: AnyChar; labels:
             money={money} setMoney={setMoney}
             weaponIds={weaponIds} setWeaponIds={setWeaponIds}
             equipment={equipment} setEquipment={setEquipment}
-            spellIds={spellIds}
+            spells={labels.spells}
             powers={powers}
             save={save}
           />
@@ -184,22 +183,23 @@ export function SheetClient({ character, labels }: { character: AnyChar; labels:
           left={
             <>
               <SheetSection title="Atributos">
+                <p style={{ fontSize: "0.72rem", color: "var(--text-subtle)", marginBottom: 8 }}>O valor do atributo é somado direto aos testes.</p>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10 }}>
                   {ATTR_KEYS.map((k) => (
-                    <div key={k} style={{ textAlign: "center", padding: "10px 6px", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)" }}>
-                      <p style={{ fontSize: "0.75rem", color: "var(--text-subtle)", fontWeight: 700, textTransform: "uppercase" }}>{ATTR_LABEL[k]}</p>
-                      <p style={{ fontSize: "1.3rem", fontWeight: 800, color: "var(--accent-light)", fontFamily: "var(--font-cinzel), serif" }}>{attrs[k]}</p>
-                      <p style={{ fontSize: "0.76rem", color: "var(--text-muted)" }}>{attrMod(attrs[k]) >= 0 ? "+" : ""}{attrMod(attrs[k])}</p>
+                    <div key={k} style={{ textAlign: "center", padding: "10px 4px", minWidth: 0, overflow: "hidden", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)" }}>
+                      <p style={{ fontSize: "0.7rem", color: "var(--text-subtle)", fontWeight: 700, textTransform: "uppercase", overflowWrap: "anywhere" }}>{ATTR_LABEL[k]}</p>
+                      <p style={{ fontSize: "1.3rem", fontWeight: 800, color: "var(--accent-light)", fontFamily: "var(--font-cinzel), serif" }}>{attrs[k] > 0 ? "+" : ""}{attrs[k]}</p>
                     </div>
                   ))}
                 </div>
               </SheetSection>
 
               <SheetSection title="Perícias">
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: 6 }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(180px, 100%), 1fr))", gap: 6 }}>
                   {SKILLS.map((s) => {
                     const trained = !!skillsData[s.id];
-                    const mod = skillModifier(sheet.level, attrMod(attrs[s.attr]), trained);
+                    // Metade do nível + atributo + treino (+2/+4/+6).
+                    const mod = skillBonus(sheet.level, attrs[s.attr], trained);
                     return (
                       <div key={s.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "6px 10px", background: trained ? "var(--accent-dim)" : "var(--surface)", border: `1px solid ${trained ? "var(--border-accent)" : "var(--border)"}`, borderRadius: "var(--radius)" }}>
                         <span style={{ fontSize: "0.78rem", color: trained ? "var(--accent-light)" : "var(--text-muted)", fontWeight: trained ? 700 : 500 }}>{s.name}</span>
@@ -233,7 +233,7 @@ export function SheetClient({ character, labels }: { character: AnyChar; labels:
                     {labels.spells.map((sp) => {
                       return (
                         <div key={sp.id} style={{ padding: "8px 12px", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius)" }}>
-                          <p style={{ fontSize: "0.84rem", fontWeight: 700, color: "var(--text)" }}>{sp.name} <span style={{ fontSize: "0.7rem", color: "var(--text-subtle)", fontWeight: 400 }}>· {sp.school} · {sp.circle}º círculo</span></p>
+                          <p style={{ fontSize: "0.84rem", fontWeight: 700, color: "var(--text)" }}>{sp.name}{sp.circle > 0 && <span style={{ fontSize: "0.7rem", color: "var(--text-subtle)", fontWeight: 400 }}> · {sp.school} · {sp.circle}º círculo</span>}</p>
                           <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginTop: 2 }}>{sp.description}</p>
                         </div>
                       );
@@ -426,9 +426,9 @@ function EditMode({ characterId, characterName, sheet, portraitUrl, setPortraitU
       </Section>
 
       <Section title="Atributos">
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: 10 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(140px, 100%), 1fr))", gap: 10 }}>
           {ATTR_KEYS.map((k) => (
-            <EditNumber key={k} label={ATTR_LABEL[k]} value={attrs[k]} onChange={(v) => setAttr(k, v)} hint={`mod ${attrMod(attrs[k]) >= 0 ? "+" : ""}${attrMod(attrs[k])}`} />
+            <EditNumber key={k} label={ATTR_LABEL[k]} value={attrs[k]} onChange={(v) => setAttr(k, v)} />
           ))}
         </div>
       </Section>

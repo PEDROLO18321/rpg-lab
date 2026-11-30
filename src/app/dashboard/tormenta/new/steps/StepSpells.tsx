@@ -1,8 +1,8 @@
 "use client";
 
 import { CLASS_BY_ID } from "@/lib/tormenta/classes";
-import { getSpellsForTradition, getSpellsForSchools, type Spell } from "@/lib/tormenta/spells";
-import type { MagicSchool } from "@/lib/tormenta/data";
+import { CLASS_SPELL_ACCESS, maxSpellCircle } from "@/lib/tormenta/spells";
+import { availableStartingSpells, startingSpellCount } from "@/lib/tormenta/creation";
 import type { WizardData } from "../CharacterWizard";
 import { ACCENT_LIGHT, ACCENT_DIM, ACCENT_BORD } from "../CharacterWizard";
 import { Intro } from "./Intro";
@@ -15,10 +15,11 @@ interface Props {
   onChange: (p: Partial<WizardData>) => void;
 }
 
-export function StepSpells({ classId, schoolsChosen, selectedSpells, onChange }: Props) {
+export function StepSpells({ classId, pathId, schoolsChosen, selectedSpells, onChange }: Props) {
   const cls = classId ? CLASS_BY_ID[classId] : undefined;
+  const acc = classId ? CLASS_SPELL_ACCESS[classId] : undefined;
 
-  if (!cls?.spellcasting) {
+  if (!cls?.spellcasting || !acc) {
     return (
       <div style={{ display: "flex", flexDirection: "column", gap: 32 }}>
         <Intro title="Magias" text="Sua classe não lança magias." />
@@ -29,11 +30,9 @@ export function StepSpells({ classId, schoolsChosen, selectedSpells, onChange }:
     );
   }
 
-  const spells: Spell[] = cls.spellcasting.schoolChoiceCount
-    ? getSpellsForSchools(cls.spellcasting.tradition, schoolsChosen as MagicSchool[], 1)
-    : getSpellsForTradition(cls.spellcasting.tradition, 1);
-
-  const need = cls.spellcasting.startingSpells;
+  const spells = availableStartingSpells(cls.id, schoolsChosen);
+  const need = startingSpellCount(cls.id, pathId);
+  const circle = maxSpellCircle(cls.id, 1);
 
   function toggle(id: string) {
     const sel = selectedSpells.includes(id);
@@ -41,9 +40,12 @@ export function StepSpells({ classId, schoolsChosen, selectedSpells, onChange }:
     else if (selectedSpells.length < need) onChange({ selectedSpells: [...selectedSpells, id] });
   }
 
+  const tradLabel = acc.tradicao === "arcana" ? "arcanas" : "divinas";
+  const scope = acc.escolasEscolhidas > 0 ? ` das escolas ${schoolsChosen.join(", ")}` : "";
+
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-      <Intro title="Magias" text={`Escolha ${need} magias de 1º círculo ${cls.spellcasting.tradition === "arcana" ? "arcanas" : "divinas"} (${selectedSpells.length}/${need}).`} />
+      <Intro title="Magias" text={`Escolha ${need} magias ${tradLabel} até o ${circle}º círculo${scope} (${selectedSpells.length}/${need}). São ${spells.length} opções.`} />
 
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         {spells.map((sp) => {
@@ -51,17 +53,18 @@ export function StepSpells({ classId, schoolsChosen, selectedSpells, onChange }:
           const maxed = !sel && selectedSpells.length >= need;
           return (
             <button key={sp.id} onClick={() => toggle(sp.id)} disabled={maxed}
-              style={{ textAlign: "left", display: "flex", justifyContent: "space-between", gap: 12, padding: "12px 16px", background: sel ? ACCENT_DIM : "var(--surface)", border: `1px solid ${sel ? ACCENT_BORD : "var(--border)"}`, borderRadius: "var(--radius-lg)", cursor: maxed ? "not-allowed" : "pointer", opacity: maxed ? 0.45 : 1 }}>
-              <div>
+              style={{ textAlign: "left", display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "4px 12px", padding: "12px 16px", background: sel ? ACCENT_DIM : "var(--surface)", border: `1px solid ${sel ? ACCENT_BORD : "var(--border)"}`, borderRadius: "var(--radius-lg)", cursor: maxed ? "not-allowed" : "pointer", opacity: maxed ? 0.45 : 1, minWidth: 0 }}>
+              <div style={{ flex: "1 1 200px", minWidth: 0 }}>
                 <p style={{ fontSize: "0.86rem", fontWeight: 700, color: sel ? ACCENT_LIGHT : "var(--text)" }}>{sp.name}</p>
                 <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginTop: 2 }}>{sp.description}</p>
+                <p style={{ fontSize: "0.7rem", color: "var(--text-subtle)", marginTop: 2 }}>{sp.execution} · {sp.range} · {sp.duration}</p>
               </div>
-              <span style={{ fontSize: "0.68rem", color: "var(--text-subtle)", whiteSpace: "nowrap", alignSelf: "flex-start" }}>{sp.school}</span>
+              <span style={{ fontSize: "0.68rem", color: "var(--text-subtle)", alignSelf: "flex-start" }}>{sp.school} · {sp.circle}º</span>
             </button>
           );
         })}
         {spells.length === 0 && (
-          <p style={{ fontSize: "0.84rem", color: "var(--text-subtle)" }}>Escolha as escolas de magia no passo anterior para ver as opções.</p>
+          <p style={{ fontSize: "0.84rem", color: "var(--text-subtle)" }}>Escolha as escolas de magia no passo Classe para ver as opções.</p>
         )}
       </div>
     </div>

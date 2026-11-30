@@ -50,8 +50,9 @@ async function criaFicha(sistema: Sistema, userId: string) {
       tormentaSheet: {
         create: {
           race: "humano", className: "guerreiro", origin: "batedor", level: 2,
-          forca: 16, des: 14, con: 13, int: 10, sab: 12, car: 8,
-          pvMax: 24, pvCurrent: 20, pmMax: 6, pmCurrent: 4, defense: 17,
+          // Jogo do Ano: valor direto do atributo (sem modificador).
+          forca: 3, des: 2, con: 2, int: 0, sab: 1, car: -1,
+          pvMax: 28, pvCurrent: 24, pmMax: 6, pmCurrent: 4, defense: 12,
           skills: { atletismo: true }, conditions: [],
         },
       },

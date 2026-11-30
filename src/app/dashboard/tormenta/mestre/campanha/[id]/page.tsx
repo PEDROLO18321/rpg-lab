@@ -40,7 +40,7 @@ function icon(d: string) {
 const TABS: { id: Tab; label: string; icon: ReactNode }[] = [
   { id: "story",      label: "História",   icon: icon("M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z") },
   { id: "npc",        label: "NPCs",       icon: icon("M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M12 7a4 4 0 1 0 0 0") },
-  { id: "initiative", label: "Iniciativa", icon: icon("M12 2 15 8l6 1-5 5 1 7-6-3-6 3 1-7-5-5 6-1z") },
+  { id: "initiative", label: "Rodadas",    icon: icon("M12 2 15 8l6 1-5 5 1 7-6-3-6 3 1-7-5-5 6-1z") },
   { id: "clues",      label: "Pistas",     icon: icon("M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M21 21l-4.35-4.35") },
   { id: "clocks",     label: "Relógios",   icon: icon("M12 22a10 10 0 1 0 0-20 M12 12l5-3 M12 12V7") },
   { id: "items",      label: "Itens",      icon: icon("M21 8 21 21 3 21 3 8 M1 3h22v5H1z M10 12h4") },

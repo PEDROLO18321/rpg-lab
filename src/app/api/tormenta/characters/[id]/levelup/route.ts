@@ -2,16 +2,17 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { parseJsonField, toJsonFieldOrNull } from "@/lib/characterTransfer";
-import { attrMod, ATTR_KEYS, type AttrKey, type TormentaAttrs } from "@/lib/tormenta/data";
+import { ATTR_KEYS, ATTR_LABEL, type AttrKey, type TormentaAttrs } from "@/lib/tormenta/data";
 import { CLASS_BY_ID } from "@/lib/tormenta/classes";
 import { resolveKeyAttribute } from "@/lib/tormenta/creation";
 import {
-  buildLevelUpPlan, casterProgressionFor, maxCircleAtLevel, XP_THRESHOLDS,
+  buildLevelUpPlan, XP_THRESHOLDS, canIncreaseAttribute,
   nextAttributeIncreaseAmount, computePvMax, computePmMax, type ChosenPower,
 } from "@/lib/tormenta/leveling";
 import { getAvailablePowers, getFeaturesAtLevel, POWER_BY_ID } from "@/lib/tormenta/powers/registry";
-import { ARMOR_BY_ID, computeTormentaDefense } from "@/lib/tormenta/items";
-import { SPELLS } from "@/lib/tormenta/spells";
+import { computeTormentaDefense } from "@/lib/tormenta/items";
+import { maxSpellCircle, type Spell } from "@/lib/tormenta/spells";
+import { equippedArmor, findPower, learnableSpells, unmetRequirements } from "@/lib/tormenta/sheetRules";
 
 
 function slug(name: string): string {
@@ -54,10 +55,12 @@ export async function POST(
   if (chosenPower.special === "attribute-increase") {
     if (!attrKey || !ATTR_KEYS.includes(attrKey))
       return NextResponse.json({ error: "Escolha um atributo válido para Aumento de Atributo." }, { status: 400 });
+    if (!canIncreaseAttribute(existingPowers, attrKey, plan.toLevel))
+      return NextResponse.json({ error: `${ATTR_LABEL[attrKey]} já foi aumentada neste patamar de jogo.` }, { status: 400 });
     attrAmount = nextAttributeIncreaseAmount(existingPowers, attrKey);
   } else {
     const repeatable = /várias vezes|quantas vezes|outras vezes/i.test(chosenPower.description);
-    if (!repeatable && existingPowers.some((p) => p.id === chosenPower.id))
+    if (!repeatable && existingPowers.some((p) => p.id === chosenPower.id || findPower(p)?.id === chosenPower.id))
       return NextResponse.json({ error: "Você já possui este poder." }, { status: 400 });
   }
 
@@ -65,38 +68,43 @@ export async function POST(
   const newAttrs: TormentaAttrs = { ...currentAttrs };
   if (attrKey && attrAmount) newAttrs[attrKey] = newAttrs[attrKey] + attrAmount;
 
-  const conMod = attrMod(newAttrs.con);
+  if (chosenPower.special !== "attribute-increase") {
+    const unmet = unmetRequirements(chosenPower, {
+      attrs: currentAttrs,
+      trained: parseJsonField<Record<string, boolean>>(sheet.skills, {}),
+      level: plan.toLevel,
+      owned: existingPowers,
+      godId: sheet.godId,
+    });
+    if (unmet.length > 0)
+      return NextResponse.json({ error: `${chosenPower.name} exige: ${unmet.join(", ")}.` }, { status: 400 });
+  }
+
+  // JdA: atributo entra pelo valor, sem modificador.
   const spellKeyAttr = resolveKeyAttribute(cls.id, sheet.path);
-  const keyAttrMod = spellKeyAttr ? attrMod(newAttrs[spellKeyAttr]) : 0;
-  const newPvMax = computePvMax(cls.id, plan.toLevel, conMod);
-  const newPmMax = computePmMax(cls.id, plan.toLevel, keyAttrMod);
+  const newPvMax = computePvMax(cls.id, plan.toLevel, newAttrs.con);
+  const newPmMax = computePmMax(cls.id, plan.toLevel, spellKeyAttr ? newAttrs[spellKeyAttr] : 0);
 
   const equipment: string[] = parseJsonField<string[]>(sheet.equipment, []);
-  const armorId = equipment.find((e) => ARMOR_BY_ID[e]?.category === "leve" || ARMOR_BY_ID[e]?.category === "pesada") ?? null;
-  const shieldId = equipment.find((e) => ARMOR_BY_ID[e]?.category === "escudo") ?? null;
-  const newDefense = computeTormentaDefense(attrMod(newAttrs.des), armorId, shieldId);
+  const { armorId, shieldId } = equippedArmor(equipment);
+  const newDefense = computeTormentaDefense(newAttrs.des, armorId, shieldId);
 
   // ── Magias ───────────────────────────────────────────────────────────────────
-  const prog = casterProgressionFor(cls);
   const spellsKnown: string[] = parseJsonField<string[]>(sheet.spellsKnown, []);
   const schoolsChosen: string[] = parseJsonField<string[]>(sheet.schoolsChosen, []);
-  const newSpellRows: typeof SPELLS = [];
+  const newSpellRows: Spell[] = [];
 
   if (plan.spellsGained > 0) {
     if (requestedSpells.length !== plan.spellsGained)
       return NextResponse.json({ error: `Escolha exatamente ${plan.spellsGained} magia(s) neste nível.` }, { status: 400 });
-    const maxCircle = prog ? maxCircleAtLevel(prog, plan.toLevel) : 1;
+    // Tradição da classe ou universal, círculo do nível, escolas e não conhecida.
+    const learnable = new Map(learnableSpells(cls.id, plan.toLevel, schoolsChosen, spellsKnown).map((s) => [s.id, s]));
     for (const sid of requestedSpells) {
-      const sp = SPELLS.find((s) => s.id === sid);
-      if (!sp) return NextResponse.json({ error: `Magia desconhecida: ${sid}` }, { status: 400 });
-      if (sp.tradition !== cls.spellcasting?.tradition)
-        return NextResponse.json({ error: `${sp.name} não é da tradição de ${cls.name}.` }, { status: 400 });
-      if (sp.circle > maxCircle)
-        return NextResponse.json({ error: `${sp.name} é de círculo maior que o disponível (${maxCircle}º).` }, { status: 400 });
-      if (cls.spellcasting?.schoolChoiceCount && !schoolsChosen.includes(sp.school))
-        return NextResponse.json({ error: `${sp.name} não pertence às suas escolas conhecidas.` }, { status: 400 });
-      if (spellsKnown.includes(sid) || newSpellRows.some((s) => s.id === sid))
-        return NextResponse.json({ error: `${sp.name} já é conhecida.` }, { status: 400 });
+      const sp = learnable.get(sid);
+      if (!sp)
+        return NextResponse.json({ error: `Magia indisponível neste nível: ${sid} (até ${maxSpellCircle(cls.id, plan.toLevel)}º círculo, da sua lista e ainda não conhecida).` }, { status: 400 });
+      if (newSpellRows.some((s) => s.id === sid))
+        return NextResponse.json({ error: `${sp.name} escolhida duas vezes.` }, { status: 400 });
       newSpellRows.push(sp);
     }
   } else if (requestedSpells.length > 0) {

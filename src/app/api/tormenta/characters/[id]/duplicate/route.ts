@@ -34,7 +34,7 @@ export async function POST(
                 pvMax: s.pvMax, pvCurrent: s.pvCurrent, pvTemp: s.pvTemp,
                 pmMax: s.pmMax, pmCurrent: s.pmCurrent, pmTemp: s.pmTemp,
                 defense: s.defense, movement: s.movement, money: s.money,
-                skills: jsonIn(s.skills), schoolsChosen: jsonIn(s.schoolsChosen), spellsKnown: jsonIn(s.spellsKnown),
+                skills: jsonIn(s.skills), schoolsChosen: jsonIn(s.schoolsChosen), spellsKnown: jsonIn(s.spellsKnown), powers: jsonIn(s.powers),
                 weapons: jsonIn(s.weapons), equipment: jsonIn(s.equipment), conditions: jsonIn(s.conditions),
                 background: jsonIn(s.background), notes: s.notes,
               },

@@ -6,11 +6,15 @@ import { useRouter } from "next/navigation";
 import { RACE_BY_ID } from "@/lib/tormenta/races";
 import { CLASS_BY_ID } from "@/lib/tormenta/classes";
 import { ORIGIN_BY_ID } from "@/lib/tormenta/origins";
-import { attrMod, POINT_BUY_TOTAL, type AttrKey, type TormentaAttrs } from "@/lib/tormenta/data";
-import { pointBuyCost } from "@/lib/tormenta/data";
-import { resolveClassFixedSkills } from "@/lib/tormenta/creation";
+import { podeSerDevoto } from "@/lib/tormenta/gods";
+import { type AttrKey, type TormentaAttrs } from "@/lib/tormenta/data";
+import {
+  ZERO_ATTRS, attrsValid, rolledAttrsValid, finalAttrsFor, grantedPowerCount, resolveClassFixedSkills,
+  startingSpellCount, validateRaceSelection, type AttrMethod,
+} from "@/lib/tormenta/creation";
 import { StepRace } from "./steps/StepRace";
 import { StepClass } from "./steps/StepClass";
+import { StepGod } from "./steps/StepGod";
 import { StepOrigin } from "./steps/StepOrigin";
 import { StepAttrs } from "./steps/StepAttrs";
 import { StepSpells } from "./steps/StepSpells";
@@ -26,6 +30,7 @@ export const ACCENT_BORD  = "rgba(160,24,24,0.35)";
 const STEPS = [
   { id: "race",      label: "Raça"       },
   { id: "class",     label: "Classe"     },
+  { id: "god",       label: "Deuses"     },
   { id: "origin",    label: "Origem"     },
   { id: "attrs",     label: "Atributos"  },
   { id: "spells",    label: "Magias"     },
@@ -46,16 +51,24 @@ export interface WizardData {
   raceId:                string;
   raceVariantId:          string;
   racialAttrChoices:      AttrKey[];
+  raceOption:             number | null;
+  raceSize:               string | null;
+  raceTraitPicks:         Record<string, string[]>;
   classId:                string;
   pathId:                 string;
   schoolsChosen:          string[];
   godId:                  string | null;
+  grantedPowerChoices:    string[];
   originId:               string;
   originSkillChoices:     string[];
+  originPowerChoices:     string[];
   classSkillChoices:      string[];
   classFixedChoice:       Record<string, string>;
   intBonusSkillChoices:   string[];
+  attrMethod:             AttrMethod;
   attrBases:              TormentaAttrs;
+  attrRolls:              number[];
+  attrRollAssign:         Partial<Record<AttrKey, number>>;
   selectedSpells:         string[];
   weaponId:               string;
   armorId:                string;
@@ -63,13 +76,13 @@ export interface WizardData {
   desc:                   Partial<DescData>;
 }
 
-const DEFAULT_ATTRS: TormentaAttrs = { for: 10, des: 10, con: 10, int: 10, sab: 10, car: 10 };
+const DEFAULT_ATTRS: TormentaAttrs = ZERO_ATTRS;
 
 
 export function CharacterWizard() {
   const router = useRouter();
   const [step, setStep] = useState(0);
-  const [data, setData] = useState<Partial<WizardData>>({ attrBases: DEFAULT_ATTRS });
+  const [data, setData] = useState<Partial<WizardData>>({ attrBases: DEFAULT_ATTRS, attrMethod: "pontos" });
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
@@ -78,7 +91,7 @@ export function CharacterWizard() {
       ...prev,
       ...partial,
       ...(partial.desc ? { desc: { ...prev.desc, ...partial.desc } } : {}),
-      ...(partial.classFixedChoice ? { classFixedChoice: { ...prev.classFixedChoice, ...partial.classFixedChoice } } : {}),
+      ...(partial.classFixedChoice && Object.keys(partial.classFixedChoice).length ? { classFixedChoice: { ...prev.classFixedChoice, ...partial.classFixedChoice } } : {}),
     }));
   }
 
@@ -91,44 +104,53 @@ export function CharacterWizard() {
   const cls  = data.classId ? CLASS_BY_ID[data.classId] : undefined;
   const origin = data.originId ? ORIGIN_BY_ID[data.originId] : undefined;
 
+  const finalAttrs = finalAttrsFor(data.attrBases ?? DEFAULT_ATTRS, data.raceId, data);
+  const resolvedClassFixed = cls ? resolveClassFixedSkills(cls.id, data.classFixedChoice ?? {}) : [];
+
   const canAdvance = useMemo(() => {
-    if (step === 0) {
+    const id = STEPS[step].id;
+    if (id === "race") {
       if (!data.charName?.trim() || !race) return false;
-      if (race.variants && !data.raceVariantId) return false;
-      if (race.attrChoiceBonus && (data.racialAttrChoices?.length ?? 0) < race.attrChoiceBonus.count) return false;
-      return true;
+      return validateRaceSelection(race, data).length === 0;
     }
-    if (step === 1) {
+    if (id === "class") {
       if (!cls) return false;
       if (cls.paths && !data.pathId) return false;
-      if (cls.spellcasting?.schoolChoiceCount && (data.schoolsChosen?.length ?? 0) < cls.spellcasting.schoolChoiceCount) return false;
-      if (cls.godChoice && !cls.godChoice.allowNone && !data.godId) return false;
+      if (cls.spellcasting?.schoolChoiceCount && (data.schoolsChosen?.length ?? 0) !== cls.spellcasting.schoolChoiceCount) return false;
       return true;
     }
-    if (step === 2) {
-      if (!origin) return false;
-      return (data.originSkillChoices?.length ?? 0) >= origin.chooseCount;
+    if (id === "god") {
+      if (!cls || !race) return false;
+      if (!data.godId) return !cls.godChoice || cls.godChoice.allowNone;
+      if (!podeSerDevoto(data.godId, race.id, cls.id)) return false;
+      return (data.grantedPowerChoices?.length ?? 0) === grantedPowerCount(cls.id, data.godId);
     }
-    if (step === 3) {
+    if (id === "origin") {
+      if (race?.noOrigin) return true;
+      if (!origin) return false;
+      return (data.originSkillChoices?.length ?? 0) + (data.originPowerChoices?.length ?? 0) === origin.benefitCount;
+    }
+    if (id === "attrs") {
       const attrs = data.attrBases ?? DEFAULT_ATTRS;
-      if (pointBuyCost(attrs) !== POINT_BUY_TOTAL) return false;
+      if (data.attrMethod === "rolagem") {
+        if (Object.keys(data.attrRollAssign ?? {}).length !== 6 || !rolledAttrsValid(attrs)) return false;
+      } else if (!attrsValid(attrs)) return false;
       if (!cls) return false;
       const fixedNeedsChoice = cls.skillsFixed.some((f) => f.includes("|") && !data.classFixedChoice?.[f]);
       if (fixedNeedsChoice) return false;
-      if ((data.classSkillChoices?.length ?? 0) < cls.skillChoiceCount) return false;
-      const intMod = Math.max(0, attrMod(attrs.int));
-      if ((data.intBonusSkillChoices?.length ?? 0) < intMod) return false;
+      if ((data.classSkillChoices?.length ?? 0) !== cls.skillChoiceCount) return false;
+      if ((data.intBonusSkillChoices?.length ?? 0) !== Math.max(0, finalAttrs.int)) return false;
       return true;
     }
-    if (step === 4) {
-      if (!cls?.spellcasting) return true;
-      return (data.selectedSpells?.length ?? 0) >= cls.spellcasting.startingSpells;
+    if (id === "spells") {
+      if (!cls) return false;
+      return (data.selectedSpells?.length ?? 0) === startingSpellCount(cls.id, data.pathId);
     }
-    if (step === 5) {
+    if (id === "equipment") {
       return !!data.weaponId;
     }
     return true;
-  }, [step, data, race, cls, origin]);
+  }, [step, data, race, cls, origin, finalAttrs.int]);
 
   async function finish() {
     setSaving(true);
@@ -149,7 +171,7 @@ export function CharacterWizard() {
   }
 
   const progress = ((step + 1) / STEPS.length) * 100;
-  const resolvedClassFixed = cls ? resolveClassFixedSkills(cls.id, data.classFixedChoice ?? {}) : [];
+  const stepId = STEPS[step].id;
 
   return (
     <div style={{ minHeight: "100vh", background: "transparent", display: "flex", flexDirection: "column" }}>
@@ -184,37 +206,54 @@ export function CharacterWizard() {
         </div>
       </div>
 
-      <main id="conteudo" style={{ flex: 1, maxWidth: 900, width: "100%", margin: "0 auto", padding: "40px 24px 100px" }}>
-        {step === 0 && (
+      <main id="conteudo" style={{ flex: 1, maxWidth: 900, width: "100%", margin: "0 auto", padding: "40px clamp(16px, 4vw, 24px) 100px", boxSizing: "border-box", minWidth: 0 }}>
+        {stepId === "race" && (
           <StepRace
             raceId={data.raceId ?? null}
             raceVariantId={data.raceVariantId ?? null}
             racialAttrChoices={data.racialAttrChoices ?? []}
+            raceOption={data.raceOption ?? null}
+            raceSize={data.raceSize ?? null}
+            raceTraitPicks={data.raceTraitPicks ?? {}}
             charName={data.charName ?? ""}
             onChange={patch}
           />
         )}
-        {step === 1 && (
+        {stepId === "class" && (
           <StepClass
             classId={data.classId ?? null}
             pathId={data.pathId ?? null}
             schoolsChosen={data.schoolsChosen ?? []}
-            godId={data.godId ?? null}
             onChange={patch}
           />
         )}
-        {step === 2 && (
+        {stepId === "god" && (
+          <StepGod
+            raceId={data.raceId ?? null}
+            classId={data.classId ?? null}
+            godId={data.godId ?? null}
+            grantedPowerChoices={data.grantedPowerChoices ?? []}
+            onChange={patch}
+          />
+        )}
+        {stepId === "origin" && (
           <StepOrigin
             originId={data.originId ?? null}
             originSkillChoices={data.originSkillChoices ?? []}
+            originPowerChoices={data.originPowerChoices ?? []}
+            classFixedSkills={cls ? cls.skillsFixed.filter((f) => !f.includes("|")) : []}
+            noOrigin={!!race?.noOrigin}
             onChange={patch}
           />
         )}
-        {step === 3 && (
+        {stepId === "attrs" && (
           <StepAttrs
+            attrMethod={data.attrMethod ?? "pontos"}
             attrBases={data.attrBases ?? DEFAULT_ATTRS}
+            attrRolls={data.attrRolls ?? []}
+            attrRollAssign={data.attrRollAssign ?? {}}
+            finalAttrs={finalAttrs}
             classId={data.classId ?? null}
-            originId={data.originId ?? null}
             classFixedChoice={data.classFixedChoice ?? {}}
             classSkillChoices={data.classSkillChoices ?? []}
             originSkillChoices={data.originSkillChoices ?? []}
@@ -223,7 +262,7 @@ export function CharacterWizard() {
             onChange={patch}
           />
         )}
-        {step === 4 && (
+        {stepId === "spells" && (
           <StepSpells
             classId={data.classId ?? null}
             pathId={data.pathId ?? null}
@@ -232,7 +271,7 @@ export function CharacterWizard() {
             onChange={patch}
           />
         )}
-        {step === 5 && (
+        {stepId === "equipment" && (
           <StepEquipment
             classId={data.classId ?? null}
             weaponId={data.weaponId ?? null}
@@ -241,15 +280,15 @@ export function CharacterWizard() {
             onChange={patch}
           />
         )}
-        {step === 6 && (
+        {stepId === "desc" && (
           <StepDesc desc={data.desc ?? {}} onChange={patch} />
         )}
-        {step === 7 && (
+        {stepId === "review" && (
           <StepReview data={data} />
         )}
       </main>
 
-      <div style={{ position: "fixed", bottom: 0, left: 0, right: 0, borderTop: "1px solid var(--border)", background: "rgba(7,9,15,0.95)", backdropFilter: "blur(20px)", padding: "16px 24px", display: "flex", justifyContent: "space-between", alignItems: "center", zIndex: 40 }}>
+      <div style={{ position: "fixed", bottom: 0, left: 0, right: 0, borderTop: "1px solid var(--border)", background: "rgba(7,9,15,0.95)", backdropFilter: "blur(20px)", padding: "16px clamp(12px, 4vw, 24px)", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, zIndex: 40 }}>
         <button onClick={back} disabled={step === 0} style={{ padding: "10px 24px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: step === 0 ? "var(--text-subtle)" : "var(--text)", fontSize: "0.86rem", fontWeight: 600, cursor: step === 0 ? "default" : "pointer" }}>
           ← Anterior
         </button>

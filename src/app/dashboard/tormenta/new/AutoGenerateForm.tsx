@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CLASSES } from "@/lib/tormenta/classes";
 import { MAX_LEVEL, buildLevelUpPlan, nextAttributeIncreaseAmount, type ChosenPower } from "@/lib/tormenta/leveling";
-import { racialAttrBonus, finalAttrs } from "@/lib/tormenta/creation";
+import { finalAttrsFor } from "@/lib/tormenta/creation";
 import { generateLevel1Build, pickLevelUpChoice } from "@/lib/tormenta/autoGenerate";
 import type { TormentaAttrs } from "@/lib/tormenta/data";
 import { Field } from "@/components/ui/Field";
@@ -42,8 +42,7 @@ export function AutoGenerateForm({ onBack }: Props) {
       const id: string = createJson.id;
 
       if (level > 1) {
-        const bonus = racialAttrBonus(build.raceId, build.raceVariantId ?? null, build.racialAttrChoices ?? []);
-        let attrs: TormentaAttrs = finalAttrs(build.attrBases, bonus);
+        let attrs: TormentaAttrs = finalAttrsFor(build.attrBases, build.raceId, build);
         let existingPowers: ChosenPower[] = [];
         let spellsKnown: string[] = [...build.selectedSpells];
         const schoolsChosen = build.schoolsChosen ?? [];

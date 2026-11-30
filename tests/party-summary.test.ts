@@ -78,7 +78,26 @@ describe("Tormenta 20 — ficha na visão do mestre", () => {
   it("mapeia a coluna forca para o atributo Força", () => {
     const forca = sheet.attrs.find((a) => a.label === "Força")!;
     expect(forca.value).toBe(16);
-    expect(forca.detail).toBe("+3");
+    expect(forca.detail).toBeUndefined(); // JdA: sem modificador
+  });
+
+  it("traz poderes (com deus), magias, armas e equipamento em listas", () => {
+    const t = toPartySheet("tormenta", character("tormentaSheet", {
+      race: "humano", className: "clerigo", level: 3, godId: "khalmyr",
+      forca: 1, des: 0, con: 2, int: 0, sab: 3, car: 1,
+      pvMax: 20, pvCurrent: 20, pmMax: 9, pmCurrent: 9, defense: 14, movement: 9, money: 0,
+      powers: [{ level: 1, id: "poder-antigo", name: "Poder Antigo", category: "concedido", description: "x" }],
+      spellsKnown: ["divina-curar-ferimentos", "arcana-nao-existe-mais"],
+      weapons: ["espada-longa"], equipment: ["Mochila"],
+      conditions: ["vulneravel", "desprevenido"],
+    }), LINKED)!;
+    const by = (title: string) => t.lists.find((l) => l.title === title)!;
+    expect(by("Poderes").items[0].detail).toContain("Khalmyr");
+    expect(by("Magias").items).toHaveLength(2);
+    expect(by("Magias").items[1].name).toBe("Nao existe mais");
+    expect(by("Armas").items[0].name).toBe("Espada longa");
+    expect(by("Equipamento").items[0].name).toBe("Mochila");
+    expect(t.stats.find((s) => s.label === "Defesa")!.value).toBe("9 (base 14)");
   });
 
   it("lista só as perícias marcadas como treinadas", () => {

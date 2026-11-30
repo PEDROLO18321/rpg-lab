@@ -1,14 +1,40 @@
-// ─── TORMENTA 20 — Classes (Capítulo 1) ──────────────────────────────────────
-// Conteúdo mecânico restrito ao 1º nível (a ficha não implementa subida de
-// nível — mesmo padrão do D&D/Cthulhu deste projeto: personagens são criados
-// e jogados no nível/NEX inicial). PV/PM por nível ficam disponíveis como
-// fórmula para referência futura, mas só o valor no 1º nível é usado na criação.
+// ─── TORMENTA 20 (JdA) — Classes (cap. 1, pág. 36–84) ────────────────────────
+// 14 classes do Livro Básico Jogo do Ano. Funções puras, sem I/O. Textos
+// parafraseados; só mecânica (ver ATTRIBUTION.md).
+//
+// Modelo JdA: atributos são usados DIRETAMENTE (sem modificador). Por isso
+// PV = base + Con e PM = por nível + atributo-chave recebem o valor do atributo.
+// As tabelas nível a nível, as habilidades e a lista de poderes de cada classe
+// moram em powers/classGroup{A,B,C}.ts e são reexportadas aqui por classe.
 
 import type { AttrKey } from "./data";
+import type { Power } from "./powers/types";
+import {
+  ARCANISTA_FEATURES, ARCANISTA_LEVELS, ARCANISTA_LINEAGES, ARCANISTA_PATH_RULES, ARCANISTA_POWERS,
+  BARBARO_FEATURES, BARBARO_LEVELS, BARBARO_POWERS,
+  BARDO_FEATURES, BARDO_LEVELS, BARDO_POWERS,
+  BUCANEIRO_FEATURES, BUCANEIRO_LEVELS, BUCANEIRO_POWERS,
+  CACADOR_FEATURES, CACADOR_LEVELS, CACADOR_POWERS,
+  type ClassFeature as ClassFeatureRow, type ClassLevelRow, type Lineage,
+} from "./powers/classGroupA";
+import {
+  CAVALEIRO_FEATURES, CAVALEIRO_LEVELS, CAVALEIRO_POWERS,
+  CLERIGO_FEATURES, CLERIGO_LEVELS, CLERIGO_POWERS,
+  DRUIDA_FEATURES, DRUIDA_LEVELS, DRUIDA_POWERS,
+  GUERREIRO_FEATURES, GUERREIRO_LEVELS, GUERREIRO_POWERS,
+  INVENTOR_FEATURES, INVENTOR_LEVELS, INVENTOR_POWERS,
+} from "./powers/classGroupB";
+import {
+  LADINO_FEATURES, LADINO_LEVELS, LADINO_POWERS,
+  LUTADOR_FEATURES, LUTADOR_LEVELS, LUTADOR_POWERS,
+  NOBRE_FEATURES, NOBRE_LEVELS, NOBRE_POWERS,
+  PALADINO_FEATURES, PALADINO_LEVELS, PALADINO_POWERS,
+} from "./powers/classGroupC";
 
 export interface ClassFeature {
   name: string;
   description: string;
+  level?: number;
 }
 
 export interface ClassPath {
@@ -16,18 +42,25 @@ export interface ClassPath {
   name: string;
   keyAttribute: AttrKey;
   description: string;
+  // Magias aprendidas ao longo da carreira (regras do Caminho).
+  learnsOnlyOddLevels?: boolean; // Feiticeiro: 1 magia só em níveis ímpares (3º, 5º…)
+  extraStartingSpells?: number;  // Mago: +1 magia inicial (4 no total)
+  extraSpellPerNewCircle?: boolean; // Mago: +1 magia ao alcançar cada novo círculo
 }
 
 export interface SpellcastingInfo {
   tradition: "arcana" | "divina";
   keyAttribute: AttrKey | null; // null quando depende do Caminho (Arcanista)
   startingSpells: number;
-  schoolChoiceCount?: number; // Bardo/Druida: escolhem N escolas de magia (permanente)
+  schoolChoiceCount?: number;   // Bardo/Druida: escolhem N escolas (permanente)
+  maxCircle: 4 | 5;             // Bardo/Druida nunca passam do 4º círculo
+  circleLevel: Record<number, number>; // círculo -> nível de classe em que é liberado
+  learnsEvenLevelsOnly: boolean; // Bardo/Druida: 1 magia por nível PAR (em vez de todo nível)
 }
 
 export interface GodChoice {
-  allowedGodIds: string[]; // vazio = qualquer deus com clericAllowed/paladinAllowed
-  allowNone: boolean;      // Paladino: "paladino do bem", sem deus
+  allowedGodIds: string[]; // vazio = qualquer deus maior
+  allowNone: boolean;      // Paladino do bem / Clérigo do Panteão
 }
 
 export interface TormentaClass {
@@ -36,198 +69,233 @@ export interface TormentaClass {
   icon: string;
   description: string;
   flavor: string;
-  pvBase: number;     // PV no 1º nível, antes do mod. de Constituição
-  pvPerLevel: number; // referência (não usado além do 1º nível)
-  pmPerLevel: number; // PM por nível (soma-se o mod. do atributo-chave, se conjurador)
+  pvBase: number;     // PV no 1º nível, antes de somar Constituição
+  pvPerLevel: number; // PV por nível adicional, antes de somar Constituição
+  pmPerLevel: number; // PM por nível (soma-se o atributo-chave, se conjurador)
   skillsFixed: string[];   // ids de perícia; "a|b" = escolher uma entre as duas
   skillChoices: string[];  // pool de perícias à escolha
-  skillChoiceCount: number;
+  skillChoiceCount: number; // perícias da lista de classe (some Inteligência para o total)
   proficiencies: string[];
   level1Features: ClassFeature[];
-  paths?: ClassPath[];        // Arcanista: Bruxo / Feiticeiro / Mago
+  features: ClassFeatureRow[]; // habilidades de classe de todos os níveis
+  levels: ClassLevelRow[];     // tabela de progressão 1–20 (nome das habilidades)
+  powers: Power[];             // lista de poderes de classe (sem Aumento de Atributo)
+  paths?: ClassPath[];         // Arcanista: Bruxo / Feiticeiro / Mago
+  lineages?: Lineage[];        // Arcanista/Feiticeiro
   spellcasting: SpellcastingInfo | null;
-  godChoice?: GodChoice;      // Clérigo / Druida / Paladino
+  godChoice?: GodChoice;       // Clérigo / Druida / Paladino
+  source: "JdA";
+  page: number;
 }
+
+// Círculos de conjuradores completos (Arcanista, Clérigo): 2º no 5º nível, a cada 4 níveis.
+const FULL_CIRCLES: Record<number, number> = { 1: 1, 2: 5, 3: 9, 4: 13, 5: 17 };
+// Conjuradores por escola (Bardo, Druida): 2º no 6º, 3º no 10º, 4º no 14º.
+const SCHOOL_CIRCLES: Record<number, number> = { 1: 1, 2: 6, 3: 10, 4: 14 };
+
+const lvl1 = (f: ClassFeatureRow[]): ClassFeature[] => f.filter((x) => x.level === 1);
 
 export const CLASSES: TormentaClass[] = [
   {
-    id: "arcanista", name: "Arcanista", icon: "🧙", description: "Um conjurador de magias arcanas, por meio de estudo, um foco ou dom natural.",
-    flavor: "O arcanista é o grande mestre da magia, capaz de dobrar a própria realidade — fraco no início da carreira, mas um oponente formidável conforme ganha experiência.",
+    id: "arcanista", name: "Arcanista", icon: "🧙",
+    description: "Conjurador arcano que domina a magia por estudo, foco ou dom de sangue.",
+    flavor: "Frágil no início, mas capaz de dobrar a realidade e liderar conforme ganha experiência.",
     pvBase: 8, pvPerLevel: 2, pmPerLevel: 6,
-    skillsFixed: ["misticismo", "vontade"], skillChoices: ["conhecimento", "iniciativa", "oficio", "percepcao"], skillChoiceCount: 1,
-    proficiencies: [],
-    level1Features: [
-      { name: "Magias", description: "Você pode lançar magias arcanas de 1º círculo. Começa com três magias de 1º círculo. Seu atributo-chave para lançar magias é definido pelo Caminho escolhido, e você soma o bônus desse atributo ao seu total de PM." },
-    ],
+    skillsFixed: ["misticismo", "vontade"],
+    skillChoices: ["conhecimento", "diplomacia", "enganacao", "guerra", "iniciativa", "intimidacao", "intuicao", "investigacao", "nobreza", "oficio", "percepcao"],
+    skillChoiceCount: 2, proficiencies: [],
+    level1Features: lvl1(ARCANISTA_FEATURES), features: ARCANISTA_FEATURES, levels: ARCANISTA_LEVELS, powers: ARCANISTA_POWERS,
     paths: [
-      { id: "bruxo", name: "Bruxo", keyAttribute: "int", description: "Lança magias através de um foco (varinha, cajado...). Precisa segurar o foco com uma mão ou fazer um teste de Misticismo (CD 20 + custo em PM da magia) para lançar sem ele. O foco tem RD 10 e PV iguais à metade dos seus." },
-      { id: "feiticeiro", name: "Feiticeiro", keyAttribute: "car", description: "Lança magias através de um poder inato que corre no sangue (uma linhagem). Não depende de item ou estudo, mas aprende uma magia nova a cada nível ímpar (3º, 5º, 7º...), em vez de a cada nível." },
-      { id: "mago", name: "Mago", keyAttribute: "int", description: "Lança magias através de estudo e memorização em um grimório. Só pode lançar magias memorizadas (metade das que conhece, escolhidas após 1h de estudo diário). Começa com uma magia adicional (4 no total) e aprende uma magia extra a cada novo círculo alcançado." },
+      { id: "bruxo", name: "Bruxo", keyAttribute: "int", description: ARCANISTA_PATH_RULES.bruxo },
+      { id: "feiticeiro", name: "Feiticeiro", keyAttribute: "car", description: ARCANISTA_PATH_RULES.feiticeiro, learnsOnlyOddLevels: true },
+      { id: "mago", name: "Mago", keyAttribute: "int", description: ARCANISTA_PATH_RULES.mago, extraStartingSpells: 1, extraSpellPerNewCircle: true },
     ],
-    spellcasting: { tradition: "arcana", keyAttribute: null, startingSpells: 3 },
+    lineages: ARCANISTA_LINEAGES,
+    spellcasting: { tradition: "arcana", keyAttribute: null, startingSpells: 3, maxCircle: 5, circleLevel: FULL_CIRCLES, learnsEvenLevelsOnly: false },
+    source: "JdA", page: 36,
   },
   {
-    id: "barbaro", name: "Bárbaro", icon: "🪓", description: "Um combatente primitivo, que usa fúria e instintos para destruir seus inimigos.",
-    flavor: "Um guerreiro selvagem movido por fúria incontrolável, que troca calma e concentração por força bruta em combate.",
+    id: "barbaro", name: "Bárbaro", icon: "🪓",
+    description: "Combatente primitivo que luta por instinto e entra em fúria.",
+    flavor: "Troca calma por força bruta e resistência animalesca em combate.",
     pvBase: 24, pvPerLevel: 6, pmPerLevel: 3,
-    skillsFixed: ["fortitude", "luta"], skillChoices: ["adestramento", "atletismo", "cavalgar", "iniciativa", "intimidacao", "oficio", "percepcao", "pontaria", "sobrevivencia", "vontade"], skillChoiceCount: 4,
-    proficiencies: ["Armas marciais", "Escudos"],
-    level1Features: [
-      { name: "Fúria", description: "Você pode gastar 2 PM para invocar uma fúria selvagem: +2 em testes de ataque e rolagens de dano corpo a corpo, mas não pode fazer nenhuma ação que exija calma e concentração (como Furtividade ou lançar magias). A Fúria termina se, ao fim da rodada, você não tiver atacado nem sido alvo de um efeito hostil." },
-    ],
-    spellcasting: null,
+    skillsFixed: ["fortitude", "luta"],
+    skillChoices: ["adestramento", "atletismo", "cavalgar", "iniciativa", "intimidacao", "oficio", "percepcao", "pontaria", "sobrevivencia", "vontade"],
+    skillChoiceCount: 4, proficiencies: ["Armas marciais", "Escudos"],
+    level1Features: lvl1(BARBARO_FEATURES), features: BARBARO_FEATURES, levels: BARBARO_LEVELS, powers: BARBARO_POWERS,
+    spellcasting: null, source: "JdA", page: 40,
   },
   {
-    id: "bardo", name: "Bardo", icon: "🎻", description: "Um artista errante e faz-tudo versátil, sempre com a solução certa para cada ocasião.",
-    flavor: "Um artista que canaliza magia arcana através de música, dança ou outra performance, inspirando aliados com sua arte.",
+    id: "bardo", name: "Bardo", icon: "🎻",
+    description: "Artista versátil que inspira aliados e lança magias por meio da sua arte.",
+    flavor: "Face do grupo: negocia, inspira e resolve com a solução certa para cada ocasião.",
     pvBase: 12, pvPerLevel: 3, pmPerLevel: 4,
-    skillsFixed: ["atuacao", "reflexos"], skillChoices: ["acrobacia", "cavalgar", "conhecimento", "diplomacia", "enganacao", "furtividade", "iniciativa", "intuicao", "investigacao", "jogatina", "ladinagem", "luta", "misticismo", "nobreza", "percepcao", "pontaria", "religiao", "vontade"], skillChoiceCount: 6,
-    proficiencies: ["Armas marciais"],
-    level1Features: [
-      { name: "Inspiração", description: "Você pode gastar uma ação padrão e 2 PM para inspirar as pessoas com sua arte. Você e todos os aliados em alcance curto ganham +1 em testes de perícia até o fim da cena." },
-      { name: "Magias", description: "Escolha três escolas de magia (escolha permanente). Pode lançar magias arcanas de 1º círculo dessas escolas, vestindo armaduras leves sem precisar de testes de Misticismo. Começa com duas magias de 1º círculo. Atributo-chave Carisma, somado ao total de PM." },
-    ],
-    spellcasting: { tradition: "arcana", keyAttribute: "car", startingSpells: 2, schoolChoiceCount: 3 },
+    skillsFixed: ["atuacao", "reflexos"],
+    skillChoices: ["acrobacia", "cavalgar", "conhecimento", "diplomacia", "enganacao", "furtividade", "iniciativa", "intuicao", "investigacao", "jogatina", "ladinagem", "luta", "misticismo", "nobreza", "percepcao", "pontaria", "vontade"],
+    skillChoiceCount: 6, proficiencies: ["Armas marciais"],
+    level1Features: lvl1(BARDO_FEATURES), features: BARDO_FEATURES, levels: BARDO_LEVELS, powers: BARDO_POWERS,
+    spellcasting: { tradition: "arcana", keyAttribute: "car", startingSpells: 2, schoolChoiceCount: 3, maxCircle: 4, circleLevel: SCHOOL_CIRCLES, learnsEvenLevelsOnly: true },
+    source: "JdA", page: 43,
   },
   {
-    id: "bucaneiro", name: "Bucaneiro", icon: "🏴‍☠️", description: "Um navegador inconsequente e galante, sempre em busca de ouro ou emoção.",
-    flavor: "Um aventureiro dos mares, ágil e carismático, que confia na audácia para sair de qualquer enrascada.",
+    id: "bucaneiro", name: "Bucaneiro", icon: "🏴‍☠️",
+    description: "Aventureiro dos mares, ousado e esquivo, que luta com audácia.",
+    flavor: "Confia na leal tripulação, na esperteza e na sorte para sair de qualquer enrascada.",
     pvBase: 16, pvPerLevel: 4, pmPerLevel: 3,
-    skillsFixed: ["luta|pontaria", "reflexos"], skillChoices: ["acrobacia", "atletismo", "atuacao", "enganacao", "fortitude", "furtividade", "iniciativa", "intimidacao", "jogatina", "oficio", "percepcao", "pilotagem"], skillChoiceCount: 4,
-    proficiencies: ["Armas marciais"],
-    level1Features: [
-      { name: "Audácia", description: "Quando faz um teste de perícia, você pode gastar 2 PM para receber um bônus igual ao seu modificador de Carisma no teste. Não pode ser usada em testes de ataque." },
-      { name: "Insolência", description: "Você soma seu bônus de Carisma na Defesa, limitado pelo seu nível. Exige liberdade de movimentos; não pode ser usada em armadura pesada ou na condição imóvel." },
-    ],
-    spellcasting: null,
+    skillsFixed: ["luta|pontaria", "reflexos"],
+    skillChoices: ["acrobacia", "atletismo", "atuacao", "enganacao", "fortitude", "furtividade", "iniciativa", "intimidacao", "jogatina", "luta", "oficio", "percepcao", "pilotagem", "pontaria"],
+    skillChoiceCount: 4, proficiencies: ["Armas marciais"],
+    level1Features: lvl1(BUCANEIRO_FEATURES), features: BUCANEIRO_FEATURES, levels: BUCANEIRO_LEVELS, powers: BUCANEIRO_POWERS,
+    spellcasting: null, source: "JdA", page: 46,
   },
   {
-    id: "cacador", name: "Caçador", icon: "🏹", description: "Um exterminador de monstros e mestre da sobrevivência em áreas selvagens.",
-    flavor: "Um especialista em rastrear e abater presas, à vontade tanto em florestas selvagens quanto caçando monstros.",
+    id: "cacador", name: "Caçador", icon: "🏹",
+    description: "Especialista em sobrevivência nos ermos e em abater presas.",
+    flavor: "Estuda, persegue e elimina a presa com paciência e astúcia.",
     pvBase: 16, pvPerLevel: 4, pmPerLevel: 4,
-    skillsFixed: ["luta|pontaria", "sobrevivencia"], skillChoices: ["adestramento", "atletismo", "cavalgar", "cura", "fortitude", "furtividade", "iniciativa", "investigacao", "oficio", "percepcao", "reflexos"], skillChoiceCount: 6,
-    proficiencies: ["Armas marciais", "Escudos"],
-    level1Features: [
-      { name: "Marca da Presa", description: "Você pode gastar uma ação de movimento e 1 PM para analisar uma criatura em alcance curto. Até o fim da cena, recebe +1d4 nas rolagens de dano contra essa criatura." },
-      { name: "Rastreador", description: "Você recebe +2 em Sobrevivência. Além disso, pode se mover com seu deslocamento normal enquanto rastreia, sem sofrer penalidades no teste." },
-    ],
-    spellcasting: null,
+    skillsFixed: ["luta|pontaria", "sobrevivencia"],
+    skillChoices: ["adestramento", "atletismo", "cavalgar", "cura", "fortitude", "furtividade", "iniciativa", "investigacao", "luta", "oficio", "percepcao", "pontaria", "reflexos"],
+    skillChoiceCount: 6, proficiencies: ["Armas marciais", "Escudos"],
+    level1Features: lvl1(CACADOR_FEATURES), features: CACADOR_FEATURES, levels: CACADOR_LEVELS, powers: CACADOR_POWERS,
+    spellcasting: null, source: "JdA", page: 49,
   },
   {
-    id: "cavaleiro", name: "Cavaleiro", icon: "🛡️", description: "Um combatente honrado, especializado em suportar dano e proteger os outros.",
-    flavor: "Um guerreiro disciplinado e honrado, que suporta os golpes do inimigo para proteger seus aliados.",
+    id: "cavaleiro", name: "Cavaleiro", icon: "🛡️",
+    description: "Combatente honrado que suporta golpes para proteger os outros.",
+    flavor: "Herdeiro da tradição da cavalaria, guiado por juramentos e código de conduta.",
     pvBase: 20, pvPerLevel: 5, pmPerLevel: 3,
-    skillsFixed: ["fortitude", "luta"], skillChoices: ["adestramento", "atletismo", "cavalgar", "diplomacia", "guerra", "iniciativa", "intimidacao", "nobreza", "percepcao", "vontade"], skillChoiceCount: 2,
-    proficiencies: ["Armas marciais", "Armaduras pesadas", "Escudos"],
-    level1Features: [
-      { name: "Código de Honra", description: "Você não pode atacar um oponente pelas costas (flanquear), caído, desprevenido ou incapaz de lutar. Se violar o código, perde todos os seus PM e só pode recuperá-los a partir do próximo dia." },
-      { name: "Baluarte", description: "Você pode gastar 1 PM para receber +2 na Defesa e nos testes de resistência até o início do seu próximo turno." },
-    ],
-    spellcasting: null,
+    skillsFixed: ["fortitude", "luta"],
+    skillChoices: ["adestramento", "atletismo", "cavalgar", "diplomacia", "guerra", "iniciativa", "intimidacao", "nobreza", "percepcao", "vontade"],
+    skillChoiceCount: 2, proficiencies: ["Armas marciais", "Armaduras pesadas", "Escudos"],
+    level1Features: lvl1(CAVALEIRO_FEATURES), features: CAVALEIRO_FEATURES, levels: CAVALEIRO_LEVELS, powers: CAVALEIRO_POWERS,
+    spellcasting: null, source: "JdA", page: 52,
   },
   {
-    id: "clerigo", name: "Clérigo", icon: "⚕️", description: "Servo de um dos deuses de Arton, usa poderes divinos para defender seus ideais.",
-    flavor: "Um devoto que canaliza o poder de seu deus maior em magia divina, obedecendo suas obrigações em troca de poderes concedidos.",
+    id: "clerigo", name: "Clérigo", icon: "⚕️",
+    description: "Sacerdote devoto que realiza milagres com magias divinas.",
+    flavor: "Agente terreno de um deus maior, treinado também em armaduras e escudos.",
     pvBase: 16, pvPerLevel: 4, pmPerLevel: 5,
-    skillsFixed: ["religiao", "vontade"], skillChoices: ["conhecimento", "cura", "diplomacia", "fortitude", "iniciativa", "intuicao", "luta", "misticismo", "nobreza", "oficio", "percepcao"], skillChoiceCount: 2,
-    proficiencies: ["Armaduras pesadas", "Escudos"],
-    level1Features: [
-      { name: "Devoto", description: "Você se torna devoto de um deus maior. Deve obedecer às Obrigações & Restrições de seu deus, mas em troca ganha os Poderes Concedidos dele. Como alternativa, pode cultuar o Panteão como um todo — sem Poder Concedido, mas com a única restrição de não usar armas cortantes ou perfurantes." },
-      { name: "Magias", description: "Você pode lançar magias divinas de 1º círculo. Começa com três magias de 1º círculo. Atributo-chave Sabedoria, somado ao total de PM." },
-    ],
-    spellcasting: { tradition: "divina", keyAttribute: "sab", startingSpells: 3 },
+    skillsFixed: ["religiao", "vontade"],
+    skillChoices: ["conhecimento", "cura", "diplomacia", "fortitude", "iniciativa", "intuicao", "luta", "misticismo", "nobreza", "oficio", "percepcao"],
+    skillChoiceCount: 2, proficiencies: ["Armaduras pesadas", "Escudos"],
+    level1Features: lvl1(CLERIGO_FEATURES), features: CLERIGO_FEATURES, levels: CLERIGO_LEVELS, powers: CLERIGO_POWERS,
+    spellcasting: { tradition: "divina", keyAttribute: "sab", startingSpells: 3, maxCircle: 5, circleLevel: FULL_CIRCLES, learnsEvenLevelsOnly: false },
     godChoice: { allowedGodIds: [], allowNone: true },
+    source: "JdA", page: 56,
   },
   {
-    id: "druida", name: "Druida", icon: "🌿", description: "Guardião do mundo natural e devoto das forças selvagens, naturais ou monstruosas.",
-    flavor: "Um devoto das forças da natureza que canaliza magia divina através de Allihanna, Megalokk ou Oceano.",
+    id: "druida", name: "Druida", icon: "🌿",
+    description: "Guardião do mundo selvagem, devoto de Allihanna, Megalokk ou Oceano.",
+    flavor: "Vive entre animais e plantas e pode assumir formas selvagens.",
     pvBase: 16, pvPerLevel: 4, pmPerLevel: 4,
-    skillsFixed: ["sobrevivencia", "vontade"], skillChoices: ["adestramento", "atletismo", "cavalgar", "conhecimento", "cura", "fortitude", "iniciativa", "intuicao", "luta", "misticismo", "oficio", "percepcao", "religiao"], skillChoiceCount: 4,
-    proficiencies: ["Escudos"],
-    level1Features: [
-      { name: "Devoto", description: "Você se torna devoto de uma divindade disponível para druidas (Allihanna, Megalokk ou Oceano), obedecendo suas Obrigações & Restrições em troca dos Poderes Concedidos." },
-      { name: "Empatia Selvagem", description: "Você pode se comunicar com animais por meio de linguagem corporal e vocalizações, usando Adestramento para mudar atitude e pedir favores." },
-      { name: "Magias", description: "Escolha três escolas de magia (escolha permanente). Pode lançar magias divinas de 1º círculo dessas escolas. Começa com duas magias de 1º círculo. Atributo-chave Sabedoria, somado ao total de PM." },
-    ],
-    spellcasting: { tradition: "divina", keyAttribute: "sab", startingSpells: 2, schoolChoiceCount: 3 },
+    skillsFixed: ["sobrevivencia", "vontade"],
+    skillChoices: ["adestramento", "atletismo", "cavalgar", "conhecimento", "cura", "fortitude", "iniciativa", "intuicao", "luta", "misticismo", "oficio", "percepcao", "religiao"],
+    skillChoiceCount: 4, proficiencies: ["Escudos"],
+    level1Features: lvl1(DRUIDA_FEATURES), features: DRUIDA_FEATURES, levels: DRUIDA_LEVELS, powers: DRUIDA_POWERS,
+    spellcasting: { tradition: "divina", keyAttribute: "sab", startingSpells: 2, schoolChoiceCount: 3, maxCircle: 4, circleLevel: SCHOOL_CIRCLES, learnsEvenLevelsOnly: true },
     godChoice: { allowedGodIds: ["allihanna", "megalokk", "oceano"], allowNone: false },
+    source: "JdA", page: 60,
   },
   {
-    id: "guerreiro", name: "Guerreiro", icon: "⚔️", description: "O especialista supremo em técnicas de combate com armas.",
-    flavor: "Um mestre absoluto das armas, capaz de golpes devastadores através de puro treino marcial.",
+    id: "guerreiro", name: "Guerreiro", icon: "⚔️",
+    description: "Especialista em técnicas de combate com armas.",
+    flavor: "Versátil e disciplinado: usa qualquer arma e estratégia para vencer a luta.",
     pvBase: 20, pvPerLevel: 5, pmPerLevel: 3,
-    skillsFixed: ["luta|pontaria", "fortitude"], skillChoices: ["adestramento", "atletismo", "cavalgar", "guerra", "iniciativa", "intimidacao", "oficio", "percepcao", "reflexos"], skillChoiceCount: 2,
-    proficiencies: ["Armas marciais", "Armaduras pesadas", "Escudos"],
-    level1Features: [
-      { name: "Ataque Especial", description: "Quando faz um ataque, pode gastar 1 PM para receber +4 no teste de ataque ou na rolagem de dano (pode dividir o bônus igualmente entre ataque e dano)." },
-    ],
-    spellcasting: null,
+    skillsFixed: ["luta|pontaria", "fortitude"],
+    skillChoices: ["adestramento", "atletismo", "cavalgar", "guerra", "iniciativa", "intimidacao", "luta", "oficio", "percepcao", "pontaria", "reflexos"],
+    skillChoiceCount: 2, proficiencies: ["Armas marciais", "Armaduras pesadas", "Escudos"],
+    level1Features: lvl1(GUERREIRO_FEATURES), features: GUERREIRO_FEATURES, levels: GUERREIRO_LEVELS, powers: GUERREIRO_POWERS,
+    spellcasting: null, source: "JdA", page: 64,
   },
   {
-    id: "inventor", name: "Inventor", icon: "⚙️", description: "Um ferreiro, alquimista ou engenhoqueiro, especializado em fabricar e usar itens.",
-    flavor: "Um gênio criativo que transforma engenhocas e alquimia em soluções para qualquer problema.",
+    id: "inventor", name: "Inventor", icon: "⚙️",
+    description: "Engenhoqueiro, alquimista ou ferreiro que resolve problemas com invenções.",
+    flavor: "Inconformado com o que existe, aplica ciência para criar itens e engenhocas.",
     pvBase: 12, pvPerLevel: 3, pmPerLevel: 4,
-    skillsFixed: ["oficio", "vontade"], skillChoices: ["conhecimento", "cura", "diplomacia", "fortitude", "iniciativa", "investigacao", "luta", "misticismo", "pilotagem", "pontaria", "percepcao"], skillChoiceCount: 4,
-    proficiencies: [],
-    level1Features: [
-      { name: "Engenhosidade", description: "Quando faz um teste de perícia, pode gastar 2 PM para receber um bônus igual ao seu modificador de Inteligência no teste. Não pode ser usada em testes de ataque." },
-      { name: "Protótipo", description: "Você começa o jogo com um item superior com uma modificação, ou 10 itens alquímicos, com preço total de até T$ 500." },
-    ],
-    spellcasting: null,
+    skillsFixed: ["oficio", "vontade"],
+    skillChoices: ["conhecimento", "cura", "diplomacia", "fortitude", "iniciativa", "investigacao", "luta", "misticismo", "oficio", "pilotagem", "percepcao", "pontaria"],
+    skillChoiceCount: 4, proficiencies: [],
+    level1Features: lvl1(INVENTOR_FEATURES), features: INVENTOR_FEATURES, levels: INVENTOR_LEVELS, powers: INVENTOR_POWERS,
+    spellcasting: null, source: "JdA", page: 67,
   },
   {
-    id: "ladino", name: "Ladino", icon: "🗡️", description: "Aventureiro cheio de truques, confiando mais em agilidade e esperteza que em força bruta.",
-    flavor: "Um especialista em explorar pontos fracos, ágil e versátil, que prospera na velocidade e na esperteza.",
+    id: "ladino", name: "Ladino", icon: "🗡️",
+    description: "Aventureiro furtivo, esperto e versátil, que explora pontos fracos.",
+    flavor: "Arrombamento, infiltração e golpes certeiros em quem está distraído.",
     pvBase: 12, pvPerLevel: 3, pmPerLevel: 4,
-    skillsFixed: ["ladinagem", "reflexos"], skillChoices: ["acrobacia", "atletismo", "atuacao", "cavalgar", "conhecimento", "diplomacia", "enganacao", "furtividade", "iniciativa", "intimidacao", "intuicao", "investigacao", "jogatina", "luta", "oficio", "percepcao", "pilotagem", "pontaria"], skillChoiceCount: 8,
-    proficiencies: [],
-    level1Features: [
-      { name: "Ataque Furtivo", description: "Uma vez por rodada, quando atinge um alvo desprevenido com ataque corpo a corpo ou em alcance curto, ou um alvo flanqueando, causa 1d6 pontos de dano adicional. Criaturas imunes a acertos críticos são imunes a ataques furtivos." },
-      { name: "Especialista", description: "Escolha um número de perícias treinadas igual ao seu bônus de Inteligência (mínimo 1). Ao testar uma dessas perícias, pode gastar 1 PM para dobrar seu bônus de treinamento (não em testes de ataque)." },
-    ],
-    spellcasting: null,
+    skillsFixed: ["ladinagem", "reflexos"],
+    skillChoices: ["acrobacia", "atletismo", "atuacao", "cavalgar", "conhecimento", "diplomacia", "enganacao", "furtividade", "iniciativa", "intimidacao", "intuicao", "investigacao", "jogatina", "luta", "oficio", "percepcao", "pilotagem", "pontaria"],
+    skillChoiceCount: 8, proficiencies: [],
+    level1Features: lvl1(LADINO_FEATURES), features: LADINO_FEATURES, levels: LADINO_LEVELS, powers: LADINO_POWERS,
+    spellcasting: null, source: "JdA", page: 72,
   },
   {
-    id: "lutador", name: "Lutador", icon: "🥊", description: "Um especialista em combate desarmado rústico e durão.",
-    flavor: "Um combatente que dispensa armas, confiando nos próprios punhos e na resistência do corpo.",
+    id: "lutador", name: "Lutador", icon: "🥊",
+    description: "Especialista em combate desarmado, resistente e perseverante.",
+    flavor: "Enfrenta o perigo com as próprias mãos, treinando à exaustão.",
     pvBase: 20, pvPerLevel: 5, pmPerLevel: 3,
-    skillsFixed: ["fortitude", "luta"], skillChoices: ["acrobacia", "adestramento", "atletismo", "enganacao", "furtividade", "iniciativa", "intimidacao", "oficio", "percepcao", "pontaria", "reflexos"], skillChoiceCount: 4,
-    proficiencies: [],
-    level1Features: [
-      { name: "Briga", description: "Ataques desarmados causam 1d6 pontos de dano e podem causar dano letal ou não letal sem penalidade (dano para criaturas Pequenas/Médias; ajusta um passo por categoria de tamanho diferente)." },
-      { name: "Golpe Relâmpago", description: "Quando usa a ação atacar para um ataque desarmado, pode gastar 1 PM para realizar um ataque desarmado adicional." },
-    ],
-    spellcasting: null,
+    skillsFixed: ["fortitude", "luta"],
+    skillChoices: ["acrobacia", "adestramento", "atletismo", "enganacao", "furtividade", "iniciativa", "intimidacao", "oficio", "percepcao", "pontaria", "reflexos"],
+    skillChoiceCount: 4, proficiencies: [],
+    level1Features: lvl1(LUTADOR_FEATURES), features: LUTADOR_FEATURES, levels: LUTADOR_LEVELS, powers: LUTADOR_POWERS,
+    spellcasting: null, source: "JdA", page: 75,
   },
   {
-    id: "nobre", name: "Nobre", icon: "👑", description: "Um membro da alta sociedade cujas principais armas são as palavras e o orgulho.",
-    flavor: "Um aristocrata que usa influência, carisma e recursos para se impor tanto na corte quanto no campo de batalha.",
+    id: "nobre", name: "Nobre", icon: "👑",
+    description: "Líder cuja influência, recursos e palavras são suas armas.",
+    flavor: "Organiza os outros, abre portas fechadas e inspira aliados.",
     pvBase: 16, pvPerLevel: 4, pmPerLevel: 4,
-    skillsFixed: ["diplomacia|intimidacao", "vontade"], skillChoices: ["adestramento", "atuacao", "cavalgar", "conhecimento", "enganacao", "fortitude", "guerra", "iniciativa", "intuicao", "investigacao", "jogatina", "luta", "nobreza", "oficio", "percepcao", "pontaria"], skillChoiceCount: 4,
-    proficiencies: ["Armas marciais", "Armaduras pesadas", "Escudos"],
-    level1Features: [
-      { name: "Autoconfiança", description: "Pode somar seu bônus de Carisma em vez de Destreza na Defesa (mas continua sem poder somar bônus de atributo na Defesa quando usa armadura pesada)." },
-      { name: "Espólio", description: "Você recebe um item à escolha com preço de até T$ 2.000." },
-      { name: "Orgulho", description: "Quando faz um teste de perícia, pode gastar PM (limitado pelo mod. de Carisma) para receber +2 no teste por PM gasto." },
-    ],
-    spellcasting: null,
+    skillsFixed: ["diplomacia|intimidacao", "vontade"],
+    skillChoices: ["adestramento", "atuacao", "cavalgar", "conhecimento", "diplomacia", "enganacao", "fortitude", "guerra", "iniciativa", "intimidacao", "intuicao", "investigacao", "jogatina", "luta", "nobreza", "oficio", "percepcao", "pontaria"],
+    skillChoiceCount: 4, proficiencies: ["Armas marciais", "Armaduras pesadas", "Escudos"],
+    level1Features: lvl1(NOBRE_FEATURES), features: NOBRE_FEATURES, levels: NOBRE_LEVELS, powers: NOBRE_POWERS,
+    spellcasting: null, source: "JdA", page: 78,
   },
   {
-    id: "paladino", name: "Paladino", icon: "🕊️", description: "Um campeão do bem e da ordem, o perfeito soldado dos deuses.",
-    flavor: "Um guerreiro sagrado que segue um rígido código de honra, abençoado por Carisma e devoção divina.",
+    id: "paladino", name: "Paladino", icon: "🕊️",
+    description: "Soldado do bem e da justiça, campeão dos deuses bondosos.",
+    flavor: "Segue um código rígido, cura pelas mãos e desfere golpes divinos.",
     pvBase: 20, pvPerLevel: 5, pmPerLevel: 3,
-    skillsFixed: ["luta", "vontade"], skillChoices: ["adestramento", "atletismo", "cavalgar", "cura", "diplomacia", "fortitude", "guerra", "iniciativa", "intuicao", "nobreza", "percepcao", "religiao"], skillChoiceCount: 2,
-    proficiencies: ["Armas marciais", "Armaduras pesadas", "Escudos"],
-    level1Features: [
-      { name: "Abençoado", description: "Soma seu bônus de Carisma ao seu total de pontos de mana no 1º nível. Torna-se devoto de uma divindade disponível para paladinos, obedecendo suas Obrigações & Restrições em troca dos Poderes Concedidos. Alternativa: \"paladino do bem\", sem deus e sem Poder Concedido, seguindo apenas o Código do Herói." },
-      { name: "Código do Herói", description: "Deve sempre manter sua palavra e nunca recusar um pedido de ajuda de alguém inocente. Nunca pode mentir, trapacear ou roubar. Se violar o código, perde todos os seus PM até o próximo dia." },
-      { name: "Golpe Divino", description: "Ao fazer um ataque corpo a corpo, pode gastar 2 PM para somar o bônus de Carisma no teste de ataque e causar +1d8 na rolagem de dano." },
-    ],
+    skillsFixed: ["luta", "vontade"],
+    skillChoices: ["adestramento", "atletismo", "cavalgar", "cura", "diplomacia", "fortitude", "guerra", "iniciativa", "intuicao", "nobreza", "percepcao", "religiao"],
+    skillChoiceCount: 2, proficiencies: ["Armas marciais", "Armaduras pesadas", "Escudos"],
+    level1Features: lvl1(PALADINO_FEATURES), features: PALADINO_FEATURES, levels: PALADINO_LEVELS, powers: PALADINO_POWERS,
     spellcasting: null,
-    godChoice: { allowedGodIds: [], allowNone: true },
+    godChoice: { allowedGodIds: ["azgher", "khalmyr", "lena", "lin-wu", "marah", "tanna-toh", "thyatis", "valkaria"], allowNone: true },
+    source: "JdA", page: 81,
   },
 ];
 
 export const CLASS_BY_ID: Record<string, TormentaClass> = Object.fromEntries(
   CLASSES.map((c) => [c.id, c]),
 );
+
+type ClassRef = TormentaClass | string;
+const resolve = (c: ClassRef): TormentaClass | undefined => (typeof c === "string" ? CLASS_BY_ID[c] : c);
+
+// PV máximo: no 1º nível, PV inicial + Con; em cada nível seguinte, PV/nível + Con
+// (mínimo 1 por nível — "sempre ganha pelo menos 1 PV ao subir de nível", pág. 34).
+// `con` é o VALOR do atributo (JdA não usa modificador).
+export function pvMax(classe: ClassRef, nivel: number, con: number): number {
+  const cls = resolve(classe);
+  if (!cls || nivel < 1) return 1;
+  let total = Math.max(1, cls.pvBase + con);
+  for (let l = 2; l <= nivel; l++) total += Math.max(1, cls.pvPerLevel + con);
+  return total;
+}
+
+// PM máximo: PM por nível x nível + atributo-chave (valor direto; 0 para
+// não conjuradores). Bônus pontuais (Paladino: + Carisma no 1º nível; poderes
+// como Poder Mágico e Vontade de Ferro) entram em `extra`, calculados pela ficha.
+export function pmMax(classe: ClassRef, nivel: number, atributoChave = 0, extra = 0): number {
+  const cls = resolve(classe);
+  if (!cls || nivel < 1) return 0;
+  return Math.max(0, cls.pmPerLevel * nivel + atributoChave + extra);
+}
+
+// Total de perícias treinadas na criação: as da classe + Inteligência (mín. 0).
+export function totalPericiasTreinadas(classe: ClassRef, inteligencia: number): number {
+  const cls = resolve(classe);
+  if (!cls) return 0;
+  return cls.skillChoiceCount + Math.max(0, inteligencia);
+}

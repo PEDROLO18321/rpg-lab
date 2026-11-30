@@ -11,6 +11,8 @@ interface Vital { label: string; current: number; max: number; temp: number }
 interface Attr { label: string; value: number; detail?: string }
 interface Stat { label: string; value: string }
 interface Skill { name: string; detail: string }
+interface ListItem { name: string; detail?: string }
+interface List { title: string; items: ListItem[] }
 
 interface PartySheet {
   id: string;
@@ -23,6 +25,8 @@ interface PartySheet {
   attrs: Attr[];
   stats: Stat[];
   skills: Skill[];
+  /** Poderes, magias, armas... Opcional para respostas antigas do servidor. */
+  lists?: List[];
   conditions: string[];
   notes: string | null;
 }
@@ -38,7 +42,9 @@ const panel: React.CSSProperties = {
   background: "var(--surface)",
   border: "1px solid var(--border)",
   borderRadius: "var(--radius-xl)",
-  padding: 20,
+  padding: "clamp(12px, 4vw, 20px)",
+  minWidth: 0,
+  overflowWrap: "anywhere",
 };
 
 const label: React.CSSProperties = {
@@ -110,7 +116,7 @@ function SheetCard({
           </p>
         </div>
 
-        <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
           <button
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
@@ -139,7 +145,7 @@ function SheetCard({
       </header>
 
       {sheet.vitals.length > 0 && (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 14, marginTop: 16 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(140px, 100%), 1fr))", gap: 14, marginTop: 16 }}>
           {sheet.vitals.map((v) => <VitalBar key={v.label} vital={v} accent={accent} />)}
         </div>
       )}
@@ -164,7 +170,7 @@ function SheetCard({
       <div id={detailId} hidden={!open} style={{ marginTop: 18, display: "flex", flexDirection: "column", gap: 18 }}>
         <section>
           <h4 style={{ ...label, marginBottom: 8 }}>Atributos</h4>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(92px, 1fr))", gap: 8 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(92px, 100%), 1fr))", gap: 8 }}>
             {sheet.attrs.map((a) => (
               <div
                 key={a.label}
@@ -184,7 +190,7 @@ function SheetCard({
         {sheet.stats.length > 0 && (
           <section>
             <h4 style={{ ...label, marginBottom: 8 }}>Estatísticas</h4>
-            <dl style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 8, margin: 0 }}>
+            <dl style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(150px, 100%), 1fr))", gap: 8, margin: 0 }}>
               {sheet.stats.map((s) => (
                 <div key={s.label} style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: "0.8rem" }}>
                   <dt style={{ color: "var(--text-muted)" }}>{s.label}</dt>
@@ -213,6 +219,27 @@ function SheetCard({
             </ul>
           </section>
         )}
+
+        {(sheet.lists ?? []).map((l) => (
+          <section key={l.title}>
+            <h4 style={{ ...label, marginBottom: 8 }}>{l.title} ({l.items.length})</h4>
+            <ul style={{ display: "flex", flexDirection: "column", gap: 4, listStyle: "none", padding: 0, margin: 0 }}>
+              {l.items.map((it, i) => (
+                <li
+                  key={`${it.name}-${i}`}
+                  style={{
+                    display: "flex", flexWrap: "wrap", justifyContent: "space-between", columnGap: 10, rowGap: 2,
+                    padding: "6px 10px", borderRadius: "var(--radius)", fontSize: "0.8rem",
+                    background: "var(--surface-2)", border: "1px solid var(--border)", minWidth: 0,
+                  }}
+                >
+                  <span style={{ color: "var(--text)", fontWeight: 600, minWidth: 0 }}>{it.name}</span>
+                  {it.detail && <span style={{ color: "var(--text-subtle)", fontSize: "0.72rem", minWidth: 0 }}>{it.detail}</span>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
 
         {sheet.notes && (
           <section>

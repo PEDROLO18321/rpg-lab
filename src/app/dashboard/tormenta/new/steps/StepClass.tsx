@@ -1,7 +1,6 @@
 "use client";
 
 import { CLASSES, CLASS_BY_ID } from "@/lib/tormenta/classes";
-import { GODS } from "@/lib/tormenta/gods";
 import { MAGIC_SCHOOLS } from "@/lib/tormenta/spells";
 import { SKILL_BY_ID } from "@/lib/tormenta/data";
 import type { WizardData } from "../CharacterWizard";
@@ -12,7 +11,6 @@ interface Props {
   classId: string | null;
   pathId: string | null;
   schoolsChosen: string[];
-  godId: string | null;
   onChange: (p: Partial<WizardData>) => void;
 }
 
@@ -21,29 +19,24 @@ function skillLabel(id: string): string {
   return SKILL_BY_ID[id]?.name ?? id;
 }
 
-export function StepClass({ classId, pathId, schoolsChosen, godId, onChange }: Props) {
+export function StepClass({ classId, pathId, schoolsChosen, onChange }: Props) {
   const cls = classId ? CLASS_BY_ID[classId] : undefined;
 
   function pick(id: string) {
     if (classId === id) return;
-    onChange({ classId: id, pathId: "", schoolsChosen: [], godId: null, classFixedChoice: {}, classSkillChoices: [] });
+    onChange({ classId: id, pathId: "", schoolsChosen: [], godId: null, grantedPowerChoices: [], classFixedChoice: {}, classSkillChoices: [], selectedSpells: [] });
   }
 
   function toggleSchool(school: string) {
     if (!cls?.spellcasting?.schoolChoiceCount) return;
     const chosen = schoolsChosen.includes(school);
-    if (chosen) onChange({ schoolsChosen: schoolsChosen.filter((s) => s !== school) });
-    else if (schoolsChosen.length < cls.spellcasting.schoolChoiceCount) onChange({ schoolsChosen: [...schoolsChosen, school] });
+    if (chosen) onChange({ schoolsChosen: schoolsChosen.filter((s) => s !== school), selectedSpells: [] });
+    else if (schoolsChosen.length < cls.spellcasting.schoolChoiceCount) onChange({ schoolsChosen: [...schoolsChosen, school], selectedSpells: [] });
   }
-
-  const eligibleGods = cls?.godChoice
-    ? GODS.filter((g) => (cls.spellcasting?.tradition === "divina" || cls.id === "paladino") && (cls.id === "clerigo" ? g.clericAllowed : cls.id === "paladino" ? g.paladinAllowed : true))
-        .filter((g) => cls.godChoice!.allowedGodIds.length === 0 || cls.godChoice!.allowedGodIds.includes(g.id))
-    : [];
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-      <Intro title="Classe" text="A classe define seu papel: PV, PM, perícias e habilidades. Tormenta 20 tem 14 classes." />
+      <Intro title="Classe" text="A classe define seu papel: PV, PM, perícias e habilidades. Tormenta 20 tem 14 classes. A devoção a um deus vem no próximo passo." />
 
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         {CLASSES.map((c) => {
@@ -63,8 +56,8 @@ export function StepClass({ classId, pathId, schoolsChosen, godId, onChange }: P
               {isSel && (
                 <div style={{ padding: "0 20px 20px", display: "flex", flexDirection: "column", gap: 16, borderTop: "1px solid var(--border)", paddingTop: 16 }}>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                    <Stat label="PV" value={`${c.pvBase} + Con`} sub={`+${c.pvPerLevel}+Con / nível`} />
-                    <Stat label="PM" value={`${c.pmPerLevel}/nível`} sub={c.spellcasting ? "+ atributo-chave" : "—"} />
+                    <Stat label="PV" value={`${c.pvBase} + Con`} sub={`+${c.pvPerLevel} + Con / nível`} />
+                    <Stat label="PM" value={`${c.pmPerLevel}/nível`} sub={c.spellcasting ? "+ atributo-chave" : c.id === "paladino" ? "+ Carisma (Abençoado)" : "—"} />
                   </div>
 
                   <Block title="Perícias fixas">
@@ -97,7 +90,7 @@ export function StepClass({ classId, pathId, schoolsChosen, godId, onChange }: P
                         {c.paths.map((p) => {
                           const sel = pathId === p.id;
                           return (
-                            <button key={p.id} onClick={() => onChange({ pathId: p.id })}
+                            <button key={p.id} onClick={() => onChange({ pathId: p.id, selectedSpells: [] })}
                               style={{ textAlign: "left", padding: "10px 14px", background: sel ? ACCENT_DIM : "var(--surface-2)", border: `1px solid ${sel ? ACCENT : "var(--border)"}`, borderRadius: "var(--radius-lg)", cursor: "pointer" }}>
                               <p style={{ fontSize: "0.85rem", fontWeight: 700, color: sel ? ACCENT_LIGHT : "var(--text)" }}>{p.name}</p>
                               <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginTop: 2 }}>{p.description}</p>
@@ -109,7 +102,7 @@ export function StepClass({ classId, pathId, schoolsChosen, godId, onChange }: P
                   )}
 
                   {c.spellcasting?.schoolChoiceCount && (
-                    <Block title={`Escolas de Magia (${schoolsChosen.length}/${c.spellcasting.schoolChoiceCount})`}>
+                    <Block title={`Escolas de Magia (${schoolsChosen.length}/${c.spellcasting.schoolChoiceCount}) — escolha permanente`}>
                       <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                         {MAGIC_SCHOOLS.map((s) => {
                           const sel = schoolsChosen.includes(s);
@@ -125,28 +118,6 @@ export function StepClass({ classId, pathId, schoolsChosen, godId, onChange }: P
                     </Block>
                   )}
 
-                  {c.godChoice && (
-                    <Block title="Devoto de">
-                      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                        {c.godChoice.allowNone && (
-                          <button onClick={() => onChange({ godId: null })}
-                            style={{ textAlign: "left", padding: "8px 12px", background: godId === null ? ACCENT_DIM : "var(--surface-2)", border: `1px solid ${godId === null ? ACCENT : "var(--border)"}`, borderRadius: "var(--radius-lg)", cursor: "pointer", fontSize: "0.82rem", color: godId === null ? ACCENT_LIGHT : "var(--text)" }}>
-                            Nenhum deus específico (Panteão / paladino do bem)
-                          </button>
-                        )}
-                        {eligibleGods.map((g) => {
-                          const sel = godId === g.id;
-                          return (
-                            <button key={g.id} onClick={() => onChange({ godId: g.id })}
-                              style={{ textAlign: "left", padding: "8px 12px", background: sel ? ACCENT_DIM : "var(--surface-2)", border: `1px solid ${sel ? ACCENT : "var(--border)"}`, borderRadius: "var(--radius-lg)", cursor: "pointer" }}>
-                              <p style={{ fontSize: "0.82rem", fontWeight: 700, color: sel ? ACCENT_LIGHT : "var(--text)" }}>{g.name} — {g.title}</p>
-                              <p style={{ fontSize: "0.74rem", color: "var(--text-muted)", marginTop: 1 }}>{g.edict}</p>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </Block>
-                  )}
                 </div>
               )}
             </div>

@@ -3,18 +3,19 @@
 import "../tormenta-responsive.css";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ATTR_KEYS, ATTR_ABBR, ATTR_LABEL, attrMod, type AttrKey, type TormentaAttrs } from "@/lib/tormenta/data";
+import { ATTR_KEYS, ATTR_ABBR, ATTR_LABEL, type AttrKey, type TormentaAttrs } from "@/lib/tormenta/data";
 import { CLASS_BY_ID } from "@/lib/tormenta/classes";
 import { resolveKeyAttribute } from "@/lib/tormenta/creation";
 import {
-  buildLevelUpPlan, casterProgressionFor, maxCircleAtLevel, computePvMax, computePmMax,
+  buildLevelUpPlan, computePvMax, computePmMax, canIncreaseAttribute, patamarDoNivel,
   nextAttributeIncreaseAmount, type ChosenPower,
 } from "@/lib/tormenta/leveling";
 import { parseJsonField } from "@/lib/characterTransfer";
 import { useEscapeKey } from "@/lib/useEscapeKey";
 import { getAvailablePowers, getFeaturesAtLevel, type PowerCategory } from "@/lib/tormenta/powers/registry";
-import { ARMOR_BY_ID, computeTormentaDefense } from "@/lib/tormenta/items";
-import { SPELLS } from "@/lib/tormenta/spells";
+import { computeTormentaDefense } from "@/lib/tormenta/items";
+import { maxSpellCircle } from "@/lib/tormenta/spells";
+import { equippedArmor, findPower, learnableSpells, unmetRequirements } from "@/lib/tormenta/sheetRules";
 
 const ACCENT       = "#a01818";
 const ACCENT_LIGHT = "#d56c6c";
@@ -54,15 +55,9 @@ export function LevelUpModal({ character, onClose }: { character: AnyChar; onClo
   // Precisa ficar acima do `return` de nível máximo: hooks têm de rodar em toda
   // renderização, na mesma ordem. O caso `plan === null` é tratado aqui dentro.
   const eligibleSpells = useMemo(() => {
-    if (!plan || !cls.spellcasting || plan.spellsGained === 0) return [];
-    const progression = casterProgressionFor(cls);
-    const circle = progression ? maxCircleAtLevel(progression, plan.toLevel) : 1;
-    return SPELLS.filter((sp) =>
-      sp.tradition === cls.spellcasting!.tradition &&
-      sp.circle <= circle &&
-      (!cls.spellcasting!.schoolChoiceCount || schoolsChosen.includes(sp.school)) &&
-      !spellsKnown.includes(sp.id),
-    );
+    if (!plan || plan.spellsGained === 0) return [];
+    // Tradição da classe + universais, até o círculo do novo nível.
+    return learnableSpells(cls.id, plan.toLevel, schoolsChosen, spellsKnown);
   }, [cls, plan, schoolsChosen, spellsKnown]);
 
   if (!plan) {
@@ -84,25 +79,31 @@ export function LevelUpModal({ character, onClose }: { character: AnyChar; onClo
   const newAttrs: TormentaAttrs = { ...currentAttrs };
   if (isAttrIncrease && attrKey && attrAmount) newAttrs[attrKey] = newAttrs[attrKey] + attrAmount;
 
-  const conMod = attrMod(newAttrs.con);
+  // JdA: o valor do atributo entra direto.
   const spellKeyAttr = resolveKeyAttribute(cls.id, sheet.path);
-  const keyAttrMod = spellKeyAttr ? attrMod(newAttrs[spellKeyAttr]) : 0;
-  const newPvMax = computePvMax(cls.id, plan.toLevel, conMod);
-  const newPmMax = computePmMax(cls.id, plan.toLevel, keyAttrMod);
+  const newPvMax = computePvMax(cls.id, plan.toLevel, newAttrs.con);
+  const newPmMax = computePmMax(cls.id, plan.toLevel, spellKeyAttr ? newAttrs[spellKeyAttr] : 0);
   const dPv = newPvMax - sheet.pvMax;
   const dPm = newPmMax - sheet.pmMax;
 
-  const armorId = equipment.find((e) => ARMOR_BY_ID[e]?.category === "leve" || ARMOR_BY_ID[e]?.category === "pesada") ?? null;
-  const shieldId = equipment.find((e) => ARMOR_BY_ID[e]?.category === "escudo") ?? null;
-  const newDefense = computeTormentaDefense(attrMod(newAttrs.des), armorId, shieldId);
+  const { armorId, shieldId } = equippedArmor(equipment);
+  const newDefense = computeTormentaDefense(newAttrs.des, armorId, shieldId);
   const dDefense = newDefense - sheet.defense;
 
   const fixedFeatures = getFeaturesAtLevel(cls.id, plan.toLevel);
 
-  const prog = cls.spellcasting ? casterProgressionFor(cls) : null;
-  const maxCircle = prog ? maxCircleAtLevel(prog, plan.toLevel) : 1;
+  const maxCircle = maxSpellCircle(cls.id, plan.toLevel);
+  const patamar = patamarDoNivel(plan.toLevel);
 
-  const ownedIds = new Set(existingPowers.map((p) => p.id));
+  const ownedIds = new Set(existingPowers.flatMap((p) => [p.id, findPower(p)?.id ?? p.id]));
+  const reqCtx = {
+    attrs: currentAttrs,
+    trained: parse<Record<string, boolean>>(sheet.skills, {}),
+    level: plan.toLevel,
+    owned: existingPowers,
+    godId: sheet.godId ?? null,
+  };
+  const unmetOf = (p: (typeof available)[number]) => (p.special === "attribute-increase" ? [] : unmetRequirements(p, reqCtx));
   const categories: (PowerCategory | "todos")[] = ["todos", "classe", "combate", "destino", "magia", "tormenta", "concedido"];
   const visiblePowers = available.filter((p) => {
     if (category !== "todos" && p.category !== category) return false;
@@ -111,7 +112,7 @@ export function LevelUpModal({ character, onClose }: { character: AnyChar; onClo
     return repeatable || !ownedIds.has(p.id);
   });
 
-  const powerOK = !!chosenPower && (!isAttrIncrease || !!attrKey);
+  const powerOK = !!chosenPower && unmetOf(chosenPower).length === 0 && (!isAttrIncrease || (!!attrKey && canIncreaseAttribute(existingPowers, attrKey, plan.toLevel)));
   const spellsOK = spellPicks.length === plan.spellsGained;
   const canConfirm = powerOK && spellsOK && !saving;
 
@@ -139,7 +140,7 @@ export function LevelUpModal({ character, onClose }: { character: AnyChar; onClo
 
   return (
     <Overlay onClose={onClose}>
-      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12 }}>
+      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
         <h2 style={titleStyle}>Subir de Nível · {cls.name}</h2>
         <span style={{ fontSize: "1.1rem", fontWeight: 800, color: ACCENT_LIGHT, fontFamily: "var(--font-cinzel), serif" }}>
           {plan.fromLevel}º → {plan.toLevel}º
@@ -177,13 +178,17 @@ export function LevelUpModal({ character, onClose }: { character: AnyChar; onClo
             <FilterChip key={c} label={CATEGORY_LABEL[c]} on={category === c} onClick={() => setCategory(c)} />
           ))}
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 8, maxHeight: 300, overflowY: "auto" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(240px, 100%), 1fr))", gap: 8, maxHeight: 300, overflowY: "auto" }}>
           {visiblePowers.map((p) => {
             const on = powerId === p.id;
+            const unmet = unmetOf(p);
+            const locked = unmet.length > 0;
             return (
-              <button key={p.id} onClick={() => { setPowerId(p.id); if (p.special !== "attribute-increase") setAttrKey(null); }} style={cardBtn(on)}>
+              <button key={p.id} disabled={locked} onClick={() => { setPowerId(p.id); if (p.special !== "attribute-increase") setAttrKey(null); }}
+                style={{ ...cardBtn(on), minWidth: 0, opacity: locked ? 0.5 : 1, cursor: locked ? "not-allowed" : "pointer" }}>
                 <p style={{ fontSize: "0.82rem", fontWeight: 700, color: on ? ACCENT_LIGHT : "var(--text)" }}>{p.name}</p>
                 {p.prerequisite !== "—" && <p style={{ fontSize: "0.64rem", color: "#c9941f", marginTop: 2 }}>Pré-req: {p.prerequisite}</p>}
+                {locked && <p style={{ fontSize: "0.64rem", color: "#ff8a8a", marginTop: 2 }}>Falta: {unmet.join(", ")}</p>}
                 <p style={{ fontSize: "0.7rem", color: "var(--text-subtle)", lineHeight: 1.45, marginTop: 3 }}>{p.description}</p>
               </button>
             );
@@ -193,13 +198,16 @@ export function LevelUpModal({ character, onClose }: { character: AnyChar; onClo
       </Group>
 
       {isAttrIncrease && (
-        <Group label={`Atributo (+${attrAmount ?? 2})`} hint="Escolha o atributo que recebe o aumento.">
+        <Group label={`Atributo (+${attrAmount ?? 1})`} hint={`Escolha o atributo que recebe +1. Cada atributo só pode ser aumentado uma vez por patamar (este é o ${patamar}º).`}>
           <div className="tm-attr-grid-6" style={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: 8 }}>
             {ATTR_KEYS.map((k) => {
               const on = attrKey === k;
               const amt = nextAttributeIncreaseAmount(existingPowers, k);
+              const allowed = canIncreaseAttribute(existingPowers, k, plan.toLevel);
               return (
-                <button key={k} onClick={() => setAttrKey(k)} style={{ ...cardBtn(on), textAlign: "center" }}>
+                <button key={k} disabled={!allowed} onClick={() => setAttrKey(k)}
+                  title={allowed ? undefined : `${ATTR_LABEL[k]} já aumentada neste patamar`}
+                  style={{ ...cardBtn(on), textAlign: "center", minWidth: 0, opacity: allowed ? 1 : 0.4, cursor: allowed ? "pointer" : "not-allowed" }}>
                   <p style={{ fontSize: "0.62rem", color: "var(--text-subtle)", fontWeight: 700 }}>{ATTR_ABBR[k]}</p>
                   <p style={{ fontSize: "1.1rem", fontWeight: 800, color: on ? ACCENT_LIGHT : "var(--text)", fontFamily: "var(--font-cinzel), serif" }}>
                     {currentAttrs[k]}{on ? `→${currentAttrs[k] + amt}` : ""}
@@ -221,9 +229,9 @@ export function LevelUpModal({ character, onClose }: { character: AnyChar; onClo
               return (
                 <button key={sp.id} disabled={full} onClick={() => setSpellPicks(on ? spellPicks.filter((x) => x !== sp.id) : [...spellPicks, sp.id])}
                   style={{ ...cardBtn(on), opacity: full ? 0.5 : 1, cursor: full ? "default" : "pointer" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
                     <span style={{ fontSize: "0.82rem", fontWeight: 700, color: on ? ACCENT_LIGHT : "var(--text)" }}>{sp.name}</span>
-                    <span style={{ fontSize: "0.66rem", color: "var(--text-subtle)" }}>{sp.school} · {sp.circle}º</span>
+                    <span style={{ fontSize: "0.66rem", color: "var(--text-subtle)" }}>{sp.school} · {sp.circle}º{sp.tradition === "universal" ? " · universal" : ""}</span>
                   </div>
                   <p style={{ fontSize: "0.7rem", color: "var(--text-subtle)", marginTop: 2 }}>{sp.description}</p>
                 </button>
@@ -250,8 +258,8 @@ function Overlay({ children, onClose }: { children: React.ReactNode; onClose: ()
   useEscapeKey(true, onClose);
 
   return (
-    <div role="presentation" onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 100, background: "rgba(3,5,10,0.78)", backdropFilter: "blur(8px)", display: "flex", alignItems: "flex-start", justifyContent: "center", padding: "40px 16px", overflowY: "auto" }}>
-      <div role="presentation" onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 780, background: "var(--surface)", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-xl)", padding: "24px 26px", display: "flex", flexDirection: "column", gap: 18, boxShadow: "0 24px 70px rgba(0,0,0,0.6)" }}>
+    <div role="presentation" onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 100, background: "rgba(3,5,10,0.78)", backdropFilter: "blur(8px)", display: "flex", alignItems: "flex-start", justifyContent: "center", padding: "40px 12px", overflowY: "auto" }}>
+      <div role="presentation" onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 780, background: "var(--surface)", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-xl)", padding: "24px clamp(14px, 4vw, 26px)", minWidth: 0, display: "flex", flexDirection: "column", gap: 18, boxShadow: "0 24px 70px rgba(0,0,0,0.6)" }}>
         {children}
       </div>
     </div>

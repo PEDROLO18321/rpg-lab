@@ -8,7 +8,7 @@
 import { ATTRIBUTE_INCREASE_POWER, type Power } from "./types";
 import { COMBAT_POWERS } from "./combat";
 import { DESTINY_POWERS, MAGIC_POWERS, TORMENTA_POWERS } from "./destinyMagicTormenta";
-import { GRANTED_POWERS } from "./granted";
+import { GRANTED_POWER_LIST } from "./granted";
 import {
   ARCANISTA_LEVELS, ARCANISTA_POWERS, ARCANISTA_FEATURES,
   BARBARO_LEVELS, BARBARO_POWERS, BARBARO_FEATURES,
@@ -39,7 +39,7 @@ export const GENERAL_POWERS: Power[] = [
   ...DESTINY_POWERS,
   ...MAGIC_POWERS,
   ...TORMENTA_POWERS,
-  ...GRANTED_POWERS,
+  ...GRANTED_POWER_LIST,
 ];
 
 const CLASS_POWERS: Record<string, Power[]> = {

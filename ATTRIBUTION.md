@@ -26,20 +26,20 @@ Arquivos derivados do SRD 5.1: `src/lib/dnd/races.ts`, `classes.ts`,
 Nada fora do SRD 5.1 é reproduzido — subclasses, magias e monstros exclusivos
 dos livros fechados (*Player's Handbook*, *Xanathar's*, *Tasha's*) não constam.
 
-## Tormenta 20 — conteúdo aberto da Jambô Editora
+## Tormenta 20 — Jambô Editora
 
-Regras e listas transcritas do conteúdo aberto publicado pela Jambô Editora.
-Arquivos: `src/lib/tormenta/` (raças, classes, origens, magias, poderes,
-condições, itens) e `officialBestiary.json`.
+Fontes: *Tormenta20 — Livro Básico, edição Jogo do Ano* e o suplemento
+*Ameaças de Arton*. Arquivos: `src/lib/tormenta/` (raças, classes, origens,
+deuses, poderes, magias, condições, itens) e `officialBestiary.json`.
 
-O bestiário guarda o **bloco de estatísticas** de cada criatura — ND, tamanho,
-alinhamento, iniciativa, sentidos, CA, PV, resistências, deslocamento, ataques,
-atributos, perícias, habilidades especiais e tesouro. O texto descritivo que
-acompanha cada verbete no livro (prosa ambiental e citações de personagem) foi
-**removido** e não é distribuído.
+Só entra conteúdo mecânico: nomes, números, fórmulas, pré-requisitos e o efeito
+funcional. Descrições de magias, aprimoramentos, raças, classes e poderes são
+**paráfrases curtas com palavras próprias**. O bestiário guarda o **bloco de
+estatísticas** de cada criatura; o parágrafo descritivo de abertura de cada
+verbete não é distribuído. Uso acadêmico, sem fins lucrativos.
 
-Tormenta 20 é marca registrada da Jambô Editora. Este trabalho não é afiliado
-nem endossado pela editora.
+Tormenta é marca registrada da Jambô Editora. Este trabalho não é afiliado nem
+endossado pela editora.
 
 ## Ordem Paranormal
 

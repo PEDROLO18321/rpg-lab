@@ -1,290 +1,51 @@
-// ─── TORMENTA 20 — Poderes de Combate (Capítulo 2, pág. 124-129) ─────────────
+// ─── TORMENTA 20 (JdA) — Poderes de Combate (cap. 2, pág. 124–128) ──────────
+// Descrições parafraseadas; pré-requisitos estruturados em `req` (ids de poder
+// em `powers`, perícias treinadas em `skills`, valor mínimo de atributo em `attrs`).
+import { gp } from "./build";
 import type { Power } from "./types";
 
+const c = (name: string, description: string, prerequisite?: string, req?: Power["req"]) =>
+  gp("combate", name, description, prerequisite, req);
+
 export const COMBAT_POWERS: Power[] = [
-  {
-    id: "acuidade-com-arma",
-    name: "Acuidade com Arma",
-    category: "combate",
-    prerequisite: "Des 13",
-    description:
-      "Quando usa uma arma leve de corpo a corpo ou uma arma de arremesso, você pode usar seu modificador de Destreza em vez de Força nos testes de ataque e rolagens de dano.",
-  },
-  {
-    id: "arma-secundaria-grande",
-    name: "Arma Secundária Grande",
-    category: "combate",
-    prerequisite: "Estilo de Duas Armas",
-    description:
-      "Você pode usar duas armas de uma mão com o poder Estilo de Duas Armas.",
-  },
-  {
-    id: "arremesso-potente",
-    name: "Arremesso Potente",
-    category: "combate",
-    prerequisite: "For 13, Estilo de Arremesso",
-    description:
-      "Quando usa uma arma de arremesso, você pode usar seu modificador de Força em vez de Destreza nos testes de ataque. Se você possuir o poder Ataque Poderoso, poderá usá-lo com armas de arremesso.",
-  },
-  {
-    id: "ataque-pesado",
-    name: "Ataque Pesado",
-    category: "combate",
-    prerequisite: "Estilo de Duas Mãos",
-    description:
-      "Quando faz um ataque corpo a corpo com uma arma de duas mãos, você pode pagar 1 PM. Se fizer isso e acertar o ataque, além do dano você faz uma manobra derrubar ou empurrar contra o alvo como uma ação livre (use o resultado do ataque como o teste de manobra).",
-  },
-  {
-    id: "ataque-poderoso",
-    name: "Ataque Poderoso",
-    category: "combate",
-    prerequisite: "For 13",
-    description:
-      "Declare que está usando este poder antes de fazer um ataque corpo a corpo. Você sofre –2 no teste de ataque, mas recebe +5 na rolagem de dano.",
-  },
-  {
-    id: "ataque-preciso",
-    name: "Ataque Preciso",
-    category: "combate",
-    prerequisite: "Estilo de Uma Arma",
-    description:
-      "Se estiver usando uma arma corpo a corpo em uma das mãos e nada na outra, você recebe +2 na margem de ameaça e +1 no multiplicador de crítico.",
-  },
-  {
-    id: "bloqueio-com-escudo",
-    name: "Bloqueio com Escudo",
-    category: "combate",
-    prerequisite: "Estilo de Arma e Escudo",
-    description:
-      "Quando é atingido por um ataque, habilidade ou magia, você pode gastar 1 PM para receber resistência a dano contra este ataque igual ao bônus na Defesa que seu escudo fornece. Você só pode usar este poder se estiver usando um escudo.",
-  },
-  {
-    id: "carga-de-cavalaria",
-    name: "Carga de Cavalaria",
-    category: "combate",
-    prerequisite: "Ginete",
-    description:
-      "Quando faz uma investida montada, você causa +2d8 pontos de dano. Além disso, pode continuar se movendo depois do ataque. Você deve se mover em linha reta e seu movimento máximo ainda é o dobro do seu deslocamento.",
-  },
-  {
-    id: "combate-defensivo",
-    name: "Combate Defensivo",
-    category: "combate",
-    prerequisite: "Int 13",
-    description:
-      "Quando usa a ação atacar, você pode usar este poder. Se fizer isso, até seu próximo turno, sofre –2 em todos os testes de ataque, mas recebe +5 na Defesa.",
-  },
-  {
-    id: "derrubar-aprimorado",
-    name: "Derrubar Aprimorado",
-    category: "combate",
-    prerequisite: "Combate Defensivo",
-    description:
-      "Você recebe +2 em testes de ataque para derrubar. Quando derruba uma criatura com essa manobra, pode gastar 1 PM para fazer um ataque extra contra ela.",
-  },
-  {
-    id: "desarmar-aprimorado",
-    name: "Desarmar Aprimorado",
-    category: "combate",
-    prerequisite: "Combate Defensivo",
-    description:
-      'Você recebe +2 em testes de ataque para desarmar. Quando desarma uma criatura, pode gastar 1 PM para arremessar a arma dela para longe. Para definir onde a arma cai, role 1d8 para a direção (sendo "1" diretamente à sua frente, "2" à frente e à direita e assim por diante, em sentido horário) e 1d6 para a distância (medida em quadrados de 1,5m a partir da criatura desarmada).',
-  },
-  {
-    id: "disparo-preciso",
-    name: "Disparo Preciso",
-    category: "combate",
-    prerequisite: "Estilo de Disparo ou Estilo de Arremesso",
-    description:
-      "Você pode fazer ataques à distância contra oponentes envolvidos em combate corpo a corpo sem sofrer a penalidade padrão de –5 no teste de ataque.",
-  },
-  {
-    id: "disparo-rapido",
-    name: "Disparo Rápido",
-    category: "combate",
-    prerequisite: "Des 13, Estilo de Disparo ou Estilo de Arremesso",
-    description:
-      "Se estiver usando uma arma de ataque à distância e gastar uma ação completa para atacar, você pode fazer um ataque adicional com ela (se puder recarregá-la como ação livre). Se fizer isso, sofre –2 em todos os testes de ataque até o seu próximo turno.",
-  },
-  {
-    id: "empunhadura-poderosa",
-    name: "Empunhadura Poderosa",
-    category: "combate",
-    prerequisite: "For 17",
-    description:
-      "Ao usar uma arma feita para uma categoria de tamanho maior que a sua, a penalidade que você sofre nos testes de ataque diminui para –2 (normalmente, uma criatura que use uma arma feita para uma categoria de tamanho maior sofre uma penalidade de –5 nos testes de ataque).",
-  },
-  {
-    id: "encouracado",
-    name: "Encouraçado",
-    category: "combate",
-    prerequisite: "Proficiência com armaduras pesadas",
-    description:
-      "Se estiver usando uma armadura pesada, você recebe +2 na Defesa. Esse bônus aumenta em +2 para cada outro poder que você possua que tenha Encouraçado como pré-requisito.",
-  },
-  {
-    id: "esquiva",
-    name: "Esquiva",
-    category: "combate",
-    prerequisite: "Des 13",
-    description: "Você recebe +2 em Defesa e Reflexos.",
-  },
-  {
-    id: "estilo-de-arma-e-escudo",
-    name: "Estilo de Arma e Escudo",
-    category: "combate",
-    prerequisite: "Treinado em Luta, proficiência com escudos",
-    description:
-      "Se você estiver usando um escudo, o bônus na Defesa que ele fornece aumenta em +2.",
-  },
-  {
-    id: "estilo-de-arremesso",
-    name: "Estilo de Arremesso",
-    category: "combate",
-    prerequisite: "Treinado em Pontaria",
-    description:
-      "Você pode sacar armas de arremesso como uma ação livre e recebe +2 nas rolagens de dano com elas.",
-  },
-  {
-    id: "estilo-de-disparo",
-    name: "Estilo de Disparo",
-    category: "combate",
-    prerequisite: "Treinado em Pontaria",
-    description:
-      "Se estiver usando uma arma de disparo, você soma o bônus de Destreza nas rolagens de dano.",
-  },
-  {
-    id: "estilo-de-duas-armas",
-    name: "Estilo de Duas Armas",
-    category: "combate",
-    prerequisite: "Des 15, treinado em Luta",
-    description:
-      "Se estiver usando duas armas (e pelo menos uma delas for leve) e fizer a ação atacar, você pode fazer dois ataques, um com cada arma. Se fizer isso, sofre –2 em todos os testes de ataque até o seu próximo turno. Se você possuir Ambidestria, não sofre essa penalidade.",
-  },
-  {
-    id: "estilo-de-duas-maos",
-    name: "Estilo de Duas Mãos",
-    category: "combate",
-    prerequisite: "For 15, treinado em Luta",
-    description:
-      "Se estiver usando uma arma corpo a corpo com as duas mãos, você recebe +5 nas rolagens de dano. Este poder não pode ser usado com armas leves.",
-  },
-  {
-    id: "estilo-de-uma-arma",
-    name: "Estilo de Uma Arma",
-    category: "combate",
-    prerequisite: "Treinado em Luta",
-    description:
-      "Se estiver usando uma arma corpo a corpo em uma das mãos e nada na outra, você recebe +2 na Defesa e nos testes de ataque com essa arma (exceto ataques desarmados).",
-  },
-  {
-    id: "estilo-desarmado",
-    name: "Estilo Desarmado",
-    category: "combate",
-    prerequisite: "Treinado em Luta",
-    description:
-      "Seus ataques desarmados causam 1d6 pontos de dano e podem causar dano letal ou não letal (sem penalidades).",
-  },
-  {
-    id: "fanatico",
-    name: "Fanático",
-    category: "combate",
-    prerequisite: "12º nível de personagem, Encouraçado",
-    description: "Seu deslocamento não é reduzido por usar armaduras pesadas.",
-  },
-  {
-    id: "finta-aprimorada",
-    name: "Finta Aprimorada",
-    category: "combate",
-    prerequisite: "Treinado em Enganação e Luta",
-    description:
-      "Você recebe +2 em testes de Enganação para fintar e pode fintar como uma ação de movimento.",
-  },
-  {
-    id: "foco-em-arma",
-    name: "Foco em Arma",
-    category: "combate",
-    prerequisite: "Proficiência com a arma",
-    description:
-      "Escolha uma arma. Você recebe +2 em testes de ataque com essa arma. Você pode escolher este poder outras vezes para armas diferentes.",
-  },
-  {
-    id: "ginete",
-    name: "Ginete",
-    category: "combate",
-    prerequisite: "Treinado em Cavalgar",
-    description:
-      "Você passa automaticamente em testes de Cavalgar para não cair da montaria quando sofre dano. Além disso, não sofre penalidades para atacar à distância ou lançar magias quando montado.",
-  },
-  {
-    id: "inexpugnavel",
-    name: "Inexpugnável",
-    category: "combate",
-    prerequisite: "Encouraçado, 6º nível de personagem",
-    description:
-      "Se estiver usando uma armadura pesada, você recebe +2 em todos os testes de resistência.",
-  },
-  {
-    id: "mira-apurada",
-    name: "Mira Apurada",
-    category: "combate",
-    prerequisite: "Sab 13, Disparo Preciso",
-    description:
-      "Você pode gastar uma ação de movimento para mirar. Se fizer isso, recebe +2 em testes de ataque e na margem de ameaça com ataques à distância até o fim do turno.",
-  },
-  {
-    id: "presenca-aterradora",
-    name: "Presença Aterradora",
-    category: "combate",
-    prerequisite: "Treinado em Intimidação",
-    description:
-      "Você pode gastar uma ação padrão e 1 PM para assustar todas as criaturas a sua escolha em alcance curto. Veja a perícia Intimidação para as regras de assustar.",
-  },
-  {
-    id: "proficiencia",
-    name: "Proficiência",
-    category: "combate",
-    prerequisite: "—",
-    description:
-      "Escolha uma proficiência: armas marciais, armas de fogo, armaduras pesadas ou escudos (se for proficiente em armas marciais, você também pode escolher armas exóticas). Você recebe essa proficiência. Você pode escolher este poder outras vezes para proficiências diferentes.",
-  },
-  {
-    id: "quebrar-aprimorado",
-    name: "Quebrar Aprimorado",
-    category: "combate",
-    prerequisite: "Ataque Poderoso",
-    description:
-      "Você recebe +2 em testes de ataque para quebrar. Quando reduz os PV de uma arma para 0 ou menos, você pode gastar 1 PM para realizar um ataque extra contra o usuário dela. O ataque adicional usa os mesmos valores de ataque e dano, mas os dados devem ser rolados novamente.",
-  },
-  {
-    id: "reflexos-de-combate",
-    name: "Reflexos de Combate",
-    category: "combate",
-    prerequisite: "Des 13",
-    description:
-      "Você ganha uma ação de movimento extra no seu primeiro turno de cada combate.",
-  },
-  {
-    id: "saque-rapido",
-    name: "Saque Rápido",
-    category: "combate",
-    prerequisite: "Treinado em Iniciativa",
-    description:
-      "Você recebe +2 em Iniciativa e pode sacar ou guardar itens como uma ação livre (em vez de ação de movimento). Além disso, a ação que você gasta para recarregar uma arma de disparo diminui em uma categoria (ação completa para padrão, padrão para movimento, movimento para livre).",
-  },
-  {
-    id: "trespassar",
-    name: "Trespassar",
-    category: "combate",
-    prerequisite: "Ataque Poderoso",
-    description:
-      "Quando você faz um ataque corpo a corpo e reduz os pontos de vida do alvo para 0 ou menos, pode gastar 1 PM para fazer um ataque adicional contra outra criatura dentro do seu alcance. O ataque adicional usa os mesmos valores de ataque e dano, mas os dados devem ser rolados novamente.",
-  },
-  {
-    id: "vitalidade",
-    name: "Vitalidade",
-    category: "combate",
-    prerequisite: "Con 13",
-    description: "Você recebe +1 PV por nível de personagem e +2 em Fortitude.",
-  },
+  c("Acuidade com Arma", "Com arma corpo a corpo leve ou de arremesso, pode usar Destreza no lugar de Força em ataque e dano.", "Des 1", { attrs: { des: 1 } }),
+  c("Arma Secundária Grande", "Permite usar Estilo de Duas Armas com duas armas de uma mão.", "Estilo de Duas Armas", { powers: ["estilo-de-duas-armas"] }),
+  c("Arremesso Múltiplo", "Uma vez por rodada, ao atacar com arma de arremesso, gasta 1 PM para um ataque adicional ao mesmo alvo com outra arma de arremesso.", "Des 1, Estilo de Arremesso", { attrs: { des: 1 }, powers: ["estilo-de-arremesso"] }),
+  c("Arremesso Potente", "Com arma de arremesso, usa Força no lugar de Destreza no ataque; com Ataque Poderoso, pode usá-lo com armas de arremesso.", "For 1, Estilo de Arremesso", { attrs: { for: 1 }, powers: ["estilo-de-arremesso"] }),
+  c("Ataque com Escudo", "Uma vez por rodada, empunhando escudo e agredindo, gasta 1 PM para um ataque corpo a corpo extra com o escudo (sem perder o bônus dele na Defesa).", "Estilo de Arma e Escudo", { powers: ["estilo-de-arma-e-escudo"] }),
+  c("Ataque Pesado", "Em ataque corpo a corpo com arma de duas mãos, gasta 1 PM: se acertar, faz derrubar ou empurrar como ação livre (usa o resultado do ataque).", "Estilo de Duas Mãos", { powers: ["estilo-de-duas-maos"] }),
+  c("Ataque Poderoso", "Em ataque corpo a corpo, pode sofrer –2 no ataque para +5 no dano.", "For 1", { attrs: { for: 1 } }),
+  c("Ataque Preciso", "Com arma corpo a corpo numa mão e nada na outra: +2 na margem de ameaça e +1 no multiplicador de crítico.", "Estilo de Uma Arma", { powers: ["estilo-de-uma-arma"] }),
+  c("Bloqueio com Escudo", "Ao sofrer dano com escudo, gasta 1 PM para RD igual ao bônus de Defesa do escudo contra esse dano.", "Estilo de Arma e Escudo", { powers: ["estilo-de-arma-e-escudo"] }),
+  c("Carga de Cavalaria", "Em investida montada, +2d8 de dano e pode continuar se movendo em linha reta (limite: dobro do deslocamento).", "Ginete", { powers: ["ginete"] }),
+  c("Combate Defensivo", "Ao agredir, pode ficar com –2 em ataques e +5 na Defesa até seu próximo turno.", "Int 1", { attrs: { int: 1 } }),
+  c("Derrubar Aprimorado", "+2 em ataques para derrubar; ao derrubar, gasta 1 PM para um ataque extra contra a criatura.", "Combate Defensivo", { powers: ["combate-defensivo"] }),
+  c("Desarmar Aprimorado", "+2 em ataques para desarmar; ao desarmar, gasta 1 PM para arremessar a arma para longe (1d8 direção, 1d6 quadrados).", "Combate Defensivo", { powers: ["combate-defensivo"] }),
+  c("Disparo Preciso", "Ataques à distância contra oponentes em combate corpo a corpo não sofrem a penalidade de –5.", "Estilo de Disparo ou Estilo de Arremesso", { other: "Estilo de Disparo ou Estilo de Arremesso" }),
+  c("Disparo Rápido", "Com arma de disparo recarregável como ação livre e ação completa para agredir, faz um ataque adicional (–2 em todos os ataques até seu próximo turno).", "Des 1, Estilo de Disparo", { attrs: { des: 1 }, powers: ["estilo-de-disparo"] }),
+  c("Empunhadura Poderosa", "Usar arma de uma categoria de tamanho maior impõe só –2 no ataque (em vez de –5).", "For 3", { attrs: { for: 3 } }),
+  c("Encouraçado", "Com armadura pesada, +2 na Defesa; +2 a mais por outro poder que exija Encouraçado.", "Proficiência com armaduras pesadas", { other: "Proficiência com armaduras pesadas" }),
+  c("Esquiva", "+2 na Defesa e em Reflexos.", "Des 1", { attrs: { des: 1 } }),
+  c("Estilo de Arma e Escudo", "Com escudo, o bônus de Defesa dele aumenta em +2.", "Treinado em Luta, proficiência com escudos", { skills: ["luta"], other: "Proficiência com escudos" }),
+  c("Estilo de Arma Longa", "+2 em ataques com armas alongadas e ataca alvos adjacentes com elas.", "For 1, treinado em Luta", { attrs: { for: 1 }, skills: ["luta"] }),
+  c("Estilo de Arremesso", "Saca armas de arremesso como ação livre e +2 no dano com elas (com Saque Rápido, +2 também no ataque).", "Treinado em Pontaria", { skills: ["pontaria"] }),
+  c("Estilo de Disparo", "Com arma de disparo, soma Destreza no dano.", "Treinado em Pontaria", { skills: ["pontaria"] }),
+  c("Estilo de Duas Armas", "Com duas armas (uma leve), ao agredir faz dois ataques com –2 em ataques até seu próximo turno (sem penalidade se tiver Ambidestria).", "Des 2, treinado em Luta", { attrs: { des: 2 }, skills: ["luta"] }),
+  c("Estilo de Duas Mãos", "Com arma corpo a corpo empunhada com as duas mãos, +5 no dano (não vale para armas leves).", "For 2, treinado em Luta", { attrs: { for: 2 }, skills: ["luta"] }),
+  c("Estilo de Uma Arma", "Com arma corpo a corpo numa mão e nada na outra: +2 na Defesa e nos ataques com ela (exceto desarmados).", "Treinado em Luta", { skills: ["luta"] }),
+  c("Estilo Desarmado", "Ataques desarmados causam 1d6 e podem ser letais ou não letais sem penalidade.", "Treinado em Luta", { skills: ["luta"] }),
+  c("Fanático", "O deslocamento não é reduzido por armadura pesada.", "12º nível de personagem, Encouraçado", { level: 12, powers: ["encouracado"] }),
+  c("Finta Aprimorada", "+2 em Enganação para fintar e finta como ação de movimento.", "Treinado em Enganação", { skills: ["enganacao"] }),
+  c("Foco em Arma", "Escolha uma arma: +2 em ataques com ela. Repetível para armas diferentes.", "Proficiência com a arma", { other: "Proficiência com a arma" }),
+  c("Ginete", "Passa automático em Cavalgar para não cair ao sofrer dano e não sofre penalidade para atacar à distância ou lançar magias montado.", "Treinado em Cavalgar", { skills: ["cavalgar"] }),
+  c("Inexpugnável", "Com armadura pesada, +2 em todos os testes de resistência.", "Encouraçado, 6º nível de personagem", { level: 6, powers: ["encouracado"] }),
+  c("Mira Apurada", "Ao usar a ação mirar, +2 em ataques e na margem de ameaça à distância até o fim do turno.", "Sab 1, Disparo Preciso", { attrs: { sab: 1 }, powers: ["disparo-preciso"] }),
+  c("Piqueiro", "Uma vez por rodada, com arma alongada, gasta 1 PM para atacar inimigo que entre voluntariamente no alcance (dois dados extras se ele investiu).", "Estilo de Arma Longa", { powers: ["estilo-de-arma-longa"] }),
+  c("Presença Aterradora", "Ação padrão + 1 PM: assusta criaturas escolhidas em alcance curto (regra de assustar de Intimidação).", "Treinado em Intimidação", { skills: ["intimidacao"] }),
+  c("Proficiência", "Escolha armas marciais, armas de fogo, armaduras pesadas ou escudos (armas exóticas, se já proficiente em marciais). Repetível para outras proficiências."),
+  c("Quebrar Aprimorado", "+2 em ataques para quebrar; ao zerar os PV de uma arma, gasta 1 PM para ataque extra contra o usuário.", "Ataque Poderoso", { powers: ["ataque-poderoso"] }),
+  c("Reflexos de Combate", "Ação de movimento extra no seu primeiro turno de cada combate.", "Des 1", { attrs: { des: 1 } }),
+  c("Saque Rápido", "+2 em Iniciativa; saca e guarda itens como ação livre; recarregar armas de disparo custa uma categoria de ação a menos.", "Treinado em Iniciativa", { skills: ["iniciativa"] }),
+  c("Trespassar", "Ao zerar PV do alvo com ataque corpo a corpo, gasta 1 PM para atacar outra criatura ao alcance.", "Ataque Poderoso", { powers: ["ataque-poderoso"] }),
+  c("Vitalidade", "+1 PV por nível de personagem e +2 em Fortitude.", "Con 1", { attrs: { con: 1 } }),
 ];

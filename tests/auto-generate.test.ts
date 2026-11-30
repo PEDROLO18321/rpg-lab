@@ -13,6 +13,7 @@ import { generateLevel1Build as t20Build } from "@/lib/tormenta/autoGenerate";
 import { CLASS_BY_ID as T20_CLASS } from "@/lib/tormenta/classes";
 import { RACE_BY_ID as T20_RACE } from "@/lib/tormenta/races";
 import { ORIGIN_BY_ID as T20_ORIGIN } from "@/lib/tormenta/origins";
+import { validateCreation as t20Validate, attrsValid as t20AttrsValid } from "@/lib/tormenta/creation";
 
 import { generateInvestigator } from "@/lib/cthulhu/autoGenerate";
 import { generateLevel1Build as ordemBuild } from "@/lib/ordem/autoGenerate";
@@ -84,7 +85,29 @@ describe("Tormenta 20 — geração automática", () => {
       const b = t20Build();
       expect(T20_RACE[b.raceId]).toBeDefined();
       expect(T20_CLASS[b.classId]).toBeDefined();
-      expect(T20_ORIGIN[b.originId]).toBeDefined();
+      if (T20_RACE[b.raceId].noOrigin) expect(b.originId).toBeNull();
+      else expect(T20_ORIGIN[b.originId!]).toBeDefined();
+    }
+  });
+
+  it("gera personagens que passam na validação do servidor (JdA)", () => {
+    for (const _ of times(RUNS * 3)) {
+      const b = t20Build();
+      expect(t20Validate(b).errors).toEqual([]);
+    }
+  });
+
+  it("compra de atributos usa os 10 pontos do JdA, valores de -1 a 4", () => {
+    for (const _ of times(RUNS)) {
+      expect(t20AttrsValid(t20Build().attrBases)).toBe(true);
+    }
+  });
+
+  it("classes divinas sempre têm deus com 2 poderes concedidos", () => {
+    for (const _ of times(RUNS)) {
+      const b = t20Build({ classId: "druida" });
+      expect(b.godId).toBeTruthy();
+      expect(b.grantedPowerChoices).toHaveLength(2);
     }
   });
 

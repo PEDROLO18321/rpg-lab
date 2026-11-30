@@ -1,30 +1,25 @@
-// ─── TORMENTA 20 — Progressão de Nível (Capítulo 1: "Nível de Personagem") ────
-// Do 1º ao 20º nível. Fonte: Tabela 1-3 (XP), "Benefícios por Nível" (pág. 34-35)
-// e a tabela "Tabela 1-X: O <Classe>" de cada classe (progressão individual).
+// ─── TORMENTA 20 (JdA) — Progressão de Nível (cap. 1: "Subindo de Nível") ─────
+// Do 1º ao 20º nível. Funções puras, sem I/O: a rota monta o plano com
+// buildLevelUpPlan e só aplica numa transação.
 //
-// Regras gerais (idênticas para as 14 classes):
-//  - PV/PM: somam o valor por nível da classe + mod. de atributo a cada nível
-//    (ver computePvMax/computePmMax).
-//  - Bônus em perícias: metade do nível (arred. baixo) + 2 se treinada — já
-//    implementado em data.ts (skillModifier), recalculado sempre a partir do
-//    nível atual, sem necessidade de armazenar histórico.
-//  - Atributos NÃO sobem automaticamente: só mudam via o poder "Aumento de
-//    Atributo" (+2 a escolha, +1 da 2ª vez no mesmo atributo), que é uma opção
-//    de poder disponível em todas as classes (ver powers/types.ts).
-//  - A partir do 2º nível, e a cada nível seguinte, o personagem escolhe UM
-//    poder — da lista da própria classe OU de qualquer Poder Geral (Combate,
-//    Destino, Magia, Tormenta ou Concedido) cujo pré-requisito cumpra ("você
-//    pode sempre substituir um poder de classe por um poder geral", pág. 33).
-//  - Conjuradores completos (Arcanista, Clérigo): 2º círculo no 5º nível, 3º
-//    no 9º, 4º no 13º, 5º no 17º; aprendem 1 magia nova a cada nível.
-//  - Conjuradores por escola (Bardo, Druida): 2º círculo no 6º nível, 3º no
-//    10º, 4º no 14º (nunca alcançam o 5º); aprendem 1 magia nova a cada nível
-//    PAR.
-//  - Arcanista/Feiticeiro: aprende magia a cada nível ÍMPAR (3º, 5º...) em vez
-//    de a cada nível. Arcanista/Mago: ganha 1 magia extra do novo círculo
-//    sempre que o alcança (além do ganho normal daquele nível).
+// Regras gerais (JdA, pág. 34-35):
+//  - PV/PM: valor por nível da classe + atributo (VALOR direto, sem modificador);
+//    a cada nível o personagem ganha no mínimo 1 PV.
+//  - Bônus em perícias: metade do nível (arred. baixo) + treino (+2 do 1º ao 6º,
+//    +4 do 7º ao 14º, +6 do 15º em diante) — implementado em data.ts.
+//  - Atributos NÃO sobem sozinhos: só pelo poder "Aumento de Atributo" (+1 num
+//    atributo; várias vezes, mas só UMA vez por patamar de jogo para o mesmo
+//    atributo). Patamares: iniciante 1-4, veterano 5-10, campeão 11-16, lenda 17-20.
+//  - Do 2º nível em diante escolhe UM poder por nível: da lista da classe OU
+//    qualquer poder geral cujo pré-requisito cumpra.
+//  - Conjuradores completos (Arcanista, Clérigo): 2º círculo no 5º nível, 3º no
+//    9º, 4º no 13º, 5º no 17º; aprendem 1 magia nova por nível.
+//  - Conjuradores por escola (Bardo, Druida): 2º círculo no 6º nível, 3º no 10º,
+//    4º no 14º (nunca o 5º); 1 magia nova a cada nível PAR.
+//  - Arcanista/Feiticeiro: 1 magia só em níveis ÍMPARES (3º, 5º…). Arcanista/Mago:
+//    +1 magia ao alcançar cada novo círculo.
 
-import { CLASS_BY_ID, type TormentaClass } from "./classes";
+import { CLASS_BY_ID, pmMax, pvMax, type TormentaClass } from "./classes";
 import type { AttrKey } from "./data";
 import type { PowerCategory } from "./powers/types";
 
@@ -43,18 +38,13 @@ export function nextLevel(level: number): number | null {
 
 // ── Pontos de Vida / Pontos de Mana ───────────────────────────────────────────
 
-export function computePvMax(classId: string, level: number, conMod: number): number {
-  const cls = CLASS_BY_ID[classId];
-  if (!cls) return 1;
-  let total = Math.max(1, cls.pvBase + conMod);
-  for (let l = 2; l <= level; l++) total += Math.max(1, cls.pvPerLevel + conMod);
-  return total;
+// Compatibilidade com os nomes antigos: agora recebem o VALOR do atributo.
+export function computePvMax(classId: string, level: number, con: number): number {
+  return pvMax(classId, level, con);
 }
 
-export function computePmMax(classId: string, level: number, keyAttrMod: number): number {
-  const cls = CLASS_BY_ID[classId];
-  if (!cls) return 0;
-  return Math.max(0, cls.pmPerLevel * level + keyAttrMod);
+export function computePmMax(classId: string, level: number, keyAttr: number): number {
+  return pmMax(classId, level, keyAttr);
 }
 
 // ── Progressão de Magia ───────────────────────────────────────────────────────
@@ -66,13 +56,13 @@ export interface CasterProgression {
 }
 
 export function casterProgressionFor(cls: TormentaClass): CasterProgression | null {
-  if (!cls.spellcasting) return null;
-  if (cls.spellcasting.schoolChoiceCount) {
-    // Conjurador por escola (Bardo, Druida): nunca alcança o 5º círculo.
-    return { maxCircle: 4, circleAtLevel: { 2: 6, 3: 10, 4: 14 }, spellLevelRule: "even" };
+  const sc = cls.spellcasting;
+  if (!sc) return null;
+  const circleAtLevel: CasterProgression["circleAtLevel"] = {};
+  for (const [circle, atLevel] of Object.entries(sc.circleLevel)) {
+    if (Number(circle) >= 2) circleAtLevel[Number(circle) as 2 | 3 | 4 | 5] = atLevel;
   }
-  // Conjurador completo (Arcanista, Clérigo).
-  return { maxCircle: 5, circleAtLevel: { 2: 5, 3: 9, 4: 13, 5: 17 }, spellLevelRule: "all" };
+  return { maxCircle: sc.maxCircle, circleAtLevel, spellLevelRule: sc.learnsEvenLevelsOnly ? "even" : "all" };
 }
 
 export function maxCircleAtLevel(prog: CasterProgression, level: number): number {
@@ -119,7 +109,7 @@ export interface ChosenPower {
   prerequisite?: string;
   classId?: string;
   attrKey?: AttrKey;   // preenchido só para "aumento-de-atributo"
-  attrAmount?: number; // +2 (1ª vez no atributo) ou +1 (demais vezes)
+  attrAmount?: number; // sempre +1 no JdA
   fixed?: boolean;     // true = característica automática da classe (não é escolha)
 }
 
@@ -127,8 +117,24 @@ export function countAttributeIncreases(powers: ChosenPower[], attr: AttrKey): n
   return powers.filter((p) => p.id === "aumento-de-atributo" && p.attrKey === attr).length;
 }
 
-export function nextAttributeIncreaseAmount(powers: ChosenPower[], attr: AttrKey): 1 | 2 {
-  return countAttributeIncreases(powers, attr) === 0 ? 2 : 1;
+// Patamar de jogo do nível: 1 iniciante (1-4), 2 veterano (5-10), 3 campeão (11-16), 4 lenda (17-20).
+export function patamarDoNivel(level: number): 1 | 2 | 3 | 4 {
+  if (level <= 4) return 1;
+  if (level <= 10) return 2;
+  if (level <= 16) return 3;
+  return 4;
+}
+
+// No JdA o aumento é sempre +1.
+export function nextAttributeIncreaseAmount(_powers: ChosenPower[], _attr: AttrKey): 1 {
+  return 1;
+}
+
+// Só pode aumentar o mesmo atributo uma vez por patamar. `level` = nível em que
+// o novo poder seria escolhido.
+export function canIncreaseAttribute(powers: ChosenPower[], attr: AttrKey, level: number): boolean {
+  const patamar = patamarDoNivel(level);
+  return !powers.some((p) => p.id === "aumento-de-atributo" && p.attrKey === attr && patamarDoNivel(p.level) === patamar);
 }
 
 // ── Plano de subida de nível ──────────────────────────────────────────────────

@@ -6,7 +6,7 @@ import { RACE_BY_ID } from "@/lib/tormenta/races";
 import { CLASS_BY_ID } from "@/lib/tormenta/classes";
 import { ORIGIN_BY_ID } from "@/lib/tormenta/origins";
 import { GOD_BY_ID } from "@/lib/tormenta/gods";
-import { SPELLS } from "@/lib/tormenta/spells";
+import { findSpell, legacySpellName } from "@/lib/tormenta/sheetRules";
 import { parseJsonField } from "@/lib/characterTransfer";
 
 export default async function TormentaSheetPage({
@@ -40,10 +40,14 @@ export default async function TormentaSheetPage({
     origin: sheet.origin ? ORIGIN_BY_ID[sheet.origin]?.name ?? null : null,
     god: sheet.godId ? GOD_BY_ID[sheet.godId]?.name ?? null : null,
     initials: cls ? cls.id.slice(0, 3).toUpperCase() : "T20",
-    spells: spellIds
-      .map((id) => SPELLS.find((sp) => sp.id === id))
-      .filter((sp) => sp != null)
-      .map((sp) => ({ id: sp.id, name: sp.name, school: sp.school, circle: sp.circle, description: sp.description })),
+    // Fichas antigas guardam "arcana-<slug>"; o que não for encontrado no
+    // catálogo atual ainda aparece pelo nome salvo, sem escola/círculo.
+    spells: spellIds.map((id) => {
+      const sp = findSpell(id);
+      return sp
+        ? { id: sp.id, name: sp.name, school: sp.school, circle: sp.circle, description: sp.description }
+        : { id, name: legacySpellName(id), school: "", circle: 0, description: "Magia de uma versão anterior das regras — confira no livro." };
+    }),
   };
 
   return <SheetClient character={character as never} labels={labels} />;

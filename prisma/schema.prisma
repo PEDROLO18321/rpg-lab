@@ -245,12 +245,13 @@ model TormentaSheet {
   level       Int     @default(1)
   xp          Int     @default(0)
 
-  forca Int @default(10) // "for" é palavra reservada no schema Prisma → forca
-  des   Int @default(10)
-  con   Int @default(10)
-  int   Int @default(10)
-  sab   Int @default(10)
-  car   Int @default(10)
+  // Jogo do Ano: o valor do atributo é usado direto (sem modificador), começa em 0.
+  forca Int @default(0) // "for" é palavra reservada no schema Prisma → forca
+  des   Int @default(0)
+  con   Int @default(0)
+  int   Int @default(0)
+  sab   Int @default(0)
+  car   Int @default(0)
 
   pvMax     Int @default(10)
   pvCurrent Int @default(10)

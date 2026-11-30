@@ -1,38 +1,32 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { TormentaApi } from "@/lib/tormenta/useTormentaCampaign";
-import Carregando from "@/components/ui/Carregando";
+import { BESTIARY, buscar, familias, type Criatura } from "@/lib/tormenta/bestiary";
 
-interface OfficialCreature {
-  name: string; nd: number; type: string; size: string; alignment: string; typeLine: string;
-  init: string; senses: string; ca: number | null; pv: number | null;
-  resistances: string; speed: string; attacksRaw: string;
-  attrs: { for: string; des: string; con: string; int: string; sab: string; car: string };
-  skills: string; abilitiesRaw: string; treasure: string;
-}
-
+const ACCENT = "#a01818";
 const ACCENT_LIGHT = "#d56c6c";
+const ACCENT_DIM = "rgba(160,24,24,0.12)";
+const ACCENT_BORD = "rgba(160,24,24,0.28)";
+const POR_PAGINA = 60;
 
-const ATTR_KEYS: { key: keyof OfficialCreature["attrs"]; label: string }[] = [
-  { key: "for", label: "FOR" }, { key: "des", label: "DES" }, { key: "con", label: "CON" },
-  { key: "int", label: "INT" }, { key: "sab", label: "SAB" }, { key: "car", label: "CAR" },
+const ATTR_KEYS: { key: keyof Criatura["atributos"]; label: string }[] = [
+  { key: "for", label: "For" }, { key: "des", label: "Des" }, { key: "con", label: "Con" },
+  { key: "int", label: "Int" }, { key: "sab", label: "Sab" }, { key: "car", label: "Car" },
 ];
 
-function mod(v: string) {
-  const n = Number(v);
-  if (!Number.isFinite(n)) return null;
-  const m = Math.floor((n - 10) / 2);
-  return m >= 0 ? `+${m}` : `${m}`;
-}
+const TIPOS = [...new Set(BESTIARY.map((c) => c.tipo).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+const FAMILIAS = familias();
+// Ids de pares JdA/Ameaças: a versão -jda só é escondida se a -ameacas existe de fato.
+const IDS = new Set(BESTIARY.map((c) => c.id));
+const temVersaoAmeacas = (c: Criatura) => c.id.endsWith("-jda") && IDS.has(c.id.replace(/-jda$/, "-ameacas"));
 
-function toNum(v: string): number | null {
-  if (!v || v === "-" || v === "—") return null;
-  const n = Number(v);
-  return Number.isFinite(n) ? n : null;
-}
+const FONTE_NOME = { JdA: "Livro Básico (Jogo do Ano)", "Ameaças": "Ameaças de Arton" } as const;
 
-function ndBadgeColor(nd: number) {
+const sinal = (n: number) => (n >= 0 ? `+${n}` : `${n}`);
+
+function ndCor(nd: number) {
   if (nd <= 1) return "#4ade80";
   if (nd <= 4) return "#fbbf24";
   if (nd <= 10) return "#fb923c";
@@ -40,298 +34,228 @@ function ndBadgeColor(nd: number) {
   return "#e8b84b";
 }
 
-export function OfficialBestiary({ api }: { api: TormentaApi }) {
-  const [creatures, setCreatures] = useState<OfficialCreature[] | null>(null);
-  const [search, setSearch] = useState("");
-  const [typeFilter, setTypeFilter] = useState("");
-  const [ndFilter, setNdFilter] = useState("");
-  const [selected, setSelected] = useState<OfficialCreature | null>(null);
-  const [added, setAdded] = useState<Set<string>>(new Set());
+const campo: React.CSSProperties = { minWidth: 0, padding: "9px 12px", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.86rem", boxSizing: "border-box", width: "100%" };
+
+function Linha({ rotulo, children }: { rotulo: string; children: React.ReactNode }) {
+  return (
+    <p style={{ fontSize: "0.82rem", color: "var(--text)", lineHeight: 1.55, margin: "0 0 6px" }}>
+      <strong style={{ color: ACCENT_LIGHT }}>{rotulo}</strong> {children}
+    </p>
+  );
+}
+
+function FichaCriatura({ c, api, onClose }: { c: Criatura; api: TormentaApi; onClose: () => void }) {
+  const fechar = useRef<HTMLButtonElement>(null);
+  const [qtd, setQtd] = useState(0);
+  const [ultima, setUltima] = useState<number | null>(null);
+  const [erro, setErro] = useState(false);
 
   useEffect(() => {
-    let cancelled = false;
-    import("@/lib/tormenta/officialBestiary.json").then((mod) => {
-      if (!cancelled) setCreatures(mod.default as unknown as OfficialCreature[]);
-    });
-    return () => { cancelled = true; };
-  }, []);
+    fechar.current?.focus();
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    // Sem isso a página de trás rola junto com a ficha no celular.
+    const anterior = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = anterior; };
+  }, [onClose]);
 
-  const types = useMemo(() => {
-    if (!creatures) return [];
-    return [...new Set(creatures.map((c) => c.type).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
-  }, [creatures]);
-
-  const filtered = useMemo(() => {
-    if (!creatures) return [];
-    let list = creatures;
-    if (typeFilter) list = list.filter((c) => c.type === typeFilter);
-    if (ndFilter.trim()) { const nd = Number(ndFilter); list = list.filter((c) => c.nd === nd); }
-    if (search.trim()) {
-      const q = search.toLowerCase().trim();
-      list = list.filter((c) => c.name.toLowerCase().includes(q) || c.type.toLowerCase().includes(q));
+  async function adicionar() {
+    const d20 = Math.floor(Math.random() * 20) + 1;
+    const initiative = d20 + c.iniciativa;
+    setErro(false);
+    try {
+      await api.addChild("combatants", {
+        name: c.nome, initiative, pv: c.pv, maxPv: c.pv, pm: c.pm ?? null, maxPm: c.pm ?? null,
+        defense: c.defesa, conditions: [], isPlayer: false, order: api.campaign.combatants.length,
+      });
+      setQtd((n) => n + 1);
+      setUltima(initiative);
+    } catch {
+      setErro(true);
     }
-    return [...list].sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
-  }, [creatures, search, typeFilter, ndFilter]);
-
-  async function addToCampaign(c: OfficialCreature) {
-    const attacks = c.attacksRaw ? [{ name: "Ataques", bonus: "", damage: "", description: c.attacksRaw }] : [];
-    await api.addChild("npcs", {
-      name: c.name,
-      race: c.type || "Monstro",
-      role: `ND ${c.nd}`,
-      description: [c.size, c.alignment].filter(Boolean).join(" · "),
-      notes: [
-        c.senses && `Sentidos: ${c.senses}`,
-        c.resistances && `Resistências: ${c.resistances}`,
-        c.speed && `Deslocamento: ${c.speed}`,
-        c.skills && `Perícias: ${c.skills}`,
-        c.abilitiesRaw && `Habilidades Especiais: ${c.abilitiesRaw}`,
-        c.treasure && `Tesouro: ${c.treasure}`,
-      ].filter(Boolean).join("\n\n"),
-      pv: c.pv,
-      defense: c.ca,
-      forca: toNum(c.attrs.for), des: toNum(c.attrs.des), con: toNum(c.attrs.con),
-      int: toNum(c.attrs.int), sab: toNum(c.attrs.sab), car: toNum(c.attrs.car),
-      attacks,
-    });
-    setAdded((prev) => new Set(prev).add(c.name));
   }
 
-  const accent = ACCENT_LIGHT;
-  const labelStyle: React.CSSProperties = { fontSize: "0.62rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 3 };
+  const tipoLinha = `${c.tipo}${c.subtipo ? ` (${c.subtipo})` : ""} ${c.tamanho}`;
+  const divisor = <div style={{ height: 1, background: ACCENT_BORD, margin: "10px 0" }} />;
+  const nomeAtq = (t: string) => (t === "corpo a corpo" ? "Corpo a Corpo" : "À Distância");
 
-  if (!creatures) {
-    return <Carregando compacto texto="Carregando bestiário…" />;
-  }
-
-  return (
-    <div className="tm-bestiary-oficial-layout" style={{ display: "grid", gridTemplateColumns: selected ? "1fr 360px" : "1fr", gap: 20, alignItems: "start" }}>
-      {/* Left: list */}
-      <div>
-        <div style={{ padding: "14px 18px", background: "rgba(160,24,24,0.08)", border: "1px solid rgba(160,24,24,0.28)", borderRadius: "var(--radius-lg)", marginBottom: 20 }}>
-          <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", lineHeight: 1.6 }}>
-            Acervo oficial do <strong style={{ color: ACCENT_LIGHT }}>Bestiário de Arton</strong> — 183 criaturas prontas para consulta. Clique numa entrada para ver a ficha completa e, se quiser, adicioná-la à sua campanha.
-          </p>
+  return createPortal(
+    <div style={{ position: "fixed", inset: 0, zIndex: 1000, display: "flex" }}>
+      <div onClick={onClose} aria-hidden="true" style={{ flex: 1, background: "rgba(0,0,0,0.6)", minWidth: 0 }} />
+      <div
+        role="dialog" aria-modal="true" aria-label={`Ficha: ${c.nome}`}
+        style={{ width: "min(560px, 100%)", flexShrink: 0, height: "100dvh", overflowY: "auto", overflowX: "hidden", boxSizing: "border-box", padding: "18px 16px 28px", background: "var(--surface)", borderLeft: `1px solid ${ACCENT_BORD}`, boxShadow: "-8px 0 32px rgba(0,0,0,0.4)", overflowWrap: "anywhere" }}
+      >
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10 }}>
+          <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontVariant: "small-caps", letterSpacing: "0.04em", fontSize: "1.35rem", fontWeight: 700, color: ACCENT_LIGHT, lineHeight: 1.2, margin: 0, minWidth: 0 }}>
+            {c.nome}
+          </h2>
+          <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
+            <span style={{ fontFamily: "var(--font-cinzel), serif", fontVariant: "small-caps", fontWeight: 700, fontSize: "1rem", color: ndCor(c.nd) }}>ND {c.ndTexto}</span>
+            <button ref={fechar} onClick={onClose} aria-label="Fechar ficha" style={{ padding: "4px 8px", background: "transparent", color: "var(--text-muted)", border: "1px solid var(--border)", borderRadius: "var(--radius)", cursor: "pointer", fontSize: "0.9rem" }}>✕</button>
+          </div>
         </div>
-
-        {/* Filters */}
-        <div style={{ display: "flex", gap: 10, marginBottom: 20, flexWrap: "wrap" }}>
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar criatura..."
-            style={{ flex: "1 1 200px", padding: "9px 14px", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.86rem", outline: "none" }}
-          />
-          <select
-            value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value)}
-            style={{ flex: "1 1 160px", padding: "9px 12px", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.86rem" }}
-          >
-            <option value="">Todos os tipos</option>
-            {types.map((t) => <option key={t} value={t}>{t}</option>)}
-          </select>
-          <input
-            type="number" min="0"
-            value={ndFilter}
-            onChange={(e) => setNdFilter(e.target.value)}
-            placeholder="ND exato"
-            style={{ flex: "0 1 120px", padding: "9px 12px", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.86rem" }}
-          />
-        </div>
-
-        <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginBottom: 12 }}>
-          {filtered.length} criatura{filtered.length !== 1 ? "s" : ""} encontrada{filtered.length !== 1 ? "s" : ""}
+        <p style={{ fontSize: "0.82rem", fontStyle: "italic", color: "var(--text-muted)", margin: "4px 0 0" }}>
+          {tipoLinha}{c.papel && ` · ${c.papel}`}
         </p>
+        {divisor}
 
-        {/* Grid */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(210px, 1fr))", gap: 10 }}>
-          {filtered.map((c) => {
-            const isActive = selected?.name === c.name;
-            const nc = ndBadgeColor(c.nd);
+        <Linha rotulo="Iniciativa">{sinal(c.iniciativa)}, <strong style={{ color: ACCENT_LIGHT }}>Percepção</strong> {sinal(c.percepcao)}{c.percepcaoNota && ` ${c.percepcaoNota}`}{c.sentidos.length > 0 && `, ${c.sentidos.join(", ")}`}</Linha>
+        <Linha rotulo="Defesa">{c.defesa}{c.defesaNota && ` ${c.defesaNota}`}, <strong style={{ color: ACCENT_LIGHT }}>Fort</strong> {sinal(c.fort)}, <strong style={{ color: ACCENT_LIGHT }}>Ref</strong> {sinal(c.ref)}, <strong style={{ color: ACCENT_LIGHT }}>Von</strong> {sinal(c.von)}{c.resistencias && `, ${c.resistencias}`}</Linha>
+        <Linha rotulo="Pontos de Vida">{c.pv}{c.pvNota && ` ${c.pvNota}`}{c.pm !== undefined && <>, <strong style={{ color: ACCENT_LIGHT }}>Pontos de Mana</strong> {c.pm}</>}</Linha>
+        <Linha rotulo="Deslocamento">{c.deslocamento}</Linha>
+
+        {c.ataques.length > 0 && divisor}
+        {c.ataques.map((a, i) => <Linha key={i} rotulo={nomeAtq(a.tipo)}>{a.texto}</Linha>)}
+
+        {c.habilidades.length > 0 && divisor}
+        {c.habilidades.map((h, i) => <Linha key={i} rotulo={`${h.nome}.`}>{h.texto}</Linha>)}
+
+        {divisor}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(6, minmax(0, 1fr))", gap: 4, marginBottom: 10 }}>
+          {ATTR_KEYS.map(({ key, label }) => {
+            const v = c.atributos[key];
             return (
-              <button
-                key={c.name}
-                onClick={() => setSelected(isActive ? null : c)}
-                style={{
-                  textAlign: "left",
-                  padding: "14px 16px",
-                  background: isActive ? "rgba(160,24,24,0.12)" : "var(--surface)",
-                  border: `1px solid ${isActive ? "rgba(160,24,24,0.4)" : "var(--border)"}`,
-                  borderRadius: "var(--radius-xl)",
-                  cursor: "pointer",
-                  transition: "all 0.18s",
-                }}
-                onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.borderColor = "rgba(160,24,24,0.3)"; }}
-                onMouseLeave={(e) => { if (!isActive) e.currentTarget.style.borderColor = "var(--border)"; }}
-              >
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6, gap: 6 }}>
-                  <span style={{ fontSize: "0.6rem", fontWeight: 700, color: ACCENT_LIGHT, background: "rgba(160,24,24,0.14)", border: "1px solid rgba(160,24,24,0.3)", borderRadius: "var(--radius-full)", padding: "2px 7px", letterSpacing: "0.06em", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                    {c.type.toUpperCase()}
-                  </span>
-                  <span style={{ fontSize: "0.64rem", fontWeight: 700, color: nc, background: `${nc}18`, border: `1px solid ${nc}30`, borderRadius: "var(--radius-full)", padding: "2px 7px", flexShrink: 0 }}>
-                    ND {c.nd}
-                  </span>
-                </div>
-                <p style={{ fontSize: "0.86rem", fontWeight: 700, color: "var(--text)", marginBottom: 4, lineHeight: 1.3 }}>{c.name}</p>
-                <p style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>
-                  {c.size}{c.pv !== null && ` · PV ${c.pv}`}{c.ca !== null && ` · CA ${c.ca}`}
-                </p>
-              </button>
+              <div key={key} style={{ textAlign: "center", padding: "6px 2px", background: "var(--surface-2)", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius)" }}>
+                <p style={{ fontSize: "0.62rem", fontWeight: 700, color: ACCENT_LIGHT, textTransform: "uppercase", margin: 0 }}>{label}</p>
+                <p style={{ fontSize: "0.92rem", fontWeight: 700, color: "var(--text)", margin: 0 }}>{v === null ? "—" : v}</p>
+              </div>
             );
           })}
         </div>
 
-        {filtered.length === 0 && (
-          <p style={{ fontSize: "0.86rem", color: "var(--text-subtle)", textAlign: "center", padding: "40px 0" }}>
-            Nenhuma criatura encontrada com esses filtros.
-          </p>
-        )}
+        {c.pericias && <Linha rotulo="Perícias">{c.pericias}</Linha>}
+        {c.equipamento && <Linha rotulo="Equipamento">{c.equipamento}</Linha>}
+        <Linha rotulo="Tesouro">{c.tesouro || "—"}</Linha>
+        <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", margin: "10px 0 0" }}>
+          {FONTE_NOME[c.source]}, p. {c.page} · {c.familia}
+        </p>
+        {divisor}
+
+        <button
+          onClick={adicionar}
+          style={{ width: "100%", padding: "11px 16px", background: `linear-gradient(135deg, ${ACCENT_LIGHT} 0%, ${ACCENT} 100%)`, color: "#06090f", border: "none", borderRadius: "var(--radius)", fontSize: "0.86rem", fontWeight: 700, cursor: "pointer" }}
+        >
+          + Adicionar às Rodadas
+        </button>
+        <p role="status" style={{ minHeight: "1.2em", fontSize: "0.78rem", margin: "8px 0 0", color: erro ? "#f87171" : "#4ade80" }}>
+          {erro ? "Não foi possível adicionar. Tente de novo." : qtd > 0 ? `✓ Adicionado às Rodadas (iniciativa ${ultima})${qtd > 1 ? ` · ${qtd} vezes` : ""}` : ""}
+        </p>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+export function OfficialBestiary({ api }: { api: TormentaApi }) {
+  const [texto, setTexto] = useState("");
+  const [ndMin, setNdMin] = useState("");
+  const [ndMax, setNdMax] = useState("");
+  const [familia, setFamilia] = useState("");
+  const [tipo, setTipo] = useState("");
+  const [fonte, setFonte] = useState("");
+  const [mostrarJda, setMostrarJda] = useState(false);
+  const [limite, setLimite] = useState(POR_PAGINA);
+  const [selecionada, setSelecionada] = useState<Criatura | null>(null);
+
+  // Qualquer mudança de filtro volta à primeira página, senão o "mostrar mais" fica órfão.
+  const filtro = <T,>(set: (v: T) => void) => (v: T) => { set(v); setLimite(POR_PAGINA); };
+
+  const lista = useMemo(() => {
+    const min = ndMin.trim() === "" ? undefined : Number(ndMin.replace(",", "."));
+    const max = ndMax.trim() === "" ? undefined : Number(ndMax.replace(",", "."));
+    return buscar({
+      texto,
+      ndMin: min !== undefined && Number.isFinite(min) ? min : undefined,
+      ndMax: max !== undefined && Number.isFinite(max) ? max : undefined,
+      tipo,
+    }).filter((c) => {
+      if (familia && c.familia !== familia) return false;
+      if (fonte && c.source !== fonte) return false;
+      // Filtrar por fonte JdA já é pedir as versões do Livro Básico.
+      if (!mostrarJda && fonte !== "JdA" && temVersaoAmeacas(c)) return false;
+      return true;
+    });
+  }, [texto, ndMin, ndMax, familia, tipo, fonte, mostrarJda]);
+
+  const fecharFicha = useMemo(() => () => setSelecionada(null), []);
+
+  return (
+    <div>
+      <div style={{ padding: "14px 18px", background: ACCENT_DIM, border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-lg)", marginBottom: 20 }}>
+        <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", lineHeight: 1.6, margin: 0 }}>
+          Acervo oficial de <strong style={{ color: ACCENT_LIGHT }}>Tormenta20</strong>: {BESTIARY.length} criaturas do Jogo do Ano e de Ameaças de Arton. Abra a ficha para consultar e mandar direto para as Rodadas.
+        </p>
       </div>
 
-      {/* Right: detail panel */}
-      {selected && (
-        <div
-          style={{
-            position: "sticky",
-            top: 80,
-            padding: "22px",
-            background: "var(--surface)",
-            border: `1px solid ${accent}40`,
-            borderRadius: "var(--radius-xl)",
-            boxShadow: "0 8px 32px rgba(0,0,0,0.3)",
-            maxHeight: "calc(100vh - 120px)",
-            overflowY: "auto",
-          }}
-        >
-          {/* Header */}
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 14, gap: 10 }}>
-            <div style={{ minWidth: 0 }}>
-              <span style={{ display: "inline-block", fontSize: "0.6rem", fontWeight: 700, color: accent, background: `${accent}18`, border: `1px solid ${accent}30`, borderRadius: "var(--radius-full)", padding: "2px 8px", letterSpacing: "0.06em", marginBottom: 6 }}>
-                {selected.type.toUpperCase()}
-              </span>
-              <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1.1rem", fontWeight: 700, color: "var(--text)", lineHeight: 1.2, marginBottom: 3 }}>
-                {selected.name}
-              </h2>
-              <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", fontStyle: "italic" }}>
-                {[selected.size, selected.alignment].filter(Boolean).join(" · ")}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(150px, 100%), 1fr))", gap: 10, marginBottom: 12 }}>
+        <input aria-label="Buscar criatura" value={texto} onChange={(e) => filtro(setTexto)(e.target.value)} placeholder="Buscar criatura..." style={campo} />
+        <input aria-label="ND mínimo" inputMode="decimal" value={ndMin} onChange={(e) => filtro(setNdMin)(e.target.value)} placeholder="ND mín." style={campo} />
+        <input aria-label="ND máximo" inputMode="decimal" value={ndMax} onChange={(e) => filtro(setNdMax)(e.target.value)} placeholder="ND máx." style={campo} />
+        <select aria-label="Família" value={familia} onChange={(e) => filtro(setFamilia)(e.target.value)} style={campo}>
+          <option value="">Todas as famílias</option>
+          {FAMILIAS.map((f) => <option key={f} value={f}>{f}</option>)}
+        </select>
+        <select aria-label="Tipo" value={tipo} onChange={(e) => filtro(setTipo)(e.target.value)} style={campo}>
+          <option value="">Todos os tipos</option>
+          {TIPOS.map((t) => <option key={t} value={t}>{t}</option>)}
+        </select>
+        <select aria-label="Fonte" value={fonte} onChange={(e) => filtro(setFonte)(e.target.value)} style={campo}>
+          <option value="">Todas as fontes</option>
+          <option value="JdA">Livro Básico</option>
+          <option value="Ameaças">Ameaças de Arton</option>
+        </select>
+      </div>
+
+      <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.8rem", color: "var(--text-muted)", marginBottom: 12, cursor: "pointer" }}>
+        <input type="checkbox" checked={mostrarJda} onChange={(e) => filtro(setMostrarJda)(e.target.checked)} />
+        Mostrar versões do Livro Básico (quando Ameaças traz a mesma criatura)
+      </label>
+
+      <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginBottom: 12 }}>
+        {lista.length} criatura{lista.length !== 1 ? "s" : ""} encontrada{lista.length !== 1 ? "s" : ""}
+      </p>
+
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(210px, 100%), 1fr))", gap: 10 }}>
+        {lista.slice(0, limite).map((c) => {
+          const cor = ndCor(c.nd);
+          return (
+            <button
+              key={c.id}
+              onClick={() => setSelecionada(c)}
+              style={{ textAlign: "left", minWidth: 0, padding: "14px 16px", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", cursor: "pointer", overflowWrap: "anywhere" }}
+            >
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6, gap: 6 }}>
+                <span style={{ fontSize: "0.6rem", fontWeight: 700, color: ACCENT_LIGHT, background: ACCENT_DIM, border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-full)", padding: "2px 7px", letterSpacing: "0.06em", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>
+                  {c.tipo.toUpperCase()}
+                </span>
+                <span style={{ fontSize: "0.64rem", fontWeight: 700, color: cor, background: `${cor}18`, border: `1px solid ${cor}30`, borderRadius: "var(--radius-full)", padding: "2px 7px", flexShrink: 0 }}>
+                  ND {c.ndTexto}
+                </span>
+              </div>
+              <p style={{ fontSize: "0.86rem", fontWeight: 700, color: "var(--text)", margin: "0 0 4px", lineHeight: 1.3 }}>{c.nome}</p>
+              <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", margin: 0 }}>
+                {c.tamanho} · PV {c.pv} · Defesa {c.defesa}
               </p>
-            </div>
-            <button onClick={() => setSelected(null)} style={{ padding: "4px 8px", background: "transparent", color: "var(--text-subtle)", border: "none", cursor: "pointer", fontSize: "1rem", flexShrink: 0 }}>✕</button>
-          </div>
+            </button>
+          );
+        })}
+      </div>
 
-          <div style={{ height: 1, background: `${accent}30`, marginBottom: 14 }} />
-
-          {/* Key stats row */}
-          <div className="tm-bestiary-oficial-stats-grid" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8, marginBottom: 14 }}>
-            {[
-              { label: "CA", value: selected.ca !== null ? String(selected.ca) : "—" },
-              { label: "PV", value: selected.pv !== null ? String(selected.pv) : "—" },
-              { label: "ND", value: String(selected.nd) },
-              { label: "Iniciativa", value: selected.init || "—" },
-            ].map(({ label, value }) => (
-              <div key={label} style={{ textAlign: "center", padding: "9px 6px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)" }}>
-                <p style={{ fontSize: "0.92rem", fontWeight: 700, color: "var(--text)", marginBottom: 1 }}>{value}</p>
-                <p style={{ fontSize: "0.58rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.08em" }}>{label}</p>
-              </div>
-            ))}
-          </div>
-
-          {selected.speed && (
-            <div style={{ marginBottom: 12 }}>
-              <p style={labelStyle}>Deslocamento</p>
-              <p style={{ fontSize: "0.82rem", color: "var(--text)" }}>{selected.speed}</p>
-            </div>
-          )}
-
-          {selected.attrs.for && (
-            <>
-              <div style={{ height: 1, background: "var(--border)", marginBottom: 12 }} />
-              <div className="tm-bestiary-oficial-attr-grid" style={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: 6, marginBottom: 14 }}>
-                {ATTR_KEYS.map(({ key, label }) => {
-                  const val = selected.attrs[key];
-                  const m = mod(val);
-                  return (
-                    <div key={key} style={{ textAlign: "center", padding: "7px 4px", background: "var(--surface-2)", border: `1px solid ${accent}25`, borderRadius: "var(--radius)" }}>
-                      <p style={{ fontSize: "0.58rem", fontWeight: 700, color: accent, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 2 }}>{label}</p>
-                      <p style={{ fontSize: "0.9rem", fontWeight: 700, color: "var(--text)" }}>{val || "—"}</p>
-                      {m !== null && <p style={{ fontSize: "0.62rem", color: "var(--text-muted)" }}>({m})</p>}
-                    </div>
-                  );
-                })}
-              </div>
-            </>
-          )}
-
-          {selected.skills && (
-            <div style={{ marginBottom: 8 }}>
-              <p style={labelStyle}>Perícias</p>
-              <p style={{ fontSize: "0.78rem", color: "var(--text)" }}>{selected.skills}</p>
-            </div>
-          )}
-
-          {selected.resistances && (
-            <div style={{ marginBottom: 8 }}>
-              <p style={{ ...labelStyle, color: "#fbbf24" }}>Resistências</p>
-              <p style={{ fontSize: "0.78rem", color: "var(--text)" }}>{selected.resistances}</p>
-            </div>
-          )}
-
-          {selected.senses && (
-            <>
-              <div style={{ height: 1, background: "var(--border)", marginTop: 10, marginBottom: 10 }} />
-              <div style={{ marginBottom: 14 }}>
-                <p style={labelStyle}>Sentidos</p>
-                <p style={{ fontSize: "0.76rem", color: "var(--text)", lineHeight: 1.5 }}>{selected.senses}</p>
-              </div>
-            </>
-          )}
-
-          {selected.attacksRaw && (
-            <>
-              <div style={{ height: 1, background: "var(--border)", marginBottom: 10 }} />
-              <p style={{ fontSize: "0.62rem", fontWeight: 700, color: "#fb923c", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 8 }}>Ataques</p>
-              <div style={{ padding: "8px 10px", background: "rgba(251,146,60,0.05)", border: "1px solid rgba(251,146,60,0.15)", borderRadius: "var(--radius)", marginBottom: 14 }}>
-                <p style={{ fontSize: "0.76rem", color: "var(--text-muted)", lineHeight: 1.6 }}>{selected.attacksRaw}</p>
-              </div>
-            </>
-          )}
-
-          {selected.abilitiesRaw && (
-            <>
-              <div style={{ height: 1, background: "var(--border)", marginBottom: 10 }} />
-              <p style={{ fontSize: "0.62rem", fontWeight: 700, color: accent, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 8 }}>Habilidades Especiais</p>
-              <p style={{ fontSize: "0.76rem", color: "var(--text-muted)", lineHeight: 1.6, marginBottom: 14 }}>{selected.abilitiesRaw}</p>
-            </>
-          )}
-
-          {selected.treasure && (
-            <div style={{ marginBottom: 14 }}>
-              <p style={labelStyle}>Tesouro</p>
-              <p style={{ fontSize: "0.78rem", color: "var(--text)" }}>{selected.treasure}</p>
-            </div>
-          )}
-
-          {/* Add to campaign */}
-          <div style={{ height: 1, background: `${accent}30`, marginBottom: 12 }} />
-          <button
-            onClick={() => addToCampaign(selected)}
-            disabled={added.has(selected.name)}
-            style={{
-              width: "100%",
-              padding: "10px 16px",
-              background: added.has(selected.name) ? "var(--surface-2)" : "var(--accent-dim)",
-              color: added.has(selected.name) ? "var(--text-muted)" : "var(--accent-light)",
-              border: "1px solid var(--border-accent)",
-              borderRadius: "var(--radius)",
-              fontSize: "0.84rem",
-              fontWeight: 700,
-              cursor: added.has(selected.name) ? "default" : "pointer",
-            }}
-          >
-            {added.has(selected.name) ? "✓ Adicionado à campanha" : "+ Adicionar à campanha"}
-          </button>
-        </div>
+      {lista.length > limite && (
+        <button onClick={() => setLimite((n) => n + POR_PAGINA)} style={{ display: "block", margin: "16px auto 0", padding: "9px 20px", background: ACCENT_DIM, color: ACCENT_LIGHT, border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius)", fontSize: "0.82rem", fontWeight: 700, cursor: "pointer" }}>
+          Mostrar mais ({lista.length - limite} restantes)
+        </button>
       )}
+
+      {lista.length === 0 && (
+        <p style={{ fontSize: "0.86rem", color: "var(--text-subtle)", textAlign: "center", padding: "40px 0" }}>
+          Nenhuma criatura encontrada com esses filtros.
+        </p>
+      )}
+
+      {selecionada && <FichaCriatura c={selecionada} api={api} onClose={fecharFicha} />}
     </div>
   );
 }

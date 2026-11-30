@@ -6,15 +6,17 @@
 // do T20 (ver src/lib/tormenta/play.ts para a parte calculável).
 
 import { useRef, useState } from "react";
-import { ATTR_KEYS, ATTR_LABEL, ATTR_ABBR, attrMod, SKILLS, skillModifier, type AttrKey } from "@/lib/tormenta/data";
+import { ATTR_KEYS, ATTR_LABEL, ATTR_ABBR, SKILLS, SKILL_BY_ID, skillBonus, type AttrKey, type Skill } from "@/lib/tormenta/data";
 import { WEAPONS, WEAPON_BY_ID, ARMORS, GEAR, type Weapon } from "@/lib/tormenta/items";
-import { SPELLS } from "@/lib/tormenta/spells";
-import { CONDITIONS, CATEGORY_COLOR, ALQUEBRADO_ID } from "@/lib/tormenta/conditions";
+import { CONDITIONS, CONDITION_BY_ID, CATEGORY_COLOR } from "@/lib/tormenta/conditions";
 import type { ChosenPower } from "@/lib/tormenta/leveling";
 import {
   parseCritical, parseDamageDice, criticalDamageDice, attackSkillId, isRanged,
   damageUsesStrength, restRecovery, REST_LABEL, type RestQuality,
   deathThreshold, spendFromPool, recoverToMax, spellPmCost, STABILIZE_DC,
+  condicoesNaFicha, periciaSobCondicoes, atributoSobCondicoes, defesaSobCondicoes,
+  deslocamentoSobCondicoes, origensDoGrupo, explicarOrigens, sinal, RESTRICAO_LABEL,
+  type ValorEfetivo, type OrigemMod,
 } from "@/lib/tormenta/play";
 import { RollToast } from "@/components/three/DiceRollFx";
 import { rollDie } from "@/components/dice/DieSvg";
@@ -68,7 +70,8 @@ interface Props {
   money: number; setMoney: (v: number) => void;
   weaponIds: string[]; setWeaponIds: (v: string[]) => void;
   equipment: string[]; setEquipment: (v: string[]) => void;
-  spellIds: string[];
+  /** Magias já resolvidas no servidor (circle 0 = id antigo sem correspondência). */
+  spells: { id: string; name: string; school: string; circle: number; description: string }[];
   powers: ChosenPower[];
   save: (patch: Record<string, unknown>) => void;
 }
@@ -76,7 +79,7 @@ interface Props {
 export function PlayMode({
   level, attrs, skillsData, defense, movement,
   pv, setPv, pm, setPm, conditions, setConditions, money, setMoney,
-  weaponIds, setWeaponIds, equipment, setEquipment, spellIds, powers, save,
+  weaponIds, setWeaponIds, equipment, setEquipment, spells, powers, save,
 }: Props) {
   // Rolador
   const [rollHistory, setRollHistory] = useState<RollEntry[]>([]);
@@ -97,7 +100,18 @@ export function PlayMode({
   const [itemSearch, setItemSearch] = useState("");
   const [itemGroup, setItemGroup] = useState<"Armas" | "Armaduras" | "Equipamento">("Armas");
 
-  const alquebrado = conditions.includes(ALQUEBRADO_ID);
+  // Condições -> números da ficha (acúmulo de efeitos em lib/tormenta/effects.ts).
+  const marcadas = [...new Set(conditions)];
+  const { r: cond, derivadas } = condicoesNaFicha(conditions);
+  const custoExtra = cond.modificadores.custoPM;
+  const defesa = defesaSobCondicoes(defense, cond);
+  const desloc = deslocamentoSobCondicoes(movement, cond);
+
+  /** Perícia = metade do nível + atributo + treino, depois as condições. */
+  function skillValue(skill: Skill, attr: AttrKey = skill.attr): ValorEfetivo {
+    return periciaSobCondicoes(skill, skillBonus(level, attrs[attr], !!skillsData[skill.id]), cond);
+  }
+
   const halfLevel = Math.floor(level / 2);
   const deathAt = deathThreshold(pv.max);
   const dying = pv.cur <= 0;
@@ -143,23 +157,17 @@ export function PlayMode({
   }
 
   function rollSkill(skillId: string, name: string) {
-    const skill = SKILLS.find((s) => s.id === skillId);
+    const skill = SKILL_BY_ID[skillId];
     if (!skill) return;
-    const trained = !!skillsData[skillId];
-    quickRoll(name, skillModifier(level, attrMod(attrs[skill.attr]), trained));
+    quickRoll(name, skillValue(skill).efetivo);
   }
 
   // ── Ataques ───────────────────────────────────────────────────────────────
-  function attackBonus(weapon: Weapon): { bonus: number; attr: AttrKey; skillName: string } {
-    const skillId = attackSkillId(weapon);
-    const skill = SKILLS.find((s) => s.id === skillId)!;
+  function attackBonus(weapon: Weapon): { bonus: number; value: ValorEfetivo; attr: AttrKey; skillName: string } {
+    const skill = SKILL_BY_ID[attackSkillId(weapon)];
     const attr = weaponAttr[weapon.id] ?? skill.attr;
-    const trained = !!skillsData[skillId];
-    return {
-      bonus: skillModifier(level, attrMod(attrs[attr]), trained),
-      attr,
-      skillName: skill.name,
-    };
+    const value = skillValue(skill, attr);
+    return { bonus: value.efetivo, value, attr, skillName: skill.name };
   }
 
   function rollAttack(weapon: Weapon) {
@@ -173,7 +181,7 @@ export function PlayMode({
     if (!base) return;
     const crit = parseCritical(weapon.critical);
     const dice = critical && crit ? criticalDamageDice(base, crit.multiplier) : base;
-    const bonus = damageUsesStrength(weapon) ? attrMod(attrs.for) : 0;
+    const bonus = damageUsesStrength(weapon) ? attrs.for : 0;
     setFxRoll(doRoll(
       `${weapon.name} — Dano${critical ? " crítico" : ""}`,
       dice.sides as DiceType, dice.count, bonus, { pick: "sum" },
@@ -227,7 +235,7 @@ export function PlayMode({
 
   /** Teste de Constituição (CD 15) do sangramento. */
   function rollStabilize() {
-    const entry = doRoll("Estabilizar — Constituição", 20, 1, attrMod(attrs.con), { pick: "sum" });
+    const entry = doRoll("Estabilizar — Constituição", 20, 1, atributoSobCondicoes("con", attrs.con, cond).efetivo, { pick: "sum" });
     setFxRoll(entry);
     if (entry.total >= STABILIZE_DC) {
       const cleaned = conditions.filter((c) => c !== "sangrando");
@@ -262,11 +270,18 @@ export function PlayMode({
     save({ conditions: v });
   }
 
+  /** Sofrer de novo a mesma condição: a regra a agrava (fatigado -> exausto). */
+  function repeatCondition(id: string) {
+    const v = [...conditions, id];
+    setConditions(v);
+    save({ conditions: v });
+  }
+
   // ── Magias ────────────────────────────────────────────────────────────────
-  const knownSpells = spellIds.map((id) => SPELLS.find((s) => s.id === id)).filter((s) => s != null);
+  const knownSpells = spells;
 
   function castSpell(circle: 1 | 2 | 3 | 4 | 5) {
-    spendPm(spellPmCost(circle, alquebrado));
+    spendPm(spellPmCost(circle, custoExtra));
   }
 
   // ── Inventário ────────────────────────────────────────────────────────────
@@ -344,8 +359,8 @@ export function PlayMode({
             </PlayVitals>
 
             <PlayChips>
-              <StatChip label="Defesa" value={defense} />
-              <StatChip label="Desloc." value={`${movement}m`} />
+              <EffChip label="Defesa" base={defesa.base} efetivo={defesa.efetivo} why={explicarOrigens(defesa.origens)} />
+              <EffChip label="Desloc." base={desloc.base} efetivo={desloc.efetivo} unit="m" why={desloc.origens.join("; ")} />
               <StatChip label="T$" value={money} />
               <StatChip label="Nível" value={level} />
             </PlayChips>
@@ -368,7 +383,19 @@ export function PlayMode({
               </PlayAlert>
             )}
 
-            <ActiveConditionChips all={CONDITIONS} active={conditions} onRemove={toggleCondition} categoryColor={CATEGORY_COLOR} />
+            <ActiveConditionChips all={CONDITIONS} active={marcadas} onRemove={toggleCondition} categoryColor={CATEGORY_COLOR} />
+
+            {conditions.length > 0 && (
+              <ConditionEffects
+                cond={cond}
+                derivadas={derivadas}
+                marcadas={marcadas}
+                defesa={defesa}
+                desloc={desloc}
+                skillValue={skillValue}
+                onRepeat={repeatCondition}
+              />
+            )}
           </>
         }
         left={
@@ -377,18 +404,21 @@ export function PlayMode({
               <p className="sheet-card__title" style={{ marginBottom: 10 }}>Atributos</p>
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                 {ATTR_KEYS.map((k) => {
-                  const m = attrMod(attrs[k]);
+                  const ev = atributoSobCondicoes(k, attrs[k], cond);
+                  const m = ev.efetivo;
                   return (
                     <button
                       key={k}
                       onClick={() => quickRoll(`Teste de ${ATTR_LABEL[k]}`, m)}
-                      title={`Rolar teste de ${ATTR_LABEL[k]} (1d20 ${signed(m)})`}
+                      title={`Rolar teste de ${ATTR_LABEL[k]} (1d20 ${signed(m)})${ev.origens.length ? ` — ${explicarOrigens(ev.origens)}` : ""}`}
                       style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 10px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", cursor: "pointer", textAlign: "left", fontFamily: "inherit" }}
                     >
-                      <span style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1.3rem", fontWeight: 900, color: "var(--text)", minWidth: 28, textAlign: "center" }}>{attrs[k]}</span>
-                      <div>
+                      <span style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1.3rem", fontWeight: 900, color: "var(--text)", minWidth: 28, textAlign: "center" }}>{signed(attrs[k])}</span>
+                      <div style={{ minWidth: 0 }}>
                         <p style={{ fontSize: "0.64rem", fontWeight: 700, color: "var(--text-subtle)", textTransform: "uppercase", letterSpacing: "0.05em" }}>{ATTR_ABBR[k]}</p>
-                        <p style={{ fontSize: "0.82rem", fontWeight: 700, color: m >= 0 ? ACCENT_LIGHT : "var(--text-muted)" }}>{signed(m)}</p>
+                        {ev.efetivo !== ev.base && (
+                          <p style={{ fontSize: "0.72rem", fontWeight: 700, color: ACCENT_LIGHT }}>teste {signed(m)}</p>
+                        )}
                       </div>
                       <span aria-hidden style={{ marginLeft: "auto", color: "var(--text-subtle)", lineHeight: 0 }}><Icon name="dice" size={16} /></span>
                     </button>
@@ -410,7 +440,9 @@ export function PlayMode({
                 <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
                   {SKILLS.map((s) => {
                     const trained = !!skillsData[s.id];
-                    const bonus = skillModifier(level, attrMod(attrs[s.attr]), trained);
+                    const ev = skillValue(s);
+                    const bonus = ev.efetivo;
+                    const why = explicarOrigens(ev.origens);
                     // "Somente treinada": sem treinamento, o teste não pode ser feito.
                     const blocked = s.trainedOnly && !trained;
                     return (
@@ -418,18 +450,18 @@ export function PlayMode({
                         key={s.id}
                         onClick={() => rollSkill(s.id, s.name)}
                         disabled={blocked}
-                        title={blocked ? `${s.name} é somente treinada — sem treinamento, não é possível testar` : `Rolar ${s.name} (1d20 ${signed(bonus)})`}
+                        title={blocked ? `${s.name} é somente treinada — sem treinamento, não é possível testar` : `Rolar ${s.name} (1d20 ${signed(bonus)})${why ? ` — ${why}` : ""}`}
                         style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "4px 8px", background: trained ? ACCENT_DIM : "transparent", border: "none", borderRadius: "var(--radius-xs)", cursor: blocked ? "not-allowed" : "pointer", opacity: blocked ? 0.45 : 1, fontFamily: "inherit" }}
                       >
                         <span style={{ fontSize: "0.7rem", color: trained ? ACCENT_LIGHT : "var(--text-muted)", fontWeight: trained ? 700 : 400, textAlign: "left" }}>
                           {trained ? "◆" : s.trainedOnly ? "✕" : "○"} {s.name}
                         </span>
-                        <span style={{ fontSize: "0.76rem", fontWeight: 700, color: trained ? ACCENT_LIGHT : "var(--text-muted)", marginLeft: 4 }}>{signed(bonus)}</span>
+                        <Eff base={ev.base} efetivo={bonus} style={{ fontSize: "0.76rem", fontWeight: 700, color: trained ? ACCENT_LIGHT : "var(--text-muted)", marginLeft: 4 }} />
                       </button>
                     );
                   })}
                   <p style={{ fontSize: "0.6rem", color: "var(--text-subtle)", marginTop: 4, lineHeight: 1.5 }}>
-                    ◆ treinada (+2) · ✕ somente treinada · metade do nível (+{halfLevel}) já incluída
+                    ◆ treinada (+{skillBonus(level, 0, true) - halfLevel}) · ✕ somente treinada · metade do nível (+{halfLevel}) e atributo já incluídos{conditions.length > 0 ? " · valor riscado = sem condições" : ""}
                   </p>
                 </div>
               )}
@@ -448,15 +480,15 @@ export function PlayMode({
                 <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 12 }}>
                   {weapons.map((w, i) => {
                     const crit = parseCritical(w.critical);
-                    const { bonus, attr, skillName } = attackBonus(w);
-                    const dmgAttr = damageUsesStrength(w) ? attrMod(attrs.for) : 0;
+                    const { bonus, value, attr, skillName } = attackBonus(w);
+                    const dmgAttr = damageUsesStrength(w) ? attrs.for : 0;
                     const meleeLight = !isRanged(w);
                     return (
                       <div key={`${w.id}-${i}`} style={{ background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)", padding: "8px 10px" }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                           <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "var(--text)", flex: 1, minWidth: 110 }}>{w.name}</span>
-                          <button onClick={() => rollAttack(w)} style={attackBtn}>
-                            Ataque {signed(bonus)}
+                          <button onClick={() => rollAttack(w)} style={attackBtn} title={explicarOrigens(value.origens) || undefined}>
+                            Ataque <Eff base={value.base} efetivo={bonus} />
                           </button>
                           {parseDamageDice(w.damage) && (
                             <>
@@ -506,28 +538,30 @@ export function PlayMode({
             {knownSpells.length > 0 && (
               <PlayCard>
                 <p className="sheet-card__title" style={{ marginBottom: 10 }}>Magias — custo em PM</p>
-                {alquebrado && (
+                {custoExtra !== 0 && (
                   <p style={{ fontSize: "0.68rem", color: ACCENT_LIGHT, marginBottom: 8 }}>
-                    Alquebrado: todo custo em PM está +1.
+                    {explicarOrigens(origensDoGrupo(cond.ativas, ["custoPM"]))}: todo custo em PM está {sinal(custoExtra)}.
                   </p>
                 )}
                 <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                   {knownSpells.map((sp) => {
-                    const cost = spellPmCost(sp.circle, alquebrado);
-                    const affordable = pm.cur + pm.temp >= cost;
+                    const circle = sp.circle as 1 | 2 | 3 | 4 | 5;
+                    const legacy = sp.circle < 1;
+                    const cost = legacy ? 0 : spellPmCost(circle, custoExtra);
+                    const affordable = !legacy && pm.cur + pm.temp >= cost;
                     return (
                       <div key={sp.id} style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: "8px 10px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)" }}>
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <p style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--text)" }}>
                             {sp.name}
-                            <span style={{ fontSize: "0.66rem", color: "var(--text-subtle)", fontWeight: 400 }}> · {sp.school} · {sp.circle}º círculo</span>
+                            {!legacy && <span style={{ fontSize: "0.66rem", color: "var(--text-subtle)", fontWeight: 400 }}> · {sp.school} · {sp.circle}º círculo</span>}
                           </p>
                           <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: 2 }}>{sp.description}</p>
                         </div>
                         <button
-                          onClick={() => castSpell(sp.circle)}
+                          onClick={() => castSpell(circle)}
                           disabled={!affordable}
-                          title={affordable ? `Gastar ${cost} PM` : "PM insuficiente"}
+                          title={legacy ? "Custo desconhecido" : affordable ? `Gastar ${cost} PM` : "PM insuficiente"}
                           style={{
                             flexShrink: 0, padding: "5px 10px", borderRadius: "var(--radius)",
                             background: affordable ? "rgba(91,127,212,0.16)" : "var(--surface)",
@@ -537,7 +571,7 @@ export function PlayMode({
                             fontFamily: "inherit",
                           }}
                         >
-                          {cost} PM
+                          {legacy ? "— PM" : `${cost} PM`}
                         </button>
                       </div>
                     );
@@ -766,5 +800,153 @@ function ItemChip({ label, onRemove, accent }: { label: string; onRemove: () => 
       <button onClick={onRemove} aria-label={`Remover ${label}`}
         style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 4, lineHeight: 0 }}><Icon name="close" size={16} /></button>
     </span>
+  );
+}
+
+/** Valor com condições: base riscada ao lado do efetivo quando diferem. */
+function Eff({ base, efetivo, style }: { base: number; efetivo: number; style?: React.CSSProperties }) {
+  if (base === efetivo) return <span style={style}>{signed(efetivo)}</span>;
+  return (
+    <span style={{ ...style, whiteSpace: "nowrap" }}>
+      <s style={{ opacity: 0.55, fontWeight: 400, marginRight: 4 }}>{signed(base)}</s>
+      <span style={{ color: efetivo < base ? "#ff8a8a" : "#7fd49b" }}>{signed(efetivo)}</span>
+    </span>
+  );
+}
+
+/** Mesmo ladrilho do StatChip, com o valor base riscado e a origem no título. */
+function EffChip({ label, base, efetivo, unit = "", why }: { label: string; base: number; efetivo: number; unit?: string; why?: string }) {
+  const changed = base !== efetivo;
+  return (
+    <div className={`sheet-tile${changed ? " sheet-tile--warn" : ""}`} title={why || undefined}>
+      <span className="sheet-tile__label">{label}</span>
+      <span className="sheet-tile__value">
+        {changed && <s style={{ opacity: 0.5, fontSize: "0.7em", marginRight: 4 }}>{base}{unit}</s>}
+        {efetivo}{unit}
+      </span>
+    </div>
+  );
+}
+
+interface EffectRow { label: string; base?: number; efetivo: number; unit?: string; why: string }
+
+/** "Defesa 17 → 12" (ou só o ajuste, "+2"/"−5") com a origem embaixo. */
+function EffectLine({ label, base, efetivo, unit = "", why }: EffectRow) {
+  return (
+    <li style={{ display: "flex", flexDirection: "column", gap: 1, minWidth: 0 }}>
+      <span style={{ fontSize: "0.76rem", color: "var(--text)", fontWeight: 700 }}>
+        {label}{" "}
+        {base !== undefined
+          ? <>{base !== efetivo && <s style={{ opacity: 0.55, fontWeight: 400 }}>{base}{unit}</s>} {efetivo}{unit}</>
+          : <span style={{ color: efetivo < 0 ? "#ff8a8a" : "#7fd49b" }}>{sinal(efetivo)}{unit}</span>}
+      </span>
+      {why && <span style={{ fontSize: "0.66rem", color: "var(--text-subtle)", lineHeight: 1.4, overflowWrap: "anywhere" }}>{why}</span>}
+    </li>
+  );
+}
+
+type Grupo = Parameters<typeof origensDoGrupo>[1];
+
+/**
+ * O que as condições marcadas fazem com a ficha, em números: Defesa, testes,
+ * deslocamento e PM, com a origem de cada ajuste e os avisos de acúmulo.
+ */
+function ConditionEffects({
+  cond, derivadas, marcadas, defesa, desloc, skillValue, onRepeat,
+}: {
+  cond: ReturnType<typeof condicoesNaFicha>["r"];
+  derivadas: ReturnType<typeof condicoesNaFicha>["derivadas"];
+  marcadas: string[];
+  defesa: ReturnType<typeof defesaSobCondicoes>;
+  desloc: ReturnType<typeof deslocamentoSobCondicoes>;
+  skillValue: (s: Skill) => ValorEfetivo;
+  onRepeat: (id: string) => void;
+}) {
+  const grupo = (alvos: Grupo) => origensDoGrupo(cond.ativas, alvos);
+  const soma = (o: OrigemMod[]) => o.filter((x) => !x.ignorado).reduce((a, x) => a + x.valor, 0);
+  const lines: EffectRow[] = [];
+
+  if (defesa.origens.length) lines.push({ label: "Defesa", base: defesa.base, efetivo: defesa.efetivo, why: explicarOrigens(defesa.origens) });
+  for (const o of defesa.situacional) {
+    lines.push({ label: o.alvo === "defesaCorpo" ? "Defesa contra corpo a corpo" : "Defesa contra distância", efetivo: o.valor, why: explicarOrigens([o]) });
+  }
+  for (const id of ["reflexos", "percepcao", "iniciativa"]) {
+    const sk = SKILL_BY_ID[id];
+    const v = skillValue(sk);
+    if (v.efetivo !== v.base) lines.push({ label: sk.name, base: v.base, efetivo: v.efetivo, why: explicarOrigens(v.origens) });
+  }
+  const gerais: [string, Grupo][] = [
+    ["Ataques", ["ataque"]],
+    ["Ataques corpo a corpo", ["ataqueCorpo"]],
+    ["Todas as perícias", ["pericias"]],
+    ["Perícias físicas (For/Des/Con)", ["fisicas", "forDes"]],
+    ["Perícias mentais (Int/Sab/Car)", ["mentais"]],
+  ];
+  for (const [label, alvos] of gerais) {
+    const o = grupo(alvos);
+    if (o.length) lines.push({ label, efetivo: soma(o), why: explicarOrigens(o) });
+  }
+  if (desloc.origens.length) lines.push({ label: "Deslocamento", base: desloc.base, efetivo: desloc.efetivo, unit: "m", why: desloc.origens.join("; ") });
+  const pm = grupo(["custoPM"]);
+  if (pm.length) lines.push({ label: "Custo em PM", efetivo: soma(pm), why: explicarOrigens(pm) });
+  const armadura = grupo(["penalidadeArmadura"]);
+  if (armadura.length) lines.push({ label: "Penalidade de armadura", efetivo: soma(armadura), why: explicarOrigens(armadura) });
+
+  const repetiveis = marcadas.filter((id) => CONDITION_BY_ID[id]?.repetida);
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 10, background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)", padding: "12px 14px", minWidth: 0 }}>
+      <p className="sheet-card__title">Efeitos das condições na ficha</p>
+
+      {cond.avisos.length > 0 && (
+        <PlayAlert tone="warn" title={<><Icon name="alert" size={16} className="sheet-ic" />Acúmulo de efeitos</>}>
+          <ul style={{ margin: 0, paddingLeft: 18, display: "flex", flexDirection: "column", gap: 2 }}>
+            {cond.avisos.map((a, i) => (
+              <li key={i} style={{ fontSize: "0.74rem", color: "var(--text)", overflowWrap: "anywhere" }}>{a}</li>
+            ))}
+          </ul>
+        </PlayAlert>
+      )}
+
+      {derivadas.length > 0 && (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+          {derivadas.map((d) => (
+            <span key={d.id} title={CONDITION_BY_ID[d.id]?.desc}
+              style={{ fontSize: "0.7rem", padding: "3px 8px", borderRadius: "var(--radius-xs)", border: "1px dashed var(--border-accent)", color: "var(--text-muted)", maxWidth: "100%", overflowWrap: "anywhere" }}>
+              {d.nome} <span style={{ color: "var(--text-subtle)" }}>· {d.origem}</span>
+            </span>
+          ))}
+        </div>
+      )}
+
+      {lines.length > 0 ? (
+        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(220px, 100%), 1fr))", gap: 8 }}>
+          {lines.map((l, i) => <EffectLine key={i} {...l} />)}
+        </ul>
+      ) : (
+        <p style={{ fontSize: "0.72rem", color: "var(--text-subtle)" }}>Sem efeito numérico na ficha — aplique a regra descrita na condição.</p>
+      )}
+
+      {cond.restricoes.length > 0 && (
+        <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", lineHeight: 1.5 }}>
+          <strong>Restrições:</strong> {cond.restricoes.map((x) => RESTRICAO_LABEL[x]).join("; ")}.
+        </p>
+      )}
+
+      {repetiveis.length > 0 && (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
+          <span style={{ fontSize: "0.66rem", color: "var(--text-subtle)" }}>Sofreu de novo?</span>
+          {repetiveis.map((id) => {
+            const c = CONDITION_BY_ID[id];
+            return (
+              <button key={id} onClick={() => onRepeat(id)} style={{ ...dmgBtn, padding: "3px 8px", fontSize: "0.68rem" }}
+                title={`${c.name} outra vez vira ${CONDITION_BY_ID[c.repetida ?? ""]?.name ?? "uma condição pior"}`}>
+                +{c.name}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 }

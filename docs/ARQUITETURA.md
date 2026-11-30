@@ -278,7 +278,7 @@ Etapas por sistema (o vocabulário acompanha o sistema — “origem” em Ordem
 | Sistema | Etapas |
 |---|---|
 | D&D 5e | Raça → Classe → Antecedente → Atributos → Descrição → Equipamento → Magias → Revisão |
-| Tormenta 20 | Raça → Classe → Origem → Atributos → Magias → Equipamento → Descrição → Revisão |
+| Tormenta 20 | Raça → Classe → Deuses → Origem → Atributos → Magias → Equipamento → Descrição → Revisão |
 | Ordem Paranormal | Atributos → Origem → Classe → *(Rituais)* → Perícias → Equipamento → Conceito → Revisão |
 | Call of Cthulhu | Atributos → Perícias → Antecedentes → Equipamento → Revisão |
 | Star Wars | Espécie → Planeta → Classe → Atributos → Perícias → Caminho → Descrição → Revisão |
@@ -375,45 +375,42 @@ Implementado fielmente:
 | **Magias** | 206 magias catalogadas, não o SRD inteiro | Priorizadas as de círculo baixo, as mais usadas na faixa de nível típica de mesa |
 | **Conjuração detalhada** | Componentes e ritual exibidos como texto, sem simulação | Pertencem à mesa, não à ficha |
 
-### 5.2 Tormenta 20
+### 5.2 Tormenta 20 (Jogo do Ano + Ameaças de Arton)
 
-Conteúdo: 17 raças, 14 classes, 35 origens, 227 magias, 20 deuses.
+**Refeito do zero** a partir do *Livro Básico — Jogo do Ano* e do suplemento
+*Ameaças de Arton*, depois de uma revisão externa (um jogador experiente de
+Tormenta) apontar que a versão anterior seguia uma edição antiga e copiava a
+convenção de atributos do D&D.
 
-Implementado: PV/PM por classe e nível, atributo-chave de conjuração por caminho
-do Arcanista (Mago/Bruxo → INT, Feiticeiro → CAR), Paladino usando Carisma pelo
-poder Abençoado, perícias fixas e escolhidas de classe e origem, poderes por
-nível, escolas do Bardo e do Druida, Defesa com armadura e escudo.
+Conteúdo: 42 raças (16 do básico, 26 do Ameaças, com o Golem redefinido pelo
+suplemento e seus chassis), 14 classes com progressão 1–20, 35 origens, 20 deuses
+com 4 poderes concedidos cada, 205 magias (198 + 7 do Ameaças), poderes gerais e
+de classe, 35 condições e 507 criaturas no bestiário (80 + 427).
 
-> ### ⚠ Divergência consciente do livro: escala de atributos
->
-> O Tormenta 20 oficial usa o valor do atributo **já como modificador**, numa
-> faixa curta (−1 a +4). Esta implementação adota a **escala 3–20 com modificador
-> derivado**, `floor((valor − 10) / 2)` — a convenção de D&D.
->
-> **Por que:** D&D foi o primeiro sistema implementado e definiu o vocabulário da
-> UI (compra por pontos, distribuição de array, exibição “valor / modificador”).
-> Reaproveitar essa convenção em Tormenta manteve um único modelo mental de
-> atributos no site inteiro.
->
-> **Consequência:** a adaptação é **internamente consistente** — criação, evolução,
-> cálculo de PV/PM e exibição usam a mesma convenção, e uma ficha gerada aqui é
-> coerente consigo mesma. Mas os **valores de atributo não são transcritíveis
-> diretamente** para uma ficha oficial de Tormenta 20 sem conversão.
->
-> Registrado em teste, para não se perder de vista:
-> [`tests/tormenta-ordem-rules.test.ts`](../tests/tormenta-ordem-rules.test.ts).
+| Regra | Como ficou |
+|---|---|
+| **Atributos** | O valor é usado direto, sem modificador; começa em 0. Compra de 10 pontos com custo não linear (−1 devolve 1; 1, 2, 3 e 4 custam 1, 2, 4 e 7) ou rolagem do livro. Fichas antigas foram convertidas pela migration `20261130120000_tormenta_jda_atributos` (10 → 0, 14 → 2). |
+| **Raça** | `applyRaceAttrs` soma os ajustes de verdade, inclusive escolhas ("+1 em três atributos"), variantes, chassis e tamanho do Golem. |
+| **Perícias** | Metade do nível + atributo + treino (+2 / +4 / +6 por patamar). |
+| **Deuses** | Passo próprio na criação. Devoto ganha 1 poder concedido; Clérigo, Druida e Paladino, 2. `podeSerDevoto` valida raça e classe. |
+| **Magias** | A escola é o critério de busca: Bardo e Druida escolhem 3 escolas e veem todas as magias da tradição nessas escolas até o círculo permitido (`spellsBy`). |
+| **Condições** | Têm efeitos estruturados e **mudam a ficha**: Defesa, Reflexos, ataques, perícias, deslocamento e custo de PM. |
+| **Acúmulo de efeitos** | `resolveCondicoes` (`effects.ts`): efeitos iguais não somam, vale o mais severo (vulnerável −2 + desprevenido −5 = −5); repetir uma condição a agrava (fatigado → exausto → inconsciente), com aviso na tela. |
 
-**Modo Jogar** (`tormenta/[id]/PlayMode.tsx`): teste de ataque como teste de Luta
-ou Pontaria, dano somando Força no corpo a corpo e no arremesso mas não no
-disparo, crítico pela margem de ameaça e multiplicador da arma (só os dados
-multiplicam), magias debitando PM pelo círculo — com o +1 da condição
-alquebrado —, as 33 condições do Apêndice, descanso recuperando PV e PM pelo
-nível e pela qualidade do pernoite, e o sangramento de 0 PV com teste de
-Constituição CD 15 e limiar de morte em −10 ou metade dos PV totais.
+**Mestre:** aba **Rodadas** (iniciativa, turno, rodada, condições com duração
+que expiram sozinhas e Defesa efetiva de cada combatente), guia com a regra de
+acúmulo e uma calculadora, bestiário com ficha completa no formato do livro e
+botão para levar a criatura às Rodadas, e a visão do grupo com poderes, magias e
+itens de cada jogador.
 
-Outras simplificações: poderes de Tormenta e itens mágicos presentes como
-catálogo, sem automação de efeito; sem regras de perseguição e de construção de
-reinos.
+**Validação no servidor:** `validateCreation` refaz todas as contas da criação
+(pontos, escolhas de raça, deus, número de poderes, magias permitidas) e
+recusa o que não bate; um teste gera 180 personagens automáticos e confere que
+todos passam.
+
+Simplificações: suplemento *Deuses de Arton* não incluído; itens mágicos,
+melhorias e materiais especiais ficam de fora; pré-requisitos em texto livre de
+poderes (`req.other`) são exibidos, não validados.
 
 ### 5.3 Call of Cthulhu 7e
 
