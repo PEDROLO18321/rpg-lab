@@ -9,7 +9,9 @@ import { SPELLS } from "@/lib/dnd/spells";
 import { SPELLCASTING } from "@/lib/dnd/spellcasting";
 import type { AbilityKey } from "@/lib/dnd/races";
 import type { WizardData } from "../CharacterWizard";
+import { StepHeading } from "@/components/creation/WizardShell";
 import "../../dnd-responsive.css";
+import "./dnd-steps-b.css";
 
 const ABILITIES: AbilityKey[] = ["str", "dex", "con", "int", "wis", "cha"];
 const ABILITY_SHORT: Record<AbilityKey, string> = {
@@ -93,106 +95,60 @@ export function StepReview({ data }: Props) {
   const level1ClassFeatures = cls?.keyFeatures.filter(isLevel1Feature) ?? [];
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      {/* Heading */}
-      <div>
-        <span className="section-label" style={{ display: "block", marginBottom: 6 }}>
-          Passo 8 · Revisão
-        </span>
-        <h2
-          style={{
-            fontFamily: "var(--font-cinzel), serif",
-            fontSize: "clamp(1.2rem, 2.5vw, 1.6rem)",
-            fontWeight: 700,
-            color: "var(--text)",
-            lineHeight: 1.2,
-          }}
-        >
-          Revisão do <span className="text-gold">Personagem</span>
-        </h2>
-        <p style={{ marginTop: 8, fontSize: "0.85rem", color: "var(--text-muted)", lineHeight: 1.6 }}>
-          Resumo completo da ficha de nível 1. Confirme antes de criar o personagem.
-        </p>
-      </div>
+    <div className="wz-stack">
+      <StepHeading
+        kicker="Passo 8 · Revisão"
+        title={<>Revisão do <em>Personagem</em></>}
+        lead="Resumo completo da ficha de nível 1. Confirme antes de criar o personagem."
+      />
 
-      {/* Identity */}
-      <Card accent>
-        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-          <div
-            style={{
-              width: 56, height: 56,
-              borderRadius: "var(--radius-xl)",
-              background: "var(--accent-dim)",
-              border: "1px solid var(--border-accent)",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              fontSize: "1.8rem", flexShrink: 0,
-            }}
-          >
+      {/* Identity + stats */}
+      <div className="wz-detail">
+        <div className="dsb-who">
+          <div className="wz-crest" style={{ width: 64, height: 64, fontSize: "1.2rem" }} data-on>
             {cls?.name?.slice(0, 2).toUpperCase() ?? "—"}
           </div>
-          <div>
-            <p style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1.3rem", fontWeight: 700, color: "var(--text)", lineHeight: 1.1 }}>
+          <div style={{ minWidth: 0 }}>
+            <p className="dsb-who__name">
               {data.charName || <span style={{ color: "var(--text-subtle)", fontStyle: "italic" }}>Sem nome</span>}
             </p>
-            <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", marginTop: 4 }}>
+            <p className="dsb-who__sub">
               {[raceName, cls?.name, bg?.name].filter(Boolean).join(" · ")}
             </p>
             {desc.alignment && (
-              <p style={{ fontSize: "0.76rem", color: "var(--accent-light)", marginTop: 2 }}>
+              <p className="dsb-who__align">
                 {ALIGNMENT_LABELS[desc.alignment] ?? desc.alignment}
               </p>
             )}
           </div>
         </div>
-      </Card>
 
-      {/* Stats chips */}
-      {cls && hp !== null && (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(110px, 1fr))", gap: 10 }}>
-          <StatChip label="PV (Nível 1)" value={String(hp)} accent />
-          <StatChip label="Dado de Vida" value={`D${cls.hitDie}`} />
-          <StatChip label="Classe de Armadura" value={String(ac)} />
-          <StatChip label="Bônus Prof." value={`+${PROF_BONUS}`} accent />
-          <StatChip label="Perc. Passiva" value={String(passivePerception)} />
-          <StatChip label="Velocidade" value={`${race?.speed ?? 9} m`} />
-        </div>
-      )}
+        {cls && hp !== null && (
+          <div className="wz-grid" style={{ "--wz-min": "110px" } as React.CSSProperties}>
+            <StatChip label="PV (Nível 1)" value={String(hp)} accent />
+            <StatChip label="Dado de Vida" value={`D${cls.hitDie}`} />
+            <StatChip label="Classe de Armadura" value={String(ac)} />
+            <StatChip label="Bônus Prof." value={`+${PROF_BONUS}`} accent />
+            <StatChip label="Perc. Passiva" value={String(passivePerception)} />
+            <StatChip label="Velocidade" value={`${race?.speed ?? 9} m`} />
+          </div>
+        )}
+      </div>
 
       {/* Ability scores */}
       <Section label="Atributos">
-        <div className="dnd-attr-view-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 }}>
+        <div className="dnd-attr-view-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10 }}>
           {ABILITIES.map((k) => {
             const score  = finalScores[k];
             const m      = mod(score);
             const racial = racialBonus[k] ?? 0;
             return (
-              <div
-                key={k}
-                style={{
-                  background: "var(--surface-2)",
-                  border: "1px solid var(--border)",
-                  borderRadius: "var(--radius-lg)",
-                  padding: "12px 10px",
-                  textAlign: "center",
-                }}
-              >
-                <p style={{ fontSize: "0.6rem", fontWeight: 700, color: "var(--text-subtle)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
-                  {ABILITY_SHORT[k]}
-                </p>
-                <p style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1.6rem", fontWeight: 700, color: "var(--text)", lineHeight: 1 }}>
-                  {score}
-                </p>
-                <p style={{ fontSize: "0.8rem", fontWeight: 700, color: m >= 0 ? "var(--accent-light)" : "var(--text-muted)", marginTop: 2 }}>
-                  {signed(m)}
-                </p>
-                <p style={{ fontSize: "0.68rem", color: "var(--text-subtle)", marginTop: 2 }}>
-                  {ABILITY_LABELS[k]}
-                </p>
-                {racial > 0 && (
-                  <span style={{ display: "inline-block", marginTop: 4, fontSize: "0.6rem", color: "var(--accent-light)", background: "var(--accent-dim)", border: "1px solid var(--border-accent)", borderRadius: "var(--radius-xs)", padding: "1px 5px" }}>
-                    +{racial} racial
-                  </span>
-                )}
+              <div key={k} className="dsb-attr">
+                <span className="dsb-attr__k">{ABILITY_SHORT[k]}</span>
+                <span className="dsb-attr__v">{score}</span>
+                <span className="dsb-attr__m" data-pos={m >= 0 ? "" : undefined}>{signed(m)}</span>
+                <span className="dsb-attr__n">{ABILITY_LABELS[k]}</span>
+                {racial > 0 && <span className="wz-tag wz-tag--accent" style={{ marginTop: 4 }}>+{racial} racial</span>}
               </div>
             );
           })}
@@ -201,10 +157,10 @@ export function StepReview({ data }: Props) {
 
       {/* Saves + Skills */}
       {cls && (
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
-          <div>
+        <div className="dsb-two">
+          <section className="wz-card">
             <SubLabel>Testes de Resistência</SubLabel>
-            <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+            <div className="dsb-list">
               {SAVE_NAMES.map(({ label, key }) => {
                 const prof  = cls.savingThrows.includes(label);
                 const bonus = mod(finalScores[key]) + (prof ? PROF_BONUS : 0);
@@ -213,45 +169,31 @@ export function StepReview({ data }: Props) {
                 );
               })}
             </div>
-          </div>
+          </section>
 
-          <div>
+          <section className="wz-card">
             <SubLabel>Perícias com Proficiência</SubLabel>
             {allSkills.length === 0 ? (
-              <p style={{ fontSize: "0.8rem", color: "var(--text-subtle)", fontStyle: "italic" }}>Nenhuma selecionada</p>
+              <p className="dsb-hint" style={{ fontStyle: "italic" }}>Nenhuma selecionada</p>
             ) : (
-              <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+              <div className="dsb-list">
                 {allSkills.map((skill) => {
                   const abilityKey = SKILL_MAP[skill] ?? "str";
                   const bonus      = mod(finalScores[abilityKey]) + PROF_BONUS;
                   const fromBg     = bgSkills.includes(skill);
                   return (
-                    <div
-                      key={skill}
-                      style={{
-                        display: "flex", alignItems: "center", justifyContent: "space-between",
-                        padding: "7px 12px",
-                        background: "var(--accent-dim)",
-                        border: "1px solid var(--accent)",
-                        borderRadius: "var(--radius)",
-                      }}
-                    >
-                      <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
-                        <span style={{ fontSize: "0.55rem", color: "var(--accent)" }}>◆</span>
-                        <span style={{ fontSize: "0.78rem", color: "var(--accent-light)", fontWeight: 700 }}>{skill}</span>
-                        {fromBg && (
-                          <span style={{ fontSize: "0.62rem", color: "var(--text-subtle)", fontStyle: "italic" }}>ant.</span>
-                        )}
-                      </div>
-                      <span style={{ fontSize: "0.85rem", fontWeight: 700, color: "var(--accent-light)" }}>
-                        {signed(bonus)}
+                    <div key={skill} className="dsb-rowitem" data-on="">
+                      <span>
+                        {skill}
+                        {fromBg && <small>ant.</small>}
                       </span>
+                      <b>{signed(bonus)}</b>
                     </div>
                   );
                 })}
               </div>
             )}
-          </div>
+          </section>
         </div>
       )}
 
@@ -259,7 +201,7 @@ export function StepReview({ data }: Props) {
       {race && (
         <Section label={`Traços Raciais — ${raceName}`}>
           <TraitList traits={[...race.traits, ...(subrace?.traits ?? [])]} />
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 6 }}>
+          <div className="wz-chips" style={{ marginTop: 6 }}>
             <Tag>Velocidade: {race.speed} m</Tag>
             <Tag>Tamanho: {race.size}</Tag>
             {race.languages.map((l) => <Tag key={l}>{l}</Tag>)}
@@ -270,7 +212,7 @@ export function StepReview({ data }: Props) {
       {/* Class features nível 1 */}
       {cls && (
         <Section label={`Características de Classe · ${cls.name} · Nível 1`}>
-          <div style={{ display: "flex", gap: 10, marginBottom: 4, flexWrap: "wrap" }}>
+          <div className="wz-chips" style={{ marginBottom: 4 }}>
             <Tag>Dado de Vida: D{cls.hitDie}</Tag>
             {cls.savingThrows.map((s) => <Tag key={s}>Save: {s}</Tag>)}
             {cls.armorProficiencies.length > 0 && <Tag>Armaduras: {cls.armorProficiencies.join(", ")}</Tag>}
@@ -282,13 +224,13 @@ export function StepReview({ data }: Props) {
       {/* Background */}
       {bg && (
         <Section label={`Antecedente — ${bg.name}`}>
-          <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", lineHeight: 1.6 }}>
+          <p className="dsb-hint">
             {bg.description}
           </p>
-          <p style={{ fontSize: "0.78rem", color: "var(--text-subtle)", lineHeight: 1.5 }}>
+          <p className="dsb-hint" style={{ color: "var(--text-subtle)" }}>
             <strong style={{ color: "var(--text-muted)" }}>Característica:</strong> {bg.feature} — {bg.featureDesc}
           </p>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 4 }}>
+          <div className="wz-chips" style={{ marginTop: 4 }}>
             {bg.skills.map((s) => <Tag key={s}>{s}</Tag>)}
           </div>
         </Section>
@@ -298,7 +240,7 @@ export function StepReview({ data }: Props) {
       {Object.keys(desc).some((k) => !!(desc as Record<string, string>)[k]) && (
         <Section label="Descrição">
           {(desc.age || desc.height || desc.weight || desc.eyes || desc.skin || desc.hair) && (
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: 8, marginBottom: 12 }}>
+            <div className="wz-grid" style={{ "--wz-min": "140px", gap: 8, marginBottom: 12 } as React.CSSProperties}>
               {desc.age    && <DescChip label="Idade"   value={desc.age} />}
               {desc.height && <DescChip label="Altura"  value={desc.height} />}
               {desc.weight && <DescChip label="Peso"    value={desc.weight} />}
@@ -312,11 +254,9 @@ export function StepReview({ data }: Props) {
           {desc.bond             && <PersonalityRow label="Vínculo"  value={desc.bond} />}
           {desc.flaw             && <PersonalityRow label="Fraqueza" value={desc.flaw} />}
           {desc.backstory && (
-            <div style={{ marginTop: 12, borderTop: "1px solid var(--border)", paddingTop: 10 }}>
-              <p style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 }}>
-                História
-              </p>
-              <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", lineHeight: 1.7, whiteSpace: "pre-wrap" }}>
+            <div style={{ marginTop: 12 }}>
+              <p className="wz-label">História</p>
+              <p className="dsb-hint" style={{ lineHeight: 1.7, whiteSpace: "pre-wrap" }}>
                 {desc.backstory}
               </p>
             </div>
@@ -330,8 +270,8 @@ export function StepReview({ data }: Props) {
         if (!sub) return null;
         return (
           <Section label={`Subclasse — ${cls.name}`}>
-            <p style={{ fontSize: "0.88rem", fontWeight: 700, color: "var(--accent-light)" }}>{sub.name}</p>
-            <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", lineHeight: 1.5 }}>{sub.description}</p>
+            <p style={{ margin: 0, fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--accent-light)" }}>{sub.name}</p>
+            <p className="dsb-hint">{sub.description}</p>
           </Section>
         );
       })()}
@@ -342,7 +282,7 @@ export function StepReview({ data }: Props) {
         if (langs.length === 0) return null;
         return (
           <Section label="Idiomas Adicionais">
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+            <div className="wz-chips">
               {langs.map((l) => <Tag key={l}>{l}</Tag>)}
             </div>
           </Section>
@@ -357,9 +297,9 @@ export function StepReview({ data }: Props) {
         return (
           <Section label="Magias">
             {cantrips.length > 0 && (
-              <div style={{ marginBottom: 6 }}>
+              <div style={{ marginBottom: 10 }}>
                 <SubLabel>Truques</SubLabel>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                <div className="wz-chips">
                   {cantrips.map((s) => <Tag key={s!.id}>{s!.name}</Tag>)}
                 </div>
               </div>
@@ -367,7 +307,7 @@ export function StepReview({ data }: Props) {
             {spells1.length > 0 && (
               <div>
                 <SubLabel>Magias de 1° Nível</SubLabel>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                <div className="wz-chips">
                   {spells1.map((s) => <Tag key={s!.id}>{s!.name}</Tag>)}
                 </div>
               </div>
@@ -386,19 +326,19 @@ export function StepReview({ data }: Props) {
           <Section label="Equipamento Inicial">
             {useGold ? (
               <div>
-                <p style={{ fontSize: "0.84rem", color: "var(--accent-light)", fontWeight: 700, marginBottom: 4 }}>
+                <p style={{ margin: "0 0 4px", fontSize: "var(--fs-14)", color: "var(--accent-light)", fontWeight: 700 }}>
                   Riqueza inicial: {goldAmt ? `${goldAmt} po` : cls?.startingGold}
                 </p>
-                <p style={{ fontSize: "0.78rem", color: "var(--text-subtle)" }}>
+                <p className="dsb-hint" style={{ color: "var(--text-subtle)" }}>
                   Equipamento a ser comprado com as moedas de ouro.
                 </p>
               </div>
             ) : resolved.length > 0 ? (
-              <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              <div className="dsb-bullets">
                 {resolved.map((item, i) => <EquipRow key={i} item={item} accent={i < (cls?.startingEquipment.length ?? 0)} />)}
               </div>
             ) : (
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <div className="dsb-bullets">
                 {cls?.startingEquipment.map((item, i) => <EquipRow key={`cls-${i}`} item={item} accent />)}
                 {bg?.startingEquipment.map((item, i)  => <EquipRow key={`bg-${i}`}  item={item} />)}
               </div>
@@ -408,19 +348,11 @@ export function StepReview({ data }: Props) {
       })()}
 
       {/* Confirm */}
-      <div
-        style={{
-          background: "var(--accent-dim)",
-          border: "1px solid var(--border-accent)",
-          borderRadius: "var(--radius-xl)",
-          padding: "18px 20px",
-          fontSize: "0.82rem",
-          color: "var(--text-muted)",
-          lineHeight: 1.6,
-        }}
-      >
-        Tudo certo? Clique em{" "}
-        <strong style={{ color: "var(--accent-light)" }}>Criar Personagem</strong> para salvar.
+      <div className="wz-callout dsb-confirm">
+        <div>
+          Tudo certo? Clique em{" "}
+          <strong>Criar Personagem</strong> para salvar.
+        </div>
       </div>
     </div>
   );
@@ -428,104 +360,71 @@ export function StepReview({ data }: Props) {
 
 /* ── helpers ── */
 
-function Card({ children, accent }: { children: React.ReactNode; accent?: boolean }) {
-  return (
-    <div style={{ background: "var(--surface)", border: `1px solid ${accent ? "var(--border-accent)" : "var(--border)"}`, borderRadius: "var(--radius-xl)", padding: "20px 24px" }}>
-      {children}
-    </div>
-  );
-}
-
 function Section({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", padding: "20px 24px", display: "flex", flexDirection: "column", gap: 12 }}>
-      <p style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
-        {label}
-      </p>
+    <section className="wz-card">
+      <h3 className="wz-label" style={{ margin: 0 }}>{label}</h3>
       {children}
-    </div>
+    </section>
   );
 }
 
 function SubLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <p style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-subtle)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 8 }}>
-      {children}
-    </p>
-  );
+  return <p className="wz-label">{children}</p>;
 }
 
 function StatChip({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
   return (
-    <div style={{ background: accent ? "var(--accent-dim)" : "var(--surface)", border: `1px solid ${accent ? "var(--border-accent)" : "var(--border)"}`, borderRadius: "var(--radius-lg)", padding: "12px 10px", textAlign: "center" }}>
-      <p style={{ fontSize: "0.6rem", fontWeight: 700, color: "var(--text-subtle)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 4 }}>
-        {label}
-      </p>
-      <p style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1.2rem", fontWeight: 700, color: accent ? "var(--accent-light)" : "var(--text)" }}>
-        {value}
-      </p>
+    <div className={accent ? "wz-stat wz-stat--accent" : "wz-stat"} style={{ textAlign: "center" }}>
+      <span className="wz-stat__k">{label}</span>
+      <span className="wz-stat__v" style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1.25rem" }}>{value}</span>
     </div>
   );
 }
 
 function RowItem({ label, value, highlight }: { label: string; value: string; highlight: boolean }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "7px 12px", background: highlight ? "var(--accent-dim)" : "var(--surface-2)", border: `1px solid ${highlight ? "var(--accent)" : "var(--border)"}`, borderRadius: "var(--radius)" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
-        {highlight && <span style={{ fontSize: "0.55rem", color: "var(--accent)" }}>◆</span>}
-        <span style={{ fontSize: "0.78rem", color: highlight ? "var(--accent-light)" : "var(--text-muted)", fontWeight: highlight ? 700 : 400 }}>{label}</span>
-      </div>
-      <span style={{ fontSize: "0.85rem", fontWeight: 700, color: highlight ? "var(--accent-light)" : "var(--text-muted)" }}>{value}</span>
+    <div className="dsb-rowitem" data-on={highlight ? "" : undefined}>
+      <span>{label}</span>
+      <b>{value}</b>
     </div>
   );
 }
 
 function TraitList({ traits }: { traits: string[] }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
-      {traits.map((t, i) => (
-        <div key={i} style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
-          <span style={{ color: "var(--accent)", fontWeight: 700, fontSize: "0.7rem", marginTop: 1, flexShrink: 0 }}>•</span>
-          <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", lineHeight: 1.5 }}>{t}</p>
-        </div>
-      ))}
-    </div>
+    <ul className="dsb-bullets" data-accent="">
+      {traits.map((t, i) => <li key={i}>{t}</li>)}
+    </ul>
   );
 }
 
 function Tag({ children }: { children: React.ReactNode }) {
-  return (
-    <span style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--accent-light)", background: "var(--accent-dim)", border: "1px solid var(--border-accent)", borderRadius: "var(--radius-xs)", padding: "3px 9px" }}>
-      {children}
-    </span>
-  );
+  return <span className="wz-tag wz-tag--accent">{children}</span>;
 }
 
 function DescChip({ label, value }: { label: string; value: string }) {
   return (
-    <div style={{ background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", padding: "8px 12px" }}>
-      <p style={{ fontSize: "0.6rem", fontWeight: 700, color: "var(--text-subtle)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 3 }}>{label}</p>
-      <p style={{ fontSize: "0.82rem", color: "var(--text)", fontWeight: 600 }}>{value}</p>
+    <div className="wz-stat">
+      <span className="wz-stat__k">{label}</span>
+      <span className="wz-stat__v" style={{ fontSize: "0.88rem" }}>{value}</span>
     </div>
   );
 }
 
 function PersonalityRow({ label, value }: { label: string; value: string }) {
   return (
-    <div style={{ marginTop: 8, display: "flex", gap: 10, alignItems: "flex-start" }}>
-      <span style={{ fontSize: "0.65rem", fontWeight: 700, color: "var(--text-subtle)", textTransform: "uppercase", letterSpacing: "0.05em", minWidth: 60, paddingTop: 2, flexShrink: 0 }}>
-        {label}
-      </span>
-      <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", lineHeight: 1.5 }}>{value}</p>
+    <div className="dsb-pers" style={{ marginTop: 8 }}>
+      <b>{label}</b>
+      <p>{value}</p>
     </div>
   );
 }
 
 function EquipRow({ item, accent }: { item: string; accent?: boolean }) {
   return (
-    <div style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
-      <span style={{ color: accent ? "var(--accent)" : "var(--text-muted)", fontWeight: 700, fontSize: "0.7rem", marginTop: 2, flexShrink: 0 }}>•</span>
-      <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", lineHeight: 1.5 }}>{item}</p>
-    </div>
+    <ul className="dsb-bullets" data-accent={accent ? "" : undefined} style={{ margin: 0 }}>
+      <li>{item}</li>
+    </ul>
   );
 }

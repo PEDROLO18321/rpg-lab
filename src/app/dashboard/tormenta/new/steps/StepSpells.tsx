@@ -1,11 +1,12 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { CLASS_BY_ID } from "@/lib/tormenta/classes";
 import { CLASS_SPELL_ACCESS, maxSpellCircle } from "@/lib/tormenta/spells";
 import { availableStartingSpells, startingSpellCount } from "@/lib/tormenta/creation";
 import type { WizardData } from "../CharacterWizard";
-import { ACCENT_LIGHT, ACCENT_DIM, ACCENT_BORD } from "../CharacterWizard";
 import { Intro } from "./Intro";
+import "./tormenta-steps.css";
 
 interface Props {
   classId: string | null;
@@ -21,10 +22,10 @@ export function StepSpells({ classId, pathId, schoolsChosen, selectedSpells, onC
 
   if (!cls?.spellcasting || !acc) {
     return (
-      <div style={{ display: "flex", flexDirection: "column", gap: 32 }}>
+      <div className="wz-stack">
         <Intro title="Magias" text="Sua classe não lança magias." />
-        <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", padding: "40px 24px", textAlign: "center", color: "var(--text-muted)", fontSize: "0.86rem" }}>
-          Nenhuma magia disponível para esta classe. Avance para o próximo passo.
+        <div className="wz-card" style={{ padding: "40px 24px", textAlign: "center" }}>
+          <p className="tm-text">Nenhuma magia disponível para esta classe. Avance para o próximo passo.</p>
         </div>
       </div>
     );
@@ -44,27 +45,28 @@ export function StepSpells({ classId, pathId, schoolsChosen, selectedSpells, onC
   const scope = acc.escolasEscolhidas > 0 ? ` das escolas ${schoolsChosen.join(", ")}` : "";
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+    <div className="wz-stack">
       <Intro title="Magias" text={`Escolha ${need} magias ${tradLabel} até o ${circle}º círculo${scope} (${selectedSpells.length}/${need}). São ${spells.length} opções.`} />
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      <div className="tm-col">
         {spells.map((sp) => {
           const sel = selectedSpells.includes(sp.id);
           const maxed = !sel && selectedSpells.length >= need;
           return (
-            <button key={sp.id} onClick={() => toggle(sp.id)} disabled={maxed}
-              style={{ textAlign: "left", display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "4px 12px", padding: "12px 16px", background: sel ? ACCENT_DIM : "var(--surface)", border: `1px solid ${sel ? ACCENT_BORD : "var(--border)"}`, borderRadius: "var(--radius-lg)", cursor: maxed ? "not-allowed" : "pointer", opacity: maxed ? 0.45 : 1, minWidth: 0 }}>
-              <div style={{ flex: "1 1 200px", minWidth: 0 }}>
-                <p style={{ fontSize: "0.86rem", fontWeight: 700, color: sel ? ACCENT_LIGHT : "var(--text)" }}>{sp.name}</p>
-                <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginTop: 2 }}>{sp.description}</p>
-                <p style={{ fontSize: "0.7rem", color: "var(--text-subtle)", marginTop: 2 }}>{sp.execution} · {sp.range} · {sp.duration}</p>
-              </div>
-              <span style={{ fontSize: "0.68rem", color: "var(--text-subtle)", alignSelf: "flex-start" }}>{sp.school} · {sp.circle}º</span>
+            <button key={sp.id} onClick={() => toggle(sp.id)} disabled={maxed} aria-pressed={sel}
+              className="wz-choice tm-opt tm-opt--compact" style={{ height: "auto", padding: "12px 44px 12px 16px" }}>
+              <span className="wz-choice__check"><Icon name="check" size={16} /></span>
+              <span className="wz-choice__title">{sp.name}</span>
+              <span className="wz-choice__desc">{sp.description}</span>
+              <span className="tm-spell-meta">
+                <span className="wz-tag wz-tag--accent">{sp.school} · {sp.circle}º</span>
+                <span className="wz-choice__meta">{sp.execution} · {sp.range} · {sp.duration}</span>
+              </span>
             </button>
           );
         })}
         {spells.length === 0 && (
-          <p style={{ fontSize: "0.84rem", color: "var(--text-subtle)" }}>Escolha as escolas de magia no passo Classe para ver as opções.</p>
+          <p className="tm-text tm-text--subtle">Escolha as escolas de magia no passo Classe para ver as opções.</p>
         )}
       </div>
     </div>

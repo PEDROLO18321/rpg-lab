@@ -2,8 +2,10 @@
 
 import { STATS, getRole, getSkillDef } from "@/lib/cyberpunk/data";
 import { validateCompletePackage } from "@/lib/cyberpunk/creation";
-import { CP, SectionTitle } from "../../ui";
+import { Icon } from "@/components/ui/Icon";
+import { StepHeading } from "@/components/creation/WizardShell";
 import { derived, equipmentBudget, equipmentCost, finalSkills, resolveEquipment, languageKey, type WizardData } from "../wizardModel";
+import "./cyberpunk-steps.css";
 
 function skillLabel(key: string): string {
   const def = getSkillDef(key);
@@ -36,46 +38,52 @@ export function StepReview({ data }: { data: WizardData }) {
   const lp = data.lifepath;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
-      <SectionTitle eyebrow="Passo 6" title="Revisão" desc="Confira tudo antes de criar. Depois, qualquer coisa pode ser ajustada na ficha." />
+    <div className="wz-stack cps">
+      <StepHeading
+        kicker="Passo 6" title={<><em>Revisão</em></>}
+        lead="Confira tudo antes de criar. Depois, qualquer coisa pode ser ajustada na ficha."
+      />
 
       {problems.length > 0 && (
-        <div style={{ padding: "12px 16px", background: "rgba(239,107,107,0.1)", border: "1px solid rgba(239,107,107,0.4)", borderRadius: "var(--radius)" }}>
-          <p style={{ fontSize: "0.74rem", fontWeight: 800, color: CP.danger, marginBottom: 6 }}>Ainda falta resolver</p>
-          <ul style={{ margin: 0, paddingLeft: 18, fontSize: "0.8rem", color: "var(--text-muted)" }}>{problems.map((p) => <li key={p}>{p}</li>)}</ul>
+        <div className="wz-callout wz-callout--danger">
+          <Icon name="alert" size={16} />
+          <div>
+            <p className="cps-cap" style={{ color: "var(--danger)" }}>Ainda falta resolver</p>
+            <ul className="cps-review-list">{problems.map((p) => <li key={p}>{p}</li>)}</ul>
+          </div>
         </div>
       )}
 
-      <Card title={data.name.trim() || "Sem nome"}>
-        <p style={{ fontSize: "0.84rem", color: "var(--text-muted)" }}>
+      <Card title={data.name.trim() || "Sem nome"} lead>
+        <p className="cps-review-sub">
           {role?.name} · Grau 4 · {role?.abilityName} · método {data.method === "complete" ? "Pacote Completo" : data.method === "edgerunner" ? "Edgerunner" : "Streetrat"}
         </p>
       </Card>
 
       {stats && d && (
         <Card title="Atributos e derivados">
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(86px, 100%), 1fr))", gap: 8 }}>
+          <div className="cps-results">
             {STATS.map((s) => (
-              <div key={s.key} style={{ textAlign: "center", padding: "6px 4px", background: CP.accentDim, border: `1px solid ${CP.accentBord}`, borderRadius: "var(--radius)" }}>
-                <div style={{ fontSize: "0.62rem", fontWeight: 800, color: CP.accentLight }}>{s.short}</div>
-                <div style={{ fontFamily: "var(--font-cinzel), serif", fontWeight: 800 }}>{stats[s.key]}</div>
+              <div key={s.key} className="wz-stat wz-stat--accent" style={{ textAlign: "center" }}>
+                <span className="wz-stat__k">{s.short}</span>
+                <span className="wz-stat__v" style={{ fontFamily: "var(--font-cinzel), serif" }}>{stats[s.key]}</span>
               </div>
             ))}
           </div>
-          <p style={{ fontSize: "0.82rem", marginTop: 10 }}>
+          <p className="cps-review-line">
             HP <b>{d.hp}</b> · Humanidade <b>{d.humanity}</b>/{d.humanityMax} · Salvaguarda <b>{stats.body}</b>
           </p>
         </Card>
       )}
 
       <Card title={`Perícias (${skills.length})`}>
-        <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", lineHeight: 1.7 }}>
+        <p className="cps-review-line">
           {skills.map(([k, v]) => `${skillLabel(k)} ${v}`).join(" · ")}
         </p>
       </Card>
 
       <Card title="Equipamento">
-        <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", lineHeight: 1.7 }}>
+        <p className="cps-review-line">
           {eq.weapons.length} arma(s) · {eq.gear.length} item(ns) · {eq.cyberware.length} peça(s) de ciberware
           {eq.armorHead || eq.armorBody || eq.shield ? " · armadura" : ""}
         </p>
@@ -83,7 +91,7 @@ export function StepReview({ data }: { data: WizardData }) {
 
       {(lp.origin || lp.personality) && (
         <Card title="Caminho de vida">
-          <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", lineHeight: 1.7 }}>
+          <p className="cps-review-line">
             {[lp.origin, lp.language && `idioma ${lp.language}`, lp.personality, lp.goal].filter(Boolean).join(" · ")}
           </p>
         </Card>
@@ -92,10 +100,12 @@ export function StepReview({ data }: { data: WizardData }) {
   );
 }
 
-function Card({ title, children }: { title: string; children: React.ReactNode }) {
+function Card({ title, lead, children }: { title: string; lead?: boolean; children: React.ReactNode }) {
   return (
-    <div style={{ padding: "14px 16px", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)" }}>
-      <p style={{ fontFamily: "var(--font-cinzel), serif", fontWeight: 700, marginBottom: 8, color: "var(--text)" }}>{title}</p>
+    <div className={lead ? "wz-detail" : "wz-card"} style={lead ? { gap: 8 } : undefined}>
+      {lead
+        ? <p className="cps-review-name">{title}</p>
+        : <p className="wz-label" style={{ margin: 0 }}>{title}</p>}
       {children}
     </div>
   );

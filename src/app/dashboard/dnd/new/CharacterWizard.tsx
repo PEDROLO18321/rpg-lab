@@ -1,5 +1,6 @@
 "use client";
 
+import { WizardShell } from "@/components/creation/WizardShell";
 import { useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { RACES } from "@/lib/dnd/races";
@@ -178,289 +179,101 @@ export function CharacterWizard() {
     }
   }
 
-  const progress = ((step + 1) / STEPS.length) * 100;
 
   return (
-    <div style={{ minHeight: "100vh", background: "transparent", display: "flex", flexDirection: "column" }}>
-      {/* Top bar */}
-      <header
-        style={{
-          position: "sticky",
-          top: 0,
-          zIndex: 50,
-          borderBottom: "1px solid var(--border)",
-          background: "rgba(7,9,15,0.90)",
-          backdropFilter: "blur(20px)",
-        }}
-      >
+    <WizardShell
+      system="dnd"
+      title="Novo Personagem"
+      steps={STEPS}
+      step={step}
+      onStep={setStep}
+      canAdvance={canAdvance}
+      onBack={back}
+      onNext={next}
+      finishLabel="Criar Personagem"
+      saving={saving}
+      saveError={saveError}
+      onFinish={finish}
+    >
+      {step === 0 && (
+        <StepRace
+          selected={data.raceId ?? null}
+          selectedSubrace={data.subraceId ?? null}
+          charName={data.charName ?? ""}
+          racialAbilityBonuses={data.racialAbilityBonuses ?? {}}
+          selectedRacialSkills={data.selectedRacialSkills ?? []}
+          onChange={patch}
+        />
+      )}
+      {step === 1 && (
+        <StepClass
+          selected={data.classId ?? null}
+          subclassId={data.subclassId}
+          onChange={patch}
+        />
+      )}
+      {step === 2 && (
+        <StepBackground
+          selected={data.backgroundId ?? null}
+          onChange={patch}
+        />
+      )}
+      {step === 3 && (
+        <StepAttrs
+          raceId={data.raceId ?? null}
+          subraceId={data.subraceId ?? null}
+          classId={data.classId ?? null}
+          backgroundId={data.backgroundId ?? null}
+          bases={data.abilityBases ?? {}}
+          selectedSkills={data.selectedSkills ?? []}
+          onChange={patch}
+        />
+      )}
+      {step === 4 && (
+        <StepDesc
+          backgroundId={data.backgroundId ?? null}
+          raceId={data.raceId ?? null}
+          subraceId={data.subraceId ?? null}
+          desc={data.desc ?? {}}
+          selectedLanguages={data.selectedLanguages ?? []}
+          onChange={patch}
+        />
+      )}
+      {step === 5 && (
+        <StepEquipment
+          classId={data.classId ?? null}
+          backgroundId={data.backgroundId ?? null}
+          equipmentChoices={data.equipmentChoices ?? {}}
+          onChange={patch}
+        />
+      )}
+      {step === 6 && (
+        <StepSpells
+          classId={data.classId ?? null}
+          selectedCantrips={data.selectedCantrips ?? []}
+          selectedSpells={data.selectedSpells ?? []}
+          onChange={patch}
+        />
+      )}
+      {step === 7 && (
+        <StepReview data={data} />
+      )}
+      {step > 7 && (
         <div
-          className="dnd-wizard-header-inner"
           style={{
-            maxWidth: 900,
-            margin: "0 auto",
-            padding: "0 24px",
-            height: 56,
             display: "flex",
+            flexDirection: "column",
             alignItems: "center",
-            justifyContent: "space-between",
+            padding: "80px 24px",
+            gap: 12,
+            color: "var(--text-muted)",
+            fontSize: "0.9rem",
           }}
         >
-          <button
-            onClick={() => router.back()}
-            style={{
-              background: "none",
-              border: "none",
-              color: "var(--text-muted)",
-              fontSize: "0.82rem",
-              cursor: "pointer",
-              display: "flex",
-              alignItems: "center",
-              gap: 5,
-              padding: 0,
-            }}
-          >
-            ← Cancelar
-          </button>
-          <span
-            className="dnd-wizard-header-title"
-            style={{
-              fontFamily: "var(--font-cinzel), serif",
-              fontSize: "0.88rem",
-              fontWeight: 700,
-              color: "var(--text)",
-            }}
-          >
-            Novo Personagem · D&amp;D 5e
-          </span>
-          <span style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>
-            {step + 1}/{STEPS.length}
-          </span>
+          <span style={{ fontSize: "1.4rem", color: "var(--text-subtle)" }}>—</span>
+          Em construção — {STEPS[step].label}
         </div>
-
-        {/* Progress bar */}
-        <div style={{ height: 2, background: "var(--border)" }}>
-          <div
-            style={{
-              height: "100%",
-              width: `${progress}%`,
-              background: "linear-gradient(90deg, var(--accent-light), var(--accent))",
-              transition: "width 0.4s ease",
-            }}
-          />
-        </div>
-      </header>
-
-      {/* Step tabs */}
-      <div
-        style={{
-          borderBottom: "1px solid var(--border)",
-          background: "var(--surface)",
-          overflowX: "auto",
-        }}
-      >
-        <div
-          style={{
-            maxWidth: 900,
-            margin: "0 auto",
-            padding: "0 24px",
-            display: "flex",
-            gap: 0,
-          }}
-        >
-          {STEPS.map((s, i) => {
-            const done    = i < step;
-            const current = i === step;
-            return (
-              <button
-                key={s.id}
-                onClick={() => i < step && setStep(i)}
-                disabled={i > step}
-                style={{
-                  padding: "12px 16px",
-                  background: "none",
-                  border: "none",
-                  borderBottom: current ? "2px solid var(--accent)" : "2px solid transparent",
-                  color: current ? "var(--accent-light)" : done ? "var(--text-muted)" : "var(--text-subtle)",
-                  fontSize: "0.78rem",
-                  fontWeight: current ? 700 : 500,
-                  cursor: i <= step ? "pointer" : "default",
-                  whiteSpace: "nowrap",
-                  transition: "color 0.2s",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 6,
-                }}
-              >
-                {done && <span style={{ color: "var(--accent)", fontSize: "0.7rem" }}>✓</span>}
-                {s.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Step content */}
-      <main id="conteudo" style={{ flex: 1, maxWidth: 900, width: "100%", margin: "0 auto", padding: "40px 24px 100px" }}>
-        {step === 0 && (
-          <StepRace
-            selected={data.raceId ?? null}
-            selectedSubrace={data.subraceId ?? null}
-            charName={data.charName ?? ""}
-            racialAbilityBonuses={data.racialAbilityBonuses ?? {}}
-            selectedRacialSkills={data.selectedRacialSkills ?? []}
-            onChange={patch}
-          />
-        )}
-        {step === 1 && (
-          <StepClass
-            selected={data.classId ?? null}
-            subclassId={data.subclassId}
-            onChange={patch}
-          />
-        )}
-        {step === 2 && (
-          <StepBackground
-            selected={data.backgroundId ?? null}
-            onChange={patch}
-          />
-        )}
-        {step === 3 && (
-          <StepAttrs
-            raceId={data.raceId ?? null}
-            subraceId={data.subraceId ?? null}
-            classId={data.classId ?? null}
-            backgroundId={data.backgroundId ?? null}
-            bases={data.abilityBases ?? {}}
-            selectedSkills={data.selectedSkills ?? []}
-            onChange={patch}
-          />
-        )}
-        {step === 4 && (
-          <StepDesc
-            backgroundId={data.backgroundId ?? null}
-            raceId={data.raceId ?? null}
-            subraceId={data.subraceId ?? null}
-            desc={data.desc ?? {}}
-            selectedLanguages={data.selectedLanguages ?? []}
-            onChange={patch}
-          />
-        )}
-        {step === 5 && (
-          <StepEquipment
-            classId={data.classId ?? null}
-            backgroundId={data.backgroundId ?? null}
-            equipmentChoices={data.equipmentChoices ?? {}}
-            onChange={patch}
-          />
-        )}
-        {step === 6 && (
-          <StepSpells
-            classId={data.classId ?? null}
-            selectedCantrips={data.selectedCantrips ?? []}
-            selectedSpells={data.selectedSpells ?? []}
-            onChange={patch}
-          />
-        )}
-        {step === 7 && (
-          <StepReview data={data} />
-        )}
-        {step > 7 && (
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              padding: "80px 24px",
-              gap: 12,
-              color: "var(--text-muted)",
-              fontSize: "0.9rem",
-            }}
-          >
-            <span style={{ fontSize: "1.4rem", color: "var(--text-subtle)" }}>—</span>
-            Em construção — {STEPS[step].label}
-          </div>
-        )}
-      </main>
-
-      {/* Bottom nav */}
-      <div
-        style={{
-          position: "fixed",
-          bottom: 0,
-          left: 0,
-          right: 0,
-          borderTop: "1px solid var(--border)",
-          background: "rgba(7,9,15,0.95)",
-          backdropFilter: "blur(20px)",
-          padding: "16px 24px",
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          zIndex: 40,
-        }}
-      >
-        <button
-          onClick={back}
-          disabled={step === 0}
-          style={{
-            padding: "10px 24px",
-            background: "var(--surface-2)",
-            border: "1px solid var(--border)",
-            borderRadius: "var(--radius)",
-            color: step === 0 ? "var(--text-subtle)" : "var(--text)",
-            fontSize: "0.86rem",
-            fontWeight: 600,
-            cursor: step === 0 ? "default" : "pointer",
-          }}
-        >
-          ← Anterior
-        </button>
-
-        {step < STEPS.length - 1 ? (
-          <button
-            onClick={next}
-            disabled={!canAdvance}
-            style={{
-              padding: "10px 28px",
-              background: canAdvance
-                ? "linear-gradient(135deg, var(--accent-light) 0%, var(--accent) 100%)"
-                : "var(--surface-2)",
-              border: "none",
-              borderRadius: "var(--radius)",
-              color: canAdvance ? "#06090f" : "var(--text-subtle)",
-              fontSize: "0.86rem",
-              fontWeight: 700,
-              cursor: canAdvance ? "pointer" : "default",
-              boxShadow: canAdvance ? "0 0 20px var(--accent-glow)" : "none",
-            }}
-          >
-            Próximo →
-          </button>
-        ) : (
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6 }}>
-            {saveError && (
-              <p style={{ fontSize: "0.75rem", color: "#f87171", margin: 0 }}>{saveError}</p>
-            )}
-            <button
-              onClick={finish}
-              disabled={saving}
-              style={{
-                padding: "10px 28px",
-                background: "linear-gradient(135deg, var(--accent-light) 0%, var(--accent) 100%)",
-                border: "none",
-                borderRadius: "var(--radius)",
-                color: "#06090f",
-                fontSize: "0.86rem",
-                fontWeight: 700,
-                cursor: saving ? "wait" : "pointer",
-                boxShadow: "0 0 20px var(--accent-glow)",
-              }}
-            >
-              {saving ? "Salvando…" : "Criar Personagem"}
-            </button>
-          </div>
-        )}
-      </div>
-    </div>
+      )}
+    </WizardShell>
   );
 }

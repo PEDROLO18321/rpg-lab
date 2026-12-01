@@ -6,14 +6,12 @@ import { CLASSES, NEX_VALUES, computeVitals, computeDefense, type ClassId } from
 import { emptyProgression } from "@/lib/ordem/leveling";
 import { generateLevel1Build, pickNexUpgrade, type OrdemSnapshot } from "@/lib/ordem/autoGenerate";
 import { Field } from "@/components/ui/Field";
+import { GenerateShell } from "@/components/creation/GenerateShell";
+import { forgePhases, minDelay } from "@/components/creation/forgePhases";
 
 interface Props {
   onBack: () => void;
 }
-
-const ACCENT      = "#ffffff";
-const ACCENT_DIM  = "rgba(255,255,255,0.14)";
-const ACCENT_BORD = "rgba(255,255,255,0.32)";
 
 export function AutoGenerateForm({ onBack }: Props) {
   const router = useRouter();
@@ -21,11 +19,14 @@ export function AutoGenerateForm({ onBack }: Props) {
   const [charName, setCharName] = useState("");
   const [classId, setClassId] = useState("");
   const [loading, setLoading] = useState(false);
+  const [detail, setDetail] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function generate() {
     setLoading(true);
     setError(null);
+    setDetail(null);
+    const shown = minDelay();
     try {
       const build = generateLevel1Build({
         charName: charName.trim() || undefined,
@@ -60,6 +61,7 @@ export function AutoGenerateForm({ onBack }: Props) {
         while (snapshot.nex < nex) {
           const result = pickNexUpgrade(snapshot);
           if (!result) break;
+          setDetail(`NEX ${result.next.nex}% de ${nex}%`);
           const patchRes = await fetch(`/api/ordem/characters/${id}`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
@@ -73,6 +75,7 @@ export function AutoGenerateForm({ onBack }: Props) {
         }
       }
 
+      await shown;
       router.push(`/dashboard/ordem/${id}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erro ao gerar agente");
@@ -80,101 +83,58 @@ export function AutoGenerateForm({ onBack }: Props) {
     }
   }
 
-  const inputStyle: React.CSSProperties = {
-    width: "100%",
-    padding: "10px 14px",
-    background: "var(--surface-2)",
-    border: "1px solid var(--border)",
-    borderRadius: "var(--radius)",
-    color: "var(--text)",
-    fontSize: "0.9rem",
-    outline: "none",
-    boxSizing: "border-box",
-  };
-  const labelStyle: React.CSSProperties = {
-    fontSize: "0.72rem", fontWeight: 700, letterSpacing: "0.08em",
-    textTransform: "uppercase", color: "var(--text-subtle)", marginBottom: 8, display: "block",
-  };
-
   return (
-    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "48px 24px" }}>
-      <div style={{ width: "100%", maxWidth: 460 }}>
-        <button
-          onClick={onBack}
+    <GenerateShell
+      system="ordem"
+      eyebrow="Ordem Paranormal"
+      lead="Escolha o NEX e, se quiser, o nome e a classe. A Ordo Realitas recruta um agente completo pelas regras do livro e o faz avançar até a exposição pedida."
+      noun="agente"
+      cta="Recrutar Agente"
+      phases={forgePhases("ordem", nex > 5)}
+      loading={loading}
+      detail={detail}
+      error={error}
+      onBack={onBack}
+      onGenerate={generate}
+    >
+      <div className="gen__field">
+        <Field label="NEX" className="gen__label"><select
+          className="ui-input"
+          value={nex}
+          onChange={(e) => setNex(Number(e.target.value))}
           disabled={loading}
-          style={{ background: "none", border: "none", color: "var(--text-muted)", fontSize: "0.8rem", cursor: loading ? "default" : "pointer", marginBottom: 20, padding: 0 }}
         >
-          ← Voltar
-        </button>
-
-        <span className="section-label" style={{ display: "block", marginBottom: 8 }}>Ordem Paranormal · Crie Para Mim</span>
-        <h1 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1.6rem", fontWeight: 700, color: "var(--text)", marginBottom: 24 }}>
-          Geração automática
-        </h1>
-
-        <div style={{ display: "flex", flexDirection: "column", gap: 20, background: "var(--surface)", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-xl)", padding: 24 }}>
-          <div>
-            <Field label="NEX (obrigatório)" style={labelStyle}><select
-              value={nex}
-              onChange={(e) => setNex(Number(e.target.value))}
-              disabled={loading}
-              style={inputStyle}
-            >
-              {NEX_VALUES.map((v) => (
-                <option key={v} value={v}>{v}%</option>
-              ))}
-            </select></Field>
-          </div>
-
-          <div>
-            <Field label="Nome (opcional)" style={labelStyle}><input
-              type="text"
-              placeholder="Deixe em branco para sortear"
-              value={charName}
-              onChange={(e) => setCharName(e.target.value)}
-              disabled={loading}
-              maxLength={60}
-              style={inputStyle}
-            /></Field>
-          </div>
-
-          <div>
-            <Field label="Classe (opcional)" style={labelStyle}><select
-              value={classId}
-              onChange={(e) => setClassId(e.target.value)}
-              disabled={loading}
-              style={inputStyle}
-            >
-              <option value="">Aleatória</option>
-              {CLASSES.map((c) => (
-                <option key={c.id} value={c.id}>{c.name}</option>
-              ))}
-            </select></Field>
-          </div>
-
-          {error && (
-            <p style={{ fontSize: "0.82rem", color: "#f87171" }}>{error}</p>
-          )}
-
-          <button
-            onClick={generate}
-            disabled={loading}
-            style={{
-              padding: "12px 20px",
-              background: loading ? "var(--surface-2)" : ACCENT_DIM,
-              color: loading ? "var(--text-muted)" : ACCENT,
-              border: `1px solid ${loading ? "var(--border)" : ACCENT_BORD}`,
-              borderRadius: "var(--radius)",
-              fontSize: "0.92rem",
-              fontWeight: 700,
-              cursor: loading ? "default" : "pointer",
-              boxShadow: loading ? "none" : "0 0 20px rgba(255,255,255,0.1)",
-            }}
-          >
-            {loading ? "Gerando… pode levar alguns segundos em NEX altos." : "Recrutar Agente"}
-          </button>
-        </div>
+          {NEX_VALUES.map((v) => (
+            <option key={v} value={v}>{v}%</option>
+          ))}
+        </select></Field>
       </div>
-    </div>
+
+      <div className="gen__field">
+        <Field label={<>Nome <small>· opcional</small></>} className="gen__label"><input
+          className="ui-input"
+          type="text"
+          placeholder="Deixe em branco para sortear"
+          value={charName}
+          onChange={(e) => setCharName(e.target.value)}
+          disabled={loading}
+          maxLength={60}
+        /></Field>
+      </div>
+
+      <div className="gen__field">
+        <Field label={<>Classe <small>· opcional</small></>} className="gen__label"><select
+          className="ui-input"
+          value={classId}
+          onChange={(e) => setClassId(e.target.value)}
+          disabled={loading}
+        >
+          <option value="">Aleatória</option>
+          {CLASSES.map((c) => (
+            <option key={c.id} value={c.id}>{c.name}</option>
+          ))}
+        </select></Field>
+      </div>
+    </GenerateShell>
   );
 }

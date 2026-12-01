@@ -1,0 +1,66 @@
+/* Apresentação dos passos de criação de Tormenta 20. O kit comum vive em creation.css. */
+
+/* O check do card fica no canto: reserva espaço para o título não passar por baixo. */
+.tm-opt { padding-right: 44px; }
+.tm-opt .wz-choice__title,
+.tm-opt .wz-choice__desc { overflow-wrap: anywhere; }
+
+.tm-opt--compact { padding: 12px 44px 12px 14px; gap: 3px; }
+
+.tm-race-icon { font-size: 1.8rem; line-height: 1; }
+
+.tm-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tm-col { display: flex; flex-direction: column; gap: 8px; }
+
+.tm-text { margin: 0; font-size: var(--fs-13); line-height: 1.6; color: var(--text-muted); }
+.tm-text--strong { color: var(--text); }
+.tm-text--subtle { font-size: var(--fs-12); color: var(--text-subtle); }
+
+.tm-detail-title {
+  margin: 0; font-family: var(--font-cinzel), serif; font-size: 1.15rem; font-weight: 700;
+  color: var(--accent-light); overflow-wrap: anywhere;
+}
+
+.tm-req { color: var(--accent-light); }
+
+/* Linha de perícia da revisão: o nome quebra e o bônus não. */
+.tm-skill-row { display: flex; justify-content: space-between; gap: 8px; font-size: var(--fs-13); color: var(--text-subtle); }
+.tm-skill-row > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.tm-skill-row[data-trained] { color: var(--text); font-weight: 700; }
+
+/* Cartão de atributo (compra por pontos / rolagem). */
+.tm-attr { align-items: center; text-align: center; padding: 14px 10px 12px; gap: 8px; min-width: 0; }
+.tm-attr__name { margin: 0; font-family: var(--font-cinzel), serif; font-size: 0.9rem; font-weight: 700; color: var(--text); }
+.tm-attr__abbr { margin: 0; font-size: 0.66rem; letter-spacing: 0.1em; color: var(--text-subtle); }
+.tm-attr__value { min-width: 40px; text-align: center; font-family: var(--font-cinzel), serif; font-size: 1.4rem; font-weight: 800; color: var(--text); }
+.tm-attr__final { margin: 0; font-size: var(--fs-12); color: var(--text-muted); }
+.tm-attr__final strong { font-size: 1.05rem; color: var(--accent-light); }
+.tm-attr select { width: 100%; max-width: 120px; }
+
+.tm-stepper {
+  width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  font-size: 1.1rem; font-weight: 700; color: var(--accent-light); background: var(--accent-dim);
+  border: 1px solid var(--border-accent); transition: transform var(--dur-fast), box-shadow var(--dur-fast);
+}
+.tm-stepper:hover:not(:disabled) { transform: scale(1.08); box-shadow: 0 0 14px -2px var(--accent-glow); }
+.tm-stepper:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tm-stepper:disabled { cursor: default; color: var(--text-subtle); background: var(--surface-2); border-color: var(--border); }
+
+.tm-roll-btn { width: auto; }
+
+.tm-points { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tm-points__v { font-family: var(--font-cinzel), serif; font-size: 1.3rem; font-weight: 800; color: var(--accent-light); }
+.tm-points[data-done] .tm-points__v { color: var(--green); }
+.tm-points[data-over] .tm-points__v { color: var(--danger); }
+
+.tm-input-row { display: flex; gap: 10px; }
+.tm-input-row .ui-input { flex: 1; min-width: 0; }
+.tm-dice-btn {
+  flex: none; width: 46px; display: grid; place-items: center; cursor: pointer; color: var(--accent-light);
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md);
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+}
+.tm-dice-btn:hover { border-color: var(--border-accent); box-shadow: 0 0 14px -4px var(--accent-glow); }
+.tm-dice-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.tm-spell-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }

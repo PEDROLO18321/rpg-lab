@@ -3,6 +3,7 @@
 import type { OrdemWizardData } from "../CharacterWizard";
 import { Intro } from "./StepAttrs";
 import "../../ordem-responsive.css";
+import "./ordem-steps.css";
 import {
   ATTR_KEYS, ATTR_ABBR, ATTR_LABEL, CLASS_BY_ID, SKILL_BY_ID,
   computeVitals, computeDefense, BASE_MOVEMENT,
@@ -16,9 +17,6 @@ import {
 import { buildTrainedSkills } from "@/lib/ordem/creation";
 import { RITUALS } from "@/lib/ordem/rituals";
 import { PARANORMAL_POWER_BY_ID } from "@/lib/ordem/abilities";
-
-const ACCENT = "#ffffff";
-const ACCENT_LIGHT = "#ffffff";
 
 export function StepReview({ data }: { data: OrdemWizardData }) {
   const cls = data.classId ? CLASS_BY_ID[data.classId] : null;
@@ -41,23 +39,21 @@ export function StepReview({ data }: { data: OrdemWizardData }) {
   const hasEquip = data.weapons.length > 0 || data.protections.length > 0 || data.generalItems.length > 0;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+    <div className="wz-stack">
       <Intro title="Revisão" text="Confira o agente antes de recrutá-lo. Os valores derivados foram calculados automaticamente." />
 
-      {/* Header */}
-      <div style={{ padding: "20px 22px", background: "var(--surface)", border: `1px solid ${ACCENT}33`, borderRadius: "var(--radius-lg)" }}>
-        <h3 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1.3rem", fontWeight: 700, color: "var(--text)" }}>
-          {data.name || "Sem nome"}
-        </h3>
-        <p style={{ fontSize: "0.84rem", color: "var(--text-muted)", marginTop: 4 }}>
+      {/* Cabeçalho do dossiê */}
+      <div className="os-dossier">
+        <h3 className="os-dossier__name">{data.name || "Sem nome"}</h3>
+        <p className="os-dossier__sub">
           {[cls?.name, origin?.name, "NEX 5%"].filter(Boolean).join(" · ")}
         </p>
       </div>
 
       {/* Vitais */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(90px, 1fr))", gap: 10 }}>
+      <div className="os-vitals">
         <Vital label="PV" value={vitals?.pvMax ?? 0} color="#c03030" />
-        <Vital label="PE" value={vitals?.peMax ?? 0} color={ACCENT} />
+        <Vital label="PE" value={vitals?.peMax ?? 0} color="var(--accent-light)" />
         <Vital label="Sanidade" value={vitals?.sanMax ?? 0} color="#c9941f" />
         <Vital label="Defesa" value={defense} color="#5a9fd4" />
         <Vital label="Deslocamento" value={`${BASE_MOVEMENT}m`} color="var(--text)" />
@@ -68,12 +64,10 @@ export function StepReview({ data }: { data: OrdemWizardData }) {
       <Section title="Atributos">
         <div className="op-attr-grid" style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 8 }}>
           {ATTR_KEYS.map((k) => (
-            <div key={k} style={{ textAlign: "center", padding: "10px 6px", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius)" }}>
-              <p style={{ fontSize: "0.62rem", color: "var(--text-subtle)", fontWeight: 700, letterSpacing: "0.06em" }}>{ATTR_ABBR[k]}</p>
-              <p style={{ fontSize: "1.4rem", fontWeight: 800, color: data.attrs[k] === 0 ? "var(--text-subtle)" : ACCENT_LIGHT, fontFamily: "var(--font-cinzel), serif" }}>
-                {data.attrs[k]}
-              </p>
-              <p style={{ fontSize: "0.58rem", color: "var(--text-subtle)" }}>{ATTR_LABEL[k]}</p>
+            <div key={k} className="os-attr-mini">
+              <p className="os-attr-mini__abbr">{ATTR_ABBR[k]}</p>
+              <p className="os-attr-mini__v" data-zero={data.attrs[k] === 0 ? "" : undefined}>{data.attrs[k]}</p>
+              <p className="os-attr-mini__name">{ATTR_LABEL[k]}</p>
             </div>
           ))}
         </div>
@@ -81,9 +75,9 @@ export function StepReview({ data }: { data: OrdemWizardData }) {
 
       {/* Perícias */}
       <Section title={`Perícias treinadas (${trained.length})`}>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+        <div className="wz-chips" style={{ gap: 6 }}>
           {trained.map((id) => (
-            <span key={id} style={{ padding: "5px 11px", fontSize: "0.76rem", fontWeight: 600, background: `${ACCENT}1f`, border: `1px solid ${ACCENT}55`, borderRadius: "var(--radius-full)", color: ACCENT_LIGHT }}>
+            <span key={id} className="wz-tag wz-tag--accent" style={{ padding: "5px 12px", fontSize: "0.76rem" }}>
               {SKILL_BY_ID[id]?.name ?? id}
             </span>
           ))}
@@ -93,7 +87,7 @@ export function StepReview({ data }: { data: OrdemWizardData }) {
       {/* Equipamento */}
       {hasEquip && (
         <Section title="Equipamento">
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+          <div className="wz-chips" style={{ gap: 6 }}>
             {data.weapons.map((c) => {
               const w = WEAPON_BY_ID[c.id];
               const cat = w ? configuredCategory(w.category, c) : 0;
@@ -115,7 +109,7 @@ export function StepReview({ data }: { data: OrdemWizardData }) {
 
       {origin && (
         <Section title={`Poder de origem · ${origin.powerName}`}>
-          <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", lineHeight: 1.65 }}>{origin.powerDesc}</p>
+          <p className="os-text">{origin.powerDesc}</p>
         </Section>
       )}
 
@@ -125,7 +119,7 @@ export function StepReview({ data }: { data: OrdemWizardData }) {
         if (!pp) return null;
         return (
           <Section title={`Poder paranormal · ${pp.name}`}>
-            <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", lineHeight: 1.65 }}>{pp.description}</p>
+            <p className="os-text">{pp.description}</p>
             <p style={{ fontSize: "0.74rem", color: "#e07070", marginTop: 8, fontStyle: "italic" }}>
               Sanidade inicial reduzida à metade (Traços do Outro Lado).
             </p>
@@ -141,18 +135,10 @@ export function StepReview({ data }: { data: OrdemWizardData }) {
               const r = RITUALS.find((x) => x.id === id);
               if (!r) return null;
               return (
-                <div
-                  key={id}
-                  style={{
-                    display: "flex", alignItems: "center", gap: 8,
-                    padding: "8px 12px",
-                    background: "var(--surface)", border: "1px solid var(--border)",
-                    borderRadius: "var(--radius)",
-                  }}
-                >
-                  <span style={{ fontSize: "0.84rem", fontWeight: 700, color: "var(--text)" }}>{r.name}</span>
-                  <span style={{ fontSize: "0.64rem", fontWeight: 700, color: "#9b7fd4", textTransform: "capitalize" }}>{r.element}</span>
-                  <span style={{ marginLeft: "auto", fontSize: "0.7rem", color: "var(--text-subtle)" }}>{r.execution} · {r.range}</span>
+                <div key={id} className="os-review-ritual">
+                  <span className="os-review-ritual__n">{r.name}</span>
+                  <span className="os-review-ritual__el">{r.element}</span>
+                  <span className="os-review-ritual__m">{r.execution} · {r.range}</span>
                 </div>
               );
             })}
@@ -163,7 +149,7 @@ export function StepReview({ data }: { data: OrdemWizardData }) {
       {/* Background / conceito */}
       {Object.values(data.background).some((v) => v.trim()) && (
         <Section title="Conceito">
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <div className="wz-card">
             {data.background.appearance && (
               <BackgroundRow label="Aparência" text={data.background.appearance} />
             )}
@@ -185,9 +171,9 @@ export function StepReview({ data }: { data: OrdemWizardData }) {
 
 function Vital({ label, value, color }: { label: string; value: number | string; color: string }) {
   return (
-    <div style={{ textAlign: "center", padding: "14px 8px", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)" }}>
-      <p style={{ fontSize: "1.5rem", fontWeight: 800, color, fontFamily: "var(--font-cinzel), serif" }}>{value}</p>
-      <p style={{ fontSize: "0.66rem", color: "var(--text-subtle)", fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", marginTop: 2 }}>{label}</p>
+    <div className="wz-stat os-vital">
+      <span className="wz-stat__v" style={{ color }}>{value}</span>
+      <span className="wz-stat__k">{label}</span>
     </div>
   );
 }
@@ -201,7 +187,7 @@ function modSuffix(c: ConfiguredItem, cat: number): string {
 
 function Chip({ text }: { text: string }) {
   return (
-    <span style={{ padding: "5px 11px", fontSize: "0.76rem", fontWeight: 600, background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius-full)", color: "var(--text)" }}>
+    <span className="wz-tag" style={{ padding: "5px 12px", fontSize: "0.76rem", color: "var(--text)" }}>
       {text}
     </span>
   );
@@ -210,8 +196,8 @@ function Chip({ text }: { text: string }) {
 function BackgroundRow({ label, text }: { label: string; text: string }) {
   return (
     <div>
-      <p style={{ fontSize: "0.66rem", fontWeight: 700, color: "var(--text-subtle)", letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 3 }}>{label}</p>
-      <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", lineHeight: 1.6 }}>{text}</p>
+      <p className="os-concept-k">{label}</p>
+      <p className="os-text">{text}</p>
     </div>
   );
 }
@@ -219,7 +205,7 @@ function BackgroundRow({ label, text }: { label: string; text: string }) {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <p style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 10 }}>{title}</p>
+      <p className="wz-label">{title}</p>
       {children}
     </div>
   );

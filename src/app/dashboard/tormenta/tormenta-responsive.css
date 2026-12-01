@@ -5,20 +5,6 @@
    Call of Cthulhu systems. */
 
 @media (max-width: 640px) {
-  /* CharacterWizard.tsx — sticky header */
-  .tm-wizard-header-inner {
-    height: auto !important;
-    flex-wrap: wrap !important;
-    padding: 10px 14px !important;
-    row-gap: 6px !important;
-  }
-  .tm-wizard-header-title {
-    order: 3;
-    width: 100%;
-    text-align: center;
-    font-size: 0.7rem !important;
-  }
-
   /* LevelUpModal.tsx / Bestiary.tsx / NpcCreator.tsx — 6-attribute grids
      (FOR/DES/CON/INT/SAB/CAR pickers and displays) */
   .tm-attr-grid-6 { grid-template-columns: repeat(3, 1fr) !important; }

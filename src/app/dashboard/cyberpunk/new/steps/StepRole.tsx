@@ -2,8 +2,11 @@
 
 import { ROLES, type RoleKey } from "@/lib/cyberpunk/data";
 import { Field } from "@/components/ui/Field";
-import { CP, SectionTitle, SelectCard, inputStyle, labelStyle } from "../../ui";
+import { Icon } from "@/components/ui/Icon";
+import { StepHeading } from "@/components/creation/WizardShell";
+import { labelStyle } from "../../ui";
 import { ROLL_RESET, type WizardData } from "../wizardModel";
+import "./cyberpunk-steps.css";
 
 interface Props {
   data: WizardData;
@@ -12,32 +15,38 @@ interface Props {
 
 export function StepRole({ data, onChange }: Props) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      <SectionTitle
-        eyebrow="Passo 1"
-        title="Nome e papel"
-        desc="O papel define o que seu edgerunner faz melhor e dá uma habilidade exclusiva. Todo personagem inicial começa com Grau 4 nela."
+    <div className="wz-stack cps">
+      <StepHeading
+        kicker="Passo 1"
+        title={<>Nome e <em>papel</em></>}
+        lead="O papel define o que seu edgerunner faz melhor e dá uma habilidade exclusiva. Todo personagem inicial começa com Grau 4 nela."
       />
 
-      <div style={{ maxWidth: 420 }}>
+      <div className="wz-card" style={{ maxWidth: 460 }}>
         <Field label="Nome do edgerunner" style={labelStyle}>
           <input
+            className="ui-input"
             value={data.name} maxLength={60} placeholder="Ex.: Ravi Okafor"
-            onChange={(e) => onChange({ name: e.target.value })} style={inputStyle}
+            onChange={(e) => onChange({ name: e.target.value })}
           />
         </Field>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(240px, 100%), 1fr))", gap: 10 }}>
-        {ROLES.map((r) => (
-          <SelectCard
-            key={r.key} label={r.name} sublabel={r.abilityName}
-            selected={data.role === r.key}
-            onClick={() => onChange({ role: r.key as RoleKey, skills: data.method === "complete" ? data.skills : {}, choices: {}, kitSel: {}, ...ROLL_RESET, stats: data.method === "complete" ? data.stats : null })}
-          >
-            <span style={{ fontSize: "0.74rem", color: CP.textMuted, lineHeight: 1.5 }}>{r.abilityShort}</span>
-          </SelectCard>
-        ))}
+      <div className="wz-grid" style={{ "--wz-min": "240px" } as React.CSSProperties}>
+        {ROLES.map((r) => {
+          const selected = data.role === r.key;
+          return (
+            <button
+              key={r.key} type="button" className="wz-choice" aria-pressed={selected}
+              onClick={() => onChange({ role: r.key as RoleKey, skills: data.method === "complete" ? data.skills : {}, choices: {}, kitSel: {}, ...ROLL_RESET, stats: data.method === "complete" ? data.stats : null })}
+            >
+              <span className="wz-choice__check" aria-hidden><Icon name="check" size={16} /></span>
+              <span className="wz-choice__title">{r.name}</span>
+              <span className="cps-role-ability">{r.abilityName}</span>
+              <span className="wz-choice__desc">{r.abilityShort}</span>
+            </button>
+          );
+        })}
       </div>
     </div>
   );

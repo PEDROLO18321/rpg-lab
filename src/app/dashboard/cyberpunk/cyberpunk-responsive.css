@@ -4,11 +4,6 @@
    sistemas: uma folha por sistema, importada pelos componentes que a usam. */
 
 @media (max-width: 640px) {
-  /* CharacterWizard — cabeçalho fixo */
-  .cp-wizard-header-inner { height: auto !important; flex-wrap: wrap !important; padding: 10px 14px !important; row-gap: 6px !important; }
-  .cp-wizard-header-title { order: 3; width: 100%; text-align: center; font-size: 0.7rem !important; }
-  .cp-wizard-footer { padding: 12px 14px !important; }
-
   /* Mestre — formulários e grades */
   .cp-story-grid { grid-template-columns: 1fr !important; }
   .cp-session-editor-grid { grid-template-columns: 1fr !important; }

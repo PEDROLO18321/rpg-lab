@@ -1,19 +1,32 @@
 "use client";
 
+import Image from "next/image";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Field } from "@/components/ui/Field";
+import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
+import type { PlaySystem } from "@/components/play/theme";
+import { systemVars } from "@/components/ui/systemTheme";
+import { SYSTEM_ART } from "@/components/ui/systemArt";
+import "@/components/creation/creation.css";
 
 interface Props {
+  system: PlaySystem;
   systemLabel: string;
   expectedFormat: string;
   importUrl: string;
   redirectBase: string; // e.g. "/dashboard/dnd"
-  accent: string;
   onBack: () => void;
 }
 
-export function ImportJsonForm({ systemLabel, expectedFormat, importUrl, redirectBase, accent, onBack }: Props) {
+const HOW = [
+  { title: "Exporte a ficha", text: "Na ficha original, use “Baixar JSON”." },
+  { title: "Escolha o arquivo", text: "Clique na área ao lado ou arraste o .json para ela." },
+  { title: "Confira e importe", text: "O nome do personagem aparece antes de você confirmar." },
+];
+
+export function ImportJsonForm({ system, systemLabel, expectedFormat, importUrl, redirectBase, onBack }: Props) {
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
   const [fileName, setFileName] = useState<string | null>(null);
@@ -61,89 +74,85 @@ export function ImportJsonForm({ systemLabel, expectedFormat, importUrl, redirec
     }
   }
 
-  const accentDim = `${accent}1f`;
-  const accentBorder = `${accent}59`;
-  // Contraste automático: acentos muito claros (ex.: branco da Ordem Paranormal) usam texto escuro no botão.
-  const r = parseInt(accent.slice(1, 3), 16) || 0;
-  const g = parseInt(accent.slice(3, 5), 16) || 0;
-  const b = parseInt(accent.slice(5, 7), 16) || 0;
-  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  const onAccentText = luminance > 0.6 ? "#0a0a0a" : "#fff";
+  const state = error ? "error" : payload ? "ready" : "idle";
 
   return (
-    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "48px 24px" }}>
-      <div style={{ width: "100%", maxWidth: 460 }}>
-        <button
-          onClick={onBack}
-          disabled={loading}
-          style={{ background: "none", border: "none", color: "var(--text-muted)", fontSize: "0.8rem", cursor: loading ? "default" : "pointer", marginBottom: 20, padding: 0 }}
-        >
-          ← Voltar
-        </button>
+    <main id="conteudo" className="gen" style={systemVars(system)}>
+      <div className="gen__art" aria-hidden>
+        <Image src={SYSTEM_ART[system]} alt="" fill priority sizes="100vw" className="gen__art-img" />
+      </div>
 
-        <span className="section-label" style={{ display: "block", marginBottom: 8 }}>{systemLabel} · Importar JSON</span>
-        <h1 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1.6rem", fontWeight: 700, color: "var(--text)", marginBottom: 24 }}>
-          Importar personagem
-        </h1>
+      <div className="gen__wrap">
+        <Button variant="ghost" size="sm" icon="arrowLeft" onClick={onBack} disabled={loading} className="gen__back">
+          Voltar
+        </Button>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 20, background: "var(--surface)", border: `1px solid ${accentBorder}`, borderRadius: "var(--radius-xl)", padding: 24 }}>
-          <div>
-            <Field label="Arquivo JSON" style={{ fontSize: "0.72rem", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--text-subtle)", marginBottom: 8, display: "block" }}><input
-              ref={fileRef}
-              type="file"
-              accept="application/json,.json"
-              disabled={loading}
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) handleFile(f);
-              }}
-              style={{
-                width: "100%",
-                padding: "10px 14px",
-                background: "var(--surface-2)",
-                border: "1px solid var(--border)",
-                borderRadius: "var(--radius)",
-                color: "var(--text)",
-                fontSize: "0.86rem",
-                boxSizing: "border-box",
-              }}
-            /></Field>
-            {fileName && !error && (
-              <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginTop: 8 }}>
-                {payload ? `✓ ${fileName} pronto para importar.` : `Lendo ${fileName}…`}
-              </p>
-            )}
-          </div>
+        <div className="gen__grid">
+          <section className="gen__intro">
+            <p className="gen__eyebrow">{systemLabel} · Importar JSON</p>
+            <h1 className="gen__title">Importar <span className="cr-hl">personagem</span></h1>
+            <p className="gen__lead">
+              Traga uma ficha exportada deste site. O arquivo é conferido antes de virar um personagem novo na sua conta.
+            </p>
+            <p className="gen__what-title">Como funciona</p>
+            <ol className="gen__what">
+              {HOW.map((h, i) => (
+                <li key={h.title}>
+                  <span className="gen__what-n">{String(i + 1).padStart(2, "0")}</span>
+                  <span><strong>{h.title}</strong><small>{h.text}</small></span>
+                </li>
+              ))}
+            </ol>
+          </section>
 
-          {payload && (
-            <div style={{ fontSize: "0.84rem", color: "var(--text)", background: "var(--surface-2)", borderRadius: "var(--radius)", padding: "10px 14px" }}>
-              Personagem: <strong>{(payload.character as { name?: string })?.name}</strong>
+          <div className="gen__card">
+            <div className="gen__card-head">
+              <span className="gen__card-icon"><Icon name="download" size={20} /></span>
+              <span>
+                <strong>Arquivo da ficha</strong>
+                <small>Formato esperado: <code>{expectedFormat}</code></small>
+              </span>
             </div>
-          )}
 
-          {error && (
-            <p style={{ fontSize: "0.82rem", color: "#f87171" }}>{error}</p>
-          )}
+            <div className="imp__drop" data-state={state}>
+              <span className="imp__drop-icon"><Icon name={payload ? "check" : error ? "alert" : "file"} size={24} /></span>
+              <strong>{fileName ?? "Escolha ou arraste o arquivo .json"}</strong>
+              <small>
+                {payload ? "Pronto para importar." : error ? "Escolha outro arquivo." : fileName ? `Lendo ${fileName}…` : "Somente arquivos exportados por este site."}
+              </small>
+              <Field label="Arquivo JSON" className="sr-only"><input
+                ref={fileRef}
+                className="imp__input"
+                type="file"
+                accept="application/json,.json"
+                disabled={loading}
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) handleFile(f);
+                }}
+              /></Field>
+            </div>
 
-          <button
-            onClick={handleImport}
-            disabled={loading || !payload}
-            style={{
-              padding: "12px 20px",
-              background: loading || !payload ? "var(--surface-2)" : `linear-gradient(135deg, ${accent} 0%, ${accent}cc 100%)`,
-              color: loading || !payload ? "var(--text-muted)" : onAccentText,
-              border: "none",
-              borderRadius: "var(--radius)",
-              fontSize: "0.92rem",
-              fontWeight: 700,
-              cursor: loading || !payload ? "default" : "pointer",
-              boxShadow: loading || !payload ? "none" : `0 0 20px ${accentDim}`,
-            }}
-          >
-            {loading ? "Importando…" : "Importar Personagem"}
-          </button>
+            {payload && (
+              <div className="imp__who">
+                <span className="wz-crest" data-on style={{ width: 40, height: 40, fontSize: 13 }} aria-hidden>
+                  {((payload.character as { name?: string })?.name ?? "?").slice(0, 2).toUpperCase()}
+                </span>
+                <span>
+                  <small>Personagem</small>
+                  <strong>{(payload.character as { name?: string })?.name}</strong>
+                </span>
+              </div>
+            )}
+
+            {error && <p className="gen__error" role="alert"><Icon name="alert" size={16} />{error}</p>}
+
+            <Button size="lg" block icon="download" onClick={handleImport} disabled={!payload} loading={loading}>
+              {loading ? "Importando…" : "Importar Personagem"}
+            </Button>
+          </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

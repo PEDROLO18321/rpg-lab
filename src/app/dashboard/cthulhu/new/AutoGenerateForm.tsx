@@ -5,15 +5,12 @@ import { useRouter } from "next/navigation";
 import { OCCUPATIONS } from "@/lib/cthulhu/data";
 import { generateInvestigator } from "@/lib/cthulhu/autoGenerate";
 import { Field } from "@/components/ui/Field";
+import { GenerateShell } from "@/components/creation/GenerateShell";
+import { forgePhases, minDelay } from "@/components/creation/forgePhases";
 
 interface Props {
   onBack: () => void;
 }
-
-const ACCENT       = "#7d9c3e";
-const ACCENT_LIGHT = "#a3b86c";
-const ACCENT_DIM   = "rgba(125,156,62,0.12)";
-const ACCENT_BORD  = "rgba(125,156,62,0.28)";
 
 export function AutoGenerateForm({ onBack }: Props) {
   const router = useRouter();
@@ -26,6 +23,7 @@ export function AutoGenerateForm({ onBack }: Props) {
   async function generate() {
     setLoading(true);
     setError(null);
+    const shown = minDelay();
     try {
       const build = generateInvestigator({
         charName: charName.trim() || undefined,
@@ -40,6 +38,7 @@ export function AutoGenerateForm({ onBack }: Props) {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Erro ao gerar investigador");
+      await shown;
       router.push(`/dashboard/cthulhu/${json.id}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erro ao gerar investigador");
@@ -47,104 +46,56 @@ export function AutoGenerateForm({ onBack }: Props) {
     }
   }
 
-  const inputStyle: React.CSSProperties = {
-    width: "100%",
-    padding: "10px 14px",
-    background: "var(--surface-2)",
-    border: "1px solid var(--border)",
-    borderRadius: "var(--radius)",
-    color: "var(--text)",
-    fontSize: "0.9rem",
-    outline: "none",
-    boxSizing: "border-box",
-  };
-  const labelStyle: React.CSSProperties = {
-    fontSize: "0.72rem", fontWeight: 700, letterSpacing: "0.08em",
-    textTransform: "uppercase", color: "var(--text-subtle)", marginBottom: 8, display: "block",
-  };
-
   return (
-    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "48px 24px" }}>
-      <div style={{ width: "100%", maxWidth: 460 }}>
-        <button
-          onClick={onBack}
+    <GenerateShell
+      system="cthulhu"
+      eyebrow="Call of Cthulhu"
+      lead="Call of Cthulhu não usa níveis: o investigador nasce pronto para jogar, com características roladas, ocupação, perícias, antecedentes e equipamento da era."
+      noun="investigador"
+      cta="Gerar Investigador"
+      phases={forgePhases("cthulhu", false)}
+      loading={loading}
+      error={error}
+      onBack={onBack}
+      onGenerate={generate}
+    >
+      <div className="gen__field">
+        <Field label={<>Nome <small>· opcional</small></>} className="gen__label"><input
+          className="ui-input"
+          type="text"
+          placeholder="Deixe em branco para sortear"
+          value={charName}
+          onChange={(e) => setCharName(e.target.value)}
           disabled={loading}
-          style={{ background: "none", border: "none", color: "var(--text-muted)", fontSize: "0.8rem", cursor: loading ? "default" : "pointer", marginBottom: 20, padding: 0 }}
-        >
-          ← Voltar
-        </button>
-
-        <span className="section-label" style={{ display: "block", marginBottom: 8 }}>Call of Cthulhu · Crie Para Mim</span>
-        <h1 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1.6rem", fontWeight: 700, color: "var(--text)", marginBottom: 24 }}>
-          Geração automática
-        </h1>
-
-        <div style={{ display: "flex", flexDirection: "column", gap: 20, background: "var(--surface)", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-xl)", padding: 24 }}>
-          <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", lineHeight: 1.6, margin: 0 }}>
-            Call of Cthulhu não usa níveis — o investigador é gerado pronto para jogar, com atributos rolados, ocupação, perícias e equipamento completos.
-          </p>
-
-          <div>
-            <Field label="Nome (opcional)" style={labelStyle}><input
-              type="text"
-              placeholder="Deixe em branco para sortear"
-              value={charName}
-              onChange={(e) => setCharName(e.target.value)}
-              disabled={loading}
-              maxLength={60}
-              style={inputStyle}
-            /></Field>
-          </div>
-
-          <div>
-            <Field label="Ocupação (opcional)" style={labelStyle}><select
-              value={occupationId}
-              onChange={(e) => setOccupationId(e.target.value)}
-              disabled={loading}
-              style={inputStyle}
-            >
-              <option value="">Aleatória</option>
-              {OCCUPATIONS.map((o) => (
-                <option key={o.id} value={o.id}>{o.name}</option>
-              ))}
-            </select></Field>
-          </div>
-
-          <div>
-            <Field label="Era" style={labelStyle}><select
-              value={era}
-              onChange={(e) => setEra(e.target.value as "1920s" | "modern")}
-              disabled={loading}
-              style={inputStyle}
-            >
-              <option value="1920s">1920s</option>
-              <option value="modern">Era Moderna</option>
-            </select></Field>
-          </div>
-
-          {error && (
-            <p style={{ fontSize: "0.82rem", color: "#f87171" }}>{error}</p>
-          )}
-
-          <button
-            onClick={generate}
-            disabled={loading}
-            style={{
-              padding: "12px 20px",
-              background: loading ? "var(--surface-2)" : `linear-gradient(135deg, ${ACCENT_LIGHT} 0%, ${ACCENT} 100%)`,
-              color: loading ? "var(--text-muted)" : "#06090f",
-              border: "none",
-              borderRadius: "var(--radius)",
-              fontSize: "0.92rem",
-              fontWeight: 700,
-              cursor: loading ? "default" : "pointer",
-              boxShadow: loading ? "none" : `0 0 20px ${ACCENT_DIM}`,
-            }}
-          >
-            {loading ? "Gerando…" : "Gerar Investigador"}
-          </button>
-        </div>
+          maxLength={60}
+        /></Field>
       </div>
-    </div>
+
+      <div className="gen__field">
+        <Field label={<>Ocupação <small>· opcional</small></>} className="gen__label"><select
+          className="ui-input"
+          value={occupationId}
+          onChange={(e) => setOccupationId(e.target.value)}
+          disabled={loading}
+        >
+          <option value="">Aleatória</option>
+          {OCCUPATIONS.map((o) => (
+            <option key={o.id} value={o.id}>{o.name}</option>
+          ))}
+        </select></Field>
+      </div>
+
+      <div className="gen__field">
+        <Field label="Era" className="gen__label"><select
+          className="ui-input"
+          value={era}
+          onChange={(e) => setEra(e.target.value as "1920s" | "modern")}
+          disabled={loading}
+        >
+          <option value="1920s">1920s</option>
+          <option value="modern">Era Moderna</option>
+        </select></Field>
+      </div>
+    </GenerateShell>
   );
 }

@@ -7,8 +7,6 @@ import { AutoGenerateForm } from "./AutoGenerateForm";
 import { ImportJsonForm } from "@/components/dashboard/ImportJsonForm";
 
 
-const ACCENT_LIGHT = "#c084fc";
-
 const MODES = [
   {
     id: "manual" as const,
@@ -63,7 +61,7 @@ export function NewCharacterEntry() {
         expectedFormat="rpglab.cyberpunk.v1"
         importUrl="/api/cyberpunk/characters/import"
         redirectBase="/dashboard/cyberpunk"
-        accent={ACCENT_LIGHT}
+        system="cyberpunk"
         onBack={() => setMode("choice")}
       />
     );

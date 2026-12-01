@@ -3,10 +3,6 @@
    These rules only kick in below 640px, mirroring the Star Wars sw-* pattern. */
 
 @media (max-width: 640px) {
-  /* CharacterWizard — top header bar */
-  .dnd-wizard-header-inner { height: auto !important; flex-wrap: wrap !important; padding: 10px 14px !important; row-gap: 8px !important; }
-  .dnd-wizard-header-title { order: 3; width: 100%; text-align: center; font-size: 0.74rem !important; }
-
   /* SheetClient — main 3-column layout (220px 1fr 280px) stacks to a single column */
   .dnd-sheet-columns { grid-template-columns: 1fr !important; }
 

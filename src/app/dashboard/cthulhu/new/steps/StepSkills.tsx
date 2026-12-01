@@ -5,12 +5,9 @@ import {
   OCCUPATIONS, calcOccupationPoints, getSkillBase, getSkillsForEra,
   type Occupation,
 } from "@/lib/cthulhu/data";
+import { StepHeading } from "@/components/creation/WizardShell";
 import type { WizardData } from "../CthulhuWizard";
-
-const ACCENT       = "#7d9c3e";
-const ACCENT_LIGHT  = "#a3b86c";
-const ACCENT_DIM   = "rgba(125,156,62,0.12)";
-const ACCENT_BORD  = "rgba(125,156,62,0.28)";
+import "./cthulhu-steps.css";
 
 interface Props {
   data: Partial<WizardData>;
@@ -135,46 +132,32 @@ export function StepSkills({ data, onChange }: Props) {
   const formulaLabel = (f: string) => f.replace("×", " × ").replace("+", " + ");
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      <div>
-        <span className="section-label" style={{ display: "block", marginBottom: 8, color: ACCENT }}>Etapa 2</span>
-        <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "clamp(1.3rem, 3vw, 1.7rem)", fontWeight: 700, color: "var(--text)" }}>
-          Ocupação e <span style={{ color: ACCENT }}>Perícias</span>
-        </h2>
-        <p style={{ fontSize: "0.85rem", color: "var(--text-muted)", marginTop: 6, lineHeight: 1.7 }}>
-          Escolha uma ocupação e distribua os pontos entre as perícias profissionais. Depois aplique os pontos de interesses pessoais.
-        </p>
-      </div>
+    <div className="wz-stack">
+      <StepHeading
+        kicker="Etapa 2"
+        title={<>Ocupação e <em>Perícias</em></>}
+        lead="Escolha uma ocupação e distribua os pontos entre as perícias profissionais. Depois aplique os pontos de interesses pessoais."
+      />
 
-      {/* Occupation select */}
       <div>
-        <div style={{ fontSize: "0.74rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 10 }}>
-          Escolher Ocupação
-        </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 8 }}>
+        <p className="wz-label">Escolher Ocupação</p>
+        <div className="wz-grid" style={{ "--wz-min": "200px" } as React.CSSProperties}>
           {OCCUPATIONS.map((occ) => {
             const pts = calcOccupationPoints(occ.formula, attrs);
             const sel = selectedOccId === occ.id;
             return (
               <button
                 key={occ.id}
+                type="button"
+                className="wz-choice"
+                aria-pressed={sel}
                 onClick={() => selectOcc(occ)}
-                style={{
-                  padding: "12px 14px",
-                  background: sel ? ACCENT_DIM : "var(--surface)",
-                  border: `1px solid ${sel ? ACCENT_BORD : "rgba(255,255,255,0.07)"}`,
-                  borderRadius: "var(--radius)",
-                  textAlign: "left", cursor: "pointer",
-                  transition: "all 0.15s",
-                }}
               >
-                <div style={{ fontSize: "0.86rem", fontWeight: 700, color: sel ? ACCENT_LIGHT : "var(--text)", marginBottom: 4 }}>
-                  {occ.name}
-                </div>
-                <div style={{ fontSize: "0.7rem", color: "var(--text-muted)", marginBottom: 3 }}>{occ.desc}</div>
-                <div style={{ fontSize: "0.68rem", color: sel ? ACCENT : "var(--text-subtle)", fontWeight: 700 }}>
-                  {formulaLabel(occ.formula)} = <span style={{ color: sel ? ACCENT_LIGHT : "var(--text-muted)" }}>{pts} pts</span>
-                </div>
+                <span className="wz-choice__title">{occ.name}</span>
+                <span className="wz-choice__desc">{occ.desc}</span>
+                <span className="wz-choice__meta">
+                  {formulaLabel(occ.formula)} = <b>{pts} pts</b>
+                </span>
               </button>
             );
           })}
@@ -183,23 +166,18 @@ export function StepSkills({ data, onChange }: Props) {
 
       {selectedOcc && (
         <>
-          {/* Free skill slots */}
           {freeSlots.length > 0 && (
             <div>
-              <div style={{ fontSize: "0.74rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 8 }}>
+              <p className="wz-label">
                 Escolhas Livres ({freeSlots.length} perícia{freeSlots.length > 1 ? "s" : ""})
-              </div>
+              </p>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                 {freeSlots.map((slot, idx) => (
                   <select
                     key={idx}
+                    className="ct-select"
                     value={slot}
                     onChange={(e) => setFreeSlot(idx, e.target.value)}
-                    style={{
-                      background: "var(--surface)", border: `1px solid ${ACCENT_BORD}`,
-                      borderRadius: "var(--radius)", padding: "8px 10px",
-                      color: "var(--text)", fontSize: "0.84rem", cursor: "pointer",
-                    }}
                   >
                     <option value="">— Escolher perícia livre {idx + 1} —</option>
                     {availableSkills
@@ -212,7 +190,7 @@ export function StepSkills({ data, onChange }: Props) {
             </div>
           )}
 
-          {/* Credit Rating — mandatory occupation allocation */}
+          {/* Nível de crédito: alocação obrigatória da ocupação */}
           {(() => {
             const min = selectedOcc.creditRange[0];
             const max = selectedOcc.creditRange[1];
@@ -221,60 +199,40 @@ export function StepSkills({ data, onChange }: Props) {
             const bad   = below || above;
             const tier  = creditTierLabel(creditPoints);
             return (
-              <div style={{
-                padding: "14px 16px",
-                background: bad ? "rgba(200,40,40,0.08)" : creditPoints >= min ? ACCENT_DIM : "var(--surface)",
-                border: `1px solid ${bad ? "rgba(200,40,40,0.35)" : creditPoints >= min ? ACCENT_BORD : "var(--border)"}`,
-                borderRadius: "var(--radius)",
-              }}>
-                <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
-                  <div>
-                    <div style={{ fontSize: "0.74rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
-                      Nível de Crédito{" "}
-                      <span style={{ fontWeight: 400, textTransform: "none", letterSpacing: 0, color: "var(--text-subtle)" }}>
-                        (obrigatório: {min}–{max})
-                      </span>
-                    </div>
-                    <div style={{ fontSize: "0.7rem", color: bad ? "#e06c6c" : creditPoints >= min ? ACCENT_LIGHT : "var(--text-subtle)", marginTop: 2 }}>
-                      {below ? `mínimo ${min} pts obrigatório` : above ? `máximo ${max} pts excedido` : tier !== "—" ? `${tier} — padrão de vida` : "aloque pontos abaixo"}
-                    </div>
+              <div className="ct-paper ct-credit" data-state={bad ? "bad" : creditPoints >= min ? "ok" : "idle"}>
+                <div>
+                  <div className="ct-field__name">
+                    Nível de Crédito{" "}
+                    <span style={{ fontWeight: 400, textTransform: "none", letterSpacing: 0, color: "var(--text-subtle)" }}>
+                      (obrigatório: {min}–{max})
+                    </span>
                   </div>
-                  <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
-                    <button
-                      onClick={() => adjustCredit(-5)}
-                      style={{ width: 24, height: 24, background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: 3, cursor: "pointer", color: "var(--text-muted)", fontSize: "0.85rem", display: "flex", alignItems: "center", justifyContent: "center" }}
-                    >−</button>
-                    <input
-                      type="number"
-                      value={creditPoints}
-                      min={0}
-                      max={max}
-                      onChange={(e) => setCreditDirect(e.target.value)}
-                      style={{
-                        width: 54, textAlign: "center",
-                        background: "var(--surface-2)",
-                        border: `1px solid ${bad ? "rgba(200,40,40,0.5)" : creditPoints >= min ? ACCENT_BORD : "var(--border)"}`,
-                        borderRadius: 3, padding: "2px 4px",
-                        fontSize: "0.84rem", fontWeight: 700,
-                        color: bad ? "#e06c6c" : creditPoints >= min ? ACCENT_LIGHT : "var(--text-muted)",
-                      }}
-                    />
-                    <button
-                      onClick={() => adjustCredit(5)}
-                      style={{ width: 24, height: 24, background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: 3, cursor: "pointer", color: "var(--text-muted)", fontSize: "0.85rem", display: "flex", alignItems: "center", justifyContent: "center" }}
-                    >+</button>
+                  <div className="ct-credit__status">
+                    {below ? `mínimo ${min} pts obrigatório` : above ? `máximo ${max} pts excedido` : tier !== "—" ? `${tier} — padrão de vida` : "aloque pontos abaixo"}
                   </div>
+                </div>
+                <div className="ct-stepper">
+                  <button type="button" className="ct-stepper__btn" onClick={() => adjustCredit(-5)}>−</button>
+                  <input
+                    className="ct-num"
+                    type="number"
+                    value={creditPoints}
+                    min={0}
+                    max={max}
+                    data-bad={bad}
+                    data-active={!bad && creditPoints >= min}
+                    onChange={(e) => setCreditDirect(e.target.value)}
+                  />
+                  <button type="button" className="ct-stepper__btn" onClick={() => adjustCredit(5)}>+</button>
                 </div>
               </div>
             );
           })()}
 
-          {/* Occupation skill allocation */}
           <SectionWithBadge
             label="Pontos Ocupacionais"
             sub={`${selectedOcc.name} — ${formulaLabel(selectedOcc.formula)} = ${totalOccPoints} pts`}
             remaining={remainingOccPoints}
-            accentDim={ACCENT_DIM} accentBord={ACCENT_BORD} accentLight={ACCENT_LIGHT}
           >
             <SkillGrid
               skills={availableSkills.filter((s) => allOccSkills.includes(s.id))}
@@ -283,17 +241,13 @@ export function StepSkills({ data, onChange }: Props) {
               skillTotal={skillTotal}
               onAdjust={adjustOcc}
               onInput={onOccInput}
-              accent={ACCENT}
-              accentLight={ACCENT_LIGHT}
             />
           </SectionWithBadge>
 
-          {/* Personal interest skill allocation */}
           <SectionWithBadge
             label="Interesses Pessoais"
             sub={`INT × 2 = ${attrs.int} × 2 = ${totalIntPoints} pts — distribua em qualquer perícia`}
             remaining={remainingIntPoints}
-            accentDim={ACCENT_DIM} accentBord={ACCENT_BORD} accentLight={ACCENT_LIGHT}
           >
             <SkillGrid
               skills={availableSkills.filter((s) => s.id !== "mythos" && s.id !== "nivel_credito")}
@@ -302,13 +256,10 @@ export function StepSkills({ data, onChange }: Props) {
               skillTotal={skillTotal}
               onAdjust={adjustInt}
               onInput={onIntInput}
-              accent={ACCENT}
-              accentLight={ACCENT_LIGHT}
             />
           </SectionWithBadge>
         </>
       )}
-
     </div>
   );
 }
@@ -327,34 +278,20 @@ function creditTierLabel(cr: number): string {
 // ─── SectionWithBadge ─────────────────────────────────────────────────────────
 
 function SectionWithBadge({
-  label, sub, remaining, accentDim, accentBord, accentLight, children,
+  label, sub, remaining, children,
 }: {
   label: string; sub: string; remaining: number;
-  accentDim: string; accentBord: string; accentLight: string;
   children: React.ReactNode;
 }) {
-  const over = remaining < 0;
-  const done = remaining === 0;
+  const state = remaining < 0 ? "over" : remaining === 0 ? "done" : "idle";
   return (
     <div>
-      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 10, gap: 12 }}>
+      <div className="ct-section-head">
         <div>
-          <div style={{ fontSize: "0.74rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
-            {label}
-          </div>
-          <div style={{ fontSize: "0.7rem", color: "var(--text-subtle)", marginTop: 2 }}>{sub}</div>
+          <div className="ct-field__name">{label}</div>
+          <div className="ct-section-sub">{sub}</div>
         </div>
-        <div
-          style={{
-            flexShrink: 0,
-            padding: "4px 12px",
-            background: over ? "rgba(200,40,40,0.15)" : done ? accentDim : "var(--surface-2)",
-            border: `1px solid ${over ? "rgba(200,40,40,0.4)" : done ? accentBord : "var(--border)"}`,
-            borderRadius: "var(--radius-full)",
-            fontSize: "0.8rem", fontWeight: 700,
-            color: over ? "#e06c6c" : done ? accentLight : "var(--text-muted)",
-          }}
-        >
+        <div className="ct-remaining" data-state={state}>
           {remaining} pts restantes
         </div>
       </div>
@@ -372,68 +309,31 @@ interface SkillGridProps {
   skillTotal: (id: string) => number;
   onAdjust: (id: string, delta: number) => void;
   onInput:  (id: string, raw: string) => void;
-  accent: string;
-  accentLight: string;
 }
 
-function SkillGrid({ skills, points, skillBase, skillTotal, onAdjust, onInput, accent, accentLight }: SkillGridProps) {
+function SkillGrid({ skills, points, skillBase, skillTotal, onAdjust, onInput }: SkillGridProps) {
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 6 }}>
+    <div className="ct-skill-grid">
       {skills.map((skill) => {
         const added = points[skill.id] ?? 0;
-        const total = skillTotal(skill.id);
-        const base  = skillBase(skill.id);
         const hasPoints = added > 0;
 
         return (
-          <div
-            key={skill.id}
-            style={{
-              display: "flex", alignItems: "center", gap: 8,
-              padding: "8px 10px",
-              background: hasPoints ? "rgba(125,156,62,0.07)" : "var(--surface)",
-              border: `1px solid ${hasPoints ? "rgba(125,156,62,0.2)" : "rgba(255,255,255,0.05)"}`,
-              borderRadius: "var(--radius-xs)",
-              transition: "background 0.15s",
-            }}
-          >
-            <span style={{ flex: 1, fontSize: "0.78rem", color: hasPoints ? "var(--text)" : "var(--text-muted)" }}>
-              {skill.name}
-            </span>
-            <span style={{ fontSize: "0.7rem", color: "var(--text-subtle)", minWidth: 24, textAlign: "right" }}>
-              {base}
-            </span>
-            <span style={{ fontSize: "0.7rem", color: "var(--text-subtle)" }}>+</span>
-            <button
-              onClick={() => onAdjust(skill.id, -5)}
-              style={{ width: 20, height: 20, background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: 3, cursor: "pointer", color: "var(--text-muted)", fontSize: "0.8rem", display: "flex", alignItems: "center", justifyContent: "center" }}
-            >−</button>
+          <div key={skill.id} className="ct-skill" data-on={hasPoints}>
+            <span className="ct-skill__name">{skill.name}</span>
+            <span className="ct-skill__base">{skillBase(skill.id)}</span>
+            <span className="ct-skill__base" style={{ minWidth: 0 }}>+</span>
+            <button type="button" className="ct-stepper__btn" onClick={() => onAdjust(skill.id, -5)}>−</button>
             <input
+              className="ct-num"
               type="number"
               value={added}
               min={0}
+              data-active={hasPoints}
               onChange={(e) => onInput(skill.id, e.target.value)}
-              style={{
-                width: 44, textAlign: "center",
-                background: "var(--surface-2)", border: `1px solid ${hasPoints ? accent : "var(--border)"}`,
-                borderRadius: 3, padding: "1px 4px",
-                fontSize: "0.8rem", color: hasPoints ? accentLight : "var(--text-muted)",
-                fontWeight: hasPoints ? 700 : 400,
-              }}
             />
-            <button
-              onClick={() => onAdjust(skill.id, 5)}
-              style={{ width: 20, height: 20, background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: 3, cursor: "pointer", color: "var(--text-muted)", fontSize: "0.8rem", display: "flex", alignItems: "center", justifyContent: "center" }}
-            >+</button>
-            <span
-              style={{
-                minWidth: 32, textAlign: "right",
-                fontSize: "0.84rem", fontWeight: 700,
-                color: hasPoints ? accentLight : "var(--text-subtle)",
-              }}
-            >
-              {total}%
-            </span>
+            <button type="button" className="ct-stepper__btn" onClick={() => onAdjust(skill.id, 5)}>+</button>
+            <span className="ct-skill__total">{skillTotal(skill.id)}%</span>
           </div>
         );
       })}

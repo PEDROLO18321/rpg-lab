@@ -61,7 +61,7 @@ export function NewCharacterEntry() {
         expectedFormat="rpglab.dnd.v1"
         importUrl="/api/dnd/characters/import"
         redirectBase="/dashboard/dnd"
-        accent="#c9941f"
+        system="dnd"
         onBack={() => setMode("choice")}
       />
     );

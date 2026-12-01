@@ -7,11 +7,15 @@ import { COMPLETE_PACKAGE_FASHION_EB, ROLE_KITS, getSkillDef, type KitEntry } fr
 import { BASIC_AMMO, GEAR, GEAR_MAP, GRENADES, SPECIAL_AMMO } from "@/lib/cyberpunk/gear";
 import { humanityMax as calcHumanityMax } from "@/lib/cyberpunk/rules";
 import { WEAPONS, WEAPONS_MAP } from "@/lib/cyberpunk/weapons";
-import { CP, SectionTitle, dangerBtn, inputStyle, labelStyle, pillBtn } from "../../ui";
+import { labelStyle } from "../../ui";
+import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
+import { StepHeading } from "@/components/creation/WizardShell";
 import { Field } from "@/components/ui/Field";
 import {
   chargenHumanity, equipmentBudget, equipmentCost, resolveEquipment, resolveKitOnly, type WizardData,
 } from "../wizardModel";
+import "./cyberpunk-steps.css";
 
 interface Props {
   data: WizardData;
@@ -127,10 +131,10 @@ export function StepEquipment({ data, onChange }: Props) {
   const shown = filtered.slice(0, limit);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
-      <SectionTitle
-        eyebrow="Passo 5" title="Equipamento e ciberware"
-        desc={complete
+    <div className="wz-stack cps">
+      <StepHeading
+        kicker="Passo 5" title={<>Equipamento e <em>ciberware</em></>}
+        lead={complete
           ? `No Pacote Completo você compra tudo com ${eb(budget)} (livro, p.104). O que sobrar fica como dinheiro na ficha. Existem ${eb(COMPLETE_PACKAGE_FASHION_EB)} à parte só para roupas e modaware: eles não entram neste carrinho e o que não for gasto se perde.`
           : `O kit do papel é fixo e grátis. Além dele você tem ${eb(budget)} para comprar o que quiser ou guardar (livro, p.98); o que sobrar vira dinheiro na ficha.`}
       />
@@ -141,18 +145,12 @@ export function StepEquipment({ data, onChange }: Props) {
         <Balance budget={budget} spent={spent} remaining={remaining} compact />
       </div>
 
-      <div className="cp-shop-grid" style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.5fr) minmax(0, 1fr)", gap: 16, alignItems: "start" }}>
-        <section aria-label="Catálogo" style={{ display: "flex", flexDirection: "column", gap: 12, minWidth: 0 }}>
-          <div role="tablist" aria-label="Categorias" style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+      <div className="cp-shop-grid" style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.5fr) minmax(0, 1fr)", gap: 20, alignItems: "start" }}>
+        <section aria-label="Catálogo" className="cps-col" style={{ gap: 14 }}>
+          <div role="tablist" aria-label="Categorias" className="cps-tabs">
             {TABS.map((t) => (
               <button
-                key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => changeTab(t.id)}
-                style={{
-                  ...pillBtn, minHeight: 36, padding: "6px 14px",
-                  background: tab === t.id ? CP.accentDim : "var(--surface)",
-                  borderColor: tab === t.id ? CP.accentBord : "var(--border)",
-                  color: tab === t.id ? CP.accentLight : "var(--text)",
-                }}
+                key={t.id} type="button" role="tab" className="cps-tab" aria-selected={tab === t.id} onClick={() => changeTab(t.id)}
               >
                 {t.label}
               </button>
@@ -164,24 +162,25 @@ export function StepEquipment({ data, onChange }: Props) {
           ) : (
             <>
               <input
+                className="ui-input"
                 type="search" aria-label={`Buscar em ${TABS.find((t) => t.id === tab)?.label}`} placeholder="Buscar pelo nome…"
-                value={query} onChange={(e) => { setQuery(e.target.value); setLimit(PAGE); }} style={inputStyle}
+                value={query} onChange={(e) => { setQuery(e.target.value); setLimit(PAGE); }}
               />
-              {filtered.length === 0 && <p style={{ fontSize: "0.8rem", color: CP.textSubtle }}>Nada encontrado.</p>}
-              <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              {filtered.length === 0 && <p className="cps-hint cps-hint--sub">Nada encontrado.</p>}
+              <div className="cps-col" style={{ gap: 8 }}>
                 {shown.map((item, i) => (
-                  <div key={`${item.kind}-${item.key}`} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                  <div key={`${item.kind}-${item.key}`} className="cps-col" style={{ gap: 8 }}>
                     {(i === 0 || shown[i - 1].group !== item.group) && (
-                      <p style={{ fontSize: "0.66rem", fontWeight: 800, color: CP.accentLight, textTransform: "uppercase", letterSpacing: "0.08em", margin: "6px 0 0" }}>{item.group}</p>
+                      <p className="wz-label cps-group">{item.group}</p>
                     )}
                     <ItemRow item={item} reason={blockReason(item)} onAdd={() => add(item)} />
                   </div>
                 ))}
               </div>
               {filtered.length > shown.length && (
-                <button type="button" onClick={() => setLimit((n) => n + PAGE)} style={{ ...pillBtn, alignSelf: "center", minHeight: 36 }}>
+                <Button variant="secondary" className="cps-more" onClick={() => setLimit((n) => n + PAGE)}>
                   Mostrar mais ({filtered.length - shown.length})
-                </button>
+                </Button>
               )}
             </>
           )}
@@ -197,30 +196,25 @@ export function StepEquipment({ data, onChange }: Props) {
 
 function ItemRow({ item, reason, onAdd }: { item: Item; reason: string | null; onAdd: () => void }) {
   return (
-    <div style={{ display: "flex", gap: 10, alignItems: "center", padding: "10px 12px", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius)", minWidth: 0 }}>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <p style={{ fontSize: "0.84rem", fontWeight: 700, color: "var(--text)", overflowWrap: "anywhere" }}>{item.name}</p>
-        {item.stats.length > 0 && (
-          <p style={{ fontSize: "0.7rem", color: CP.accentLight, fontWeight: 700, marginTop: 2 }}>{item.stats.join(" · ")}</p>
-        )}
-        {item.desc && (
-          <p style={{ fontSize: "0.7rem", color: CP.textMuted, lineHeight: 1.45, marginTop: 2, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{item.desc}</p>
-        )}
+    <div className="cps-item">
+      <div className="cps-item__body">
+        <p className="cps-item__name">{item.name}</p>
+        {item.stats.length > 0 && <p className="cps-item__stats">{item.stats.join(" · ")}</p>}
+        {item.desc && <p className="cps-item__desc">{item.desc}</p>}
         {item.requires && CYBERWARE_MAP[item.requires] && (
-          <p style={{ fontSize: "0.66rem", color: CP.warn, marginTop: 2 }}>Requer {CYBERWARE_MAP[item.requires].name}</p>
+          <p className="cps-item__warn">Requer {CYBERWARE_MAP[item.requires].name}</p>
         )}
       </div>
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4, flexShrink: 0 }}>
-        <b style={{ fontSize: "0.8rem", fontFamily: "var(--font-cinzel), serif", whiteSpace: "nowrap" }}>{eb(item.cost)}</b>
+      <div className="cps-item__side">
+        <b className="cps-price">{eb(item.cost)}</b>
         <button
-          type="button" onClick={onAdd} disabled={!!reason}
+          type="button" className="cps-add" onClick={onAdd} disabled={!!reason}
           aria-label={reason ? `Adicionar ${item.name}: ${reason}` : `Adicionar ${item.name}`}
           title={reason ?? undefined}
-          style={{ ...pillBtn, minHeight: 32, padding: "4px 14px", background: reason ? "var(--surface-2)" : CP.accentDim, borderColor: reason ? "var(--border)" : CP.accentBord, color: reason ? CP.textSubtle : CP.accentLight, cursor: reason ? "default" : "pointer" }}
         >
           Adicionar
         </button>
-        {reason && <span style={{ fontSize: "0.62rem", color: reason === "Saldo insuficiente" ? CP.danger : CP.textSubtle, whiteSpace: "nowrap" }}>{reason}</span>}
+        {reason && <span className="cps-reason" data-danger={reason === "Saldo insuficiente" ? "" : undefined}>{reason}</span>}
       </div>
     </div>
   );
@@ -233,9 +227,10 @@ function ArmorSlots({ data, onChange, remaining, kitOnly, complete }: {
   kitOnly: ReturnType<typeof resolveKitOnly>; complete: boolean;
 }) {
   const kitHasShield = kitOnly.shield;
+  const shieldBlocked = !kitHasShield && !data.shield && BULLETPROOF_SHIELD.cost > remaining;
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-      <div className="cp-armor-slots" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+    <div className="cps-col" style={{ gap: 14 }}>
+      <div className="cp-armor-slots cps-slots">
         <ArmorSlot
           label="Cabeça" slot="head" value={data.armorHead} kitKey={kitOnly.armorHead} complete={complete} remaining={remaining}
           onChange={(v) => onChange({ armorHead: v })}
@@ -247,32 +242,21 @@ function ArmorSlots({ data, onChange, remaining, kitOnly, complete }: {
       </div>
 
       <button
-        type="button" aria-pressed={kitHasShield || data.shield}
+        type="button" className="wz-choice" aria-pressed={kitHasShield || data.shield}
         disabled={kitHasShield || (!data.shield && BULLETPROOF_SHIELD.cost > remaining)}
         onClick={() => onChange({ shield: !data.shield })}
-        style={{
-          display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", textAlign: "left", fontFamily: "inherit", minHeight: 52,
-          background: kitHasShield || data.shield ? CP.accentDim : "var(--surface)",
-          border: `1px solid ${kitHasShield || data.shield ? CP.accentBord : "var(--border)"}`,
-          borderRadius: "var(--radius)", color: "var(--text)",
-          cursor: kitHasShield || (!data.shield && BULLETPROOF_SHIELD.cost > remaining) ? "default" : "pointer",
-          opacity: !kitHasShield && !data.shield && BULLETPROOF_SHIELD.cost > remaining ? 0.6 : 1,
-        }}
+        style={{ height: "auto", paddingRight: 48, opacity: shieldBlocked ? 0.6 : undefined }}
       >
-        <span aria-hidden style={{ width: 22, height: 22, borderRadius: 4, border: `2px solid ${CP.accentBord}`, background: kitHasShield || data.shield ? CP.accent : "transparent", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", color: "#0b0614", fontSize: "0.8rem", fontWeight: 900 }}>
-          {kitHasShield || data.shield ? "✓" : ""}
-        </span>
-        <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: "block", fontSize: "0.84rem", fontWeight: 700 }}>{BULLETPROOF_SHIELD.name}</span>
-          <span style={{ display: "block", fontSize: "0.7rem", color: CP.textMuted }}>
-            {BULLETPROOF_SHIELD.hp} HP, absorve o dano antes de você · {kitHasShield ? "incluído no kit" : eb(BULLETPROOF_SHIELD.cost)}
-            {!kitHasShield && !data.shield && BULLETPROOF_SHIELD.cost > remaining ? " · Saldo insuficiente" : ""}
-          </span>
+        <span className="wz-choice__check" aria-hidden><Icon name="check" size={16} /></span>
+        <span className="wz-choice__title">{BULLETPROOF_SHIELD.name}</span>
+        <span className="wz-choice__desc">
+          {BULLETPROOF_SHIELD.hp} HP, absorve o dano antes de você · {kitHasShield ? "incluído no kit" : eb(BULLETPROOF_SHIELD.cost)}
+          {shieldBlocked ? " · Saldo insuficiente" : ""}
         </span>
       </button>
 
       {data.armorHead && data.armorBody && (
-        <p style={{ fontSize: "0.72rem", color: CP.textMuted }}>A PA não soma entre camadas: vale a maior de cada local. A penalidade de REF/DES/MOV vem da pior peça, uma vez só.</p>
+        <p className="cps-hint">A PA não soma entre camadas: vale a maior de cada local. A penalidade de REF/DES/MOV vem da pior peça, uma vez só.</p>
       )}
     </div>
   );
@@ -288,9 +272,9 @@ function ArmorSlot({ label, slot, value, kitKey, complete, remaining, onChange }
   const noneLabel = complete ? "Nenhuma" : kit ? `Do kit: ${kit.name} (grátis)` : "Nenhuma";
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 8, padding: 12, background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius)", minWidth: 0 }}>
+    <div className="wz-card cps-slot">
       <Field label={label} style={labelStyle}>
-        <select value={value} onChange={(e) => onChange(e.target.value)} style={inputStyle}>
+        <select className="ui-input" value={value} onChange={(e) => onChange(e.target.value)}>
           <option value="">{noneLabel}</option>
           {options.map((a) => {
             const blocked = a.key !== value && a.cost > remaining + currentCost;
@@ -303,24 +287,24 @@ function ArmorSlot({ label, slot, value, kitKey, complete, remaining, onChange }
         </select>
       </Field>
       {current ? (
-        <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
+        <div className="cps-slotstats">
           <Stat label="PA" value={String(current.sp)} />
           <Stat label="Penalidade" value={current.penalty === 0 ? "0" : String(current.penalty)} warn={current.penalty < 0} />
           <Stat label="Custo" value={value ? eb(current.cost) : "grátis"} />
         </div>
       ) : (
-        <p style={{ fontSize: "0.74rem", color: CP.textSubtle }}>Sem armadura neste local.</p>
+        <p className="cps-hint cps-hint--sub">Sem armadura neste local.</p>
       )}
-      {current?.notes && <p style={{ fontSize: "0.68rem", color: CP.textMuted, lineHeight: 1.4 }}>{current.notes}</p>}
+      {current?.notes && <p className="cps-hint cps-hint--sub">{current.notes}</p>}
     </div>
   );
 }
 
 function Stat({ label, value, warn }: { label: string; value: string; warn?: boolean }) {
   return (
-    <span style={{ display: "flex", flexDirection: "column" }}>
-      <span style={{ fontSize: "0.58rem", fontWeight: 700, color: CP.textSubtle, textTransform: "uppercase", letterSpacing: "0.06em" }}>{label}</span>
-      <b style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "0.95rem", color: warn ? CP.warn : "var(--text)" }}>{value}</b>
+    <span className="wz-stat" data-warn={warn ? "" : undefined}>
+      <span className="wz-stat__k">{label}</span>
+      <span className="wz-stat__v">{value}</span>
     </span>
   );
 }
@@ -395,15 +379,15 @@ function Cart({ data, onChange, budget, spent, remaining, kitHl }: {
     .map((c) => `${c.name} requer ${CYBERWARE_MAP[c.requires!]?.name ?? c.requires}`);
 
   return (
-    <aside className="cp-shop-cart" aria-label="Carrinho" style={{ position: "sticky", top: 72, maxHeight: "calc(100vh - 170px)", overflowY: "auto", display: "flex", flexDirection: "column", gap: 12, padding: 14, background: "var(--surface)", border: `1px solid ${CP.accentBord}`, borderRadius: "var(--radius)", minWidth: 0 }}>
-      <p style={{ fontSize: "0.74rem", fontWeight: 800, color: CP.accentLight, textTransform: "uppercase", letterSpacing: "0.06em" }}>Carrinho</p>
+    <aside className="cp-shop-cart cps-cart" aria-label="Carrinho">
+      <p className="cps-cap">Carrinho</p>
 
       {empty ? (
-        <p style={{ fontSize: "0.78rem", color: CP.textSubtle }}>Nada escolhido ainda. Use “Adicionar” no catálogo.</p>
+        <p className="cps-hint cps-hint--sub">Nada escolhido ainda. Use “Adicionar” no catálogo.</p>
       ) : (
         sections.filter((s) => s.lines.length > 0).map((s) => (
-          <div key={s.title} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-            <p style={{ fontSize: "0.64rem", fontWeight: 800, color: CP.textSubtle, textTransform: "uppercase", letterSpacing: "0.08em" }}>{s.title}</p>
+          <div key={s.title} className="cps-col" style={{ gap: 8 }}>
+            <p className="wz-label" style={{ margin: 0 }}>{s.title}</p>
             {s.lines.map((l) => <CartRow key={l.id} line={l} remaining={remaining} />)}
           </div>
         ))
@@ -411,18 +395,18 @@ function Cart({ data, onChange, budget, spent, remaining, kitHl }: {
 
       <Balance budget={budget} spent={spent} remaining={remaining} />
 
-      <div style={{ paddingTop: 10, borderTop: "1px solid var(--border)", display: "flex", flexDirection: "column", gap: 4, fontSize: "0.78rem" }}>
+      <div className="cps-sum cps-sum--top">
         <Row label="Perda de Humanidade" value={`−${totalHl}`} detail={cartHl > 0 || kitHl > 0 ? `kit −${kitHl}, carrinho −${cartHl}` : undefined} />
         {hasStats && hum !== null && humMax !== null && emp !== null ? (
           <>
             <Row label="Humanidade resultante" value={`${hum} / ${humMax}`} tone={hum < 0 ? "danger" : undefined} />
             <Row label="EMP resultante" value={`${emp}`} detail={`era ${data.stats!.emp}`} tone={hum < 0 ? "danger" : undefined} />
-            {hum < 0 && <p style={{ fontSize: "0.7rem", color: CP.danger }}>Humanidade abaixo de zero: ciberpsicose.</p>}
+            {hum < 0 && <p className="is-danger">Humanidade abaixo de zero: ciberpsicose.</p>}
           </>
         ) : (
-          <p style={{ fontSize: "0.7rem", color: CP.textSubtle }}>Defina os atributos para ver Humanidade e EMP.</p>
+          <p className="is-sub">Defina os atributos para ver Humanidade e EMP.</p>
         )}
-        {missing.map((m) => <p key={m} style={{ fontSize: "0.7rem", color: CP.warn }}>{m}.</p>)}
+        {missing.map((m) => <p key={m} className="is-warn">{m}.</p>)}
       </div>
     </aside>
   );
@@ -431,22 +415,22 @@ function Cart({ data, onChange, budget, spent, remaining, kitHl }: {
 function CartRow({ line, remaining }: { line: CartLine; remaining: number }) {
   const canPlus = line.unit !== undefined && line.unit <= remaining;
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 4, padding: "8px 10px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", minWidth: 0 }}>
-      <div style={{ display: "flex", gap: 8, alignItems: "flex-start", justifyContent: "space-between" }}>
-        <span style={{ fontSize: "0.78rem", fontWeight: 600, overflowWrap: "anywhere", minWidth: 0 }}>
-          {line.name}{line.detail && <span style={{ color: CP.accentLight, fontWeight: 700 }}> · {line.detail}</span>}
+    <div className="cps-cartline">
+      <div className="cps-cartline__top">
+        <span className="cps-cartline__name">
+          {line.name}{line.detail && <em> · {line.detail}</em>}
         </span>
-        <button type="button" onClick={line.remove} aria-label={`Remover ${line.name}`} style={{ ...dangerBtn, minHeight: 28, minWidth: 32, padding: "0 8px" }}>×</button>
+        <button type="button" className="cps-round cps-round--sm cps-round--danger" onClick={line.remove} aria-label={`Remover ${line.name}`}>×</button>
       </div>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+      <div className="cps-cartline__bot">
         {line.qty !== undefined && line.setQty ? (
-          <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <button type="button" onClick={() => line.setQty!(line.qty! - 1)} disabled={line.qty <= 1} aria-label={`Diminuir quantidade de ${line.name}`} style={{ ...pillBtn, minHeight: 32, minWidth: 32, padding: 0 }}>−</button>
-            <b style={{ minWidth: 22, textAlign: "center", fontSize: "0.84rem" }}>{line.qty}</b>
-            <button type="button" onClick={() => line.setQty!(line.qty! + 1)} disabled={!canPlus} aria-label={`Aumentar quantidade de ${line.name}`} title={canPlus ? undefined : "Saldo insuficiente"} style={{ ...pillBtn, minHeight: 32, minWidth: 32, padding: 0, opacity: canPlus ? 1 : 0.4 }}>+</button>
+          <span className="cps-qty">
+            <button type="button" className="cps-round cps-round--sm" onClick={() => line.setQty!(line.qty! - 1)} disabled={line.qty <= 1} aria-label={`Diminuir quantidade de ${line.name}`}>−</button>
+            <b>{line.qty}</b>
+            <button type="button" className="cps-round cps-round--sm" onClick={() => line.setQty!(line.qty! + 1)} disabled={!canPlus} aria-label={`Aumentar quantidade de ${line.name}`} title={canPlus ? undefined : "Saldo insuficiente"}>+</button>
           </span>
         ) : <span />}
-        <b style={{ fontSize: "0.78rem", whiteSpace: "nowrap" }}>{eb(line.total)}</b>
+        <b className="cps-price">{eb(line.total)}</b>
       </div>
     </div>
   );
@@ -454,11 +438,11 @@ function CartRow({ line, remaining }: { line: CartLine; remaining: number }) {
 
 function Row({ label, value, detail, tone }: { label: string; value: string; detail?: string; tone?: "danger" }) {
   return (
-    <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "baseline", flexWrap: "wrap" }}>
-      <span style={{ color: CP.textMuted }}>{label}</span>
-      <span style={{ textAlign: "right" }}>
-        <b style={{ color: tone === "danger" ? CP.danger : "var(--text)" }}>{value}</b>
-        {detail && <span style={{ display: "block", fontSize: "0.64rem", color: CP.textSubtle }}>{detail}</span>}
+    <div className="cps-row">
+      <span>{label}</span>
+      <span>
+        <b data-danger={tone === "danger" ? "" : undefined}>{value}</b>
+        {detail && <small>{detail}</small>}
       </span>
     </div>
   );
@@ -477,7 +461,9 @@ function Balance({ budget, spent, remaining, compact }: { budget: number; spent:
   return (
     <div
       role="status" aria-label="Saldo"
-      style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: "0.8rem", padding: compact ? "10px 12px" : "10px 0 0", borderTop: compact ? undefined : "1px solid var(--border)", ...(compact ? { background: "var(--surface)", border: `1px solid ${none ? "rgba(239,107,107,0.5)" : CP.accentBord}`, borderRadius: "var(--radius)" } : null) }}
+      className={compact ? "cps-balance cps-balance--compact" : "cps-balance"}
+      data-none={compact && none ? "" : undefined}
+      style={compact ? undefined : { paddingTop: 12, borderTop: "1px solid var(--border)" }}
     >
       {body}
     </div>
@@ -491,15 +477,15 @@ function KitPanel({ data, onChange }: { data: WizardData; onChange: (p: Partial<
   const kit = ROLE_KITS[data.role];
   const kitHl = kit.cyberware.reduce((n, e, i) => n + (CYBERWARE_MAP[data.kitSel[`cyberware:${i}`] ?? e.key]?.hl ?? 0), 0);
   return (
-    <div style={{ padding: 14, background: "var(--surface)", border: `1px solid ${CP.accentBord}`, borderRadius: "var(--radius)", display: "flex", flexDirection: "column", gap: 14 }}>
-      <p style={{ fontSize: "0.74rem", fontWeight: 800, color: CP.accentLight, textTransform: "uppercase", letterSpacing: "0.06em" }}>Kit do papel · grátis</p>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(240px, 100%), 1fr))", gap: 14 }}>
+    <div className="wz-card cps-kit">
+      <p className="cps-cap">Kit do papel · grátis</p>
+      <div className="cps-kitgrid">
         <KitGroup title="Armas" cat="weapons" entries={kit.weapons} data={data} onChange={onChange} />
         <KitGroup title="Armadura" cat="armor" entries={kit.armor} data={data} onChange={onChange} />
         <KitGroup title={`Ciberware · perda de Humanidade −${kitHl}`} cat="cyberware" entries={kit.cyberware} data={data} onChange={onChange} />
         <KitGroup title="Equipamento" cat="gear" entries={kit.gear} data={data} onChange={onChange} />
       </div>
-      <p style={{ fontSize: "0.72rem", color: CP.textMuted }}>Roupas: {kit.fashion}</p>
+      <p className="cps-hint">Roupas: {kit.fashion}</p>
     </div>
   );
 }
@@ -513,18 +499,18 @@ function KitGroup({ title, cat, entries, data, onChange }: {
     return keyName(k);
   };
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 6, minWidth: 0 }}>
-      <p style={{ fontSize: "0.66rem", fontWeight: 800, color: CP.textSubtle, textTransform: "uppercase", letterSpacing: "0.08em" }}>{title}</p>
+    <div className="cps-col" style={{ gap: 8 }}>
+      <p className="wz-label" style={{ margin: 0 }}>{title}</p>
       {entries.map((e, i) => {
         const sel = data.kitSel[`${cat}:${i}`] ?? e.key;
         return (
-          <div key={`${cat}-${i}`} style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", fontSize: "0.8rem", minWidth: 0 }}>
+          <div key={`${cat}-${i}`} className="cps-kitrow">
             {e.alt ? (
-              <select aria-label="Escolha uma das opções do kit" value={sel} onChange={(ev) => onChange({ kitSel: { ...data.kitSel, [`${cat}:${i}`]: ev.target.value } })} style={{ ...inputStyle, width: "auto", maxWidth: "100%", minWidth: 0 }}>
+              <select className="ui-input" aria-label="Escolha uma das opções do kit" value={sel} onChange={(ev) => onChange({ kitSel: { ...data.kitSel, [`${cat}:${i}`]: ev.target.value } })}>
                 {[e.key, ...e.alt].map((k) => <option key={k} value={k}>{name(k)}</option>)}
               </select>
-            ) : <span style={{ overflowWrap: "anywhere" }}>{name(e.key)}{(e.qty ?? 1) > 1 && <b style={{ color: CP.accentLight }}> {cat === "armor" ? "(cabeça e corpo)" : `×${e.qty}`}</b>}</span>}
-            {e.alt && <span style={{ fontSize: "0.68rem", color: CP.textSubtle }}>(ou)</span>}
+            ) : <span>{name(e.key)}{(e.qty ?? 1) > 1 && <b> {cat === "armor" ? "(cabeça e corpo)" : `×${e.qty}`}</b>}</span>}
+            {e.alt && <span className="cps-hint cps-hint--sub">(ou)</span>}
           </div>
         );
       })}

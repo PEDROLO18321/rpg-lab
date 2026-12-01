@@ -8,8 +8,9 @@ import {
 import { CLASS_BY_ID } from "@/lib/tormenta/classes";
 import { ZERO_ATTRS, type AttrMethod } from "@/lib/tormenta/creation";
 import type { WizardData } from "../CharacterWizard";
-import { ACCENT, ACCENT_LIGHT, ACCENT_DIM, ACCENT_BORD } from "../CharacterWizard";
+import { Button } from "@/components/ui/Button";
 import { Intro } from "./Intro";
+import "./tormenta-steps.css";
 
 interface Props {
   attrMethod: AttrMethod;
@@ -99,79 +100,77 @@ export function StepAttrs({ attrMethod, attrBases, attrRolls, attrRollAssign, fi
   const usedIdx = new Set(Object.values(attrRollAssign));
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
+    <div className="wz-stack">
       <Intro title="Atributos & Perícias" text={`No Tormenta 20 (Jogo do Ano) o número do atributo já é o bônus que você soma nos testes. Todos começam em 0: distribua ${POINT_BUY_TOTAL} pontos (valores de ${POINT_BUY_MIN} a ${POINT_BUY_MAX}; baixar para ${POINT_BUY_MIN} devolve 1 ponto) ou role os dados. Depois, escolha as perícias da classe e, se tiver Inteligência positiva, uma perícia extra por ponto.`} />
 
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+      <div className="wz-chips">
         {(["pontos", "rolagem"] as AttrMethod[]).map((m) => (
-          <button key={m} onClick={() => setMethod(m)}
-            style={{ padding: "8px 16px", background: attrMethod === m ? ACCENT_DIM : "var(--surface-2)", border: `1px solid ${attrMethod === m ? ACCENT : "var(--border)"}`, borderRadius: "var(--radius-full)", color: attrMethod === m ? ACCENT_LIGHT : "var(--text)", fontSize: "0.8rem", fontWeight: 700, cursor: "pointer" }}>
+          <button key={m} onClick={() => setMethod(m)} aria-pressed={attrMethod === m} className="wz-chip">
             {m === "pontos" ? "Compra por pontos" : "Rolagem (4d6)"}
           </button>
         ))}
       </div>
 
       {attrMethod === "pontos" ? (
-        <>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "12px 18px", background: remaining === 0 ? "rgba(125,200,100,0.08)" : ACCENT_DIM, border: `1px solid ${remaining === 0 ? "rgba(125,200,100,0.3)" : ACCENT_BORD}`, borderRadius: "var(--radius-lg)" }}>
-            <span style={{ fontSize: "0.84rem", color: "var(--text-muted)" }}>Pontos restantes (de {POINT_BUY_TOTAL})</span>
-            <span style={{ fontSize: "1.1rem", fontWeight: 800, color: remaining === 0 ? "#7dc864" : remaining < 0 ? "#f87171" : ACCENT_LIGHT }}>{remaining}</span>
+        <div className="tm-col" style={{ gap: 12 }}>
+          <div className="wz-card tm-points" style={{ flexDirection: "row", padding: "12px 18px" }}
+            data-done={remaining === 0 ? "" : undefined} data-over={remaining < 0 ? "" : undefined}>
+            <span className="tm-text">Pontos restantes (de {POINT_BUY_TOTAL})</span>
+            <span className="tm-points__v">{remaining}</span>
           </div>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
-            <span style={{ fontSize: "0.72rem", color: "var(--text-subtle)" }}>Custo por valor:</span>
+          <div className="tm-row" style={{ gap: 6 }}>
+            <span className="tm-text tm-text--subtle">Custo por valor:</span>
             {COST_VALUES.map((v) => (
-              <span key={v} style={{ padding: "3px 9px", fontSize: "0.72rem", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius-full)", color: "var(--text-muted)" }}>
+              <span key={v} className="wz-tag">
                 {sign(v)} → {POINT_BUY_COST[v]} pt
               </span>
             ))}
           </div>
-        </>
+        </div>
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
-            <button onClick={roll}
-              style={{ padding: "9px 18px", background: `linear-gradient(135deg, ${ACCENT_LIGHT} 0%, ${ACCENT} 100%)`, border: "none", borderRadius: "var(--radius)", color: "#fff", fontSize: "0.84rem", fontWeight: 700, cursor: "pointer" }}>
+        <div className="tm-col" style={{ gap: 10 }}>
+          <div className="tm-row" style={{ gap: 10 }}>
+            <Button variant="primary" size="md" icon="dice" onClick={roll}>
               {attrRolls.length ? "Rolar de novo" : "Rolar atributos"}
-            </button>
+            </Button>
             {attrRolls.length > 0 && (
-              <span style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>Valores: {attrRolls.map(sign).join(", ")}</span>
+              <span className="tm-text">Valores: {attrRolls.map(sign).join(", ")}</span>
             )}
           </div>
-          <p style={{ fontSize: "0.72rem", color: "var(--text-subtle)" }}>
+          <p className="tm-text tm-text--subtle">
             Role 4d6 e descarte o menor, seis vezes. Conversão: {ROLL_TO_ATTR.map((r) => `${r.max >= 99 ? `${r.min}+` : r.min === 0 ? `até ${r.max}` : `${r.min}–${r.max}`} = ${sign(r.attr)}`).join(" · ")}. Se a soma ficar abaixo de 6, rerrola o menor. Distribua os valores como quiser.
           </p>
         </div>
       )}
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(150px, 100%), 1fr))", gap: 12 }}>
+      <div className="wz-grid" style={{ "--wz-min": "150px" } as React.CSSProperties}>
         {ATTR_KEYS.map((key) => {
           const val = attrBases[key];
           const racial = finalAttrs[key] - val;
           const idx = attrRollAssign[key];
           return (
-            <div key={key} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8, padding: "14px 10px 12px", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)", minWidth: 0 }}>
-              <div style={{ textAlign: "center" }}>
-                <p style={{ fontSize: "0.86rem", fontWeight: 700, color: "var(--text)" }}>{ATTR_LABEL[key]}</p>
-                <p style={{ fontSize: "0.66rem", color: "var(--text-subtle)", letterSpacing: "0.08em" }}>{ATTR_ABBR[key]}</p>
+            <div key={key} className="wz-card tm-attr">
+              <div>
+                <p className="tm-attr__name">{ATTR_LABEL[key]}</p>
+                <p className="tm-attr__abbr">{ATTR_ABBR[key]}</p>
               </div>
               {attrMethod === "pontos" ? (
-                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <div className="tm-row" style={{ gap: 10, flexWrap: "nowrap" }}>
                   <StepBtn label="−" onClick={() => setAttr(key, -1)} disabled={val <= POINT_BUY_MIN} />
-                  <span style={{ minWidth: 36, textAlign: "center", fontSize: "1.3rem", fontWeight: 800, color: "var(--text)", fontFamily: "var(--font-cinzel), serif" }}>{sign(val)}</span>
+                  <span className="tm-attr__value">{sign(val)}</span>
                   <StepBtn label="+" onClick={() => setAttr(key, 1)} disabled={val >= POINT_BUY_MAX || pointBuyCost({ ...attrBases, [key]: val + 1 }) > POINT_BUY_TOTAL} />
                 </div>
               ) : (
-                <select value={idx ?? ""} onChange={(e) => assign(key, e.target.value === "" ? null : Number(e.target.value))} disabled={attrRolls.length === 0}
-                  aria-label={`Valor rolado para ${ATTR_LABEL[key]}`}
-                  style={{ width: "100%", maxWidth: 120, padding: "6px 8px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.86rem" }}>
+                <select className="ui-input" value={idx ?? ""} onChange={(e) => assign(key, e.target.value === "" ? null : Number(e.target.value))} disabled={attrRolls.length === 0}
+                  aria-label={`Valor rolado para ${ATTR_LABEL[key]}`}>
                   <option value="">—</option>
                   {attrRolls.map((v, i) => (
                     <option key={i} value={i} disabled={usedIdx.has(i) && idx !== i}>{sign(v)}</option>
                   ))}
                 </select>
               )}
-              <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", textAlign: "center" }}>
-                base {sign(val)} · raça {sign(racial)} = <strong style={{ fontSize: "1rem", color: ACCENT_LIGHT }}>{sign(finalAttrs[key])}</strong>
+              <p className="tm-attr__final">
+                base {sign(val)} · raça {sign(racial)} = <strong>{sign(finalAttrs[key])}</strong>
               </p>
             </div>
           );
@@ -180,20 +179,19 @@ export function StepAttrs({ attrMethod, attrBases, attrRolls, attrRollAssign, fi
 
       {cls && cls.skillsFixed.some((f) => f.includes("|")) && (
         <div>
-          <p style={labelStyle}>Perícia fixa com escolha</p>
-          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <p className="wz-label">Perícia fixa com escolha</p>
+          <div className="tm-col">
             {cls.skillsFixed.filter((f) => f.includes("|")).map((f) => {
               const opts = f.split("|");
               const chosen = classFixedChoice[f];
               return (
-                <div key={f} style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-                  <span style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>Escolha:</span>
+                <div key={f} className="tm-row">
+                  <span className="tm-text">Escolha:</span>
                   {opts.map((opt) => {
                     const on = chosen === opt;
                     const taken = !on && (originSkillChoices.includes(opt) || classSkillChoices.includes(opt) || intBonusSkillChoices.includes(opt));
                     return (
-                      <button key={opt} onClick={() => onChange({ classFixedChoice: { [f]: opt } })} disabled={taken}
-                        style={{ padding: "5px 12px", fontSize: "0.78rem", fontWeight: 600, background: on ? ACCENT_DIM : "var(--surface-2)", border: `1px solid ${on ? ACCENT : "var(--border)"}`, borderRadius: "var(--radius-full)", color: on ? ACCENT_LIGHT : "var(--text)", cursor: taken ? "not-allowed" : "pointer", opacity: taken ? 0.4 : 1 }}>
+                      <button key={opt} onClick={() => onChange({ classFixedChoice: { [f]: opt } })} disabled={taken} aria-pressed={on} className="wz-chip">
                         {SKILL_BY_ID[opt]?.name ?? opt}
                       </button>
                     );
@@ -207,19 +205,19 @@ export function StepAttrs({ attrMethod, attrBases, attrRolls, attrRollAssign, fi
 
       {cls && (
         <div>
-          <p style={labelStyle}>Perícias de classe — escolha {cls.skillChoiceCount} ({classSkillChoices.length}/{cls.skillChoiceCount})</p>
+          <p className="wz-label">Perícias de classe — escolha {cls.skillChoiceCount} ({classSkillChoices.length}/{cls.skillChoiceCount})</p>
           <SkillChips ids={cls.skillChoices} selected={classSkillChoices} allSelected={allSelected} max={cls.skillChoiceCount} finalAttrs={finalAttrs} onToggle={toggleClassSkill} />
         </div>
       )}
 
       {intPicks > 0 && (
         <div>
-          <p style={labelStyle}>Perícias extras por Inteligência — escolha {intPicks} ({intBonusSkillChoices.length}/{intPicks})</p>
+          <p className="wz-label">Perícias extras por Inteligência — escolha {intPicks} ({intBonusSkillChoices.length}/{intPicks})</p>
           <SkillChips ids={Object.keys(SKILL_BY_ID)} selected={intBonusSkillChoices} allSelected={allSelected} max={intPicks} finalAttrs={finalAttrs} onToggle={toggleIntSkill} />
         </div>
       )}
 
-      <p style={{ fontSize: "0.76rem", color: "var(--text-subtle)" }}>
+      <p className="tm-text tm-text--subtle">
         Já treinadas: {[...resolvedClassFixed, ...originSkillChoices].map((id) => SKILL_BY_ID[id]?.name ?? id).join(", ") || "nenhuma"}.
         {" "}Bônus de perícia no 1º nível = metade do nível (0) + atributo + treino (+2 se treinada).
       </p>
@@ -231,7 +229,7 @@ function SkillChips({ ids, selected, allSelected, max, finalAttrs, onToggle }: {
   ids: string[]; selected: string[]; allSelected: Set<string>; max: number; finalAttrs: TormentaAttrs; onToggle: (id: string) => void;
 }) {
   return (
-    <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+    <div className="wz-chips">
       {ids.map((id) => {
         const s = SKILL_BY_ID[id];
         const sel = selected.includes(id);
@@ -240,8 +238,7 @@ function SkillChips({ ids, selected, allSelected, max, finalAttrs, onToggle }: {
         const off = maxed || locked;
         const bonus = s ? skillBonus(1, finalAttrs[s.attr], true) : 0;
         return (
-          <button key={id} onClick={() => onToggle(id)} disabled={off}
-            style={{ padding: "5px 12px", background: sel ? ACCENT_DIM : "var(--surface-2)", border: `1px solid ${sel ? ACCENT : "var(--border)"}`, borderRadius: "var(--radius-full)", color: sel ? ACCENT_LIGHT : locked ? "var(--text-subtle)" : "var(--text)", fontSize: "0.78rem", fontWeight: 600, cursor: off ? "not-allowed" : "pointer", opacity: off ? 0.4 : 1 }}>
+          <button key={id} onClick={() => onToggle(id)} disabled={off} aria-pressed={sel} className="wz-chip">
             {s?.name ?? id} <span style={{ opacity: 0.75 }}>{sign(bonus)}</span>{locked ? " ✓" : ""}
           </button>
         );
@@ -250,12 +247,9 @@ function SkillChips({ ids, selected, allSelected, max, finalAttrs, onToggle }: {
   );
 }
 
-const labelStyle: React.CSSProperties = { fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 8 };
-
 function StepBtn({ label, onClick, disabled }: { label: string; onClick: () => void; disabled: boolean }) {
   return (
-    <button onClick={onClick} disabled={disabled} aria-label={label === "+" ? "Aumentar" : "Diminuir"}
-      style={{ width: 30, height: 30, borderRadius: "50%", background: disabled ? "var(--surface-2)" : ACCENT_DIM, border: `1px solid ${disabled ? "var(--border)" : ACCENT_BORD}`, color: disabled ? "var(--text-subtle)" : ACCENT_LIGHT, fontSize: "1.05rem", fontWeight: 700, cursor: disabled ? "default" : "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
+    <button onClick={onClick} disabled={disabled} aria-label={label === "+" ? "Aumentar" : "Diminuir"} className="tm-stepper">
       {label}
     </button>
   );

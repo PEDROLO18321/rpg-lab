@@ -10,8 +10,8 @@ import { ATTR_KEYS, ATTR_LABEL, SKILLS, skillBonus } from "@/lib/tormenta/data";
 import { ZERO_ATTRS, computeVitals, finalAttrsFor, originPowerOptions, resolveClassFixedSkills, resolveKeyAttribute, toRaceChoices } from "@/lib/tormenta/creation";
 import { POWER_BY_ID } from "@/lib/tormenta/powers/registry";
 import type { WizardData } from "../CharacterWizard";
-import { ACCENT_LIGHT, ACCENT_DIM, ACCENT_BORD } from "../CharacterWizard";
 import { Intro } from "./Intro";
+import "./tormenta-steps.css";
 
 const sign = (n: number) => (n > 0 ? `+${n}` : `${n}`);
 
@@ -23,7 +23,7 @@ export function StepReview({ data }: { data: Partial<WizardData> }) {
 
   if (!race || !cls || (!origin && !race.noOrigin)) {
     return (
-      <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+      <div className="wz-stack">
         <Intro title="Revisão" text="Complete os passos anteriores para ver o resumo do seu herói." />
       </div>
     );
@@ -51,37 +51,37 @@ export function StepReview({ data }: { data: Partial<WizardData> }) {
   const variant = race.variants?.find((v) => v.id === data.raceVariantId);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+    <div className="wz-stack">
       <Intro title="Revisão" text="Confira tudo antes de criar seu herói." />
 
-      <div style={{ background: "var(--surface)", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-xl)", padding: "clamp(14px, 4vw, 24px)", display: "flex", flexDirection: "column", gap: 18, minWidth: 0 }}>
+      <div className="wz-detail">
         <div>
-          <h3 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1.2rem", fontWeight: 700, color: ACCENT_LIGHT, overflowWrap: "anywhere" }}>{data.charName || "Sem nome"}</h3>
-          <p style={{ fontSize: "0.86rem", color: "var(--text-muted)", marginTop: 4 }}>
+          <h3 className="tm-detail-title" style={{ fontSize: "1.3rem" }}>{data.charName || "Sem nome"}</h3>
+          <p className="tm-text" style={{ marginTop: 4 }}>
             {race.icon} {race.name}{variant ? ` (${variant.name})` : ""} · {cls.icon} {cls.name}{origin ? ` · ${origin.name}` : ""}{god ? ` · Devoto de ${god.name}` : ""}
           </p>
         </div>
 
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+        <div className="tm-row">
           <Stat label="PV" value={`${vitals.pvMax}`} />
           <Stat label="PM" value={`${vitals.pmMax}`} />
           <Stat label="Defesa" value={`${defense}`} />
           <Stat label="Deslocamento" value={`${raceSpeed(race, toRaceChoices(data))}m`} />
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(90px, 100%), 1fr))", gap: 8 }}>
+        <div className="wz-grid" style={{ "--wz-min": "90px", gap: 8 } as React.CSSProperties}>
           {ATTR_KEYS.map((k) => <Stat key={k} label={ATTR_LABEL[k]} value={sign(finalAttrs[k])} />)}
         </div>
 
         <div>
-          <p style={labelStyle}>Perícias (metade do nível + atributo + treino)</p>
+          <p className="wz-label">Perícias (metade do nível + atributo + treino)</p>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(150px, 100%), 1fr))", gap: "4px 12px" }}>
             {SKILLS.map((s) => {
               const t = trained.has(s.id);
               if (s.trainedOnly && !t) return null;
               return (
-                <div key={s.id} style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: "0.8rem", color: t ? "var(--text)" : "var(--text-subtle)", fontWeight: t ? 700 : 400 }}>
-                  <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>{s.name}{t ? " ●" : ""}</span>
+                <div key={s.id} className="tm-skill-row" data-trained={t ? "" : undefined}>
+                  <span>{s.name}{t ? " ●" : ""}</span>
                   <span>{sign(skillBonus(1, finalAttrs[s.attr], t))}</span>
                 </div>
               );
@@ -91,21 +91,21 @@ export function StepReview({ data }: { data: Partial<WizardData> }) {
 
         {powers.length > 0 && (
           <div>
-            <p style={labelStyle}>Poderes</p>
-            <p style={{ fontSize: "0.82rem", color: "var(--text)" }}>{powers.join(", ")}</p>
+            <p className="wz-label">Poderes</p>
+            <p className="tm-text tm-text--strong">{powers.join(", ")}</p>
           </div>
         )}
 
         {spells.length > 0 && (
           <div>
-            <p style={labelStyle}>Magias conhecidas</p>
-            <p style={{ fontSize: "0.82rem", color: "var(--text)" }}>{spells.map((s) => s!.name).join(", ")}</p>
+            <p className="wz-label">Magias conhecidas</p>
+            <p className="tm-text tm-text--strong">{spells.map((s) => s!.name).join(", ")}</p>
           </div>
         )}
 
         <div>
-          <p style={labelStyle}>Equipamento</p>
-          <p style={{ fontSize: "0.82rem", color: "var(--text)" }}>
+          <p className="wz-label">Equipamento</p>
+          <p className="tm-text tm-text--strong">
             {[weapon?.name, armor?.name, shield?.name].filter(Boolean).join(", ") || "—"}{origin ? ` · ${origin.items}` : ""}
           </p>
         </div>
@@ -114,13 +114,11 @@ export function StepReview({ data }: { data: Partial<WizardData> }) {
   );
 }
 
-const labelStyle: React.CSSProperties = { fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)", letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 8 };
-
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div style={{ padding: "8px 14px", background: ACCENT_DIM, border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-lg)", minWidth: 0 }}>
-      <p style={{ fontSize: "0.62rem", color: "var(--text-subtle)", fontWeight: 700, letterSpacing: "0.06em", overflowWrap: "anywhere" }}>{label}</p>
-      <p style={{ fontSize: "0.9rem", fontWeight: 700, color: ACCENT_LIGHT }}>{value}</p>
+    <div className="wz-stat wz-stat--accent" style={{ minWidth: 0 }}>
+      <span className="wz-stat__k" style={{ overflowWrap: "anywhere" }}>{label}</span>
+      <span className="wz-stat__v">{value}</span>
     </div>
   );
 }

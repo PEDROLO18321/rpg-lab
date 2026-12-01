@@ -5,7 +5,9 @@ import { PLANETS } from "@/lib/starwars/planets";
 import { SKILL_BY_ID } from "@/lib/starwars/skills";
 import { smoothScrollTo } from "@/lib/smoothScroll";
 import type { WizardData } from "../CharacterWizard";
-import { SW, Panel, SectionTitle, Badge, SelectCard, gridAutoFill } from "../../ui";
+import { StepHeading } from "@/components/creation/WizardShell";
+import { Icon } from "@/components/ui/Icon";
+import "./starwars-steps.css";
 
 interface Props { planetId: string | null; planetSkillChoice: string | null; onChange: (p: Partial<WizardData>) => void }
 
@@ -23,41 +25,42 @@ export function StepPlanet({ planetId, planetSkillChoice, onChange }: Props) {
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 26 }}>
-      <SectionTitle eyebrow="Etapa 2 de 8" title="Planeta de Origem" desc="Seu planeta natal concede uma Habilidade Natal: +5 fixo numa perícia específica, somado por cima do grau de treinamento. 28 planetas disponíveis." />
+    <div className="wz-stack">
+      <StepHeading kicker="Etapa 2 de 8" title="Planeta de Origem" lead="Seu planeta natal concede uma Habilidade Natal: +5 fixo numa perícia específica, somado por cima do grau de treinamento. 28 planetas disponíveis." />
 
-      <div style={gridAutoFill(165)}>
+      <div className="wz-grid" style={{ "--wz-min": "165px" } as React.CSSProperties}>
         {PLANETS_SORTED.map((p) => (
-          <SelectCard key={p.id} label={p.name} sublabel={p.naturalAbility.name} selected={planetId === p.id} onClick={() => pick(p.id)} />
+          <button key={p.id} type="button" className="wz-choice" aria-pressed={planetId === p.id} onClick={() => pick(p.id)}>
+            <span className="wz-choice__check"><Icon name="check" size={16} /></span>
+            <span className="wz-choice__title">{p.name}</span>
+            <span className="wz-choice__meta">{p.naturalAbility.name}</span>
+          </button>
         ))}
       </div>
 
       {planet && (
-        <Panel active glow>
-          <div ref={detailRef} style={{ scrollMarginTop: 120 }} />
-          <h3 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1.1rem", fontWeight: 700, color: SW.accentBright, marginBottom: 8 }}>{planet.name}</h3>
-          <p style={{ fontSize: "0.84rem", color: SW.textMuted, lineHeight: 1.65, marginBottom: 14 }}>{planet.description}</p>
-          <Badge tone="gold">{planet.naturalAbility.name}: {planet.naturalAbility.description}</Badge>
+        <div className="wz-detail" ref={detailRef} style={{ scrollMarginTop: 120 }}>
+          <div>
+            <h3 className="sw-detail-title">{planet.name}</h3>
+            <p className="sw-text">{planet.description}</p>
+          </div>
+          <div className="sw-row">
+            <span className="wz-tag sw-tag--gold">{planet.naturalAbility.name}: {planet.naturalAbility.description}</span>
+          </div>
 
           {planet.naturalAbility.skills.length > 1 && (
-            <div style={{ marginTop: 16, paddingTop: 16, borderTop: `1px solid ${SW.panelBorder}` }}>
-              <p style={{ fontSize: "0.68rem", fontWeight: 800, color: SW.textMuted, letterSpacing: "0.09em", textTransform: "uppercase", marginBottom: 8 }}>
-                Escolha qual perícia recebe o +5
-              </p>
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                {planet.naturalAbility.skills.map((skillId) => {
-                  const on = planetSkillChoice === skillId;
-                  return (
-                    <button key={skillId} onClick={() => onChange({ planetSkillChoice: skillId })}
-                      style={{ padding: "7px 16px", fontSize: "0.8rem", fontWeight: 700, borderRadius: 6, border: `1px solid ${on ? SW.accentBord : "var(--border)"}`, background: on ? SW.accentDim : "rgba(255,255,255,0.02)", color: on ? SW.accentBright : SW.textMuted, cursor: "pointer" }}>
-                      {SKILL_BY_ID[skillId]?.name ?? skillId}
-                    </button>
-                  );
-                })}
+            <div className="sw-block">
+              <p className="wz-label">Escolha qual perícia recebe o +5</p>
+              <div className="wz-chips">
+                {planet.naturalAbility.skills.map((skillId) => (
+                  <button key={skillId} type="button" className="wz-chip" aria-pressed={planetSkillChoice === skillId} onClick={() => onChange({ planetSkillChoice: skillId })}>
+                    {SKILL_BY_ID[skillId]?.name ?? skillId}
+                  </button>
+                ))}
               </div>
             </div>
           )}
-        </Panel>
+        </div>
       )}
     </div>
   );

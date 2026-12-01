@@ -1,10 +1,11 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { CLASS_BY_ID } from "@/lib/tormenta/classes";
 import { WEAPONS, ARMORS, DEFAULT_STARTING_KIT, STARTING_MONEY_DICE } from "@/lib/tormenta/items";
 import type { WizardData } from "../CharacterWizard";
-import { ACCENT_LIGHT, ACCENT_DIM, ACCENT_BORD } from "../CharacterWizard";
 import { Intro } from "./Intro";
+import "./tormenta-steps.css";
 
 interface Props {
   classId: string | null;
@@ -25,26 +26,26 @@ export function StepEquipment({ classId, weaponId, armorId, shieldId, onChange }
   const shieldOptions = hasEscudo ? ARMORS.filter((a) => a.category === "escudo") : [];
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
+    <div className="wz-stack">
       <Intro title="Equipamento" text="Todo personagem sabe usar armas simples e armaduras leves. Escolha sua arma inicial e, se proficiente, uma armadura e/ou escudo." />
 
-      <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)", padding: "14px 18px" }}>
-        <p style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)", letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 6 }}>Kit padrão + dinheiro</p>
-        <p style={{ fontSize: "0.82rem", color: "var(--text)" }}>{DEFAULT_STARTING_KIT.join(", ")} · {STARTING_MONEY_DICE} T$ (rolado ao criar)</p>
+      <div className="wz-card" style={{ gap: 6, padding: "14px 18px" }}>
+        <p className="wz-label" style={{ margin: 0 }}>Kit padrão + dinheiro</p>
+        <p className="tm-text tm-text--strong">{DEFAULT_STARTING_KIT.join(", ")} · {STARTING_MONEY_DICE} T$ (rolado ao criar)</p>
       </div>
 
       <div>
-        <p style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 10 }}>
-          Arma inicial <span style={{ color: ACCENT_LIGHT }}>*</span>
+        <p className="wz-label">
+          Arma inicial <span className="tm-req">*</span>
         </p>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 8 }}>
+        <div className="wz-grid" style={{ "--wz-min": "200px", gap: 8 } as React.CSSProperties}>
           {weaponOptions.map((w) => {
             const sel = weaponId === w.id;
             return (
-              <button key={w.id} onClick={() => onChange({ weaponId: w.id })}
-                style={{ textAlign: "left", padding: "10px 14px", background: sel ? ACCENT_DIM : "var(--surface)", border: `1px solid ${sel ? ACCENT_BORD : "var(--border)"}`, borderRadius: "var(--radius-lg)", cursor: "pointer" }}>
-                <p style={{ fontSize: "0.82rem", fontWeight: 700, color: sel ? ACCENT_LIGHT : "var(--text)" }}>{w.name}</p>
-                <p style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>{w.damage} {w.damageType ?? ""} · crítico {w.critical}{w.range ? ` · ${w.range}` : ""}</p>
+              <button key={w.id} onClick={() => onChange({ weaponId: w.id })} aria-pressed={sel} className="wz-choice tm-opt tm-opt--compact">
+                <span className="wz-choice__check"><Icon name="check" size={16} /></span>
+                <span className="wz-choice__title">{w.name}</span>
+                <span className="wz-choice__meta">{w.damage} {w.damageType ?? ""} · crítico {w.critical}{w.range ? ` · ${w.range}` : ""}</span>
               </button>
             );
           })}
@@ -52,19 +53,19 @@ export function StepEquipment({ classId, weaponId, armorId, shieldId, onChange }
       </div>
 
       <div>
-        <p style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 10 }}>Armadura (opcional)</p>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 8 }}>
-          <button onClick={() => onChange({ armorId: "" })}
-            style={{ textAlign: "left", padding: "10px 14px", background: !armorId ? ACCENT_DIM : "var(--surface)", border: `1px solid ${!armorId ? ACCENT_BORD : "var(--border)"}`, borderRadius: "var(--radius-lg)", cursor: "pointer" }}>
-            <p style={{ fontSize: "0.82rem", fontWeight: 700, color: !armorId ? ACCENT_LIGHT : "var(--text)" }}>Nenhuma</p>
+        <p className="wz-label">Armadura (opcional)</p>
+        <div className="wz-grid" style={{ "--wz-min": "200px", gap: 8 } as React.CSSProperties}>
+          <button onClick={() => onChange({ armorId: "" })} aria-pressed={!armorId} className="wz-choice tm-opt tm-opt--compact">
+            <span className="wz-choice__check"><Icon name="check" size={16} /></span>
+            <span className="wz-choice__title">Nenhuma</span>
           </button>
           {armorOptions.map((a) => {
             const sel = armorId === a.id;
             return (
-              <button key={a.id} onClick={() => onChange({ armorId: a.id })}
-                style={{ textAlign: "left", padding: "10px 14px", background: sel ? ACCENT_DIM : "var(--surface)", border: `1px solid ${sel ? ACCENT_BORD : "var(--border)"}`, borderRadius: "var(--radius-lg)", cursor: "pointer" }}>
-                <p style={{ fontSize: "0.82rem", fontWeight: 700, color: sel ? ACCENT_LIGHT : "var(--text)" }}>{a.name}</p>
-                <p style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>+{a.defenseBonus} Defesa · penalidade {a.armorPenalty}</p>
+              <button key={a.id} onClick={() => onChange({ armorId: a.id })} aria-pressed={sel} className="wz-choice tm-opt tm-opt--compact">
+                <span className="wz-choice__check"><Icon name="check" size={16} /></span>
+                <span className="wz-choice__title">{a.name}</span>
+                <span className="wz-choice__meta">+{a.defenseBonus} Defesa · penalidade {a.armorPenalty}</span>
               </button>
             );
           })}
@@ -73,19 +74,19 @@ export function StepEquipment({ classId, weaponId, armorId, shieldId, onChange }
 
       {hasEscudo && (
         <div>
-          <p style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 10 }}>Escudo (opcional)</p>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 8 }}>
-            <button onClick={() => onChange({ shieldId: "" })}
-              style={{ textAlign: "left", padding: "10px 14px", background: !shieldId ? ACCENT_DIM : "var(--surface)", border: `1px solid ${!shieldId ? ACCENT_BORD : "var(--border)"}`, borderRadius: "var(--radius-lg)", cursor: "pointer" }}>
-              <p style={{ fontSize: "0.82rem", fontWeight: 700, color: !shieldId ? ACCENT_LIGHT : "var(--text)" }}>Nenhum</p>
+          <p className="wz-label">Escudo (opcional)</p>
+          <div className="wz-grid" style={{ "--wz-min": "200px", gap: 8 } as React.CSSProperties}>
+            <button onClick={() => onChange({ shieldId: "" })} aria-pressed={!shieldId} className="wz-choice tm-opt tm-opt--compact">
+              <span className="wz-choice__check"><Icon name="check" size={16} /></span>
+              <span className="wz-choice__title">Nenhum</span>
             </button>
             {shieldOptions.map((s) => {
               const sel = shieldId === s.id;
               return (
-                <button key={s.id} onClick={() => onChange({ shieldId: s.id })}
-                  style={{ textAlign: "left", padding: "10px 14px", background: sel ? ACCENT_DIM : "var(--surface)", border: `1px solid ${sel ? ACCENT_BORD : "var(--border)"}`, borderRadius: "var(--radius-lg)", cursor: "pointer" }}>
-                  <p style={{ fontSize: "0.82rem", fontWeight: 700, color: sel ? ACCENT_LIGHT : "var(--text)" }}>{s.name}</p>
-                  <p style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>+{s.defenseBonus} Defesa · penalidade {s.armorPenalty}</p>
+                <button key={s.id} onClick={() => onChange({ shieldId: s.id })} aria-pressed={sel} className="wz-choice tm-opt tm-opt--compact">
+                  <span className="wz-choice__check"><Icon name="check" size={16} /></span>
+                  <span className="wz-choice__title">{s.name}</span>
+                  <span className="wz-choice__meta">+{s.defenseBonus} Defesa · penalidade {s.armorPenalty}</span>
                 </button>
               );
             })}

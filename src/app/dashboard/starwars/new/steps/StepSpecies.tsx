@@ -6,7 +6,10 @@ import { NAMES_BY_SPECIES, pickRandom } from "@/lib/starwars/names";
 import { ATTR_KEYS, ATTR_LABEL, type AttrKey } from "@/lib/starwars/data";
 import { smoothScrollTo } from "@/lib/smoothScroll";
 import type { WizardData } from "../CharacterWizard";
-import { SW, Panel, SectionTitle, Badge, SelectCard, gridAutoFill } from "../../ui";
+import { StepHeading } from "@/components/creation/WizardShell";
+import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
+import "./starwars-steps.css";
 
 interface Props {
   charName: string;
@@ -50,104 +53,94 @@ export function StepSpecies({ charName, speciesId, humanChoice, onChange }: Prop
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 26 }}>
-      <SectionTitle eyebrow="Etapa 1 de 8" title="Espécie" desc="Sua espécie define perícias iniciais, modificador de atributo e o perfil de vida/energia. São 35 espécies jogáveis na galáxia." />
+    <div className="wz-stack">
+      <StepHeading kicker="Etapa 1 de 8" title="Espécie" lead="Sua espécie define perícias iniciais, modificador de atributo e o perfil de vida/energia. São 35 espécies jogáveis na galáxia." />
 
-      <div style={gridAutoFill(150)}>
+      <div className="wz-grid" style={{ "--wz-min": "150px" } as React.CSSProperties}>
         {SPECIES_SORTED.map((s) => (
-          <SelectCard key={s.id} label={s.name} sublabel={TIER_LABEL[s.tier]} selected={speciesId === s.id} onClick={() => pick(s.id)} />
+          <button key={s.id} type="button" className="wz-choice" aria-pressed={speciesId === s.id} onClick={() => pick(s.id)}>
+            <span className="wz-choice__check"><Icon name="check" size={16} /></span>
+            <span className="wz-choice__title">{s.name}</span>
+            <span className="wz-choice__meta">{TIER_LABEL[s.tier]}</span>
+          </button>
         ))}
       </div>
 
       {species && (
-        <Panel active glow style={{ scrollMarginTop: 120 }}>
-          <div ref={detailRef} />
-          <h3 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1.1rem", fontWeight: 700, color: SW.accentBright, marginBottom: 8 }}>{species.name}</h3>
-          <p style={{ fontSize: "0.84rem", color: SW.textMuted, lineHeight: 1.65, marginBottom: 10 }}>{species.description}</p>
-          <p style={{ fontSize: "0.8rem", color: SW.textMuted, lineHeight: 1.6, marginBottom: 14, padding: "10px 14px", background: "rgba(255,255,255,0.025)", border: `1px solid ${SW.panelBorder}`, borderRadius: 6 }}>
-            <strong style={{ color: "var(--text)" }}>Aparência: </strong>{species.appearance}
+        <div className="wz-detail" ref={detailRef} style={{ scrollMarginTop: 120 }}>
+          <div>
+            <h3 className="sw-detail-title">{species.name}</h3>
+            <p className="sw-text">{species.description}</p>
+          </div>
+          <p className="sw-note">
+            <strong>Aparência: </strong>{species.appearance}
           </p>
 
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
-            <Badge tone="gold">Perícias iniciais: {species.initialSkills.join(", ")}</Badge>
-            {!species.attrFreeChoice && <Badge tone="accent">{formatBonus(species.attrBonus)}</Badge>}
+          <div className="sw-row">
+            <span className="wz-tag sw-tag--gold">Perícias iniciais: {species.initialSkills.join(", ")}</span>
+            {!species.attrFreeChoice && <span className="wz-tag wz-tag--accent sw-tag--wrap">{formatBonus(species.attrBonus)}</span>}
           </div>
 
-          <p style={{ fontSize: "0.8rem", color: SW.textMuted, lineHeight: 1.6, marginBottom: 16, padding: "10px 14px", background: "rgba(59,130,196,0.06)", borderLeft: `2px solid ${SW.accentBord}` }}>
-            <strong style={{ color: SW.accentBright }}>{TIER_LABEL[species.tier]}:</strong> {TIER_DESCRIPTION[species.tier]}
+          <p className="sw-note sw-note--accent">
+            <strong>{TIER_LABEL[species.tier]}:</strong> {TIER_DESCRIPTION[species.tier]}
           </p>
 
           {species.attrFreeChoice && (
-            <div style={{ display: "flex", flexDirection: "column", gap: 10, paddingBottom: 16, marginBottom: 16, borderBottom: `1px solid ${SW.panelBorder}` }}>
-              <p style={{ fontSize: "0.78rem", color: SW.textMuted }}>
+            <div className="sw-block" style={{ paddingTop: 0, paddingBottom: 18, borderTop: 0, borderBottom: "1px solid var(--border)" }}>
+              <p className="sw-text sw-text--sm">
                 Escolha livre: +2 em {species.attrFreeChoice.plus2}, +1 em {species.attrFreeChoice.plus1}, −1 em {species.attrFreeChoice.minus1} atributo(s).
               </p>
               {(["plus2", "plus1", "minus1"] as const).map((kind) => (
-                <div key={kind} style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-                  <span style={{ fontSize: "0.68rem", color: SW.textSubtle, width: 50, fontWeight: 700 }}>{kind === "plus2" ? "+2" : kind === "plus1" ? "+1" : "−1"}</span>
-                  {ATTR_KEYS.map((k) => {
-                    const on = humanChoice[kind].includes(k);
-                    return (
-                      <button key={k} onClick={() => toggleHuman(kind, k)}
-                        style={{ padding: "5px 12px", fontSize: "0.72rem", fontWeight: 600, borderRadius: 3, border: `1px solid ${on ? SW.accentBord : "var(--border)"}`, background: on ? SW.accentDim : "rgba(255,255,255,0.02)", color: on ? SW.accentBright : SW.textMuted, cursor: "pointer" }}>
+                <div key={kind} className="sw-row">
+                  <span className="sw-row__k">{kind === "plus2" ? "+2" : kind === "plus1" ? "+1" : "−1"}</span>
+                  <div className="wz-chips">
+                    {ATTR_KEYS.map((k) => (
+                      <button key={k} type="button" className="wz-chip wz-chip--sm" aria-pressed={humanChoice[kind].includes(k)} onClick={() => toggleHuman(kind, k)}>
                         {ATTR_LABEL[k]}
                       </button>
-                    );
-                  })}
+                    ))}
+                  </div>
                 </div>
               ))}
             </div>
           )}
 
           <div>
-            <label htmlFor={nameId} style={{ fontSize: "0.68rem", fontWeight: 800, color: SW.textMuted, letterSpacing: "0.1em", textTransform: "uppercase" }}>
-              Nome do personagem <span style={{ color: SW.gold }}>*</span>
+            <label htmlFor={nameId} className="wz-label">
+              <span>Nome do personagem <span className="sw-gold">*</span></span>
             </label>
-            <div style={{ display: "flex", gap: 10, marginTop: 8 }}>
-              <input id={nameId} value={charName} onChange={(e) => onChange({ charName: e.target.value })}
-                placeholder={names ? `Ex.: ${names.male[0]}` : "Digite um nome..."} maxLength={60}
-                style={{ flex: 1, minWidth: 0, padding: "11px 16px", background: "rgba(255,255,255,0.02)", border: "1px solid var(--border)", color: "var(--text)", fontSize: "0.92rem", fontFamily: "var(--font-cinzel), serif" }} />
+            <div className="sw-name-row">
+              <input id={nameId} className="ui-input" value={charName} onChange={(e) => onChange({ charName: e.target.value })}
+                placeholder={names ? `Ex.: ${names.male[0]}` : "Digite um nome..."} maxLength={60} />
               {names && (
-                <button type="button" onClick={pickRandomName}
-                  style={{ padding: "0 20px", background: "rgba(255,255,255,0.02)", border: `1px solid ${SW.accentBord}`, color: SW.accentLight, fontSize: "0.82rem", fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap" }}>
-                  Aleatório
-                </button>
+                <Button type="button" variant="secondary" onClick={pickRandomName}>Aleatório</Button>
               )}
             </div>
 
             {names && (
-              <div style={{ marginTop: 14, display: "flex", flexDirection: "column", gap: 10 }}>
+              <div style={{ marginTop: 16, display: "flex", flexDirection: "column", gap: 12 }}>
                 <div>
-                  <p style={{ fontSize: "0.7rem", color: SW.textSubtle, marginBottom: 6 }}>Nomes masculinos:</p>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                  <p className="sw-chip-label">Nomes masculinos:</p>
+                  <div className="wz-chips">
                     {names.male.slice(0, 10).map((n) => (
-                      <button key={n} onClick={() => onChange({ charName: n })}
-                        style={{ padding: "4px 12px", fontSize: "0.78rem", background: "rgba(255,255,255,0.02)", border: "1px solid var(--border)", color: SW.textMuted, cursor: "pointer" }}>
-                        {n}
-                      </button>
+                      <button key={n} type="button" className="wz-chip wz-chip--sm" aria-pressed={charName === n} onClick={() => onChange({ charName: n })}>{n}</button>
                     ))}
                   </div>
                 </div>
                 <div>
-                  <p style={{ fontSize: "0.7rem", color: SW.textSubtle, marginBottom: 6 }}>Nomes femininos:</p>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                  <p className="sw-chip-label">Nomes femininos:</p>
+                  <div className="wz-chips">
                     {names.female.slice(0, 10).map((n) => (
-                      <button key={n} onClick={() => onChange({ charName: n })}
-                        style={{ padding: "4px 12px", fontSize: "0.78rem", background: "rgba(255,255,255,0.02)", border: "1px solid var(--border)", color: SW.textMuted, cursor: "pointer" }}>
-                        {n}
-                      </button>
+                      <button key={n} type="button" className="wz-chip wz-chip--sm" aria-pressed={charName === n} onClick={() => onChange({ charName: n })}>{n}</button>
                     ))}
                   </div>
                 </div>
                 {names.family && (
                   <div>
-                    <p style={{ fontSize: "0.7rem", color: SW.textSubtle, marginBottom: 6 }}>Sobrenomes / Clã:</p>
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                    <p className="sw-chip-label">Sobrenomes / Clã:</p>
+                    <div className="wz-chips">
                       {names.family.map((n) => (
-                        <button key={n} onClick={() => onChange({ charName: charName ? `${charName} ${n}` : n })}
-                          style={{ padding: "4px 12px", fontSize: "0.78rem", background: "rgba(255,255,255,0.02)", border: "1px solid var(--border)", color: SW.textMuted, cursor: "pointer" }}>
-                          {n}
-                        </button>
+                        <button key={n} type="button" className="wz-chip wz-chip--sm" onClick={() => onChange({ charName: charName ? `${charName} ${n}` : n })}>{n}</button>
                       ))}
                     </div>
                   </div>
@@ -155,7 +148,7 @@ export function StepSpecies({ charName, speciesId, humanChoice, onChange }: Prop
               </div>
             )}
           </div>
-        </Panel>
+        </div>
       )}
     </div>
   );

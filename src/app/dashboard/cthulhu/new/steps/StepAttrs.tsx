@@ -1,6 +1,8 @@
 "use client";
 
 import { Icon } from "@/components/ui/Icon";
+import { Button } from "@/components/ui/Button";
+import { StepHeading } from "@/components/creation/WizardShell";
 import { useState } from "react";
 import {
   ATTR_DICE, ATTR_LABELS, ATTR_ABBR,
@@ -12,11 +14,7 @@ import {
 import { randomCthulhuName } from "@/lib/cthulhu/names";
 import type { WizardData } from "../CthulhuWizard";
 import "../../cthulhu-responsive.css";
-
-const ACCENT       = "#7d9c3e";
-const ACCENT_LIGHT  = "#a3b86c";
-const ACCENT_DIM   = "rgba(125,156,62,0.12)";
-const ACCENT_BORD  = "rgba(125,156,62,0.28)";
+import "./cthulhu-steps.css";
 
 const ATTR_KEYS: AttrKey[] = ["for", "con", "tam", "des", "apa", "int", "pod", "edu"];
 
@@ -85,165 +83,89 @@ export function StepAttrs({ data, onChange }: Props) {
     return add > 0 ? `(${count}D${sides}+${add})×5` : `${count}D${sides}×5`;
   };
 
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      <div>
-        <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "clamp(1.3rem, 3vw, 1.7rem)", fontWeight: 700, color: "var(--text)", marginBottom: 6 }}>
-          Gerar <span style={{ color: ACCENT }}>Atributos</span>
-        </h2>
-        <p style={{ fontSize: "0.85rem", color: "var(--text-muted)", lineHeight: 1.7 }}>
-          Role os dados para determinar os valores base do investigador. Modificadores de idade são aplicados automaticamente.
-        </p>
-      </div>
+  const rollBlocked = rolling !== null || hasRolled;
 
-      {/* Name + Era + Age */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr auto auto", gap: 12, alignItems: "end" }}>
-        <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          <span style={{ fontSize: "0.74rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
-            Nome do Investigador *
-          </span>
-          <div style={{ display: "flex", gap: 8 }}>
+  return (
+    <div className="wz-stack">
+      <StepHeading
+        kicker="Etapa 1"
+        title={<>Gerar <em>Atributos</em></>}
+        lead="Role os dados para determinar os valores base do investigador. Modificadores de idade são aplicados automaticamente."
+      />
+
+      <div className="ct-row-form">
+        <label className="ct-field">
+          <span className="ct-field__name">Nome do Investigador *</span>
+          <div className="ct-inline">
             <input
+              className="ui-input"
               value={name}
               onChange={(e) => handleName(e.target.value)}
               placeholder="Ex.: Henry Armitage"
-              style={{
-                flex: 1, minWidth: 0,
-                background: "var(--surface)", border: "1px solid var(--border)",
-                borderRadius: "var(--radius)", padding: "9px 12px",
-                color: "var(--text)", fontSize: "0.9rem", outline: "none",
-                transition: "border-color 0.15s",
-              }}
-              onFocus={(e) => (e.target.style.borderColor = ACCENT_BORD)}
-              onBlur={(e)  => (e.target.style.borderColor = "var(--border)")}
             />
-            <button
-              type="button"
-              onClick={() => handleName(randomCthulhuName(era))}
-              title="Gerar nome aleatório"
-              style={{
-                flexShrink: 0, padding: "0 14px",
-                background: ACCENT_DIM, border: `1px solid ${ACCENT_BORD}`,
-                borderRadius: "var(--radius)", color: ACCENT_LIGHT,
-                fontSize: "0.84rem", fontWeight: 600, cursor: "pointer",
-                display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap",
-              }}
-            >
+            <Button variant="secondary" onClick={() => handleName(randomCthulhuName(era))} title="Gerar nome aleatório">
               Aleatório
-            </button>
+            </Button>
           </div>
         </label>
 
-        <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          <span style={{ fontSize: "0.74rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.06em" }}>Era</span>
+        <label className="ct-field">
+          <span className="ct-field__name">Era</span>
           <select
+            className="ui-input"
             value={era}
             onChange={(e) => handleEra(e.target.value as "1920s" | "modern")}
-            style={{
-              background: "var(--surface)", border: "1px solid var(--border)",
-              borderRadius: "var(--radius)", padding: "9px 12px",
-              color: "var(--text)", fontSize: "0.88rem", cursor: "pointer",
-            }}
           >
             <option value="1920s">Anos 1920</option>
             <option value="modern">Moderno</option>
           </select>
         </label>
 
-        <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          <span style={{ fontSize: "0.74rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.06em" }}>Idade</span>
+        <label className="ct-field">
+          <span className="ct-field__name">Idade</span>
           <input
+            className="ui-input"
             type="number" min={15} max={90}
             value={age}
             onChange={(e) => handleAge(Math.max(15, Math.min(90, parseInt(e.target.value) || 25)))}
-            style={{
-              background: "var(--surface)", border: "1px solid var(--border)",
-              borderRadius: "var(--radius)", padding: "9px 12px",
-              color: "var(--text)", fontSize: "0.9rem", width: 80, textAlign: "center",
-            }}
+            style={{ width: 88, textAlign: "center" }}
           />
         </label>
       </div>
 
-      {/* Roll All */}
-      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <button
-          onClick={doRollAll}
-          disabled={rolling !== null || hasRolled}
-          style={{
-            alignSelf: "flex-start",
-            padding: "10px 22px",
-            background: (rolling || hasRolled) ? "var(--surface-2)" : `linear-gradient(135deg, ${ACCENT_LIGHT} 0%, ${ACCENT} 100%)`,
-            color: (rolling || hasRolled) ? "var(--text-muted)" : "#06090f",
-            border: "none", borderRadius: "var(--radius)",
-            fontSize: "0.86rem", fontWeight: 700,
-            cursor: (rolling || hasRolled) ? "not-allowed" : "pointer",
-            transition: "all 0.18s",
-          }}
-        >
+      <div className="ct-roll-bar">
+        <Button onClick={doRollAll} disabled={rollBlocked} icon="dice">
           {rolling === "all" ? "Rolando…" : "Rolar Todos os Atributos"}
-        </button>
+        </Button>
         {hasRolled && (
-          <span style={{ fontSize: "0.74rem", color: "var(--text-subtle)", fontStyle: "italic" }}>
+          <span className="ct-roll-note">
             Atributos já foram rolados — valores fixos para este personagem.
           </span>
         )}
       </div>
 
-      {/* Attribute rows */}
-      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+      <div className="ct-attr-list">
         {ATTR_KEYS.map((key) => {
           const val       = attrs?.[key] ?? null;
           const isRolling = rolling === key || rolling === "all";
 
           return (
-            <div
-              key={key}
-              className="cth-attr-row"
-              style={{
-                display: "grid",
-                gridTemplateColumns: "130px 1fr 80px 70px 60px 36px",
-                alignItems: "center", gap: 10,
-                padding: "12px 14px",
-                background: val !== null ? ACCENT_DIM : "var(--surface)",
-                border: `1px solid ${val !== null ? ACCENT_BORD : "rgba(255,255,255,0.07)"}`,
-                borderRadius: "var(--radius)",
-                transition: "background 0.2s, border-color 0.2s",
-              }}
-            >
+            <div key={key} className="cth-attr-row ct-attr" data-filled={val !== null}>
               <div>
-                <span style={{ fontSize: "0.76rem", fontWeight: 700, color: ACCENT_LIGHT }}>{ATTR_ABBR[key]}</span>
-                <span style={{ fontSize: "0.68rem", color: "var(--text-muted)", marginLeft: 4 }}>({diceLabel(key)})</span>
+                <span className="ct-attr__abbr">{ATTR_ABBR[key]}</span>
+                <span className="ct-attr__dice">({diceLabel(key)})</span>
               </div>
-              <span style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>{ATTR_LABELS[key]}</span>
-              <span
-                style={{
-                  fontSize: "1.3rem", fontWeight: 800,
-                  fontFamily: "var(--font-cinzel), serif",
-                  color: val !== null ? "var(--text)" : "var(--text-subtle)",
-                  opacity: isRolling ? 0.4 : 1,
-                  transition: "opacity 0.15s",
-                  textAlign: "right",
-                }}
-              >
+              <span className="ct-attr__name">{ATTR_LABELS[key]}</span>
+              <span className="ct-attr__val" data-empty={val === null} data-rolling={isRolling}>
                 {val !== null ? val : "—"}
               </span>
-              <span style={{ fontSize: "0.72rem", color: "var(--text-muted)", textAlign: "right" }}>
-                {val !== null ? `½ ${half(val)}` : ""}
-              </span>
-              <span style={{ fontSize: "0.72rem", color: "var(--text-muted)", textAlign: "right" }}>
-                {val !== null ? `⅕ ${fifth(val)}` : ""}
-              </span>
+              <span className="ct-attr__frac">{val !== null ? `½ ${half(val)}` : ""}</span>
+              <span className="ct-attr__frac">{val !== null ? `⅕ ${fifth(val)}` : ""}</span>
               <button
+                type="button"
+                className="ct-iconbtn"
                 onClick={() => doRollOne(key)}
-                disabled={rolling !== null || hasRolled}
-                style={{
-                  width: 30, height: 30, borderRadius: "var(--radius-xs)",
-                  background: "var(--surface-2)", border: "1px solid var(--border)",
-                  color: "var(--text-muted)", cursor: (rolling || hasRolled) ? "not-allowed" : "pointer",
-                  fontSize: "0.8rem", display: "flex", alignItems: "center", justifyContent: "center",
-                  opacity: hasRolled ? 0.35 : 1,
-                }}
+                disabled={rollBlocked}
                 title={hasRolled ? "Atributos já rolados" : "Rerolar este atributo"}
               >
                 <Icon name="dice" size={16} />
@@ -252,52 +174,28 @@ export function StepAttrs({ data, onChange }: Props) {
           );
         })}
 
-        {/* Sorte */}
-        <div
-          className="cth-attr-row"
-          style={{
-            display: "grid",
-            gridTemplateColumns: "130px 1fr 80px 70px 60px 36px",
-            alignItems: "center", gap: 10,
-            padding: "12px 14px",
-            background: raw?.sorte !== undefined ? "rgba(125,156,62,0.06)" : "var(--surface)",
-            border: "1px solid rgba(255,255,255,0.07)",
-            borderRadius: "var(--radius)",
-          }}
-        >
+        <div className="cth-attr-row ct-attr" data-filled={raw?.sorte !== undefined}>
           <div>
-            <span style={{ fontSize: "0.76rem", fontWeight: 700, color: "var(--text-muted)" }}>SORTE</span>
-            <span style={{ fontSize: "0.68rem", color: "var(--text-subtle)", marginLeft: 4 }}>{age < 20 ? "(melhor de 2× 3D6×5)" : "(3D6×5)"}</span>
+            <span className="ct-attr__abbr ct-attr__abbr--muted">SORTE</span>
+            <span className="ct-attr__dice">{age < 20 ? "(melhor de 2× 3D6×5)" : "(3D6×5)"}</span>
           </div>
-          <span style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>Sorte</span>
-          <span style={{ fontSize: "1.3rem", fontWeight: 800, fontFamily: "var(--font-cinzel), serif", color: "var(--text)", textAlign: "right" }}>
-            {raw?.sorte !== undefined ? raw.sorte : "—"}
-          </span>
-          <span style={{ fontSize: "0.72rem", color: "var(--text-muted)", textAlign: "right" }}>
-            {raw?.sorte !== undefined ? `½ ${half(raw.sorte)}` : ""}
-          </span>
-          <span style={{ fontSize: "0.72rem", color: "var(--text-muted)", textAlign: "right" }}>
-            {raw?.sorte !== undefined ? `⅕ ${fifth(raw.sorte)}` : ""}
-          </span>
+          <span className="ct-attr__name">Sorte</span>
+          <span className="ct-attr__val">{raw?.sorte !== undefined ? raw.sorte : "—"}</span>
+          <span className="ct-attr__frac">{raw?.sorte !== undefined ? `½ ${half(raw.sorte)}` : ""}</span>
+          <span className="ct-attr__frac">{raw?.sorte !== undefined ? `⅕ ${fifth(raw.sorte)}` : ""}</span>
           <button
+            type="button"
+            className="ct-iconbtn"
             onClick={doRollSorte}
-            disabled={!raw || rolling !== null || hasRolled}
-            style={{
-              width: 30, height: 30, borderRadius: "var(--radius-xs)",
-              background: "var(--surface-2)", border: "1px solid var(--border)",
-              color: "var(--text-muted)", cursor: (!raw || rolling || hasRolled) ? "not-allowed" : "pointer",
-              fontSize: "0.8rem", display: "flex", alignItems: "center", justifyContent: "center",
-              opacity: hasRolled ? 0.35 : 1,
-            }}
+            disabled={!raw || rollBlocked}
           >
             <Icon name="dice" size={16} />
           </button>
         </div>
       </div>
 
-      {/* Age modifier notice */}
       {raw && (
-        <div style={{ padding: "12px 16px", background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: "var(--radius)", fontSize: "0.8rem", color: "var(--text-muted)", lineHeight: 1.6 }}>
+        <div className="ct-note">
           {age < 20 && `Investigador jovem (${age} anos): EDU −5, FOR −3, TAM −2. Role a Sorte duas vezes e use o maior valor.`}
           {age >= 20 && age < 40 && `Investigador adulto (${age} anos): 1 verificação de melhoria de EDU aplicada automaticamente.`}
           {age >= 40 && age < 50 && `Investigador maduro (${age} anos): 2 melhorias de EDU, −5 em FOR/CON/DES total, −5 APA.`}
@@ -308,9 +206,8 @@ export function StepAttrs({ data, onChange }: Props) {
         </div>
       )}
 
-      {/* Derived stats */}
       {attrs && (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(120px, 1fr))", gap: 10 }}>
+        <div className="wz-grid" style={{ "--wz-min": "120px" } as React.CSSProperties}>
           {[
             { label: "PV Máximo",  value: `${calcPV(attrs)}` },
             { label: "PM Máximo",  value: `${calcPM(attrs)}` },
@@ -320,9 +217,9 @@ export function StepAttrs({ data, onChange }: Props) {
             { label: "Dano Extra", value: calcDamageBonus(attrs) },
             { label: "Corpo",      value: `${calcCorpo(attrs) > 0 ? "+" : ""}${calcCorpo(attrs)}` },
           ].map(({ label, value }) => (
-            <div key={label} style={{ padding: "12px 14px", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius)", textAlign: "center" }}>
-              <div style={{ fontSize: "0.66rem", color: "var(--text-muted)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 4 }}>{label}</div>
-              <div style={{ fontSize: "1.25rem", fontWeight: 800, fontFamily: "var(--font-cinzel), serif", color: ACCENT_LIGHT }}>{value}</div>
+            <div key={label} className="wz-stat wz-stat--accent">
+              <div className="wz-stat__k">{label}</div>
+              <div className="wz-stat__v">{value}</div>
             </div>
           ))}
         </div>

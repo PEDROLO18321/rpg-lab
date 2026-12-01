@@ -6,7 +6,10 @@ import { CLASSES } from "@/lib/dnd/classes";
 import { BACKGROUNDS } from "@/lib/dnd/backgrounds";
 import type { AbilityKey } from "@/lib/dnd/races";
 import type { WizardData } from "../CharacterWizard";
+import { StepHeading } from "@/components/creation/WizardShell";
+import { Icon } from "@/components/ui/Icon";
 import "../../dnd-responsive.css";
+import "./dnd-steps-a.css";
 
 /* ── constants ──────────────────────────────────────────────────────── */
 
@@ -184,65 +187,34 @@ export function StepAttrs({ raceId, subraceId, classId, backgroundId, bases, sel
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 32 }}>
+    <div className="wz-stack">
 
-      {/* Heading */}
-      <div>
-        <span className="section-label" style={{ display: "block", marginBottom: 6 }}>
-          Passo 3 · Atributos & Perícias
-        </span>
-        <h2
-          style={{
-            fontFamily: "var(--font-cinzel), serif",
-            fontSize: "clamp(1.2rem, 2.5vw, 1.6rem)",
-            fontWeight: 700,
-            color: "var(--text)",
-            lineHeight: 1.2,
-          }}
-        >
-          Distribua os <span className="text-gold">Atributos</span>
-        </h2>
-        <p style={{ marginTop: 8, fontSize: "0.85rem", color: "var(--text-muted)", lineHeight: 1.6 }}>
+      <StepHeading
+        kicker="Passo 3 · Atributos & Perícias"
+        title={<>Distribua os <em>Atributos</em></>}
+        lead={<>
           Os seis atributos definem as capacidades físicas e mentais do personagem. Cada um possui um
           modificador calculado como <strong style={{ color: "var(--text)" }}>⌊(valor − 10) ÷ 2⌋</strong>, que é o número
           efetivamente usado nas jogadas.
-        </p>
-      </div>
+        </>}
+      />
 
       {/* Método */}
-      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-        <div
-          style={{
-            display: "flex",
-            gap: 8,
-            background: "var(--surface)",
-            border: "1px solid var(--border)",
-            borderRadius: "var(--radius-xl)",
-            padding: 6,
-            width: "fit-content",
-          }}
-        >
+      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        <div className="dnds-method">
           {(["pointbuy", "standard"] as Method[]).map((m) => (
             <button
               key={m}
+              type="button"
+              className="wz-chip"
+              aria-pressed={method === m}
               onClick={() => changeMethod(m)}
-              style={{
-                padding: "8px 20px",
-                background: method === m ? "var(--accent-dim)" : "none",
-                border: method === m ? "1px solid var(--accent)" : "1px solid transparent",
-                borderRadius: "var(--radius-lg)",
-                color: method === m ? "var(--accent-light)" : "var(--text-muted)",
-                fontSize: "0.82rem",
-                fontWeight: method === m ? 700 : 500,
-                cursor: "pointer",
-                transition: "all 0.2s",
-              }}
             >
               {m === "pointbuy" ? "Compra de Pontos" : "Array Padrão"}
             </button>
           ))}
         </div>
-        <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", lineHeight: 1.5 }}>
+        <p className="dnds-note" style={{ margin: 0 }}>
           {method === "pointbuy"
             ? `Você tem ${TOTAL_POINTS} pontos. Valores de 8 a 15 (antes dos bônus raciais). Valores altos custam mais: 14 custa 7 pts, 15 custa 9 pts.`
             : "Atribua os valores 15, 14, 13, 12, 10 e 8 — um para cada atributo. Nenhum valor pode ser repetido."}
@@ -252,32 +224,12 @@ export function StepAttrs({ raceId, subraceId, classId, backgroundId, bases, sel
       {/* Compra de pontos */}
       {method === "pointbuy" && (
         <>
-          <div
-            style={{
-              background: remaining === 0 ? "var(--accent-dim)" : "var(--surface)",
-              border: `1px solid ${remaining === 0 ? "var(--accent)" : remaining < 0 ? "#ef4444" : "var(--border)"}`,
-              borderRadius: "var(--radius)",
-              padding: "10px 16px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-            }}
-          >
-            <span style={{ fontSize: "0.82rem", color: "var(--text-muted)" }}>
-              Pontos disponíveis — bônus racial aplicado depois
-            </span>
-            <span
-              style={{
-                fontSize: "1.1rem",
-                fontWeight: 700,
-                color: remaining === 0 ? "var(--accent-light)" : remaining < 0 ? "#ef4444" : "var(--text)",
-              }}
-            >
-              {remaining} / {TOTAL_POINTS}
-            </span>
+          <div className="dnds-points" data-done={remaining === 0 || undefined} data-over={remaining < 0 || undefined}>
+            <span>Pontos disponíveis — bônus racial aplicado depois</span>
+            <b>{remaining} / {TOTAL_POINTS}</b>
           </div>
 
-          <div className="dnd-attr-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10 }}>
+          <div className="dnd-attr-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10 }}>
             {ABILITIES.map((key) => {
               const base   = effectiveBases[key];
               const racial = racialBonus[key] ?? 0;
@@ -304,40 +256,16 @@ export function StepAttrs({ raceId, subraceId, classId, backgroundId, bases, sel
       {/* Array padrão */}
       {method === "standard" && (
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+          <div className="dnds-slots">
             {STANDARD_ARRAY.map((val, idx) => {
               const assigned = stdAssign[idx];
               return (
-                <div
-                  key={idx}
-                  style={{
-                    background: assigned ? "var(--accent-dim)" : "var(--surface)",
-                    border: `1px solid ${assigned ? "var(--accent)" : "var(--border)"}`,
-                    borderRadius: "var(--radius-lg)",
-                    padding: "10px 14px",
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    gap: 8,
-                    minWidth: 88,
-                  }}
-                >
-                  <span style={{ fontSize: "1.4rem", fontWeight: 700, fontFamily: "var(--font-cinzel), serif", color: assigned ? "var(--accent-light)" : "var(--text)" }}>
-                    {val}
-                  </span>
+                <div key={idx} className="dnds-slot" data-on={assigned || undefined}>
+                  <span className="dnds-slot__n">{val}</span>
                   <select
+                    className="ui-input"
                     value={assigned}
                     onChange={(e) => assignStdSlot(idx, e.target.value as AbilityKey | "")}
-                    style={{
-                      background: "var(--surface-2)",
-                      border: "1px solid var(--border)",
-                      borderRadius: "var(--radius-xs)",
-                      color: "var(--text)",
-                      fontSize: "0.72rem",
-                      padding: "3px 6px",
-                      cursor: "pointer",
-                      width: "100%",
-                    }}
                   >
                     <option value="">— atribuir —</option>
                     {ABILITIES.map((k) => (
@@ -351,7 +279,7 @@ export function StepAttrs({ raceId, subraceId, classId, backgroundId, bases, sel
             })}
           </div>
 
-          <div className="dnd-attr-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10 }}>
+          <div className="dnd-attr-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10 }}>
             {ABILITIES.map((key) => {
               const base   = displayBases[key];
               const racial = racialBonus[key] ?? 0;
@@ -371,92 +299,47 @@ export function StepAttrs({ raceId, subraceId, classId, backgroundId, bases, sel
 
       {/* Testes de resistência e Percepção Passiva */}
       {cls && (
-        <div
-          style={{
-            background: "var(--surface)",
-            border: "1px solid var(--border)",
-            borderRadius: "var(--radius-xl)",
-            padding: "20px 24px",
-            display: "flex",
-            flexDirection: "column",
-            gap: 16,
-          }}
-        >
-          <p style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", letterSpacing: "0.06em", textTransform: "uppercase" }}>
-            Testes de Resistência
-          </p>
-          <p style={{ fontSize: "0.76rem", color: "var(--text-subtle)", marginTop: -10, lineHeight: 1.5 }}>
-            Cada classe concede proficiência em 2 testes de resistência. O bônus de proficiência (+{PROF_BONUS} no nível 1) é adicionado apenas nos saves da sua classe.
-          </p>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))", gap: 8 }}>
+        <div className="wz-card" style={{ padding: "20px 24px", gap: 16 }}>
+          <div>
+            <p className="wz-label" style={{ marginBottom: 6 }}>Testes de Resistência</p>
+            <p style={{ margin: 0, fontSize: "0.78rem", color: "var(--text-subtle)", lineHeight: 1.5 }}>
+              Cada classe concede proficiência em 2 testes de resistência. O bônus de proficiência (+{PROF_BONUS} no nível 1) é adicionado apenas nos saves da sua classe.
+            </p>
+          </div>
+          <div className="wz-grid" style={{ "--wz-min": "160px", gap: 8 } as React.CSSProperties}>
             {(["Força", "Destreza", "Constituição", "Inteligência", "Sabedoria", "Carisma"] as const).map((saveName) => {
               const isProficient = cls.savingThrows.includes(saveName);
               const bonus        = saveBonus(saveName);
               return (
-                <div
-                  key={saveName}
-                  style={{
-                    background: isProficient ? "var(--accent-dim)" : "var(--surface-2)",
-                    border: `1px solid ${isProficient ? "var(--accent)" : "var(--border)"}`,
-                    borderRadius: "var(--radius)",
-                    padding: "10px 14px",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: 8,
-                  }}
-                >
-                  <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                    {isProficient && (
-                      <span style={{ fontSize: "0.65rem", color: "var(--accent)", fontWeight: 900 }}>◆</span>
-                    )}
-                    <span style={{ fontSize: "0.8rem", color: isProficient ? "var(--accent-light)" : "var(--text-muted)", fontWeight: isProficient ? 700 : 400 }}>
-                      {saveName}
-                    </span>
-                  </div>
-                  <span style={{ fontSize: "0.9rem", fontWeight: 700, color: isProficient ? "var(--accent-light)" : "var(--text-muted)" }}>
-                    {signed(bonus)}
+                <div key={saveName} className="dnds-save" data-prof={isProficient || undefined}>
+                  <span>
+                    {isProficient && <i aria-hidden>◆</i>}
+                    {saveName}
                   </span>
+                  <b>{signed(bonus)}</b>
                 </div>
               );
             })}
           </div>
 
           {/* Percepção passiva */}
-          <div style={{ borderTop: "1px solid var(--border)", paddingTop: 14, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <div className="dnds-passive">
             <div>
-              <p style={{ fontSize: "0.82rem", fontWeight: 700, color: "var(--text)" }}>
-                Percepção Passiva
-              </p>
-              <p style={{ fontSize: "0.72rem", color: "var(--text-subtle)", marginTop: 2 }}>
+              <strong>Percepção Passiva</strong>
+              <small>
                 10 + mod. SAB{selectedSkills.includes("Percepção") ? ` + ${PROF_BONUS} (prof.)` : ""} = {passivePerception}
-              </p>
+              </small>
             </div>
-            <span
-              style={{
-                fontSize: "1.3rem",
-                fontWeight: 700,
-                fontFamily: "var(--font-cinzel), serif",
-                color: "var(--accent-light)",
-                background: "var(--accent-dim)",
-                border: "1px solid var(--accent)",
-                borderRadius: "var(--radius)",
-                padding: "6px 14px",
-              }}
-            >
-              {passivePerception}
-            </span>
+            <span className="dnds-passive__v">{passivePerception}</span>
           </div>
         </div>
       )}
 
       {/* Perícias do Antecedente (travadas) */}
       {bgSkills.length > 0 && (
-        <div>
-          <p style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 6 }}>
-            Perícias do Antecedente — {bg?.name}
-          </p>
-          <p style={{ fontSize: "0.76rem", color: "var(--text-muted)", marginBottom: 10, lineHeight: 1.5 }}>
+        <div className="dnds-section">
+          <p className="wz-label">Perícias do Antecedente — {bg?.name}</p>
+          <p className="dnds-note">
             Concedidas automaticamente pelo antecedente. Não podem ser removidas.
           </p>
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -465,53 +348,18 @@ export function StepAttrs({ raceId, subraceId, classId, backgroundId, bases, sel
               const score      = finalScores[abilityKey];
               const totalBonus = mod(score) + PROF_BONUS;
               return (
-                <div
-                  key={skill}
-                  style={{
-                    background: "rgba(201,148,31,0.06)",
-                    border: "1px solid rgba(201,148,31,0.25)",
-                    borderRadius: "var(--radius)",
-                    padding: "11px 16px",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: 12,
-                    opacity: 0.9,
-                  }}
-                >
-                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <div
-                      style={{
-                        width: 18, height: 18,
-                        borderRadius: 4,
-                        border: "2px solid var(--accent)",
-                        background: "var(--accent)",
-                        display: "flex", alignItems: "center", justifyContent: "center",
-                        flexShrink: 0,
-                        fontSize: "0.65rem", color: "#06090f", fontWeight: 900,
-                      }}
-                    >
-                      ✓
-                    </div>
+                <div key={skill} className="dnds-skill" data-locked>
+                  <div className="dnds-skill__l">
+                    <span className="dnds-skill__box" aria-hidden><Icon name="check" size={16} /></span>
                     <div>
-                      <span style={{ fontSize: "0.85rem", fontWeight: 700, color: "var(--accent-light)" }}>
-                        {skill}
-                      </span>
-                      <span style={{ marginLeft: 8, fontSize: "0.68rem", color: "var(--text-subtle)", fontStyle: "italic" }}>
-                        antecedente
-                      </span>
+                      <span className="dnds-skill__name">{skill}</span>
+                      <span className="dnds-skill__src">antecedente</span>
                     </div>
                   </div>
-                  <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
-                    <span style={{ fontSize: "0.68rem", color: "var(--text-subtle)", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius-xs)", padding: "2px 7px" }}>
-                      {ABILITY_SHORT[abilityKey]}
-                    </span>
-                    <span style={{ fontSize: "0.68rem", color: "var(--accent)", background: "var(--accent-dim)", border: "1px solid var(--border-accent)", borderRadius: "var(--radius-xs)", padding: "1px 5px" }}>
-                      +{PROF_BONUS} prof.
-                    </span>
-                    <span style={{ fontSize: "0.92rem", fontWeight: 700, color: "var(--accent-light)", minWidth: 30, textAlign: "right" }}>
-                      {signed(totalBonus)}
-                    </span>
+                  <div className="dnds-skill__r">
+                    <span className="wz-tag">{ABILITY_SHORT[abilityKey]}</span>
+                    <span className="wz-tag wz-tag--accent">+{PROF_BONUS} prof.</span>
+                    <span className="dnds-skill__tot">{signed(totalBonus)}</span>
                   </div>
                 </div>
               );
@@ -522,14 +370,14 @@ export function StepAttrs({ raceId, subraceId, classId, backgroundId, bases, sel
 
       {/* Seleção de perícias */}
       {cls && (
-        <div>
-          <p style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 6 }}>
-            Perícias da Classe — {cls.name}
-            <span style={{ marginLeft: 10, fontWeight: 400, textTransform: "none", fontSize: "0.72rem", color: selectedSkills.length === cls.skillCount ? "var(--accent-light)" : "var(--text-subtle)" }}>
+        <div className="dnds-section">
+          <div className="dnds-row-head">
+            <p className="wz-label">Perícias da Classe — {cls.name}</p>
+            <span className="wz-counter" data-done={selectedSkills.length === cls.skillCount || undefined}>
               {selectedSkills.length}/{cls.skillCount} escolhidas
             </span>
-          </p>
-          <p style={{ fontSize: "0.76rem", color: "var(--text-muted)", marginBottom: 14, lineHeight: 1.5 }}>
+          </div>
+          <p className="dnds-note">
             Com proficiência você adiciona o bônus de proficiência (+{PROF_BONUS}) ao modificador do atributo quando realizar um teste nessa perícia.
             Constituição não possui perícias associadas segundo as regras oficiais.
           </p>
@@ -544,75 +392,30 @@ export function StepAttrs({ raceId, subraceId, classId, backgroundId, bases, sel
               return (
                 <button
                   key={skill}
+                  type="button"
+                  className="dnds-skill"
+                  aria-pressed={isSelected}
                   onClick={() => !isFromBg && toggleSkill(skill)}
                   disabled={isDisabled}
-                  style={{
-                    background: isSelected ? "var(--accent-dim)" : "var(--surface)",
-                    border: `1px solid ${isSelected ? "var(--accent)" : "var(--border)"}`,
-                    borderRadius: "var(--radius)",
-                    padding: "11px 16px",
-                    cursor: isDisabled ? "default" : "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: 12,
-                    opacity: isDisabled ? 0.4 : 1,
-                    transition: "border-color 0.2s, background 0.2s, opacity 0.2s",
-                    textAlign: "left",
-                  }}
                 >
-                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                  <div className="dnds-skill__l">
                     {/* Checkbox visual */}
-                    <div
-                      style={{
-                        width: 18, height: 18,
-                        borderRadius: 4,
-                        border: `2px solid ${isSelected ? "var(--accent)" : "var(--border)"}`,
-                        background: isSelected ? "var(--accent)" : "transparent",
-                        display: "flex", alignItems: "center", justifyContent: "center",
-                        flexShrink: 0,
-                        fontSize: "0.65rem", color: "#06090f", fontWeight: 900,
-                      }}
-                    >
-                      {isSelected && "✓"}
-                    </div>
+                    <span className="dnds-skill__box" aria-hidden>
+                      {isSelected && <Icon name="check" size={16} />}
+                    </span>
                     <div>
-                      <span style={{ fontSize: "0.85rem", fontWeight: isSelected ? 700 : 400, color: isSelected ? "var(--accent-light)" : "var(--text)" }}>
-                        {skill}
-                      </span>
-                      {isFromBg && (
-                        <span style={{ marginLeft: 8, fontSize: "0.68rem", color: "var(--text-subtle)", fontStyle: "italic" }}>
-                          antecedente
-                        </span>
-                      )}
+                      <span className="dnds-skill__name">{skill}</span>
+                      {isFromBg && <span className="dnds-skill__src">antecedente</span>}
                     </div>
                   </div>
-                  <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
+                  <div className="dnds-skill__r">
                     {/* Atributo governante */}
-                    <span style={{ fontSize: "0.68rem", color: "var(--text-subtle)", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius-xs)", padding: "2px 7px" }}>
-                      {ABILITY_SHORT[abilityKey]}
-                    </span>
+                    <span className="wz-tag">{ABILITY_SHORT[abilityKey]}</span>
                     {/* Modificador do atributo */}
-                    <span style={{ fontSize: "0.76rem", color: "var(--text-subtle)", minWidth: 22, textAlign: "right" }}>
-                      {signed(mod(score))}
-                    </span>
-                    {isSelected && (
-                      <span style={{ fontSize: "0.68rem", color: "var(--accent)", background: "var(--accent-dim)", border: "1px solid var(--border-accent)", borderRadius: "var(--radius-xs)", padding: "1px 5px" }}>
-                        +{PROF_BONUS} prof.
-                      </span>
-                    )}
+                    <span className="dnds-skill__mod">{signed(mod(score))}</span>
+                    {isSelected && <span className="wz-tag wz-tag--accent">+{PROF_BONUS} prof.</span>}
                     {/* Total */}
-                    <span
-                      style={{
-                        fontSize: "0.92rem",
-                        fontWeight: 700,
-                        color: isSelected ? "var(--accent-light)" : "var(--text-muted)",
-                        minWidth: 30,
-                        textAlign: "right",
-                      }}
-                    >
-                      {signed(totalBonus)}
-                    </span>
+                    <span className="dnds-skill__tot">{signed(totalBonus)}</span>
                   </div>
                 </button>
               );
@@ -641,114 +444,36 @@ function AbilityCard({
   const isHigh = base >= 14;
 
   return (
-    <div
-      style={{
-        background: "var(--surface)",
-        border: `1px solid ${isHigh && showControls ? "var(--border-accent)" : "var(--border)"}`,
-        borderRadius: "var(--radius-lg)",
-        padding: "14px 10px",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        gap: 8,
-        transition: "border-color 0.2s",
-      }}
-    >
+    <div className="dnds-attr" data-high={(isHigh && showControls) || undefined}>
       {/* Header: abbrev + full name. A descrição do atributo vem como tooltip —
           o jogador entende para que serve cada um sem precisar do livro. */}
-      <div style={{ textAlign: "center" }} title={ABILITY_DESC[abilityKey]}>
-        <p style={{ fontSize: "0.64rem", fontWeight: 900, color: isHigh && showControls ? "var(--accent)" : "var(--text-muted)", letterSpacing: "0.12em", textTransform: "uppercase" }}>
-          {ABILITY_SHORT[abilityKey]}
-        </p>
-        <p style={{ fontSize: "0.65rem", color: "var(--text-subtle)", marginTop: 1, lineHeight: 1.2 }}>
-          {ABILITY_LABELS[abilityKey]}
-        </p>
+      <div title={ABILITY_DESC[abilityKey]}>
+        <p className="dnds-attr__short">{ABILITY_SHORT[abilityKey]}</p>
+        <p className="dnds-attr__name">{ABILITY_LABELS[abilityKey]}</p>
       </div>
 
       {/* Base value + controls */}
-      <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+      <div className="dnds-attr__base">
         {showControls && (
-          <button
-            onClick={onDec}
-            disabled={!onDec}
-            style={{
-              width: 24, height: 24, borderRadius: "var(--radius-xs)",
-              background: onDec ? "var(--surface-2)" : "transparent",
-              border: "1px solid var(--border)",
-              color: onDec ? "var(--text)" : "var(--text-subtle)",
-              fontSize: "1rem", fontWeight: 700,
-              cursor: onDec ? "pointer" : "default",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              flexShrink: 0,
-            }}
-          >−</button>
+          <button type="button" className="dnds-attr__btn" onClick={onDec} disabled={!onDec}>−</button>
         )}
-        <span
-          style={{
-            fontFamily: "var(--font-cinzel), serif",
-            fontSize: "1.8rem",
-            fontWeight: 900,
-            color: isHigh && showControls ? "var(--accent-light)" : "var(--text)",
-            minWidth: 36, textAlign: "center",
-            lineHeight: 1,
-            transition: "color 0.2s",
-          }}
-        >
-          {base}
-        </span>
+        <span className="dnds-attr__val">{base}</span>
         {showControls && (
-          <button
-            onClick={onInc}
-            disabled={!onInc}
-            style={{
-              width: 24, height: 24, borderRadius: "var(--radius-xs)",
-              background: onInc ? "var(--surface-2)" : "transparent",
-              border: "1px solid var(--border)",
-              color: onInc ? "var(--text)" : "var(--text-subtle)",
-              fontSize: "1rem", fontWeight: 700,
-              cursor: onInc ? "pointer" : "default",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              flexShrink: 0,
-            }}
-          >+</button>
+          <button type="button" className="dnds-attr__btn" onClick={onInc} disabled={!onInc}>+</button>
         )}
       </div>
 
       {/* Racial bonus */}
       {racial > 0 ? (
-        <span style={{
-          fontSize: "0.6rem", fontWeight: 700, color: "var(--accent-light)",
-          background: "var(--accent-dim)", border: "1px solid var(--border-accent)",
-          borderRadius: "var(--radius-xs)", padding: "1px 5px",
-        }}>
-          +{racial} racial
-        </span>
-      ) : <span style={{ height: 16 }} />}
+        <span className="wz-tag wz-tag--accent">+{racial} racial</span>
+      ) : <span style={{ height: 20 }} />}
 
-      {/* Divider */}
-      <div style={{ width: "100%", height: 1, background: "var(--border)" }} />
+      <div className="dnds-attr__rule" />
 
       {/* Final value + modifier */}
-      <div style={{ textAlign: "center", lineHeight: 1 }}>
-        <span style={{
-          fontFamily: "var(--font-cinzel), serif",
-          fontSize: "1.1rem",
-          fontWeight: 700,
-          color: "var(--text)",
-        }}>
-          {final}
-        </span>
-        <span style={{
-          marginLeft: 5,
-          fontSize: "0.8rem",
-          fontWeight: 700,
-          color: m >= 0 ? "var(--accent-light)" : "#ef4444",
-          background: "var(--surface-2)",
-          border: "1px solid var(--border)",
-          borderRadius: "var(--radius-xs)",
-          padding: "1px 5px",
-          display: "inline-block",
-        }}>
+      <div className="dnds-attr__final">
+        <b>{final}</b>
+        <span className="dnds-attr__mod" data-neg={m < 0 || undefined}>
           {m >= 0 ? `+${m}` : `${m}`}
         </span>
       </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { WizardShell } from "@/components/creation/WizardShell";
 import { useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { SPECIES_BY_ID } from "@/lib/starwars/species";
@@ -7,7 +8,7 @@ import { CLASS_BY_ID } from "@/lib/starwars/classes";
 import { attrPointsRemaining, type AttrKey, type StarWarsAttrs, type Path } from "@/lib/starwars/data";
 import { finalAttrs, trainedSkillCount, planetSkillNeedsChoice } from "@/lib/starwars/creation";
 import { getClassAbilities } from "@/lib/starwars/powers/registry";
-import { SW, PrimaryButton, GhostButton } from "../ui";
+import { SW } from "../ui";
 import { StepSpecies } from "./steps/StepSpecies";
 import { StepPlanet } from "./steps/StepPlanet";
 import { StepPath } from "./steps/StepPath";
@@ -135,93 +136,59 @@ export function CharacterWizard() {
     }
   }
 
-  const progress = ((step + 1) / STEPS.length) * 100;
 
   return (
-    <div style={{ minHeight: "100vh", background: "transparent", display: "flex", flexDirection: "column" }}>
-      <header style={{ position: "sticky", top: 0, zIndex: 50, borderBottom: `1px solid ${SW.panelBorder}`, background: "rgba(5,7,13,0.92)", backdropFilter: "blur(20px)" }}>
-        <div className="sw-wizard-header-inner" style={{ maxWidth: 960, margin: "0 auto", padding: "0 24px", height: 58, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <button onClick={() => router.back()} style={{ background: "none", border: "none", color: SW.textMuted, fontSize: "0.8rem", cursor: "pointer", display: "flex", alignItems: "center", gap: 5, padding: 0 }}>
-            ← Cancelar
-          </button>
-          <span className="sw-wizard-header-title" style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "0.86rem", fontWeight: 700, color: "var(--text)", letterSpacing: "0.03em" }}>
-            <span style={{ color: SW.accentLight }}>NOVO PERSONAGEM</span> · Star Wars: Além da Fronteira
-          </span>
-          <span style={{ fontSize: "0.74rem", color: SW.textMuted, fontFamily: "var(--font-cinzel), serif", letterSpacing: "0.05em" }}>{STEPS[step].num}/08</span>
-        </div>
-        <div style={{ height: 2, background: "rgba(255,255,255,0.05)" }}>
-          <div style={{ height: "100%", width: `${progress}%`, background: `linear-gradient(90deg, ${SW.accent}, ${SW.accentBright})`, boxShadow: `0 0 8px ${SW.glow}`, transition: "width 0.4s ease" }} />
-        </div>
-      </header>
-
-      <div style={{ borderBottom: `1px solid ${SW.panelBorder}`, background: "rgba(255,255,255,0.015)", overflowX: "auto" }}>
-        <div style={{ maxWidth: 960, margin: "0 auto", padding: "0 24px", display: "flex", gap: 0 }}>
-          {STEPS.map((s, i) => {
-            const done = i < step;
-            const current = i === step;
-            return (
-              <button key={s.id} onClick={() => i < step && setStep(i)} disabled={i > step}
-                style={{ padding: "13px 16px", background: "none", border: "none", borderBottom: current ? `2px solid ${SW.accentBright}` : "2px solid transparent", color: current ? SW.accentBright : done ? SW.textMuted : SW.textSubtle, fontSize: "0.76rem", fontWeight: current ? 800 : 500, cursor: i <= step ? "pointer" : "default", whiteSpace: "nowrap", transition: "color 0.2s", display: "flex", alignItems: "center", gap: 7, letterSpacing: "0.02em" }}>
-                <span style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "0.62rem", opacity: 0.7 }}>{done ? "✓" : s.num}</span>
-                {s.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <main id="conteudo" style={{ flex: 1, maxWidth: 960, width: "100%", margin: "0 auto", padding: "44px 24px 110px" }}>
-        {step === 0 && (
-          <StepSpecies
-            charName={data.charName ?? ""}
-            speciesId={data.speciesId ?? null}
-            humanChoice={data.humanChoice ?? DEFAULT_HUMAN_CHOICE}
-            onChange={patch}
-          />
-        )}
-        {step === 1 && (
-          <StepPlanet planetId={data.planetId ?? null} planetSkillChoice={data.planetSkillChoice ?? null} onChange={patch} />
-        )}
-        {step === 2 && (
-          <StepClass classId={data.classId ?? null} classAbilityChoice={data.classAbilityChoice ?? null} onChange={patch} />
-        )}
-        {step === 3 && (
-          <StepAttrs attrBases={data.attrBases ?? DEFAULT_ATTRS} attrsFinal={attrsFinal} speciesId={data.speciesId ?? null} onChange={patch} />
-        )}
-        {step === 4 && (
-          <StepSkills
-            classId={data.classId ?? null}
-            speciesId={data.speciesId ?? null}
-            planetId={data.planetId ?? null}
-            planetSkillChoice={data.planetSkillChoice ?? null}
-            skillCount={skillCount}
-            skillChoices={data.skillChoices ?? []}
-            onChange={patch}
-          />
-        )}
-        {step === 5 && (
-          <StepPath pathId={data.pathId ?? null} onChange={patch} />
-        )}
-        {step === 6 && (
-          <StepDesc desc={data.desc ?? {}} onChange={patch} />
-        )}
-        {step === 7 && (
-          <StepReview data={data} attrsFinal={attrsFinal} skillCount={skillCount} />
-        )}
-      </main>
-
-      <div className="sw-wizard-footer" style={{ position: "fixed", bottom: 0, left: 0, right: 0, borderTop: `1px solid ${SW.panelBorder}`, background: "rgba(5,7,13,0.95)", backdropFilter: "blur(20px)", padding: "16px 24px", display: "flex", justifyContent: "space-between", alignItems: "center", zIndex: 40 }}>
-        <GhostButton onClick={back} disabled={step === 0}>← Anterior</GhostButton>
-
-        {step < STEPS.length - 1 ? (
-          <PrimaryButton onClick={next} disabled={!canAdvance}>Próximo →</PrimaryButton>
-        ) : (
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6 }}>
-            {saveError && <p style={{ fontSize: "0.75rem", color: SW.danger, margin: 0 }}>{saveError}</p>}
-            <PrimaryButton onClick={finish} disabled={saving}>{saving ? "Salvando…" : "Criar Personagem"}</PrimaryButton>
-          </div>
-        )}
-      </div>
-    </div>
+    <WizardShell
+      system="starwars"
+      title="Novo Personagem"
+      steps={STEPS}
+      step={step}
+      onStep={setStep}
+      canAdvance={canAdvance}
+      onBack={back}
+      onNext={next}
+      finishLabel="Criar Personagem"
+      saving={saving}
+      saveError={saveError}
+      onFinish={finish}
+    >
+      {step === 0 && (
+        <StepSpecies
+          charName={data.charName ?? ""}
+          speciesId={data.speciesId ?? null}
+          humanChoice={data.humanChoice ?? DEFAULT_HUMAN_CHOICE}
+          onChange={patch}
+        />
+      )}
+      {step === 1 && (
+        <StepPlanet planetId={data.planetId ?? null} planetSkillChoice={data.planetSkillChoice ?? null} onChange={patch} />
+      )}
+      {step === 2 && (
+        <StepClass classId={data.classId ?? null} classAbilityChoice={data.classAbilityChoice ?? null} onChange={patch} />
+      )}
+      {step === 3 && (
+        <StepAttrs attrBases={data.attrBases ?? DEFAULT_ATTRS} attrsFinal={attrsFinal} speciesId={data.speciesId ?? null} onChange={patch} />
+      )}
+      {step === 4 && (
+        <StepSkills
+          classId={data.classId ?? null}
+          speciesId={data.speciesId ?? null}
+          planetId={data.planetId ?? null}
+          planetSkillChoice={data.planetSkillChoice ?? null}
+          skillCount={skillCount}
+          skillChoices={data.skillChoices ?? []}
+          onChange={patch}
+        />
+      )}
+      {step === 5 && (
+        <StepPath pathId={data.pathId ?? null} onChange={patch} />
+      )}
+      {step === 6 && (
+        <StepDesc desc={data.desc ?? {}} onChange={patch} />
+      )}
+      {step === 7 && (
+        <StepReview data={data} attrsFinal={attrsFinal} skillCount={skillCount} />
+      )}
+    </WizardShell>
   );
 }

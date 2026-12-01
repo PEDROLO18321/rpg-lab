@@ -1,11 +1,12 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { CLASSES, CLASS_BY_ID } from "@/lib/tormenta/classes";
 import { MAGIC_SCHOOLS } from "@/lib/tormenta/spells";
 import { SKILL_BY_ID } from "@/lib/tormenta/data";
 import type { WizardData } from "../CharacterWizard";
-import { ACCENT, ACCENT_LIGHT, ACCENT_DIM, ACCENT_BORD } from "../CharacterWizard";
 import { Intro } from "./Intro";
+import "./tormenta-steps.css";
 
 interface Props {
   classId: string | null;
@@ -35,50 +36,47 @@ export function StepClass({ classId, pathId, schoolsChosen, onChange }: Props) {
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+    <div className="wz-stack">
       <Intro title="Classe" text="A classe define seu papel: PV, PM, perícias e habilidades. Tormenta 20 tem 14 classes. A devoção a um deus vem no próximo passo." />
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+      <div className="tm-col" style={{ gap: 12 }}>
         {CLASSES.map((c) => {
           const isSel = classId === c.id;
           return (
-            <div key={c.id} style={{ background: isSel ? ACCENT_DIM : "var(--surface)", border: `1px solid ${isSel ? ACCENT_BORD : "var(--border)"}`, borderRadius: "var(--radius-xl)", overflow: "hidden", transition: "all 0.2s" }}>
-              <button onClick={() => pick(c.id)} style={{ all: "unset", cursor: "pointer", display: "block", width: "100%", padding: "16px 20px", boxSizing: "border-box" }}>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                  <h3 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1.05rem", fontWeight: 700, color: isSel ? ACCENT_LIGHT : "var(--text)" }}>{c.icon} {c.name}</h3>
-                  <div style={{ width: 20, height: 20, borderRadius: "50%", border: `2px solid ${isSel ? ACCENT : "var(--border)"}`, background: isSel ? ACCENT : "transparent", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                    {isSel && <span style={{ color: "#fff", fontSize: "0.7rem", fontWeight: 900 }}>✓</span>}
-                  </div>
-                </div>
-                <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", marginTop: 4 }}>{c.description}</p>
+            <div key={c.id} style={{ display: "flex", flexDirection: "column", gap: 0, minWidth: 0 }}>
+              <button onClick={() => pick(c.id)} aria-pressed={isSel} className="wz-choice tm-opt"
+                style={{ height: "auto", ...(isSel ? { borderBottomLeftRadius: 0, borderBottomRightRadius: 0 } : {}) }}>
+                <span className="wz-choice__check"><Icon name="check" size={16} /></span>
+                <span className="wz-choice__title" style={{ fontSize: "1.05rem" }}>{c.icon} {c.name}</span>
+                <span className="wz-choice__desc">{c.description}</span>
               </button>
 
               {isSel && (
-                <div style={{ padding: "0 20px 20px", display: "flex", flexDirection: "column", gap: 16, borderTop: "1px solid var(--border)", paddingTop: 16 }}>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                <div className="wz-detail" style={{ borderTopLeftRadius: 0, borderTopRightRadius: 0, borderTop: "none" }}>
+                  <div className="tm-row">
                     <Stat label="PV" value={`${c.pvBase} + Con`} sub={`+${c.pvPerLevel} + Con / nível`} />
                     <Stat label="PM" value={`${c.pmPerLevel}/nível`} sub={c.spellcasting ? "+ atributo-chave" : c.id === "paladino" ? "+ Carisma (Abençoado)" : "—"} />
                   </div>
 
                   <Block title="Perícias fixas">
-                    <p style={{ fontSize: "0.82rem", color: "var(--text-muted)" }}>
+                    <p className="tm-text">
                       {c.skillsFixed.map(skillLabel).join(", ")} · +{c.skillChoiceCount} à escolha (próxima etapa)
                     </p>
                   </Block>
 
                   <Block title="Proficiências">
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                      {c.proficiencies.length === 0 && <span style={{ fontSize: "0.78rem", color: "var(--text-subtle)" }}>Nenhuma além de armas simples e armaduras leves</span>}
-                      {c.proficiencies.map((p) => <Tag key={p}>{p}</Tag>)}
+                    <div className="tm-row" style={{ gap: 6 }}>
+                      {c.proficiencies.length === 0 && <span className="tm-text tm-text--subtle">Nenhuma além de armas simples e armaduras leves</span>}
+                      {c.proficiencies.map((p) => <span key={p} className="wz-tag">{p}</span>)}
                     </div>
                   </Block>
 
                   <Block title="Habilidades de 1º nível">
-                    <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                    <div className="tm-col" style={{ gap: 6 }}>
                       {c.level1Features.map((f) => (
                         <div key={f.name}>
-                          <span style={{ fontSize: "0.82rem", fontWeight: 700, color: ACCENT_LIGHT }}>{f.name}. </span>
-                          <span style={{ fontSize: "0.82rem", color: "var(--text-muted)" }}>{f.description}</span>
+                          <span className="tm-text" style={{ fontWeight: 700, color: "var(--accent-light)" }}>{f.name}. </span>
+                          <span className="tm-text">{f.description}</span>
                         </div>
                       ))}
                     </div>
@@ -86,14 +84,15 @@ export function StepClass({ classId, pathId, schoolsChosen, onChange }: Props) {
 
                   {c.paths && (
                     <Block title="Caminho (escolha permanente)">
-                      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                      <div className="tm-col">
                         {c.paths.map((p) => {
                           const sel = pathId === p.id;
                           return (
-                            <button key={p.id} onClick={() => onChange({ pathId: p.id, selectedSpells: [] })}
-                              style={{ textAlign: "left", padding: "10px 14px", background: sel ? ACCENT_DIM : "var(--surface-2)", border: `1px solid ${sel ? ACCENT : "var(--border)"}`, borderRadius: "var(--radius-lg)", cursor: "pointer" }}>
-                              <p style={{ fontSize: "0.85rem", fontWeight: 700, color: sel ? ACCENT_LIGHT : "var(--text)" }}>{p.name}</p>
-                              <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginTop: 2 }}>{p.description}</p>
+                            <button key={p.id} onClick={() => onChange({ pathId: p.id, selectedSpells: [] })} aria-pressed={sel}
+                              className="wz-choice tm-opt tm-opt--compact" style={{ height: "auto" }}>
+                              <span className="wz-choice__check"><Icon name="check" size={16} /></span>
+                              <span className="wz-choice__title">{p.name}</span>
+                              <span className="wz-choice__desc">{p.description}</span>
                             </button>
                           );
                         })}
@@ -103,13 +102,12 @@ export function StepClass({ classId, pathId, schoolsChosen, onChange }: Props) {
 
                   {c.spellcasting?.schoolChoiceCount && (
                     <Block title={`Escolas de Magia (${schoolsChosen.length}/${c.spellcasting.schoolChoiceCount}) — escolha permanente`}>
-                      <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                      <div className="wz-chips">
                         {MAGIC_SCHOOLS.map((s) => {
                           const sel = schoolsChosen.includes(s);
                           const maxed = !sel && schoolsChosen.length >= c.spellcasting!.schoolChoiceCount!;
                           return (
-                            <button key={s} onClick={() => toggleSchool(s)} disabled={maxed}
-                              style={{ padding: "5px 12px", background: sel ? ACCENT_DIM : "var(--surface-2)", border: `1px solid ${sel ? ACCENT : "var(--border)"}`, borderRadius: "var(--radius-full)", color: sel ? ACCENT_LIGHT : "var(--text)", fontSize: "0.78rem", fontWeight: 600, cursor: maxed ? "not-allowed" : "pointer", opacity: maxed ? 0.4 : 1 }}>
+                            <button key={s} onClick={() => toggleSchool(s)} disabled={maxed} aria-pressed={sel} className="wz-chip">
                               {s}
                             </button>
                           );
@@ -131,7 +129,7 @@ export function StepClass({ classId, pathId, schoolsChosen, onChange }: Props) {
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <p style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)", letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 8 }}>{title}</p>
+      <p className="wz-label">{title}</p>
       {children}
     </div>
   );
@@ -139,14 +137,10 @@ function Block({ title, children }: { title: string; children: React.ReactNode }
 
 function Stat({ label, value, sub }: { label: string; value: string; sub: string }) {
   return (
-    <div style={{ padding: "8px 14px", background: ACCENT_DIM, border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-lg)" }}>
-      <p style={{ fontSize: "0.64rem", color: "var(--text-subtle)", fontWeight: 700, letterSpacing: "0.06em" }}>{label}</p>
-      <p style={{ fontSize: "0.92rem", fontWeight: 700, color: ACCENT_LIGHT }}>{value}</p>
-      <p style={{ fontSize: "0.64rem", color: "var(--text-subtle)", marginTop: 1 }}>{sub}</p>
+    <div className="wz-stat wz-stat--accent" style={{ padding: "8px 14px" }}>
+      <span className="wz-stat__k">{label}</span>
+      <span className="wz-stat__v">{value}</span>
+      <span className="tm-text tm-text--subtle" style={{ fontSize: "0.64rem" }}>{sub}</span>
     </div>
   );
-}
-
-function Tag({ children }: { children: React.ReactNode }) {
-  return <span style={{ padding: "4px 11px", fontSize: "0.74rem", fontWeight: 600, background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius-full)", color: "var(--text)" }}>{children}</span>;
 }

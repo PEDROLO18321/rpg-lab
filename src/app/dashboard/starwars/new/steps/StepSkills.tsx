@@ -5,7 +5,8 @@ import { SPECIES_BY_ID } from "@/lib/starwars/species";
 import { ATTR_ABBR } from "@/lib/starwars/data";
 import { planetSkillBonus, effectivePlanetSkill } from "@/lib/starwars/creation";
 import type { WizardData } from "../CharacterWizard";
-import { SW, SectionTitle, Badge, gridAutoFill } from "../../ui";
+import { StepHeading } from "@/components/creation/WizardShell";
+import "./starwars-steps.css";
 
 interface Props {
   classId: string | null;
@@ -34,12 +35,14 @@ export function StepSkills({ speciesId, planetId, planetSkillChoice, skillCount,
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
-      <SectionTitle eyebrow="Etapa 5 de 8" title="Perícias" desc="As perícias da sua espécie e a da Habilidade Natal do seu planeta já vêm treinadas (Iniciante) de graça — a do planeta ainda recebe +5 extra por cima. Escolha o restante." />
+    <div className="wz-stack">
+      <StepHeading kicker="Etapa 5 de 8" title="Perícias" lead="As perícias da sua espécie e a da Habilidade Natal do seu planeta já vêm treinadas (Iniciante) de graça — a do planeta ainda recebe +5 extra por cima. Escolha o restante." />
 
-      <Badge tone={skillChoices.length === skillCount ? "success" : "gold"}>{skillChoices.length}/{skillCount} selecionadas</Badge>
+      <div>
+        <span className="wz-counter" data-done={skillChoices.length === skillCount ? "" : undefined}>{skillChoices.length}/{skillCount} selecionadas</span>
+      </div>
 
-      <div style={gridAutoFill(215)}>
+      <div className="wz-chips">
         {SKILLS.map((s) => {
           const isFree = free.includes(s.id);
           const isSel = isFree || skillChoices.includes(s.id);
@@ -47,12 +50,9 @@ export function StepSkills({ speciesId, planetId, planetSkillChoice, skillCount,
           const fromSpecies = alreadyFromSpecies.includes(s.id);
           const fromPlanet = planetSkill === s.id;
           return (
-            <button key={s.id} onClick={() => toggle(s.id)} disabled={isFree}
-              style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 14px", background: isSel ? "linear-gradient(135deg, rgba(59,130,196,0.16), rgba(59,130,196,0.04))" : "rgba(255,255,255,0.015)", border: `1px solid ${planetBonus ? "rgba(201,148,31,0.5)" : isSel ? SW.accentBord : "rgba(255,255,255,0.08)"}`, cursor: isFree ? "default" : "pointer", opacity: isFree ? 0.85 : 1 }}>
-              <span style={{ fontSize: "0.82rem", color: isSel ? SW.accentBright : "var(--text)", fontWeight: isSel ? 700 : 500 }}>
-                {s.name}{fromSpecies ? " · espécie" : fromPlanet ? " · planeta" : ""}
-              </span>
-              <span style={{ fontSize: "0.64rem", color: SW.textSubtle, fontWeight: 700 }}>{s.attrs.map((a) => ATTR_ABBR[a]).join("/")}</span>
+            <button key={s.id} type="button" className="wz-chip sw-skill" aria-pressed={isSel} data-planet={planetBonus ? "" : undefined} onClick={() => toggle(s.id)} disabled={isFree}>
+              <span>{s.name}{fromSpecies ? " · espécie" : fromPlanet ? " · planeta" : ""}</span>
+              <small>{s.attrs.map((a) => ATTR_ABBR[a]).join("/")}</small>
             </button>
           );
         })}

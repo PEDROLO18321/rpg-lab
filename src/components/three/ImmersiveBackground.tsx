@@ -11,6 +11,9 @@ const AmbientBackground = dynamic(() => import("./AmbientBackground"), {
 });
 
 function detectSystem(pathname: string): ParticleSystem {
+  // Guia público do sistema: as brasas também ganham a cor dele.
+  const guide = pathname.match(/^\/system\/(dnd|tormenta|cthulhu|ordem|starwars|cyberpunk)(\/|$)/);
+  if (guide) return guide[1] as ParticleSystem;
   if (pathname.startsWith("/dashboard/dnd"))      return "dnd";
   if (pathname.startsWith("/dashboard/tormenta")) return "tormenta";
   if (pathname.startsWith("/dashboard/cthulhu"))  return "cthulhu";

@@ -13,6 +13,8 @@ import { SiteFooter } from "@/components/ui/SiteFooter";
 import { SYSTEM_ART, SYSTEM_NAME, SYSTEM_ORDER } from "@/components/ui/systemArt";
 import { systemVars } from "@/components/ui/systemTheme";
 import "@/components/ui/page-header.css";
+import { HeroRoller } from "./HeroRoller";
+import type { HeroSheet } from "./heroSheets";
 import "./home.css";
 
 // Fora do componente: a aleatoriedade roda em handlers de evento, não no
@@ -75,7 +77,13 @@ const FEATURES: { icon: IconName; title: string; desc: string }[] = [
   { icon:"cloud",      title:"Salvo na Nuvem",         desc:"Seus dados sincronizados e seguros. Acesse de qualquer dispositivo sem perder nada."                          },
   { icon:"dice",       title:"Modo de Jogo",           desc:"Fichas interativas com rolagem de dados, controle de recursos e rastreamento de status em tempo real."         },
   { icon:"layers",     title:"Multi-sistema",          desc:"D&D 5e, Call of Cthulhu, Ordem Paranormal, Tormenta 20, Cyberpunk RED e Star Wars: Além da Fronteira — todos disponíveis agora."                     },
+  { icon:"sparkles",   title:"Crie Para Mim",          desc:"Escolha o nível e o gerador monta uma ficha completa e válida, já progredida, aplicando as regras do sistema etapa por etapa." },
+  { icon:"users",      title:"Área do Mestre",         desc:"Campanhas, NPCs, bestiário, iniciativa, pistas e relógios de cada sistema, com as fichas dos jogadores vinculadas." },
+  { icon:"download",   title:"Importar e Exportar",    desc:"Baixe a ficha em JSON para levar a outra conta ou imprima em PDF. Nada fica preso aqui." },
 ];
+
+const IA_PROVIDER_NAMES = ["Claude", "ChatGPT", "Gemini"];
+const IA_USES = ["Ideia de campanha", "História de personagem", "Aventura rápida"];
 
 const SYSTEM_TAG: Record<(typeof SYSTEM_ORDER)[number], string> = {
   dnd: "D&D 5e · 5ª Edição",
@@ -202,7 +210,7 @@ export function HomeClient({ session }: Props) {
               )}
             </div>
 
-            <HeroVisual char={char} />
+            <HeroRoller key={char.name} initial={toHeroSheet(char)} />
           </div>
         </section>
 
@@ -330,80 +338,16 @@ function PublicContent() {
 
 // ── Visual do produto (herói) ─────────────────────────────────────────────────
 
-function HeroVisual({ char }: { char: Char }) {
-  // O recorte de rolagem usa a primeira perícia da própria ficha: o número bate
-  // com o que está no cartão ao lado, em vez de ser um texto solto.
-  const skill = char.skills[0];
-  const dice = 14;
-  const total = dice + (parseInt(skill.mod, 10) || 0);
-
-  return (
-    <div className="hv">
-      <SheetCard char={char} />
-      <div className="hv__chip hv__chip--saved float" aria-hidden>
-        <Icon name="cloud" size={16} />Salvo na nuvem
-      </div>
-      <div className="hv__chip hv__chip--roll float" style={{ animationDelay:"1.2s" }} aria-hidden>
-        <span className="hv__roll-n">{total}</span>
-        <span className="hv__roll-t"><b>{skill.name}</b>d20 ({dice}) {skill.mod}</span>
-      </div>
-    </div>
-  );
-}
-
-function SheetCard({ char }: { char: Char }) {
-  const pct = Math.round((char.hp / char.hpMax) * 100);
-  return (
-    <Card variant="elevated" className="anim-scale-in" style={{ animationDelay:"0.3s", padding:24, boxShadow:"0 32px 80px rgba(0,0,0,0.55), 0 0 50px var(--accent-glow)" }}>
-      <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:18, gap:12 }}>
-        <div style={{ minWidth:0 }}>
-          <div style={{ fontFamily:"var(--font-cinzel), serif", fontSize:"var(--fs-18)", fontWeight:700, color:"var(--text)" }}>{char.name}</div>
-          <div style={{ fontSize:"var(--fs-13)", color:"var(--text-muted)", marginTop:2 }}>{char.subtitle}</div>
-        </div>
-        <div style={{ textAlign:"center", flexShrink:0 }}>
-          <div style={{ fontSize:"var(--fs-12)", color:"var(--text-subtle)", marginBottom:3 }}>CA</div>
-          <div style={{ width:40, height:40, background:"var(--accent-dim)", border:"1px solid var(--border-accent)", borderRadius:"var(--r-md)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:"var(--fs-16)", fontWeight:700, color:"var(--accent-light)" }}>{char.ac}</div>
-        </div>
-      </div>
-
-      <div style={{ marginBottom:18 }}>
-        <div style={{ display:"flex", justifyContent:"space-between", marginBottom:6 }}>
-          <span className="demo-label">Pontos de vida</span>
-          <span style={{ fontSize:"var(--fs-13)", fontWeight:700, color:char.hpColor }}>{char.hp} / {char.hpMax}</span>
-        </div>
-        <div style={{ height:6, background:"var(--surface-3)", borderRadius:3, overflow:"hidden" }}>
-          <div style={{ height:"100%", width:`${pct}%`, background:char.hpColor, borderRadius:3 }} />
-        </div>
-      </div>
-
-      <div style={{ display:"grid", gridTemplateColumns:"repeat(3, 1fr)", gap:8, marginBottom:18 }}>
-        {char.stats.map((s) => (
-          <div key={s.abbr} style={{ background:"var(--surface-2)", border:"1px solid var(--border)", borderRadius:"var(--r-md)", padding:"10px 0", textAlign:"center" }}>
-            <div style={{ fontSize:"var(--fs-12)", color:"var(--text-subtle)", letterSpacing:"0.08em", marginBottom:3 }}>{s.abbr}</div>
-            <div style={{ fontFamily:"var(--font-cinzel), serif", fontSize:"var(--fs-22)", fontWeight:700, color:"var(--text)", lineHeight:1 }}>{s.score}</div>
-            <div style={{ fontSize:"var(--fs-13)", color:"var(--accent-light)", fontWeight:600, marginTop:3 }}>{s.mod}</div>
-          </div>
-        ))}
-      </div>
-
-      <div style={{ display:"flex", flexDirection:"column", gap:8, marginBottom:16 }}>
-        {char.skills.map((sk) => (
-          <div key={sk.name} style={{ display:"flex", alignItems:"center", justifyContent:"space-between" }}>
-            <div style={{ display:"flex", alignItems:"center", gap:8 }}>
-              <div style={{ width:8, height:8, borderRadius:"50%", background:sk.prof?"var(--accent)":"var(--surface-3)", border:sk.prof?"none":"1px solid var(--border)", flexShrink:0 }} />
-              <span style={{ fontSize:"var(--fs-13)", color:"var(--text-muted)" }}>{sk.name}</span>
-            </div>
-            <span style={{ fontSize:"var(--fs-13)", fontWeight:700, color:sk.prof?"var(--accent-light)":"var(--text-muted)" }}>{sk.mod}</span>
-          </div>
-        ))}
-      </div>
-
-      <div style={{ borderTop:"1px solid var(--border)", paddingTop:14, display:"flex", alignItems:"center", justifyContent:"space-between" }}>
-        <span style={{ fontSize:"var(--fs-12)", color:"var(--text-subtle)" }}>D&amp;D 5e</span>
-        <span className="ui-badge ui-badge--accent">{char.badge}</span>
-      </div>
-    </Card>
-  );
+/** Ficha fixa do servidor no formato da vitrine com dado (HeroRoller). */
+function toHeroSheet(c: Char): HeroSheet {
+  return {
+    system: "dnd", sysLabel: "D&D 5e", die: "d20",
+    name: c.name, subtitle: c.subtitle, defLabel: "CA", def: String(c.ac),
+    bars: [{ label: "Pontos de vida", value: c.hp, max: c.hpMax, color: c.hpColor }],
+    stats: c.stats.map((st) => ({ abbr: st.abbr, score: String(st.score), mod: st.mod })),
+    skills: c.skills,
+    badge: c.badge,
+  };
 }
 
 // ── Quest board (authed) ──────────────────────────────────────────────────────
@@ -488,6 +432,34 @@ function FeaturesSection() {
               <p className="home-feat__desc">{f.desc}</p>
             </Card>
           ))}
+
+          <Card className="home-feat home-ia">
+            <div className="home-ia__text">
+              <span className="home-feat__icon"><Icon name="brain" size={20} /></span>
+              <span className="ui-badge ui-badge--accent" style={{ alignSelf:"flex-start" }}>Novo</span>
+              <h3 className="home-feat__title">Mestre IA com a sua chave</h3>
+              <p className="home-feat__desc">
+                Cole a chave de API do seu provedor e gere conteúdo no tom do sistema escolhido.
+                A chave fica só no seu navegador e vai direto ao provedor, sem passar pelo nosso servidor.
+              </p>
+              <ul className="home-ia__uses">
+                {IA_USES.map((u) => <li key={u}><Icon name="check" size={16} />{u}</li>)}
+              </ul>
+            </div>
+            <div className="home-ia__mock" aria-hidden>
+              <span className="home-ia__label">Provedor</span>
+              <div className="home-ia__pills">
+                {IA_PROVIDER_NAMES.map((p, i) => <span key={p} className={`home-ia__pill${i === 0 ? " home-ia__pill--on" : ""}`}>{p}</span>)}
+              </div>
+              <span className="home-ia__label">Chave de API</span>
+              <div className="home-ia__key"><Icon name="lock" size={16} /><span>sk-ant-••••••••••••••••3f9a</span><Icon name="eyeOff" size={16} /></div>
+              <div className="home-ia__status"><span className="home-ia__dot" />Conectado · chave guardada só neste navegador</div>
+              <div className="home-ia__out">
+                <span className="home-ia__label">Aventura rápida · Tormenta 20</span>
+                <p>Um mercador de Valkaria some no caminho para Nova Malpetrim. A carroça foi encontrada intacta, coberta de uma poeira vermelha que não deveria existir longe da Tormenta…</p>
+              </div>
+            </div>
+          </Card>
         </div>
       </div>
     </section>
@@ -499,10 +471,14 @@ function FeaturesSection() {
 function HowSection() {
   return (
     <section id="sobre" className="home-sec home-sec--tight">
-      <div className="home-wrap home-how">
-        <div className="home-how__prose">
+      <div className="home-wrap">
+        <div className="home-sec__head">
           <p className="ui-eyebrow">Sobre</p>
           <h2 className="home-sec__title">O que é RPG de mesa?</h2>
+        </div>
+      </div>
+      <div className="home-wrap home-how">
+        <div className="home-how__prose">
           <p>
             RPG (<em>Role-Playing Game</em>) de mesa é um jogo colaborativo de contar
             histórias. Um grupo de jogadores cria personagens — heróis, investigadores,

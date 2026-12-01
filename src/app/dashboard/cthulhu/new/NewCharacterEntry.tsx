@@ -7,8 +7,6 @@ import { AutoGenerateForm } from "./AutoGenerateForm";
 import { ImportJsonForm } from "@/components/dashboard/ImportJsonForm";
 
 
-const ACCENT_LIGHT = "#a3b86c";
-
 const MODES = [
   {
     id: "manual" as const,
@@ -63,7 +61,7 @@ export function NewCharacterEntry() {
         expectedFormat="rpglab.cthulhu.v1"
         importUrl="/api/cthulhu/characters/import"
         redirectBase="/dashboard/cthulhu"
-        accent={ACCENT_LIGHT}
+        system="cthulhu"
         onBack={() => setMode("choice")}
       />
     );

@@ -7,8 +7,6 @@ import { AutoGenerateForm } from "./AutoGenerateForm";
 import { ImportJsonForm } from "@/components/dashboard/ImportJsonForm";
 
 
-const ACCENT_LIGHT = "#d56c6c";
-
 const MODES = [
   {
     id: "manual" as const,
@@ -63,7 +61,7 @@ export function NewCharacterEntry() {
         expectedFormat="rpglab.tormenta.v1"
         importUrl="/api/tormenta/characters/import"
         redirectBase="/dashboard/tormenta"
-        accent={ACCENT_LIGHT}
+        system="tormenta"
         onBack={() => setMode("choice")}
       />
     );

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { PlaySystem } from "@/components/play/theme";
 import { Button } from "@/components/ui/Button";
 import { PublicBar } from "@/components/ui/PublicBar";
+import { GuideBackdrop } from "@/components/three/GuideBackdrop";
 import { SiteFooter } from "@/components/ui/SiteFooter";
 import { SYSTEM_ART } from "@/components/ui/systemArt";
 import { systemVars } from "@/components/ui/systemTheme";
@@ -440,6 +441,8 @@ function WikiPage({ id, sys }: { id: PlaySystem; sys: SystemData }) {
         backgroundImage: "linear-gradient(rgba(255,255,255,1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,1) 1px,transparent 1px)",
         backgroundSize: "72px 72px",
       }} />
+
+      <GuideBackdrop system={id} />
 
       <PublicBar>
         <Button href="/" variant="ghost" size="sm" icon="arrowLeft">Início</Button>

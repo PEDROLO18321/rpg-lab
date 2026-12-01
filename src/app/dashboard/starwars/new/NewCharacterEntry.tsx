@@ -7,8 +7,6 @@ import { AutoGenerateForm } from "./AutoGenerateForm";
 import { ImportJsonForm } from "@/components/dashboard/ImportJsonForm";
 
 
-const ACCENT = "#3b82c4";
-
 const MODES = [
   {
     id: "manual" as const,
@@ -63,7 +61,7 @@ export function NewCharacterEntry() {
         expectedFormat="rpglab.starwars.v1"
         importUrl="/api/starwars/characters/import"
         redirectBase="/dashboard/starwars"
-        accent={ACCENT}
+        system="starwars"
         onBack={() => setMode("choice")}
       />
     );

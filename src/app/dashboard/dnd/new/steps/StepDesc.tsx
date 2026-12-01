@@ -4,8 +4,11 @@ import { BACKGROUNDS } from "@/lib/dnd/backgrounds";
 import { RACES } from "@/lib/dnd/races";
 import { randomPhysical, pick } from "@/lib/dnd/physicalTraits";
 import { STANDARD_LANGUAGES, EXOTIC_LANGUAGES, ALIGNMENTS } from "@/lib/dnd/descOptions";
+import { StepHeading } from "@/components/creation/WizardShell";
+import { Button } from "@/components/ui/Button";
 import type { WizardData, DescData } from "../CharacterWizard";
 import "../../dnd-responsive.css";
+import "./dnd-steps-b.css";
 
 interface Props {
   backgroundId:      string | null;
@@ -43,66 +46,32 @@ export function StepDesc({ backgroundId, raceId, subraceId, desc, selectedLangua
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 36 }}>
-      {/* Heading */}
-      <div>
-        <span className="section-label" style={{ display: "block", marginBottom: 6 }}>
-          Passo 5 · Descrição
-        </span>
-        <h2
-          style={{
-            fontFamily: "var(--font-cinzel), serif",
-            fontSize: "clamp(1.2rem, 2.5vw, 1.6rem)",
-            fontWeight: 700,
-            color: "var(--text)",
-            lineHeight: 1.2,
-          }}
-        >
-          Descreva o seu <span className="text-gold">Personagem</span>
-        </h2>
-        <p style={{ marginTop: 8, fontSize: "0.85rem", color: "var(--text-muted)", lineHeight: 1.6 }}>
-          Alinhamento é obrigatório. Os demais campos são opcionais — você pode preencher depois.
-        </p>
-      </div>
+    <div className="wz-stack">
+      <StepHeading
+        kicker="Passo 5 · Descrição"
+        title={<>Descreva o seu <em>Personagem</em></>}
+        lead="Alinhamento é obrigatório. Os demais campos são opcionais — você pode preencher depois."
+      />
 
       {/* Alignment */}
       <Section label="Alinhamento" required>
         <div
           className="dnd-alignment-grid"
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(3, 1fr)",
-            gap: 8,
-          }}
+          style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10 }}
         >
           {ALIGNMENTS.map((a) => {
             const sel = desc.alignment === a.id;
             return (
               <button
                 key={a.id}
+                type="button"
+                className="wz-choice wz-choice--center"
+                aria-pressed={sel}
                 onClick={() => set("alignment", sel ? "" : a.id)}
-                style={{
-                  background: sel ? "var(--accent-dim)" : "var(--surface-2)",
-                  border: `1px solid ${sel ? "var(--accent)" : "var(--border)"}`,
-                  borderRadius: "var(--radius-lg)",
-                  padding: "12px 10px",
-                  cursor: "pointer",
-                  textAlign: "center",
-                  transition: "border-color 0.2s, background 0.2s",
-                }}
+                style={{ padding: "12px 10px", gap: 2 }}
               >
-                <p
-                  style={{
-                    fontFamily: "var(--font-cinzel), serif",
-                    fontSize: "0.82rem",
-                    fontWeight: 700,
-                    color: sel ? "var(--accent-light)" : "var(--text)",
-                    marginBottom: 2,
-                  }}
-                >
-                  {a.abbr}
-                </p>
-                <p style={{ fontSize: "0.7rem", color: "var(--text-muted)" }}>{a.label}</p>
+                <span className="wz-choice__title">{a.abbr}</span>
+                <span className="wz-choice__meta">{a.label}</span>
               </button>
             );
           })}
@@ -111,15 +80,18 @@ export function StepDesc({ backgroundId, raceId, subraceId, desc, selectedLangua
 
       {/* Physical appearance */}
       <Section label="Aparência Física">
-        <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 10 }}>
-          <RandomButton
+        <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 14 }}>
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={randomizePhysical}
             disabled={!raceId}
             title={raceId ? "Gerar aparência aleatória baseada na raça" : "Selecione uma raça primeiro"}
-            label="Gerar tudo"
-          />
+          >
+            Gerar tudo
+          </Button>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))", gap: 12 }}>
+        <div className="wz-grid" style={{ "--wz-min": "160px" } as React.CSSProperties}>
           <FieldWithRandom
             label="Idade"
             placeholder="Ex: 27 anos"
@@ -186,12 +158,12 @@ export function StepDesc({ backgroundId, raceId, subraceId, desc, selectedLangua
       {/* Personality */}
       <Section label="Personalidade">
         {bg && (
-          <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginBottom: 14, lineHeight: 1.5 }}>
-            Sugestões do antecedente <strong style={{ color: "var(--accent-light)" }}>{bg.name}</strong> aparecem
+          <p className="dsb-hint" style={{ marginBottom: 16 }}>
+            Sugestões do antecedente <strong>{bg.name}</strong> aparecem
             abaixo — clique para usar ou escreva livremente.
           </p>
         )}
-        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
           <PersonalityField
             label="Traço de Personalidade"
             placeholder="Como as pessoas ao redor percebem você?"
@@ -226,18 +198,18 @@ export function StepDesc({ backgroundId, raceId, subraceId, desc, selectedLangua
       {/* Languages */}
       {totalLanguages > 0 && (
         <Section label={`Línguas Adicionais — escolha ${totalLanguages}`}>
-          <p style={{ fontSize: "0.76rem", color: "var(--text-muted)", marginBottom: 12, lineHeight: 1.5 }}>
+          <p className="dsb-hint" style={{ marginBottom: 14 }}>
             {bg && (bg.languages ?? 0) > 0 && (
-              <>Antecedente <strong style={{ color: "var(--accent-light)" }}>{bg.name}</strong>: {bg.languages} língua{bg.languages > 1 ? "s" : ""}.{" "}</>
+              <>Antecedente <strong>{bg.name}</strong>: {bg.languages} língua{bg.languages > 1 ? "s" : ""}.{" "}</>
             )}
             {(subrace?.languages ?? 0) > 0 && (
-              <>Sub-raça <strong style={{ color: "var(--accent-light)" }}>{subrace!.name}</strong>: {subrace!.languages} língua adicional.{" "}</>
+              <>Sub-raça <strong>{subrace!.name}</strong>: {subrace!.languages} língua adicional.{" "}</>
             )}
             {(race?.languageBonus ?? 0) > 0 && (
-              <>Raça <strong style={{ color: "var(--accent-light)" }}>{race!.name}</strong>: {race!.languageBonus} língua adicional.</>
+              <>Raça <strong>{race!.name}</strong>: {race!.languageBonus} língua adicional.</>
             )}
           </p>
-          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
             <LangGroup
               label="Línguas Padrão"
               langs={STANDARD_LANGUAGES}
@@ -259,24 +231,12 @@ export function StepDesc({ backgroundId, raceId, subraceId, desc, selectedLangua
       {/* Backstory */}
       <Section label="História do Personagem">
         <textarea
+          className="ui-input"
           value={desc.backstory ?? ""}
           onChange={(e) => set("backstory", e.target.value)}
           placeholder="Escreva a história de origem do seu personagem…"
           rows={5}
-          style={{
-            width: "100%",
-            background: "var(--surface-2)",
-            border: "1px solid var(--border)",
-            borderRadius: "var(--radius-lg)",
-            padding: "12px 14px",
-            color: "var(--text)",
-            fontSize: "0.84rem",
-            lineHeight: 1.7,
-            resize: "vertical",
-            outline: "none",
-            fontFamily: "inherit",
-            boxSizing: "border-box",
-          }}
+          style={{ padding: "12px 16px", minHeight: 96, resize: "vertical" }}
         />
       </Section>
     </div>
@@ -287,62 +247,15 @@ export function StepDesc({ backgroundId, raceId, subraceId, desc, selectedLangua
 
 function Section({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
   return (
-    <div>
-      <p
-        style={{
-          fontSize: "0.72rem",
-          fontWeight: 700,
-          color: "var(--text-muted)",
-          textTransform: "uppercase",
-          letterSpacing: "0.06em",
-          marginBottom: 12,
-        }}
-      >
-        {label}
-        {required && <span style={{ color: "var(--accent)", marginLeft: 4 }}>*</span>}
+    <section className="wz-card">
+      <p className="wz-label">
+        <span>
+          {label}
+          {required && <span style={{ color: "var(--accent-light)", marginLeft: 4 }}>*</span>}
+        </span>
       </p>
       {children}
-    </div>
-  );
-}
-
-function RandomButton({ onClick, disabled, title, label }: {
-  onClick: () => void;
-  disabled?: boolean;
-  title?: string;
-  label: string;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      title={title}
-      style={{
-        padding: "6px 12px",
-        background: "var(--surface-2)",
-        border: "1px solid var(--border)",
-        borderRadius: "var(--radius)",
-        color: disabled ? "var(--text-subtle)" : "var(--text-muted)",
-        fontSize: "0.76rem",
-        cursor: disabled ? "not-allowed" : "pointer",
-        whiteSpace: "nowrap",
-        transition: "border-color 0.2s, color 0.2s",
-        opacity: disabled ? 0.5 : 1,
-      }}
-      onMouseEnter={(e) => {
-        if (!disabled) {
-          e.currentTarget.style.borderColor = "var(--border-accent)";
-          e.currentTarget.style.color = "var(--accent-light)";
-        }
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.borderColor = "var(--border)";
-        e.currentTarget.style.color = disabled ? "var(--text-subtle)" : "var(--text-muted)";
-      }}
-    >
-      {label}
-    </button>
+    </section>
   );
 }
 
@@ -360,27 +273,15 @@ function FieldWithRandom({
   onRandom?: () => void;
 }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <label style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-          {label}
-        </label>
+    <div className="dsb-field">
+      <div className="dsb-field__head">
+        <label className="dsb-field__label">{label}</label>
         {onRandom && (
           <button
             type="button"
+            className="dsb-link"
             onClick={onRandom}
             title={`Gerar ${label} aleatório`}
-            style={{
-              background: "none",
-              border: "none",
-              color: "var(--text-subtle)",
-              fontSize: "0.7rem",
-              cursor: "pointer",
-              padding: "0 2px",
-              lineHeight: 1,
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = "var(--accent-light)")}
-            onMouseLeave={(e) => (e.currentTarget.style.color = "var(--text-subtle)")}
           >
             Gerar
           </button>
@@ -388,19 +289,10 @@ function FieldWithRandom({
       </div>
       <input
         type="text"
+        className="ui-input"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        style={{
-          background: "var(--surface-2)",
-          border: "1px solid var(--border)",
-          borderRadius: "var(--radius)",
-          padding: "8px 12px",
-          color: "var(--text)",
-          fontSize: "0.84rem",
-          outline: "none",
-          fontFamily: "inherit",
-        }}
       />
     </div>
   );
@@ -424,30 +316,19 @@ function LangGroup({
   }
   return (
     <div>
-      <p style={{ fontSize: "0.66rem", fontWeight: 700, color: "var(--text-subtle)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 8 }}>
-        {label}
-      </p>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+      <p className="wz-label">{label}</p>
+      <div className="wz-chips">
         {langs.map((lang) => {
           const sel = selected.includes(lang);
           const disabled = !sel && selected.length >= max;
           return (
             <button
               key={lang}
+              type="button"
+              className="wz-chip"
+              aria-pressed={sel}
               onClick={() => toggle(lang)}
               disabled={disabled}
-              style={{
-                padding: "5px 12px",
-                background: sel ? "var(--accent-dim)" : "var(--surface-2)",
-                border: `1px solid ${sel ? "var(--accent)" : "var(--border)"}`,
-                borderRadius: "var(--radius)",
-                color: sel ? "var(--accent-light)" : disabled ? "var(--text-subtle)" : "var(--text-muted)",
-                fontSize: "0.78rem",
-                fontWeight: sel ? 700 : 400,
-                cursor: disabled ? "not-allowed" : "pointer",
-                opacity: disabled ? 0.4 : 1,
-                transition: "all 0.15s",
-              }}
             >
               {lang}
             </button>
@@ -472,82 +353,42 @@ function PersonalityField({
   onChange: (v: string) => void;
 }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <label style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-          {label}
-        </label>
+    <div className="dsb-field" style={{ gap: 8 }}>
+      <div className="dsb-field__head">
+        <label className="dsb-field__label">{label}</label>
         {suggestions.length > 0 && (
           <button
             type="button"
+            className="dsb-link"
             onClick={() => onChange(pick(suggestions))}
             title={`Gerar ${label} aleatório`}
-            style={{
-              background: "none",
-              border: "none",
-              color: "var(--text-subtle)",
-              fontSize: "0.7rem",
-              cursor: "pointer",
-              padding: "0 2px",
-              lineHeight: 1,
-              display: "flex",
-              alignItems: "center",
-              gap: 4,
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = "var(--accent-light)")}
-            onMouseLeave={(e) => (e.currentTarget.style.color = "var(--text-subtle)")}
           >
             Aleatório
           </button>
         )}
       </div>
       <textarea
+        className="ui-input"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         rows={2}
-        style={{
-          background: "var(--surface-2)",
-          border: "1px solid var(--border)",
-          borderRadius: "var(--radius-lg)",
-          padding: "10px 12px",
-          color: "var(--text)",
-          fontSize: "0.84rem",
-          lineHeight: 1.6,
-          resize: "vertical",
-          outline: "none",
-          fontFamily: "inherit",
-          boxSizing: "border-box",
-          width: "100%",
-        }}
+        style={{ padding: "12px 16px", minHeight: 72, resize: "vertical" }}
       />
       {suggestions.length > 0 && (
-        <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-          <p style={{ fontSize: "0.65rem", color: "var(--text-subtle)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-            Sugestões
-          </p>
-          <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-            {suggestions.map((s, i) => (
-              <button
-                key={i}
-                onClick={() => onChange(s)}
-                style={{
-                  background: value === s ? "var(--accent-dim)" : "var(--surface)",
-                  border: `1px solid ${value === s ? "var(--accent)" : "var(--border)"}`,
-                  borderRadius: "var(--radius)",
-                  padding: "6px 12px",
-                  cursor: "pointer",
-                  textAlign: "left",
-                  fontSize: "0.76rem",
-                  color: value === s ? "var(--accent-light)" : "var(--text-muted)",
-                  lineHeight: 1.5,
-                  transition: "border-color 0.15s, background 0.15s",
-                }}
-              >
-                {s}
-              </button>
-            ))}
-          </div>
+        <div className="dsb-sugg">
+          <p className="wz-label" style={{ margin: "4px 0 2px" }}>Sugestões</p>
+          {suggestions.map((s, i) => (
+            <button
+              key={i}
+              type="button"
+              className="dsb-sugg__item"
+              aria-pressed={value === s}
+              onClick={() => onChange(s)}
+            >
+              {s}
+            </button>
+          ))}
         </div>
       )}
     </div>

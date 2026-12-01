@@ -99,7 +99,8 @@
 @media (max-width: 560px) { .home-feats { grid-template-columns: minmax(0, 1fr); } }
 
 /* ── Como funciona ──────────────────────────────────────────────────────── */
-.home-how { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: var(--sp-18); align-items: start; }
+.home-how { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-12); align-items: center; }
+.home-how__prose p:first-child { margin-top: 0; }
 .home-how__prose p { font-size: var(--fs-16); line-height: 1.8; color: var(--text-muted); margin-top: var(--sp-4); }
 .home-how__prose strong { color: var(--text); }
 .home-steps { list-style: none; display: flex; flex-direction: column; gap: var(--sp-6); position: relative; }
@@ -118,3 +119,106 @@
 .home-quest__title { font-family: var(--font-cinzel), serif; font-size: var(--fs-22); font-weight: 700; color: var(--accent-light); }
 .home-quest__desc { font-size: var(--fs-14); line-height: var(--lh-body); color: var(--text-muted); }
 .home-quest__go { display: inline-flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-14); font-weight: 600; color: var(--accent-light); margin-top: var(--sp-2); }
+
+/* ── Ficha da vitrine com d6 (HeroRoller) ───────────────────────────────── */
+.hv__card { transition: filter 0.3s; }
+.hv__card--spin { animation: hv-flash 0.6s var(--ease-out); }
+@keyframes hv-flash { 30% { filter: brightness(1.35) drop-shadow(0 0 24px var(--accent-glow)); } }
+.hv__bar { height: 100%; border-radius: 3px; transition: width 0.7s var(--ease-out), background 0.4s; }
+
+.reel { display: inline-block; vertical-align: bottom; }
+.reel--land { animation: reel-land 0.42s cubic-bezier(0.2, 1.6, 0.4, 1) backwards; }
+@keyframes reel-land { from { transform: translateY(-70%); opacity: 0.2; filter: blur(2px); } }
+.reel--spin { position: relative; overflow: hidden; height: 1.25em; line-height: 1.25em; }
+.reel__ghost { visibility: hidden; white-space: nowrap; }
+.reel__strip {
+  position: absolute; left: 0; right: 0; top: 0; display: flex; flex-direction: column;
+  animation: reel-spin 0.32s linear infinite; filter: blur(0.7px); opacity: 0.85;
+}
+.reel__strip span { height: 1.25em; white-space: nowrap; overflow: hidden; }
+@keyframes reel-spin { to { transform: translateY(-50%); } }
+
+/* d6: cubo 3D em CSS, rola até a face sorteada. */
+.hv__die {
+  position: absolute; right: -34px; bottom: 6px; z-index: 3;
+  display: grid; place-items: center; width: 76px; height: 76px; padding: 0;
+  background: none; border: 0; cursor: pointer; perspective: 420px;
+  animation: hv-die-float 3.6s ease-in-out infinite;
+}
+.hv__die:disabled { cursor: default; }
+.hv__die:focus-visible { outline: 2px solid var(--accent-light); outline-offset: 4px; border-radius: 14px; }
+@keyframes hv-die-float { 50% { transform: translateY(-6px); } }
+.hv__die--rolling { animation: hv-die-hop 1.1s cubic-bezier(0.3, 0.7, 0.3, 1); }
+@keyframes hv-die-hop {
+  0% { transform: translateY(0); }
+  30% { transform: translateY(-46px) scale(1.08); }
+  60% { transform: translateY(0) scale(0.96); }
+  75% { transform: translateY(-10px); }
+  100% { transform: translateY(0); }
+}
+.d6-stage { display: block; width: 48px; height: 48px; transform-style: preserve-3d; transform: rotateX(-22deg) rotateY(28deg); }
+.d6 { position: relative; display: block; width: 48px; height: 48px; transform-style: preserve-3d; transition: transform 1.1s cubic-bezier(0.18, 0.75, 0.22, 1); }
+.d6__face {
+  position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 7px; gap: 2px;
+  border-radius: 10px; backface-visibility: hidden;
+  background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.35), transparent 60%), linear-gradient(135deg, var(--accent-light), var(--accent));
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.25), 0 0 18px var(--accent-glow);
+}
+.d6__face > span { display: grid; place-items: center; }
+.d6__pip::after { content: ""; display: block; width: 7px; height: 7px; border-radius: 50%; background: var(--on-accent); }
+.d6__face--1 { transform: translateZ(24px); }
+.d6__face--6 { transform: rotateY(180deg) translateZ(24px); }
+.d6__face--2 { transform: rotateY(90deg) translateZ(24px); }
+.d6__face--5 { transform: rotateY(-90deg) translateZ(24px); }
+.d6__face--3 { transform: rotateX(90deg) translateZ(24px); }
+.d6__face--4 { transform: rotateX(-90deg) translateZ(24px); }
+.hv__die-hint {
+  position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%); white-space: nowrap;
+  font-size: var(--fs-12); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-light);
+  opacity: 0.75; transition: opacity var(--dur-fast);
+}
+.hv__die:hover .hv__die-hint { opacity: 1; }
+/* Filtro nas faces, não no cubo: filter no pai achata o preserve-3d. */
+.hv__die:hover:not(:disabled) .d6__face { filter: brightness(1.12); }
+
+/* ── Mestre IA (destaque nos recursos) ──────────────────────────────────── */
+.home-ia {
+  grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-8); align-items: center;
+  padding: var(--sp-8);
+  background: radial-gradient(120% 120% at 100% 0%, rgba(168, 85, 247, 0.12), transparent 60%), linear-gradient(160deg, var(--accent-dim) 0%, var(--surface) 55%);
+  border-color: var(--border-accent);
+}
+.home-ia__text { display: flex; flex-direction: column; gap: var(--sp-3); }
+.home-ia .home-feat__title { font-family: var(--font-cinzel), serif; font-size: var(--fs-28); font-weight: 700; }
+.home-ia .home-feat__desc { font-size: var(--fs-16); max-width: 46ch; }
+.home-ia__uses { list-style: none; display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); margin-top: var(--sp-2); }
+.home-ia__uses li { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-14); color: var(--text); }
+.home-ia__uses svg { color: var(--accent-light); }
+.home-ia__mock {
+  display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-6); border-radius: var(--r-lg);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent), var(--bg-alt); border: 1px solid var(--border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 24px 50px -24px rgba(0, 0, 0, 0.8);
+}
+.home-ia__label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-subtle); margin-top: var(--sp-2); }
+.home-ia__label:first-child { margin-top: 0; }
+.home-ia__pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.home-ia__pill { padding: 4px 12px; border-radius: var(--radius-full); font-size: var(--fs-13); color: var(--text-muted); border: 1px solid var(--border); background: var(--surface-2); }
+.home-ia__pill--on { color: var(--accent-light); border-color: var(--accent); background: var(--accent-dim); box-shadow: 0 0 14px -4px var(--accent-glow); }
+.home-ia__key {
+  display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 14px; border-radius: var(--r-md);
+  font-family: ui-monospace, monospace; font-size: var(--fs-13); color: var(--text-muted);
+  background: var(--surface-2); border: 1px solid var(--border-accent);
+}
+.home-ia__key span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-ia__key svg { flex: none; color: var(--text-subtle); }
+.home-ia__status { display: flex; align-items: center; gap: 8px; font-size: var(--fs-12); color: var(--green); }
+.home-ia__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px var(--green-dim); animation: ia-live-home 2s ease-in-out infinite; }
+@keyframes ia-live-home { 50% { box-shadow: 0 0 0 6px rgba(74, 222, 128, 0.05); } }
+.home-ia__out { margin-top: var(--sp-2); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md); background: var(--surface); border-left: 2px solid var(--accent); }
+.home-ia__out p { margin-top: 4px; font-size: var(--fs-13); line-height: 1.6; color: var(--text-muted); font-style: italic; }
+@media (max-width: 900px) { .home-ia { grid-template-columns: minmax(0, 1fr); padding: var(--sp-6); } }
+@media (prefers-reduced-motion: reduce) {
+  .hv__die, .hv__die--rolling, .reel--land, .reel__strip, .hv__card--spin, .home-ia__dot { animation: none; }
+  .d6 { transition: none; }
+}

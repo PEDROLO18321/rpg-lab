@@ -1,5 +1,6 @@
 "use client";
 
+import { WizardShell } from "@/components/creation/WizardShell";
 import "../tormenta-responsive.css";
 import { useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -170,142 +171,102 @@ export function CharacterWizard() {
     }
   }
 
-  const progress = ((step + 1) / STEPS.length) * 100;
   const stepId = STEPS[step].id;
 
   return (
-    <div style={{ minHeight: "100vh", background: "transparent", display: "flex", flexDirection: "column" }}>
-      <header style={{ position: "sticky", top: 0, zIndex: 50, borderBottom: "1px solid var(--border)", background: "rgba(7,9,15,0.90)", backdropFilter: "blur(20px)" }}>
-        <div className="tm-wizard-header-inner" style={{ maxWidth: 900, margin: "0 auto", padding: "0 24px", height: 56, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <button onClick={() => router.back()} style={{ background: "none", border: "none", color: "var(--text-muted)", fontSize: "0.82rem", cursor: "pointer", display: "flex", alignItems: "center", gap: 5, padding: 0 }}>
-            ← Cancelar
-          </button>
-          <span className="tm-wizard-header-title" style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "0.88rem", fontWeight: 700, color: "var(--text)" }}>
-            Novo Herói · Tormenta 20
-          </span>
-          <span style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>{step + 1}/{STEPS.length}</span>
-        </div>
-        <div style={{ height: 2, background: "var(--border)" }}>
-          <div style={{ height: "100%", width: `${progress}%`, background: `linear-gradient(90deg, ${ACCENT_LIGHT}, ${ACCENT})`, transition: "width 0.4s ease" }} />
-        </div>
-      </header>
-
-      <div style={{ borderBottom: "1px solid var(--border)", background: "var(--surface)", overflowX: "auto" }}>
-        <div style={{ maxWidth: 900, margin: "0 auto", padding: "0 24px", display: "flex", gap: 0 }}>
-          {STEPS.map((s, i) => {
-            const done = i < step;
-            const current = i === step;
-            return (
-              <button key={s.id} onClick={() => i < step && setStep(i)} disabled={i > step}
-                style={{ padding: "12px 16px", background: "none", border: "none", borderBottom: current ? `2px solid ${ACCENT}` : "2px solid transparent", color: current ? ACCENT_LIGHT : done ? "var(--text-muted)" : "var(--text-subtle)", fontSize: "0.78rem", fontWeight: current ? 700 : 500, cursor: i <= step ? "pointer" : "default", whiteSpace: "nowrap", transition: "color 0.2s", display: "flex", alignItems: "center", gap: 6 }}>
-                {done && <span style={{ color: ACCENT_LIGHT, fontSize: "0.7rem" }}>✓</span>}
-                {s.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <main id="conteudo" style={{ flex: 1, maxWidth: 900, width: "100%", margin: "0 auto", padding: "40px clamp(16px, 4vw, 24px) 100px", boxSizing: "border-box", minWidth: 0 }}>
-        {stepId === "race" && (
-          <StepRace
-            raceId={data.raceId ?? null}
-            raceVariantId={data.raceVariantId ?? null}
-            racialAttrChoices={data.racialAttrChoices ?? []}
-            raceOption={data.raceOption ?? null}
-            raceSize={data.raceSize ?? null}
-            raceTraitPicks={data.raceTraitPicks ?? {}}
-            charName={data.charName ?? ""}
-            onChange={patch}
-          />
-        )}
-        {stepId === "class" && (
-          <StepClass
-            classId={data.classId ?? null}
-            pathId={data.pathId ?? null}
-            schoolsChosen={data.schoolsChosen ?? []}
-            onChange={patch}
-          />
-        )}
-        {stepId === "god" && (
-          <StepGod
-            raceId={data.raceId ?? null}
-            classId={data.classId ?? null}
-            godId={data.godId ?? null}
-            grantedPowerChoices={data.grantedPowerChoices ?? []}
-            onChange={patch}
-          />
-        )}
-        {stepId === "origin" && (
-          <StepOrigin
-            originId={data.originId ?? null}
-            originSkillChoices={data.originSkillChoices ?? []}
-            originPowerChoices={data.originPowerChoices ?? []}
-            classFixedSkills={cls ? cls.skillsFixed.filter((f) => !f.includes("|")) : []}
-            noOrigin={!!race?.noOrigin}
-            onChange={patch}
-          />
-        )}
-        {stepId === "attrs" && (
-          <StepAttrs
-            attrMethod={data.attrMethod ?? "pontos"}
-            attrBases={data.attrBases ?? DEFAULT_ATTRS}
-            attrRolls={data.attrRolls ?? []}
-            attrRollAssign={data.attrRollAssign ?? {}}
-            finalAttrs={finalAttrs}
-            classId={data.classId ?? null}
-            classFixedChoice={data.classFixedChoice ?? {}}
-            classSkillChoices={data.classSkillChoices ?? []}
-            originSkillChoices={data.originSkillChoices ?? []}
-            intBonusSkillChoices={data.intBonusSkillChoices ?? []}
-            resolvedClassFixed={resolvedClassFixed}
-            onChange={patch}
-          />
-        )}
-        {stepId === "spells" && (
-          <StepSpells
-            classId={data.classId ?? null}
-            pathId={data.pathId ?? null}
-            schoolsChosen={data.schoolsChosen ?? []}
-            selectedSpells={data.selectedSpells ?? []}
-            onChange={patch}
-          />
-        )}
-        {stepId === "equipment" && (
-          <StepEquipment
-            classId={data.classId ?? null}
-            weaponId={data.weaponId ?? null}
-            armorId={data.armorId ?? null}
-            shieldId={data.shieldId ?? null}
-            onChange={patch}
-          />
-        )}
-        {stepId === "desc" && (
-          <StepDesc desc={data.desc ?? {}} onChange={patch} />
-        )}
-        {stepId === "review" && (
-          <StepReview data={data} />
-        )}
-      </main>
-
-      <div style={{ position: "fixed", bottom: 0, left: 0, right: 0, borderTop: "1px solid var(--border)", background: "rgba(7,9,15,0.95)", backdropFilter: "blur(20px)", padding: "16px clamp(12px, 4vw, 24px)", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, zIndex: 40 }}>
-        <button onClick={back} disabled={step === 0} style={{ padding: "10px 24px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: step === 0 ? "var(--text-subtle)" : "var(--text)", fontSize: "0.86rem", fontWeight: 600, cursor: step === 0 ? "default" : "pointer" }}>
-          ← Anterior
-        </button>
-
-        {step < STEPS.length - 1 ? (
-          <button onClick={next} disabled={!canAdvance} style={{ padding: "10px 28px", background: canAdvance ? `linear-gradient(135deg, ${ACCENT_LIGHT} 0%, ${ACCENT} 100%)` : "var(--surface-2)", border: "none", borderRadius: "var(--radius)", color: canAdvance ? "#fff" : "var(--text-subtle)", fontSize: "0.86rem", fontWeight: 700, cursor: canAdvance ? "pointer" : "default", boxShadow: canAdvance ? `0 0 20px ${ACCENT_DIM}` : "none" }}>
-            Próximo →
-          </button>
-        ) : (
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6 }}>
-            {saveError && <p style={{ fontSize: "0.75rem", color: "#f87171", margin: 0 }}>{saveError}</p>}
-            <button onClick={finish} disabled={saving} style={{ padding: "10px 28px", background: `linear-gradient(135deg, ${ACCENT_LIGHT} 0%, ${ACCENT} 100%)`, border: "none", borderRadius: "var(--radius)", color: "#fff", fontSize: "0.86rem", fontWeight: 700, cursor: saving ? "wait" : "pointer", boxShadow: `0 0 20px ${ACCENT_DIM}` }}>
-              {saving ? "Salvando…" : "Criar Herói"}
-            </button>
-          </div>
-        )}
-      </div>
-    </div>
+    <WizardShell
+      system="tormenta"
+      title="Novo Herói"
+      steps={STEPS}
+      step={step}
+      onStep={setStep}
+      canAdvance={canAdvance}
+      onBack={back}
+      onNext={next}
+      finishLabel="Criar Herói"
+      saving={saving}
+      saveError={saveError}
+      onFinish={finish}
+    >
+      {stepId === "race" && (
+        <StepRace
+          raceId={data.raceId ?? null}
+          raceVariantId={data.raceVariantId ?? null}
+          racialAttrChoices={data.racialAttrChoices ?? []}
+          raceOption={data.raceOption ?? null}
+          raceSize={data.raceSize ?? null}
+          raceTraitPicks={data.raceTraitPicks ?? {}}
+          charName={data.charName ?? ""}
+          onChange={patch}
+        />
+      )}
+      {stepId === "class" && (
+        <StepClass
+          classId={data.classId ?? null}
+          pathId={data.pathId ?? null}
+          schoolsChosen={data.schoolsChosen ?? []}
+          onChange={patch}
+        />
+      )}
+      {stepId === "god" && (
+        <StepGod
+          raceId={data.raceId ?? null}
+          classId={data.classId ?? null}
+          godId={data.godId ?? null}
+          grantedPowerChoices={data.grantedPowerChoices ?? []}
+          onChange={patch}
+        />
+      )}
+      {stepId === "origin" && (
+        <StepOrigin
+          originId={data.originId ?? null}
+          originSkillChoices={data.originSkillChoices ?? []}
+          originPowerChoices={data.originPowerChoices ?? []}
+          classFixedSkills={cls ? cls.skillsFixed.filter((f) => !f.includes("|")) : []}
+          noOrigin={!!race?.noOrigin}
+          onChange={patch}
+        />
+      )}
+      {stepId === "attrs" && (
+        <StepAttrs
+          attrMethod={data.attrMethod ?? "pontos"}
+          attrBases={data.attrBases ?? DEFAULT_ATTRS}
+          attrRolls={data.attrRolls ?? []}
+          attrRollAssign={data.attrRollAssign ?? {}}
+          finalAttrs={finalAttrs}
+          classId={data.classId ?? null}
+          classFixedChoice={data.classFixedChoice ?? {}}
+          classSkillChoices={data.classSkillChoices ?? []}
+          originSkillChoices={data.originSkillChoices ?? []}
+          intBonusSkillChoices={data.intBonusSkillChoices ?? []}
+          resolvedClassFixed={resolvedClassFixed}
+          onChange={patch}
+        />
+      )}
+      {stepId === "spells" && (
+        <StepSpells
+          classId={data.classId ?? null}
+          pathId={data.pathId ?? null}
+          schoolsChosen={data.schoolsChosen ?? []}
+          selectedSpells={data.selectedSpells ?? []}
+          onChange={patch}
+        />
+      )}
+      {stepId === "equipment" && (
+        <StepEquipment
+          classId={data.classId ?? null}
+          weaponId={data.weaponId ?? null}
+          armorId={data.armorId ?? null}
+          shieldId={data.shieldId ?? null}
+          onChange={patch}
+        />
+      )}
+      {stepId === "desc" && (
+        <StepDesc desc={data.desc ?? {}} onChange={patch} />
+      )}
+      {stepId === "review" && (
+        <StepReview data={data} />
+      )}
+    </WizardShell>
   );
 }

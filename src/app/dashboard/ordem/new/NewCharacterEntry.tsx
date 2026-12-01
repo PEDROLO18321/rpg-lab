@@ -7,8 +7,6 @@ import { AutoGenerateForm } from "./AutoGenerateForm";
 import { ImportJsonForm } from "@/components/dashboard/ImportJsonForm";
 
 
-const ACCENT = "#ffffff";
-
 const MODES = [
   {
     id: "manual" as const,
@@ -63,7 +61,7 @@ export function NewCharacterEntry() {
         expectedFormat="rpglab.ordem.v1"
         importUrl="/api/ordem/characters/import"
         redirectBase="/dashboard/ordem"
-        accent={ACCENT}
+        system="ordem"
         onBack={() => setMode("choice")}
       />
     );

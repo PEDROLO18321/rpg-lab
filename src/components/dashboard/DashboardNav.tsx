@@ -4,6 +4,7 @@ import Link from "next/link";
 import { signOut } from "next-auth/react";
 import { useEffect, useRef, useState } from "react";
 import { ShareSheetButton } from "@/components/party/ShareSheetButton";
+import { useScrolled } from "@/components/ui/useScrolled";
 
 interface Props {
   userName: string;
@@ -21,6 +22,7 @@ interface Props {
 export function DashboardNav({ userName, systemName, systemHref, backLabel, accentColor, onExportPdf, shareCharacterId }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const scrolled = useScrolled();
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -40,20 +42,23 @@ export function DashboardNav({ userName, systemName, systemHref, backLabel, acce
         position: "sticky",
         top: 0,
         zIndex: 50,
-        borderBottom: "1px solid var(--border)",
-        background: "rgba(7,9,15,0.88)",
-        backdropFilter: "blur(20px)",
-        WebkitBackdropFilter: "blur(20px)",
-        boxShadow: "0 10px 30px -18px rgba(0,0,0,0.9)",
+        // Transparente no topo, como a barra da home; vidro só depois de rolar.
+        borderBottom: `1px solid ${scrolled ? "var(--border)" : "transparent"}`,
+        background: scrolled ? "rgba(7,9,15,0.9)" : "transparent",
+        backdropFilter: scrolled ? "blur(20px)" : "none",
+        WebkitBackdropFilter: scrolled ? "blur(20px)" : "none",
+        boxShadow: scrolled ? "0 10px 30px -18px rgba(0,0,0,0.9)" : "none",
+        transition: "background 0.3s, border-color 0.3s, box-shadow 0.3s",
       }}
     >
-      {/* Fio de luz na cor do sistema sob a barra. */}
+      {/* Fio de luz na cor do sistema sob a barra (só com a barra em vidro). */}
       <div
         aria-hidden
         style={{
           position: "absolute", left: 0, right: 0, bottom: -1, height: 1, pointerEvents: "none",
           background: `linear-gradient(90deg, transparent 10%, ${accentColor ?? "var(--accent)"}, transparent 90%)`,
-          opacity: 0.55,
+          opacity: scrolled ? 0.55 : 0,
+          transition: "opacity 0.3s",
         }}
       />
       <div

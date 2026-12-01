@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { OrdemWizardData } from "../CharacterWizard";
 import { Intro } from "./StepAttrs";
 import {
@@ -16,7 +16,8 @@ import {
   type ConfiguredItem,
 } from "@/lib/ordem/modifications";
 
-const BORD_SEL = "rgba(255,255,255,0.55)";
+import "./ordem-steps.css";
+
 const ROMAN = ["0", "I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 const PATENTE = "recruta"; // nível 1
 const roman = (n: number) => ROMAN[n] ?? String(n);
@@ -183,45 +184,36 @@ export function StepEquipment({ data, onChange }: Props) {
   const groups: GeneralGroup[] = ["acessorio", "explosivo", "operacional", "paranormal", "artefato"];
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 26 }}>
+    <div className="wz-stack">
       <Intro
         title="Equipamento & Identidade"
         text="Como recruta (nível 1), você libera itens de categoria 0 à vontade e até 2 de categoria I. Cada modificação sobe a categoria do item em I; maldições sobem +II (a primeira) e +I (demais). Respeite a capacidade de carga."
       />
 
       {/* Resumo de carga + categorias (sticky) */}
-      <div
-        style={{
-          position: "sticky", top: 64, zIndex: 5,
-          display: "flex", flexWrap: "wrap", gap: 16, alignItems: "center",
-          padding: "14px 18px",
-          background: "rgba(10,12,18,0.92)", backdropFilter: "blur(12px)",
-          border: `1px solid ${load.overCap ? "rgba(220,60,60,0.5)" : load.overloaded ? "rgba(224,132,60,0.5)" : "rgba(255,255,255,0.18)"}`,
-          borderRadius: "var(--radius-lg)",
-        }}
-      >
-        <div style={{ flex: 1, minWidth: 200 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
-            <span style={{ fontSize: "0.74rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>Carga</span>
-            <span style={{ fontSize: "0.82rem", fontWeight: 800, color: load.overCap ? "#e0843c" : "#ffffff" }}>
+      <div className="os-load" data-state={load.overCap ? "over" : load.overloaded ? "heavy" : undefined}>
+        <div className="os-load__main">
+          <div className="os-load__top">
+            <span className="os-load__k">Carga</span>
+            <span className="os-load__v" data-warn={load.overCap ? "" : undefined}>
               {load.used} / {load.capacity} esp{load.overloaded && !load.overCap ? " · sobrecarregado" : ""}
             </span>
           </div>
-          <div style={{ height: 6, borderRadius: 3, background: "var(--surface-2)", overflow: "hidden" }}>
-            <div style={{ height: "100%", width: `${Math.min(100, (load.used / Math.max(1, load.capacity)) * 100)}%`, background: load.overloaded ? "#e0843c" : "#ffffff", transition: "width 0.25s" }} />
+          <div className="os-load__bar">
+            <div className="os-load__fill" data-warn={load.overloaded ? "" : undefined} style={{ width: `${Math.min(100, (load.used / Math.max(1, load.capacity)) * 100)}%` }} />
           </div>
-          <p style={{ fontSize: "0.66rem", color: "var(--text-subtle)", marginTop: 4 }}>
+          <p className="os-load__hint">
             Capacidade 5×Força{bonusSpaces ? ` +${bonusSpaces}` : ""} · teto {load.hardCap}. Sobrecarga: −5 Defesa, −3m, −5 perícias de carga.
           </p>
         </div>
-        <div style={{ textAlign: "center", padding: "6px 14px", background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.16)", borderRadius: "var(--radius)" }}>
-          <p style={{ fontSize: "0.64rem", color: "var(--text-subtle)", fontWeight: 700, textTransform: "uppercase" }}>Categoria I</p>
-          <p style={{ fontSize: "1.05rem", fontWeight: 800, color: catCount(1) >= catILimit ? "#e0843c" : "#ffffff" }}>{catCount(1)}/{catILimit}</p>
+        <div className="wz-stat wz-stat--accent" style={{ alignItems: "center", textAlign: "center" }}>
+          <span className="wz-stat__k">Categoria I</span>
+          <span className="wz-stat__v" style={catCount(1) >= catILimit ? { color: "#e0843c" } : undefined}>{catCount(1)}/{catILimit}</span>
         </div>
       </div>
 
       {load.overloaded && (
-        <p style={{ fontSize: "0.78rem", color: "#e0843c", marginTop: -12 }}>
+        <p className="os-warn">
           {load.overCap ? "Acima do teto de carga — remova itens para continuar." : "Sobrecarregado: aplicará −5 em Defesa, −3m de deslocamento e −5 em perícias de carga."}
         </p>
       )}
@@ -229,7 +221,7 @@ export function StepEquipment({ data, onChange }: Props) {
       {/* Armas */}
       <Section title="Armas" caption={<><span style={{ color: "#e0843c", fontWeight: 700 }}>−5</span> = arma fora da proficiência da classe. Clique em <b>Modificar</b> para aplicar modificações e maldições.</>}>
         {profs.map((prof) => (
-          <div key={prof} style={{ marginBottom: 12 }}>
+          <div key={prof} className="os-group">
             <GroupLabel>{PROF_LABEL[prof]}</GroupLabel>
             <Grid>
               {WEAPONS.filter((w) => w.prof === prof).map((w) => {
@@ -246,7 +238,7 @@ export function StepEquipment({ data, onChange }: Props) {
                     blocked={block}
                     onClick={() => toggle("weapons", w.id, w.category, w.spaces)}
                     title={w.name}
-                    titleExtra={!proficient ? <span style={{ fontSize: "0.62rem", color: "#e0843c", fontWeight: 700, marginLeft: 6 }}>−5</span> : null}
+                    titleExtra={!proficient ? <span className="os-item__penalty">−5</span> : null}
                     sub={`${w.damage} · ${DAMAGE_TYPE_LABEL[w.type]} · crít ${w.crit}${w.range ? ` · ${w.range}` : ""}`}
                     category={effCat}
                     baseCategory={w.category}
@@ -333,7 +325,7 @@ export function StepEquipment({ data, onChange }: Props) {
       {/* Itens Gerais */}
       <Section title="Itens Gerais" caption={<>Apenas <b>acessórios</b> (utensílio, vestimenta…) aceitam modificações e maldições.</>}>
         {groups.map((g) => (
-          <div key={g} style={{ marginBottom: 12 }}>
+          <div key={g} className="os-group">
             <GroupLabel>{GENERAL_GROUP_LABEL[g]}</GroupLabel>
             <Grid>
               {GENERAL_ITEMS.filter((it) => it.group === g).map((it) => {
@@ -386,7 +378,7 @@ export function StepEquipment({ data, onChange }: Props) {
 
       {/* Identidade */}
       <Section title="Identidade (opcional)">
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        <div className="wz-card">
           <Field label="Aparência" value={data.background.appearance} onChange={(v) => onChange({ background: { ...data.background, appearance: v } })} placeholder="Como o agente se parece?" />
           <Field label="Personalidade" value={data.background.personality} onChange={(v) => onChange({ background: { ...data.background, personality: v } })} placeholder="Traços marcantes, manias, valores…" />
           <Field label="História" value={data.background.history} onChange={(v) => onChange({ background: { ...data.background, history: v } })} placeholder="O que aconteceu antes da Ordem?" textarea />
@@ -402,21 +394,20 @@ export function StepEquipment({ data, onChange }: Props) {
 function Section({ title, caption, children }: { title: string; caption?: React.ReactNode; children: React.ReactNode }) {
   return (
     <div>
-      <h3 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", marginBottom: caption ? 4 : 12 }}>{title}</h3>
-      {caption && <p style={{ fontSize: "0.74rem", color: "var(--text-subtle)", marginBottom: 12 }}>{caption}</p>}
+      <h3 className="os-section__title">{title}</h3>
+      {caption && <p className="os-section__cap">{caption}</p>}
+      {!caption && <div style={{ height: 12 }} />}
       {children}
     </div>
   );
 }
 
 function GroupLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <p style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 8 }}>{children}</p>
-  );
+  return <p className="wz-label">{children}</p>;
 }
 
 function Grid({ children }: { children: React.ReactNode }) {
-  return <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 8 }}>{children}</div>;
+  return <div className="os-items">{children}</div>;
 }
 
 function ItemBtn({
@@ -438,51 +429,30 @@ function ItemBtn({
   const disabled = !!blocked && !selected;
   const bumped = category !== baseCategory;
   return (
-    <div
-      style={{
-        textAlign: "left", padding: "10px 12px",
-        background: selected ? "rgba(255,255,255,0.12)" : "var(--surface)",
-        border: `1px solid ${selected ? BORD_SEL : "var(--border)"}`,
-        borderRadius: "var(--radius-lg)",
-        opacity: disabled ? 0.45 : 1,
-        transition: "all 0.12s",
-        display: "flex", flexDirection: "column", gap: 4,
-      }}
-    >
+    <div className="os-item" data-selected={selected ? "" : undefined} data-disabled={disabled ? "" : undefined}>
       <button
+        type="button"
+        className="os-item__main"
         onClick={onClick}
         disabled={disabled}
+        aria-pressed={selected}
         title={blocked ?? undefined}
-        style={{
-          all: "unset", cursor: disabled ? "not-allowed" : "pointer",
-          display: "flex", flexDirection: "column", gap: 4,
-        }}
       >
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
-          <span style={{ fontSize: "0.84rem", fontWeight: 600, color: selected ? "#ffffff" : "var(--text)" }}>
+        <span className="os-item__top">
+          <span className="os-item__name">
             {title}{titleExtra}
           </span>
-          <span style={{ display: "flex", gap: 4, flexShrink: 0 }}>
+          <span className="os-item__tags">
             <Tag highlight={bumped}>Cat {roman(category)}</Tag>
             <Tag>{spaces} esp</Tag>
           </span>
-        </div>
-        <span style={{ fontSize: "0.68rem", color: "var(--text-subtle)", lineHeight: 1.45 }}>
+        </span>
+        <span className="os-item__sub">
           {blocked && !selected ? blocked : sub}
         </span>
       </button>
       {selected && onModify && (
-        <button
-          onClick={onModify}
-          style={{
-            marginTop: 4, alignSelf: "flex-start",
-            fontSize: "0.66rem", fontWeight: 700,
-            padding: "3px 9px", borderRadius: "var(--radius-full)",
-            background: editing ? "rgba(255,255,255,0.16)" : "rgba(255,255,255,0.05)",
-            border: "1px solid rgba(255,255,255,0.2)",
-            color: "#ffffff", cursor: "pointer",
-          }}
-        >
+        <button type="button" className="os-item__mod" onClick={onModify} aria-expanded={!!editing}>
           {editing ? "Fechar" : modCount > 0 ? `Modificações (${modCount})` : "Modificar"}
         </button>
       )}
@@ -511,51 +481,45 @@ function ModPanel({
   addCurseBlocked: string | null; // motivo p/ não poder adicionar mais 1 maldição
 }) {
   return (
-    <div style={{
-      marginTop: 10, padding: "14px 16px",
-      background: "rgba(255,255,255,0.04)",
-      border: "1px solid rgba(255,255,255,0.2)",
-      borderRadius: "var(--radius-lg)",
-    }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-        <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "#ffffff" }}>Modificar · {title}</span>
-        <span style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>
-          Categoria {roman(baseCat)} → <b style={{ color: effCat !== baseCat ? "#e0843c" : "#ffffff" }}>{roman(effCat)}</b>
+    <div className="os-modpanel">
+      <div className="os-modpanel__head">
+        <span className="os-modpanel__title">Modificar · {title}</span>
+        <span className="os-modpanel__cat">
+          Categoria {roman(baseCat)} → <b data-bump={effCat !== baseCat ? "" : undefined}>{roman(effCat)}</b>
         </span>
       </div>
 
       {(addModBlocked || addCurseBlocked) && (
-        <p style={{ fontSize: "0.68rem", color: "#e0843c", marginBottom: 10 }}>
+        <p className="os-modpanel__warn">
           {addModBlocked ?? addCurseBlocked} — remova uma modificação ou suba de patente para aplicar mais.
         </p>
       )}
 
-      <GroupLabel>Modificações (+I cada)</GroupLabel>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 6, marginBottom: 12 }}>
+      <p className="os-subtle-label">Modificações (+I cada)</p>
+      <div className="os-modgrid">
         {mods.map((m) => {
           const on = selMods.includes(m.id);
           const disabled = !on && !!addModBlocked;
           return (
-            <button key={m.id} onClick={() => onToggleMod(m.id)} disabled={disabled} title={disabled ? addModBlocked! : m.effect}
-              style={chipStyle(on, "rgba(255,255,255,0.55)", disabled)}>
-              <span style={{ fontWeight: 700, fontSize: "0.74rem" }}>{m.name}</span>
-              <span style={{ fontSize: "0.64rem", color: "var(--text-subtle)", lineHeight: 1.35 }}>{m.effect}</span>
+            <button key={m.id} type="button" className="os-mod" aria-pressed={on} onClick={() => onToggleMod(m.id)} disabled={disabled} title={disabled ? addModBlocked! : m.effect}>
+              <span className="os-mod__name">{m.name}</span>
+              <span className="os-mod__fx">{m.effect}</span>
             </button>
           );
         })}
       </div>
 
-      <GroupLabel>Maldições (1ª +II, demais +I)</GroupLabel>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 6 }}>
+      <p className="os-subtle-label">Maldições (1ª +II, demais +I)</p>
+      <div className="os-modgrid">
         {curses.map((c) => {
           const on = selCurses.includes(c.id);
           const col = ELEM_COLOR[c.element] ?? "#ffffff";
           const disabled = !on && !!addCurseBlocked;
           return (
-            <button key={c.id} onClick={() => onToggleCurse(c.id)} disabled={disabled} title={disabled ? addCurseBlocked! : c.effect}
-              style={chipStyle(on, col, disabled)}>
-              <span style={{ fontWeight: 700, fontSize: "0.74rem", color: on ? "#ffffff" : col }}>{c.name} <span style={{ fontSize: "0.6rem", color: col }}>· {c.element}</span></span>
-              <span style={{ fontSize: "0.64rem", color: "var(--text-subtle)", lineHeight: 1.35 }}>{c.effect}</span>
+            <button key={c.id} type="button" className="os-mod" aria-pressed={on} onClick={() => onToggleCurse(c.id)} disabled={disabled} title={disabled ? addCurseBlocked! : c.effect}
+              style={{ "--os-mod": col } as React.CSSProperties}>
+              <span className="os-mod__name" style={{ color: on ? "var(--text)" : col }}>{c.name} <span className="os-mod__el">· {c.element}</span></span>
+              <span className="os-mod__fx">{c.effect}</span>
             </button>
           );
         })}
@@ -564,24 +528,8 @@ function ModPanel({
   );
 }
 
-function chipStyle(on: boolean, accent: string, disabled = false): React.CSSProperties {
-  return {
-    textAlign: "left", display: "flex", flexDirection: "column", gap: 2,
-    padding: "8px 10px", borderRadius: "var(--radius)",
-    background: on ? "rgba(255,255,255,0.12)" : "var(--surface)",
-    border: `1px solid ${on ? accent : "var(--border)"}`,
-    cursor: disabled ? "not-allowed" : "pointer",
-    opacity: disabled ? 0.4 : 1,
-    transition: "all 0.12s",
-  };
-}
-
 function Tag({ children, highlight }: { children: React.ReactNode; highlight?: boolean }) {
-  return (
-    <span style={{ fontSize: "0.6rem", fontWeight: 700, padding: "1px 6px", borderRadius: "var(--radius-full)", background: highlight ? "rgba(224,132,60,0.18)" : "rgba(255,255,255,0.07)", border: `1px solid ${highlight ? "rgba(224,132,60,0.5)" : "rgba(255,255,255,0.14)"}`, color: highlight ? "#e0843c" : "var(--text-muted)", whiteSpace: "nowrap" }}>
-      {children}
-    </span>
-  );
+  return <span className={`wz-tag${highlight ? " wz-tag--bump" : ""}`}>{children}</span>;
 }
 
 function Field({
@@ -589,19 +537,14 @@ function Field({
 }: {
   label: string; value: string; onChange: (v: string) => void; placeholder?: string; textarea?: boolean;
 }) {
-  const common = {
-    width: "100%", padding: "10px 13px",
-    background: "var(--surface)", border: "1px solid var(--border)",
-    borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.86rem",
-    fontFamily: "inherit", resize: "vertical" as const,
-  };
+  const id = useId();
   return (
-    <div>
-      <label style={{ display: "block", fontSize: "0.76rem", fontWeight: 600, color: "var(--text-muted)", marginBottom: 6 }}>{label}</label>
+    <div className="os-field">
+      <label htmlFor={id} className="os-field__k">{label}</label>
       {textarea ? (
-        <textarea value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} rows={3} style={common} />
+        <textarea id={id} className="ui-input" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} rows={3} style={{ padding: "12px 16px", minHeight: 96, resize: "vertical" }} />
       ) : (
-        <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} style={common} />
+        <input id={id} className="ui-input" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} />
       )}
     </div>
   );

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useRef } from "react";
-import Image, { StaticImageData } from "next/image";
 import { RACES, ABILITY_LABELS, formatBonuses } from "@/lib/dnd/races";
 import type { Race, Subrace, AbilityKey } from "@/lib/dnd/races";
 import { ALL_SKILLS } from "@/lib/dnd/skillsData";
@@ -9,17 +8,10 @@ import type { WizardData } from "../CharacterWizard";
 import { Tilt3D } from "@/components/ui/Tilt3D";
 import { RaceMorphSlot } from "@/components/three/RaceMorph";
 import { smoothScrollTo } from "@/lib/smoothScroll";
+import { StepHeading } from "@/components/creation/WizardShell";
+import { Button } from "@/components/ui/Button";
 import "../../dnd-responsive.css";
-
-import imgAnao       from "@/assets/D&D-Racas/Anoes.webp";
-import imgElfo       from "@/assets/D&D-Racas/Elfos.webp";
-import imgHalfling   from "@/assets/D&D-Racas/Halflings.webp";
-import imgHumano     from "@/assets/D&D-Racas/Humanos.webp";
-import imgDraconato  from "@/assets/D&D-Racas/Draconatos.webp";
-import imgGnomo      from "@/assets/D&D-Racas/Gnomos.webp";
-import imgMeioElfo   from "@/assets/D&D-Racas/Meio-Elfos.webp";
-import imgMeioOrc    from "@/assets/D&D-Racas/Meio-Orcs.webp";
-import imgTiefling   from "@/assets/D&D-Racas/Tiefling.webp";
+import "./dnd-steps-a.css";
 
 const ABILITY_KEYS: AbilityKey[] = ["str", "dex", "con", "int", "wis", "cha"];
 
@@ -29,48 +21,21 @@ function pickRandom<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
-/** Retrato 2D padrão do card de raça (e fallback do avatar 3D). */
-function RaceImageBox({ id, name, size, selected }: { id: string; name: string; size: number; selected: boolean }) {
+/** Monograma da raça: fallback do blob 3D (mobile) e cabeçalho do painel. */
+function RaceImageBox({ name, size, selected }: { name: string; size: number; selected: boolean }) {
+  const words = name.split(/[\s-]+/).filter(Boolean);
+  const initials = (words.length > 1 ? words.map((w) => w[0]).join("") : name.slice(0, 2)).toUpperCase();
   return (
-    <div
-      style={{
-        width: size,
-        height: size,
-        borderRadius: "var(--radius-lg)",
-        overflow: "hidden",
-        position: "relative",
-        flexShrink: 0,
-        border: `1px solid ${selected ? "var(--accent)" : "var(--border)"}`,
-      }}
+    <span
+      className="wz-crest"
+      data-on={selected || undefined}
+      style={{ width: size, height: size, fontSize: Math.round(size * 0.3) }}
+      aria-hidden
     >
-      {RACE_IMAGES[id] ? (
-        <Image
-          src={RACE_IMAGES[id]}
-          alt={name}
-          fill
-          style={{ objectFit: "cover" }}
-          sizes={`${size}px`}
-        />
-      ) : (
-        <span style={{ fontSize: "0.7rem", fontWeight: 700, lineHeight: `${size}px`, display: "block", textAlign: "center", color: "var(--accent-light)" }}>
-          {name.slice(0, 3).toUpperCase()}
-        </span>
-      )}
-    </div>
+      {initials}
+    </span>
   );
 }
-
-const RACE_IMAGES: Record<string, StaticImageData> = {
-  "anao":      imgAnao,
-  "elfo":      imgElfo,
-  "halfling":  imgHalfling,
-  "humano":    imgHumano,
-  "draconato": imgDraconato,
-  "gnomo":     imgGnomo,
-  "meio-elfo": imgMeioElfo,
-  "meio-orc":  imgMeioOrc,
-  "tiefling":  imgTiefling,
-};
 
 // Idade adulta e longevidade por raça (Livro do Jogador, seção "Idade" de cada raça)
 const RACE_AGE: Record<string, { maturity: string; lifespan: string }> = {
@@ -121,99 +86,51 @@ export function StepRace({ selected, selectedSubrace, charName, racialAbilityBon
     onChange({ charName: pick });
   }
 
+  const nameBtnRow = (names: string[], onPick: (n: string) => void) => (
+    <div className="wz-chips">
+      {names.map((n) => (
+        <button key={n} type="button" className="wz-chip wz-chip--sm" onClick={() => onPick(n)}>
+          {n}
+        </button>
+      ))}
+    </div>
+  );
+
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 32 }}>
-      {/* Heading */}
-      <div>
-        <span className="section-label" style={{ display: "block", marginBottom: 6 }}>
-          Passo 1 · Raça
-        </span>
-        <h2
-          style={{
-            fontFamily: "var(--font-cinzel), serif",
-            fontSize: "clamp(1.2rem, 2.5vw, 1.6rem)",
-            fontWeight: 700,
-            color: "var(--text)",
-            lineHeight: 1.2,
-          }}
-        >
-          Escolha a <span className="text-gold">Raça</span> do seu personagem
-        </h2>
-        <p style={{ marginTop: 8, fontSize: "0.85rem", color: "var(--text-muted)", lineHeight: 1.6 }}>
-          A raça define sua herança, bônus de atributos e traços inatos.
-        </p>
-      </div>
+    <div className="wz-stack">
+      <StepHeading
+        kicker="Passo 1 · Raça"
+        title={<>Escolha a <em>Raça</em> do seu personagem</>}
+        lead="A raça define sua herança, bônus de atributos e traços inatos."
+      />
 
       {/* Race grid */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))",
-          gap: 12,
-        }}
-      >
+      <div className="wz-grid" style={{ "--wz-min": "150px" } as React.CSSProperties}>
         {RACES.map((r) => {
           const isSelected = selected === r.id;
           const isHovered  = hoveredRace === r.id;
           return (
             <Tilt3D key={r.id}>
-            <button
-              onClick={() => selectRace(r.id)}
-              onMouseEnter={() => setHoveredRace(r.id)}
-              onMouseLeave={() => setHoveredRace(null)}
-              style={{
-                width: "100%",
-                height: "100%",
-                background: isSelected ? "var(--accent-dim)" : "var(--surface)",
-                border: `1px solid ${isSelected ? "var(--accent)" : isHovered ? "rgba(201,148,31,0.3)" : "var(--border)"}`,
-                borderRadius: "var(--radius-xl)",
-                padding: "18px 14px",
-                cursor: "pointer",
-                textAlign: "center",
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                gap: 8,
-                transition: "border-color 0.2s, background 0.2s, transform 0.2s, box-shadow 0.2s",
-                transform: isSelected || isHovered ? "translateY(-2px)" : "none",
-                boxShadow: isSelected
-                  ? "0 0 24px var(--accent-glow)"
-                  : isHovered
-                  ? "0 8px 24px rgba(0,0,0,0.25)"
-                  : "0 2px 8px rgba(0,0,0,0.15)",
-              }}
-            >
-              {/* Blob 3D em mutação (todos os cards); imagem 2D em mobile/fallback */}
-              <RaceMorphSlot
-                raceId={r.id}
-                size={72}
-                selected={isSelected}
-                hovered={isHovered}
-                fallback={<RaceImageBox id={r.id} name={r.name} size={72} selected={isSelected} />}
-              />
-              <span
-                style={{
-                  fontFamily: "var(--font-cinzel), serif",
-                  fontSize: "0.82rem",
-                  fontWeight: 700,
-                  color: isSelected ? "var(--accent-light)" : "var(--text)",
-                }}
+              <button
+                type="button"
+                className="wz-choice wz-choice--center"
+                aria-pressed={isSelected}
+                onClick={() => selectRace(r.id)}
+                onMouseEnter={() => setHoveredRace(r.id)}
+                onMouseLeave={() => setHoveredRace(null)}
+                style={{ padding: "18px 14px", gap: 8 }}
               >
-                {r.name}
-              </span>
-              <span
-                style={{
-                  fontSize: "0.7rem",
-                  color: "var(--text-muted)",
-                  background: "var(--surface-2)",
-                  border: "1px solid var(--border)",
-                  borderRadius: "var(--radius-xs)",
-                  padding: "2px 6px",
-                }}
-              >
-                {formatBonuses(r.baseBonus)}
-              </span>
-            </button>
+                {/* Blob 3D em mutação (todos os cards); imagem 2D em mobile/fallback */}
+                <RaceMorphSlot
+                  raceId={r.id}
+                  size={72}
+                  selected={isSelected}
+                  hovered={isHovered}
+                  fallback={<RaceImageBox name={r.name} size={72} selected={isSelected} />}
+                />
+                <span className="wz-choice__title">{r.name}</span>
+                <span className="wz-tag">{formatBonuses(r.baseBonus)}</span>
+              </button>
             </Tilt3D>
           );
         })}
@@ -221,47 +138,18 @@ export function StepRace({ selected, selectedSubrace, charName, racialAbilityBon
 
       {/* Detail panel — shown when a race is selected */}
       {race && (
-        <div
-          ref={detailRef}
-          style={{
-            background: "var(--surface)",
-            border: "1px solid var(--border-accent)",
-            borderRadius: "var(--radius-xl)",
-            padding: "28px 28px 24px",
-            display: "flex",
-            flexDirection: "column",
-            gap: 24,
-          }}
-        >
+        <div ref={detailRef} className="wz-detail">
           {/* Race header — retrato 2D (blobs ficam no grid) */}
-          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-            <RaceImageBox id={race.id} name={race.name} size={64} selected />
-            <div>
-              <h3
-                style={{
-                  fontFamily: "var(--font-cinzel), serif",
-                  fontSize: "1.1rem",
-                  fontWeight: 700,
-                  color: "var(--accent-light)",
-                }}
-              >
-                {race.name}
-              </h3>
-              <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", marginTop: 2 }}>
-                {race.description}
-              </p>
+          <div className="dnds-head">
+            <RaceImageBox name={race.name} size={64} selected />
+            <div className="dnds-head__text">
+              <h3 className="dnds-head__title">{race.name}</h3>
+              <p className="dnds-head__desc">{race.description}</p>
             </div>
           </div>
 
           {/* Stats row */}
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fill, minmax(120px, 1fr))",
-              gap: 10,
-            }}
-          >
-            {/* Base bonuses */}
+          <div className="wz-grid" style={{ "--wz-min": "120px", gap: 10 } as React.CSSProperties}>
             {(Object.entries(race.baseBonus) as [string, number][]).map(([key, val]) => (
               <StatChip
                 key={key}
@@ -270,7 +158,6 @@ export function StepRace({ selected, selectedSubrace, charName, racialAbilityBon
                 accent
               />
             ))}
-            {/* Subrace bonuses */}
             {subrace &&
               (Object.entries(subrace.bonus) as [string, number][]).map(([key, val]) => (
                 <StatChip
@@ -291,107 +178,46 @@ export function StepRace({ selected, selectedSubrace, charName, racialAbilityBon
           </div>
 
           {/* Traits */}
-          <div>
-            <p style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 8 }}>
-              Traços Raciais
-            </p>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+          <div className="dnds-section">
+            <p className="wz-label">Traços Raciais</p>
+            <div className="wz-chips">
               {[...race.traits, ...(subrace?.traits ?? [])].map((t) => (
-                <span
-                  key={t}
-                  style={{
-                    fontSize: "0.76rem",
-                    background: "var(--surface-2)",
-                    border: "1px solid var(--border)",
-                    borderRadius: "var(--radius-xs)",
-                    padding: "3px 10px",
-                    color: "var(--text-muted)",
-                  }}
-                >
-                  {t}
-                </span>
+                <span key={t} className="wz-tag">{t}</span>
               ))}
             </div>
           </div>
 
           {/* Languages */}
-          <div>
-            <p style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 8 }}>
-              Idiomas
-            </p>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+          <div className="dnds-section">
+            <p className="wz-label">Idiomas</p>
+            <div className="wz-chips">
               {race.languages.map((l) => (
-                <span
-                  key={l}
-                  style={{
-                    fontSize: "0.76rem",
-                    background: "var(--surface-2)",
-                    border: "1px solid var(--border)",
-                    borderRadius: "var(--radius-xs)",
-                    padding: "3px 10px",
-                    color: "var(--text-muted)",
-                  }}
-                >
-                  {l}
-                </span>
+                <span key={l} className="wz-tag">{l}</span>
               ))}
             </div>
           </div>
 
           {/* Subraces */}
           {race.subraces.length > 0 && (
-            <div>
-              <p style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 10 }}>
-                Sub-raça
-              </p>
+            <div className="dnds-section">
+              <p className="wz-label">Sub-raça</p>
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 {race.subraces.map((sub) => {
                   const isSubSelected = selectedSubrace === sub.id;
                   return (
                     <button
                       key={sub.id}
+                      type="button"
+                      className="wz-choice"
+                      aria-pressed={isSubSelected}
                       onClick={() => onChange({ subraceId: sub.id })}
-                      style={{
-                        background: isSubSelected ? "var(--accent-dim)" : "var(--surface-2)",
-                        border: `1px solid ${isSubSelected ? "var(--accent)" : "var(--border)"}`,
-                        borderRadius: "var(--radius-lg)",
-                        padding: "14px 16px",
-                        cursor: "pointer",
-                        textAlign: "left",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        gap: 12,
-                        transition: "border-color 0.2s, background 0.2s",
-                      }}
+                      style={{ height: "auto", flexDirection: "row", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 12, padding: "14px 16px" }}
                     >
-                      <div>
-                        <p
-                          style={{
-                            fontWeight: 700,
-                            fontSize: "0.85rem",
-                            color: isSubSelected ? "var(--accent-light)" : "var(--text)",
-                            marginBottom: 2,
-                          }}
-                        >
-                          {sub.name}
-                        </p>
-                        <p style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>
-                          {sub.description}
-                        </p>
-                      </div>
-                      <span
-                        style={{
-                          fontSize: "0.72rem",
-                          background: isSubSelected ? "var(--accent-dim)" : "var(--surface)",
-                          border: `1px solid ${isSubSelected ? "var(--accent)" : "var(--border)"}`,
-                          borderRadius: "var(--radius-xs)",
-                          padding: "3px 8px",
-                          color: isSubSelected ? "var(--accent-light)" : "var(--text-muted)",
-                          whiteSpace: "nowrap",
-                          flexShrink: 0,
-                        }}
-                      >
+                      <span style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0, flex: "1 1 200px" }}>
+                        <span className="wz-choice__title" style={{ fontSize: "0.88rem" }}>{sub.name}</span>
+                        <span className="wz-choice__desc">{sub.description}</span>
+                      </span>
+                      <span className={`wz-tag${isSubSelected ? " wz-tag--accent" : ""}`}>
                         {formatBonuses(sub.bonus)}
                       </span>
                     </button>
@@ -403,14 +229,20 @@ export function StepRace({ selected, selectedSubrace, charName, racialAbilityBon
 
           {/* Racial ability bonus choices (e.g., Meio-Elfo +1 em dois atributos) */}
           {race.abilityBonusChoices && (
-            <div>
-              <p style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 6 }}>
-                Bônus de Atributo à Escolha
-              </p>
-              <p style={{ fontSize: "0.76rem", color: "var(--text-muted)", marginBottom: 10 }}>
-                Escolha {race.abilityBonusChoices.count} atributos para receber +{race.abilityBonusChoices.amount} cada ({Object.keys(racialAbilityBonuses).length}/{race.abilityBonusChoices.count} escolhidos).
-              </p>
-              <div className="dnd-ability-choice-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 }}>
+            <div className="dnds-section">
+              <p className="wz-label">Bônus de Atributo à Escolha</p>
+              <div className="dnds-row-head">
+                <p className="dnds-note" style={{ margin: 0, flex: "1 1 220px" }}>
+                  Escolha {race.abilityBonusChoices.count} atributos para receber +{race.abilityBonusChoices.amount} cada ({Object.keys(racialAbilityBonuses).length}/{race.abilityBonusChoices.count} escolhidos).
+                </p>
+                <span
+                  className="wz-counter"
+                  data-done={Object.keys(racialAbilityBonuses).length >= race.abilityBonusChoices.count || undefined}
+                >
+                  {Object.keys(racialAbilityBonuses).length}/{race.abilityBonusChoices.count}
+                </span>
+              </div>
+              <div className="dnd-ability-choice-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
                 {ABILITY_KEYS
                   .filter((k) => !(race.abilityBonusChoices!.exclude ?? []).includes(k))
                   .map((k) => {
@@ -419,6 +251,9 @@ export function StepRace({ selected, selectedSubrace, charName, racialAbilityBon
                     return (
                       <button
                         key={k}
+                        type="button"
+                        className="wz-choice wz-choice--center"
+                        aria-pressed={chosen}
                         onClick={() => {
                           if (chosen) {
                             const next = { ...racialAbilityBonuses };
@@ -429,23 +264,12 @@ export function StepRace({ selected, selectedSubrace, charName, racialAbilityBon
                           }
                         }}
                         disabled={maxed}
-                        style={{
-                          background: chosen ? "var(--accent-dim)" : "var(--surface-2)",
-                          border: `1px solid ${chosen ? "var(--accent)" : "var(--border)"}`,
-                          borderRadius: "var(--radius)",
-                          padding: "10px 8px",
-                          cursor: maxed ? "not-allowed" : "pointer",
-                          textAlign: "center",
-                          opacity: maxed ? 0.4 : 1,
-                          transition: "border-color 0.2s, background 0.2s",
-                        }}
+                        style={{ padding: "10px 8px", gap: 2 }}
                       >
-                        <p style={{ fontSize: "0.82rem", fontWeight: 700, color: chosen ? "var(--accent-light)" : "var(--text)" }}>
-                          {ABILITY_LABELS[k]}
-                        </p>
-                        <p style={{ fontSize: "0.7rem", color: chosen ? "var(--accent)" : "var(--text-muted)" }}>
+                        <span className="wz-choice__title" style={{ fontSize: "0.85rem" }}>{ABILITY_LABELS[k]}</span>
+                        <span className="wz-choice__meta">
                           {chosen ? `+${race.abilityBonusChoices!.amount}` : "—"}
-                        </p>
+                        </span>
                       </button>
                     );
                   })}
@@ -455,20 +279,26 @@ export function StepRace({ selected, selectedSubrace, charName, racialAbilityBon
 
           {/* Racial skill choices (e.g., Meio-Elfo Versatilidade em Perícia) */}
           {race.racialSkills && (
-            <div>
-              <p style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 6 }}>
-                Perícias Raciais
-              </p>
-              <p style={{ fontSize: "0.76rem", color: "var(--text-muted)", marginBottom: 10 }}>
-                Escolha {race.racialSkills.count} perícias quaisquer ({selectedRacialSkills.length}/{race.racialSkills.count} escolhidas).
-              </p>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+            <div className="dnds-section">
+              <p className="wz-label">Perícias Raciais</p>
+              <div className="dnds-row-head">
+                <p className="dnds-note" style={{ margin: 0, flex: "1 1 220px" }}>
+                  Escolha {race.racialSkills.count} perícias quaisquer ({selectedRacialSkills.length}/{race.racialSkills.count} escolhidas).
+                </p>
+                <span className="wz-counter" data-done={selectedRacialSkills.length >= race.racialSkills.count || undefined}>
+                  {selectedRacialSkills.length}/{race.racialSkills.count}
+                </span>
+              </div>
+              <div className="wz-chips">
                 {ALL_SKILLS.map((skill) => {
                   const sel = selectedRacialSkills.includes(skill);
                   const maxed = !sel && selectedRacialSkills.length >= race.racialSkills!.count;
                   return (
                     <button
                       key={skill}
+                      type="button"
+                      className="wz-chip"
+                      aria-pressed={sel}
                       onClick={() => {
                         if (sel) {
                           onChange({ selectedRacialSkills: selectedRacialSkills.filter((s) => s !== skill) });
@@ -477,18 +307,6 @@ export function StepRace({ selected, selectedSubrace, charName, racialAbilityBon
                         }
                       }}
                       disabled={maxed}
-                      style={{
-                        padding: "5px 12px",
-                        background: sel ? "var(--accent-dim)" : "var(--surface-2)",
-                        border: `1px solid ${sel ? "var(--accent)" : "var(--border)"}`,
-                        borderRadius: "var(--radius)",
-                        color: sel ? "var(--accent-light)" : maxed ? "var(--text-subtle)" : "var(--text-muted)",
-                        fontSize: "0.78rem",
-                        fontWeight: sel ? 700 : 400,
-                        cursor: maxed ? "not-allowed" : "pointer",
-                        opacity: maxed ? 0.4 : 1,
-                        transition: "all 0.15s",
-                      }}
                     >
                       {skill}
                     </button>
@@ -499,158 +317,37 @@ export function StepRace({ selected, selectedSubrace, charName, racialAbilityBon
           )}
 
           {/* Name field */}
-          <div>
-            <p style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 10 }}>
-              Nome do Personagem <span style={{ color: "var(--accent)", fontWeight: 700 }}>*</span>
+          <div className="dnds-section">
+            <p className="wz-label">
+              Nome do Personagem <span style={{ color: "var(--accent-light)" }}>*</span>
             </p>
-            <div style={{ display: "flex", gap: 10 }}>
+            <div className="dnds-name">
               <input
                 type="text"
+                className="ui-input"
                 value={charName}
                 onChange={(e) => onChange({ charName: e.target.value })}
                 placeholder={`Ex.: ${race.names.male[0]}`}
                 maxLength={60}
-                style={{
-                  flex: 1,
-                  background: "var(--surface-2)",
-                  border: "1px solid var(--border)",
-                  borderRadius: "var(--radius)",
-                  padding: "10px 14px",
-                  color: "var(--text)",
-                  fontSize: "0.9rem",
-                  outline: "none",
-                }}
                 onFocus={(e) => (e.currentTarget.style.borderColor = "var(--accent)")}
-                onBlur={(e) => (e.currentTarget.style.borderColor = charName.trim() ? "var(--border)" : "#f87171")}
+                onBlur={(e) => (e.currentTarget.style.borderColor = charName.trim() ? "" : "var(--danger)")}
               />
-              <button
-                type="button"
-                onClick={pickRandomName}
-                title="Sugerir nome"
-                style={{
-                  padding: "10px 14px",
-                  background: "var(--surface-2)",
-                  border: "1px solid var(--border)",
-                  borderRadius: "var(--radius)",
-                  color: "var(--text-muted)",
-                  fontSize: "0.82rem",
-                  cursor: "pointer",
-                  whiteSpace: "nowrap",
-                  transition: "border-color 0.2s, color 0.2s",
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = "var(--border-accent)";
-                  e.currentTarget.style.color = "var(--accent-light)";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = "var(--border)";
-                  e.currentTarget.style.color = "var(--text-muted)";
-                }}
-              >
+              <Button type="button" variant="secondary" onClick={pickRandomName} title="Sugerir nome">
                 Aleatório
-              </button>
+              </Button>
             </div>
 
             {/* Name suggestions */}
-            <div style={{ marginTop: 10 }}>
-              <p style={{ fontSize: "0.7rem", color: "var(--text-subtle)", marginBottom: 6 }}>
-                Nomes masculinos:
-              </p>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                {race.names.male.slice(0, 10).map((n) => (
-                  <button
-                    key={n}
-                    onClick={() => onChange({ charName: n })}
-                    style={{
-                      background: "none",
-                      border: "1px solid var(--border)",
-                      borderRadius: "var(--radius-xs)",
-                      padding: "2px 8px",
-                      fontSize: "0.74rem",
-                      color: "var(--text-muted)",
-                      cursor: "pointer",
-                      transition: "border-color 0.15s, color 0.15s",
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.borderColor = "var(--border-accent)";
-                      e.currentTarget.style.color = "var(--accent-light)";
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.borderColor = "var(--border)";
-                      e.currentTarget.style.color = "var(--text-muted)";
-                    }}
-                  >
-                    {n}
-                  </button>
-                ))}
-              </div>
-              <p style={{ fontSize: "0.7rem", color: "var(--text-subtle)", marginBottom: 6, marginTop: 8 }}>
-                Nomes femininos:
-              </p>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                {race.names.female.slice(0, 10).map((n) => (
-                  <button
-                    key={n}
-                    onClick={() => onChange({ charName: n })}
-                    style={{
-                      background: "none",
-                      border: "1px solid var(--border)",
-                      borderRadius: "var(--radius-xs)",
-                      padding: "2px 8px",
-                      fontSize: "0.74rem",
-                      color: "var(--text-muted)",
-                      cursor: "pointer",
-                      transition: "border-color 0.15s, color 0.15s",
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.borderColor = "var(--border-accent)";
-                      e.currentTarget.style.color = "var(--accent-light)";
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.borderColor = "var(--border)";
-                      e.currentTarget.style.color = "var(--text-muted)";
-                    }}
-                  >
-                    {n}
-                  </button>
-                ))}
-              </div>
-              {race.names.family && (
-                <>
-                  <p style={{ fontSize: "0.7rem", color: "var(--text-subtle)", marginBottom: 6, marginTop: 8 }}>
-                    Sobrenomes / Clã:
-                  </p>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                    {race.names.family.slice(0, 8).map((n) => (
-                      <button
-                        key={n}
-                        onClick={() => onChange({ charName: charName ? `${charName} ${n}` : n })}
-                        style={{
-                          background: "none",
-                          border: "1px solid var(--border)",
-                          borderRadius: "var(--radius-xs)",
-                          padding: "2px 8px",
-                          fontSize: "0.74rem",
-                          color: "var(--text-muted)",
-                          cursor: "pointer",
-                          transition: "border-color 0.15s, color 0.15s",
-                        }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.borderColor = "var(--border-accent)";
-                          e.currentTarget.style.color = "var(--accent-light)";
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.borderColor = "var(--border)";
-                          e.currentTarget.style.color = "var(--text-muted)";
-                        }}
-                      >
-                        {n}
-                      </button>
-                    ))}
-                  </div>
-                </>
-              )}
-            </div>
+            <p className="dnds-sub">Nomes masculinos:</p>
+            {nameBtnRow(race.names.male.slice(0, 10), (n) => onChange({ charName: n }))}
+            <p className="dnds-sub">Nomes femininos:</p>
+            {nameBtnRow(race.names.female.slice(0, 10), (n) => onChange({ charName: n }))}
+            {race.names.family && (
+              <>
+                <p className="dnds-sub">Sobrenomes / Clã:</p>
+                {nameBtnRow(race.names.family.slice(0, 8), (n) => onChange({ charName: charName ? `${charName} ${n}` : n }))}
+              </>
+            )}
           </div>
         </div>
       )}
@@ -660,23 +357,9 @@ export function StepRace({ selected, selectedSubrace, charName, racialAbilityBon
 
 function StatChip({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
   return (
-    <div
-      style={{
-        background: accent ? "var(--accent-dim)" : "var(--surface-2)",
-        border: `1px solid ${accent ? "var(--border-accent)" : "var(--border)"}`,
-        borderRadius: "var(--radius)",
-        padding: "8px 12px",
-        display: "flex",
-        flexDirection: "column",
-        gap: 2,
-      }}
-    >
-      <span style={{ fontSize: "0.65rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-        {label}
-      </span>
-      <span style={{ fontSize: "0.9rem", fontWeight: 700, color: accent ? "var(--accent-light)" : "var(--text)" }}>
-        {value}
-      </span>
+    <div className={`wz-stat${accent ? " wz-stat--accent" : ""}`}>
+      <span className="wz-stat__k">{label}</span>
+      <span className="wz-stat__v">{value}</span>
     </div>
   );
 }

@@ -1,0 +1,85 @@
+/* Complementos do kit de criação para os passos de Star Wars. A cor vem das
+   variáveis do sistema aplicadas pela moldura (--accent*). */
+
+.sw-detail-title { margin: 0 0 8px; font-family: var(--font-cinzel), serif; font-size: 1.2rem; font-weight: 700; color: var(--accent-light); text-shadow: 0 0 22px var(--accent-glow); }
+.sw-detail-title--lg { font-size: 1.5rem; }
+.sw-text { margin: 0; font-size: var(--fs-14); line-height: 1.65; color: var(--text-muted); }
+.sw-text strong { color: var(--text); }
+.sw-text--sm { font-size: var(--fs-13); line-height: 1.6; }
+
+/* Aviso lateral sem ícone (aparência, arquétipo). */
+.sw-note { margin: 0; padding: 10px 14px; font-size: var(--fs-13); line-height: 1.6; color: var(--text-muted); border-radius: var(--r-md); background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); }
+.sw-note strong { color: var(--text); }
+.sw-note--accent { background: linear-gradient(90deg, var(--accent-dim), transparent 80%); border-color: var(--border-accent); border-left: 3px solid var(--accent); }
+.sw-note--accent strong { color: var(--accent-light); }
+
+.sw-block { display: flex; flex-direction: column; gap: 10px; padding-top: 18px; border-top: 1px solid var(--border); }
+.sw-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sw-row__k { width: 36px; font-size: 0.72rem; font-weight: 700; color: var(--text-subtle); }
+.sw-gold { color: #e0b04a; }
+.sw-tag--gold { color: #e0b04a; background: rgba(201, 148, 31, 0.1); border-color: rgba(201, 148, 31, 0.35); white-space: normal; }
+.sw-tag--wrap { white-space: normal; }
+
+.sw-name-row { display: flex; gap: 10px; margin-top: 8px; }
+.sw-name-row .ui-input { flex: 1; min-width: 0; font-family: var(--font-cinzel), serif; }
+.sw-name-row .ui-btn, .sw-name-row .sw-random { flex: none; }
+.sw-chip-label { margin: 0 0 6px; font-size: 0.72rem; color: var(--text-subtle); }
+
+/* Habilidade de nível 1 (escolha entre várias). */
+.sw-ability { display: block; gap: 2px; padding: 12px 14px; }
+.sw-ability .wz-choice__title { font-family: inherit; font-size: var(--fs-13); }
+.sw-ability .wz-choice__desc { margin-top: 2px; font-size: 0.78rem; }
+.sw-combat { color: var(--danger); font-weight: 500; }
+.sw-toggle { align-self: flex-start; padding: 0; background: none; border: 0; font: inherit; font-size: 0.78rem; font-weight: 700; color: var(--accent-light); cursor: pointer; }
+.sw-toggle:hover { text-decoration: underline; }
+.sw-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.sw-progress { display: flex; flex-direction: column; gap: 12px; max-height: 360px; overflow-y: auto; padding-right: 4px; }
+.sw-progress h4 { margin: 0 0 4px; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #e0b04a; }
+.sw-progress p { margin: 0 0 4px; }
+
+/* Atributos. */
+.sw-attr-list { display: flex; flex-direction: column; gap: 8px; }
+.sw-attr-row {
+  display: flex; align-items: center; gap: 14px; padding: 12px 18px; border-radius: var(--r-lg);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 60%), var(--surface);
+  border: 1px solid var(--border); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  transition: border-color var(--dur-fast);
+}
+.sw-attr-row:hover { border-color: var(--border-accent); }
+.sw-attr-name { width: 150px; flex: none; font-family: var(--font-cinzel), serif; font-size: 0.9rem; font-weight: 700; color: var(--text); }
+.sw-attr-val { width: 28px; text-align: center; font-size: 1.1rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); }
+.sw-step-btn {
+  display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 50%; padding: 0; font: inherit; font-size: 1rem; font-weight: 700;
+  color: var(--accent-light); background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-accent); cursor: pointer;
+  transition: background var(--dur-fast), box-shadow var(--dur-base), transform var(--dur-fast);
+}
+.sw-step-btn:hover:not(:disabled) { background: var(--accent-dim); box-shadow: 0 0 14px -4px var(--accent-glow); }
+.sw-step-btn:active:not(:disabled) { transform: scale(0.92); }
+.sw-step-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.sw-step-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sw-attr-trail { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--text-subtle); }
+.sw-attr-trail strong { color: var(--accent-light); font-size: 0.95rem; }
+.sw-attr-trail strong[data-neg] { color: var(--danger); }
+.sw-attr-trail small { font-size: 0.68rem; }
+.sw-bonus { font-weight: 700; color: var(--green); }
+.sw-bonus[data-neg] { color: var(--danger); }
+.sw-attr-skills { margin: 4px 0 0; font-size: 0.74rem; line-height: 1.5; color: var(--text-subtle); }
+.sw-attr-skills-k { margin: 0; font-size: 0.74rem; font-weight: 700; color: var(--accent-light); }
+
+/* Perícias. */
+.sw-skill { gap: 8px; }
+.sw-skill:disabled { opacity: 0.9; cursor: default; }
+.sw-skill[data-planet] { border-color: rgba(201, 148, 31, 0.5); }
+.sw-skill small { font-size: 0.64rem; font-weight: 700; color: var(--text-subtle); }
+
+/* Caminho. */
+.sw-path { padding: 20px; gap: 8px; }
+.sw-path__bar { display: block; width: 28px; height: 2px; margin-bottom: 6px; background: var(--sw-path); box-shadow: 0 0 10px var(--sw-path); }
+.sw-path[aria-pressed="true"] .wz-choice__title { color: var(--sw-path); }
+
+@media (max-width: 640px) {
+  .sw-attr-row { padding: 12px 14px; flex-wrap: wrap; row-gap: 8px; }
+  .sw-attr-name { width: 100%; }
+  .sw-attr-trail { margin-left: 0; width: 100%; justify-content: space-between; }
+  .sw-name-row { flex-wrap: wrap; }
+}
