@@ -11,7 +11,7 @@
 }
 @media (max-width: 900px) { .ia-hero { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
 .ia-hero__glow {
-  position: absolute; z-index: -1; top: -40px; left: -80px; width: 520px; height: 320px; max-width: 100%;
+  position: absolute; z-index: -1; top: -40px; left: 0; width: 520px; height: 320px; max-width: 100%;
   background: radial-gradient(closest-side, var(--accent-dim), transparent); filter: blur(10px); pointer-events: none;
 }
 .ia-hero__eyebrow { display: inline-flex; align-items: center; gap: 8px; }

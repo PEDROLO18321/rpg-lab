@@ -172,7 +172,8 @@ export function Stepper({ label, value, onChange, min, max, steps, disabled }: P
 
 const btnStyle: CSSProperties = {
   minWidth: 36, height: 36, padding: "0 6px", borderRadius: "var(--radius-full)",
-  background: "var(--surface-2)", border: "1px solid var(--border)",
+  background: "linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.01)), var(--surface-2)",
+  border: "1px solid var(--border-hover)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06), 0 2px 6px rgba(0,0,0,0.3)",
   color: "var(--text)", fontSize: "0.9rem", fontWeight: 700, cursor: "pointer",
   display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
   fontFamily: "inherit",
@@ -185,7 +186,8 @@ const bigBtnStyle: CSSProperties = { minWidth: 40, fontSize: "0.72rem", borderRa
 
 const inputStyle: CSSProperties = {
   width: "100%", height: 36, boxSizing: "border-box", textAlign: "center",
-  background: "var(--surface)", border: "1px solid var(--border-accent, var(--border))",
+  background: "radial-gradient(100% 120% at 50% 0%, var(--accent-dim), transparent 70%), var(--surface)",
+  border: "1px solid var(--border-accent, var(--border))", boxShadow: "inset 0 1px 2px rgba(0,0,0,0.35)",
   borderRadius: "var(--radius)", color: "var(--accent-light, var(--text))",
   fontFamily: "var(--font-cinzel), serif", fontSize: "1.05rem", fontWeight: 800,
 };

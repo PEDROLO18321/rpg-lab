@@ -1,5 +1,7 @@
 "use client";
 
+import { SystemHero } from "@/components/ui/SystemHero";
+import { CampaignTabs } from "@/components/ui/CampaignTabs";
 import { useState, use, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -26,8 +28,6 @@ const CthulhuAgenda = dynamic(() => import("./CthulhuAgenda").then((m) => m.Cthu
 const CthulhuGuide = dynamic(() => import("./CthulhuGuide").then((m) => m.CthulhuGuide));
 
 const A = "#a3b86c";
-const ADIM = "rgba(125,156,62,0.14)";
-const ABORD = "rgba(125,156,62,0.32)";
 
 type Tab = "scenario" | "npc" | "initiative" | "insanity" | "clues" | "clocks" | "items" | "bestiary" | "generators" | "notes" | "agenda" | "guide" | "party";
 
@@ -81,38 +81,25 @@ export default function CthulhuCenarioPage({ params }: { params: Promise<{ id: s
       <DashboardNav userName={session?.user?.name ?? session?.user?.email ?? "Guardião"} systemName={c.name} systemHref="/dashboard/cthulhu/mestre" backLabel="Cenários" accentColor="#6b7a3a" />
 
       <main id="conteudo" style={{ maxWidth: 1100, margin: "0 auto", padding: "36px 24px 80px" }}>
-        <div style={{ marginBottom: 32 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
-            <span className="section-label" style={{ color: "#7d9c3e" }}>Call of Cthulhu · Guardião</span>
-            <span style={{ fontSize: "0.68rem", fontWeight: 700, color: A, background: ADIM, border: `1px solid ${ABORD}`, borderRadius: "var(--radius-xs)", padding: "2px 8px" }}>{ERA_LABEL[c.era] ?? c.era}</span>
-          </div>
-          <h1 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "clamp(1.3rem, 3vw, 1.8rem)", fontWeight: 700, color: "var(--text)", lineHeight: 1.2 }}>{c.name}</h1>
-        </div>
+        <SystemHero system="cthulhu" eyebrow={<>Call of Cthulhu · Guardião<span className="sys-hero__tag">{ERA_LABEL[c.era] ?? c.era}</span></>} title={c.name}>
+          <CampaignTabs tabs={TABS} value={tab} onChange={setTab} />
+        </SystemHero>
 
-        <div style={{ display: "flex", gap: 4, marginBottom: 28, background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", padding: 4, flexWrap: "wrap" }}>
-          {TABS.map((t) => {
-            const active = tab === t.id;
-            return (
-              <button key={t.id} onClick={() => setTab(t.id)} style={{ flex: "1 1 auto", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "9px 14px", background: active ? ADIM : "transparent", color: active ? A : "var(--text-muted)", border: active ? `1px solid ${ABORD}` : "1px solid transparent", borderRadius: "var(--radius-lg)", fontSize: "0.8rem", fontWeight: active ? 700 : 500, cursor: "pointer", transition: "all 0.18s", whiteSpace: "nowrap" }}>
-                {t.icon}{t.label}
-              </button>
-            );
-          })}
+        <div key={tab} className="mt-panel">
+          {tab === "scenario"   && <CthulhuScenario api={api} />}
+          {tab === "npc"        && <CthulhuNpcCreator api={api} />}
+          {tab === "initiative" && <CthulhuInitiative api={api} />}
+          {tab === "insanity"   && <CthulhuInsanity api={api} />}
+          {tab === "clues"      && <CthulhuClues api={api} />}
+          {tab === "clocks"     && <CthulhuClocks api={api} />}
+          {tab === "items"      && <CthulhuArtefacts api={api} />}
+          {tab === "bestiary"   && <CthulhuBestiary api={api} />}
+          {tab === "generators" && <CthulhuGenerators api={api} />}
+          {tab === "notes"      && <CthulhuSessionNotes api={api} />}
+          {tab === "agenda"     && <CthulhuAgenda api={api} />}
+  {tab === "party"      && <PartyTab system="cthulhu" campaignId={id} accentColor={"#6b7a3a"} />}
+  {tab === "guide"      && <CthulhuGuide />}
         </div>
-
-        {tab === "scenario"   && <CthulhuScenario api={api} />}
-        {tab === "npc"        && <CthulhuNpcCreator api={api} />}
-        {tab === "initiative" && <CthulhuInitiative api={api} />}
-        {tab === "insanity"   && <CthulhuInsanity api={api} />}
-        {tab === "clues"      && <CthulhuClues api={api} />}
-        {tab === "clocks"     && <CthulhuClocks api={api} />}
-        {tab === "items"      && <CthulhuArtefacts api={api} />}
-        {tab === "bestiary"   && <CthulhuBestiary api={api} />}
-        {tab === "generators" && <CthulhuGenerators api={api} />}
-        {tab === "notes"      && <CthulhuSessionNotes api={api} />}
-        {tab === "agenda"     && <CthulhuAgenda api={api} />}
-{tab === "party"      && <PartyTab system="cthulhu" campaignId={id} accentColor={"#6b7a3a"} />}
-{tab === "guide"      && <CthulhuGuide />}
       </main>
     </div>
   );

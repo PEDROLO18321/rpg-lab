@@ -44,8 +44,18 @@ export function DashboardNav({ userName, systemName, systemHref, backLabel, acce
         background: "rgba(7,9,15,0.88)",
         backdropFilter: "blur(20px)",
         WebkitBackdropFilter: "blur(20px)",
+        boxShadow: "0 10px 30px -18px rgba(0,0,0,0.9)",
       }}
     >
+      {/* Fio de luz na cor do sistema sob a barra. */}
+      <div
+        aria-hidden
+        style={{
+          position: "absolute", left: 0, right: 0, bottom: -1, height: 1, pointerEvents: "none",
+          background: `linear-gradient(90deg, transparent 10%, ${accentColor ?? "var(--accent)"}, transparent 90%)`,
+          opacity: 0.55,
+        }}
+      />
       <div
         className="dashboard-nav-bar"
         style={{

@@ -1,5 +1,7 @@
 "use client";
 
+import { SystemHero } from "@/components/ui/SystemHero";
+import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
@@ -76,47 +78,13 @@ export default function MestrePage() {
       />
 
       <main id="conteudo" style={{ maxWidth: 900, margin: "0 auto", padding: "40px 24px 80px" }}>
-        {/* Header */}
-        <div style={{ marginBottom: 48 }}>
-          <span className="section-label" style={{ display: "block", marginBottom: 8 }}>
-            Dungeons &amp; Dragons · 5ª Edição
-          </span>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 16 }}>
-            <h1
-              style={{
-                fontFamily: "var(--font-cinzel), serif",
-                fontSize: "clamp(1.4rem, 3vw, 1.9rem)",
-                fontWeight: 700,
-                color: "var(--text)",
-                lineHeight: 1.2,
-              }}
-            >
-              Painel do <span className="text-gold">Mestre</span>
-            </h1>
-            <button
-              onClick={() => { setCreating(true); setNewName(""); }}
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 8,
-                padding: "10px 20px",
-                background: "var(--accent-dim)",
-                color: "var(--accent-light)",
-                border: "1px solid var(--border-accent)",
-                borderRadius: "var(--radius)",
-                fontSize: "0.86rem",
-                fontWeight: 700,
-                cursor: "pointer",
-                whiteSpace: "nowrap",
-                transition: "background 0.2s",
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.background = "var(--accent-glow)")}
-              onMouseLeave={(e) => (e.currentTarget.style.background = "var(--accent-dim)")}
-            >
-              + Nova Campanha
-            </button>
-          </div>
-        </div>
+        <SystemHero
+          system="dnd"
+          eyebrow={<>Dungeons &amp; Dragons · 5ª Edição</>}
+          title={<>Painel do <span className="ui-hl">Mestre</span></>}
+          subtitle="Campanhas, NPCs, iniciativa, bestiário e as fichas dos jogadores num lugar só."
+          actions={<Button icon="plus" size="lg" onClick={() => { setCreating(true); setNewName(""); }}>Nova Campanha</Button>}
+        />
 
         {/* Create campaign inline form */}
         {creating && (

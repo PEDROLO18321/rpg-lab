@@ -1,5 +1,6 @@
 "use client";
 
+import { CreationChoice } from "@/components/dashboard/CreationChoice";
 import { useState } from "react";
 import { CharacterWizard } from "./CharacterWizard";
 import { AutoGenerateForm } from "./AutoGenerateForm";
@@ -52,7 +53,6 @@ const MODES = [
 
 export function NewCharacterEntry() {
   const [mode, setMode] = useState<"choice" | "manual" | "auto" | "import">("choice");
-  const [hovered, setHovered] = useState<string | null>(null);
 
   if (mode === "manual") return <CharacterWizard />;
   if (mode === "auto") return <AutoGenerateForm onBack={() => setMode("choice")} />;
@@ -69,78 +69,12 @@ export function NewCharacterEntry() {
     );
 
   return (
-    <main id="conteudo" style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "48px 24px" }}>
-      <div style={{ textAlign: "center", marginBottom: 40 }}>
-        <span className="section-label" style={{ display: "block", marginBottom: 12 }}>Tormenta 20</span>
-        <h1 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "clamp(1.6rem, 4vw, 2.2rem)", fontWeight: 700, color: "var(--text)" }}>
-          Como você quer <span style={{ color: ACCENT_LIGHT }}>criar</span> seu herói?
-        </h1>
-      </div>
-
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(260px, 100%), 1fr))", gap: 20, maxWidth: 1080, width: "100%" }}>
-        {MODES.map((m) => {
-          const isHovered = hovered === m.id;
-          return (
-            <div
-              key={m.id}
-              role="button"
-              tabIndex={0}
-              onClick={() => setMode(m.id)}
-              onKeyDown={(e) => e.key === "Enter" && setMode(m.id)}
-              onMouseEnter={() => setHovered(m.id)}
-              onMouseLeave={() => setHovered(null)}
-              style={{
-                position: "relative",
-                padding: "32px 28px 28px",
-                display: "flex",
-                flexDirection: "column",
-                background: isHovered
-                  ? "linear-gradient(135deg, rgba(160,24,24,0.1) 0%, rgba(160,24,24,0.03) 100%)"
-                  : "var(--surface)",
-                border: `1px solid ${isHovered ? "rgba(160,24,24,0.4)" : "rgba(255,255,255,0.07)"}`,
-                borderRadius: "var(--radius-xl)",
-                boxShadow: isHovered
-                  ? "0 20px 56px rgba(0,0,0,0.5), 0 0 32px rgba(160,24,24,0.22)"
-                  : "0 4px 20px rgba(0,0,0,0.3)",
-                transform: isHovered ? "translateY(-6px)" : "translateY(0)",
-                transition: "all 0.22s cubic-bezier(0.16,1,0.3,1)",
-                cursor: "pointer",
-                userSelect: "none",
-              }}
-            >
-              <div
-                style={{
-                  width: 52, height: 52, borderRadius: "var(--radius-lg)",
-                  background: isHovered ? "rgba(160,24,24,0.13)" : "var(--surface-2)",
-                  border: `1px solid ${isHovered ? "rgba(160,24,24,0.4)" : "var(--border)"}`,
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                  color: isHovered ? ACCENT_LIGHT : "var(--text-muted)",
-                  marginBottom: 20, transition: "all 0.22s",
-                }}
-              >
-                {m.icon}
-              </div>
-
-              <p style={{ fontSize: "0.68rem", fontWeight: 700, color: isHovered ? ACCENT_LIGHT : "var(--text-subtle)", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 6, transition: "color 0.2s" }}>
-                {m.subtitle}
-              </p>
-
-              <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1.3rem", fontWeight: 700, color: "var(--text)", marginBottom: 12, lineHeight: 1.2 }}>
-                {m.label}
-              </h2>
-
-              <p style={{ fontSize: "0.84rem", color: "var(--text-muted)", lineHeight: 1.7, marginBottom: 24, flex: 1 }}>
-                {m.desc}
-              </p>
-
-              <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.84rem", fontWeight: 700, color: isHovered ? ACCENT_LIGHT : "var(--text-muted)", transition: "color 0.2s" }}>
-                {m.cta}
-                <span style={{ display: "inline-block", transition: "transform 0.2s", transform: isHovered ? "translateX(5px)" : "translateX(0)" }}>→</span>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </main>
+    <CreationChoice
+      system="tormenta"
+      eyebrow="Tormenta 20"
+      title={<>Como você quer <span className="cr-hl">criar</span> seu herói?</>}
+      modes={MODES}
+      onPick={setMode}
+    />
   );
 }

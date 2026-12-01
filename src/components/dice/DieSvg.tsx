@@ -31,7 +31,7 @@ export function DieSvg({
   accentLight = "var(--accent-light)",
   accentDim = "var(--accent-dim)",
 }: Props) {
-  const stroke = active ? accent : "var(--border)";
+  const stroke = active ? accent : "var(--border-hover)";
   const fill = active ? accentDim : "var(--surface-2)";
   const centerY = sides === 4 ? 65 : 56;
   const fontSize = result != null

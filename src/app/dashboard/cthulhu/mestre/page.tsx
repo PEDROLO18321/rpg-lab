@@ -1,5 +1,7 @@
 "use client";
 
+import { SystemHero } from "@/components/ui/SystemHero";
+import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
@@ -84,25 +86,13 @@ export default function GuardiaoPage() {
       />
 
       <main id="conteudo" style={{ maxWidth: 900, margin: "0 auto", padding: "40px 24px 80px" }}>
-        {/* Header */}
-        <div style={{ marginBottom: 48 }}>
-          <span className="section-label" style={{ display: "block", marginBottom: 8, color: "#7d9c3e" }}>
-            Call of Cthulhu · 7ª Edição
-          </span>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 16 }}>
-            <h1 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "clamp(1.4rem, 3vw, 1.9rem)", fontWeight: 700, color: "var(--text)", lineHeight: 1.2 }}>
-              Painel do <span style={{ color: "#7d9c3e" }}>Guardião</span>
-            </h1>
-            <button
-              onClick={() => { setCreating(true); setNewName(""); setNewEra("1920s"); }}
-              style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "10px 20px", background: "rgba(125,156,62,0.14)", color: "#a3b86c", border: "1px solid rgba(125,156,62,0.32)", borderRadius: "var(--radius)", fontSize: "0.86rem", fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap", transition: "background 0.2s" }}
-              onMouseEnter={(e) => (e.currentTarget.style.background = "rgba(125,156,62,0.22)")}
-              onMouseLeave={(e) => (e.currentTarget.style.background = "rgba(125,156,62,0.14)")}
-            >
-              + Novo Cenário
-            </button>
-          </div>
-        </div>
+        <SystemHero
+          system="cthulhu"
+          eyebrow={<>Call of Cthulhu · 7ª Edição</>}
+          title={<>Painel do <span className="ui-hl">Guardião</span></>}
+          subtitle="Cenários, pistas, insanidade e os investigadores do grupo num lugar só."
+          actions={<Button icon="plus" size="lg" onClick={() => { setCreating(true); setNewName(""); setNewEra("1920s"); }}>Novo Cenário</Button>}
+        />
 
         {/* Create form */}
         {creating && (

@@ -142,10 +142,32 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-::-webkit-scrollbar       { width: 5px; }
+::-webkit-scrollbar       { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: var(--bg); }
-::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 3px; }
+::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 8px; border: 2px solid var(--bg); }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* Controles nativos no tema escuro e na cor do sistema. Os campos com estilo
+   inline (`outline: none`) ganham o anel de foco pelo box-shadow, que o inline
+   não define. */
+:root { color-scheme: dark; }
+::selection { background: var(--accent-glow-lg, rgba(201, 148, 31, 0.38)); color: #fff; }
+input[type="checkbox"], input[type="radio"], input[type="range"], progress { accent-color: var(--accent); }
+:where(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus-visible {
+  box-shadow: 0 0 0 3px var(--accent-dim), 0 0 18px -6px var(--accent-glow);
+}
+select option { background: var(--surface-2); color: var(--text); }
+
+/* Fundo da página: halos discretos nos cantos, atrás das partículas. */
+body {
+  background:
+    radial-gradient(60vw 50vh at 100% 0%, rgba(201, 148, 31, 0.045), transparent 70%),
+    radial-gradient(50vw 50vh at 0% 100%, rgba(93, 158, 214, 0.03), transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+}
+@media print { body { background: #fff; } }
 
 /* ── Acessibilidade: pular para o conteúdo ─────────────────────────────── */
 /* Fora da tela até receber foco; aí desce para o topo, visível e com contraste. */

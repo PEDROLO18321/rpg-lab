@@ -1,5 +1,7 @@
 "use client";
 
+import { SystemHero } from "@/components/ui/SystemHero";
+import { CampaignTabs } from "@/components/ui/CampaignTabs";
 import { useState, use, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -26,10 +28,7 @@ const OrdemAgenda = dynamic(() => import("./OrdemAgenda").then((m) => m.OrdemAge
 const OrdemBestiary = dynamic(() => import("./OrdemBestiary").then((m) => m.OrdemBestiary));
 const OrdemGuide = dynamic(() => import("./OrdemGuide").then((m) => m.OrdemGuide));
 
-const A = "#ffffff";
 const AL = "#e8e8ef";
-const AD = "rgba(255,255,255,0.1)";
-const AB = "rgba(255,255,255,0.28)";
 
 type Tab =
   | "scenario" | "npc" | "initiative" | "sanity" | "economy"
@@ -102,47 +101,26 @@ export default function OrdemOperacaoPage({ params }: { params: Promise<{ id: st
       />
 
       <main id="conteudo" style={{ maxWidth: 1100, margin: "0 auto", padding: "36px 24px 80px" }}>
-        {/* Header */}
-        <div style={{ marginBottom: 32 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
-            <span className="section-label" style={{ color: A }}>Ordem Paranormal · Mestre</span>
-            <span style={{ fontSize: "0.68rem", fontWeight: 700, color: AL, background: AD, border: `1px solid ${AB}`, borderRadius: "var(--radius-xs)", padding: "2px 8px" }}>
-              {TIER_LABEL[c.tier]}
-            </span>
-          </div>
-          <h1 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "clamp(1.3rem, 3vw, 1.8rem)", fontWeight: 700, color: "var(--text)", lineHeight: 1.2 }}>
-            {c.name}
-          </h1>
-        </div>
+        <SystemHero system="ordem" eyebrow={<>Ordem Paranormal · Mestre<span className="sys-hero__tag">{TIER_LABEL[c.tier]}</span></>} title={c.name}>
+          <CampaignTabs tabs={TABS} value={tab} onChange={setTab} />
+        </SystemHero>
 
-        {/* Tab nav */}
-        <div style={{ display: "flex", gap: 4, marginBottom: 28, background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", padding: 4, flexWrap: "wrap" }}>
-          {TABS.map((t) => {
-            const active = tab === t.id;
-            return (
-              <button key={t.id} onClick={() => setTab(t.id)}
-                style={{ flex: "1 1 auto", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "9px 14px", background: active ? AD : "transparent", color: active ? AL : "var(--text-muted)", border: active ? `1px solid ${AB}` : "1px solid transparent", borderRadius: "var(--radius-lg)", fontSize: "0.8rem", fontWeight: active ? 700 : 500, cursor: "pointer", transition: "all 0.18s", whiteSpace: "nowrap" }}>
-                {t.icon}{t.label}
-              </button>
-            );
-          })}
+        <div key={tab} className="mt-panel">
+          {tab === "scenario"   && <OrdemScenario api={api} />}
+          {tab === "npc"        && <OrdemNpcCreator api={api} />}
+          {tab === "initiative" && <OrdemInitiative api={api} />}
+          {tab === "sanity"     && <OrdemSanity api={api} />}
+          {tab === "economy"    && <OrdemEconomy api={api} />}
+          {tab === "clues"      && <OrdemClues api={api} />}
+          {tab === "clocks"     && <OrdemClocks api={api} />}
+          {tab === "items"      && <OrdemItems api={api} />}
+          {tab === "bestiary"   && <OrdemBestiary api={api} />}
+          {tab === "generators" && <OrdemGenerators api={api} />}
+          {tab === "notes"      && <OrdemSessionNotes api={api} />}
+          {tab === "agenda"     && <OrdemAgenda api={api} />}
+          {tab === "party"      && <PartyTab system="ordem" campaignId={id} accentColor={"#d4d4d4"} />}
+          {tab === "guide"      && <OrdemGuide />}
         </div>
-
-        {/* Tab content */}
-        {tab === "scenario"   && <OrdemScenario api={api} />}
-        {tab === "npc"        && <OrdemNpcCreator api={api} />}
-        {tab === "initiative" && <OrdemInitiative api={api} />}
-        {tab === "sanity"     && <OrdemSanity api={api} />}
-        {tab === "economy"    && <OrdemEconomy api={api} />}
-        {tab === "clues"      && <OrdemClues api={api} />}
-        {tab === "clocks"     && <OrdemClocks api={api} />}
-        {tab === "items"      && <OrdemItems api={api} />}
-        {tab === "bestiary"   && <OrdemBestiary api={api} />}
-        {tab === "generators" && <OrdemGenerators api={api} />}
-        {tab === "notes"      && <OrdemSessionNotes api={api} />}
-        {tab === "agenda"     && <OrdemAgenda api={api} />}
-        {tab === "party"      && <PartyTab system="ordem" campaignId={id} accentColor={"#d4d4d4"} />}
-        {tab === "guide"      && <OrdemGuide />}
       </main>
     </div>
   );

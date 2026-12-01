@@ -1,5 +1,7 @@
 "use client";
 
+import { SystemHero } from "@/components/ui/SystemHero";
+import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
@@ -91,25 +93,13 @@ export default function OrdemMestrePage() {
       />
 
       <main id="conteudo" style={{ maxWidth: 900, margin: "0 auto", padding: "40px 24px 80px" }}>
-        {/* Header */}
-        <div style={{ marginBottom: 48 }}>
-          <span className="section-label" style={{ display: "block", marginBottom: 8, color: A }}>
-            Ordem Paranormal · Versão 1.3
-          </span>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 16 }}>
-            <h1 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "clamp(1.4rem, 3vw, 1.9rem)", fontWeight: 700, color: "var(--text)", lineHeight: 1.2 }}>
-              Painel do <span style={{ color: A }}>Mestre</span>
-            </h1>
-            <button
-              onClick={() => { setCreating(true); setNewName(""); setNewTier("1"); }}
-              style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "10px 20px", background: AD, color: AL, border: `1px solid ${AB}`, borderRadius: "var(--radius)", fontSize: "0.86rem", fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap", transition: "background 0.2s" }}
-              onMouseEnter={(e) => (e.currentTarget.style.background = "rgba(255,255,255,0.18)")}
-              onMouseLeave={(e) => (e.currentTarget.style.background = AD)}
-            >
-              + Nova Operação
-            </button>
-          </div>
-        </div>
+        <SystemHero
+          system="ordem"
+          eyebrow={<>Ordem Paranormal · Versão 1.3</>}
+          title={<>Painel do <span className="ui-hl">Mestre</span></>}
+          subtitle="Operações, criaturas, sanidade e as fichas dos agentes num lugar só."
+          actions={<Button icon="plus" size="lg" onClick={() => { setCreating(true); setNewName(""); setNewTier("1"); }}>Nova Operação</Button>}
+        />
 
         {/* Create form */}
         {creating && (

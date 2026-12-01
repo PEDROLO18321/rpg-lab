@@ -1,5 +1,7 @@
 "use client";
 
+import { SystemHero } from "@/components/ui/SystemHero";
+import { CampaignTabs } from "@/components/ui/CampaignTabs";
 import { useState, use, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -24,8 +26,6 @@ const CampaignAgenda = dynamic(() => import("./CampaignAgenda").then((m) => m.Ca
 const TormentaGuide = dynamic(() => import("./TormentaGuide").then((m) => m.TormentaGuide));
 
 const ACCENT_LIGHT = "#d56c6c";
-const ACCENT_DIM = "rgba(160,24,24,0.12)";
-const ACCENT_BORD = "rgba(160,24,24,0.28)";
 
 type Tab = "story" | "items" | "npc" | "initiative" | "clues" | "clocks" | "bestiary" | "generators" | "notes" | "agenda" | "guide" | "party";
 
@@ -94,35 +94,24 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
       />
 
       <main id="conteudo" style={{ maxWidth: 1100, margin: "0 auto", padding: "36px 24px 80px" }}>
-        <div style={{ marginBottom: 32 }}>
-          <span className="section-label" style={{ display: "block", marginBottom: 6, color: ACCENT_LIGHT }}>Tormenta 20 · Mestre</span>
-          <h1 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "clamp(1.3rem, 3vw, 1.8rem)", fontWeight: 700, color: "var(--text)", lineHeight: 1.2 }}>{c.name}</h1>
-        </div>
+        <SystemHero system="tormenta" eyebrow={<>Tormenta 20 · Mestre</>} title={c.name}>
+          <CampaignTabs tabs={TABS} value={tab} onChange={setTab} />
+        </SystemHero>
 
-        <div style={{ display: "flex", gap: 4, marginBottom: 28, background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", padding: 4, flexWrap: "wrap" }}>
-          {TABS.map((t) => {
-            const active = tab === t.id;
-            return (
-              <button key={t.id} onClick={() => setTab(t.id)}
-                style={{ flex: "1 1 auto", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "9px 14px", background: active ? ACCENT_DIM : "transparent", color: active ? ACCENT_LIGHT : "var(--text-muted)", border: active ? `1px solid ${ACCENT_BORD}` : "1px solid transparent", borderRadius: "var(--radius-lg)", fontSize: "0.8rem", fontWeight: active ? 700 : 500, cursor: "pointer", transition: "all 0.18s", whiteSpace: "nowrap" }}>
-                {t.icon}{t.label}
-              </button>
-            );
-          })}
+        <div key={tab} className="mt-panel">
+          {tab === "story"      && <CampaignStory api={api} />}
+          {tab === "npc"        && <NpcCreator api={api} />}
+          {tab === "initiative" && <InitiativeTracker api={api} />}
+          {tab === "clues"      && <CampaignClues api={api} />}
+          {tab === "clocks"     && <CampaignClocks api={api} />}
+          {tab === "items"      && <CampaignItems api={api} />}
+          {tab === "bestiary"   && <Bestiary api={api} />}
+          {tab === "generators" && <CampaignGenerators api={api} />}
+          {tab === "notes"      && <SessionNotes api={api} />}
+          {tab === "agenda"     && <CampaignAgenda api={api} />}
+          {tab === "party"      && <PartyTab system="tormenta" campaignId={id} accentColor={"#a01818"} />}
+          {tab === "guide"      && <TormentaGuide />}
         </div>
-
-        {tab === "story"      && <CampaignStory api={api} />}
-        {tab === "npc"        && <NpcCreator api={api} />}
-        {tab === "initiative" && <InitiativeTracker api={api} />}
-        {tab === "clues"      && <CampaignClues api={api} />}
-        {tab === "clocks"     && <CampaignClocks api={api} />}
-        {tab === "items"      && <CampaignItems api={api} />}
-        {tab === "bestiary"   && <Bestiary api={api} />}
-        {tab === "generators" && <CampaignGenerators api={api} />}
-        {tab === "notes"      && <SessionNotes api={api} />}
-        {tab === "agenda"     && <CampaignAgenda api={api} />}
-        {tab === "party"      && <PartyTab system="tormenta" campaignId={id} accentColor={"#a01818"} />}
-        {tab === "guide"      && <TormentaGuide />}
       </main>
     </div>
   );

@@ -1,10 +1,12 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { ReactNode } from "react";
 import { DashboardNav } from "./DashboardNav";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card } from "@/components/ui/Card";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { systemVars } from "@/components/ui/systemTheme";
+import { SYSTEM_ART } from "@/components/ui/systemArt";
 import { PLAY_THEME, type PlaySystem } from "@/components/play/theme";
 import "./dashboard-ui.css";
 
@@ -41,6 +43,9 @@ export function RoleHubPage({ system, userName, systemName, eyebrow, title, subt
           {roles.map((role) => (
             <Card key={role.href} variant="interactive" padding="none">
               <Link href={role.href} className="role-card">
+                <span className="role-card__art" aria-hidden>
+                  <Image src={SYSTEM_ART[system]} alt="" fill sizes="380px" className="role-card__img" />
+                </span>
                 <span className="role-card__icon"><Icon name={role.icon} size={28} /></span>
                 <p className="ui-eyebrow" style={{ marginBottom: 6 }}>{role.subtitle}</p>
                 <h2 className="role-card__title">{role.label}</h2>

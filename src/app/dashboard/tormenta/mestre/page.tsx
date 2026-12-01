@@ -1,5 +1,7 @@
 "use client";
 
+import { SystemHero } from "@/components/ui/SystemHero";
+import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
@@ -81,47 +83,13 @@ export default function MestrePage() {
       />
 
       <main id="conteudo" style={{ maxWidth: 900, margin: "0 auto", padding: "40px 24px 80px" }}>
-        {/* Header */}
-        <div style={{ marginBottom: 48 }}>
-          <span className="section-label" style={{ display: "block", marginBottom: 8, color: ACCENT_LIGHT }}>
-            Tormenta 20 · Arton
-          </span>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 16 }}>
-            <h1
-              style={{
-                fontFamily: "var(--font-cinzel), serif",
-                fontSize: "clamp(1.4rem, 3vw, 1.9rem)",
-                fontWeight: 700,
-                color: "var(--text)",
-                lineHeight: 1.2,
-              }}
-            >
-              Painel do <span style={{ color: ACCENT_LIGHT }}>Mestre</span>
-            </h1>
-            <button
-              onClick={() => { setCreating(true); setNewName(""); }}
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 8,
-                padding: "10px 20px",
-                background: ACCENT_DIM,
-                color: ACCENT_LIGHT,
-                border: `1px solid ${ACCENT_BORD}`,
-                borderRadius: "var(--radius)",
-                fontSize: "0.86rem",
-                fontWeight: 700,
-                cursor: "pointer",
-                whiteSpace: "nowrap",
-                transition: "background 0.2s",
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.background = "rgba(160,24,24,0.22)")}
-              onMouseLeave={(e) => (e.currentTarget.style.background = ACCENT_DIM)}
-            >
-              + Nova Campanha
-            </button>
-          </div>
-        </div>
+        <SystemHero
+          system="tormenta"
+          eyebrow={<>Tormenta 20 · Arton</>}
+          title={<>Painel do <span className="ui-hl">Mestre</span></>}
+          subtitle="Campanhas, rodadas, ameaças de Arton e as fichas do grupo num lugar só."
+          actions={<Button icon="plus" size="lg" onClick={() => { setCreating(true); setNewName(""); }}>Nova Campanha</Button>}
+        />
 
         {/* Create campaign inline form */}
         {creating && (

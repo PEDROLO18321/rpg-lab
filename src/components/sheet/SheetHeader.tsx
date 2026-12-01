@@ -14,9 +14,11 @@
 // sistema sem prop nem contexto.
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import type { PlaySystem } from "@/components/play/theme";
 import { Icon } from "@/components/ui/Icon";
 import { systemVars } from "@/components/ui/systemTheme";
+import { SYSTEM_ART } from "@/components/ui/systemArt";
 import "./sheet.css";
 
 export interface SheetTab {
@@ -76,6 +78,11 @@ export function SheetHeader({
 
   return (
     <div className="sheet-header no-print" style={systemVars(system)}>
+      {/* Arte do sistema num invólucro próprio com overflow escondido: o
+          cabeçalho em si não pode cortar o menu "Mais ações". */}
+      <div className="sheet-header__art" aria-hidden>
+        <Image src={SYSTEM_ART[system]} alt="" fill priority sizes="(max-width: 900px) 100vw, 560px" className="sheet-header__img" />
+      </div>
       <div className="sheet-header__top">
         <div className="sheet-header__avatar">
           {portraitUrl

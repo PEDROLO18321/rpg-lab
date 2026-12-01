@@ -1,12 +1,14 @@
 "use client";
 
+import { SystemHero } from "@/components/ui/SystemHero";
+import { Button } from "@/components/ui/Button";
 import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { DashboardNav } from "@/components/dashboard/DashboardNav";
 import { StarWarsMasterDiceRoller } from "./StarWarsMasterDiceRoller";
-import { SW, Panel, SectionTitle, PrimaryButton, GhostButton, gridAutoFill } from "../ui";
+import { SW, Panel, PrimaryButton, GhostButton, gridAutoFill } from "../ui";
 import {
   listCampaigns, createCampaign, deleteCampaign,
   type StarWarsCampaignSummary,
@@ -51,10 +53,13 @@ export default function StarWarsMestrePage() {
       <DashboardNav userName={userName} systemName="Star Wars: Além da Fronteira" systemHref="/dashboard/starwars" backLabel="Star Wars" accentColor={SW.accent} />
 
       <main id="conteudo" style={{ maxWidth: 900, margin: "0 auto", padding: "40px 24px 80px" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: 16, marginBottom: 32 }}>
-          <SectionTitle eyebrow="Star Wars · Mestre" title="Minhas Campanhas" />
-          <PrimaryButton onClick={() => setCreating(true)}>+ Nova campanha</PrimaryButton>
-        </div>
+        <SystemHero
+          system="starwars"
+          eyebrow={<>Star Wars · Mestre</>}
+          title={<>Painel do <span className="ui-hl">Mestre</span></>}
+          subtitle="Campanhas, NPCs, iniciativa e as fichas da tripulação num lugar só."
+          actions={<Button icon="plus" size="lg" onClick={() => setCreating(true)}>Nova campanha</Button>}
+        />
 
         {creating && (
           <Panel style={{ display: "flex", gap: 10, marginBottom: 24, flexWrap: "wrap", padding: 16 }}>

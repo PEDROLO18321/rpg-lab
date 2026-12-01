@@ -113,13 +113,8 @@ export function DicePanel({
             onClick={() => setSides(d)}
             aria-label={d === 100 ? "Dado percentual" : `Dado de ${d} faces`}
             aria-pressed={sides === d}
-            style={{
-              background: "none", border: "none", padding: 0, cursor: "pointer",
-              opacity: sides === d ? 1 : 0.4,
-              transform: sides === d ? "scale(1.15) translateY(-2px)" : "scale(1)",
-              filter: sides === d ? `drop-shadow(0 0 5px ${theme.accent})` : "none",
-              transition: "opacity 0.15s, transform 0.15s",
-            }}
+            className="die-pick"
+            style={{ "--die-glow": theme.accent } as React.CSSProperties}
           >
             <DieSvg sides={d} active={sides === d} size={38} accent={theme.accent} accentLight={theme.accentLight} accentDim={theme.accentDim} />
           </button>

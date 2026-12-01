@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { DashboardNav } from "./DashboardNav";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { SystemHero } from "@/components/ui/SystemHero";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -47,7 +47,8 @@ export function PlayerListPage({
       />
 
       <main id="conteudo" style={{ maxWidth: 1100, margin: "0 auto", padding: "48px 24px 96px" }}>
-        <PageHeader
+        <SystemHero
+          system={system}
           eyebrow={eyebrow}
           title={<>{titleLead} <span className="ui-hl">{titleHighlight}</span></>}
           actions={count > 0 ? <Button href={createHref} icon="plus" size="lg">{createLabel}</Button> : undefined}

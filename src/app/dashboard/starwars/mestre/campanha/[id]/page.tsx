@@ -1,5 +1,7 @@
 "use client";
 
+import { SystemHero } from "@/components/ui/SystemHero";
+import { CampaignTabs } from "@/components/ui/CampaignTabs";
 import { useState, use, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -9,7 +11,7 @@ import { DashboardNav } from "@/components/dashboard/DashboardNav";
 import { PartyTab } from "@/components/party/PartyTab";
 import { useStarWarsCampaign } from "@/lib/starwars/useStarWarsCampaign";
 import { StarWarsMasterDiceRoller } from "../../StarWarsMasterDiceRoller";
-import { SW, SectionTitle } from "../../../ui";
+import { SW } from "../../../ui";
 import Carregando from "@/components/ui/Carregando";
 
 const NpcCreator = dynamic(() => import("./NpcCreator").then((m) => m.NpcCreator));
@@ -89,33 +91,23 @@ export default function StarWarsCampaignPage({ params }: { params: Promise<{ id:
       />
 
       <main id="conteudo" style={{ maxWidth: 1100, margin: "0 auto", padding: "36px 24px 80px" }}>
-        <div style={{ marginBottom: 32 }}>
-          <SectionTitle eyebrow="Star Wars · Mestre" title={c.name} />
-        </div>
+        <SystemHero system="starwars" eyebrow={<>Star Wars · Mestre</>} title={c.name}>
+          <CampaignTabs tabs={TABS} value={tab} onChange={setTab} />
+        </SystemHero>
 
-        <div style={{ display: "flex", gap: 4, marginBottom: 28, background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", padding: 4, flexWrap: "wrap" }}>
-          {TABS.map((t) => {
-            const active = tab === t.id;
-            return (
-              <button key={t.id} onClick={() => setTab(t.id)}
-                style={{ flex: "1 1 auto", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "9px 14px", background: active ? SW.accentDim : "transparent", color: active ? SW.accentLight : SW.textMuted, border: active ? `1px solid ${SW.accentBord}` : "1px solid transparent", borderRadius: "var(--radius-lg)", fontSize: "0.8rem", fontWeight: active ? 700 : 500, cursor: "pointer", transition: "all 0.18s", whiteSpace: "nowrap" }}>
-                {t.icon}{t.label}
-              </button>
-            );
-          })}
+        <div key={tab} className="mt-panel">
+          {tab === "story"      && <CampaignStory api={api} />}
+          {tab === "npc"        && <NpcCreator api={api} />}
+          {tab === "bestiary"   && <StarWarsBestiary api={api} />}
+          {tab === "initiative" && <InitiativeTracker api={api} />}
+          {tab === "clues"      && <CampaignClues api={api} />}
+          {tab === "clocks"     && <CampaignClocks api={api} />}
+          {tab === "items"      && <CampaignItems api={api} />}
+          {tab === "generators" && <CampaignGenerators api={api} />}
+          {tab === "notes"      && <SessionNotes api={api} />}
+          {tab === "party"      && <PartyTab system="starwars" campaignId={id} accentColor={SW.accent} />}
+          {tab === "guide"      && <StarWarsGuide />}
         </div>
-
-        {tab === "story"      && <CampaignStory api={api} />}
-        {tab === "npc"        && <NpcCreator api={api} />}
-        {tab === "bestiary"   && <StarWarsBestiary api={api} />}
-        {tab === "initiative" && <InitiativeTracker api={api} />}
-        {tab === "clues"      && <CampaignClues api={api} />}
-        {tab === "clocks"     && <CampaignClocks api={api} />}
-        {tab === "items"      && <CampaignItems api={api} />}
-        {tab === "generators" && <CampaignGenerators api={api} />}
-        {tab === "notes"      && <SessionNotes api={api} />}
-        {tab === "party"      && <PartyTab system="starwars" campaignId={id} accentColor={SW.accent} />}
-        {tab === "guide"      && <StarWarsGuide />}
       </main>
     </div>
   );
