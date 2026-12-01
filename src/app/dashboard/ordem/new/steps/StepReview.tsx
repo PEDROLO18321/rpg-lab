@@ -102,7 +102,7 @@ export function StepReview({ data }: { data: OrdemWizardData }) {
             {data.protections.map((c) => {
               const p = PROTECTION_BY_ID[c.id];
               const cat = p ? configuredCategory(p.category, c) : 0;
-              return <Chip key={c.id} text={`🛡 ${p?.name ?? c.id}${modSuffix(c, cat)}`} />;
+              return <Chip key={c.id} text={`${p?.name ?? c.id}${modSuffix(c, cat)}`} />;
             })}
             {data.generalItems.map((c) => {
               const g = GENERAL_BY_ID[c.id];
@@ -127,7 +127,7 @@ export function StepReview({ data }: { data: OrdemWizardData }) {
           <Section title={`Poder paranormal · ${pp.name}`}>
             <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", lineHeight: 1.65 }}>{pp.description}</p>
             <p style={{ fontSize: "0.74rem", color: "#e07070", marginTop: 8, fontStyle: "italic" }}>
-              ⚠ Sanidade inicial reduzida à metade (Traços do Outro Lado).
+              Sanidade inicial reduzida à metade (Traços do Outro Lado).
             </p>
           </Section>
         );

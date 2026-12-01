@@ -110,7 +110,7 @@ export function StepSpecies({ charName, speciesId, humanChoice, onChange }: Prop
               {names && (
                 <button type="button" onClick={pickRandomName}
                   style={{ padding: "0 20px", background: "rgba(255,255,255,0.02)", border: `1px solid ${SW.accentBord}`, color: SW.accentLight, fontSize: "0.82rem", fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap" }}>
-                  🎲 Aleatório
+                  Aleatório
                 </button>
               )}
             </div>

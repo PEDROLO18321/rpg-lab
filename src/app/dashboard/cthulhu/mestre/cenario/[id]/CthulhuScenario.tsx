@@ -32,7 +32,7 @@ export function CthulhuScenario({ api }: { api: CthulhuApi }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 32 }}>
       <section style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", padding: "24px 28px" }}>
-        <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", marginBottom: 20, display: "flex", alignItems: "center", gap: 10 }}><span style={{ color: A }}>📜</span> Cenário</h2>
+        <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", marginBottom: 20, display: "flex", alignItems: "center", gap: 10 }}>Cenário</h2>
         <div className="cth-scenario-form-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 18 }}>
           <div><Field label="Objetivo dos Investigadores" style={labelStyle}><textarea style={{ ...areaStyle, minHeight: 72 }} value={draft.objective} onChange={(e) => setField({ objective: e.target.value })} onBlur={(e) => commit({ objective: e.target.value })} placeholder="O que precisam descobrir ou impedir?" /></Field></div>
           <div><Field label="Gancho Inicial" style={labelStyle}><textarea style={{ ...areaStyle, minHeight: 72 }} value={draft.hook} onChange={(e) => setField({ hook: e.target.value })} onBlur={(e) => commit({ hook: e.target.value })} placeholder="Como são envolvidos? Contrato, desaparecimento..." /></Field></div>
@@ -45,7 +45,7 @@ export function CthulhuScenario({ api }: { api: CthulhuApi }) {
       <section>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
           <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>
-            <span style={{ color: A }}>🕯</span> Sessões
+            Sessões
             {sessions.length > 0 && <span style={{ fontSize: "0.72rem", fontWeight: 700, color: A, background: "rgba(125,156,62,0.14)", border: `1px solid ${ABORD}`, borderRadius: "var(--radius-xs)", padding: "2px 8px" }}>{sessions.length}</span>}
           </h2>
           <button onClick={addSession} style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 18px", background: "linear-gradient(135deg, #a3b86c 0%, #7d9c3e 100%)", color: "#06090f", border: "none", borderRadius: "var(--radius)", fontSize: "0.82rem", fontWeight: 700, cursor: "pointer" }}>+ Nova Sessão</button>

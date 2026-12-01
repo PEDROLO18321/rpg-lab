@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useState } from "react";
 import type { CyberpunkApi } from "@/lib/cyberpunk/useCyberpunkCampaign";
 import { randomCyberpunkName, randomHandle } from "@/lib/cyberpunk/names";
@@ -49,7 +50,7 @@ export function CampaignGenerators({ api }: { api: CyberpunkApi }) {
               <div key={s.key} style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 10px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", flexWrap: "wrap" }}>
                 <span style={{ fontSize: "0.64rem", fontWeight: 700, color: CP.accentLight, textTransform: "uppercase", minWidth: 84 }}>{s.label}</span>
                 <span style={{ flex: "1 1 120px", fontSize: "0.82rem", color: npc[s.key] ? "var(--text)" : "var(--text-subtle)" }}>{npc[s.key] ?? "não sorteado"}</span>
-                <button type="button" style={pillBtn} onClick={() => setNpc((n) => ({ ...n, [s.key]: s.roll() }))}>🎲</button>
+                <button type="button" style={pillBtn} onClick={() => setNpc((n) => ({ ...n, [s.key]: s.roll() }))}><Icon name="dice" size={16} /></button>
               </div>
             ))}
           </div>

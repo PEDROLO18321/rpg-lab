@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useState } from "react";
 import type { TormentaApi } from "@/lib/tormenta/useTormentaCampaign";
 import { randomTormentaName } from "@/lib/tormenta/names";
@@ -39,7 +40,7 @@ export function CampaignGenerators({ api }: { api: TormentaApi }) {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-      <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}><span style={{ color: ACCENT_LIGHT }}>🎲</span> Geradores Aleatórios</h2>
+      <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}><span style={{ color: ACCENT_LIGHT }}><Icon name="dice" size={16} /></span> Geradores Aleatórios</h2>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 14 }}>
         <div style={card}>
           <p style={title}>NPC Instantâneo</p>
@@ -51,7 +52,7 @@ export function CampaignGenerators({ api }: { api: TormentaApi }) {
             </div>
           ) : <p style={{ fontSize: "0.82rem", color: "var(--text-subtle)", marginBottom: 12 }}>Gere um NPC com nome, traço e motivação.</p>}
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <button onClick={genNpc} style={genBtn}>🎲 Gerar NPC</button>
+            <button onClick={genNpc} style={genBtn}>Gerar NPC</button>
             {npc && <button onClick={saveNpc} style={{ ...genBtn, background: `linear-gradient(135deg, ${ACCENT_LIGHT} 0%, ${ACCENT} 100%)`, color: "#06090f", border: "none" }}>+ Salvar em NPCs</button>}
           </div>
           {saveMsg && <p style={{ fontSize: "0.76rem", color: "#4ade80", marginTop: 8 }}>{saveMsg}</p>}

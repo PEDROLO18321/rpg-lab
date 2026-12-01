@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import "../../tormenta-responsive.css";
 import { useRef } from "react";
 import { RACES, RACE_BY_ID, activeAttrChoice, getRaceTraits, raceSize, raceSpeed, type RaceTrait } from "@/lib/tormenta/races";
@@ -208,7 +209,7 @@ export function StepRace({ raceId, raceVariantId, racialAttrChoices, raceOption,
               <button type="button" onClick={() => onChange({ charName: randomTormentaName() })}
                 aria-label="Nome aleatório" title="Nome aleatório"
                 style={{ flex: "none", width: 46, display: "grid", placeItems: "center", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", fontSize: "1.25rem", lineHeight: 1, cursor: "pointer" }}>
-                <span aria-hidden>🎲</span>
+                <span aria-hidden><Icon name="dice" size={16} /></span>
               </button>
             </div>
           </div>

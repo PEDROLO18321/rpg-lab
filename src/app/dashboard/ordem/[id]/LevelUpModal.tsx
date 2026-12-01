@@ -245,7 +245,7 @@ export function LevelUpModal({ character, onClose }: Props) {
         </Group>
       )}
       {!plan.needsTrail && plan.trailPowerNex && !trailId && (
-        <p style={{ fontSize: "0.76rem", color: "#e0843c" }}>⚠ Nenhuma trilha definida — defina a trilha na ficha (Editar) para receber poderes de trilha.</p>
+        <p style={{ fontSize: "0.76rem", color: "#e0843c" }}>Nenhuma trilha definida — defina a trilha na ficha (Editar) para receber poderes de trilha.</p>
       )}
 
       {/* Aumento de atributo */}
@@ -310,7 +310,7 @@ export function LevelUpModal({ character, onClose }: Props) {
           ) : (
             <>
               <p style={{ fontSize: "0.72rem", color: "#b89cf0" }}>
-                ⚠ Transcender · Sanidade não aumenta neste NEX. Escolha {plan.powerChoices} poder{plan.powerChoices > 1 ? "es" : ""} paranormal ({paraPicks.length}/{plan.powerChoices}).
+                Transcender · Sanidade não aumenta neste NEX. Escolha {plan.powerChoices} poder{plan.powerChoices > 1 ? "es" : ""} paranormal ({paraPicks.length}/{plan.powerChoices}).
               </p>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 8, maxHeight: 280, overflowY: "auto" }}>
                 {PARANORMAL_POWERS.map((pp) => {

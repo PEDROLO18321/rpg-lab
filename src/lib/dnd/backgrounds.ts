@@ -20,7 +20,7 @@ export const BACKGROUNDS: Background[] = [
   {
     id: "acolito",
     name: "Acólito",
-    icon: "⛪",
+    icon: "",
     description: "Você viveu a serviço de um templo de algum deus, realizando rituais e ofertando sacrifícios.",
     flavor: "Você age como um intermediário entre o reino divino e o reino dos mortais.",
     skills: ["Intuição", "Religião"],
@@ -73,7 +73,7 @@ export const BACKGROUNDS: Background[] = [
   {
     id: "artesao-de-guilda",
     name: "Artesão de Guilda",
-    icon: "🔨",
+    icon: "",
     description: "Você é membro de uma guilda de artesãos, perito em um campo específico.",
     flavor: "Você é uma parte bem estabelecida do mundo mercantil, livre das restrições de uma ordem social feudal.",
     skills: ["Intuição", "Persuasão"],
@@ -125,7 +125,7 @@ export const BACKGROUNDS: Background[] = [
   {
     id: "artista",
     name: "Artista",
-    icon: "🎭",
+    icon: "",
     description: "Você cresce em frente a uma audiência. Sabe como fasciná-los, entretê-los e inspirá-los.",
     flavor: "Suas poesias podem avivar o coração daqueles que te ouvem, despertando tristeza ou alegria, risadas ou ira.",
     skills: ["Acrobacia", "Atuação"],
@@ -177,7 +177,7 @@ export const BACKGROUNDS: Background[] = [
   {
     id: "charlatao",
     name: "Charlatão",
-    icon: "🃏",
+    icon: "",
     description: "Você sempre teve jeito com as pessoas. Sabe o que as deixa extasiadas e pode lê-las como livros.",
     flavor: "Você sabe o que as pessoas querem e as entrega — ou pelo menos promete que vai entregar.",
     skills: ["Enganação", "Prestidigitação"],
@@ -229,7 +229,7 @@ export const BACKGROUNDS: Background[] = [
   {
     id: "criminoso",
     name: "Criminoso",
-    icon: "🗡️",
+    icon: "",
     description: "Você é um criminoso experiente que passou tempo entre outros criminosos, mantendo contatos com o submundo.",
     flavor: "Você sobreviveu desprezando a lei e os regulamentos da sociedade.",
     skills: ["Enganação", "Furtividade"],
@@ -281,7 +281,7 @@ export const BACKGROUNDS: Background[] = [
   {
     id: "eremita",
     name: "Eremita",
-    icon: "🏔️",
+    icon: "",
     description: "Você viveu em reclusão por um período importante da vida, encontrando quietude e solidão.",
     flavor: "No tempo longe do clamor da sociedade, você encontrou algumas das respostas que procurava.",
     skills: ["Medicina", "Religião"],
@@ -334,7 +334,7 @@ export const BACKGROUNDS: Background[] = [
   {
     id: "forasteiro",
     name: "Forasteiro",
-    icon: "🌲",
+    icon: "",
     description: "Você cresceu em área selvagem, longe da civilização. O isolamento está no seu sangue.",
     flavor: "Você testemunhou a migração de manadas maiores que florestas e sobreviveu a climas extremos.",
     skills: ["Atletismo", "Sobrevivência"],
@@ -388,7 +388,7 @@ export const BACKGROUNDS: Background[] = [
   {
     id: "heroi-do-povo",
     name: "Herói do Povo",
-    icon: "🛡️",
+    icon: "",
     description: "Você veio de parcela humilde da sociedade, mas está destinado a muito mais.",
     flavor: "O povo de sua vila já o reconhece como campeão, e seu destino o conduz a batalhas contra tiranos.",
     skills: ["Adestrar Animais", "Sobrevivência"],
@@ -441,7 +441,7 @@ export const BACKGROUNDS: Background[] = [
   {
     id: "marinheiro",
     name: "Marinheiro",
-    icon: "⚓",
+    icon: "",
     description: "Você navegou por mares por anos, enfrentando tormentas, monstros e piratas.",
     flavor: "Seu primeiro amor é a distante linha do horizonte, mas chegou a hora de pôr suas mãos em algo novo.",
     skills: ["Atletismo", "Percepção"],
@@ -493,7 +493,7 @@ export const BACKGROUNDS: Background[] = [
   {
     id: "nobre",
     name: "Nobre",
-    icon: "👑",
+    icon: "",
     description: "Você entende de riqueza, poder e privilégios. Carrega um título de nobreza.",
     flavor: "Sua família possui terras, coleta impostos e exerce influência política significativa.",
     skills: ["História", "Persuasão"],
@@ -545,7 +545,7 @@ export const BACKGROUNDS: Background[] = [
   {
     id: "orfao",
     name: "Órfão",
-    icon: "🌆",
+    icon: "",
     description: "Você cresceu nas ruas, sozinho e pobre. Aprendeu a se virar sozinho através de astúcia e agilidade.",
     flavor: "Você lutou ferozmente por comida e se manteve atento a outras almas desesperadas que pudessem te roubar.",
     skills: ["Furtividade", "Prestidigitação"],
@@ -599,7 +599,7 @@ export const BACKGROUNDS: Background[] = [
   {
     id: "sabio",
     name: "Sábio",
-    icon: "📚",
+    icon: "",
     description: "Você ficou anos aprendendo sobre o conhecimento do multiverso, estudando manuscritos e ouvindo especialistas.",
     flavor: "Seus esforços fizeram de você um mestre no seu campo de estudo.",
     skills: ["Arcanismo", "História"],
@@ -653,7 +653,7 @@ export const BACKGROUNDS: Background[] = [
   {
     id: "soldado",
     name: "Soldado",
-    icon: "⚔️",
+    icon: "",
     description: "A guerra esteve na sua vida desde que você se recorda. Treinado desde jovem no uso de armas e armaduras.",
     flavor: "Você pode ter feito parte de uma armada nacional, companhia de mercenários ou milícia local.",
     skills: ["Atletismo", "Intimidação"],

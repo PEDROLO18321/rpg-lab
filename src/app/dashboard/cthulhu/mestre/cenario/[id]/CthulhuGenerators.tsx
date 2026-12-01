@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useState } from "react";
 import type { CthulhuApi } from "@/lib/cthulhu/useCthulhuCampaign";
 
@@ -39,7 +40,7 @@ export function CthulhuGenerators({ api }: { api: CthulhuApi }) {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-      <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}><span style={{ color: A }}>🎲</span> Geradores Aleatórios</h2>
+      <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}><span style={{ color: A }}><Icon name="dice" size={16} /></span> Geradores Aleatórios</h2>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 14 }}>
         <div style={card}>
           <p style={title}>NPC Instantâneo</p>
@@ -52,7 +53,7 @@ export function CthulhuGenerators({ api }: { api: CthulhuApi }) {
             </div>
           ) : <p style={{ fontSize: "0.82rem", color: "var(--text-subtle)", marginBottom: 12 }}>Gere um NPC de época com traço, motivação e segredo.</p>}
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <button onClick={genNpc} style={genBtn}>🎲 Gerar NPC</button>
+            <button onClick={genNpc} style={genBtn}>Gerar NPC</button>
             {npc && <button onClick={saveNpc} style={{ ...genBtn, background: "linear-gradient(135deg, #a3b86c 0%, #7d9c3e 100%)", color: "#06090f", border: "none" }}>+ Salvar em NPCs</button>}
           </div>
           {saveMsg && <p style={{ fontSize: "0.76rem", color: "#4ade80", marginTop: 8 }}>{saveMsg}</p>}

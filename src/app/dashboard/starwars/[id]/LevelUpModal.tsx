@@ -334,7 +334,7 @@ export function LevelUpModal({ characterId, sheet, onClose, onDone }: Props) {
               }}
                 title="Nível que conta pro total mas não pertence a nenhuma classe — sem PV/PE, sem habilidade de classe. Também é aqui que aparecem as classes Especiais (Caminho e Profecia)."
                 style={{ padding: "8px 14px", border: `1px dashed ${specialsOpen ? SW.gold : "var(--border)"}`, background: specialsOpen ? "rgba(201,148,31,0.14)" : "rgba(255,255,255,0.02)", color: specialsOpen ? SW.gold : "var(--text)", cursor: "pointer", fontSize: "0.8rem", fontWeight: 700, borderRadius: 6 }}>
-                ✦ Bônus <span style={{ color: SW.textSubtle, fontWeight: 400 }}>(sem classe)</span>
+                Bônus <span style={{ color: SW.textSubtle, fontWeight: 400 }}>(sem classe)</span>
               </button>
             </div>
 

@@ -168,7 +168,7 @@ export function LevelUpModal({ character, onClose }: { character: AnyChar; onClo
 
       {plan.circleUnlocked && (
         <p style={{ fontSize: "0.8rem", color: ACCENT_LIGHT, background: ACCENT_DIM, border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius)", padding: "8px 12px" }}>
-          ✦ {plan.circleUnlocked}º círculo de magia desbloqueado!
+          {plan.circleUnlocked}º círculo de magia desbloqueado!
         </p>
       )}
 

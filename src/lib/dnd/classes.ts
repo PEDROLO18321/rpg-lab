@@ -37,7 +37,7 @@ export const CLASSES: DndClass[] = [
   {
     id: "barbaro",
     name: "Bárbaro",
-    icon: "🪓",
+    icon: "",
     description: "Um feroz guerreiro de origem primitiva que pode entrar em fúria durante uma batalha.",
     flavor: "Definidos pela fúria: desenfreada, inextinguível e irracional. Mais que uma mera emoção, sua raiva é a ferocidade de um predador acuado.",
     hitDie: 12,
@@ -101,7 +101,7 @@ export const CLASSES: DndClass[] = [
   {
     id: "bardo",
     name: "Bardo",
-    icon: "🎵",
+    icon: "",
     description: "Um místico inspirador que possui poderes que ecoam a música da criação.",
     flavor: "Bardos tecem sua magia através de palavras e música para inspirar aliados, desmoralizar oponentes, manipular mentes, criar ilusões e curar ferimentos.",
     hitDie: 8,
@@ -167,7 +167,7 @@ export const CLASSES: DndClass[] = [
   {
     id: "bruxo",
     name: "Bruxo",
-    icon: "🕯️",
+    icon: "",
     description: "Um portador de magia derivada de barganha com uma entidade planar.",
     flavor: "Desbravadores do conhecimento oculto que fizeram pactos com seres misteriosos. Extraem poder de nobres fadas, demônios, diabos e entidades alienígenas.",
     hitDie: 8,
@@ -235,7 +235,7 @@ export const CLASSES: DndClass[] = [
   {
     id: "clerigo",
     name: "Clérigo",
-    icon: "✨",
+    icon: "",
     description: "Um campeão sacerdotal que empunha magia divina a serviço de um poder maior.",
     flavor: "Intermediários entre o mundo mortal e os deuses. Combinam o poder mágico de curar e inspirar aliados com magias que ferem e debilitam inimigos.",
     hitDie: 8,
@@ -359,7 +359,7 @@ export const CLASSES: DndClass[] = [
   {
     id: "druida",
     name: "Druida",
-    icon: "🌿",
+    icon: "",
     description: "Um sacerdote da Crença Antiga, detentor dos poderes da natureza e capaz de adotar formas animais.",
     flavor: "Encarnações da resistência, astúcia e fúria da natureza. Não se consideram donos, mas extensões da vontade indomável da natureza.",
     hitDie: 8,
@@ -420,7 +420,7 @@ export const CLASSES: DndClass[] = [
   {
     id: "feiticeiro",
     name: "Feiticeiro",
-    icon: "🔮",
+    icon: "",
     description: "Um conjurador que possui magia latente advinda de um dom ou linhagem.",
     flavor: "Carregam magia inata que ninguém escolhe: os poderes escolhem o feiticeiro. Não usam grimórios nem patronos — exploram sua própria magia.",
     hitDie: 6,
@@ -478,7 +478,7 @@ export const CLASSES: DndClass[] = [
   {
     id: "guerreiro",
     name: "Guerreiro",
-    icon: "⚔️",
+    icon: "",
     description: "Um mestre do combate, perito em uma vasta gama de armas e armaduras.",
     flavor: "Cavaleiros, lordes conquistadores, campeões reais, mercenários — todos compartilham maestria sem precedentes com armas e armaduras.",
     hitDie: 10,
@@ -551,7 +551,7 @@ export const CLASSES: DndClass[] = [
   {
     id: "ladino",
     name: "Ladino",
-    icon: "🗡️",
+    icon: "",
     description: "Um trapaceiro que utiliza de furtividade e astúcia para sobrepujar os obstáculos e inimigos.",
     flavor: "Contam com perícia, furtividade e as vulnerabilidades dos inimigos. Priorizam o ataque preciso no lugar certo em vez de força bruta.",
     hitDie: 8,
@@ -628,7 +628,7 @@ export const CLASSES: DndClass[] = [
   {
     id: "mago",
     name: "Mago",
-    icon: "📚",
+    icon: "",
     description: "Um usuário de magia escolado, capaz de manipular as estruturas da realidade.",
     flavor: "Usuários de magia soberanos que conjuram magias explosivas de fogo, relâmpagos, ilusões, controle de mentes e transformações da realidade.",
     hitDie: 6,
@@ -759,7 +759,7 @@ export const CLASSES: DndClass[] = [
   {
     id: "monge",
     name: "Monge",
-    icon: "👊",
+    icon: "",
     description: "Um mestre das artes marciais, utilizando o poder corporal para atingir a perfeição física e espiritual.",
     flavor: "Atrelam o chi para criar efeitos mágicos e exceder a capacidade física. Canalizam velocidade e força incríveis em ataques desarmados.",
     hitDie: 8,
@@ -833,7 +833,7 @@ export const CLASSES: DndClass[] = [
   {
     id: "paladino",
     name: "Paladino",
-    icon: "🛡️",
+    icon: "",
     description: "Um guerreiro divino vinculado a um juramento sagrado.",
     flavor: "Unidos pelos juramentos de se imporem contra as forças do mal. O poder vem tanto do comprometimento com a justiça quanto de um deus.",
     hitDie: 10,
@@ -910,7 +910,7 @@ export const CLASSES: DndClass[] = [
   {
     id: "patrulheiro",
     name: "Patrulheiro",
-    icon: "🏹",
+    icon: "",
     description: "Um guerreiro que utiliza de poderio marcial e magia natural para combater ameaças nos limites da civilização.",
     flavor: "Longe das cidades e vilas, entre as árvores de florestas sem trilhas, os patrulheiros mantêm sua vigília interminável contra monstros e hordas.",
     hitDie: 10,

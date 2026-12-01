@@ -9,7 +9,7 @@ interface Section { id: string; icon: string; title: string; note?: string; bloc
 const SECTIONS: Section[] = [
   {
     id: "ambiente",
-    icon: "🏔️",
+    icon: "",
     title: "Ambiente & Perigos",
     note: "Livro do Jogador, cap. 8 — regras de sobrevivência.",
     blocks: [
@@ -38,7 +38,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: "exaustao-morte",
-    icon: "💀",
+    icon: "",
     title: "Exaustão & Morte",
     note: "Apêndice A / cap. 9 — condições especiais.",
     blocks: [
@@ -67,7 +67,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: "cobertura",
-    icon: "🛡️",
+    icon: "",
     title: "Cobertura & Combate",
     note: "Cap. 9 — lembretes rápidos de mesa.",
     blocks: [
@@ -91,7 +91,7 @@ export function CampaignGuide() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>
-        <span style={{ color: "var(--accent-light)" }}>📖</span> Guia do Mestre — Lembretes de Regras
+        Guia do Mestre — Lembretes de Regras
       </h2>
       <p style={{ fontSize: "0.8rem", color: "var(--text-subtle)", marginTop: -6 }}>
         Referência rápida de ambiente, exaustão, morte e cobertura. Consulte o livro para o texto completo.

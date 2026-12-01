@@ -49,7 +49,7 @@ export function OrdemEconomy({ api }: { api: OperacaoApi }) {
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
       <div>
         <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>
-          <span style={{ color: AL }}>🎖</span> Prestígio & Patente
+          Prestígio & Patente
         </h2>
         <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginTop: 4 }}>
           Pontos de Prestígio definem a Patente e o limite de Crédito do agente na Ordem.

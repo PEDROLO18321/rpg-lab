@@ -131,7 +131,7 @@ export function DashboardNav({ userName, systemName, systemHref, backLabel, acce
               onMouseEnter={(e) => { e.currentTarget.style.borderColor = "var(--border-hover)"; e.currentTarget.style.color = "var(--text)"; }}
               onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--border)"; e.currentTarget.style.color = "var(--text-muted)"; }}
             >
-              🖨️ PDF
+              PDF
             </button>
           )}
         <div style={{ position: "relative", flexShrink: 0 }}>

@@ -48,7 +48,7 @@ export const RACES: Race[] = [
   {
     id: "anao",
     name: "Anão",
-    icon: "⛏️",
+    icon: "",
     description: "Guerreiros resistentes e habilidosos, forjados nas montanhas. Leais ao clã acima de tudo.",
     baseBonus: { con: 2 },
     speed: 7.5,
@@ -81,7 +81,7 @@ export const RACES: Race[] = [
   {
     id: "elfo",
     name: "Elfo",
-    icon: "🌿",
+    icon: "",
     description: "Um povo mágico de graça sobrenatural. Vivem séculos e possuem afinidade com a natureza e a magia.",
     baseBonus: { dex: 2 },
     speed: 9,
@@ -124,7 +124,7 @@ export const RACES: Race[] = [
   {
     id: "halfling",
     name: "Halfling",
-    icon: "🍀",
+    icon: "",
     description: "Pequenos e práticos, os halflings são resilientes, corajosos e cheios de boa sorte.",
     baseBonus: { dex: 2 },
     speed: 7.5,
@@ -157,7 +157,7 @@ export const RACES: Race[] = [
   {
     id: "humano",
     name: "Humano",
-    icon: "🧑",
+    icon: "",
     description: "A raça mais jovem e adaptável. Ambiciosos, inovadores e presentes em todo o mundo.",
     baseBonus: { str: 1, dex: 1, con: 1, int: 1, wis: 1, cha: 1 },
     speed: 9,
@@ -176,7 +176,7 @@ export const RACES: Race[] = [
   {
     id: "draconato",
     name: "Draconato",
-    icon: "🐉",
+    icon: "",
     description: "Descendentes de dragões. Orgulhosos, honrados e portadores de um sopro dracônico.",
     baseBonus: { str: 2, cha: 1 },
     speed: 9,
@@ -195,7 +195,7 @@ export const RACES: Race[] = [
   {
     id: "gnomo",
     name: "Gnomo",
-    icon: "⚙️",
+    icon: "",
     description: "Curiosos e inventivos, os gnomos dedicam séculos à exploração e à criação com entusiasmo incessante.",
     baseBonus: { int: 2 },
     speed: 7.5,
@@ -229,7 +229,7 @@ export const RACES: Race[] = [
   {
     id: "meio-elfo",
     name: "Meio-Elfo",
-    icon: "✨",
+    icon: "",
     description: "Entre dois mundos, os meio-elfos combinam a ambição humana com a graça élfica. Carismáticos e versáteis.",
     baseBonus: { cha: 2 },
     abilityBonusChoices: { count: 2, amount: 1, exclude: ["cha"] },
@@ -250,7 +250,7 @@ export const RACES: Race[] = [
   {
     id: "meio-orc",
     name: "Meio-Orc",
-    icon: "⚔️",
+    icon: "",
     description: "Fortes e resilientes, os meio-orcs carregam a ferocidade orc temperada pela determinação humana.",
     baseBonus: { str: 2, con: 1 },
     speed: 9,
@@ -267,7 +267,7 @@ export const RACES: Race[] = [
   {
     id: "tiefling",
     name: "Tiefling",
-    icon: "😈",
+    icon: "",
     description: "Marcados por herança infernal, os tieflings carregam o estigma dos Nove Infernos. Independentes e resilientes.",
     baseBonus: { int: 1, cha: 2 },
     speed: 9,

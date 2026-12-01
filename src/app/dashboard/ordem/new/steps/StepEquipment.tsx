@@ -526,7 +526,7 @@ function ModPanel({
 
       {(addModBlocked || addCurseBlocked) && (
         <p style={{ fontSize: "0.68rem", color: "#e0843c", marginBottom: 10 }}>
-          ⚠ {addModBlocked ?? addCurseBlocked} — remova uma modificação ou suba de patente para aplicar mais.
+          {addModBlocked ?? addCurseBlocked} — remova uma modificação ou suba de patente para aplicar mais.
         </p>
       )}
 

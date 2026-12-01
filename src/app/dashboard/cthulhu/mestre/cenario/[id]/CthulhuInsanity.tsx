@@ -80,7 +80,7 @@ export function CthulhuInsanity({ api }: { api: CthulhuApi }) {
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <div>
           <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>
-            <span style={{ color: GL }}>🧠</span> Rastreador de Insanidade
+            Rastreador de Insanidade
             {records.length > 0 && <span style={{ fontSize: "0.72rem", fontWeight: 700, color: GL, background: GD, border: `1px solid ${GB}`, borderRadius: "var(--radius-xs)", padding: "2px 8px" }}>{records.length}</span>}
           </h2>
           <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginTop: 4 }}>Temp. insano: perde 5+ SAN numa rolagem · Indef.: perde SAN/5 numa sessão. Importe investigadores pela aba Ordem de Ação.</p>

@@ -167,7 +167,7 @@ export function OrdemInitiative({ api }: { api: OperacaoApi }) {
                   {vital(c, "pv", "PV", "#4ade80")}
                   {vital(c, "pe", "PE", "#60a5fa")}
                   {vital(c, "san", "SAN", "#a78bfa")}
-                  <button onClick={() => setCondFor(condFor === c.id ? null : c.id)} title="Condições" style={{ ...btnBase, height: 30, padding: "0 10px", color: conds.length ? "#fbbf24" : "var(--text-muted)", borderColor: conds.length ? "#fbbf2444" : "var(--border)" }}>⚑ {conds.length || ""}</button>
+                  <button onClick={() => setCondFor(condFor === c.id ? null : c.id)} title="Condições" style={{ ...btnBase, height: 30, padding: "0 10px", color: conds.length ? "#fbbf24" : "var(--text-muted)", borderColor: conds.length ? "#fbbf2444" : "var(--border)" }}>{conds.length || ""}</button>
                   <DamageBox onApply={(raw, ig) => applyDamage(c, raw, ig)} hasRd={c.rd > 0} />
                   <button onClick={() => api.removeChild("combatants", c.id)} style={{ padding: "4px 8px", background: "transparent", color: "var(--text-subtle)", border: "none", cursor: "pointer", fontSize: "0.8rem", flexShrink: 0 }}>✕</button>
                 </div>
@@ -219,7 +219,7 @@ function DamageBox({ onApply, hasRd }: { onApply: (raw: number, ignoreRd: boolea
   const [open, setOpen] = useState(false);
   const [val, setVal] = useState("");
   if (!open) {
-    return <button onClick={() => setOpen(true)} title="Aplicar dano" style={{ ...btnBase, height: 30, padding: "0 10px", color: "#f87171", borderColor: "#f8717144" }}>⚔ Dano</button>;
+    return <button onClick={() => setOpen(true)} title="Aplicar dano" style={{ ...btnBase, height: 30, padding: "0 10px", color: "#f87171", borderColor: "#f8717144" }}>Dano</button>;
   }
   const apply = (ignoreRd: boolean) => { const n = Number(val); if (Number.isFinite(n) && n > 0) onApply(n, ignoreRd); setVal(""); setOpen(false); };
   return (

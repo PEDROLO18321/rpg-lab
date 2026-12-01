@@ -108,7 +108,7 @@ export function StarWarsBestiary({ api }: Props) {
       <div style={{ marginBottom: 20, background: SW.panel, border: `1px solid ${SW.panelBorder}`, borderRadius: "var(--radius-xl)", overflow: "hidden" }}>
         <button onClick={() => setShowModules((v) => !v)} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 20px", background: "transparent", border: "none", cursor: "pointer", textAlign: "left" }}>
           <div>
-            <p style={{ fontWeight: 700, fontSize: "0.9rem", color: "var(--text)" }}>🧩 Módulos (Especializações e Loadouts)</p>
+            <p style={{ fontWeight: 700, fontSize: "0.9rem", color: "var(--text)" }}>Módulos (Especializações e Loadouts)</p>
             <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: 2 }}>Deltas narrativos aplicados sobre uma patente base — nunca empilhe dois no mesmo NPC</p>
           </div>
           <span style={{ color: "var(--text-subtle)", fontSize: "0.82rem", transform: showModules ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.22s" }}>▾</span>
@@ -160,7 +160,7 @@ export function StarWarsBestiary({ api }: Props) {
                 <button onClick={(e) => { e.stopPropagation(); setAddTarget(addTarget === c.id ? null : c.id); setAddInit(""); }}
                   title="Adicionar à Iniciativa"
                   style={{ margin: "0 12px", padding: "6px 12px", background: addTarget === c.id ? "rgba(59,130,196,0.22)" : ACCENT_DIM, color: ACCENT_LIGHT, border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius)", fontSize: "0.7rem", fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0 }}>
-                  ⚔ Iniciativa
+                  Iniciativa
                 </button>
               </div>
 

@@ -14,7 +14,7 @@ interface Section { id: string; icon: string; title: string; note?: string; bloc
 const SECTIONS: Section[] = [
   {
     id: "perigos",
-    icon: "☠️",
+    icon: "",
     title: "Perigos Ambientais",
     note: "Cap. 7 — riscos que não são seres.",
     blocks: [
@@ -89,7 +89,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: "opcionais",
-    icon: "⚙️",
+    icon: "",
     title: "Regras Opcionais",
     note: "Cap. 6 — variantes para ajustar o tom do jogo.",
     blocks: [
@@ -107,7 +107,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: "sanidade",
-    icon: "🧠",
+    icon: "",
     title: "Sanidade & Exposição Paranormal",
     note: "Cap. 5 — lembretes de dano mental e insanidade.",
     blocks: [
@@ -160,7 +160,7 @@ export function OrdemGuide() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>
-        <span style={{ color: AL }}>📖</span> Guia do Mestre — Lembretes de Regras
+        Guia do Mestre — Lembretes de Regras
       </h2>
       <p style={{ fontSize: "0.8rem", color: "var(--text-subtle)", marginTop: -6 }}>
         Referência rápida de perigos ambientais, regras opcionais e sanidade. Consulte o livro para o texto completo.

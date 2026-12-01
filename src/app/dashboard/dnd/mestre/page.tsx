@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
@@ -359,7 +360,7 @@ export default function MestrePage() {
                         title="Excluir campanha"
                         style={{ padding: "8px 10px", background: "transparent", color: "var(--text-subtle)", border: "1px solid var(--border)", borderRadius: "var(--radius)", fontSize: "0.78rem", cursor: "pointer", lineHeight: 1 }}
                       >
-                        🗑
+                        <Icon name="trash" size={16} />
                       </button>
                     )}
                   </div>

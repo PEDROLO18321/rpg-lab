@@ -394,7 +394,7 @@ export function Bestiary({ api }: Props) {
                 cursor: "pointer",
               }}
             >
-              ⚔ Adicionar à Ordem de Iniciativa
+              Adicionar à Ordem de Iniciativa
             </button>
           ) : (
             <div>

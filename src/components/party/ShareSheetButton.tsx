@@ -122,7 +122,7 @@ export function ShareSheetButton({ characterId }: { characterId: string }) {
         onMouseEnter={(e) => { e.currentTarget.style.borderColor = "var(--border-hover)"; e.currentTarget.style.color = "var(--text)"; }}
         onMouseLeave={(e) => { e.currentTarget.style.borderColor = "var(--border)"; e.currentTarget.style.color = "var(--text-muted)"; }}
       >
-        🔗 Campanha
+        Campanha
       </button>
 
       {/* Portal: o botão mora na barra do topo, que tem backdrop-filter; um

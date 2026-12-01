@@ -127,7 +127,7 @@ function naturalWeapon(name: string, damage: string, damageType: string, label: 
 export const RACES: Race[] = [
   // ═══ JdA — comuns ═══════════════════════════════════════════════════════════
   {
-    id: "humano", name: "Humano", icon: "🧑", rarity: "comum", source: "JdA", page: 19,
+    id: "humano", name: "Humano", icon: "", rarity: "comum", source: "JdA", page: 19,
     description: "O povo mais numeroso e versátil de Arton.",
     attrBonus: {},
     attrChoiceBonus: { count: 3, amount: 1 },
@@ -138,7 +138,7 @@ export const RACES: Race[] = [
     ],
   },
   {
-    id: "anao", name: "Anão", icon: "⛏️", rarity: "comum", source: "JdA", page: 20,
+    id: "anao", name: "Anão", icon: "", rarity: "comum", source: "JdA", page: 20,
     description: "Povo resistente e tradicionalista, ligado a forja e subterrâneo.",
     attrBonus: { con: 2, sab: 1, des: -1 },
     size: "Médio", speed: 6,
@@ -151,7 +151,7 @@ export const RACES: Race[] = [
     ],
   },
   {
-    id: "dahllan", name: "Dahllan", icon: "🌱", rarity: "comum", source: "JdA", page: 21,
+    id: "dahllan", name: "Dahllan", icon: "", rarity: "comum", source: "JdA", page: 21,
     description: "Meia-dríade ligada à natureza e a Allihanna.",
     attrBonus: { sab: 2, des: 1, int: -1 },
     size: "Médio", speed: 9,
@@ -163,7 +163,7 @@ export const RACES: Race[] = [
     ],
   },
   {
-    id: "elfo", name: "Elfo", icon: "🍃", rarity: "comum", source: "JdA", page: 22,
+    id: "elfo", name: "Elfo", icon: "", rarity: "comum", source: "JdA", page: 22,
     description: "Povo longevo, ágil e mágico.",
     attrBonus: { int: 2, des: 1, con: -1 },
     size: "Médio", speed: 12,
@@ -175,7 +175,7 @@ export const RACES: Race[] = [
     ],
   },
   {
-    id: "goblin", name: "Goblin", icon: "👹", rarity: "comum", source: "JdA", page: 23,
+    id: "goblin", name: "Goblin", icon: "", rarity: "comum", source: "JdA", page: 23,
     description: "Pequenos, engenhosos e adaptáveis.",
     attrBonus: { des: 2, int: 1, car: -1 },
     size: "Pequeno", speed: 9,
@@ -188,7 +188,7 @@ export const RACES: Race[] = [
     ],
   },
   {
-    id: "lefou", name: "Lefou", icon: "😈", rarity: "comum", source: "JdA", page: 24,
+    id: "lefou", name: "Lefou", icon: "", rarity: "comum", source: "JdA", page: 24,
     description: "Meio-demônio marcado pela Tormenta.",
     attrBonus: { car: -1 },
     attrChoiceBonus: { count: 3, amount: 1, exclude: ["car"] },
@@ -200,7 +200,7 @@ export const RACES: Race[] = [
     ],
   },
   {
-    id: "minotauro", name: "Minotauro", icon: "🐂", rarity: "comum", source: "JdA", page: 25,
+    id: "minotauro", name: "Minotauro", icon: "", rarity: "comum", source: "JdA", page: 25,
     description: "Guerreiros robustos de chifres e faro apurado.",
     attrBonus: { for: 2, con: 1, sab: -1 },
     size: "Médio", speed: 9,
@@ -212,7 +212,7 @@ export const RACES: Race[] = [
     ],
   },
   {
-    id: "qareen", name: "Qareen", icon: "🧞", rarity: "comum", source: "JdA", page: 26,
+    id: "qareen", name: "Qareen", icon: "", rarity: "comum", source: "JdA", page: 26,
     description: "Meio-gênio carismático, tatuado de magia.",
     attrBonus: { car: 2, int: 1, sab: -1 },
     size: "Médio", speed: 9,
@@ -228,7 +228,7 @@ export const RACES: Race[] = [
   // ═══ JdA — raras ════════════════════════════════════════════════════════════
   // O JdA traz o Golem; a versão abaixo (Ameaças, p. 134) o substitui. Ver "golem".
   {
-    id: "hynne", name: "Hynne", icon: "🍄", rarity: "rara", source: "JdA", page: 27,
+    id: "hynne", name: "Hynne", icon: "", rarity: "rara", source: "JdA", page: 27,
     description: "Pequeninos ágeis e sortudos.",
     attrBonus: { des: 2, car: 1, for: -1 },
     size: "Pequeno", speed: 6,
@@ -240,7 +240,7 @@ export const RACES: Race[] = [
     ],
   },
   {
-    id: "kliren", name: "Kliren", icon: "🔧", rarity: "rara", source: "JdA", page: 28,
+    id: "kliren", name: "Kliren", icon: "", rarity: "rara", source: "JdA", page: 28,
     description: "Meio-gnomos engenhosos e curiosos.",
     attrBonus: { int: 2, car: 1, for: -1 },
     size: "Médio", speed: 9,
@@ -252,7 +252,7 @@ export const RACES: Race[] = [
     ],
   },
   {
-    id: "medusa", name: "Medusa", icon: "🐍", rarity: "rara", source: "JdA", page: 28,
+    id: "medusa", name: "Medusa", icon: "", rarity: "rara", source: "JdA", page: 28,
     description: "Criatura de cabelos de serpente e olhar paralisante.",
     attrBonus: { des: 2, car: 1 },
     size: "Médio", speed: 9,
@@ -263,7 +263,7 @@ export const RACES: Race[] = [
     ],
   },
   {
-    id: "osteon", name: "Osteon", icon: "💀", rarity: "rara", source: "JdA", page: 29,
+    id: "osteon", name: "Osteon", icon: "", rarity: "rara", source: "JdA", page: 29,
     description: "Esqueleto consciente.",
     attrBonus: { con: -1 },
     attrChoiceBonus: { count: 3, amount: 1, exclude: ["con"] },
@@ -290,7 +290,7 @@ export const RACES: Race[] = [
     notes: "A variante Soterrado é opcional (Ameaças, raça variante).",
   },
   {
-    id: "sereia", name: "Sereia/Tritão", icon: "🧜", rarity: "rara", source: "JdA", page: 29,
+    id: "sereia", name: "Sereia/Tritão", icon: "", rarity: "rara", source: "JdA", page: 29,
     description: "Povo marinho que também anda em terra.",
     attrBonus: {},
     attrChoiceBonus: { count: 3, amount: 1 },
@@ -304,7 +304,7 @@ export const RACES: Race[] = [
     ],
   },
   {
-    id: "silfide", name: "Sílfide", icon: "🧚", rarity: "rara", source: "JdA", page: 30,
+    id: "silfide", name: "Sílfide", icon: "", rarity: "rara", source: "JdA", page: 30,
     description: "Fada minúscula alada.",
     attrBonus: { car: 2, des: 1, for: -2 },
     size: "Minúsculo", speed: 9,
@@ -316,7 +316,7 @@ export const RACES: Race[] = [
     ],
   },
   {
-    id: "suraggel", name: "Suraggel", icon: "👼", rarity: "rara", source: "JdA", page: 30,
+    id: "suraggel", name: "Suraggel", icon: "", rarity: "rara", source: "JdA", page: 30,
     description: "Descendente de extraplanares: aggelus (luz) ou sulfure (trevas).",
     attrBonus: {},
     size: "Médio", speed: 9,
@@ -336,7 +336,7 @@ export const RACES: Race[] = [
     ],
   },
   {
-    id: "trog", name: "Trog", icon: "🦎", rarity: "rara", source: "JdA", page: 31,
+    id: "trog", name: "Trog", icon: "", rarity: "rara", source: "JdA", page: 31,
     description: "Homem-lagarto subterrâneo.",
     attrBonus: { con: 2, for: 1, int: -1 },
     size: "Médio", speed: 9,
@@ -363,7 +363,7 @@ export const RACES: Race[] = [
 
   // ═══ Ameaças — redefine o Golem do básico ═══════════════════════════════════
   {
-    id: "golem", name: "Golem", icon: "🗿", rarity: "rara", source: "Ameaças", page: 134, replacesBasic: true,
+    id: "golem", name: "Golem", icon: "", rarity: "rara", source: "Ameaças", page: 134, replacesBasic: true,
     description: "Construto desperto, montado por chassi (material), fonte de energia e tamanho.",
     // For +1 / Car −1 são a base; cada chassi soma seus próprios ajustes.
     // O golem "padrão" (ferro, elemental, Médio) fecha For +2, Con +1, Car −1 — o mesmo do JdA.
@@ -432,7 +432,7 @@ export const RACES: Race[] = [
 
   // ═══ Ameaças — raças novas ══════════════════════════════════════════════════
   {
-    id: "meio-orc", name: "Meio-Orc", icon: "🪓", rarity: "ameaças", source: "Ameaças",
+    id: "meio-orc", name: "Meio-Orc", icon: "", rarity: "ameaças", source: "Ameaças",
     description: "Descendente de orc e outra raça.",
     attrBonus: { for: 2 }, attrChoiceBonus: { count: 1, amount: 1, exclude: ["car"] },
     size: "Médio", speed: 9,
@@ -443,7 +443,7 @@ export const RACES: Race[] = [
     ],
   },
   {
-    id: "orc", name: "Orc", icon: "🗡️", rarity: "ameaças", source: "Ameaças",
+    id: "orc", name: "Orc", icon: "", rarity: "ameaças", source: "Ameaças",
     description: "Brutos e resistentes das cavernas.",
     attrBonus: { for: 2, con: 1, int: -1 },
     size: "Médio", speed: 9,
@@ -454,7 +454,7 @@ export const RACES: Race[] = [
     ],
   },
   {
-    id: "tabrachi", name: "Tabrachi", icon: "🐸", rarity: "ameaças", source: "Ameaças",
+    id: "tabrachi", name: "Tabrachi", icon: "", rarity: "ameaças", source: "Ameaças",
     description: "Povo anfíbio saltador, de língua longa.",
     attrBonus: { con: 2, for: 1, car: -1 },
     size: "Médio", speed: 9,
@@ -466,7 +466,7 @@ export const RACES: Race[] = [
     ],
   },
   {
-    id: "ogro", name: "Ogro", icon: "👺", rarity: "ameaças", source: "Ameaças",
+    id: "ogro", name: "Ogro", icon: "", rarity: "ameaças", source: "Ameaças",
     description: "Gigante primitivo e simplório.",
     attrBonus: { for: 3, con: 2, int: -1, car: -1 },
     size: "Grande", speed: 9,
@@ -477,7 +477,7 @@ export const RACES: Race[] = [
     ],
   },
   {
-    id: "bugbear", name: "Bugbear", icon: "🐻", rarity: "ameaças", source: "Ameaças",
+    id: "bugbear", name: "Bugbear", icon: "", rarity: "ameaças", source: "Ameaças",
     description: "Goblinoide grande e intimidador.",
     attrBonus: { for: 2, des: 1, car: -1 },
     size: "Médio", speed: 9,
@@ -488,7 +488,7 @@ export const RACES: Race[] = [
     ],
   },
   {
-    id: "hobgoblin", name: "Hobgoblin", icon: "🛡️", rarity: "ameaças", source: "Ameaças",
+    id: "hobgoblin", name: "Hobgoblin", icon: "", rarity: "ameaças", source: "Ameaças",
     description: "Goblinoide disciplinado e militarista.",
     attrBonus: { con: 2, des: 1, car: -1 },
     size: "Médio", speed: 9,
@@ -499,7 +499,7 @@ export const RACES: Race[] = [
     ],
   },
   {
-    id: "centauro", name: "Centauro", icon: "🐎", rarity: "ameaças", source: "Ameaças",
+    id: "centauro", name: "Centauro", icon: "", rarity: "ameaças", source: "Ameaças",
     description: "Corpo de cavalo, tronco humanoide.",
     attrBonus: { sab: 2, for: 1, int: -1 },
     size: "Grande", speed: 12,
@@ -511,7 +511,7 @@ export const RACES: Race[] = [
     ],
   },
   {
-    id: "gnoll", name: "Gnoll", icon: "🐺", rarity: "ameaças", source: "Ameaças",
+    id: "gnoll", name: "Gnoll", icon: "", rarity: "ameaças", source: "Ameaças",
     description: "Hiena humanoide de matilha.",
     attrBonus: { con: 2, sab: 1, int: -1 },
     size: "Médio", speed: 9,
@@ -523,7 +523,7 @@ export const RACES: Race[] = [
     ],
   },
   {
-    id: "kallyanach", name: "Kallyanach", icon: "🐉", rarity: "ameaças", source: "Ameaças",
+    id: "kallyanach", name: "Kallyanach", icon: "", rarity: "ameaças", source: "Ameaças",
     description: "Herdeiro de sangue dracônico.",
     attrBonus: {},
     attrChoiceBonus: { count: 1, amount: 2 },
@@ -544,7 +544,7 @@ export const RACES: Race[] = [
     notes: "Kallyanach feiticeiro dracônico pode usar Carisma como atributo-chave do sopro e das magias da Prática Arcana (Ameaças).",
   },
   {
-    id: "kaijin", name: "Kaijin", icon: "👾", rarity: "ameaças", source: "Ameaças",
+    id: "kaijin", name: "Kaijin", icon: "", rarity: "ameaças", source: "Ameaças",
     description: "Monstro marcado pela Tormenta, de carapaça rubra.",
     attrBonus: { for: 2, con: 1, car: -2 },
     size: "Médio", speed: 9,
@@ -556,7 +556,7 @@ export const RACES: Race[] = [
     ],
   },
   {
-    id: "kappa", name: "Kappa", icon: "🐢", rarity: "ameaças", source: "Ameaças",
+    id: "kappa", name: "Kappa", icon: "", rarity: "ameaças", source: "Ameaças",
     description: "Espírito aquático tamuraniano de tigela d'água na cabeça.",
     attrBonus: { des: 2, con: 1, car: -1 },
     size: "Médio", speed: 9,
@@ -568,7 +568,7 @@ export const RACES: Race[] = [
     ],
   },
   {
-    id: "nezumi", name: "Nezumi", icon: "🐀", rarity: "ameaças", source: "Ameaças",
+    id: "nezumi", name: "Nezumi", icon: "", rarity: "ameaças", source: "Ameaças",
     description: "Homem-rato ágil e resistente.",
     attrBonus: { con: 2, des: 1, int: -1 },
     size: "Pequeno", speed: 9,
@@ -581,7 +581,7 @@ export const RACES: Race[] = [
     ],
   },
   {
-    id: "tengu", name: "Tengu", icon: "🦅", rarity: "ameaças", source: "Ameaças",
+    id: "tengu", name: "Tengu", icon: "", rarity: "ameaças", source: "Ameaças",
     description: "Espírito corvino alado.",
     attrBonus: { des: 2, int: 1 },
     size: "Médio", speed: 9,
@@ -592,7 +592,7 @@ export const RACES: Race[] = [
     ],
   },
   {
-    id: "minauro", name: "Minauro", icon: "🐃", rarity: "ameaças", source: "Ameaças",
+    id: "minauro", name: "Minauro", icon: "", rarity: "ameaças", source: "Ameaças",
     description: "Meio-minotauro.",
     attrBonus: { for: 1 }, attrChoiceBonus: { count: 2, amount: 1 },
     size: "Médio", speed: 9,
@@ -603,7 +603,7 @@ export const RACES: Race[] = [
     ],
   },
   {
-    id: "kobolds", name: "Kobolds", icon: "🦖", rarity: "ameaças", source: "Ameaças",
+    id: "kobolds", name: "Kobolds", icon: "", rarity: "ameaças", source: "Ameaças",
     description: "Bando de kobolds que age como uma só criatura Média.",
     attrBonus: { des: 2, for: -1 },
     size: "Médio", speed: 9,
@@ -623,7 +623,7 @@ export const RACES: Race[] = [
     ],
   },
   {
-    id: "harpia", name: "Harpia", icon: "🪶", rarity: "ameaças", source: "Ameaças",
+    id: "harpia", name: "Harpia", icon: "", rarity: "ameaças", source: "Ameaças",
     description: "Asas no lugar dos braços e garras nos pés.",
     attrBonus: { des: 2, car: 1, int: -1 },
     size: "Médio", speed: 9,
@@ -635,7 +635,7 @@ export const RACES: Race[] = [
     ],
   },
   {
-    id: "ceratops", name: "Ceratops", icon: "🦕", rarity: "ameaças", source: "Ameaças",
+    id: "ceratops", name: "Ceratops", icon: "", rarity: "ameaças", source: "Ameaças",
     description: "Thera de chifres, grande e robusto.",
     attrBonus: { con: 2, for: 1, des: -1, int: -1 },
     size: "Grande", speed: 9,
@@ -647,7 +647,7 @@ export const RACES: Race[] = [
     ],
   },
   {
-    id: "pteros", name: "Pteros", icon: "🦇", rarity: "ameaças", source: "Ameaças",
+    id: "pteros", name: "Pteros", icon: "", rarity: "ameaças", source: "Ameaças",
     description: "Thera voador de mãos rudimentares.",
     attrBonus: { sab: 2, des: 1, int: -1 },
     size: "Médio", speed: 9,
@@ -660,7 +660,7 @@ export const RACES: Race[] = [
     ],
   },
   {
-    id: "velocis", name: "Velocis", icon: "🦌", rarity: "ameaças", source: "Ameaças",
+    id: "velocis", name: "Velocis", icon: "", rarity: "ameaças", source: "Ameaças",
     description: "Thera veloz e esquivo.",
     attrBonus: { des: 2, sab: 1, int: -1 },
     size: "Médio", speed: 12,
@@ -671,7 +671,7 @@ export const RACES: Race[] = [
     ],
   },
   {
-    id: "voracis", name: "Voracis", icon: "🐆", rarity: "ameaças", source: "Ameaças",
+    id: "voracis", name: "Voracis", icon: "", rarity: "ameaças", source: "Ameaças",
     description: "Thera predador de garras.",
     attrBonus: { des: 2, con: 1, int: -1 },
     size: "Médio", speed: 9,
@@ -682,7 +682,7 @@ export const RACES: Race[] = [
     ],
   },
   {
-    id: "yidishan", name: "Yidishan", icon: "🦾", rarity: "ameaças", source: "Ameaças",
+    id: "yidishan", name: "Yidishan", icon: "", rarity: "ameaças", source: "Ameaças",
     description: "Híbrido de corpo orgânico e peças mecânicas.",
     attrBonus: { car: -2 },
     attrChoiceBonus: { count: 3, amount: 1, exclude: ["car"] },
@@ -696,7 +696,7 @@ export const RACES: Race[] = [
     ],
   },
   {
-    id: "moreau", name: "Moreau", icon: "🦊", rarity: "ameaças", source: "Ameaças", page: 303,
+    id: "moreau", name: "Moreau", icon: "", rarity: "ameaças", source: "Ameaças", page: 303,
     description: "Humano com herança animal; conta também como humano.",
     attrBonus: {},
     size: "Médio", speed: 9,
@@ -755,7 +755,7 @@ export const RACES: Race[] = [
     notes: "Moreau 'mais humano que humano': traços só cosméticos, mecanicamente é o Humano. Ambiguidade do livro: os '+1 em dois atributos' não dizem se excluem o atributo fixo da herança; aqui são dois atributos diferentes entre si, sem exclusões.",
   },
   {
-    id: "elfo-do-mar", name: "Elfo-do-Mar", icon: "🧝", rarity: "ameaças", source: "Ameaças",
+    id: "elfo-do-mar", name: "Elfo-do-Mar", icon: "", rarity: "ameaças", source: "Ameaças",
     description: "Elfo aquático de pele marinha.",
     attrBonus: { des: 2, con: 1, int: -1 },
     size: "Médio", speed: 9,
@@ -767,7 +767,7 @@ export const RACES: Race[] = [
     ],
   },
   {
-    id: "nagah", name: "Nagah", icon: "🐍", rarity: "ameaças", source: "Ameaças",
+    id: "nagah", name: "Nagah", icon: "", rarity: "ameaças", source: "Ameaças",
     description: "Povo serpentino devoto de Sszzaas.",
     attrBonus: {},
     size: "Médio", speed: 9,
@@ -784,7 +784,7 @@ export const RACES: Race[] = [
     ],
   },
   {
-    id: "finntroll", name: "Finntroll", icon: "🌿", rarity: "ameaças", source: "Ameaças",
+    id: "finntroll", name: "Finntroll", icon: "", rarity: "ameaças", source: "Ameaças",
     description: "Troll nobre de corpo vegetal; personagens jogadores são sempre dissidentes do Império Trollkyrka.",
     attrBonus: { int: 2, con: 1, for: -1 },
     size: "Médio", speed: 9,

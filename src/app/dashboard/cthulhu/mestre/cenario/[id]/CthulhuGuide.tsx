@@ -12,7 +12,7 @@ interface Section { id: string; icon: string; title: string; note?: string; bloc
 const SECTIONS: Section[] = [
   {
     id: "sanidade",
-    icon: "🧠",
+    icon: "",
     title: "Sanidade & Insanidade",
     note: "Cap. 8 — lembretes de mesa para o Guardião.",
     blocks: [
@@ -46,7 +46,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: "testes",
-    icon: "🎲",
+    icon: "",
     title: "Testes & Combate",
     note: "Lembretes de teste forçado, agonia e ferimento grave.",
     blocks: [
@@ -62,7 +62,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: "fobias",
-    icon: "👁️",
+    icon: "",
     title: "Fobias & Manias",
     note: "Efeitos colaterais da insanidade — referência rápida.",
     blocks: [
@@ -86,7 +86,7 @@ export function CthulhuGuide() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>
-        <span style={{ color: A }}>📖</span> Guia do Guardião — Lembretes de Regras
+        Guia do Guardião — Lembretes de Regras
       </h2>
       <p style={{ fontSize: "0.8rem", color: "var(--text-subtle)", marginTop: -6 }}>
         Referência rápida de sanidade, testes forçados e fobias/manias. Consulte o livro para o texto completo.

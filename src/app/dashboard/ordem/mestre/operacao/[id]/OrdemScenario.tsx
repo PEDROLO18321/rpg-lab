@@ -44,7 +44,7 @@ export function OrdemScenario({ api }: { api: OperacaoApi }) {
     <div style={{ display: "flex", flexDirection: "column", gap: 32 }}>
       <section style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", padding: "24px 28px" }}>
         <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", marginBottom: 20, display: "flex", alignItems: "center", gap: 10 }}>
-          <span style={{ color: AL }}>📋</span> Cena da Operação
+          Cena da Operação
         </h2>
         <div className="op-scenario-form-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 18 }}>
           <div>
@@ -85,7 +85,7 @@ export function OrdemScenario({ api }: { api: OperacaoApi }) {
       <section>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
           <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>
-            <span style={{ color: AL }}>🗂</span> Sessões
+            Sessões
             {sessions.length > 0 && (
               <span style={{ fontSize: "0.72rem", fontWeight: 700, color: AL, background: AD, border: `1px solid ${AB}`, borderRadius: "var(--radius-xs)", padding: "2px 8px" }}>{sessions.length}</span>
             )}

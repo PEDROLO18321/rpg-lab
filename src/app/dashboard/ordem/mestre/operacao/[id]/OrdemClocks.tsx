@@ -58,7 +58,7 @@ export function OrdemClocks({ api }: { api: OperacaoApi }) {
     <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
       <div>
         <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>
-          <span style={{ color: AL }}>⏳</span> Relógios de Tensão
+          Relógios de Tensão
         </h2>
         <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginTop: 4 }}>
           Marque o avanço de uma ameaça, ritual ou objetivo. Preencha segmentos conforme a tensão sobe.

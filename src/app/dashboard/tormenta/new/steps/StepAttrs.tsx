@@ -131,7 +131,7 @@ export function StepAttrs({ attrMethod, attrBases, attrRolls, attrRollAssign, fi
           <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
             <button onClick={roll}
               style={{ padding: "9px 18px", background: `linear-gradient(135deg, ${ACCENT_LIGHT} 0%, ${ACCENT} 100%)`, border: "none", borderRadius: "var(--radius)", color: "#fff", fontSize: "0.84rem", fontWeight: 700, cursor: "pointer" }}>
-              🎲 {attrRolls.length ? "Rolar de novo" : "Rolar atributos"}
+              {attrRolls.length ? "Rolar de novo" : "Rolar atributos"}
             </button>
             {attrRolls.length > 0 && (
               <span style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>Valores: {attrRolls.map(sign).join(", ")}</span>

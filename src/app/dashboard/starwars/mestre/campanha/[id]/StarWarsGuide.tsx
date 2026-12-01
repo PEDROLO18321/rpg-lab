@@ -14,7 +14,7 @@ interface Section { id: string; icon: string; title: string; note?: string; bloc
 const SECTIONS: Section[] = [
   {
     id: "atributos",
-    icon: "🎲",
+    icon: "",
     title: "Atributos e Criação",
     note: "6 atributos, 7 pontos de criação, modificador de espécie.",
     blocks: [{
@@ -28,7 +28,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: "dados",
-    icon: "🎲",
+    icon: "",
     title: "Rolagem de Dados por Atributo",
     note: "Mesma regra de Ordem Paranormal — o valor do atributo define o pool de d20.",
     blocks: [{
@@ -42,7 +42,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: "pericias",
-    icon: "📜",
+    icon: "",
     title: "Perícias e Graus de Treinamento",
     note: "25 perícias, graus de Inexperiente a Mestre.",
     blocks: [{
@@ -55,7 +55,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: "classes",
-    icon: "🛡️",
+    icon: "",
     title: "Classes e Arquétipos",
     note: "18 classes: 13 comuns + 3 de Caminho + 2 de Profecia.",
     blocks: [
@@ -85,7 +85,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: "sabre",
-    icon: "⚔️",
+    icon: "",
     title: "Formas de Sabre de Luz",
     note: "Só Padawan Jedi, Acólito Sith e Andarilho da Força.",
     blocks: [{
@@ -103,7 +103,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: "poderes",
-    icon: "✨",
+    icon: "",
     title: "Pontos de Poder e Poderes Gerais",
     note: "50 Poderes Gerais (18 básicos + 32 avançados), usáveis por qualquer classe/espécie.",
     blocks: [{
@@ -117,7 +117,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: "nivel",
-    icon: "📈",
+    icon: "",
     title: "Subida de Nível",
     note: "PV/PE/PP sempre sobem; o resto é escolha.",
     blocks: [{
@@ -131,7 +131,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: "escala-dano",
-    icon: "📊",
+    icon: "",
     title: "Escala de Dano por Nível",
     note: "Dano de habilidades de classe e itens equipados sobe com o nível do personagem.",
     blocks: [
@@ -176,7 +176,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: "multiclasse",
-    icon: "🔀",
+    icon: "",
     title: "Multiclasse",
     note: "Janela grátis no nível 2; depois exige perícias Expert.",
     blocks: [{
@@ -198,7 +198,7 @@ export function StarWarsGuide() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>
-        <span style={{ color: ACCENT_LIGHT }}>📖</span> Guia do Mestre — Star Wars: Além da Fronteira
+        Guia do Mestre — Star Wars: Além da Fronteira
       </h2>
       <p style={{ fontSize: "0.8rem", color: "var(--text-subtle)", marginTop: -6 }}>
         Referência rápida do sistema autoral — atributos, perícias, classes, formas de sabre, poderes e progressão.

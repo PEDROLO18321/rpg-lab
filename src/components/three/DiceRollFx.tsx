@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { usePerformanceTier } from "./usePerformanceTier";
@@ -158,7 +159,7 @@ export function RollToast({ roll, color, edgeColor, emissive }: { roll: DiceFxRo
       {show3d ? (
         <Dice3D sides={visible.dice} size={56} rollToken={visible.id} color={color} edgeColor={edgeColor} emissive={emissive} />
       ) : (
-        <span style={{ fontSize: "1.6rem" }} aria-hidden>🎲</span>
+        <span style={{ fontSize: "1.6rem" }} aria-hidden><Icon name="dice" size={16} /></span>
       )}
       <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
         <span
@@ -181,7 +182,7 @@ export function RollToast({ roll, color, edgeColor, emissive }: { roll: DiceFxRo
             style={{ fontFamily: cinzel, fontSize: "1.35rem", fontWeight: 900, color: resultColor, lineHeight: 1.1 }}
           >
             {visible.total}
-            {visible.isCrit && <span style={{ fontSize: "0.6rem", marginLeft: 8, letterSpacing: "0.12em", verticalAlign: "middle" }}>✦ CRÍTICO</span>}
+            {visible.isCrit && <span style={{ fontSize: "0.6rem", marginLeft: 8, letterSpacing: "0.12em", verticalAlign: "middle" }}>CRÍTICO</span>}
             {visible.isFumble && <span style={{ fontSize: "0.6rem", marginLeft: 8, letterSpacing: "0.12em", verticalAlign: "middle" }}>FALHA</span>}
           </span>
         )}

@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useState } from "react";
 import {
   AFFECTATIONS, CHILDHOOD_ENVIRONMENTS, CLOTHING_STYLES, CULTURAL_ORIGINS, FAMILY_BACKGROUNDS, FAMILY_CRISES,
@@ -65,7 +66,7 @@ export function StepLifepath({ data, onChange }: Props) {
         desc="Em cada item você pode rolar, escolher uma opção da tabela ou escrever o seu. A origem cultural só aceita rolar ou escolher, porque o idioma dela dá nível 4 grátis. Nada aqui altera números além disso."
       />
 
-      <div><PrimaryButton onClick={() => onChange({ lifepath: rollLifepath() })}>🎲 Rolar tudo</PrimaryButton></div>
+      <div><PrimaryButton onClick={() => onChange({ lifepath: rollLifepath() })}>Rolar tudo</PrimaryButton></div>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(280px, 100%), 1fr))", gap: 14 }}>
         <div>
@@ -78,7 +79,7 @@ export function StepLifepath({ data, onChange }: Props) {
               <option value="">—</option>
               {CULTURAL_ORIGINS.map((o) => <option key={o.region} value={o.region}>{o.region}</option>)}
             </select>
-            <button type="button" onClick={rollOrigin} aria-label="Sortear origem" style={pillBtn}>🎲</button>
+            <button type="button" onClick={rollOrigin} aria-label="Sortear origem" style={pillBtn}><Icon name="dice" size={16} /></button>
           </div>
         </div>
         <div>
@@ -146,7 +147,7 @@ function LifeField({ label, table, value, onChange, onRoll }: {
           <option value="">{value && !inTable ? "— texto próprio —" : "—"}</option>
           {options.map((o) => <option key={o} value={o}>{o}</option>)}
         </select>
-        <button type="button" onClick={onRoll} aria-label={`Sortear ${label}`} style={pillBtn}>🎲</button>
+        <button type="button" onClick={onRoll} aria-label={`Sortear ${label}`} style={pillBtn}><Icon name="dice" size={16} /></button>
       </div>
       <input
         aria-label={`${label}: escrever o meu`} placeholder="Escrever o meu…" maxLength={120}
@@ -172,9 +173,9 @@ function Relations({ title, items, onRollList, onRollOne, onAddCustom, onRemove 
     <div style={{ padding: 12, background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius)", display: "flex", flexDirection: "column", gap: 8, minWidth: 0 }}>
       <span style={{ fontSize: "0.72rem", fontWeight: 800, color: CP.accentLight, textTransform: "uppercase", letterSpacing: "0.06em" }}>{title}</span>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-        <button type="button" onClick={onRollList} aria-label={`Sortear lista de ${title}`} title="d10 − 7 define quantos; sorteia cada um" style={pillBtn}>🎲 Lista</button>
-        <button type="button" onClick={onRollOne} aria-label={`Sortear mais um em ${title}`} style={pillBtn}>🎲 +1</button>
-        <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} style={pillBtn}>✎ Escrever o meu</button>
+        <button type="button" onClick={onRollList} aria-label={`Sortear lista de ${title}`} title="d10 − 7 define quantos; sorteia cada um" style={pillBtn}>Lista</button>
+        <button type="button" onClick={onRollOne} aria-label={`Sortear mais um em ${title}`} style={pillBtn}>+1</button>
+        <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} style={pillBtn}>Escrever o meu</button>
       </div>
 
       {open && (

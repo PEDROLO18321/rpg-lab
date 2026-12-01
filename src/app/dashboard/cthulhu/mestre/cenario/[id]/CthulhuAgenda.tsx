@@ -27,7 +27,7 @@ export function CthulhuAgenda({ api }: { api: CthulhuApi }) {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-      <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}><span style={{ color: A }}>📅</span> Agenda do Cenário</h2>
+      <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>Agenda do Cenário</h2>
 
       <div style={card}>
         <label style={lab} htmlFor={dateId}>Próxima Sessão</label>
@@ -36,7 +36,7 @@ export function CthulhuAgenda({ api }: { api: CthulhuApi }) {
           <button onClick={save} style={{ padding: "9px 18px", background: "linear-gradient(135deg, #a3b86c 0%, #7d9c3e 100%)", color: "#06090f", border: "none", borderRadius: "var(--radius)", fontSize: "0.84rem", fontWeight: 700, cursor: "pointer" }}>Salvar</button>
           {api.campaign.nextSessionAt && <button onClick={clear} style={{ padding: "9px 14px", background: "transparent", color: "var(--text-subtle)", border: "1px solid var(--border)", borderRadius: "var(--radius)", fontSize: "0.84rem", cursor: "pointer" }}>Limpar</button>}
         </div>
-        {next && <p style={{ fontSize: "0.84rem", color: A, marginTop: 12 }}>🕒 {next.toLocaleString("pt-BR", { weekday: "long", day: "2-digit", month: "long", hour: "2-digit", minute: "2-digit" })}</p>}
+        {next && <p style={{ fontSize: "0.84rem", color: A, marginTop: 12 }}>{next.toLocaleString("pt-BR", { weekday: "long", day: "2-digit", month: "long", hour: "2-digit", minute: "2-digit" })}</p>}
       </div>
 
       {sessionsWithDate.length > 0 && (

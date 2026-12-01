@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useState } from "react";
 import type { StarWarsApi } from "@/lib/starwars/useStarWarsCampaign";
 import { SPECIES } from "@/lib/starwars/species";
@@ -75,7 +76,7 @@ export function CampaignGenerators({ api }: { api: StarWarsApi }) {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-      <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}><span style={{ color: ACCENT_LIGHT }}>🎲</span> Geradores Aleatórios</h2>
+      <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}><span style={{ color: ACCENT_LIGHT }}><Icon name="dice" size={16} /></span> Geradores Aleatórios</h2>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 14 }}>
         <div style={card}>
           <p style={title}>NPC Passo a Passo</p>
@@ -85,7 +86,7 @@ export function CampaignGenerators({ api }: { api: StarWarsApi }) {
               <div key={s.key} style={{ display: "flex", alignItems: "center", gap: 8, padding: "7px 10px", background: "var(--surface-2)", borderRadius: "var(--radius)", border: "1px solid var(--border)" }}>
                 <span style={{ fontSize: "0.64rem", fontWeight: 700, color: ACCENT_LIGHT, textTransform: "uppercase", letterSpacing: "0.05em", minWidth: 92, flexShrink: 0 }}>{s.label}</span>
                 <span style={{ fontSize: "0.82rem", color: npc[s.key] ? "var(--text)" : "var(--text-subtle)", flex: 1, fontStyle: npc[s.key] ? "normal" : "italic" }}>{npc[s.key] ?? "não sorteado"}</span>
-                <button onClick={() => rollStep(s.key)} style={rerollBtn}>{npc[s.key] ? "🎲 Rerolar" : "🎲 Sortear"}</button>
+                <button onClick={() => rollStep(s.key)} style={rerollBtn}>{npc[s.key] ? "Rerolar" : "Sortear"}</button>
               </div>
             ))}
           </div>

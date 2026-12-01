@@ -43,7 +43,7 @@ export function CthulhuClocks({ api }: { api: CthulhuApi }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
       <div>
-        <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}><span style={{ color: A }}>⏳</span> Relógios de Tensão</h2>
+        <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>Relógios de Tensão</h2>
         <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginTop: 4 }}>Acompanhe o avanço de ameaças, rituais do culto ou a investigação dos jogadores.</p>
       </div>
 

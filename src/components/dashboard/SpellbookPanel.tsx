@@ -140,7 +140,7 @@ export function SpellbookPanel({
           display: "flex", flexDirection: "column", gap: 10,
         }}>
           <p style={{ fontSize: "0.78rem", color: "var(--accent-light)", fontWeight: 700, lineHeight: 1.5 }}>
-            ⚠ Converse com o Mestre da sua campanha sobre essa área!
+            Converse com o Mestre da sua campanha sobre essa área!
           </p>
           <p style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>Continuar?</p>
           <div style={{ display: "flex", gap: 8 }}>

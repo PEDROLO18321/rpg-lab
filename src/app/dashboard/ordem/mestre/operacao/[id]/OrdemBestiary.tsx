@@ -107,7 +107,7 @@ export function OrdemBestiary({ api }: Props) {
       <div style={{ marginBottom: 20, background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", overflow: "hidden" }}>
         <button onClick={() => setShowAllies((v) => !v)} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 20px", background: "transparent", border: "none", cursor: "pointer", textAlign: "left" }}>
           <div>
-            <p style={{ fontWeight: 700, fontSize: "0.9rem", color: "var(--text)" }}>🤝 Aliados</p>
+            <p style={{ fontWeight: 700, fontSize: "0.9rem", color: "var(--text)" }}>Aliados</p>
             <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: 2 }}>NPCs auxiliares — só Bônus + Habilidade, sem PV/PE ou turno próprio</p>
           </div>
           <span style={{ color: "var(--text-subtle)", fontSize: "0.82rem", transform: showAllies ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.22s" }}>▾</span>

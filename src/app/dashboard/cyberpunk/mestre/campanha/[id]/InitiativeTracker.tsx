@@ -139,7 +139,7 @@ export function InitiativeTracker({ api }: { api: CyberpunkApi }) {
                   REF
                   <input type="number" value={refs[c.id] ?? 0} onChange={(e) => setRefs((r) => ({ ...r, [c.id]: parseInt(e.target.value) || 0 }))} style={{ ...inputStyle, width: 56, minHeight: 28, padding: "2px 6px" }} />
                 </label>
-                <button type="button" onClick={() => reroll(c)} style={pillBtn}>🎲 Rolar iniciativa</button>
+                <button type="button" onClick={() => reroll(c)} style={pillBtn}>Rolar iniciativa</button>
                 {c.conditions.map((t) => (
                   <span key={t} style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "2px 4px 2px 8px", background: "rgba(239,107,107,0.1)", border: "1px solid rgba(239,107,107,0.3)", borderRadius: "var(--radius-full)", fontSize: "0.72rem", color: "#f4a3a3" }}>
                     {t}

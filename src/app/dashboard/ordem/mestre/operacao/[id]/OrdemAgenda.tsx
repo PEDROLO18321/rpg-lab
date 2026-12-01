@@ -30,7 +30,7 @@ export function OrdemAgenda({ api }: { api: OperacaoApi }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
       <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>
-        <span style={{ color: AL }}>📅</span> Agenda da Operação
+        Agenda da Operação
       </h2>
 
       {/* Next session */}
@@ -43,7 +43,7 @@ export function OrdemAgenda({ api }: { api: OperacaoApi }) {
         </div>
         {next && (
           <p style={{ fontSize: "0.84rem", color: AL, marginTop: 12 }}>
-            🕒 {next.toLocaleString("pt-BR", { weekday: "long", day: "2-digit", month: "long", hour: "2-digit", minute: "2-digit" })}
+            {next.toLocaleString("pt-BR", { weekday: "long", day: "2-digit", month: "long", hour: "2-digit", minute: "2-digit" })}
           </p>
         )}
       </div>

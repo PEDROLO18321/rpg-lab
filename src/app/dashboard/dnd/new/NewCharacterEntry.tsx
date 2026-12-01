@@ -75,7 +75,7 @@ export function NewCharacterEntry() {
         </h1>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 20, maxWidth: 680, width: "100%" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(260px, 100%), 1fr))", gap: 20, maxWidth: 1080, width: "100%" }}>
         {MODES.map((m) => {
           const isHovered = hovered === m.id;
           return (

@@ -84,7 +84,7 @@ export function StepStats({ data, onChange }: Props) {
       {data.method === "streetrat" && (
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
-            <PrimaryButton onClick={rollRow} disabled={data.streetratRolled}>{data.streetratRolled ? "Rolado" : "🎲 Rolar 1d10"}</PrimaryButton>
+            <PrimaryButton onClick={rollRow} disabled={data.streetratRolled}>{data.streetratRolled ? "Rolado" : "Rolar 1d10"}</PrimaryButton>
             <span style={{ fontSize: "0.78rem", color: CP.textMuted }}>
               {data.streetratRolled ? "O d10 já foi usado. Para sortear de novo, troque de método ou de papel; a tabela segue clicável." : "ou toque numa linha da tabela."}
             </span>
@@ -98,7 +98,7 @@ export function StepStats({ data, onChange }: Props) {
       {data.method === "edgerunner" && (
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
-            <PrimaryButton onClick={rollEdge} disabled={data.edgeLocked}>{data.edgeLocked ? "Rolado" : "🎲 Rolar todos"}</PrimaryButton>
+            <PrimaryButton onClick={rollEdge} disabled={data.edgeLocked}>{data.edgeLocked ? "Rolado" : "Rolar todos"}</PrimaryButton>
             <span style={{ fontSize: "0.78rem", color: CP.textMuted }}>
               {data.edgeLocked ? "Valores travados: o livro manda rolar uma vez só. Para sortear de novo, troque de método ou de papel." : "Cada atributo usa o próprio d10, uma única vez."}
             </span>

@@ -140,7 +140,7 @@ export function CthulhuInitiative({ api }: { api: CthulhuApi }) {
                   {vital(c, "hp", "PV", "#4ade80")}
                   {vital(c, "san", "SAN", "#a78bfa")}
                   {vital(c, "mp", "PM", "#60a5fa")}
-                  <button onClick={() => setCondFor(condFor === c.id ? null : c.id)} title="Estados" style={{ ...btnBase, height: 30, padding: "0 10px", color: conds.length ? "#fbbf24" : "var(--text-muted)", borderColor: conds.length ? "#fbbf2444" : "var(--border)" }}>⚑ {conds.length || ""}</button>
+                  <button onClick={() => setCondFor(condFor === c.id ? null : c.id)} title="Estados" style={{ ...btnBase, height: 30, padding: "0 10px", color: conds.length ? "#fbbf24" : "var(--text-muted)", borderColor: conds.length ? "#fbbf2444" : "var(--border)" }}>{conds.length || ""}</button>
                   <button onClick={() => api.removeChild("combatants", c.id)} style={{ padding: "4px 8px", background: "transparent", color: "var(--text-subtle)", border: "none", cursor: "pointer", fontSize: "0.8rem", flexShrink: 0 }}>✕</button>
                 </div>
 

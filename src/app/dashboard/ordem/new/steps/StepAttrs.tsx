@@ -68,7 +68,7 @@ export function StepAttrs({ data, onChange }: Props) {
               display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap",
             }}
           >
-            🎲 Aleatório
+            Aleatório
           </button>
         </div>
       </div>

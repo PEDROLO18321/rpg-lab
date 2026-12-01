@@ -97,7 +97,7 @@ const lvl1 = (f: ClassFeatureRow[]): ClassFeature[] => f.filter((x) => x.level =
 
 export const CLASSES: TormentaClass[] = [
   {
-    id: "arcanista", name: "Arcanista", icon: "🧙",
+    id: "arcanista", name: "Arcanista", icon: "",
     description: "Conjurador arcano que domina a magia por estudo, foco ou dom de sangue.",
     flavor: "Frágil no início, mas capaz de dobrar a realidade e liderar conforme ganha experiência.",
     pvBase: 8, pvPerLevel: 2, pmPerLevel: 6,
@@ -115,7 +115,7 @@ export const CLASSES: TormentaClass[] = [
     source: "JdA", page: 36,
   },
   {
-    id: "barbaro", name: "Bárbaro", icon: "🪓",
+    id: "barbaro", name: "Bárbaro", icon: "",
     description: "Combatente primitivo que luta por instinto e entra em fúria.",
     flavor: "Troca calma por força bruta e resistência animalesca em combate.",
     pvBase: 24, pvPerLevel: 6, pmPerLevel: 3,
@@ -126,7 +126,7 @@ export const CLASSES: TormentaClass[] = [
     spellcasting: null, source: "JdA", page: 40,
   },
   {
-    id: "bardo", name: "Bardo", icon: "🎻",
+    id: "bardo", name: "Bardo", icon: "",
     description: "Artista versátil que inspira aliados e lança magias por meio da sua arte.",
     flavor: "Face do grupo: negocia, inspira e resolve com a solução certa para cada ocasião.",
     pvBase: 12, pvPerLevel: 3, pmPerLevel: 4,
@@ -138,7 +138,7 @@ export const CLASSES: TormentaClass[] = [
     source: "JdA", page: 43,
   },
   {
-    id: "bucaneiro", name: "Bucaneiro", icon: "🏴‍☠️",
+    id: "bucaneiro", name: "Bucaneiro", icon: "",
     description: "Aventureiro dos mares, ousado e esquivo, que luta com audácia.",
     flavor: "Confia na leal tripulação, na esperteza e na sorte para sair de qualquer enrascada.",
     pvBase: 16, pvPerLevel: 4, pmPerLevel: 3,
@@ -149,7 +149,7 @@ export const CLASSES: TormentaClass[] = [
     spellcasting: null, source: "JdA", page: 46,
   },
   {
-    id: "cacador", name: "Caçador", icon: "🏹",
+    id: "cacador", name: "Caçador", icon: "",
     description: "Especialista em sobrevivência nos ermos e em abater presas.",
     flavor: "Estuda, persegue e elimina a presa com paciência e astúcia.",
     pvBase: 16, pvPerLevel: 4, pmPerLevel: 4,
@@ -160,7 +160,7 @@ export const CLASSES: TormentaClass[] = [
     spellcasting: null, source: "JdA", page: 49,
   },
   {
-    id: "cavaleiro", name: "Cavaleiro", icon: "🛡️",
+    id: "cavaleiro", name: "Cavaleiro", icon: "",
     description: "Combatente honrado que suporta golpes para proteger os outros.",
     flavor: "Herdeiro da tradição da cavalaria, guiado por juramentos e código de conduta.",
     pvBase: 20, pvPerLevel: 5, pmPerLevel: 3,
@@ -171,7 +171,7 @@ export const CLASSES: TormentaClass[] = [
     spellcasting: null, source: "JdA", page: 52,
   },
   {
-    id: "clerigo", name: "Clérigo", icon: "⚕️",
+    id: "clerigo", name: "Clérigo", icon: "",
     description: "Sacerdote devoto que realiza milagres com magias divinas.",
     flavor: "Agente terreno de um deus maior, treinado também em armaduras e escudos.",
     pvBase: 16, pvPerLevel: 4, pmPerLevel: 5,
@@ -184,7 +184,7 @@ export const CLASSES: TormentaClass[] = [
     source: "JdA", page: 56,
   },
   {
-    id: "druida", name: "Druida", icon: "🌿",
+    id: "druida", name: "Druida", icon: "",
     description: "Guardião do mundo selvagem, devoto de Allihanna, Megalokk ou Oceano.",
     flavor: "Vive entre animais e plantas e pode assumir formas selvagens.",
     pvBase: 16, pvPerLevel: 4, pmPerLevel: 4,
@@ -197,7 +197,7 @@ export const CLASSES: TormentaClass[] = [
     source: "JdA", page: 60,
   },
   {
-    id: "guerreiro", name: "Guerreiro", icon: "⚔️",
+    id: "guerreiro", name: "Guerreiro", icon: "",
     description: "Especialista em técnicas de combate com armas.",
     flavor: "Versátil e disciplinado: usa qualquer arma e estratégia para vencer a luta.",
     pvBase: 20, pvPerLevel: 5, pmPerLevel: 3,
@@ -208,7 +208,7 @@ export const CLASSES: TormentaClass[] = [
     spellcasting: null, source: "JdA", page: 64,
   },
   {
-    id: "inventor", name: "Inventor", icon: "⚙️",
+    id: "inventor", name: "Inventor", icon: "",
     description: "Engenhoqueiro, alquimista ou ferreiro que resolve problemas com invenções.",
     flavor: "Inconformado com o que existe, aplica ciência para criar itens e engenhocas.",
     pvBase: 12, pvPerLevel: 3, pmPerLevel: 4,
@@ -219,7 +219,7 @@ export const CLASSES: TormentaClass[] = [
     spellcasting: null, source: "JdA", page: 67,
   },
   {
-    id: "ladino", name: "Ladino", icon: "🗡️",
+    id: "ladino", name: "Ladino", icon: "",
     description: "Aventureiro furtivo, esperto e versátil, que explora pontos fracos.",
     flavor: "Arrombamento, infiltração e golpes certeiros em quem está distraído.",
     pvBase: 12, pvPerLevel: 3, pmPerLevel: 4,
@@ -230,7 +230,7 @@ export const CLASSES: TormentaClass[] = [
     spellcasting: null, source: "JdA", page: 72,
   },
   {
-    id: "lutador", name: "Lutador", icon: "🥊",
+    id: "lutador", name: "Lutador", icon: "",
     description: "Especialista em combate desarmado, resistente e perseverante.",
     flavor: "Enfrenta o perigo com as próprias mãos, treinando à exaustão.",
     pvBase: 20, pvPerLevel: 5, pmPerLevel: 3,
@@ -241,7 +241,7 @@ export const CLASSES: TormentaClass[] = [
     spellcasting: null, source: "JdA", page: 75,
   },
   {
-    id: "nobre", name: "Nobre", icon: "👑",
+    id: "nobre", name: "Nobre", icon: "",
     description: "Líder cuja influência, recursos e palavras são suas armas.",
     flavor: "Organiza os outros, abre portas fechadas e inspira aliados.",
     pvBase: 16, pvPerLevel: 4, pmPerLevel: 4,
@@ -252,7 +252,7 @@ export const CLASSES: TormentaClass[] = [
     spellcasting: null, source: "JdA", page: 78,
   },
   {
-    id: "paladino", name: "Paladino", icon: "🕊️",
+    id: "paladino", name: "Paladino", icon: "",
     description: "Soldado do bem e da justiça, campeão dos deuses bondosos.",
     flavor: "Segue um código rígido, cura pelas mãos e desfere golpes divinos.",
     pvBase: 20, pvPerLevel: 5, pmPerLevel: 3,

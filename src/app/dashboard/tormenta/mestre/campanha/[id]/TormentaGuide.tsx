@@ -14,7 +14,7 @@ interface Section { id: string; icon: string; title: string; note?: string; bloc
 const SECTIONS: Section[] = [
   {
     id: "acumulo",
-    icon: "⚖️",
+    icon: "",
     title: "Acúmulo de Efeitos",
     note: "O que soma e o que não soma, com calculadora de condições.",
     custom: "acumulo",
@@ -22,7 +22,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: "resistencia",
-    icon: "🛡️",
+    icon: "",
     title: "Testes de Resistência",
     note: "Fortitude, Reflexos e Vontade.",
     blocks: [
@@ -39,7 +39,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: "magia",
-    icon: "✨",
+    icon: "",
     title: "Custo de Magias",
     note: "Tabela 4-1 — Pontos de Mana (PM) por círculo.",
     blocks: [
@@ -57,7 +57,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: "pericias",
-    icon: "📜",
+    icon: "",
     title: "Perícias & Testes",
     note: "Tabela 2-1, 29 perícias.",
     blocks: [
@@ -75,7 +75,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: "combate",
-    icon: "⚔️",
+    icon: "",
     title: "Ações em Combate",
     note: "Tipos de ação por rodada.",
     blocks: [
@@ -92,7 +92,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: "condicoes",
-    icon: "🌀",
+    icon: "",
     title: "Condições",
     note: "Lista de Condições (JdA, Apêndice, pág. 394-395).",
     custom: "condicoes",
@@ -100,7 +100,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: "perigos",
-    icon: "☠️",
+    icon: "",
     title: "Perigos Ambientais",
     note: "Riscos que não são criaturas. Valores a conferir no livro.",
     blocks: [
@@ -115,7 +115,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: "patamares",
-    icon: "🏆",
+    icon: "",
     title: "Patamares de Jogo",
     note: "Evolução de poder ao longo da campanha.",
     blocks: [
@@ -185,7 +185,7 @@ function Resultado({ ids }: { ids: string[] }) {
       {desloc && <span><strong style={{ color: "var(--text)" }}>Deslocamento:</strong> {desloc}</span>}
       {r.restricoes.length > 0 && <span><strong style={{ color: "var(--text)" }}>Restrições:</strong> {r.restricoes.map((x) => RESTRICAO_LABEL[x]).join("; ")}</span>}
       {vazio && <span>Sem modificadores numéricos.</span>}
-      {r.avisos.map((a, i) => <span key={i} style={{ color: ACCENT_LIGHT }}>⚠ {a}</span>)}
+      {r.avisos.map((a, i) => <span key={i} style={{ color: ACCENT_LIGHT }}>{a}</span>)}
     </div>
   );
 }
@@ -282,7 +282,7 @@ export function TormentaGuide() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>
-        <span style={{ color: ACCENT_LIGHT }}>📖</span> Guia do Mestre — Lembretes de Regras
+        Guia do Mestre — Lembretes de Regras
       </h2>
       <p style={{ fontSize: "0.8rem", color: "var(--text-subtle)", marginTop: -6 }}>
         Referência rápida de Tormenta 20 (Jogo do Ano) — acúmulo de efeitos, resistência, magia, perícias, combate e condições. Consulte o livro para o texto completo.

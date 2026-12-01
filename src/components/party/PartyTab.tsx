@@ -296,7 +296,7 @@ export function PartyTab({ system, campaignId, accentColor }: Props) {
           Nenhuma ficha vinculada ainda
         </h3>
         <p style={{ fontSize: "0.84rem", color: "var(--text-muted)", lineHeight: 1.7, maxWidth: 420, margin: "0 auto" }}>
-          Peça a cada jogador que abra a ficha dele, clique em <strong>🔗 Campanha</strong> e envie
+          Peça a cada jogador que abra a ficha dele, clique em <strong>Campanha</strong> e envie
           o link gerado. Ao abrir o link, você escolhe esta campanha e a ficha aparece aqui.
         </p>
       </div>

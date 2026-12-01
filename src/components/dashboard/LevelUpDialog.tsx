@@ -272,7 +272,7 @@ function LevelUpModal({
         <div style={panel} role="presentation" onClick={(e) => e.stopPropagation()}>
           <div style={{ textAlign: "center" }}>
             <p style={{ fontSize: "0.7rem", fontWeight: 700, color: GREEN, textTransform: "uppercase", letterSpacing: "0.14em" }}>
-              {summary.newClassName ? `✦ Nova Classe ✦` : `✦ Nível alcançado ✦`}
+              {summary.newClassName ? `Nova Classe` : `Nível alcançado`}
             </p>
             <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "2.2rem", fontWeight: 900, color: GREEN, lineHeight: 1.1, marginTop: 4 }}>
               {summary.newClassName ? summary.newClassName : `Nível ${summary.newLevel}`}
@@ -639,7 +639,7 @@ function LevelUpModal({
               >
                 Rolar d{effectiveHitDie}
                 <span style={{ display: "block", fontSize: "1.05rem", fontWeight: 900, marginTop: 2 }}>
-                  {hpMode === "roll" && hpRoll !== null ? `🎲 ${hpRoll} → +${Math.max(1, hpRoll + conMod)}` : "🎲"}
+                  {hpMode === "roll" && hpRoll !== null ? `${hpRoll} → +${Math.max(1, hpRoll + conMod)}` : ""}
                 </span>
               </button>
             </div>

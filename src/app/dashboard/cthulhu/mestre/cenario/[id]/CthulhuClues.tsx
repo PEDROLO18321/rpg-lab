@@ -27,7 +27,7 @@ export function CthulhuClues({ api }: { api: CthulhuApi }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
       <div>
-        <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}><span style={{ color: A }}>🔍</span> Pistas & Evidências</h2>
+        <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>Pistas & Evidências</h2>
         <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginTop: 4 }}>Marque uma pista como <strong>revelada</strong> para que apareça na tela dos investigadores.</p>
       </div>
 
@@ -55,7 +55,7 @@ export function CthulhuClues({ api }: { api: CthulhuApi }) {
             return (
               <div key={c.id} style={{ background: "var(--surface)", border: `1px solid ${c.discovered ? "rgba(125,211,168,0.35)" : "var(--border)"}`, borderRadius: "var(--radius-xl)", overflow: "hidden" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 16px" }}>
-                  <button onClick={() => api.editChild("clues", c.id, { discovered: !c.discovered })} title={c.discovered ? "Revelada" : "Oculta"} style={{ width: 30, height: 30, borderRadius: "50%", flexShrink: 0, cursor: "pointer", background: c.discovered ? "rgba(125,211,168,0.16)" : "var(--surface-2)", border: `1px solid ${c.discovered ? "#7dd3a8" : "var(--border)"}`, color: c.discovered ? "#7dd3a8" : "var(--text-subtle)", fontSize: "0.8rem" }}>{c.discovered ? "👁" : "∅"}</button>
+                  <button onClick={() => api.editChild("clues", c.id, { discovered: !c.discovered })} title={c.discovered ? "Revelada" : "Oculta"} style={{ width: 30, height: 30, borderRadius: "50%", flexShrink: 0, cursor: "pointer", background: c.discovered ? "rgba(125,211,168,0.16)" : "var(--surface-2)", border: `1px solid ${c.discovered ? "#7dd3a8" : "var(--border)"}`, color: c.discovered ? "#7dd3a8" : "var(--text-subtle)", fontSize: "0.8rem" }}>{c.discovered ? "" : "∅"}</button>
                   <button onClick={() => setExpandedId(isOpen ? null : c.id)} style={{ flex: 1, textAlign: "left", background: "transparent", border: "none", cursor: "pointer", minWidth: 0 }}>
                     <p style={{ fontSize: "0.88rem", fontWeight: 700, color: "var(--text)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{c.title}</p>
                     {c.source && <p style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>{c.source}</p>}

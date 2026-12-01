@@ -180,7 +180,7 @@ export function InitiativeTracker({ api }: { api: TormentaApi }) {
                   {vital(c, "pv", "PV")}
                   {vital(c, "pm", "PM")}
 
-                  <button onClick={() => setCondFor(condFor === c.id ? null : c.id)} title="Condições" style={{ ...btnBase, height: 30, padding: "0 10px", color: conds.length ? "#fbbf24" : "var(--text-muted)", borderColor: conds.length ? "#fbbf2444" : "var(--border)" }}>⚑ {conds.length || ""}</button>
+                  <button onClick={() => setCondFor(condFor === c.id ? null : c.id)} title="Condições" style={{ ...btnBase, height: 30, padding: "0 10px", color: conds.length ? "#fbbf24" : "var(--text-muted)", borderColor: conds.length ? "#fbbf2444" : "var(--border)" }}>{conds.length || ""}</button>
                   <button onClick={() => api.removeChild("combatants", c.id)} style={{ padding: "4px 8px", background: "transparent", color: "var(--text-subtle)", border: "none", cursor: "pointer", fontSize: "0.8rem", flexShrink: 0 }}>✕</button>
                 </div>
 
@@ -198,7 +198,7 @@ export function InitiativeTracker({ api }: { api: TormentaApi }) {
                       ))}
                     </div>
                     {sit.avisos.map((a) => (
-                      <p key={a} role="status" style={{ fontSize: "0.72rem", color: "#f87171", fontWeight: 700 }}>⚠ {a}</p>
+                      <p key={a} role="status" style={{ fontSize: "0.72rem", color: "#f87171", fontWeight: 700 }}>{a}</p>
                     ))}
                   </div>
                 )}

@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useState } from "react";
 import {
   ATTR_DICE, ATTR_LABELS, ATTR_ABBR,
@@ -128,7 +129,7 @@ export function StepAttrs({ data, onChange }: Props) {
                 display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap",
               }}
             >
-              🎲 Aleatório
+              Aleatório
             </button>
           </div>
         </label>
@@ -180,7 +181,7 @@ export function StepAttrs({ data, onChange }: Props) {
             transition: "all 0.18s",
           }}
         >
-          {rolling === "all" ? "Rolando…" : "🎲 Rolar Todos os Atributos"}
+          {rolling === "all" ? "Rolando…" : "Rolar Todos os Atributos"}
         </button>
         {hasRolled && (
           <span style={{ fontSize: "0.74rem", color: "var(--text-subtle)", fontStyle: "italic" }}>
@@ -245,7 +246,7 @@ export function StepAttrs({ data, onChange }: Props) {
                 }}
                 title={hasRolled ? "Atributos já rolados" : "Rerolar este atributo"}
               >
-                🎲
+                <Icon name="dice" size={16} />
               </button>
             </div>
           );
@@ -289,7 +290,7 @@ export function StepAttrs({ data, onChange }: Props) {
               opacity: hasRolled ? 0.35 : 1,
             }}
           >
-            🎲
+            <Icon name="dice" size={16} />
           </button>
         </div>
       </div>

@@ -69,7 +69,7 @@ export function OrdemSanity({ api }: { api: OperacaoApi }) {
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <div>
           <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>
-            <span style={{ color: AL }}>🧠</span> Rastreador de Sanidade
+            Rastreador de Sanidade
             {records.length > 0 && <span style={{ fontSize: "0.72rem", fontWeight: 700, color: AL, background: AD, border: `1px solid ${AB}`, borderRadius: "var(--radius-xs)", padding: "2px 8px" }}>{records.length}</span>}
           </h2>
           <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginTop: 4 }}>
