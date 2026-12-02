@@ -9,7 +9,7 @@ import { systemVars } from "@/components/ui/systemTheme";
 import { SYSTEM_NAME, SYSTEM_ORDER } from "@/components/ui/systemArt";
 import { Icon } from "@/components/ui/Icon";
 import {
-  TRAY_SIDES, formatTerms, parseDice, poolToTerms, rollTerms,
+  TRAY_SIDES, describeTerm, describeTerms, explainRolled, formatTerms, parseDice, poolToTerms, rollTerms,
   type RollOutcome, type Term,
 } from "@/lib/dice/expression";
 import "./dice-tray.css";
@@ -26,12 +26,19 @@ const SKIN_KEY = "rpglab.mesa-dados.cor";
 const HISTORY_MAX = 30;
 
 const PRESETS: { label: string; hint: string; expr: string }[] = [
-  { label: "d20", hint: "Teste", expr: "1d20" },
-  { label: "2d6", hint: "Dano", expr: "2d6" },
-  { label: "4d6kh3", hint: "Atributo", expr: "4d6kh3" },
+  { label: "d20", hint: "Teste comum", expr: "1d20" },
+  { label: "2d6", hint: "Dano de arma", expr: "2d6" },
+  { label: "4d6kh3", hint: "Gerar atributo", expr: "4d6kh3" },
   { label: "d%", hint: "Percentual", expr: "1d100" },
   { label: "3d6", hint: "Clássico", expr: "3d6" },
   { label: "8d6", hint: "Bola de fogo", expr: "8d6" },
+];
+
+const EXAMPLES: [string, string][] = [
+  ["2d6+3", "dois d6 somados, mais 3"],
+  ["4d6kh3", "quatro d6, fica com os 3 maiores"],
+  ["2d20kl1", "dois d20, vale o menor (desvantagem)"],
+  ["d%", "um dado de 1 a 100"],
 ];
 
 /** Hora da rolagem (só em handler de clique). */
@@ -138,7 +145,15 @@ export default function DiceTray() {
     }
   }
 
-  const label = expr.trim() ? expr.trim() : poolCount ? formatTerms(poolTerms) : "—";
+  // O que o botão vai rolar agora: a expressão escrita, se houver, senão a bandeja.
+  const usingExpr = expr.trim().length > 0;
+  let activeTerms: Term[] | null = null;
+  if (usingExpr) {
+    try { activeTerms = parseDice(expr); } catch { activeTerms = null; }
+  } else if (poolCount > 0) {
+    activeTerms = poolTerms;
+  }
+  const label = activeTerms ? formatTerms(activeTerms) : usingExpr ? expr.trim() : "—";
   const sides = current ? mainSides(current) : 20;
 
   return (
@@ -147,7 +162,7 @@ export default function DiceTray() {
         <div>
           <span className="dt-kicker">Mesa de dados</span>
           <h2 id="dt-title" className="dt-title">Role à <em>vontade</em></h2>
-          <p className="dt-lead">Monte a bandeja com os dados, escreva uma expressão como <code>2d6+1d8+3</code> ou use um atalho. O histórico fica salvo neste navegador.</p>
+          <p className="dt-lead">Escolha os dados na bandeja (ou escreva a rolagem), confira em &quot;Vai rolar&quot; e role. O resultado mostra de onde veio cada ponto. O histórico fica salvo neste navegador.</p>
         </div>
         <div className="dt-skins" role="group" aria-label="Cor dos dados">
           {SYSTEM_ORDER.map((s) => (
@@ -168,8 +183,14 @@ export default function DiceTray() {
       <div className="dt-grid">
         {/* ── Bandeja ── */}
         <div className="dt-panel dt-tray">
-          <p className="dt-label">Bandeja</p>
-          <div className="dt-dice" role="group" aria-label="Adicionar dados">
+          <div className="dt-stepk"><span>1</span>Escolha os dados <small>clique para pôr, − para tirar</small></div>
+          {usingExpr && (
+            <p className="dt-override">
+              Está valendo a rolagem escrita abaixo.{" "}
+              <button type="button" className="dt-link" onClick={() => { setExpr(""); setError(null); }}>Usar a bandeja</button>
+            </p>
+          )}
+          <div className="dt-dice" role="group" aria-label="Adicionar dados" data-off={usingExpr || undefined}>
             {TRAY_SIDES.map((s) => {
               const n = pool[s] ?? 0;
               return (
@@ -197,8 +218,9 @@ export default function DiceTray() {
             })}
           </div>
 
-          <div className="dt-row">
-            <span className="dt-row__k">Modificador</span>
+          <div className="dt-stepk"><span>2</span>Ajuste <small>modificador e regra do d20</small></div>
+          <div className="dt-row" data-off={usingExpr || undefined}>
+            <span className="dt-row__k">Modificador <small>somado no fim</small></span>
             <div className="dt-step">
               <button type="button" onClick={() => setMod((m) => Math.max(-50, m - 1))} aria-label="Diminuir modificador">−</button>
               <output aria-live="polite">{mod > 0 ? `+${mod}` : mod}</output>
@@ -206,8 +228,8 @@ export default function DiceTray() {
             </div>
           </div>
 
-          <div className="dt-row" data-off={!singleD20 || undefined}>
-            <span className="dt-row__k">d20</span>
+          <div className="dt-row" data-off={!singleD20 || usingExpr || undefined} title={singleD20 ? undefined : "Vale quando há exatamente um d20 na bandeja"}>
+            <span className="dt-row__k">Um d20 <small>{!singleD20 ? "vale com exatamente 1 d20" : adv === "advantage" ? "rola 2 d20, vale o maior" : adv === "disadvantage" ? "rola 2 d20, vale o menor" : "rola 1 d20"}</small></span>
             <div className="dt-seg" role="group" aria-label="Vantagem">
               {(["normal", "advantage", "disadvantage"] as const).map((a) => (
                 <button
@@ -225,7 +247,7 @@ export default function DiceTray() {
           </div>
 
           <label className="dt-expr">
-            <span className="dt-row__k">Ou escreva</span>
+            <span className="dt-row__k">Ou escreva a rolagem</span>
             <input
               className="ui-input"
               value={expr}
@@ -236,10 +258,25 @@ export default function DiceTray() {
               spellCheck={false}
             />
           </label>
-          <p id="dt-expr-help" className="dt-help">
-            <code>kh3</code> fica com os 3 maiores, <code>kl1</code> com o menor, <code>d%</code> é d100.
-          </p>
+          <details id="dt-expr-help" className="dt-help">
+            <summary>Como escrever</summary>
+            <ul>
+              {EXAMPLES.map(([code, text]) => (
+                <li key={code}>
+                  <button type="button" className="dt-ex" onClick={() => { setExpr(code); setError(null); }}><code>{code}</code></button>
+                  <span>{text}</span>
+                </li>
+              ))}
+            </ul>
+          </details>
           {error && <p className="dt-error" role="alert"><Icon name="alert" size={16} />{error}</p>}
+
+          <div className="dt-will">
+            <div className="dt-stepk"><span>3</span>Vai rolar <small>{usingExpr ? "rolagem escrita" : "da bandeja"}</small></div>
+            <p className="dt-will__text" data-empty={!activeTerms || undefined}>
+              {activeTerms ? describeTerms(activeTerms) : usingExpr ? "rolagem escrita inválida — confira o texto" : "nenhum dado ainda"}
+            </p>
+          </div>
 
           <div className="dt-actions">
             <button type="button" className="dt-roll" onClick={rollNow}>
@@ -269,17 +306,30 @@ export default function DiceTray() {
           </div>
           {current ? (
             <div key={current.id} className="dt-result" style={{ "--reveal": `${TUMBLE_MS}ms` } as React.CSSProperties}>
-              <p className="dt-result__formula">{current.formula} = <b>{current.total}</b></p>
+              <p className="dt-result__k">Resultado de <code>{current.formula}</code></p>
               {(current.crit || current.fumble) && (
                 <p className="dt-result__flag" data-crit={current.crit || undefined} data-fumble={current.fumble || undefined}>
-                  {current.crit ? "Crítico!" : "Falha crítica"}
+                  {current.crit ? "Crítico! 20 natural" : "Falha crítica: 1 natural"}
                 </p>
               )}
               <Breakdown outcome={current} />
+              <ul className="dt-explain">
+                {current.terms.map((t, i) => (
+                  <li key={i}>
+                    <span>{describeTerm(t.term)}</span>
+                    <b>{explainRolled(t)}</b>
+                  </li>
+                ))}
+                <li className="dt-explain__total">
+                  <span>Total</span>
+                  <b>{current.total}</b>
+                </li>
+              </ul>
             </div>
           ) : (
-            <p className="dt-stage__idle">Monte a bandeja e role. O resultado aparece aqui.</p>
+            <p className="dt-stage__idle">Escolha os dados e clique em Rolar. Aqui aparece o total e de onde ele veio, dado por dado.</p>
           )}
+          <p className="dt-presets__k">Atalhos · rolam na hora</p>
           <div className="dt-presets" role="group" aria-label="Atalhos">
             {PRESETS.map((p) => (
               <button key={p.expr} type="button" className="dt-preset" onClick={() => rollExpr(p.expr)}>

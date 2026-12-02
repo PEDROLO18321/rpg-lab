@@ -119,6 +119,37 @@ export function rollExpression(input: string, rng: Rng = defaultRng): RollOutcom
   return rollTerms(parseDice(input), rng);
 }
 
+// ── Em português, para quem não lê notação de dados ──────────────────────────
+
+const dieName = (sides: number) => (sides === 100 ? "d% (1 a 100)" : `d${sides}`);
+const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
+
+/** "4 d6, fica com os 3 maiores", "vantagem: 2 d20, fica com o maior", "+3". */
+export function describeTerm(t: Term): string {
+  if (t.kind === "const") return `${t.sign < 0 ? "−" : "+"}${t.value} de modificador`;
+  const base = `${t.count} ${dieName(t.sides)}`;
+  if (!t.keep) return `${t.sign < 0 ? "menos " : ""}${base}${t.count > 1 ? ", somados" : ""}`;
+  if (t.sides === 20 && t.count === 2 && t.keep.n === 1) {
+    return t.keep.mode === "high" ? "vantagem: 2 d20, vale o maior" : "desvantagem: 2 d20, vale o menor";
+  }
+  const which = t.keep.mode === "high" ? plural(t.keep.n, "o maior", `os ${t.keep.n} maiores`) : plural(t.keep.n, "o menor", `os ${t.keep.n} menores`);
+  return `${base}, fica com ${which}`;
+}
+
+/** A rolagem inteira em uma frase: "2 d6, somados · +3 de modificador". */
+export function describeTerms(terms: Term[]): string {
+  return terms.map(describeTerm).join(" · ");
+}
+
+/** Linha de explicação do resultado de um termo: "6 + 6 + 6 = 18 (descartado: 5)". */
+export function explainRolled(r: RolledTerm): string {
+  if (r.term.kind === "const") return `${r.subtotal > 0 ? "+" : ""}${r.subtotal}`;
+  const kept = r.dice.filter((d) => d.kept).map((d) => d.value);
+  const dropped = r.dice.filter((d) => !d.kept).map((d) => d.value);
+  const sum = kept.length > 1 ? `${kept.join(" + ")} = ${Math.abs(r.subtotal)}` : String(Math.abs(r.subtotal));
+  return `${r.term.sign < 0 ? "− " : ""}${sum}${dropped.length ? ` (descartado: ${dropped.join(", ")})` : ""}`;
+}
+
 /** Monta a expressão a partir da bandeja (contagem por face + modificador + vantagem). */
 export function poolToTerms(pool: Partial<Record<number, number>>, mod: number, advantage: "normal" | "advantage" | "disadvantage"): Term[] {
   const terms: Term[] = [];

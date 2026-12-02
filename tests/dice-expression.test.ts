@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseDice, rollExpression, poolToTerms, rollTerms, formatTerms } from "@/lib/dice/expression";
+import { parseDice, rollExpression, poolToTerms, rollTerms, formatTerms, describeTerms, explainRolled } from "@/lib/dice/expression";
 
 // Sorteio previsível: devolve os valores da fila, em ordem.
 const seq = (...vals: number[]) => {
@@ -58,6 +58,19 @@ describe("rollExpression", () => {
     expect(r.crit).toBe(true);
     const d = rollTerms(poolToTerms({ 20: 1 }, 0, "disadvantage"), seq(15, 4));
     expect(d.total).toBe(4);
+  });
+});
+
+describe("explicação em português", () => {
+  it("descreve cada termo", () => {
+    expect(describeTerms(parseDice("2d6+3"))).toBe("2 d6, somados · +3 de modificador");
+    expect(describeTerms(parseDice("4d6kh3"))).toBe("4 d6, fica com os 3 maiores");
+    expect(describeTerms(parseDice("2d20kh1"))).toBe("vantagem: 2 d20, vale o maior");
+    expect(describeTerms(parseDice("1d100"))).toBe("1 d% (1 a 100)");
+  });
+  it("explica o resultado com o descartado", () => {
+    const r = rollExpression("4d6kh3", seq(6, 5, 6, 6));
+    expect(explainRolled(r.terms[0])).toBe("6 + 6 + 6 = 18 (descartado: 5)");
   });
 });
 
