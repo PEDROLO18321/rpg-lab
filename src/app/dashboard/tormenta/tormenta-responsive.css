@@ -18,10 +18,6 @@
   /* Bestiary.tsx / NpcCreator.tsx — new attack row (name / bonus / dano) */
   .tm-npc-attack-grid { grid-template-columns: 1fr !important; }
 
-  /* StepRace.tsx — racial attribute-choice buttons (full attribute names,
-     e.g. "Constituição", "Inteligência" — need more room per button) */
-  .tm-race-attr-grid { grid-template-columns: repeat(2, 1fr) !important; }
-
   /* SheetClient.tsx (modo Jogar) — grade de 3 colunas (230px 1fr 290px) empilha */
   .tm-sheet-columns { grid-template-columns: 1fr !important; }
 

@@ -1,7 +1,8 @@
 "use client";
 
+import { StepHeading } from "@/components/creation/WizardShell";
+import { CodexSection } from "@/components/creation/Codex";
 import type { WizardData, DescData } from "../CharacterWizard";
-import { Intro } from "./Intro";
 import "./tormenta-steps.css";
 
 interface Props {
@@ -19,23 +20,29 @@ const FIELDS: { key: keyof DescData; label: string; placeholder: string }[] = [
 export function StepDesc({ desc, onChange }: Props) {
   return (
     <div className="wz-stack">
-      <Intro title="Descrição" text="Dê vida ao seu herói. Nenhum campo é obrigatório, mas ajuda a interpretar melhor durante o jogo." />
+      <StepHeading
+        kicker="Passo 8 · Descrição"
+        title={<>Dê vida ao seu <em>Herói</em></>}
+        lead="Nenhum campo é obrigatório, mas ajuda a interpretar melhor durante o jogo."
+      />
 
-      <div className="wz-card">
-        {FIELDS.map((f) => (
-          <div key={f.key}>
-            <p className="wz-label">{f.label}</p>
-            <textarea
-              className="ui-input"
-              value={desc[f.key] ?? ""}
-              onChange={(e) => onChange({ desc: { [f.key]: e.target.value } })}
-              placeholder={f.placeholder}
-              rows={3}
-              style={{ padding: "12px 16px", minHeight: 96, resize: "vertical" }}
-            />
-          </div>
-        ))}
-      </div>
+      <CodexSection title="Quem é o herói" note="Tudo opcional. Você pode editar depois na ficha.">
+        <div className="tds-grid">
+          {FIELDS.map((f) => (
+            <div key={f.key} className="tds-field">
+              <label className="tds-label" htmlFor={`tds-${f.key}`}>{f.label}</label>
+              <textarea
+                id={`tds-${f.key}`}
+                className="ui-input tds-textarea"
+                value={desc[f.key] ?? ""}
+                onChange={(e) => onChange({ desc: { [f.key]: e.target.value } })}
+                placeholder={f.placeholder}
+                rows={4}
+              />
+            </div>
+          ))}
+        </div>
+      </CodexSection>
     </div>
   );
 }

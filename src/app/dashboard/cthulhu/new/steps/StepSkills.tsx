@@ -1,12 +1,14 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import {
   OCCUPATIONS, calcOccupationPoints, getSkillBase, getSkillsForEra,
   type Occupation,
 } from "@/lib/cthulhu/data";
 import { StepHeading } from "@/components/creation/WizardShell";
+import { Codex, CodexOption, CodexHero, CodexSection, CodexEmpty, Glyph, revealPage } from "@/components/creation/Codex";
 import type { WizardData } from "../CthulhuWizard";
+import { OCCUPATION_GLYPH } from "./glyphs";
 import "./cthulhu-steps.css";
 
 interface Props {
@@ -21,7 +23,18 @@ export function StepSkills({ data, onChange }: Props) {
   const [selectedOccId, setSelectedOccId] = useState(data.occupationId ?? "");
   const [occPoints,  setOccPoints]  = useState<Record<string, number>>(data.occupationSkills ?? {});
   const [intPoints,  setIntPoints]  = useState<Record<string, number>>(data.interestSkills   ?? {});
-  const [freeSlots,  setFreeSlots]  = useState<string[]>([]); // free occupation skill choices
+  // Perícias livres da ocupação. Ao voltar para este passo, reconstrói a partir
+  // das perícias que já têm pontos ocupacionais e não são fixas — antes elas
+  // sumiam da tela e os pontos continuavam contando escondidos.
+  const [freeSlots,  setFreeSlots]  = useState<string[]>(() => {
+    const occ = OCCUPATIONS.find((o) => o.id === data.occupationId);
+    if (!occ) return [];
+    const extra = Object.keys(data.occupationSkills ?? {})
+      .filter((k) => k !== "nivel_credito" && !occ.fixedSkills.includes(k));
+    return Array.from({ length: occ.freeSkillCount }, (_, i) => extra[i] ?? "");
+  });
+
+  const pageRef = useRef<HTMLElement>(null);
 
   const availableSkills = useMemo(() => getSkillsForEra(era), [era]);
 
@@ -98,9 +111,12 @@ export function StepSkills({ data, onChange }: Props) {
   }
 
   function selectOcc(occ: Occupation) {
+    // Reclicar na ocupação já escolhida não pode zerar os pontos distribuídos.
+    if (occ.id === selectedOccId) return;
     setSelectedOccId(occ.id);
     setOccPoints({});
     setFreeSlots(Array(occ.freeSkillCount).fill(""));
+    setTimeout(() => revealPage(pageRef.current), 60);
   }
 
   function setFreeSlot(idx: number, skillId: string) {
@@ -130,136 +146,182 @@ export function StepSkills({ data, onChange }: Props) {
   }, [selectedOccId, occPoints, intPoints]);
 
   const formulaLabel = (f: string) => f.replace("×", " × ").replace("+", " + ");
+  const skillName = (id: string) => availableSkills.find((s) => s.id === id)?.name ?? id;
+
+  // Nível de crédito: alocação obrigatória da ocupação. Bloco (e não componente)
+  // para o campo numérico não remontar e perder o foco a cada tecla.
+  const creditBlock = selectedOcc ? (() => {
+    const min = selectedOcc.creditRange[0];
+    const max = selectedOcc.creditRange[1];
+    const below = creditPoints < min;
+    const above = creditPoints > max;
+    const bad   = below || above;
+    const tier  = creditTierLabel(creditPoints);
+    return (
+      <CodexSection
+        title="Nível de Crédito"
+        badge="Obrigatório"
+        act
+        aside={
+          <span className="wz-counter" data-done={!bad || undefined}>
+            {creditPoints} · faixa {min} a {max}
+          </span>
+        }
+        note="O Nível de Crédito define o padrão de vida e o dinheiro inicial. Os pontos saem do total ocupacional."
+      >
+        <div className="ct-credit" data-state={bad ? "bad" : "ok"}>
+          <p className="ct-credit__status">
+            {below ? `Mínimo de ${min} pts obrigatório` : above ? `Máximo de ${max} pts excedido` : tier !== "—" ? `${tier} — padrão de vida` : "Aloque pontos"}
+          </p>
+          <div className="ct-stepper">
+            <button type="button" className="ct-stepper__btn" onClick={() => adjustCredit(-5)} aria-label="Diminuir Nível de Crédito">−</button>
+            <input
+              className="ct-num"
+              type="number"
+              value={creditPoints}
+              min={0}
+              max={max}
+              aria-label="Nível de Crédito"
+              data-bad={bad}
+              data-active={!bad && creditPoints >= min}
+              onChange={(e) => setCreditDirect(e.target.value)}
+            />
+            <button type="button" className="ct-stepper__btn" onClick={() => adjustCredit(5)} aria-label="Aumentar Nível de Crédito">+</button>
+          </div>
+        </div>
+      </CodexSection>
+    );
+  })() : null;
 
   return (
     <div className="wz-stack">
       <StepHeading
-        kicker="Etapa 2"
+        kicker="Passo 2 · Ocupação"
         title={<>Ocupação e <em>Perícias</em></>}
         lead="Escolha uma ocupação e distribua os pontos entre as perícias profissionais. Depois aplique os pontos de interesses pessoais."
       />
 
-      <div>
-        <p className="wz-label">Escolher Ocupação</p>
-        <div className="wz-grid" style={{ "--wz-min": "200px" } as React.CSSProperties}>
-          {OCCUPATIONS.map((occ) => {
-            const pts = calcOccupationPoints(occ.formula, attrs);
-            const sel = selectedOccId === occ.id;
-            return (
-              <button
-                key={occ.id}
-                type="button"
-                className="wz-choice"
-                aria-pressed={sel}
-                onClick={() => selectOcc(occ)}
-              >
-                <span className="wz-choice__title">{occ.name}</span>
-                <span className="wz-choice__desc">{occ.desc}</span>
-                <span className="wz-choice__meta">
-                  {formulaLabel(occ.formula)} = <b>{pts} pts</b>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      <Codex
+        label="Ocupações"
+        count={OCCUPATIONS.length}
+        options={OCCUPATIONS.map((occ) => (
+          <CodexOption
+            key={occ.id}
+            glyph={OCCUPATION_GLYPH[occ.id] ?? "briefcase"}
+            name={occ.name}
+            meta={`${formulaLabel(occ.formula)} = ${calcOccupationPoints(occ.formula, attrs)} pts`}
+            selected={selectedOccId === occ.id}
+            onSelect={() => selectOcc(occ)}
+          />
+        ))}
+      >
+        {selectedOcc ? (
+          <article key={selectedOcc.id} ref={pageRef} className="cx-page" aria-label={selectedOcc.name}>
+            <CodexHero
+              emblem={<Glyph name={OCCUPATION_GLYPH[selectedOcc.id] ?? "briefcase"} size={76} on />}
+              kicker="Ocupação"
+              name={selectedOcc.name}
+              desc={selectedOcc.desc}
+              facts={[
+                { k: "Pontos", v: `${formulaLabel(selectedOcc.formula)} = ${totalOccPoints}`, accent: true },
+                { k: "Crédito", v: `${selectedOcc.creditRange[0]} a ${selectedOcc.creditRange[1]}` },
+                { k: "Perícias fixas", v: String(selectedOcc.fixedSkills.length) },
+                { k: "Livres", v: String(selectedOcc.freeSkillCount) },
+              ]}
+            />
+            <div className="cx-body">
+              <CodexSection title="Perícias da ocupação" note="Estas perícias recebem os pontos ocupacionais.">
+                <div className="wz-chips">
+                  {selectedOcc.fixedSkills.map((id) => <span key={id} className="wz-tag wz-tag--accent">{skillName(id)}</span>)}
+                </div>
+              </CodexSection>
 
-      {selectedOcc && (
-        <>
-          {freeSlots.length > 0 && (
-            <div>
-              <p className="wz-label">
-                Escolhas Livres ({freeSlots.length} perícia{freeSlots.length > 1 ? "s" : ""})
-              </p>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                {freeSlots.map((slot, idx) => (
-                  <select
-                    key={idx}
-                    className="ct-select"
-                    value={slot}
-                    onChange={(e) => setFreeSlot(idx, e.target.value)}
-                  >
-                    <option value="">— Escolher perícia livre {idx + 1} —</option>
-                    {availableSkills
-                      .filter((s) => s.id !== "mythos" && !selectedOcc.fixedSkills.includes(s.id) && !freeSlots.filter((_, i) => i !== idx).includes(s.id))
-                      .map((s) => <option key={s.id} value={s.id}>{s.name}</option>)
-                    }
-                  </select>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Nível de crédito: alocação obrigatória da ocupação */}
-          {(() => {
-            const min = selectedOcc.creditRange[0];
-            const max = selectedOcc.creditRange[1];
-            const below = creditPoints < min;
-            const above = creditPoints > max;
-            const bad   = below || above;
-            const tier  = creditTierLabel(creditPoints);
-            return (
-              <div className="ct-paper ct-credit" data-state={bad ? "bad" : creditPoints >= min ? "ok" : "idle"}>
-                <div>
-                  <div className="ct-field__name">
-                    Nível de Crédito{" "}
-                    <span style={{ fontWeight: 400, textTransform: "none", letterSpacing: 0, color: "var(--text-subtle)" }}>
-                      (obrigatório: {min}–{max})
+              {freeSlots.length > 0 && (
+                <CodexSection
+                  title="Escolhas livres"
+                  act
+                  aside={
+                    <span className="wz-counter" data-done={freeSlots.every(Boolean) || undefined}>
+                      {freeSlots.filter(Boolean).length}/{freeSlots.length} escolhida{freeSlots.length > 1 ? "s" : ""}
                     </span>
+                  }
+                  note={`Escolha ${freeSlots.length} perícia${freeSlots.length > 1 ? "s" : ""} livre${freeSlots.length > 1 ? "s" : ""} para receber pontos ocupacionais.`}
+                >
+                  <div className="ct-free">
+                    {freeSlots.map((slot, idx) => (
+                      <select
+                        key={idx}
+                        className="ct-select"
+                        value={slot}
+                        aria-label={`Perícia livre ${idx + 1}`}
+                        onChange={(e) => setFreeSlot(idx, e.target.value)}
+                      >
+                        <option value="">— Escolher perícia livre {idx + 1} —</option>
+                        {availableSkills
+                          .filter((s) => s.id !== "mythos" && !selectedOcc.fixedSkills.includes(s.id) && !freeSlots.filter((_, i) => i !== idx).includes(s.id))
+                          .map((s) => <option key={s.id} value={s.id}>{s.name}</option>)
+                        }
+                      </select>
+                    ))}
                   </div>
-                  <div className="ct-credit__status">
-                    {below ? `mínimo ${min} pts obrigatório` : above ? `máximo ${max} pts excedido` : tier !== "—" ? `${tier} — padrão de vida` : "aloque pontos abaixo"}
-                  </div>
-                </div>
-                <div className="ct-stepper">
-                  <button type="button" className="ct-stepper__btn" onClick={() => adjustCredit(-5)}>−</button>
-                  <input
-                    className="ct-num"
-                    type="number"
-                    value={creditPoints}
-                    min={0}
-                    max={max}
-                    data-bad={bad}
-                    data-active={!bad && creditPoints >= min}
-                    onChange={(e) => setCreditDirect(e.target.value)}
-                  />
-                  <button type="button" className="ct-stepper__btn" onClick={() => adjustCredit(5)}>+</button>
-                </div>
-              </div>
-            );
-          })()}
+                </CodexSection>
+              )}
 
-          <SectionWithBadge
-            label="Pontos Ocupacionais"
-            sub={`${selectedOcc.name} — ${formulaLabel(selectedOcc.formula)} = ${totalOccPoints} pts`}
-            remaining={remainingOccPoints}
-          >
-            <SkillGrid
-              skills={availableSkills.filter((s) => allOccSkills.includes(s.id))}
-              points={occPoints}
-              skillBase={skillBase}
-              skillTotal={skillTotal}
-              onAdjust={adjustOcc}
-              onInput={onOccInput}
-            />
-          </SectionWithBadge>
+              {creditBlock}
 
-          <SectionWithBadge
-            label="Interesses Pessoais"
-            sub={`INT × 2 = ${attrs.int} × 2 = ${totalIntPoints} pts — distribua em qualquer perícia`}
-            remaining={remainingIntPoints}
-          >
-            <SkillGrid
-              skills={availableSkills.filter((s) => s.id !== "mythos" && s.id !== "nivel_credito")}
-              points={intPoints}
-              skillBase={skillBase}
-              skillTotal={skillTotal}
-              onAdjust={adjustInt}
-              onInput={onIntInput}
-            />
-          </SectionWithBadge>
-        </>
-      )}
+              <CodexSection
+                title="Pontos Ocupacionais"
+                badge="Obrigatório"
+                act
+                aside={
+                  <span className="wz-counter" data-done={remainingOccPoints === 0 || undefined}>
+                    {remainingOccPoints} pts restantes
+                  </span>
+                }
+                note={`${selectedOcc.name} — ${formulaLabel(selectedOcc.formula)} = ${totalOccPoints} pts`}
+              >
+                <SkillGrid
+                  skills={availableSkills.filter((s) => allOccSkills.includes(s.id))}
+                  points={occPoints}
+                  skillBase={skillBase}
+                  skillTotal={skillTotal}
+                  onAdjust={adjustOcc}
+                  onInput={onOccInput}
+                />
+              </CodexSection>
+
+              <CodexSection
+                title="Interesses Pessoais"
+                badge="Obrigatório"
+                act
+                aside={
+                  <span className="wz-counter" data-done={remainingIntPoints === 0 || undefined}>
+                    {remainingIntPoints} pts restantes
+                  </span>
+                }
+                note={`INT × 2 = ${attrs.int} × 2 = ${totalIntPoints} pts — distribua em qualquer perícia`}
+              >
+                <SkillGrid
+                  skills={availableSkills.filter((s) => s.id !== "mythos" && s.id !== "nivel_credito")}
+                  points={intPoints}
+                  skillBase={skillBase}
+                  skillTotal={skillTotal}
+                  onAdjust={adjustInt}
+                  onInput={onIntInput}
+                />
+              </CodexSection>
+            </div>
+          </article>
+        ) : (
+          <CodexEmpty glyph="briefcase" title="Escolha uma ocupação">
+            <p>
+              A ocupação define como o investigador ganha a vida: quantos pontos ele tem para as perícias
+              profissionais, a faixa de Nível de Crédito e quais perícias são do ofício. Escolha uma das{" "}
+              {OCCUPATIONS.length} ao lado.
+            </p>
+          </CodexEmpty>
+        )}
+      </Codex>
     </div>
   );
 }
@@ -273,31 +335,6 @@ function creditTierLabel(cr: number): string {
   if (cr < 90)  return "Abastado";
   if (cr < 100) return "Rico";
   return "Ricaço";
-}
-
-// ─── SectionWithBadge ─────────────────────────────────────────────────────────
-
-function SectionWithBadge({
-  label, sub, remaining, children,
-}: {
-  label: string; sub: string; remaining: number;
-  children: React.ReactNode;
-}) {
-  const state = remaining < 0 ? "over" : remaining === 0 ? "done" : "idle";
-  return (
-    <div>
-      <div className="ct-section-head">
-        <div>
-          <div className="ct-field__name">{label}</div>
-          <div className="ct-section-sub">{sub}</div>
-        </div>
-        <div className="ct-remaining" data-state={state}>
-          {remaining} pts restantes
-        </div>
-      </div>
-      {children}
-    </div>
-  );
 }
 
 // ─── SkillGrid ────────────────────────────────────────────────────────────────
@@ -320,19 +357,21 @@ function SkillGrid({ skills, points, skillBase, skillTotal, onAdjust, onInput }:
 
         return (
           <div key={skill.id} className="ct-skill" data-on={hasPoints}>
-            <span className="ct-skill__name">{skill.name}</span>
-            <span className="ct-skill__base">{skillBase(skill.id)}</span>
-            <span className="ct-skill__base" style={{ minWidth: 0 }}>+</span>
-            <button type="button" className="ct-stepper__btn" onClick={() => onAdjust(skill.id, -5)}>−</button>
+            <span className="ct-skill__name">
+              {skill.name}
+              <small>base {skillBase(skill.id)}%</small>
+            </span>
+            <button type="button" className="ct-stepper__btn" onClick={() => onAdjust(skill.id, -5)} aria-label={`Diminuir ${skill.name}`}>−</button>
             <input
               className="ct-num"
               type="number"
               value={added}
               min={0}
+              aria-label={`Pontos em ${skill.name}`}
               data-active={hasPoints}
               onChange={(e) => onInput(skill.id, e.target.value)}
             />
-            <button type="button" className="ct-stepper__btn" onClick={() => onAdjust(skill.id, 5)}>+</button>
+            <button type="button" className="ct-stepper__btn" onClick={() => onAdjust(skill.id, 5)} aria-label={`Aumentar ${skill.name}`}>+</button>
             <span className="ct-skill__total">{skillTotal(skill.id)}%</span>
           </div>
         );

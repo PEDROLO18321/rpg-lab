@@ -45,6 +45,36 @@ export interface WizardData {
 }
 
 
+/**
+ * O que ainda falta no passo (texto do rodapé) ou null quando dá para avançar.
+ * É a regra de avanço: o botão Próximo só libera com null.
+ */
+function missing(step: number, data: Partial<WizardData>): string | null {
+  if (step === 0) {
+    if (!data.name?.trim()) return "o nome do investigador";
+    if (!data.attrs) return "rolar os atributos";
+    if ((data.age ?? 0) < 15) return "uma idade a partir de 15 anos";
+    return null;
+  }
+  if (step === 1) {
+    if (!data.occupationId || !data.attrs) return "escolher a ocupação";
+    const occ = OCCUPATIONS.find((o) => o.id === data.occupationId);
+    if (!occ) return "escolher a ocupação";
+    const credit = data.occupationSkills?.nivel_credito ?? 0;
+    if (credit < occ.creditRange[0] || credit > occ.creditRange[1]) {
+      return `ajustar o Nível de Crédito (${occ.creditRange[0]} a ${occ.creditRange[1]})`;
+    }
+    const totalOcc = calcOccupationPoints(occ.formula, data.attrs);
+    const usedOcc  = Object.values(data.occupationSkills ?? {}).reduce((a, b) => a + b, 0);
+    if (usedOcc < totalOcc) return "distribuir os pontos ocupacionais";
+    const totalInt = data.attrs.int * 2;
+    const usedInt  = Object.values(data.interestSkills ?? {}).reduce((a, b) => a + b, 0);
+    if (usedInt < totalInt) return "distribuir os pontos de interesse";
+    return null;
+  }
+  return null;
+}
+
 export function CthulhuWizard() {
   const router = useRouter();
   const [step,      setStep]      = useState(0);
@@ -65,24 +95,8 @@ export function CthulhuWizard() {
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
   }, [step]);
 
-  const canAdvance = useMemo(() => {
-    if (step === 0) return !!data.name?.trim() && !!data.attrs && (data.age ?? 0) >= 15;
-    if (step === 1) {
-      if (!data.occupationId || !data.attrs) return false;
-      const occ = OCCUPATIONS.find((o) => o.id === data.occupationId);
-      if (!occ) return false;
-      const credit = data.occupationSkills?.nivel_credito ?? 0;
-      if (credit < occ.creditRange[0] || credit > occ.creditRange[1]) return false;
-      const totalOcc = calcOccupationPoints(occ.formula, data.attrs);
-      const usedOcc  = Object.values(data.occupationSkills ?? {}).reduce((a, b) => a + b, 0);
-      if (usedOcc < totalOcc) return false;
-      const totalInt = data.attrs.int * 2;
-      const usedInt  = Object.values(data.interestSkills ?? {}).reduce((a, b) => a + b, 0);
-      if (usedInt < totalInt) return false;
-      return true;
-    }
-    return true;
-  }, [step, data]);
+  const pending = useMemo(() => missing(step, data), [step, data]);
+  const canAdvance = pending === null;
 
   function next() { setStep((s) => Math.min(s + 1, STEPS.length - 1)); }
   function back() { setStep((s) => Math.max(s - 1, 0)); }
@@ -145,6 +159,8 @@ export function CthulhuWizard() {
       step={step}
       onStep={setStep}
       canAdvance={canAdvance}
+      pending={pending}
+      wide
       onBack={back}
       onNext={next}
       finishLabel="Criar Investigador"
@@ -156,7 +172,7 @@ export function CthulhuWizard() {
       {step === 1 && <StepSkills data={data} onChange={patch} />}
       {step === 2 && <StepBackground data={data} onChange={patch} />}
       {step === 3 && <StepEquipment data={data} onChange={patch} />}
-      {step === 4 && <StepReview data={data} />}
+      {step === 4 && <StepReview data={data} onEdit={setStep} />}
     </WizardShell>
   );
 }

@@ -1,11 +1,14 @@
 "use client";
 
+import { useRef } from "react";
 import type { OrdemWizardData } from "../CharacterWizard";
 import { Intro } from "./StepAttrs";
 import { ORIGINS, ORIGIN_BY_ID } from "@/lib/ordem/origins";
 import { SKILLS, SKILL_BY_ID } from "@/lib/ordem/data";
 import { PARANORMAL_POWERS } from "@/lib/ordem/abilities";
+import { Codex, CodexOption, CodexHero, CodexSection, CodexEmpty, Glyph, revealPage } from "@/components/creation/Codex";
 import { Icon } from "@/components/ui/Icon";
+import { ORIGIN_GLYPH } from "./glyphs";
 import "./ordem-steps.css";
 
 interface Props {
@@ -14,12 +17,16 @@ interface Props {
 }
 
 export function StepOrigin({ data, onChange }: Props) {
+  const pageRef = useRef<HTMLElement>(null);
   const selected = ORIGIN_BY_ID[data.originId];
-  const open = !!selected;
 
   function toggle(id: string) {
-    if (data.originId === id) onChange({ originId: "", originSkills: [], paranormalPowerId: "" });
-    else onChange({ originId: id, originSkills: [], paranormalPowerId: "" });
+    if (data.originId === id) {
+      onChange({ originId: "", originSkills: [], paranormalPowerId: "" });
+      return;
+    }
+    onChange({ originId: id, originSkills: [], paranormalPowerId: "" });
+    setTimeout(() => revealPage(pageRef.current), 60);
   }
 
   function toggleAnySkill(id: string, max: number) {
@@ -28,54 +35,71 @@ export function StepOrigin({ data, onChange }: Props) {
     else if (data.originSkills.length < max) onChange({ originSkills: [...data.originSkills, id] });
   }
 
+  const skillNames = (o: (typeof ORIGINS)[number]) =>
+    o.chooseAny
+      ? `${o.chooseAny} perícias à escolha`
+      : o.skills.map((s) => SKILL_BY_ID[s]?.name ?? s).join(", ");
+
   return (
     <div className="wz-stack">
       <Intro
-        title="Origem"
-        text="A origem é o passado do seu agente antes da Ordem. Ela concede duas perícias treinadas e um poder único. Clique para ver os detalhes; clique de novo para desmarcar."
+        kicker="Dossiê do agente · Origem"
+        title={<>Qual é a sua <em>Origem</em>?</>}
+        text="A origem é o passado do seu agente antes da Ordem. Ela concede duas perícias treinadas e um poder único. Clique em uma origem para ver os detalhes; clique de novo para desmarcar."
       />
 
-      <div className={`os-origin${open ? " os-origin--open" : ""}`}>
-        {/* Lista de origens — largura anima suavemente ao abrir o detalhe */}
-        <div className="os-origin__list" style={{ flex: open ? "0 1 330px" : "1 1 100%" }}>
-          <div className="wz-grid" style={{ "--wz-min": open ? "140px" : "170px", gap: 10 } as React.CSSProperties}>
-            {ORIGINS.map((o) => {
-              const isSel = data.originId === o.id;
-              const skillNames = o.chooseAny
-                ? `${o.chooseAny} perícias à escolha`
-                : o.skills.map((s) => SKILL_BY_ID[s]?.name ?? s).join(", ");
-              return (
-                <button key={o.id} type="button" className="wz-choice" aria-pressed={isSel} onClick={() => toggle(o.id)}>
-                  <span className="wz-choice__title">{o.name}</span>
-                  <span className="wz-choice__desc" style={{ fontSize: "0.72rem", color: "var(--text-subtle)" }}>{skillNames}</span>
-                  <span className="wz-choice__check"><Icon name="check" size={16} /></span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
+      <Codex
+        label="Origens"
+        count={ORIGINS.length}
+        options={ORIGINS.map((o) => (
+          <CodexOption
+            key={o.id}
+            glyph={ORIGIN_GLYPH[o.id] ?? "user"}
+            name={o.name}
+            meta={skillNames(o)}
+            selected={data.originId === o.id}
+            onSelect={() => toggle(o.id)}
+          />
+        ))}
+      >
+        {selected ? (
+          <article key={selected.id} ref={pageRef} className="cx-page" aria-label={selected.name}>
+            <CodexHero
+              emblem={<Glyph name={ORIGIN_GLYPH[selected.id] ?? "user"} size={76} on />}
+              kicker="Origem"
+              name={selected.name}
+              desc={selected.description}
+              facts={[
+                { k: "Poder", v: selected.powerName, accent: true },
+                {
+                  k: "Perícias",
+                  v: selected.chooseAny
+                    ? `${selected.chooseAny} à escolha`
+                    : selected.skills.map((s) => SKILL_BY_ID[s]?.name ?? s).join(", "),
+                },
+              ]}
+            />
+            <div className="cx-body">
+              <CodexSection title="Poder da origem">
+                <div className="os-feature">
+                  <span className="os-feature__k">Poder · {selected.powerName}</span>
+                  <p className="os-feature__text">{selected.powerDesc}</p>
+                </div>
+              </CodexSection>
 
-        {/* Detalhe à direita */}
-        {selected && (
-          <aside key={selected.id} className="wz-detail os-origin__detail">
-            <div>
-              <span className="wz-label">Origem</span>
-              <h3 style={{ margin: 0, fontFamily: "var(--font-cinzel), serif", fontSize: "1.5rem", fontWeight: 700, color: "var(--accent-light)", lineHeight: 1.1 }}>
-                {selected.name}
-              </h3>
-            </div>
-
-            <p className="os-text">{selected.description}</p>
-
-            {/* Perícias concedidas */}
-            <div>
-              <p className="wz-label">Perícias treinadas</p>
               {selected.chooseAny ? (
-                <>
-                  <p className="os-text" style={{ marginBottom: 8 }}>
-                    Escolha {selected.chooseAny} ({data.originSkills.length}/{selected.chooseAny})
-                  </p>
-                  <div className="wz-chips" style={{ gap: 6 }}>
+                <CodexSection
+                  act
+                  title="Perícias treinadas"
+                  badge="Obrigatório"
+                  note={`Escolha ${selected.chooseAny} perícias para o seu agente.`}
+                  aside={
+                    <span className="wz-counter" data-done={data.originSkills.length === selected.chooseAny ? "" : undefined}>
+                      {data.originSkills.length}/{selected.chooseAny}
+                    </span>
+                  }
+                >
+                  <div className="os-skillpick">
                     {SKILLS.map((s) => {
                       const on = data.originSkills.includes(s.id);
                       const full = data.originSkills.length >= (selected.chooseAny ?? 0) && !on;
@@ -93,58 +117,62 @@ export function StepOrigin({ data, onChange }: Props) {
                       );
                     })}
                   </div>
-                </>
+                </CodexSection>
               ) : (
-                <div className="wz-chips" style={{ gap: 6 }}>
-                  {selected.skills.map((id) => (
-                    <span key={id} className="wz-tag wz-tag--accent" style={{ padding: "4px 11px", fontSize: "0.74rem" }}>
-                      {SKILL_BY_ID[id]?.name ?? id}
-                    </span>
-                  ))}
-                </div>
+                <CodexSection title="Perícias treinadas">
+                  <div className="wz-chips">
+                    {selected.skills.map((id) => (
+                      <span key={id} className="wz-tag wz-tag--accent">{SKILL_BY_ID[id]?.name ?? id}</span>
+                    ))}
+                  </div>
+                </CodexSection>
+              )}
+
+              {/* Cultista Arrependido: escolhe um poder paranormal */}
+              {selected.id === "cultista-arrependido" && (
+                <CodexSection
+                  act
+                  title="Poder paranormal"
+                  badge="Obrigatório"
+                  note="Sua ligação com o Outro Lado lhe concede um poder paranormal. Em troca, sua Sanidade inicial é reduzida à metade."
+                  aside={<span className="wz-counter" data-done={data.paranormalPowerId ? "" : undefined}>{data.paranormalPowerId ? "Escolhido" : "0/1"}</span>}
+                >
+                  <div className="os-picks">
+                    {PARANORMAL_POWERS.map((pp) => {
+                      const on = data.paranormalPowerId === pp.id;
+                      return (
+                        <button
+                          key={pp.id}
+                          type="button"
+                          className="wz-choice"
+                          aria-pressed={on}
+                          onClick={() => onChange({ paranormalPowerId: on ? "" : pp.id })}
+                        >
+                          <span className="wz-choice__check" aria-hidden><Icon name="check" size={16} /></span>
+                          <span className="wz-choice__title">{pp.name}</span>
+                          <span className="os-pp__el">
+                            {pp.element}
+                            {pp.prerequisite ? ` · req. ${pp.prerequisite}` : ""}
+                          </span>
+                          <span className="wz-choice__desc">{pp.description}</span>
+                          <span className="os-pp__aff"><strong>Afinidade:</strong> {pp.affinity}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </CodexSection>
               )}
             </div>
-
-            {/* Poder */}
-            <div className="os-power">
-              <span className="os-power__k">Poder · {selected.powerName}</span>
-              <p className="os-power__v">{selected.powerDesc}</p>
-            </div>
-
-            {/* Seleção de poder paranormal (Cultista Arrependido) */}
-            {selected.id === "cultista-arrependido" && (
-              <div>
-                <p className="wz-label">Poder Paranormal · escolha 1</p>
-                <p className="os-note" style={{ marginBottom: 10 }}>
-                  Sua ligação com o Outro Lado lhe concede um poder paranormal. Em troca, sua Sanidade inicial é reduzida à metade.
-                </p>
-                <div className="os-pp-list">
-                  {PARANORMAL_POWERS.map((pp) => {
-                    const on = data.paranormalPowerId === pp.id;
-                    return (
-                      <button
-                        key={pp.id}
-                        type="button"
-                        className="wz-choice"
-                        aria-pressed={on}
-                        onClick={() => onChange({ paranormalPowerId: on ? "" : pp.id })}
-                      >
-                        <span className="wz-choice__title" style={{ fontSize: "0.86rem" }}>{pp.name}</span>
-                        <span className="os-pp__el">
-                          {pp.element}{pp.prerequisite ? ` · req. ${pp.prerequisite}` : ""}
-                        </span>
-                        <span className="wz-choice__desc" style={{ fontSize: "0.74rem" }}>{pp.description}</span>
-                        <span className="os-pp__aff"><strong>Afinidade:</strong> {pp.affinity}</span>
-                        <span className="wz-choice__check"><Icon name="check" size={16} /></span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </aside>
+          </article>
+        ) : (
+          <CodexEmpty glyph="user" title="Escolha uma origem">
+            <p>
+              A origem diz quem o agente era antes da Ordem: define duas perícias treinadas e um poder
+              que ele leva para a missão. Escolha uma das {ORIGINS.length} ao lado.
+            </p>
+          </CodexEmpty>
         )}
-      </div>
+      </Codex>
     </div>
   );
 }

@@ -94,29 +94,40 @@ export function CharacterWizard() {
     return trainedSkillCount(data.classId, attrsFinal.int);
   }, [data.classId, attrsFinal]);
 
-  const canAdvance = useMemo(() => {
+  // O que falta no passo atual (ou null). Mesmas condições de antes, só que agora
+  // o rodapé diz ao jogador o que falta em vez de só travar o botão.
+  const pending = useMemo<string | null>(() => {
     if (step === 0) {
-      if (!data.charName?.trim() || !species) return false;
+      if (!species) return "escolher a espécie";
+      if (!data.charName?.trim()) return "dar um nome ao personagem";
       if (species.attrFreeChoice) {
         const hc = data.humanChoice ?? DEFAULT_HUMAN_CHOICE;
-        if (hc.plus2.length !== species.attrFreeChoice.plus2) return false;
-        if (hc.plus1.length !== species.attrFreeChoice.plus1) return false;
-        if (hc.minus1.length !== species.attrFreeChoice.minus1) return false;
+        if (hc.plus2.length !== species.attrFreeChoice.plus2
+          || hc.plus1.length !== species.attrFreeChoice.plus1
+          || hc.minus1.length !== species.attrFreeChoice.minus1) return "distribuir os atributos livres";
       }
-      return true;
+      return null;
     }
-    if (step === 1) return !!data.planetId && (!planetSkillNeedsChoice(data.planetId) || !!data.planetSkillChoice);
+    if (step === 1) {
+      if (!data.planetId) return "escolher o planeta";
+      if (planetSkillNeedsChoice(data.planetId) && !data.planetSkillChoice) return "escolher a perícia do +5";
+      return null;
+    }
     if (step === 2) {
-      if (!cls) return false;
+      if (!cls) return "escolher a classe";
       const firstAbilities = getClassAbilities(cls.id).filter((a) => a.level === 1);
-      if (firstAbilities.length > 1) return !!data.classAbilityChoice;
-      return true;
+      if (firstAbilities.length > 1 && !data.classAbilityChoice) return "escolher a habilidade de nível 1";
+      return null;
     }
-    if (step === 3) return attrPointsRemaining(data.attrBases ?? DEFAULT_ATTRS) === 0;
-    if (step === 4) return (data.skillChoices?.length ?? 0) === skillCount;
-    if (step === 5) return !!data.pathId;
-    return true;
+    if (step === 3) {
+      const left = attrPointsRemaining(data.attrBases ?? DEFAULT_ATTRS);
+      return left === 0 ? null : "distribuir todos os pontos de atributo";
+    }
+    if (step === 4) return (data.skillChoices?.length ?? 0) === skillCount ? null : "escolher as perícias";
+    if (step === 5) return data.pathId ? null : "escolher o Caminho";
+    return null;
   }, [step, data, species, cls, skillCount]);
+  const canAdvance = pending === null;
 
   async function finish() {
     setSaving(true);
@@ -145,6 +156,8 @@ export function CharacterWizard() {
       step={step}
       onStep={setStep}
       canAdvance={canAdvance}
+      pending={pending}
+      wide
       onBack={back}
       onNext={next}
       finishLabel="Criar Personagem"
@@ -187,7 +200,7 @@ export function CharacterWizard() {
         <StepDesc desc={data.desc ?? {}} onChange={patch} />
       )}
       {step === 7 && (
-        <StepReview data={data} attrsFinal={attrsFinal} skillCount={skillCount} />
+        <StepReview data={data} attrsFinal={attrsFinal} skillCount={skillCount} onEdit={setStep} />
       )}
     </WizardShell>
   );

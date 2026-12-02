@@ -41,17 +41,14 @@ export function SheetShell({ system, band, left, right, full }: Props) {
     >
       {band}
 
-      <div
-        className="sheet-two-col"
-        style={{
-          display: "grid",
-          gridTemplateColumns: "minmax(0, 1.4fr) minmax(0, 1fr)",
-          gap: 20,
-          alignItems: "start",
-        }}
-      >
-        <div style={{ display: "flex", flexDirection: "column", gap: 16, minWidth: 0 }}>{left}</div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 16, minWidth: 0 }}>{right}</div>
+      {/* Fluxo em duas colunas balanceadas: os cartões de `left` e depois os de
+          `right` descem pela primeira coluna e continuam na segunda, e o
+          navegador equilibra as alturas. Ficha com perícias longas e lateral
+          curta (ou o contrário) não deixa mais um buraco embaixo de uma das
+          colunas, e subir de nível / ganhar itens reequilibra sozinho. */}
+      <div className="sheet-flow">
+        {left}
+        {right}
       </div>
 
       {full}

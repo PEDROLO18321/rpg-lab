@@ -1,11 +1,14 @@
 "use client";
 
-import { Icon } from "@/components/ui/Icon";
+import { useRef } from "react";
+import { StepHeading } from "@/components/creation/WizardShell";
+import { Codex, CodexOption, CodexHero, CodexSection, CodexEmpty, Glyph, revealPage } from "@/components/creation/Codex";
 import { CLASSES, CLASS_BY_ID } from "@/lib/tormenta/classes";
 import { MAGIC_SCHOOLS } from "@/lib/tormenta/spells";
 import { SKILL_BY_ID } from "@/lib/tormenta/data";
 import type { WizardData } from "../CharacterWizard";
-import { Intro } from "./Intro";
+import { CLASS_GLYPH } from "./glyphs";
+import { OptionButton } from "./OptionButton";
 import "./tormenta-steps.css";
 
 interface Props {
@@ -21,11 +24,13 @@ function skillLabel(id: string): string {
 }
 
 export function StepClass({ classId, pathId, schoolsChosen, onChange }: Props) {
+  const pageRef = useRef<HTMLElement>(null);
   const cls = classId ? CLASS_BY_ID[classId] : undefined;
 
   function pick(id: string) {
     if (classId === id) return;
     onChange({ classId: id, pathId: "", schoolsChosen: [], godId: null, grantedPowerChoices: [], classFixedChoice: {}, classSkillChoices: [], selectedSpells: [] });
+    setTimeout(() => revealPage(pageRef.current), 60);
   }
 
   function toggleSchool(school: string) {
@@ -35,112 +40,132 @@ export function StepClass({ classId, pathId, schoolsChosen, onChange }: Props) {
     else if (schoolsChosen.length < cls.spellcasting.schoolChoiceCount) onChange({ schoolsChosen: [...schoolsChosen, school], selectedSpells: [] });
   }
 
+  const schoolMax = cls?.spellcasting?.schoolChoiceCount;
+
   return (
     <div className="wz-stack">
-      <Intro title="Classe" text="A classe define seu papel: PV, PM, perícias e habilidades. Tormenta 20 tem 14 classes. A devoção a um deus vem no próximo passo." />
+      <StepHeading
+        kicker="Passo 2 · Classe"
+        title={<>Escolha a <em>Classe</em> do seu herói</>}
+        lead={`A classe define seu papel: PV, PM, perícias e habilidades. Tormenta 20 tem ${CLASSES.length} classes. A devoção a um deus vem em outro passo.`}
+      />
 
-      <div className="tm-col" style={{ gap: 12 }}>
-        {CLASSES.map((c) => {
-          const isSel = classId === c.id;
-          return (
-            <div key={c.id} style={{ display: "flex", flexDirection: "column", gap: 0, minWidth: 0 }}>
-              <button onClick={() => pick(c.id)} aria-pressed={isSel} className="wz-choice tm-opt"
-                style={{ height: "auto", ...(isSel ? { borderBottomLeftRadius: 0, borderBottomRightRadius: 0 } : {}) }}>
-                <span className="wz-choice__check"><Icon name="check" size={16} /></span>
-                <span className="wz-choice__title" style={{ fontSize: "1.05rem" }}>{c.icon} {c.name}</span>
-                <span className="wz-choice__desc">{c.description}</span>
-              </button>
+      <Codex
+        label="Classes"
+        count={CLASSES.length}
+        options={CLASSES.map((c) => (
+          <CodexOption
+            key={c.id}
+            glyph={CLASS_GLYPH[c.id] ?? "sword"}
+            name={c.name}
+            meta={`PV ${c.pvBase} · PM ${c.pmPerLevel}/nível`}
+            selected={classId === c.id}
+            onSelect={() => pick(c.id)}
+          />
+        ))}
+      >
+        {cls ? (
+          <article key={cls.id} ref={pageRef} className="cx-page" aria-label={cls.name}>
+            <CodexHero
+              emblem={<Glyph name={CLASS_GLYPH[cls.id] ?? "sword"} size={76} on />}
+              kicker={cls.spellcasting ? "Classe conjuradora" : "Classe"}
+              name={cls.name}
+              desc={cls.description}
+              facts={[
+                { k: "PV no 1º nível", v: `${cls.pvBase} + Con`, accent: true },
+                { k: "PV por nível", v: `+${cls.pvPerLevel} + Con` },
+                {
+                  k: "PM por nível",
+                  v: `${cls.pmPerLevel}${cls.spellcasting ? " + atributo-chave" : cls.id === "paladino" ? " + Carisma (Abençoado)" : ""}`,
+                  accent: !!cls.spellcasting,
+                },
+              ]}
+            />
+            <div className="cx-body">
+              <blockquote className="cx-quote">{cls.flavor}</blockquote>
 
-              {isSel && (
-                <div className="wz-detail" style={{ borderTopLeftRadius: 0, borderTopRightRadius: 0, borderTop: "none" }}>
-                  <div className="tm-row">
-                    <Stat label="PV" value={`${c.pvBase} + Con`} sub={`+${c.pvPerLevel} + Con / nível`} />
-                    <Stat label="PM" value={`${c.pmPerLevel}/nível`} sub={c.spellcasting ? "+ atributo-chave" : c.id === "paladino" ? "+ Carisma (Abençoado)" : "—"} />
+              {cls.paths && (
+                <CodexSection
+                  act
+                  title="Caminho"
+                  badge="Obrigatório"
+                  aside={<span className="wz-counter" data-done={pathId ? "" : undefined}>{pathId ? "Escolhido" : "0/1"}</span>}
+                  note="Escolha permanente."
+                >
+                  <div className="tdx-picks">
+                    {cls.paths.map((p) => (
+                      <OptionButton
+                        key={p.id}
+                        on={pathId === p.id}
+                        onClick={() => onChange({ pathId: p.id, selectedSpells: [] })}
+                        title={p.name}
+                        sub={p.description}
+                      />
+                    ))}
                   </div>
-
-                  <Block title="Perícias fixas">
-                    <p className="tm-text">
-                      {c.skillsFixed.map(skillLabel).join(", ")} · +{c.skillChoiceCount} à escolha (próxima etapa)
-                    </p>
-                  </Block>
-
-                  <Block title="Proficiências">
-                    <div className="tm-row" style={{ gap: 6 }}>
-                      {c.proficiencies.length === 0 && <span className="tm-text tm-text--subtle">Nenhuma além de armas simples e armaduras leves</span>}
-                      {c.proficiencies.map((p) => <span key={p} className="wz-tag">{p}</span>)}
-                    </div>
-                  </Block>
-
-                  <Block title="Habilidades de 1º nível">
-                    <div className="tm-col" style={{ gap: 6 }}>
-                      {c.level1Features.map((f) => (
-                        <div key={f.name}>
-                          <span className="tm-text" style={{ fontWeight: 700, color: "var(--accent-light)" }}>{f.name}. </span>
-                          <span className="tm-text">{f.description}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </Block>
-
-                  {c.paths && (
-                    <Block title="Caminho (escolha permanente)">
-                      <div className="tm-col">
-                        {c.paths.map((p) => {
-                          const sel = pathId === p.id;
-                          return (
-                            <button key={p.id} onClick={() => onChange({ pathId: p.id, selectedSpells: [] })} aria-pressed={sel}
-                              className="wz-choice tm-opt tm-opt--compact" style={{ height: "auto" }}>
-                              <span className="wz-choice__check"><Icon name="check" size={16} /></span>
-                              <span className="wz-choice__title">{p.name}</span>
-                              <span className="wz-choice__desc">{p.description}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </Block>
-                  )}
-
-                  {c.spellcasting?.schoolChoiceCount && (
-                    <Block title={`Escolas de Magia (${schoolsChosen.length}/${c.spellcasting.schoolChoiceCount}) — escolha permanente`}>
-                      <div className="wz-chips">
-                        {MAGIC_SCHOOLS.map((s) => {
-                          const sel = schoolsChosen.includes(s);
-                          const maxed = !sel && schoolsChosen.length >= c.spellcasting!.schoolChoiceCount!;
-                          return (
-                            <button key={s} onClick={() => toggleSchool(s)} disabled={maxed} aria-pressed={sel} className="wz-chip">
-                              {s}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </Block>
-                  )}
-
-                </div>
+                </CodexSection>
               )}
+
+              {schoolMax && (
+                <CodexSection
+                  act
+                  title="Escolas de magia"
+                  badge="Obrigatório"
+                  aside={<span className="wz-counter" data-done={schoolsChosen.length === schoolMax ? "" : undefined}>{schoolsChosen.length}/{schoolMax}</span>}
+                  note="Escolha permanente."
+                >
+                  <div className="tdx-chipset">
+                    {MAGIC_SCHOOLS.map((s) => {
+                      const sel = schoolsChosen.includes(s);
+                      const maxed = !sel && schoolsChosen.length >= schoolMax;
+                      return (
+                        <button key={s} type="button" onClick={() => toggleSchool(s)} disabled={maxed} aria-pressed={sel} className="wz-chip">
+                          {s}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </CodexSection>
+              )}
+
+              <CodexSection title="Habilidades de 1º nível">
+                <ul className="cx-feats cx-feats--1">
+                  {cls.level1Features.map((f) => (
+                    <li key={f.name} className="cx-feat">
+                      <div>
+                        <b>{f.name}</b>
+                        <span>{f.description}</span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </CodexSection>
+
+              <CodexSection title="Perícias e proficiências">
+                <dl className="cx-dl">
+                  <dt>Perícias fixas</dt>
+                  <dd>{cls.skillsFixed.map((id) => <span key={id} className="wz-tag">{skillLabel(id)}</span>)}</dd>
+                  <dt>À escolha</dt>
+                  <dd><span className="tdx-text">+{cls.skillChoiceCount} no passo Atributos.</span></dd>
+                  <dt>Proficiências</dt>
+                  <dd>
+                    {cls.proficiencies.length === 0
+                      ? <span className="tdx-text tdx-text--subtle">Nenhuma além de armas simples e armaduras leves</span>
+                      : cls.proficiencies.map((p) => <span key={p} className="wz-tag">{p}</span>)}
+                  </dd>
+                </dl>
+              </CodexSection>
             </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-function Block({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div>
-      <p className="wz-label">{title}</p>
-      {children}
-    </div>
-  );
-}
-
-function Stat({ label, value, sub }: { label: string; value: string; sub: string }) {
-  return (
-    <div className="wz-stat wz-stat--accent" style={{ padding: "8px 14px" }}>
-      <span className="wz-stat__k">{label}</span>
-      <span className="wz-stat__v">{value}</span>
-      <span className="tm-text tm-text--subtle" style={{ fontSize: "0.64rem" }}>{sub}</span>
+          </article>
+        ) : (
+          <CodexEmpty glyph="sword" title="Escolha uma classe">
+            <p>
+              A classe decide PV, PM, perícias e as habilidades que o herói já tem no 1º nível.
+              Escolha uma das {CLASSES.length} ao lado.
+            </p>
+          </CodexEmpty>
+        )}
+      </Codex>
     </div>
   );
 }

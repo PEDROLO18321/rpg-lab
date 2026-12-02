@@ -11,10 +11,12 @@ import { labelStyle } from "../../ui";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { StepHeading } from "@/components/creation/WizardShell";
+import { CodexSection, Glyph } from "@/components/creation/Codex";
 import { Field } from "@/components/ui/Field";
 import {
   chargenHumanity, equipmentBudget, equipmentCost, resolveEquipment, resolveKitOnly, type WizardData,
 } from "../wizardModel";
+import { ITEM_GLYPH } from "./glyphs";
 import "./cyberpunk-steps.css";
 
 interface Props {
@@ -133,7 +135,7 @@ export function StepEquipment({ data, onChange }: Props) {
   return (
     <div className="wz-stack cps">
       <StepHeading
-        kicker="Passo 5" title={<>Equipamento e <em>ciberware</em></>}
+        kicker="Passo 5 · Equipamento" title={<>Equipamento e <em>ciberware</em></>}
         lead={complete
           ? `No Pacote Completo você compra tudo com ${eb(budget)} (livro, p.104). O que sobrar fica como dinheiro na ficha. Existem ${eb(COMPLETE_PACKAGE_FASHION_EB)} à parte só para roupas e modaware: eles não entram neste carrinho e o que não for gasto se perde.`
           : `O kit do papel é fixo e grátis. Além dele você tem ${eb(budget)} para comprar o que quiser ou guardar (livro, p.98); o que sobrar vira dinheiro na ficha.`}
@@ -141,12 +143,13 @@ export function StepEquipment({ data, onChange }: Props) {
 
       {!complete && <KitPanel data={data} onChange={onChange} />}
 
-      <div className="cp-shop-mobilebar" style={{ display: "none" }}>
+      <div className="cp-shop-mobilebar cps-mobilebar">
         <Balance budget={budget} spent={spent} remaining={remaining} compact />
       </div>
 
-      <div className="cp-shop-grid" style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.5fr) minmax(0, 1fr)", gap: 20, alignItems: "start" }}>
-        <section aria-label="Catálogo" className="cps-col" style={{ gap: 14 }}>
+      <div className="cp-shop-grid cps-shop">
+        <CodexSection title="Catálogo" aside={<span className="wz-counter" data-done={remaining > 0 ? "" : undefined}>Saldo {eb(remaining)}</span>}>
+        <section aria-label="Catálogo" className="cps-col">
           <div role="tablist" aria-label="Categorias" className="cps-tabs">
             {TABS.map((t) => (
               <button
@@ -167,9 +170,9 @@ export function StepEquipment({ data, onChange }: Props) {
                 value={query} onChange={(e) => { setQuery(e.target.value); setLimit(PAGE); }}
               />
               {filtered.length === 0 && <p className="cps-hint cps-hint--sub">Nada encontrado.</p>}
-              <div className="cps-col" style={{ gap: 8 }}>
+              <div className="cps-col cps-col--tight">
                 {shown.map((item, i) => (
-                  <div key={`${item.kind}-${item.key}`} className="cps-col" style={{ gap: 8 }}>
+                  <div key={`${item.kind}-${item.key}`} className="cps-col cps-col--tight">
                     {(i === 0 || shown[i - 1].group !== item.group) && (
                       <p className="wz-label cps-group">{item.group}</p>
                     )}
@@ -185,6 +188,7 @@ export function StepEquipment({ data, onChange }: Props) {
             </>
           )}
         </section>
+        </CodexSection>
 
         <Cart data={data} onChange={onChange} budget={budget} spent={spent} remaining={remaining} kitHl={chargenHumanity({ ...data, weapons: [], gear: [], cyberware: [] })} />
       </div>
@@ -197,6 +201,7 @@ export function StepEquipment({ data, onChange }: Props) {
 function ItemRow({ item, reason, onAdd }: { item: Item; reason: string | null; onAdd: () => void }) {
   return (
     <div className="cps-item">
+      <Glyph name={ITEM_GLYPH[item.group] ?? "cpu"} size={40} />
       <div className="cps-item__body">
         <p className="cps-item__name">{item.name}</p>
         {item.stats.length > 0 && <p className="cps-item__stats">{item.stats.join(" · ")}</p>}
@@ -229,7 +234,7 @@ function ArmorSlots({ data, onChange, remaining, kitOnly, complete }: {
   const kitHasShield = kitOnly.shield;
   const shieldBlocked = !kitHasShield && !data.shield && BULLETPROOF_SHIELD.cost > remaining;
   return (
-    <div className="cps-col" style={{ gap: 14 }}>
+    <div className="cps-col">
       <div className="cp-armor-slots cps-slots">
         <ArmorSlot
           label="Cabeça" slot="head" value={data.armorHead} kitKey={kitOnly.armorHead} complete={complete} remaining={remaining}
@@ -245,7 +250,7 @@ function ArmorSlots({ data, onChange, remaining, kitOnly, complete }: {
         type="button" className="wz-choice" aria-pressed={kitHasShield || data.shield}
         disabled={kitHasShield || (!data.shield && BULLETPROOF_SHIELD.cost > remaining)}
         onClick={() => onChange({ shield: !data.shield })}
-        style={{ height: "auto", paddingRight: 48, opacity: shieldBlocked ? 0.6 : undefined }}
+        data-blocked={shieldBlocked ? "" : undefined}
       >
         <span className="wz-choice__check" aria-hidden><Icon name="check" size={16} /></span>
         <span className="wz-choice__title">{BULLETPROOF_SHIELD.name}</span>
@@ -386,8 +391,8 @@ function Cart({ data, onChange, budget, spent, remaining, kitHl }: {
         <p className="cps-hint cps-hint--sub">Nada escolhido ainda. Use “Adicionar” no catálogo.</p>
       ) : (
         sections.filter((s) => s.lines.length > 0).map((s) => (
-          <div key={s.title} className="cps-col" style={{ gap: 8 }}>
-            <p className="wz-label" style={{ margin: 0 }}>{s.title}</p>
+          <div key={s.title} className="cps-col cps-col--tight">
+            <p className="wz-label cps-nomargin">{s.title}</p>
             {s.lines.map((l) => <CartRow key={l.id} line={l} remaining={remaining} />)}
           </div>
         ))
@@ -463,7 +468,6 @@ function Balance({ budget, spent, remaining, compact }: { budget: number; spent:
       role="status" aria-label="Saldo"
       className={compact ? "cps-balance cps-balance--compact" : "cps-balance"}
       data-none={compact && none ? "" : undefined}
-      style={compact ? undefined : { paddingTop: 12, borderTop: "1px solid var(--border)" }}
     >
       {body}
     </div>
@@ -477,8 +481,7 @@ function KitPanel({ data, onChange }: { data: WizardData; onChange: (p: Partial<
   const kit = ROLE_KITS[data.role];
   const kitHl = kit.cyberware.reduce((n, e, i) => n + (CYBERWARE_MAP[data.kitSel[`cyberware:${i}`] ?? e.key]?.hl ?? 0), 0);
   return (
-    <div className="wz-card cps-kit">
-      <p className="cps-cap">Kit do papel · grátis</p>
+    <CodexSection title="Kit do papel" badge="Grátis">
       <div className="cps-kitgrid">
         <KitGroup title="Armas" cat="weapons" entries={kit.weapons} data={data} onChange={onChange} />
         <KitGroup title="Armadura" cat="armor" entries={kit.armor} data={data} onChange={onChange} />
@@ -486,7 +489,7 @@ function KitPanel({ data, onChange }: { data: WizardData; onChange: (p: Partial<
         <KitGroup title="Equipamento" cat="gear" entries={kit.gear} data={data} onChange={onChange} />
       </div>
       <p className="cps-hint">Roupas: {kit.fashion}</p>
-    </div>
+    </CodexSection>
   );
 }
 
@@ -499,8 +502,8 @@ function KitGroup({ title, cat, entries, data, onChange }: {
     return keyName(k);
   };
   return (
-    <div className="cps-col" style={{ gap: 8 }}>
-      <p className="wz-label" style={{ margin: 0 }}>{title}</p>
+    <div className="cps-col cps-col--tight">
+      <p className="wz-label cps-nomargin">{title}</p>
       {entries.map((e, i) => {
         const sel = data.kitSel[`${cat}:${i}`] ?? e.key;
         return (

@@ -11,6 +11,7 @@ import { rollD } from "@/lib/cyberpunk/rules";
 import { Field } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { StepHeading } from "@/components/creation/WizardShell";
+import { CodexSection } from "@/components/creation/Codex";
 import { labelStyle } from "../../ui";
 import type { WizardData } from "../wizardModel";
 import "./cyberpunk-steps.css";
@@ -62,16 +63,25 @@ export function StepLifepath({ data, onChange }: Props) {
   const enemies = lp.enemies ?? [];
   const loves = lp.loves ?? [];
 
+  // Função que devolve JSX (não componente): os três blocos usam o mesmo campo.
+  const lifeField = (f: (typeof FIELDS)[number]) => (
+    <LifeField
+      key={f.key} label={f.label} table={f.table} value={lp[f.key] ?? ""}
+      onChange={(v) => set({ [f.key]: v } as Partial<Lifepath>)}
+      onRoll={() => rollOne(f.key, f.table)}
+    />
+  );
+
   return (
     <div className="wz-stack cps">
       <StepHeading
-        kicker="Passo 4" title={<>Caminho de <em>vida</em></>}
+        kicker="Passo 4 · Caminho de vida" title={<>Caminho de <em>vida</em></>}
         lead="Em cada item você pode rolar, escolher uma opção da tabela ou escrever o seu. A origem cultural só aceita rolar ou escolher, porque o idioma dela dá nível 4 grátis. Nada aqui altera números além disso."
         aside={<Button icon="dice" onClick={() => onChange({ lifepath: rollLifepath() })}>Rolar tudo</Button>}
       />
 
-      <div className="wz-card">
-        <div className="wz-grid" style={{ "--wz-min": "280px", gap: 18 } as React.CSSProperties}>
+      <CodexSection title="Origem e identidade" note="Nada aqui altera números além do idioma da origem.">
+        <div className="cps-fields">
           <div className="cps-field">
             <span style={labelStyle}>Origem cultural</span>
             <div className="cps-field__row">
@@ -94,17 +104,20 @@ export function StepLifepath({ data, onChange }: Props) {
             </Field>
           </div>
 
-          {FIELDS.map((f) => (
-            <LifeField
-              key={f.key} label={f.label} table={f.table} value={lp[f.key] ?? ""}
-              onChange={(v) => set({ [f.key]: v } as Partial<Lifepath>)}
-              onRoll={() => rollOne(f.key, f.table)}
-            />
-          ))}
+          {FIELDS.slice(0, 4).map(lifeField)}
         </div>
-      </div>
+      </CodexSection>
 
-      <div className="wz-grid" style={{ "--wz-min": "260px" } as React.CSSProperties}>
+      <CodexSection title="O que importa">
+        <div className="cps-fields">{FIELDS.slice(4, 8).map(lifeField)}</div>
+      </CodexSection>
+
+      <CodexSection title="Família e objetivo">
+        <div className="cps-fields">{FIELDS.slice(8).map(lifeField)}</div>
+      </CodexSection>
+
+      <CodexSection title="Relações" note="Sorteie a lista inteira, mais um de cada vez, ou escreva o seu.">
+      <div className="cps-relations">
         <Relations
           title="Amigos" items={friends}
           onRollList={() => rollList("friends")}
@@ -127,16 +140,16 @@ export function StepLifepath({ data, onChange }: Props) {
           onRemove={(i) => set({ loves: loves.filter((_, j) => j !== i) })}
         />
       </div>
+      </CodexSection>
 
-      <div className="wz-card">
+      <CodexSection title="Aparência">
         <Field label="Aparência (texto livre)" style={labelStyle}>
           <textarea
-            className="ui-input" value={data.appearance} onChange={(e) => onChange({ appearance: e.target.value })}
+            className="ui-input cps-textarea" value={data.appearance} onChange={(e) => onChange({ appearance: e.target.value })}
             placeholder="Altura, cicatrizes, estilo, o que as pessoas notam primeiro…"
-            style={{ padding: "12px 16px", minHeight: 96, resize: "vertical" }}
           />
         </Field>
-      </div>
+      </CodexSection>
     </div>
   );
 }
@@ -178,7 +191,7 @@ function Relations({ title, items, onRollList, onRollOne, onAddCustom, onRemove 
   const canAdd = name.trim().length > 0 || desc.trim().length > 0;
 
   return (
-    <div className="wz-card" style={{ gap: 12, minWidth: 0 }}>
+    <div className="wz-card cps-rel">
       <p className="cps-cap">{title}</p>
       <div className="wz-chips">
         <button type="button" className="wz-chip wz-chip--sm" onClick={onRollList} aria-label={`Sortear lista de ${title}`} title="d10 − 7 define quantos; sorteia cada um">Lista</button>
@@ -187,7 +200,7 @@ function Relations({ title, items, onRollList, onRollOne, onAddCustom, onRemove 
       </div>
 
       {open && (
-        <div className="cps-col" style={{ gap: 8 }}>
+        <div className="cps-col cps-col--tight">
           <input className="ui-input" aria-label={`${title}: nome`} placeholder="Nome" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
           <input className="ui-input" aria-label={`${title}: descrição`} placeholder="Descrição" maxLength={200} value={desc} onChange={(e) => setDesc(e.target.value)} />
           <div>

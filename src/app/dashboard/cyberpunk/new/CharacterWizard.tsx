@@ -22,6 +22,21 @@ const STEPS = [
   { id: "review", label: "Revisão" },
 ];
 
+/**
+ * O que ainda falta no passo (texto do rodapé) ou null quando dá para avançar.
+ * É a regra de avanço: o botão Próximo só libera com null.
+ */
+function missing(step: number, data: WizardData): string | null {
+  if (step === 0) return data.name.trim().length > 0 ? null : "o nome do edgerunner";
+  if (step === 1) {
+    if (!data.stats) return "definir os atributos";
+    if (data.method === "complete" && sumStats(data.stats) !== COMPLETE_STAT_POINTS) return "distribuir os pontos de atributo";
+    return null;
+  }
+  if (step === 2) return skillsStepValid(data) ? null : "completar as perícias";
+  return null;
+}
+
 export function CharacterWizard() {
   const router = useRouter();
   const [step, setStep] = useState(0);
@@ -37,15 +52,8 @@ export function CharacterWizard() {
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
   }, [step]);
 
-  const canAdvance = useMemo(() => {
-    if (step === 0) return data.name.trim().length > 0;
-    if (step === 1) {
-      if (!data.stats) return false;
-      return data.method !== "complete" || sumStats(data.stats) === COMPLETE_STAT_POINTS;
-    }
-    if (step === 2) return skillsStepValid(data);
-    return true;
-  }, [step, data]);
+  const pending = useMemo(() => missing(step, data), [step, data]);
+  const canAdvance = pending === null;
 
   async function finish() {
     if (reviewProblems(data).length > 0) return;
@@ -77,6 +85,8 @@ export function CharacterWizard() {
       step={step}
       onStep={setStep}
       canAdvance={canAdvance}
+      pending={pending}
+      wide
       onBack={() => setStep((s) => Math.max(s - 1, 0))}
       onNext={() => setStep((s) => Math.min(s + 1, STEPS.length - 1))}
       finishLabel="Criar Edgerunner"
@@ -90,7 +100,7 @@ export function CharacterWizard() {
       {step === 2 && <StepSkills data={data} onChange={patch} />}
       {step === 3 && <StepLifepath data={data} onChange={patch} />}
       {step === 4 && <StepEquipment data={data} onChange={patch} />}
-      {step === 5 && <StepReview data={data} />}
+      {step === 5 && <StepReview data={data} onEdit={setStep} />}
     </WizardShell>
   );
 }

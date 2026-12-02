@@ -6,7 +6,10 @@ import {
   type WeaponCategory,
 } from "@/lib/cthulhu/data";
 import { StepHeading } from "@/components/creation/WizardShell";
+import { Glyph, CodexSection } from "@/components/creation/Codex";
+import { Icon } from "@/components/ui/Icon";
 import type { WizardData } from "../CthulhuWizard";
+import { WEAPON_CATEGORY_GLYPH } from "./glyphs";
 import "./cthulhu-steps.css";
 
 interface CreditTierInfo {
@@ -115,50 +118,57 @@ export function StepEquipment({ data, onChange }: Props) {
   return (
     <div className="wz-stack">
       <StepHeading
-        kicker="Etapa 4"
+        kicker="Passo 4 · Equipamento"
         title={<><em>Equipamento</em> e Posses</>}
         lead="Selecione armas e anote itens. Itens dentro do padrão de vida não precisam ser detalhados — você simplesmente os possui."
       />
 
-      <div className="ct-paper ct-panel">
-        <div className="ct-panel__head">
-          <span className="ct-panel__title">Padrão de Vida</span>
-          <span className="wz-tag wz-tag--accent">{tier.label} · NC {creditPoints}</span>
-        </div>
-        <div className="ct-panel__body">
-          <p style={{ fontSize: "0.86rem", color: "var(--text-muted)", margin: 0, lineHeight: 1.6 }}>
-            {tier.desc}
-          </p>
-          <div className="ct-info-grid">
-            <InfoBox label="Dinheiro" value={`$${money}`} hint="NC × 2 — para compras" />
-            <InfoBox label="Patrimônio" value={`$${assets.toLocaleString("pt-BR")}`} hint="NC × 50" />
-            <InfoBox label="Acomodação" value={tier.acomodacao} />
-            <InfoBox label="Transporte" value={tier.viagem} />
+      <CodexSection
+        title="Padrão de Vida"
+        badge={`${tier.label} · NC ${creditPoints}`}
+        note={tier.desc}
+      >
+        <div className="ct-money">
+          <div className="wz-stat wz-stat--accent">
+            <span className="wz-stat__k">Dinheiro · NC × 2</span>
+            <span className="wz-stat__v ct-money__v">${money}</span>
           </div>
-          <div className="ct-budget" data-bad={remaining < 0}>
-            <span className="ct-budget__k">Gasto em armas:</span>
-            <span className="ct-budget__v">${selectedTotal.toFixed(0)}</span>
-            <span className="ct-budget__k ct-budget__sep">Saldo:</span>
-            <span className="ct-budget__v ct-budget__v--end">${remaining.toFixed(0)}</span>
+          <div className="wz-stat wz-stat--accent">
+            <span className="wz-stat__k">Patrimônio · NC × 50</span>
+            <span className="wz-stat__v ct-money__v">${assets.toLocaleString("pt-BR")}</span>
+          </div>
+          <div className="ct-budget" data-bad={remaining < 0 || undefined}>
+            <span className="ct-budget__k">Gasto em armas</span>
+            <b className="ct-budget__v">${selectedTotal.toFixed(0)}</b>
+            <span className="ct-budget__k">Saldo</span>
+            <b className="ct-budget__v ct-budget__v--end">${remaining.toFixed(0)}</b>
           </div>
         </div>
-      </div>
+        <dl className="cx-dl">
+          <dt>Acomodação</dt>
+          <dd><span className="wz-tag">{tier.acomodacao}</span></dd>
+          <dt>Transporte</dt>
+          <dd><span className="wz-tag">{tier.viagem}</span></dd>
+        </dl>
+      </CodexSection>
 
-      <div>
-        <p className="wz-label">
-          Armas ({weapons.length} selecionada{weapons.length === 1 ? "" : "s"})
-        </p>
-        <div style={{ fontSize: "0.78rem", color: "var(--text-subtle)", marginBottom: 14 }}>
-          Dano com <em>+DX</em> recebe seu Dano Extra ao rolar na ficha. Lista da Era {era === "modern" ? "Moderna" : "1920"}.
-        </div>
-
+      <CodexSection
+        title="Armas"
+        act
+        aside={
+          <span className="wz-counter" data-done={weapons.length > 0 || undefined}>
+            {weapons.length} selecionada{weapons.length === 1 ? "" : "s"}
+          </span>
+        }
+        note={<>Dano com <em>+DX</em> recebe seu Dano Extra ao rolar na ficha. Lista da Era {era === "modern" ? "Moderna" : "1920"}.</>}
+      >
         <div className="ct-weapons">
           {CATEGORY_ORDER.map((cat) => {
             const list = eraWeapons.filter((w) => w.category === cat && !FREE_WEAPON_IDS.includes(w.id));
             if (!list.length) return null;
             return (
               <div key={cat}>
-                <div className="ct-weapon-cat">{WEAPON_CATEGORY_LABELS[cat]}</div>
+                <p className="wz-label">{WEAPON_CATEGORY_LABELS[cat]}</p>
                 <div className="ct-weapon-grid">
                   {list.map((w) => {
                     const on = weapons.includes(w.id);
@@ -169,23 +179,25 @@ export function StepEquipment({ data, onChange }: Props) {
                       <button
                         key={w.id}
                         type="button"
-                        className="wz-choice"
+                        className="wz-choice ct-weapon"
                         aria-pressed={on}
                         onClick={() => toggleWeapon(w.id)}
                         disabled={!on && !canAfford}
                       >
-                        <span className="ct-weapon-line">
-                          <span className="wz-choice__title" style={{ fontSize: "0.86rem" }}>
-                            {on ? "✓ " : ""}{w.name}
+                        <Glyph name={WEAPON_CATEGORY_GLYPH[cat] ?? "blade"} size={40} on={on} />
+                        <span className="ct-weapon__text">
+                          <span className="ct-weapon-line">
+                            <span className="wz-choice__title ct-weapon__name">{w.name}</span>
+                            <span className="ct-weapon-dmg">
+                              {w.damage}{w.addDB ? "+DX" : ""}{w.halfDB ? "+½DX" : ""}
+                            </span>
                           </span>
-                          <span className="ct-weapon-dmg">
-                            {w.damage}{w.addDB ? "+DX" : ""}{w.halfDB ? "+½DX" : ""}
+                          <span className="ct-weapon-line ct-weapon-line--meta">
+                            <span>{w.range} · {w.attacks} atq{w.ammo ? ` · ${w.ammo} mun.` : ""}</span>
+                            {wCostStr && <span className="ct-cost" data-bad={!on && !canAfford}>{wCostStr}</span>}
                           </span>
                         </span>
-                        <span className="ct-weapon-line ct-weapon-line--meta">
-                          <span>{w.range} · {w.attacks} atq{w.ammo ? ` · ${w.ammo} mun.` : ""}</span>
-                          {wCostStr && <span className="ct-cost" data-bad={!on && !canAfford}>{wCostStr}</span>}
-                        </span>
+                        <span className="wz-choice__check" aria-hidden><Icon name="check" size={16} /></span>
                       </button>
                     );
                   })}
@@ -194,33 +206,21 @@ export function StepEquipment({ data, onChange }: Props) {
             );
           })}
         </div>
-      </div>
+      </CodexSection>
 
-      <label className="ct-field">
-        <span className="ct-field__title">Outros Itens e Equipamentos</span>
-        <span className="ct-field__hint">
-          Liste itens especiais ou pertences relevantes (um por linha). Itens comuns dentro do padrão de vida são gratuitos.
-        </span>
+      <CodexSection
+        title="Outros Itens e Equipamentos"
+        note="Liste itens especiais ou pertences relevantes (um por linha). Itens comuns dentro do padrão de vida são gratuitos."
+      >
         <textarea
-          className="ui-input"
+          className="ui-input ct-textarea"
+          aria-label="Outros itens e equipamentos"
           value={equip}
           onChange={(e) => handleEquip(e.target.value)}
           rows={6}
           placeholder={"Lanterna elétrica\nKit de primeiros socorros\nCâmera fotográfica\nMunição extra (.38)\n..."}
-          style={{ padding: "12px 16px", minHeight: 96, resize: "vertical" }}
         />
-      </label>
-    </div>
-  );
-}
-
-function InfoBox({ label, value, hint }: { label: string; value: string; hint?: string }) {
-  return (
-    <div className="ct-info">
-      <div className="ct-info__k">
-        {label}{hint ? <span> ({hint})</span> : null}
-      </div>
-      <div className="ct-info__v">{value}</div>
+      </CodexSection>
     </div>
   );
 }

@@ -1,14 +1,13 @@
 "use client";
 
-import { useId } from "react";
-import dynamic from "next/dynamic";
+import { useId, type ReactNode } from "react";
 import type { OrdemWizardData } from "../CharacterWizard";
 import { ATTR_KEYS, ATTR_LABEL, ATTR_ABBR, type AttrKey } from "@/lib/ordem/data";
 import { randomOrdemName } from "@/lib/ordem/names";
 import { StepHeading } from "@/components/creation/WizardShell";
+import { Glyph, CodexSection } from "@/components/creation/Codex";
+import { ATTR_GLYPH } from "./glyphs";
 import "./ordem-steps.css";
-
-const Dice3D = dynamic(() => import("@/components/three/Dice3D"), { ssr: false });
 
 interface Props {
   data: OrdemWizardData;
@@ -21,7 +20,8 @@ export function StepAttrs({ data, onChange }: Props) {
   const vals = Object.values(attrs);
   const used = vals.reduce((a, v) => a + Math.max(0, v - 1), 0);
   const zeros = vals.filter((v) => v === 0).length;
-  const remaining = 4 + zeros - used;
+  const total = 4 + zeros;
+  const remaining = total - used;
 
   function setAttr(key: AttrKey, delta: number) {
     const v = attrs[key];
@@ -34,15 +34,18 @@ export function StepAttrs({ data, onChange }: Props) {
   return (
     <div className="wz-stack">
       <Intro
-        title="Identidade & Atributos"
+        kicker="Dossiê do agente · Identidade"
+        title={<>Identidade & <em>Atributos</em></>}
         text="Dê um nome ao seu agente e distribua os atributos. Cada um começa em 1; você tem 4 pontos. Pode reduzir um atributo a 0 para ganhar +1 ponto. Máximo inicial: 3."
       />
 
-      {/* Nome */}
-      <div>
-        <label htmlFor={nameId} className="wz-label">
-          Nome do agente
-        </label>
+      <CodexSection
+        act
+        title="Nome do agente"
+        badge="Obrigatório"
+        aside={<span className="wz-counter" data-done={data.name.trim() ? "" : undefined}>{data.name.trim() ? "Definido" : "0/1"}</span>}
+      >
+        <label htmlFor={nameId} className="os-sr">Nome do agente</label>
         <div className="os-name-row">
           <input
             id={nameId}
@@ -54,61 +57,85 @@ export function StepAttrs({ data, onChange }: Props) {
           />
           <button
             type="button"
-            className="wz-chip"
+            className="wz-chip os-name-row__rand"
             onClick={() => onChange({ name: randomOrdemName() })}
             title="Gerar nome aleatório"
-            style={{ minHeight: 44, flexShrink: 0 }}
           >
             Aleatório
           </button>
         </div>
-      </div>
+      </CodexSection>
 
-      {/* Pontos restantes */}
-      <div className="wz-card os-points" data-done={remaining === 0 ? "" : undefined}>
-        <span style={{ fontSize: "0.84rem", color: "var(--text-muted)" }}>Pontos restantes</span>
-        <span className="os-points__v">{remaining}</span>
-      </div>
-
-      {/* Atributos */}
-      <div className="wz-grid" style={{ "--wz-min": "150px" } as React.CSSProperties}>
-        {ATTR_KEYS.map((key) => (
-          <div key={key} className="os-attr" data-zero={attrs[key] === 0 ? "" : undefined}>
-            <div>
-              <p className="os-attr__name">{ATTR_LABEL[key]}</p>
-              <p className="os-attr__abbr">{ATTR_ABBR[key]}</p>
-            </div>
-
-            <div className="os-attr__ctl">
-              <StepBtn label="−" onClick={() => setAttr(key, -1)} disabled={attrs[key] <= 0 || (attrs[key] === 1 && zeros >= 1)} />
-              <span className="os-attr__val">{attrs[key]}</span>
-              <StepBtn label="+" onClick={() => setAttr(key, 1)} disabled={attrs[key] >= 3 || remaining <= 0} />
-            </div>
-
-            {/* Dado 3D branco girando */}
-            <div className="os-attr__die">
-              <Dice3D sides={20} size={40} color="#ffffff" edgeColor="#ffffff" emissive="#2a2a30" />
-            </div>
+      <CodexSection
+        act
+        title="Atributos"
+        badge="Obrigatório"
+        aside={<span className="wz-counter" data-done={remaining === 0 ? "" : undefined}>{remaining} de {total} pontos restantes</span>}
+      >
+        <div className="os-budget" data-done={remaining === 0 ? "" : undefined}>
+          <div className="os-budget__num">
+            <b>{remaining}</b>
+            <span>pontos restantes</span>
           </div>
-        ))}
-      </div>
+          <div className="os-budget__bar" role="img" aria-label={`${used} de ${total} pontos gastos`}>
+            {Array.from({ length: total }, (_, i) => (
+              <i key={i} data-on={i < used ? "" : undefined} />
+            ))}
+          </div>
+        </div>
 
-      <p className="os-note">
-        Atributo 0 é arriscado: testes baseados nele rolam 2d20 e usam o pior resultado.
-      </p>
+        <div className="os-attrs">
+          {ATTR_KEYS.map((key) => (
+            <AttrCard
+              key={key}
+              attrKey={key}
+              value={attrs[key]}
+              onDec={() => setAttr(key, -1)}
+              onInc={() => setAttr(key, 1)}
+              decDisabled={attrs[key] <= 0 || (attrs[key] === 1 && zeros >= 1)}
+              incDisabled={attrs[key] >= 3 || remaining <= 0}
+            />
+          ))}
+        </div>
+
+        <p className="cx-sec__note">
+          Atributo 0 é arriscado: testes baseados nele rolam 2d20 e usam o pior resultado.
+        </p>
+      </CodexSection>
     </div>
   );
 }
 
-function StepBtn({ label, onClick, disabled }: { label: string; onClick: () => void; disabled: boolean }) {
+function AttrCard({ attrKey, value, onDec, onInc, decDisabled, incDisabled }: {
+  attrKey: AttrKey;
+  value: number;
+  onDec: () => void;
+  onInc: () => void;
+  decDisabled: boolean;
+  incDisabled: boolean;
+}) {
+  const label = ATTR_LABEL[attrKey];
   return (
-    <button type="button" className="os-step-btn" onClick={onClick} disabled={disabled}>
-      {label}
-    </button>
+    <div className="os-attr" data-zero={value === 0 ? "" : undefined} data-high={value >= 3 ? "" : undefined}>
+      <Glyph name={ATTR_GLYPH[attrKey]} size={40} on={value >= 3} />
+      <div className="os-attr__id">
+        <span className="os-attr__abbr">{ATTR_ABBR[attrKey]}</span>
+        <span className="os-attr__name">{label}</span>
+      </div>
+      <b className="os-attr__val">{value}</b>
+      <div className="os-attr__ctl">
+        <button type="button" className="os-step-btn" onClick={onDec} disabled={decDisabled} aria-label={`Diminuir ${label}`}>
+          <span aria-hidden>−</span>
+        </button>
+        <button type="button" className="os-step-btn" onClick={onInc} disabled={incDisabled} aria-label={`Aumentar ${label}`}>
+          <span aria-hidden>+</span>
+        </button>
+      </div>
+    </div>
   );
 }
 
 // Título padrão dos passos da Ordem; fica aqui porque todos os passos já importam deste arquivo.
-export function Intro({ title, text }: { title: string; text: string }) {
-  return <StepHeading kicker="Dossiê do agente" title={title} lead={text} />;
+export function Intro({ kicker = "Dossiê do agente", title, text }: { kicker?: string; title: ReactNode; text: ReactNode }) {
+  return <StepHeading kicker={kicker} title={title} lead={text} />;
 }

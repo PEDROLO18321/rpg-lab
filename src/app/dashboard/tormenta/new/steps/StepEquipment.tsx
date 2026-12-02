@@ -1,10 +1,12 @@
 "use client";
 
 import { Icon } from "@/components/ui/Icon";
+import { StepHeading } from "@/components/creation/WizardShell";
+import { CodexSection } from "@/components/creation/Codex";
 import { CLASS_BY_ID } from "@/lib/tormenta/classes";
 import { WEAPONS, ARMORS, DEFAULT_STARTING_KIT, STARTING_MONEY_DICE } from "@/lib/tormenta/items";
 import type { WizardData } from "../CharacterWizard";
-import { Intro } from "./Intro";
+import { OptionButton } from "./OptionButton";
 import "./tormenta-steps.css";
 
 interface Props {
@@ -27,71 +29,72 @@ export function StepEquipment({ classId, weaponId, armorId, shieldId, onChange }
 
   return (
     <div className="wz-stack">
-      <Intro title="Equipamento" text="Todo personagem sabe usar armas simples e armaduras leves. Escolha sua arma inicial e, se proficiente, uma armadura e/ou escudo." />
+      <StepHeading
+        kicker="Passo 7 · Equipamento"
+        title={<>Escolha seu <em>Equipamento</em></>}
+        lead="Todo personagem sabe usar armas simples e armaduras leves. Escolha sua arma inicial e, se proficiente, uma armadura e/ou escudo."
+      />
 
-      <div className="wz-card" style={{ gap: 6, padding: "14px 18px" }}>
-        <p className="wz-label" style={{ margin: 0 }}>Kit padrão + dinheiro</p>
-        <p className="tm-text tm-text--strong">{DEFAULT_STARTING_KIT.join(", ")} · {STARTING_MONEY_DICE} T$ (rolado ao criar)</p>
-      </div>
+      <CodexSection title="Kit padrão e dinheiro" note={`Dinheiro inicial: ${STARTING_MONEY_DICE} T$ (rolado ao criar).`}>
+        <ul className="teq-checks">
+          {DEFAULT_STARTING_KIT.map((item) => (
+            <li key={item} className="teq-check">
+              <span className="teq-check__icon" aria-hidden><Icon name="check" size={16} /></span>
+              {item}
+            </li>
+          ))}
+        </ul>
+      </CodexSection>
 
-      <div>
-        <p className="wz-label">
-          Arma inicial <span className="tm-req">*</span>
-        </p>
-        <div className="wz-grid" style={{ "--wz-min": "200px", gap: 8 } as React.CSSProperties}>
-          {weaponOptions.map((w) => {
-            const sel = weaponId === w.id;
-            return (
-              <button key={w.id} onClick={() => onChange({ weaponId: w.id })} aria-pressed={sel} className="wz-choice tm-opt tm-opt--compact">
-                <span className="wz-choice__check"><Icon name="check" size={16} /></span>
-                <span className="wz-choice__title">{w.name}</span>
-                <span className="wz-choice__meta">{w.damage} {w.damageType ?? ""} · crítico {w.critical}{w.range ? ` · ${w.range}` : ""}</span>
-              </button>
-            );
-          })}
+      <CodexSection
+        act
+        title="Arma inicial"
+        badge="Obrigatório"
+        aside={<span className="wz-counter" data-done={weaponId ? "" : undefined}>{weaponId ? "Escolhida" : "0/1"}</span>}
+      >
+        <div className="tdx-picks">
+          {weaponOptions.map((w) => (
+            <OptionButton
+              key={w.id}
+              on={weaponId === w.id}
+              onClick={() => onChange({ weaponId: w.id })}
+              title={w.name}
+              meta={`${w.damage} ${w.damageType ?? ""} · crítico ${w.critical}${w.range ? ` · ${w.range}` : ""}`}
+            />
+          ))}
         </div>
-      </div>
+      </CodexSection>
 
-      <div>
-        <p className="wz-label">Armadura (opcional)</p>
-        <div className="wz-grid" style={{ "--wz-min": "200px", gap: 8 } as React.CSSProperties}>
-          <button onClick={() => onChange({ armorId: "" })} aria-pressed={!armorId} className="wz-choice tm-opt tm-opt--compact">
-            <span className="wz-choice__check"><Icon name="check" size={16} /></span>
-            <span className="wz-choice__title">Nenhuma</span>
-          </button>
-          {armorOptions.map((a) => {
-            const sel = armorId === a.id;
-            return (
-              <button key={a.id} onClick={() => onChange({ armorId: a.id })} aria-pressed={sel} className="wz-choice tm-opt tm-opt--compact">
-                <span className="wz-choice__check"><Icon name="check" size={16} /></span>
-                <span className="wz-choice__title">{a.name}</span>
-                <span className="wz-choice__meta">+{a.defenseBonus} Defesa · penalidade {a.armorPenalty}</span>
-              </button>
-            );
-          })}
+      <CodexSection title="Armadura" badge="Opcional">
+        <div className="tdx-picks">
+          <OptionButton on={!armorId} onClick={() => onChange({ armorId: "" })} title="Nenhuma" />
+          {armorOptions.map((a) => (
+            <OptionButton
+              key={a.id}
+              on={armorId === a.id}
+              onClick={() => onChange({ armorId: a.id })}
+              title={a.name}
+              meta={`+${a.defenseBonus} Defesa · penalidade ${a.armorPenalty}`}
+            />
+          ))}
         </div>
-      </div>
+      </CodexSection>
 
       {hasEscudo && (
-        <div>
-          <p className="wz-label">Escudo (opcional)</p>
-          <div className="wz-grid" style={{ "--wz-min": "200px", gap: 8 } as React.CSSProperties}>
-            <button onClick={() => onChange({ shieldId: "" })} aria-pressed={!shieldId} className="wz-choice tm-opt tm-opt--compact">
-              <span className="wz-choice__check"><Icon name="check" size={16} /></span>
-              <span className="wz-choice__title">Nenhum</span>
-            </button>
-            {shieldOptions.map((s) => {
-              const sel = shieldId === s.id;
-              return (
-                <button key={s.id} onClick={() => onChange({ shieldId: s.id })} aria-pressed={sel} className="wz-choice tm-opt tm-opt--compact">
-                  <span className="wz-choice__check"><Icon name="check" size={16} /></span>
-                  <span className="wz-choice__title">{s.name}</span>
-                  <span className="wz-choice__meta">+{s.defenseBonus} Defesa · penalidade {s.armorPenalty}</span>
-                </button>
-              );
-            })}
+        <CodexSection title="Escudo" badge="Opcional">
+          <div className="tdx-picks">
+            <OptionButton on={!shieldId} onClick={() => onChange({ shieldId: "" })} title="Nenhum" />
+            {shieldOptions.map((s) => (
+              <OptionButton
+                key={s.id}
+                on={shieldId === s.id}
+                onClick={() => onChange({ shieldId: s.id })}
+                title={s.name}
+                meta={`+${s.defenseBonus} Defesa · penalidade ${s.armorPenalty}`}
+              />
+            ))}
           </div>
-        </div>
+        </CodexSection>
       )}
     </div>
   );

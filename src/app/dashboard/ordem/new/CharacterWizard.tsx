@@ -38,6 +38,41 @@ export type { OrdemWizardData };
 const EMPTY_ATTRS: OrdemWizardData["attrs"] = { agi: 1, for: 1, int: 1, pre: 1, vig: 1 };
 
 
+/**
+ * O que ainda falta no passo (texto do rodapé) ou null quando dá para avançar.
+ * É a regra de avanço: o botão Próximo só libera com null.
+ */
+function missing(stepId: string, data: OrdemWizardData): string | null {
+  if (stepId === "attrs") {
+    if (!data.name.trim()) return "o nome do agente";
+    if (!attrsValid(data.attrs)) return "distribuir os atributos";
+    return null;
+  }
+  if (stepId === "origin") {
+    const o = ORIGIN_BY_ID[data.originId];
+    if (!o) return "escolher a origem";
+    if (o.chooseAny && data.originSkills.length !== o.chooseAny) return "escolher as perícias da origem";
+    if (o.id === "cultista-arrependido" && !data.paranormalPowerId) return "escolher o poder paranormal";
+    return null;
+  }
+  if (stepId === "class") {
+    if (!data.classId) return "escolher a classe";
+    const c = CLASS_BY_ID[data.classId];
+    const ok = c.fixedSkills
+      .filter((f) => f.includes("|"))
+      .every((f) => !!data.fixedChoices[f]);
+    return ok ? null : "escolher as perícias da classe";
+  }
+  if (stepId === "rituais") {
+    return data.startingRituals.length === 3 ? null : "escolher os 3 rituais";
+  }
+  if (stepId === "skills") {
+    if (!data.classId) return "escolher a classe";
+    return data.trainedSkills.length === computeSkillPlan(data).need ? null : "escolher as perícias";
+  }
+  return null;
+}
+
 export function CharacterWizard() {
   const router = useRouter();
   const [step,      setStep]      = useState(0);
@@ -90,33 +125,8 @@ export function CharacterWizard() {
 
   const currentId = steps[step]?.id ?? "";
 
-  const canAdvance = useMemo(() => {
-    if (currentId === "attrs") {
-      return !!data.name.trim() && attrsValid(data.attrs);
-    }
-    if (currentId === "origin") {
-      const o = ORIGIN_BY_ID[data.originId];
-      if (!o) return false;
-      if (o.chooseAny && data.originSkills.length !== o.chooseAny) return false;
-      if (o.id === "cultista-arrependido" && !data.paranormalPowerId) return false;
-      return true;
-    }
-    if (currentId === "class") {
-      if (!data.classId) return false;
-      const c = CLASS_BY_ID[data.classId];
-      return c.fixedSkills
-        .filter((f) => f.includes("|"))
-        .every((f) => !!data.fixedChoices[f]);
-    }
-    if (currentId === "rituais") {
-      return data.startingRituals.length === 3;
-    }
-    if (currentId === "skills") {
-      if (!data.classId) return false;
-      return data.trainedSkills.length === computeSkillPlan(data).need;
-    }
-    return true;
-  }, [currentId, data]);
+  const pending = useMemo(() => missing(currentId, data), [currentId, data]);
+  const canAdvance = pending === null;
 
   function next() { setStep((s) => Math.min(s + 1, steps.length - 1)); }
   function back() { setStep((s) => Math.max(s - 1, 0)); }
@@ -170,6 +180,8 @@ export function CharacterWizard() {
       step={step}
       onStep={setStep}
       canAdvance={canAdvance}
+      pending={pending}
+      wide
       onBack={back}
       onNext={next}
       finishLabel="Recrutar Agente"
@@ -185,7 +197,7 @@ export function CharacterWizard() {
       {currentId === "skills"     && <StepSkills     data={data} onChange={patch} />}
       {currentId === "equipment"  && <StepEquipment  data={data} onChange={patch} />}
       {currentId === "background" && <StepBackground data={data} onChange={patch} />}
-      {currentId === "review"     && <StepReview     data={data} />}
+      {currentId === "review"     && <StepReview     data={data} onEdit={(id) => setStep(Math.max(0, steps.findIndex((s) => s.id === id)))} />}
     </WizardShell>
   );
 }

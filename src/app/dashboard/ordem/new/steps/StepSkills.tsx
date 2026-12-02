@@ -5,6 +5,8 @@ import type { OrdemWizardData } from "../CharacterWizard";
 import { Intro } from "./StepAttrs";
 import { SKILLS, ATTR_ABBR } from "@/lib/ordem/data";
 import { computeSkillPlan } from "@/lib/ordem/creation";
+import { CodexSection } from "@/components/creation/Codex";
+import { Icon } from "@/components/ui/Icon";
 import "./ordem-steps.css";
 
 interface Props {
@@ -35,40 +37,45 @@ export function StepSkills({ data, onChange }: Props) {
   }
 
   const selectable = SKILLS.filter((s) => !locked.has(s.id));
+  const lockedSkills = SKILLS.filter((s) => locked.has(s.id));
 
   return (
     <div className="wz-stack">
       <Intro
-        title="Perícias"
+        kicker="Dossiê do agente · Perícias"
+        title={<>Treine as <em>Perícias</em></>}
         text="Escolha as perícias treinadas da sua classe. Perícias garantidas pela origem e pela classe já estão marcadas e não contam no limite."
       />
 
-      {/* Contador */}
-      <div className="wz-card os-points">
-        <span style={{ fontSize: "0.84rem", color: "var(--text-muted)" }}>Perícias escolhidas</span>
-        <span className="wz-counter" data-done={full ? "" : undefined}>
-          {chosen.length}/{need}
-        </span>
-      </div>
-
-      {/* Travadas */}
-      {locked.size > 0 && (
-        <div>
-          <p className="wz-label">Já treinadas (origem / classe)</p>
-          <div className="wz-chips" style={{ gap: 6 }}>
-            {SKILLS.filter((s) => locked.has(s.id)).map((s) => (
-              <span key={s.id} className="wz-tag wz-tag--accent" style={{ padding: "5px 12px", fontSize: "0.76rem" }}>
-                ✓ {s.name}
-              </span>
+      {lockedSkills.length > 0 && (
+        <CodexSection
+          title="Já treinadas"
+          badge="origem / classe"
+          note="Concedidas automaticamente. Não podem ser removidas."
+        >
+          <div className="os-skills">
+            {lockedSkills.map((s) => (
+              <div key={s.id} className="os-skill" data-locked>
+                <span className="os-skill__box" aria-hidden><Icon name="check" size={16} /></span>
+                <span className="os-skill__name">{s.name}</span>
+                <span className="os-skill__attr">{ATTR_ABBR[s.attr]}</span>
+              </div>
             ))}
           </div>
-        </div>
+        </CodexSection>
       )}
 
-      {/* Selecionáveis */}
-      <div>
-        <p className="wz-label">Disponíveis</p>
-        <div className="wz-grid" style={{ "--wz-min": "160px", gap: 8 } as React.CSSProperties}>
+      <CodexSection
+        act
+        title={`Da classe — escolha ${need}`}
+        badge="Obrigatório"
+        aside={
+          <span className="wz-counter" data-done={chosen.length === need ? "" : undefined}>
+            {chosen.length}/{need} escolhidas
+          </span>
+        }
+      >
+        <div className="os-skills">
           {selectable.map((s) => {
             const on = chosen.includes(s.id);
             const disabled = full && !on;
@@ -76,18 +83,19 @@ export function StepSkills({ data, onChange }: Props) {
               <button
                 key={s.id}
                 type="button"
-                className="wz-chip os-skill"
+                className="os-skill"
                 aria-pressed={on}
                 onClick={() => toggle(s.id)}
                 disabled={disabled}
               >
-                <span>{s.name}</span>
+                <span className="os-skill__box" aria-hidden>{on && <Icon name="check" size={16} />}</span>
+                <span className="os-skill__name">{s.name}</span>
                 <span className="os-skill__attr">{ATTR_ABBR[s.attr]}</span>
               </button>
             );
           })}
         </div>
-      </div>
+      </CodexSection>
     </div>
   );
 }

@@ -25,13 +25,6 @@
   /* CthulhuInsanity.tsx — investigator editor row (name / san / max / loss) */
   .cth-insanity-editor-grid { grid-template-columns: 1fr !important; }
 
-  /* StepAttrs.tsx — attribute roll rows (fixed px columns) */
-  .cth-attr-row {
-    grid-template-columns: repeat(3, 1fr) !important;
-    gap: 6px !important;
-    padding: 10px !important;
-  }
-
   /* SheetClient.tsx (view mode) — Atributos/Perícias split */
 
   /* SheetClient.tsx — seção Mesa (dados de bônus/estados | rolador livre) */

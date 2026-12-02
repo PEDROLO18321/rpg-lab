@@ -3,10 +3,10 @@
 import { useRef } from "react";
 import { PLANETS } from "@/lib/starwars/planets";
 import { SKILL_BY_ID } from "@/lib/starwars/skills";
-import { smoothScrollTo } from "@/lib/smoothScroll";
 import type { WizardData } from "../CharacterWizard";
 import { StepHeading } from "@/components/creation/WizardShell";
-import { Icon } from "@/components/ui/Icon";
+import { Codex, CodexOption, CodexHero, CodexSection, CodexEmpty, Glyph, revealPage } from "@/components/creation/Codex";
+import { PLANET_GLYPH } from "./glyphs";
 import "./starwars-steps.css";
 
 interface Props { planetId: string | null; planetSkillChoice: string | null; onChange: (p: Partial<WizardData>) => void }
@@ -14,54 +14,92 @@ interface Props { planetId: string | null; planetSkillChoice: string | null; onC
 const PLANETS_SORTED = [...PLANETS].sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
 
 export function StepPlanet({ planetId, planetSkillChoice, onChange }: Props) {
+  const pageRef = useRef<HTMLElement>(null);
   const planet = planetId ? PLANETS.find((p) => p.id === planetId) : undefined;
-  const detailRef = useRef<HTMLDivElement>(null);
 
   function pick(id: string) {
     if (planetId === id) return;
     const p = PLANETS.find((x) => x.id === id);
     onChange({ planetId: id, planetSkillChoice: p && p.naturalAbility.skills.length === 1 ? p.naturalAbility.skills[0] : "" });
-    setTimeout(() => { if (detailRef.current) smoothScrollTo(detailRef.current); }, 50);
+    setTimeout(() => revealPage(pageRef.current), 60);
   }
+
+  const skillName = (id: string) => SKILL_BY_ID[id]?.name ?? id;
 
   return (
     <div className="wz-stack">
-      <StepHeading kicker="Etapa 2 de 8" title="Planeta de Origem" lead="Seu planeta natal concede uma Habilidade Natal: +5 fixo numa perícia específica, somado por cima do grau de treinamento. 28 planetas disponíveis." />
+      <StepHeading
+        kicker="Passo 2 · Planeta"
+        title={<>Escolha o <em>Planeta de Origem</em></>}
+        lead="Seu planeta natal concede uma Habilidade Natal: +5 fixo numa perícia específica, somado por cima do grau de treinamento. 28 planetas disponíveis."
+      />
 
-      <div className="wz-grid" style={{ "--wz-min": "165px" } as React.CSSProperties}>
-        {PLANETS_SORTED.map((p) => (
-          <button key={p.id} type="button" className="wz-choice" aria-pressed={planetId === p.id} onClick={() => pick(p.id)}>
-            <span className="wz-choice__check"><Icon name="check" size={16} /></span>
-            <span className="wz-choice__title">{p.name}</span>
-            <span className="wz-choice__meta">{p.naturalAbility.name}</span>
-          </button>
+      <Codex
+        label="Planetas"
+        count={PLANETS.length}
+        options={PLANETS_SORTED.map((p) => (
+          <CodexOption
+            key={p.id}
+            glyph={PLANET_GLYPH[p.id] ?? "globe"}
+            name={p.name}
+            meta={p.naturalAbility.name}
+            selected={planetId === p.id}
+            onSelect={() => pick(p.id)}
+          />
         ))}
-      </div>
+      >
+        {planet ? (
+          <article key={planet.id} ref={pageRef} className="cx-page" aria-label={planet.name}>
+            <CodexHero
+              emblem={<Glyph name={PLANET_GLYPH[planet.id] ?? "globe"} size={76} on />}
+              kicker="Planeta de origem"
+              name={planet.name}
+              desc={planet.description}
+              facts={[
+                { k: "Habilidade Natal", v: planet.naturalAbility.name, accent: true },
+                { k: "Bônus", v: `+5 em ${planet.naturalAbility.skills.map(skillName).join(" ou ")}` },
+              ]}
+            />
+            <div className="cx-body">
+              {planet.naturalAbility.skills.length > 1 && (
+                <CodexSection
+                  act
+                  title="Perícia do +5"
+                  badge="Obrigatório"
+                  aside={<span className="wz-counter" data-done={planetSkillChoice ? "" : undefined}>{planetSkillChoice ? "Escolhida" : "0/1"}</span>}
+                  note="Escolha qual perícia recebe o +5."
+                >
+                  <div className="wz-chips" role="group" aria-label="Perícia que recebe o +5">
+                    {planet.naturalAbility.skills.map((skillId) => (
+                      <button key={skillId} type="button" className="wz-chip" aria-pressed={planetSkillChoice === skillId} onClick={() => onChange({ planetSkillChoice: skillId })}>
+                        {skillName(skillId)}
+                      </button>
+                    ))}
+                  </div>
+                </CodexSection>
+              )}
 
-      {planet && (
-        <div className="wz-detail" ref={detailRef} style={{ scrollMarginTop: 120 }}>
-          <div>
-            <h3 className="sw-detail-title">{planet.name}</h3>
-            <p className="sw-text">{planet.description}</p>
-          </div>
-          <div className="sw-row">
-            <span className="wz-tag sw-tag--gold">{planet.naturalAbility.name}: {planet.naturalAbility.description}</span>
-          </div>
-
-          {planet.naturalAbility.skills.length > 1 && (
-            <div className="sw-block">
-              <p className="wz-label">Escolha qual perícia recebe o +5</p>
-              <div className="wz-chips">
-                {planet.naturalAbility.skills.map((skillId) => (
-                  <button key={skillId} type="button" className="wz-chip" aria-pressed={planetSkillChoice === skillId} onClick={() => onChange({ planetSkillChoice: skillId })}>
-                    {SKILL_BY_ID[skillId]?.name ?? skillId}
-                  </button>
-                ))}
-              </div>
+              <CodexSection title="Habilidade Natal">
+                <ul className="cx-feats cx-feats--1">
+                  <li className="cx-feat">
+                    <div>
+                      <b>{planet.naturalAbility.name}</b>
+                      <span>{planet.naturalAbility.description}</span>
+                    </div>
+                  </li>
+                </ul>
+              </CodexSection>
             </div>
-          )}
-        </div>
-      )}
+          </article>
+        ) : (
+          <CodexEmpty glyph="globe" title="Escolha um planeta">
+            <p>
+              O mundo onde você nasceu dá uma Habilidade Natal: +5 numa perícia, por cima do treinamento.
+              Escolha um dos {PLANETS.length} ao lado para ver tudo aqui.
+            </p>
+          </CodexEmpty>
+        )}
+      </Codex>
     </div>
   );
 }

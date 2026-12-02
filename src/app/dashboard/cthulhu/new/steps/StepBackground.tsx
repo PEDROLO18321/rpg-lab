@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { StepHeading } from "@/components/creation/WizardShell";
+import { CodexSection } from "@/components/creation/Codex";
 import type { WizardData, BackgroundData } from "../CthulhuWizard";
 import "./cthulhu-steps.css";
 
@@ -33,25 +34,31 @@ export function StepBackground({ data, onChange }: Props) {
   return (
     <div className="wz-stack">
       <StepHeading
-        kicker="Etapa 3"
+        kicker="Passo 3 · Antecedentes"
         title={<em>Antecedentes</em>}
         lead="Dê vida ao seu investigador. Todos os campos são opcionais, mas quanto mais você preencher, mais vivo o personagem ficará."
       />
 
-      {FIELDS.map(({ key, label, hint, rows }) => (
-        <label key={key} className="ct-field">
-          <span className="ct-field__title">{label}</span>
-          <span className="ct-field__hint">{hint}</span>
-          <textarea
-            className="ui-input"
-            value={bg[key] ?? ""}
-            onChange={(e) => set(key, e.target.value)}
-            rows={rows ?? 2}
-            placeholder={hint}
-            style={{ padding: "12px 16px", minHeight: 96, resize: "vertical" }}
-          />
-        </label>
-      ))}
+      <div className="ct-bg">
+        {FIELDS.map(({ key, label, hint, rows }) => (
+          <div key={key} className="ct-bg__cell" data-wide={key === "backstory" || key === "personalDescription" || undefined}>
+            <CodexSection
+              title={label}
+              note={hint}
+              aside={(bg[key] ?? "").trim() ? <span className="wz-counter" data-done>escrito</span> : undefined}
+            >
+              <textarea
+                className="ui-input ct-textarea"
+                aria-label={label}
+                value={bg[key] ?? ""}
+                onChange={(e) => set(key, e.target.value)}
+                rows={rows ?? 2}
+                placeholder={hint}
+              />
+            </CodexSection>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import type { OrdemWizardData } from "../CharacterWizard";
 import { Intro } from "./StepAttrs";
-import { Icon } from "@/components/ui/Icon";
+import { CodexSection } from "@/components/creation/Codex";
 import "./ordem-steps.css";
 
 interface Props {
@@ -15,6 +15,7 @@ const FIELDS: {
   label: string;
   placeholder: string;
   rows: number;
+  wide?: boolean;
 }[] = [
   {
     key: "appearance",
@@ -33,12 +34,14 @@ const FIELDS: {
     label: "História",
     placeholder: "Passado, como entrou para a Ordem, experiências que moldaram o agente…",
     rows: 4,
+    wide: true,
   },
   {
     key: "objective",
     label: "Objetivo",
     placeholder: "O que o agente busca? Vingança, proteção, conhecimento, redenção…",
     rows: 2,
+    wide: true,
   },
 ];
 
@@ -52,33 +55,38 @@ export function StepBackground({ data, onChange }: Props) {
   return (
     <div className="wz-stack">
       <Intro
-        title="Conceito do Agente"
+        kicker="Dossiê do agente · Conceito"
+        title={<>Conceito do <em>Agente</em></>}
         text="Campos opcionais — quanto mais detalhes, mais vivo o personagem. Podem ser editados depois na ficha."
       />
 
-      {filled > 0 && (
-        <div className="wz-callout">
-          <Icon name="check" size={16} />
-          <span>{filled} de {FIELDS.length} campos preenchidos</span>
+      <CodexSection
+        title="Conceito"
+        badge="Opcional"
+        aside={
+          <span className="wz-counter" data-done={filled === FIELDS.length ? "" : undefined}>
+            {filled} de {FIELDS.length} campos preenchidos
+          </span>
+        }
+      >
+        <div className="os-concept">
+          {FIELDS.map(({ key, label, placeholder, rows, wide }) => (
+            <div key={key} className="os-field" data-wide={wide ? "" : undefined}>
+              <label htmlFor={`ordem-bg-${key}`} className="os-field__k">
+                {label}
+              </label>
+              <textarea
+                id={`ordem-bg-${key}`}
+                className="ui-input os-textarea"
+                value={data.background[key]}
+                onChange={(e) => set(key, e.target.value)}
+                placeholder={placeholder}
+                rows={rows}
+              />
+            </div>
+          ))}
         </div>
-      )}
-
-      {FIELDS.map(({ key, label, placeholder, rows }) => (
-        <div key={key}>
-          <label htmlFor={`ordem-bg-${key}`} className="wz-label">
-            {label}
-          </label>
-          <textarea
-            id={`ordem-bg-${key}`}
-            className="ui-input"
-            value={data.background[key]}
-            onChange={(e) => set(key, e.target.value)}
-            placeholder={placeholder}
-            rows={rows}
-            style={{ padding: "12px 16px", minHeight: 96, resize: "vertical" }}
-          />
-        </div>
-      ))}
+      </CodexSection>
     </div>
   );
 }

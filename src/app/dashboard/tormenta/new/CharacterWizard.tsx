@@ -1,7 +1,6 @@
 "use client";
 
 import { WizardShell } from "@/components/creation/WizardShell";
-import "../tormenta-responsive.css";
 import { useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { RACE_BY_ID } from "@/lib/tormenta/races";
@@ -79,6 +78,60 @@ export interface WizardData {
 
 const DEFAULT_ATTRS: TormentaAttrs = ZERO_ATTRS;
 
+/**
+ * O que ainda falta no passo (texto do rodapé) ou null quando dá para avançar.
+ * É a regra de avanço: o botão Próximo só libera com null.
+ */
+function missing(stepId: string, data: Partial<WizardData>): string | null {
+  const race = data.raceId ? RACE_BY_ID[data.raceId] : undefined;
+  const cls = data.classId ? CLASS_BY_ID[data.classId] : undefined;
+  const origin = data.originId ? ORIGIN_BY_ID[data.originId] : undefined;
+
+  if (stepId === "race") {
+    if (!race) return "escolher a raça";
+    if (validateRaceSelection(race, data).length > 0) return "completar as escolhas da raça";
+    if (!data.charName?.trim()) return "o nome do personagem";
+    return null;
+  }
+  if (stepId === "class") {
+    if (!cls) return "escolher a classe";
+    if (cls.paths && !data.pathId) return "escolher o caminho";
+    if (cls.spellcasting?.schoolChoiceCount && (data.schoolsChosen?.length ?? 0) !== cls.spellcasting.schoolChoiceCount) return "escolher as escolas de magia";
+    return null;
+  }
+  if (stepId === "god") {
+    if (!cls || !race) return "escolher raça e classe";
+    if (!data.godId) return !cls.godChoice || cls.godChoice.allowNone ? null : "escolher o deus";
+    if (!podeSerDevoto(data.godId, race.id, cls.id)) return "escolher um deus que aceite sua raça e classe";
+    if ((data.grantedPowerChoices?.length ?? 0) !== grantedPowerCount(cls.id, data.godId)) return "escolher os poderes concedidos";
+    return null;
+  }
+  if (stepId === "origin") {
+    if (race?.noOrigin) return null;
+    if (!origin) return "escolher a origem";
+    if ((data.originSkillChoices?.length ?? 0) + (data.originPowerChoices?.length ?? 0) !== origin.benefitCount) return "escolher os benefícios da origem";
+    return null;
+  }
+  if (stepId === "attrs") {
+    const attrs = data.attrBases ?? DEFAULT_ATTRS;
+    if (data.attrMethod === "rolagem") {
+      if (Object.keys(data.attrRollAssign ?? {}).length !== 6 || !rolledAttrsValid(attrs)) return "distribuir os valores rolados";
+    } else if (!attrsValid(attrs)) return "distribuir os pontos de atributo";
+    if (!cls) return "escolher a classe";
+    if (cls.skillsFixed.some((f) => f.includes("|") && !data.classFixedChoice?.[f])) return "escolher a perícia fixa da classe";
+    if ((data.classSkillChoices?.length ?? 0) !== cls.skillChoiceCount) return "escolher as perícias da classe";
+    const intFinal = finalAttrsFor(attrs, data.raceId, data).int;
+    if ((data.intBonusSkillChoices?.length ?? 0) !== Math.max(0, intFinal)) return "escolher as perícias extras de Inteligência";
+    return null;
+  }
+  if (stepId === "spells") {
+    if (!cls) return "escolher a classe";
+    return (data.selectedSpells?.length ?? 0) === startingSpellCount(cls.id, data.pathId) ? null : "escolher as magias";
+  }
+  if (stepId === "equipment") return data.weaponId ? null : "escolher a arma inicial";
+  return null;
+}
+
 
 export function CharacterWizard() {
   const router = useRouter();
@@ -103,55 +156,12 @@ export function CharacterWizard() {
 
   const race = data.raceId ? RACE_BY_ID[data.raceId] : undefined;
   const cls  = data.classId ? CLASS_BY_ID[data.classId] : undefined;
-  const origin = data.originId ? ORIGIN_BY_ID[data.originId] : undefined;
 
   const finalAttrs = finalAttrsFor(data.attrBases ?? DEFAULT_ATTRS, data.raceId, data);
   const resolvedClassFixed = cls ? resolveClassFixedSkills(cls.id, data.classFixedChoice ?? {}) : [];
 
-  const canAdvance = useMemo(() => {
-    const id = STEPS[step].id;
-    if (id === "race") {
-      if (!data.charName?.trim() || !race) return false;
-      return validateRaceSelection(race, data).length === 0;
-    }
-    if (id === "class") {
-      if (!cls) return false;
-      if (cls.paths && !data.pathId) return false;
-      if (cls.spellcasting?.schoolChoiceCount && (data.schoolsChosen?.length ?? 0) !== cls.spellcasting.schoolChoiceCount) return false;
-      return true;
-    }
-    if (id === "god") {
-      if (!cls || !race) return false;
-      if (!data.godId) return !cls.godChoice || cls.godChoice.allowNone;
-      if (!podeSerDevoto(data.godId, race.id, cls.id)) return false;
-      return (data.grantedPowerChoices?.length ?? 0) === grantedPowerCount(cls.id, data.godId);
-    }
-    if (id === "origin") {
-      if (race?.noOrigin) return true;
-      if (!origin) return false;
-      return (data.originSkillChoices?.length ?? 0) + (data.originPowerChoices?.length ?? 0) === origin.benefitCount;
-    }
-    if (id === "attrs") {
-      const attrs = data.attrBases ?? DEFAULT_ATTRS;
-      if (data.attrMethod === "rolagem") {
-        if (Object.keys(data.attrRollAssign ?? {}).length !== 6 || !rolledAttrsValid(attrs)) return false;
-      } else if (!attrsValid(attrs)) return false;
-      if (!cls) return false;
-      const fixedNeedsChoice = cls.skillsFixed.some((f) => f.includes("|") && !data.classFixedChoice?.[f]);
-      if (fixedNeedsChoice) return false;
-      if ((data.classSkillChoices?.length ?? 0) !== cls.skillChoiceCount) return false;
-      if ((data.intBonusSkillChoices?.length ?? 0) !== Math.max(0, finalAttrs.int)) return false;
-      return true;
-    }
-    if (id === "spells") {
-      if (!cls) return false;
-      return (data.selectedSpells?.length ?? 0) === startingSpellCount(cls.id, data.pathId);
-    }
-    if (id === "equipment") {
-      return !!data.weaponId;
-    }
-    return true;
-  }, [step, data, race, cls, origin, finalAttrs.int]);
+  const pending = useMemo(() => missing(STEPS[step].id, data), [step, data]);
+  const canAdvance = pending === null;
 
   async function finish() {
     setSaving(true);
@@ -181,6 +191,8 @@ export function CharacterWizard() {
       step={step}
       onStep={setStep}
       canAdvance={canAdvance}
+      pending={pending}
+      wide
       onBack={back}
       onNext={next}
       finishLabel="Criar Herói"
@@ -265,7 +277,7 @@ export function CharacterWizard() {
         <StepDesc desc={data.desc ?? {}} onChange={patch} />
       )}
       {stepId === "review" && (
-        <StepReview data={data} />
+        <StepReview data={data} onEdit={setStep} />
       )}
     </WizardShell>
   );

@@ -266,13 +266,15 @@
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.35), transparent 60%);
 }
 
-@media (max-width: 640px) {
-  /* Grade canônica 1.4fr / 1fr → uma coluna só */
-  .sheet-two-col {
-    grid-template-columns: 1fr !important;
-    gap: 14px !important;
-  }
+/* ── Corpo da ficha: duas colunas balanceadas ──────────────────────────────
+   Os cartões fluem coluna abaixo e o navegador equilibra as alturas, então
+   nenhuma coluna fica com um vão embaixo — e a ficha se reorganiza sozinha
+   quando cresce (nível, magias, itens). Um cartão nunca é partido ao meio. */
+.sheet-flow { column-count: 2; column-gap: 20px; margin-bottom: -16px; }
+.sheet-flow > * { break-inside: avoid; margin: 0 0 16px; min-width: 0; }
+@media (max-width: 760px) { .sheet-flow { column-count: 1; } .sheet-flow > * { margin-bottom: 14px; } }
 
+@media (max-width: 640px) {
   .sheet-vitals { grid-template-columns: 1fr !important; }
   .sheet-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
 
@@ -305,15 +307,15 @@
    Cartões sobem em cascata. `backwards` e não `both`: ao terminar, o elemento
    fica sem transform, então nada `position: fixed` dentro dele muda de lugar. */
 @keyframes sheet-in { from { opacity: 0; transform: translateY(12px); } }
-.sheet-vitals > *, .sheet-chips > *, .sheet-two-col > div > *,
+.sheet-vitals > *, .sheet-chips > *, .sheet-flow > *,
 .play-vitals > *, .play-two-col > div > * { animation: sheet-in 0.5s var(--ease-out) backwards; }
 .play-two-col > div > :nth-child(2), .play-vitals > :nth-child(2) { animation-delay: 60ms; }
 .play-two-col > div > :nth-child(3), .play-vitals > :nth-child(3) { animation-delay: 120ms; }
 .play-two-col > div > :nth-child(n+4), .play-vitals > :nth-child(n+4) { animation-delay: 180ms; }
-.sheet-vitals > :nth-child(2), .sheet-chips > :nth-child(2), .sheet-two-col > div > :nth-child(2) { animation-delay: 60ms; }
-.sheet-vitals > :nth-child(3), .sheet-chips > :nth-child(3), .sheet-two-col > div > :nth-child(3) { animation-delay: 120ms; }
-.sheet-vitals > :nth-child(4), .sheet-chips > :nth-child(4), .sheet-two-col > div > :nth-child(4) { animation-delay: 180ms; }
-.sheet-vitals > :nth-child(n+5), .sheet-chips > :nth-child(n+5), .sheet-two-col > div > :nth-child(n+5) { animation-delay: 240ms; }
+.sheet-vitals > :nth-child(2), .sheet-chips > :nth-child(2), .sheet-flow > :nth-child(2) { animation-delay: 60ms; }
+.sheet-vitals > :nth-child(3), .sheet-chips > :nth-child(3), .sheet-flow > :nth-child(3) { animation-delay: 120ms; }
+.sheet-vitals > :nth-child(4), .sheet-chips > :nth-child(4), .sheet-flow > :nth-child(4) { animation-delay: 180ms; }
+.sheet-vitals > :nth-child(n+5), .sheet-chips > :nth-child(n+5), .sheet-flow > :nth-child(n+5) { animation-delay: 240ms; }
 @media print {
   .sheet-header__art { display: none; }
   .sheet-card, .sheet-tile, .vital-card { box-shadow: none !important; background: #fff !important; }

@@ -9,8 +9,6 @@
   .sw-main-padding { padding: 18px 14px !important; }
   .sw-attr-grid { grid-template-columns: repeat(3, 1fr) !important; }
   .sw-dice-grid { grid-template-columns: repeat(4, 1fr) !important; }
-  .sw-attr-row { flex-wrap: wrap !important; row-gap: 8px !important; }
-  .sw-attr-row-trailing { margin-left: 0 !important; width: 100%; justify-content: space-between !important; }
   .sw-npc-attack-grid { grid-template-columns: 1fr !important; }
 
   /* Mestre — Pistas/Itens/História/Iniciativa/NPCs/Bestiário/Guia (área nova, sem cobertura ainda) */

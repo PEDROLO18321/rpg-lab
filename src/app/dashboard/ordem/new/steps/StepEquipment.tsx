@@ -16,6 +16,7 @@ import {
   type ConfiguredItem,
 } from "@/lib/ordem/modifications";
 
+import { CodexSection } from "@/components/creation/Codex";
 import "./ordem-steps.css";
 
 const ROMAN = ["0", "I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
@@ -186,7 +187,8 @@ export function StepEquipment({ data, onChange }: Props) {
   return (
     <div className="wz-stack">
       <Intro
-        title="Equipamento & Identidade"
+        kicker="Dossiê do agente · Equipamento"
+        title={<>Equipamento & <em>Identidade</em></>}
         text="Como recruta (nível 1), você libera itens de categoria 0 à vontade e até 2 de categoria I. Cada modificação sobe a categoria do item em I; maldições sobem +II (a primeira) e +I (demais). Respeite a capacidade de carga."
       />
 
@@ -206,9 +208,9 @@ export function StepEquipment({ data, onChange }: Props) {
             Capacidade 5×Força{bonusSpaces ? ` +${bonusSpaces}` : ""} · teto {load.hardCap}. Sobrecarga: −5 Defesa, −3m, −5 perícias de carga.
           </p>
         </div>
-        <div className="wz-stat wz-stat--accent" style={{ alignItems: "center", textAlign: "center" }}>
+        <div className="wz-stat wz-stat--accent os-load__cat">
           <span className="wz-stat__k">Categoria I</span>
-          <span className="wz-stat__v" style={catCount(1) >= catILimit ? { color: "#e0843c" } : undefined}>{catCount(1)}/{catILimit}</span>
+          <span className="wz-stat__v" data-warn={catCount(1) >= catILimit ? "" : undefined}>{catCount(1)}/{catILimit}</span>
         </div>
       </div>
 
@@ -219,7 +221,7 @@ export function StepEquipment({ data, onChange }: Props) {
       )}
 
       {/* Armas */}
-      <Section title="Armas" caption={<><span style={{ color: "#e0843c", fontWeight: 700 }}>−5</span> = arma fora da proficiência da classe. Clique em <b>Modificar</b> para aplicar modificações e maldições.</>}>
+      <Section title="Armas" caption={<><span className="os-penalty">−5</span> = arma fora da proficiência da classe. Clique em <b>Modificar</b> para aplicar modificações e maldições.</>}>
         {profs.map((prof) => (
           <div key={prof} className="os-group">
             <GroupLabel>{PROF_LABEL[prof]}</GroupLabel>
@@ -378,7 +380,7 @@ export function StepEquipment({ data, onChange }: Props) {
 
       {/* Identidade */}
       <Section title="Identidade (opcional)">
-        <div className="wz-card">
+        <div className="wz-card os-fields">
           <Field label="Aparência" value={data.background.appearance} onChange={(v) => onChange({ background: { ...data.background, appearance: v } })} placeholder="Como o agente se parece?" />
           <Field label="Personalidade" value={data.background.personality} onChange={(v) => onChange({ background: { ...data.background, personality: v } })} placeholder="Traços marcantes, manias, valores…" />
           <Field label="História" value={data.background.history} onChange={(v) => onChange({ background: { ...data.background, history: v } })} placeholder="O que aconteceu antes da Ordem?" textarea />
@@ -392,14 +394,7 @@ export function StepEquipment({ data, onChange }: Props) {
 /* ── Subcomponentes ── */
 
 function Section({ title, caption, children }: { title: string; caption?: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <div>
-      <h3 className="os-section__title">{title}</h3>
-      {caption && <p className="os-section__cap">{caption}</p>}
-      {!caption && <div style={{ height: 12 }} />}
-      {children}
-    </div>
-  );
+  return <CodexSection title={title} note={caption}>{children}</CodexSection>;
 }
 
 function GroupLabel({ children }: { children: React.ReactNode }) {
@@ -542,7 +537,7 @@ function Field({
     <div className="os-field">
       <label htmlFor={id} className="os-field__k">{label}</label>
       {textarea ? (
-        <textarea id={id} className="ui-input" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} rows={3} style={{ padding: "12px 16px", minHeight: 96, resize: "vertical" }} />
+        <textarea id={id} className="ui-input os-textarea" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} rows={3} />
       ) : (
         <input id={id} className="ui-input" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} />
       )}

@@ -1,9 +1,11 @@
 "use client";
 
+import { useRef } from "react";
 import { PATH_LABEL, type Path } from "@/lib/starwars/data";
 import type { WizardData } from "../CharacterWizard";
 import { StepHeading } from "@/components/creation/WizardShell";
-import { Icon } from "@/components/ui/Icon";
+import { Codex, CodexOption, CodexHero, CodexSection, CodexEmpty, Glyph, revealPage } from "@/components/creation/Codex";
+import { PATH_GLYPH } from "./glyphs";
 import "./starwars-steps.css";
 
 interface Props { pathId: Path | null; onChange: (p: Partial<WizardData>) => void }
@@ -14,25 +16,57 @@ const PATH_DESCRIPTIONS: Record<Path, string> = {
   sombrio: "Movido por ambição, paixão, medo ou desejo de poder. Busca seus objetivos a qualquer custo.",
 };
 
-// Cor semântica de cada Caminho (luz/neutro/sombrio), não do sistema.
-const PATH_COLOR: Record<Path, string> = { luz: "#8fc4f5", neutro: "#c9941f", sombrio: "#e0524c" };
+const PATHS = Object.keys(PATH_LABEL) as Path[];
 
 export function StepPath({ pathId, onChange }: Props) {
+  const pageRef = useRef<HTMLElement>(null);
+
+  function pick(p: Path) {
+    if (pathId === p) return;
+    onChange({ pathId: p });
+    setTimeout(() => revealPage(pageRef.current), 60);
+  }
+
   return (
     <div className="wz-stack">
-      <StepHeading kicker="Etapa 6 de 8" title="Caminho" lead="O Caminho representa sua filosofia e relação com a Força — não define se você é sensível a ela. Qualquer classe pode seguir qualquer Caminho." />
+      <StepHeading
+        kicker="Passo 6 · Caminho"
+        title={<>Escolha o <em>Caminho</em> do seu personagem</>}
+        lead="O Caminho representa sua filosofia e relação com a Força — não define se você é sensível a ela. Qualquer classe pode seguir qualquer Caminho."
+      />
 
-      <div className="wz-grid" style={{ "--wz-min": "220px" } as React.CSSProperties}>
-        {(Object.keys(PATH_LABEL) as Path[]).map((p) => (
-          <button key={p} type="button" className="wz-choice sw-path" aria-pressed={pathId === p} onClick={() => onChange({ pathId: p })}
-            style={{ "--sw-path": PATH_COLOR[p] } as React.CSSProperties}>
-            <span className="wz-choice__check"><Icon name="check" size={16} /></span>
-            <span className="sw-path__bar" />
-            <span className="wz-choice__title">{PATH_LABEL[p]}</span>
-            <span className="wz-choice__desc">{PATH_DESCRIPTIONS[p]}</span>
-          </button>
+      <Codex
+        label="Caminhos"
+        count={PATHS.length}
+        options={PATHS.map((p) => (
+          <CodexOption key={p} glyph={PATH_GLYPH[p]} name={PATH_LABEL[p]} selected={pathId === p} onSelect={() => pick(p)} />
         ))}
-      </div>
+      >
+        {pathId ? (
+          <article key={pathId} ref={pageRef} className="cx-page sw-path" data-path={pathId} aria-label={PATH_LABEL[pathId]}>
+            <CodexHero
+              emblem={<Glyph name={PATH_GLYPH[pathId]} size={76} on />}
+              kicker="Caminho"
+              name={PATH_LABEL[pathId]}
+              desc={PATH_DESCRIPTIONS[pathId]}
+            />
+            <div className="cx-body">
+              <CodexSection title="Sobre o Caminho">
+                <p className="sw-text">
+                  O Caminho representa sua filosofia e relação com a Força. Ele não define se você é sensível a ela:
+                  qualquer classe pode seguir qualquer Caminho.
+                </p>
+              </CodexSection>
+            </div>
+          </article>
+        ) : (
+          <CodexEmpty glyph="scale" title="Escolha um Caminho">
+            <p>
+              Luz, Neutro ou Sombrio: a filosofia que guia o personagem. Escolha um dos {PATHS.length} ao lado para ler mais.
+            </p>
+          </CodexEmpty>
+        )}
+      </Codex>
     </div>
   );
 }

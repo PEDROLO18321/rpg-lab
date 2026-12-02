@@ -1,11 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
+import { StepHeading } from "@/components/creation/WizardShell";
+import { CodexSection, CodexEmpty } from "@/components/creation/Codex";
 import { CLASS_BY_ID } from "@/lib/tormenta/classes";
-import { CLASS_SPELL_ACCESS, maxSpellCircle } from "@/lib/tormenta/spells";
+import { CLASS_SPELL_ACCESS, maxSpellCircle, type Spell } from "@/lib/tormenta/spells";
 import { availableStartingSpells, startingSpellCount } from "@/lib/tormenta/creation";
 import type { WizardData } from "../CharacterWizard";
-import { Intro } from "./Intro";
 import "./tormenta-steps.css";
 
 interface Props {
@@ -16,6 +18,8 @@ interface Props {
   onChange: (p: Partial<WizardData>) => void;
 }
 
+const KICKER = "Passo 6 · Magias";
+
 export function StepSpells({ classId, pathId, schoolsChosen, selectedSpells, onChange }: Props) {
   const cls = classId ? CLASS_BY_ID[classId] : undefined;
   const acc = classId ? CLASS_SPELL_ACCESS[classId] : undefined;
@@ -23,10 +27,10 @@ export function StepSpells({ classId, pathId, schoolsChosen, selectedSpells, onC
   if (!cls?.spellcasting || !acc) {
     return (
       <div className="wz-stack">
-        <Intro title="Magias" text="Sua classe não lança magias." />
-        <div className="wz-card" style={{ padding: "40px 24px", textAlign: "center" }}>
-          <p className="tm-text">Nenhuma magia disponível para esta classe. Avance para o próximo passo.</p>
-        </div>
+        <StepHeading kicker={KICKER} title={<>Suas <em>Magias</em></>} lead="Sua classe não lança magias." />
+        <CodexEmpty glyph="spellbook" title="Nenhuma magia para esta classe">
+          <p>Nenhuma magia disponível para esta classe. Avance para o próximo passo.</p>
+        </CodexEmpty>
       </div>
     );
   }
@@ -46,29 +50,61 @@ export function StepSpells({ classId, pathId, schoolsChosen, selectedSpells, onC
 
   return (
     <div className="wz-stack">
-      <Intro title="Magias" text={`Escolha ${need} magias ${tradLabel} até o ${circle}º círculo${scope} (${selectedSpells.length}/${need}). São ${spells.length} opções.`} />
+      <StepHeading
+        kicker={KICKER}
+        title={<>Escolha suas <em>Magias</em></>}
+        lead={`Escolha ${need} magias ${tradLabel} até o ${circle}º círculo${scope}. São ${spells.length} opções.`}
+      />
 
-      <div className="tm-col">
-        {spells.map((sp) => {
-          const sel = selectedSpells.includes(sp.id);
-          const maxed = !sel && selectedSpells.length >= need;
-          return (
-            <button key={sp.id} onClick={() => toggle(sp.id)} disabled={maxed} aria-pressed={sel}
-              className="wz-choice tm-opt tm-opt--compact" style={{ height: "auto", padding: "12px 44px 12px 16px" }}>
-              <span className="wz-choice__check"><Icon name="check" size={16} /></span>
-              <span className="wz-choice__title">{sp.name}</span>
-              <span className="wz-choice__desc">{sp.description}</span>
-              <span className="tm-spell-meta">
-                <span className="wz-tag wz-tag--accent">{sp.school} · {sp.circle}º</span>
-                <span className="wz-choice__meta">{sp.execution} · {sp.range} · {sp.duration}</span>
-              </span>
-            </button>
-          );
-        })}
-        {spells.length === 0 && (
-          <p className="tm-text tm-text--subtle">Escolha as escolas de magia no passo Classe para ver as opções.</p>
+      <CodexSection
+        act
+        title="Magias iniciais"
+        badge="Obrigatório"
+        aside={<span className="wz-counter" data-done={selectedSpells.length === need ? "" : undefined}>{selectedSpells.length}/{need} selecionadas</span>}
+      >
+        {spells.length === 0 ? (
+          <div className="tsp-none">Escolha as escolas de magia no passo Classe para ver as opções.</div>
+        ) : (
+          <div className="tsp-grid">
+            {spells.map((sp) => {
+              const sel = selectedSpells.includes(sp.id);
+              return <SpellCard key={sp.id} spell={sp} selected={sel} disabled={!sel && selectedSpells.length >= need} onToggle={() => toggle(sp.id)} />;
+            })}
+          </div>
         )}
-      </div>
+      </CodexSection>
+    </div>
+  );
+}
+
+function SpellCard({ spell, selected, disabled, onToggle }: { spell: Spell; selected: boolean; disabled: boolean; onToggle: () => void }) {
+  const [expanded, setExpanded] = useState(false);
+  return (
+    <div className="tsp-card" data-selected={selected ? "" : undefined} data-disabled={disabled ? "" : undefined}>
+      <button type="button" className="tsp-card__main" aria-pressed={selected} onClick={onToggle} disabled={disabled}>
+        <span className="tsp-card__text">
+          <span className="tsp-card__name">{spell.name}</span>
+          <span className="wz-tag wz-tag--accent">{spell.school} · {spell.circle}º</span>
+          <span className="tsp-card__meta">
+            <span>{spell.execution}</span>
+            <i aria-hidden>·</i>
+            <span>{spell.range}</span>
+          </span>
+        </span>
+        <span className="tsp-card__mark" aria-hidden><Icon name="check" size={16} /></span>
+      </button>
+
+      <button type="button" className="tsp-card__more" aria-expanded={expanded} onClick={() => setExpanded((v) => !v)}>
+        <Icon name="chevronDown" size={16} />
+        Detalhes
+      </button>
+
+      {expanded && (
+        <div className="tsp-card__body">
+          <p>{spell.description}</p>
+          <p><strong>Duração:</strong> {spell.duration}</p>
+        </div>
+      )}
     </div>
   );
 }

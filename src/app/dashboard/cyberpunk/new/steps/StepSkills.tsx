@@ -9,6 +9,7 @@ import { validateCompletePackage } from "@/lib/cyberpunk/creation";
 import { Field } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { StepHeading } from "@/components/creation/WizardShell";
+import { CodexSection } from "@/components/creation/Codex";
 import { labelStyle } from "../../ui";
 import { defaultCompleteSkills, type WizardData } from "../wizardModel";
 import "./cyberpunk-steps.css";
@@ -45,17 +46,22 @@ function PackageView({ data, onChange }: Props) {
   const pkg = ROLE_SKILL_PACKAGES[data.role];
   const choices = ROLE_SKILL_CHOICES[data.role];
   const entries = Object.entries(pkg).sort((a, b) => skillLabel(a[0]).localeCompare(skillLabel(b[0]), "pt"));
+  const filled = choices.filter((c) => !!data.choices[c.skill]?.trim()).length;
 
   return (
     <div className="wz-stack cps">
       <StepHeading
-        kicker="Passo 3" title={<><em>Perícias</em></>}
+        kicker="Passo 3 · Perícias" title={<><em>Perícias</em> do papel</>}
         lead="Nos métodos Streetrat e Edgerunner o papel já vem com um pacote fixo de 20 perícias (86 pontos). O idioma da sua origem cultural, que você define no passo do Caminho de Vida, entra de graça no nível 4."
       />
 
       {choices.length > 0 && (
-        <div className="wz-card">
-          <div className="wz-grid" style={{ "--wz-min": "240px" } as React.CSSProperties}>
+        <CodexSection
+          act title="Especialidades" badge="Obrigatório"
+          note="Estas perícias pedem uma escolha sua antes de entrar no pacote."
+          aside={<span className="wz-counter" data-done={filled === choices.length ? "" : undefined}>{filled}/{choices.length} escolhidas</span>}
+        >
+          <div className="cps-fields">
             {choices.map((c) => (
               <Field key={c.skill} label={`${SKILLS_MAP[c.skill].name.replace(/ \(especificar\)/, "")} (nível ${c.level})`} style={labelStyle}>
                 <input
@@ -66,22 +72,27 @@ function PackageView({ data, onChange }: Props) {
               </Field>
             ))}
           </div>
-        </div>
+        </CodexSection>
       )}
 
-      <div className="wz-grid" style={{ "--wz-min": "240px", gap: 8 } as React.CSSProperties}>
-        {entries.map(([key, lvl]) => {
-          const def = getSkillDef(key)!;
-          const base = data.stats ? data.stats[def.stat] + lvl : null;
-          return (
-            <div key={key} className="cps-skill">
-              <span className="cps-skill__name">{skillLabel(key)}</span>
-              <b className="cps-skill__lvl">{lvl}</b>
-              {base !== null && <span className="cps-skill__base">({base})</span>}
-            </div>
-          );
-        })}
-      </div>
+      <CodexSection
+        title="Pacote do papel"
+        aside={<span className="wz-counter" data-done="">{entries.length} perícias</span>}
+      >
+        <div className="cps-skills">
+          {entries.map(([key, lvl]) => {
+            const def = getSkillDef(key)!;
+            const base = data.stats ? data.stats[def.stat] + lvl : null;
+            return (
+              <div key={key} className="cps-skill" data-high={lvl >= 6 ? "" : undefined}>
+                <span className="cps-skill__name">{skillLabel(key)}</span>
+                <b className="cps-skill__lvl">{lvl}</b>
+                {base !== null && <span className="cps-skill__base">({base})</span>}
+              </div>
+            );
+          })}
+        </div>
+      </CodexSection>
     </div>
   );
 }
@@ -122,14 +133,14 @@ function CustomView({ data, onChange }: Props) {
   return (
     <div className="wz-stack cps">
       <StepHeading
-        kicker="Passo 3" title={<><em>Perícias</em></>}
+        kicker="Passo 3 · Perícias" title={<><em>Perícias</em> do edgerunner</>}
         lead={`Pacote Completo: gaste ${COMPLETE_SKILL_POINTS} pontos. Nível máximo ${SKILL_MAX_AT_CREATION} na criação; perícias ×2 custam o dobro por nível. As 13 básicas começam em 2 de graça.`}
       />
 
       {check && (
         <div className="cps-budget" data-ok={check.skillPointsLeft === 0 && check.valid ? "" : undefined}>
           <b>{check.skillPointsUsed}/{COMPLETE_SKILL_POINTS} pontos</b>
-          <span className="cps-hint" style={{ display: "inline" }}> — restam {check.skillPointsLeft}</span>
+          <span className="cps-hint cps-hint--inline"> — restam {check.skillPointsLeft}</span>
           {check.errors.length > 0 && (
             <ul>
               {check.errors.slice(0, 3).map((e) => <li key={e}>{e}</li>)}
@@ -139,48 +150,42 @@ function CustomView({ data, onChange }: Props) {
       )}
 
       {groups.map((g) => (
-        <div key={g.cat}>
-          <p className="wz-label">{SKILL_CATEGORIES[g.cat]}</p>
-          <div className="wz-grid" style={{ "--wz-min": "250px", gap: 8 } as React.CSSProperties}>
+        <CodexSection key={g.cat} title={SKILL_CATEGORIES[g.cat]}>
+          <div className="cps-steppers">
             {g.keys.map((key) => {
               const def = getSkillDef(key)!;
               const lvl = skills[key] ?? 0;
               const removable = key.includes(":") && presets[key] === undefined;
               return (
-                <div key={key} className="cps-stepper" data-on={lvl > 0 ? "" : undefined} style={{ padding: "6px 10px", gap: 6 }}>
+                <div key={key} className="cps-stepper cps-stepper--sm" data-on={lvl > 0 ? "" : undefined}>
                   <span className="cps-stepper__name" title={skillLabel(key)}>
                     {skillLabel(key)}{def.x2 && <b className="cps-x2"> ×2</b>}
                   </span>
                   {removable && <button type="button" className="cps-round cps-round--sm cps-round--danger" onClick={() => { const n = { ...skills }; delete n[key]; onChange({ skills: n }); }} aria-label={`Remover ${skillLabel(key)}`}>×</button>}
                   <button type="button" className="cps-round cps-round--sm" onClick={() => setLevel(key, lvl - 1)} aria-label={`Diminuir ${skillLabel(key)}`}>−</button>
-                  <b className="cps-stepper__v" style={{ minWidth: 14 }}>{lvl}</b>
+                  <b className="cps-stepper__v">{lvl}</b>
                   <button type="button" className="cps-round cps-round--sm" onClick={() => setLevel(key, lvl + 1)} aria-label={`Aumentar ${skillLabel(key)}`}>+</button>
                   <span className="cps-stepper__cost">{skillPointCost(key, lvl)}p</span>
                 </div>
               );
             })}
           </div>
-        </div>
+        </CodexSection>
       ))}
 
-      <div className="wz-card">
-        <p className="cps-cap">Perícia com especialidade</p>
-        <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-end" }}>
-          <div style={{ flex: "1 1 180px" }}>
-            <Field label="Perícia" style={labelStyle}>
-              <select className="ui-input" value={spBase} onChange={(e) => setSpBase(e.target.value)}>
-                {SPECIALISED.map((s) => <option key={s.key} value={s.key}>{s.name.replace(/ \(especificar\)/, "")}</option>)}
-              </select>
-            </Field>
-          </div>
-          <div style={{ flex: "1 1 160px" }}>
-            <Field label="Especialidade" style={labelStyle}>
-              <input className="ui-input" value={spName} maxLength={30} placeholder="Ex.: japonês, violino" onChange={(e) => setSpName(e.target.value)} />
-            </Field>
-          </div>
+      <CodexSection title="Perícia com especialidade" note="Idiomas, instrumentos e ciências entram com o nome que você der.">
+        <div className="cps-addrow">
+          <Field label="Perícia" style={labelStyle}>
+            <select className="ui-input" value={spBase} onChange={(e) => setSpBase(e.target.value)}>
+              {SPECIALISED.map((s) => <option key={s.key} value={s.key}>{s.name.replace(/ \(especificar\)/, "")}</option>)}
+            </select>
+          </Field>
+          <Field label="Especialidade" style={labelStyle}>
+            <input className="ui-input" value={spName} maxLength={30} placeholder="Ex.: japonês, violino" onChange={(e) => setSpName(e.target.value)} />
+          </Field>
           <Button onClick={addSpecialised} disabled={!spName.trim()}>Adicionar</Button>
         </div>
-      </div>
+      </CodexSection>
 
       <div><Button variant="ghost" onClick={() => onChange({ skills: defaultCompleteSkills() })}>Zerar distribuição</Button></div>
     </div>
