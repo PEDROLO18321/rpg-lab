@@ -6,9 +6,11 @@ import { parseEquipmentLine, isCurrencyItem, parseCurrencyItem } from "@/lib/dnd
 import type { EquipmentChoice } from "@/lib/dnd/equipmentParser";
 import { getWeaponList, getCategoryLabel } from "@/lib/dnd/equipmentData";
 import { StepHeading } from "@/components/creation/WizardShell";
-import { Icon } from "@/components/ui/Icon";
+import { CodexSection, Glyph } from "@/components/creation/Codex";
+import { Icon, type IconName } from "@/components/ui/Icon";
 import type { WizardData } from "../CharacterWizard";
-import "./dnd-steps-b.css";
+import { CLASS_GLYPH, BACKGROUND_GLYPH } from "./glyphs";
+import "./dnd-equipment.css";
 
 const CURRENCY_LABEL: Record<string, string> = { gp: "PO", sp: "PP", cp: "PC", ep: "PE", pp: "PL" };
 const CURRENCY_COLOR: Record<string, string> = { gp: "#c9941f", sp: "#d1d5db", cp: "#b45309", ep: "#7dd3fc", pp: "#b0c4de" };
@@ -38,8 +40,9 @@ export function StepEquipment({ classId, backgroundId, equipmentChoices, onChang
 
       {cls ? (
         <EquipmentBlock
-          icon={cls.icon}
-          title={`Equipamento da Classe — ${cls.name}`}
+          glyph={CLASS_GLYPH[cls.id] ?? "sparkles"}
+          kicker="Equipamento da classe"
+          name={cls.name}
           items={cls.startingEquipment}
           prefix="cls"
           choices={equipmentChoices}
@@ -52,8 +55,9 @@ export function StepEquipment({ classId, backgroundId, equipmentChoices, onChang
 
       {bg ? (
         <EquipmentBlock
-          icon={bg.icon}
-          title={`Equipamento do Antecedente — ${bg.name}`}
+          glyph={BACKGROUND_GLYPH[bg.id] ?? "sparkles"}
+          kicker="Equipamento do antecedente"
+          name={bg.name}
           items={bg.startingEquipment}
           prefix="bg"
           choices={equipmentChoices}
@@ -68,94 +72,104 @@ export function StepEquipment({ classId, backgroundId, equipmentChoices, onChang
 
 /* ── Equipment block (class or background) ── */
 function EquipmentBlock({
- title, items, prefix, choices, onPatch, accent,
+  glyph, kicker, name, items, prefix, choices, onPatch, accent,
 }: {
-  icon:    string;
-  title:   string;
+  glyph:   IconName;
+  kicker:  string;
+  name:    string;
   items:   string[];
   prefix:  "cls" | "bg";
   choices: Record<string, string>;
   onPatch: (key: string, value: string) => void;
   accent?: boolean;
 }) {
-  return (
-    <section className={accent ? "wz-detail" : "wz-card"} style={{ gap: 20 }}>
-      <h3 className="wz-label" style={{ margin: 0, fontFamily: "var(--font-cinzel), serif", fontSize: "0.9rem", letterSpacing: "0.04em", textTransform: "none", color: accent ? "var(--accent-light)" : "var(--text)" }}>
-        {title}
-      </h3>
+  const coins = items
+    .filter((r) => !r.trimStart().startsWith("(a)") && isCurrencyItem(r))
+    .map((r) => parseCurrencyItem(r))
+    .filter(Boolean) as Partial<Record<string, number>>[];
+  const merged: Record<string, number> = {};
+  coins.forEach((c) => Object.entries(c).forEach(([k, v]) => { merged[k] = (merged[k] ?? 0) + (v ?? 0); }));
 
-      {/* Currency badges */}
-      {(() => {
-        const coins = items
-          .filter((r) => !r.trimStart().startsWith("(a)") && isCurrencyItem(r))
-          .map((r) => parseCurrencyItem(r))
-          .filter(Boolean) as Partial<Record<string, number>>[];
-        if (coins.length === 0) return null;
-        const merged: Record<string, number> = {};
-        coins.forEach((c) => Object.entries(c).forEach(([k, v]) => { merged[k] = (merged[k] ?? 0) + (v ?? 0); }));
-        return (
-          <div className="wz-chips" style={{ alignItems: "center" }}>
-            <span className="dsb-field__label" style={{ color: "var(--text-subtle)" }}>Moedas iniciais:</span>
-            {Object.entries(merged).map(([key, val]) => (
-              <span key={key} className="wz-tag dsb-coin" style={{ "--coin": CURRENCY_COLOR[key] } as React.CSSProperties}>
-                {val} {CURRENCY_LABEL[key]}
-              </span>
-            ))}
+  const parsed = items.map((raw, idx) => ({ raw, idx, line: parseEquipmentLine(raw) }));
+  const fixed = parsed.filter((p) => p.line.type === "fixed" && !isCurrencyItem(p.raw));
+  const choiceRows = parsed.filter((p) => p.line.type !== "fixed");
+  // Escolha só conta como feita com a letra marcada; a sub-escolha (arma qualquer) é só detalhe dela.
+  const done = choiceRows.filter((p) => choices[`${prefix}_${p.idx}`]).length;
+
+  return (
+    <section className="wz-card deq-block" data-accent={accent ? "" : undefined}>
+      <header className="deq-head">
+        <div className="deq-id">
+          <Glyph name={glyph} size={44} on={accent} />
+          <div className="deq-id__text">
+            <span className="deq-id__kicker">{kicker}</span>
+            <h3 className="deq-id__name">{name}</h3>
           </div>
-        );
-      })()}
+        </div>
+        <div className="deq-meta">
+          {Object.keys(merged).length > 0 && (
+            <div className="deq-coins" role="group" aria-label="Moedas iniciais">
+              {Object.entries(merged).map(([key, val]) => (
+                <span key={key} className="deq-coin" style={{ "--coin": CURRENCY_COLOR[key] } as React.CSSProperties}>
+                  <span className="deq-coin__disc" aria-hidden>{CURRENCY_LABEL[key]}</span>
+                  {val} {CURRENCY_LABEL[key]}
+                </span>
+              ))}
+            </div>
+          )}
+          {choiceRows.length > 0 && (
+            <span className="wz-counter" data-done={done === choiceRows.length || undefined}>
+              {done} de {choiceRows.length} {choiceRows.length === 1 ? "escolha" : "escolhas"}
+            </span>
+          )}
+        </div>
+      </header>
 
-      {/* Items */}
-      <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-        {items.map((raw, idx) => {
-          const line = parseEquipmentLine(raw);
-          if (line.type === "fixed") {
-            if (isCurrencyItem(raw)) return null;
-            return (
-              <FixedRow key={idx} text={raw} accent={accent} />
-            );
-          }
-          return (
-            <ChoiceRow
-              key={idx}
-              choices={line.choices}
-              prefix={prefix}
-              idx={idx}
-              selected={choices[`${prefix}_${idx}`] ?? null}
-              subChoices={choices}
-              onSelect={(letter) => {
-                // Clear sub-choices for this row when re-selecting
-                const newChoices: Record<string, string> = { ...choices };
-                Object.keys(newChoices).forEach((k) => {
-                  if (k.startsWith(`${prefix}_${idx}_`)) delete newChoices[k];
-                });
-                newChoices[`${prefix}_${idx}`] = letter;
-                // propagate via parent patch helper indirectly:
-                onPatch(`${prefix}_${idx}`, letter);
-                // Also clear old sub-choices
-                Object.keys(choices).forEach((k) => {
-                  if (k.startsWith(`${prefix}_${idx}_`)) onPatch(k, "");
-                });
-              }}
-              onSubSelect={(letter, subIdx, value) =>
-                onPatch(`${prefix}_${idx}_${letter}_${subIdx}`, value)
-              }
-              accent={accent}
-            />
-          );
-        })}
-      </div>
+      {fixed.length > 0 && (
+        <CodexSection title="Itens incluídos">
+          <ul className="deq-checks">
+            {fixed.map((p) => (
+              <li key={p.idx} className="deq-check">
+                <span className="deq-check__icon" aria-hidden><Icon name="check" size={16} /></span>
+                <span>{p.raw}</span>
+              </li>
+            ))}
+          </ul>
+        </CodexSection>
+      )}
+
+      {choiceRows.length > 0 && (
+        <CodexSection title="Escolhas">
+          <div className="deq-choices">
+            {choiceRows.map((p) => {
+              const idx = p.idx;
+              if (p.line.type === "fixed") return null;
+              return (
+                <ChoiceRow
+                  key={idx}
+                  choices={p.line.choices}
+                  prefix={prefix}
+                  idx={idx}
+                  selected={choices[`${prefix}_${idx}`] ?? null}
+                  subChoices={choices}
+                  onSelect={(letter) => {
+                    // propagate via parent patch helper indirectly:
+                    onPatch(`${prefix}_${idx}`, letter);
+                    // Also clear old sub-choices
+                    Object.keys(choices).forEach((k) => {
+                      if (k.startsWith(`${prefix}_${idx}_`)) onPatch(k, "");
+                    });
+                  }}
+                  onSubSelect={(letter, subIdx, value) =>
+                    onPatch(`${prefix}_${idx}_${letter}_${subIdx}`, value)
+                  }
+                />
+              );
+            })}
+          </div>
+        </CodexSection>
+      )}
     </section>
-  );
-}
-
-/* ── Fixed item row ── */
-function FixedRow({ text, accent }: { text: string; accent?: boolean }) {
-  return (
-    <div className="dsb-eq-row" data-accent={accent ? "" : undefined}>
-      <Icon name="check" size={16} />
-      <p style={{ margin: 0 }}>{text}</p>
-    </div>
   );
 }
 
@@ -170,26 +184,28 @@ function ChoiceRow({
   subChoices:  Record<string, string>;
   onSelect:    (letter: string) => void;
   onSubSelect: (letter: string, subIdx: number, value: string) => void;
-  accent?:     boolean;
 }) {
   const chosenOption = choices.find((c) => c.letter === selected);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-      {/* Option cards */}
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+    <div className="deq-choice" role="group" aria-label={`Escolha de equipamento ${idx + 1}`}>
+      <p className="deq-choice__head" data-done={selected ? "" : undefined}>
+        {selected ? <>Escolhido <b>{selected.toUpperCase()}</b></> : "Escolha uma opção"}
+      </p>
+
+      <div className="deq-opts">
         {choices.map((opt) => {
           const isSelected = selected === opt.letter;
           return (
             <button
               key={opt.letter}
               type="button"
-              className="wz-choice dsb-opt"
+              className="wz-choice deq-opt"
               aria-pressed={isSelected}
               onClick={() => onSelect(opt.letter)}
             >
-              <span className="dsb-opt__letter">{opt.letter.toUpperCase()}</span>
-              <span className="wz-choice__desc">{opt.label}</span>
+              <span className="deq-opt__letter" aria-hidden>{opt.letter.toUpperCase()}</span>
+              <span className="wz-choice__desc deq-opt__text">{opt.label}</span>
             </button>
           );
         })}
@@ -197,7 +213,7 @@ function ChoiceRow({
 
       {/* Sub-selector for "qualquer X" or "duas armas" options */}
       {chosenOption?.sub && (
-        <div style={{ paddingLeft: 8, display: "flex", flexDirection: "column", gap: 8 }}>
+        <div className="deq-subs">
           {Array.from({ length: chosenOption.sub.count }).map((_, k) => {
             const subKey = `${prefix}_${idx}_${chosenOption.letter}_${k}`;
             const currentVal = subChoices[subKey] ?? "";
@@ -205,13 +221,13 @@ function ChoiceRow({
             const label = chosenOption.sub!.count > 1
               ? `${getCategoryLabel(chosenOption.sub!.category)} ${k + 1}`
               : getCategoryLabel(chosenOption.sub!.category);
+            const selectId = `deq-${subKey}`;
 
             return (
-              <div key={k} style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-                <label className="dsb-field__label" style={{ color: "var(--text-subtle)" }}>
-                  {label}
-                </label>
+              <div key={k} className="deq-sub">
+                <label htmlFor={selectId} className="deq-sub__label">{label}</label>
                 <select
+                  id={selectId}
                   className="ui-input"
                   value={currentVal}
                   onChange={(e) => onSubSelect(chosenOption.letter, k, e.target.value)}
@@ -232,5 +248,5 @@ function ChoiceRow({
 
 /* ── Empty placeholder ── */
 function EmptyBlock({ label }: { label: string }) {
-  return <div className="wz-card dsb-empty">{label}</div>;
+  return <div className="wz-card deq-empty">{label}</div>;
 }

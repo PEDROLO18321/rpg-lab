@@ -2,7 +2,7 @@ import * as THREE from "three";
 
 /**
  * Geometrias procedurais de dados (sem assets) — compartilhadas entre
- * Dice3D (roller/toast) e ClassOrbViews (esfera→dado nos cards de classe).
+ * Dice3D (roller/toast) e ClassDieScene (esfera→dado no detalhe da classe).
  */
 
 /** d10: trapezoedro pentagonal aproximado (equador em zigue-zague). */

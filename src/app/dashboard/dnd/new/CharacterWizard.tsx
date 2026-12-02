@@ -17,7 +17,6 @@ import { StepEquipment } from "./steps/StepEquipment";
 import { StepSpells } from "./steps/StepSpells";
 import { StepReview } from "./steps/StepReview";
 import { SPELLCASTING } from "@/lib/dnd/spellcasting";
-import "../dnd-responsive.css";
 
 const STEPS = [
   { id: "race",       label: "Raça"        },
@@ -64,6 +63,75 @@ export interface WizardData {
 }
 
 
+/**
+ * O que ainda falta no passo (texto do rodapé) ou null quando dá para avançar.
+ * É a regra de avanço: o botão Próximo só libera com null.
+ */
+function missing(step: number, data: Partial<WizardData>): string | null {
+  if (step === 0) {
+    if (!data.raceId) return "escolher a raça";
+    const race = RACES.find((r) => r.id === data.raceId);
+    if ((race?.subraces.length ?? 0) > 1 && !data.subraceId) return "escolher a sub-raça";
+    if (race?.abilityBonusChoices) {
+      const chosen = Object.keys(data.racialAbilityBonuses ?? {}).length;
+      if (chosen < race.abilityBonusChoices.count) return "escolher os bônus de atributo";
+    }
+    if (race?.racialSkills) {
+      if ((data.selectedRacialSkills?.length ?? 0) < race.racialSkills.count) return "escolher as perícias raciais";
+    }
+    if (!data.charName?.trim()) return "o nome do personagem";
+    return null;
+  }
+  if (step === 1) {
+    if (!data.classId) return "escolher a classe";
+    const cls = CLASSES.find((c) => c.id === data.classId);
+    if ((cls?.subclasses?.length ?? 0) > 0 && !data.subclassId) return "escolher a subclasse";
+    return null;
+  }
+  if (step === 2) return data.backgroundId ? null : "escolher o antecedente";
+  if (step === 3) {
+    const cls = CLASSES.find((c) => c.id === data.classId);
+    if (Object.keys(data.abilityBases ?? {}).length !== 6) return "distribuir os atributos";
+    if ((data.selectedSkills?.length ?? 0) < (cls?.skillCount ?? 1)) return "escolher as perícias da classe";
+    return null;
+  }
+  if (step === 4) return data.desc?.alignment ? null : "escolher o alinhamento";
+  if (step === 5) {
+    // Equipamento inicial obrigatório: toda escolha (e sub-escolha) preenchida
+    const choices = data.equipmentChoices ?? {};
+    const cls = CLASSES.find((c) => c.id === data.classId);
+    const bg  = BACKGROUNDS.find((b) => b.id === data.backgroundId);
+    const sources: [string, string[]][] = [
+      ["cls", cls?.startingEquipment ?? []],
+      ["bg",  bg?.startingEquipment ?? []],
+    ];
+    for (const [prefix, items] of sources) {
+      for (let idx = 0; idx < items.length; idx++) {
+        const line = parseEquipmentLine(items[idx]);
+        if (line.type !== "choice") continue;
+        if (isCurrencyItem(items[idx])) continue;
+        const selected = choices[`${prefix}_${idx}`];
+        if (!selected) return "escolher o equipamento";
+        const opt = line.choices.find((c) => c.letter === selected);
+        if (opt?.sub) {
+          for (let k = 0; k < opt.sub.count; k++) {
+            if (!choices[`${prefix}_${idx}_${selected}_${k}`]) return "escolher o equipamento";
+          }
+        }
+      }
+    }
+    return null;
+  }
+  if (step === 6) {
+    const config = data.classId ? SPELLCASTING[data.classId] : null;
+    if (!config) return null; // non-caster, skip
+    if ((data.selectedCantrips?.length ?? 0) < config.cantripsKnown) return "escolher os truques";
+    if ((data.selectedSpells?.length ?? 0) < config.spellsKnown) return "escolher as magias";
+    return null;
+  }
+  return null;
+}
+
 export function CharacterWizard() {
   const router  = useRouter();
   const [step,  setStep]  = useState(0);
@@ -85,81 +153,17 @@ export function CharacterWizard() {
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
   }, [step]);
 
-  // Pré-carrega todos os bundles Three.js assim que o wizard monta,
-  // antes de qualquer navegação entre steps, eliminando o flash de carregamento.
+  // Pré-carrega o 3D do dado de vida (passo Classe) assim que o assistente
+  // monta, para ele aparecer sem atraso ao escolher a classe.
   useEffect(() => {
-    import("@/components/three/RaceMorphScene");
-    import("@/components/three/ClassOrbViews");
-    import("@/components/three/BackgroundIconViews");
+    import("@/components/three/ClassDieScene");
   }, []);
 
   function next() { setStep((s) => Math.min(s + 1, STEPS.length - 1)); }
   function back() { setStep((s) => Math.max(s - 1, 0)); }
 
-  const canAdvance = useMemo(() => {
-    if (step === 0) {
-      if (!data.charName?.trim()) return false;
-      if (!data.raceId) return false;
-      const race = RACES.find((r) => r.id === data.raceId);
-      if ((race?.subraces.length ?? 0) > 1 && !data.subraceId) return false;
-      if (race?.abilityBonusChoices) {
-        const chosen = Object.keys(data.racialAbilityBonuses ?? {}).length;
-        if (chosen < race.abilityBonusChoices.count) return false;
-      }
-      if (race?.racialSkills) {
-        if ((data.selectedRacialSkills?.length ?? 0) < race.racialSkills.count) return false;
-      }
-      return true;
-    }
-    if (step === 1) {
-      if (!data.classId) return false;
-      const cls = CLASSES.find((c) => c.id === data.classId);
-      if ((cls?.subclasses?.length ?? 0) > 0 && !data.subclassId) return false;
-      return true;
-    }
-    if (step === 2) return !!data.backgroundId;
-    if (step === 3) {
-      const cls = CLASSES.find((c) => c.id === data.classId);
-      const skillsDone = (data.selectedSkills?.length ?? 0) >= (cls?.skillCount ?? 1);
-      const attrsDone = Object.keys(data.abilityBases ?? {}).length === 6;
-      return skillsDone && attrsDone;
-    }
-    if (step === 4) return !!data.desc?.alignment;
-    if (step === 5) {
-      // Equipamento inicial obrigatório: toda escolha (e sub-escolha) preenchida
-      const choices = data.equipmentChoices ?? {};
-      const cls = CLASSES.find((c) => c.id === data.classId);
-      const bg  = BACKGROUNDS.find((b) => b.id === data.backgroundId);
-      const sources: [string, string[]][] = [
-        ["cls", cls?.startingEquipment ?? []],
-        ["bg",  bg?.startingEquipment ?? []],
-      ];
-      for (const [prefix, items] of sources) {
-        for (let idx = 0; idx < items.length; idx++) {
-          const line = parseEquipmentLine(items[idx]);
-          if (line.type !== "choice") continue;
-          if (isCurrencyItem(items[idx])) continue;
-          const selected = choices[`${prefix}_${idx}`];
-          if (!selected) return false;
-          const opt = line.choices.find((c) => c.letter === selected);
-          if (opt?.sub) {
-            for (let k = 0; k < opt.sub.count; k++) {
-              if (!choices[`${prefix}_${idx}_${selected}_${k}`]) return false;
-            }
-          }
-        }
-      }
-      return true;
-    }
-    if (step === 6) {
-      const config = data.classId ? SPELLCASTING[data.classId] : null;
-      if (!config) return true; // non-caster, skip
-      const cantripsDone = (data.selectedCantrips?.length ?? 0) >= config.cantripsKnown;
-      const spellsDone   = (data.selectedSpells?.length   ?? 0) >= config.spellsKnown;
-      return cantripsDone && spellsDone;
-    }
-    return true;
-  }, [step, data]);
+  const pending = useMemo(() => missing(step, data), [step, data]);
+  const canAdvance = pending === null;
 
   async function finish() {
     setSaving(true);
@@ -188,6 +192,8 @@ export function CharacterWizard() {
       step={step}
       onStep={setStep}
       canAdvance={canAdvance}
+      pending={pending}
+      wide
       onBack={back}
       onNext={next}
       finishLabel="Criar Personagem"
@@ -225,6 +231,7 @@ export function CharacterWizard() {
           classId={data.classId ?? null}
           backgroundId={data.backgroundId ?? null}
           bases={data.abilityBases ?? {}}
+          racialChoices={data.racialAbilityBonuses ?? {}}
           selectedSkills={data.selectedSkills ?? []}
           onChange={patch}
         />
@@ -256,7 +263,7 @@ export function CharacterWizard() {
         />
       )}
       {step === 7 && (
-        <StepReview data={data} />
+        <StepReview data={data} onEdit={setStep} />
       )}
       {step > 7 && (
         <div

@@ -12,15 +12,6 @@
   /* SheetClient — currency grid (cp/sp/ep/gp/pp, 5 cols) */
   .dnd-currency-grid { grid-template-columns: repeat(3, 1fr) !important; }
 
-  /* StepAttrs — ability score buy grids (3 cols with +/- buttons) */
-  .dnd-attr-grid { grid-template-columns: repeat(2, 1fr) !important; }
-
-  /* StepDesc — alignment picker (9 items, 3 cols) */
-  .dnd-alignment-grid { grid-template-columns: repeat(2, 1fr) !important; }
-
-  /* StepRace — racial ability bonus choices (3 cols) */
-  .dnd-ability-choice-grid { grid-template-columns: repeat(2, 1fr) !important; }
-
   /* NpcCreator — attribute grids (6 cols) */
   .dnd-npc-attr-grid { grid-template-columns: repeat(3, 1fr) !important; }
 

@@ -1,15 +1,15 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { RACES, ABILITY_LABELS } from "@/lib/dnd/races";
+import { RACES } from "@/lib/dnd/races";
 import { CLASSES } from "@/lib/dnd/classes";
 import { BACKGROUNDS } from "@/lib/dnd/backgrounds";
 import type { AbilityKey } from "@/lib/dnd/races";
 import type { WizardData } from "../CharacterWizard";
 import { StepHeading } from "@/components/creation/WizardShell";
-import { Icon } from "@/components/ui/Icon";
-import "../../dnd-responsive.css";
-import "./dnd-steps-a.css";
+import { Glyph, CodexSection } from "@/components/creation/Codex";
+import { Icon, type IconName } from "@/components/ui/Icon";
+import "./dnd-attrs.css";
 
 /* ── constants ──────────────────────────────────────────────────────── */
 
@@ -17,6 +17,14 @@ const ABILITIES: AbilityKey[] = ["str", "dex", "con", "int", "wis", "cha"];
 
 const ABILITY_SHORT: Record<AbilityKey, string> = {
   str: "FOR", dex: "DES", con: "CON", int: "INT", wis: "SAB", cha: "CAR",
+};
+
+const ABILITY_NAME: Record<AbilityKey, string> = {
+  str: "Força", dex: "Destreza", con: "Constituição", int: "Inteligência", wis: "Sabedoria", cha: "Carisma",
+};
+
+const ABILITY_ICON: Record<AbilityKey, IconName> = {
+  str: "biceps", dex: "feather", con: "heartPulse", int: "brain", wis: "eye", cha: "crown",
 };
 
 // Descrição de cada atributo conforme o livro base
@@ -64,6 +72,8 @@ const POINT_COST: Record<number, number> = {
   8: 0, 9: 1, 10: 2, 11: 3, 12: 4, 13: 5, 14: 7, 15: 9,
 };
 
+const SAVE_NAMES = ["Força", "Destreza", "Constituição", "Inteligência", "Sabedoria", "Carisma"] as const;
+
 const STANDARD_ARRAY = [15, 14, 13, 12, 10, 8];
 const TOTAL_POINTS   = 27;
 const PROF_BONUS     = 2; // bônus de proficiência fixo no nível 1
@@ -90,11 +100,13 @@ interface Props {
   classId:        string | null;
   backgroundId:   string | null;
   bases:          Partial<Record<AbilityKey, number>>;
+  /** +1 escolhidos no passo Raça (Meio-Elfo). */
+  racialChoices:  Partial<Record<AbilityKey, number>>;
   selectedSkills: string[];
   onChange:       (partial: Partial<WizardData>) => void;
 }
 
-export function StepAttrs({ raceId, subraceId, classId, backgroundId, bases, selectedSkills, onChange }: Props) {
+export function StepAttrs({ raceId, subraceId, classId, backgroundId, bases, racialChoices, selectedSkills, onChange }: Props) {
   const [method, setMethod] = useState<Method>("pointbuy");
   const [stdAssign, setStdAssign] = useState<Record<number, AbilityKey | "">>(() =>
     STANDARD_ARRAY.reduce((acc, _, i) => ({ ...acc, [i]: "" }), {} as Record<number, AbilityKey | "">)
@@ -106,13 +118,14 @@ export function StepAttrs({ raceId, subraceId, classId, backgroundId, bases, sel
   const bg      = BACKGROUNDS.find((b) => b.id === backgroundId);
   const bgSkills = bg?.skills ?? [];
 
-  // Bônus raciais mesclados (raça + sub-raça)
+  // Bônus raciais mesclados (raça + sub-raça + escolhas), como o servidor salva
   const racialBonus = useMemo<Partial<Record<AbilityKey, number>>>(() => {
     const bonus: Partial<Record<AbilityKey, number>> = {};
     if (race)    for (const [k, v] of Object.entries(race.baseBonus)    as [AbilityKey, number][]) bonus[k] = (bonus[k] ?? 0) + v;
     if (subrace) for (const [k, v] of Object.entries(subrace.bonus)     as [AbilityKey, number][]) bonus[k] = (bonus[k] ?? 0) + v;
+    for (const [k, v] of Object.entries(racialChoices) as [AbilityKey, number][]) bonus[k] = (bonus[k] ?? 0) + v;
     return bonus;
-  }, [race, subrace]);
+  }, [race, subrace, racialChoices]);
 
   // Valores base efetivos (padrão 8)
   const effectiveBases = useMemo<Record<AbilityKey, number>>(() => ({
@@ -142,7 +155,11 @@ export function StepAttrs({ raceId, subraceId, classId, backgroundId, bases, sel
   );
 
   // Percepção Passiva = 10 + mod SAB + (2 se proficiente em Percepção)
-  const passivePerception = 10 + mod(finalScores.wis) + (selectedSkills.includes("Percepção") ? PROF_BONUS : 0);
+  const hasPerc = selectedSkills.includes("Percepção");
+  const passivePerception = 10 + mod(finalScores.wis) + (hasPerc ? PROF_BONUS : 0);
+
+  // PV no nível 1 = dado de vida cheio + mod. de CON (+1 do Anão da Colina), como o servidor salva
+  const hp = cls ? Math.max(1, cls.hitDie + mod(finalScores.con) + (subraceId === "anao-colina" ? 1 : 0)) : null;
 
   function setBase(key: AbilityKey, val: number) {
     onChange({ abilityBases: { ...effectiveBases, [key]: val } });
@@ -186,243 +203,256 @@ export function StepAttrs({ raceId, subraceId, classId, backgroundId, bases, sel
     return mod(finalScores[key]) + (isProficient ? PROF_BONUS : 0);
   };
 
+  // Mesma grade nos dois métodos; só a compra de pontos recebe os controles.
+  const attrCards = (
+    <div className="dat-attrs">
+      {ABILITIES.map((key) => {
+        const racial = racialBonus[key] ?? 0;
+        if (method === "standard") {
+          const base = displayBases[key];
+          return <AbilityCard key={key} abilityKey={key} base={base} racial={racial} final={base + racial} />;
+        }
+        const base     = effectiveBases[key];
+        const cost     = POINT_COST[base] ?? 0;
+        const nextCost = base < 15 ? (POINT_COST[base + 1] ?? 99) - cost : 99;
+        const canInc   = base < 15 && remaining >= nextCost;
+        const canDec   = base > 8;
+        return (
+          <AbilityCard
+            key={key}
+            abilityKey={key}
+            base={base}
+            racial={racial}
+            final={base + racial}
+            nextCost={base < 15 ? nextCost : undefined}
+            onInc={canInc ? () => setBase(key, base + 1) : undefined}
+            onDec={canDec ? () => setBase(key, base - 1) : undefined}
+          />
+        );
+      })}
+    </div>
+  );
+
   return (
     <div className="wz-stack">
 
       <StepHeading
-        kicker="Passo 3 · Atributos & Perícias"
+        kicker="Passo 4 · Atributos & Perícias"
         title={<>Distribua os <em>Atributos</em></>}
         lead={<>
           Os seis atributos definem as capacidades físicas e mentais do personagem. Cada um possui um
-          modificador calculado como <strong style={{ color: "var(--text)" }}>⌊(valor − 10) ÷ 2⌋</strong>, que é o número
+          modificador calculado como <strong>⌊(valor − 10) ÷ 2⌋</strong>, que é o número
           efetivamente usado nas jogadas.
         </>}
       />
 
-      {/* Método */}
-      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-        <div className="dnds-method">
-          {(["pointbuy", "standard"] as Method[]).map((m) => (
-            <button
-              key={m}
-              type="button"
-              className="wz-chip"
-              aria-pressed={method === m}
-              onClick={() => changeMethod(m)}
-            >
-              {m === "pointbuy" ? "Compra de Pontos" : "Array Padrão"}
-            </button>
-          ))}
-        </div>
-        <p className="dnds-note" style={{ margin: 0 }}>
-          {method === "pointbuy"
-            ? `Você tem ${TOTAL_POINTS} pontos. Valores de 8 a 15 (antes dos bônus raciais). Valores altos custam mais: 14 custa 7 pts, 15 custa 9 pts.`
-            : "Atribua os valores 15, 14, 13, 12, 10 e 8 — um para cada atributo. Nenhum valor pode ser repetido."}
-        </p>
-      </div>
+      <div className="dat-layout">
+        <div className="dat-main">
 
-      {/* Compra de pontos */}
-      {method === "pointbuy" && (
-        <>
-          <div className="dnds-points" data-done={remaining === 0 || undefined} data-over={remaining < 0 || undefined}>
-            <span>Pontos disponíveis — bônus racial aplicado depois</span>
-            <b>{remaining} / {TOTAL_POINTS}</b>
-          </div>
-
-          <div className="dnd-attr-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10 }}>
-            {ABILITIES.map((key) => {
-              const base   = effectiveBases[key];
-              const racial = racialBonus[key] ?? 0;
-              const cost   = POINT_COST[base] ?? 0;
-              const nextCost = base < 15 ? (POINT_COST[base + 1] ?? 99) - cost : 99;
-              const canInc = base < 15 && remaining >= nextCost;
-              const canDec = base > 8;
-              return (
-                <AbilityCard
-                  key={key}
-                  abilityKey={key}
-                  base={base}
-                  racial={racial}
-                  final={base + racial}
-                  onInc={canInc ? () => setBase(key, base + 1) : undefined}
-                  onDec={canDec ? () => setBase(key, base - 1) : undefined}
-                />
-              );
-            })}
-          </div>
-        </>
-      )}
-
-      {/* Array padrão */}
-      {method === "standard" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          <div className="dnds-slots">
-            {STANDARD_ARRAY.map((val, idx) => {
-              const assigned = stdAssign[idx];
-              return (
-                <div key={idx} className="dnds-slot" data-on={assigned || undefined}>
-                  <span className="dnds-slot__n">{val}</span>
-                  <select
-                    className="ui-input"
-                    value={assigned}
-                    onChange={(e) => assignStdSlot(idx, e.target.value as AbilityKey | "")}
-                  >
-                    <option value="">— atribuir —</option>
-                    {ABILITIES.map((k) => (
-                      <option key={k} value={k}>
-                        {ABILITY_SHORT[k]} — {ABILITY_LABELS[k]}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="dnd-attr-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10 }}>
-            {ABILITIES.map((key) => {
-              const base   = displayBases[key];
-              const racial = racialBonus[key] ?? 0;
-              return (
-                <AbilityCard
-                  key={key}
-                  abilityKey={key}
-                  base={base}
-                  racial={racial}
-                  final={base + racial}
-                />
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Testes de resistência e Percepção Passiva */}
-      {cls && (
-        <div className="wz-card" style={{ padding: "20px 24px", gap: 16 }}>
-          <div>
-            <p className="wz-label" style={{ marginBottom: 6 }}>Testes de Resistência</p>
-            <p style={{ margin: 0, fontSize: "0.78rem", color: "var(--text-subtle)", lineHeight: 1.5 }}>
-              Cada classe concede proficiência em 2 testes de resistência. O bônus de proficiência (+{PROF_BONUS} no nível 1) é adicionado apenas nos saves da sua classe.
-            </p>
-          </div>
-          <div className="wz-grid" style={{ "--wz-min": "160px", gap: 8 } as React.CSSProperties}>
-            {(["Força", "Destreza", "Constituição", "Inteligência", "Sabedoria", "Carisma"] as const).map((saveName) => {
-              const isProficient = cls.savingThrows.includes(saveName);
-              const bonus        = saveBonus(saveName);
-              return (
-                <div key={saveName} className="dnds-save" data-prof={isProficient || undefined}>
-                  <span>
-                    {isProficient && <i aria-hidden>◆</i>}
-                    {saveName}
-                  </span>
-                  <b>{signed(bonus)}</b>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Percepção passiva */}
-          <div className="dnds-passive">
-            <div>
-              <strong>Percepção Passiva</strong>
-              <small>
-                10 + mod. SAB{selectedSkills.includes("Percepção") ? ` + ${PROF_BONUS} (prof.)` : ""} = {passivePerception}
-              </small>
-            </div>
-            <span className="dnds-passive__v">{passivePerception}</span>
-          </div>
-        </div>
-      )}
-
-      {/* Perícias do Antecedente (travadas) */}
-      {bgSkills.length > 0 && (
-        <div className="dnds-section">
-          <p className="wz-label">Perícias do Antecedente — {bg?.name}</p>
-          <p className="dnds-note">
-            Concedidas automaticamente pelo antecedente. Não podem ser removidas.
-          </p>
-          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-            {bgSkills.map((skill) => {
-              const abilityKey = SKILL_MAP[skill] ?? "str";
-              const score      = finalScores[abilityKey];
-              const totalBonus = mod(score) + PROF_BONUS;
-              return (
-                <div key={skill} className="dnds-skill" data-locked>
-                  <div className="dnds-skill__l">
-                    <span className="dnds-skill__box" aria-hidden><Icon name="check" size={16} /></span>
-                    <div>
-                      <span className="dnds-skill__name">{skill}</span>
-                      <span className="dnds-skill__src">antecedente</span>
-                    </div>
-                  </div>
-                  <div className="dnds-skill__r">
-                    <span className="wz-tag">{ABILITY_SHORT[abilityKey]}</span>
-                    <span className="wz-tag wz-tag--accent">+{PROF_BONUS} prof.</span>
-                    <span className="dnds-skill__tot">{signed(totalBonus)}</span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Seleção de perícias */}
-      {cls && (
-        <div className="dnds-section">
-          <div className="dnds-row-head">
-            <p className="wz-label">Perícias da Classe — {cls.name}</p>
-            <span className="wz-counter" data-done={selectedSkills.length === cls.skillCount || undefined}>
-              {selectedSkills.length}/{cls.skillCount} escolhidas
-            </span>
-          </div>
-          <p className="dnds-note">
-            Com proficiência você adiciona o bônus de proficiência (+{PROF_BONUS}) ao modificador do atributo quando realizar um teste nessa perícia.
-            Constituição não possui perícias associadas segundo as regras oficiais.
-          </p>
-          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-            {cls.skillChoices.map((skill) => {
-              const abilityKey  = SKILL_MAP[skill] ?? "str";
-              const score       = finalScores[abilityKey];
-              const isFromBg    = bgSkills.includes(skill);
-              const isSelected  = selectedSkills.includes(skill) || isFromBg;
-              const totalBonus  = mod(score) + (isSelected ? PROF_BONUS : 0);
-              const isDisabled  = isFromBg || (!selectedSkills.includes(skill) && selectedSkills.length >= cls.skillCount);
-              return (
+          {/* Método */}
+          <CodexSection title="Método de distribuição">
+            <div className="wz-seg" role="group" aria-label="Método de distribuição">
+              {(["pointbuy", "standard"] as Method[]).map((m) => (
                 <button
-                  key={skill}
+                  key={m}
                   type="button"
-                  className="dnds-skill"
-                  aria-pressed={isSelected}
-                  onClick={() => !isFromBg && toggleSkill(skill)}
-                  disabled={isDisabled}
+                  className="wz-seg__btn"
+                  aria-pressed={method === m}
+                  onClick={() => changeMethod(m)}
                 >
-                  <div className="dnds-skill__l">
-                    {/* Checkbox visual */}
-                    <span className="dnds-skill__box" aria-hidden>
-                      {isSelected && <Icon name="check" size={16} />}
-                    </span>
-                    <div>
-                      <span className="dnds-skill__name">{skill}</span>
-                      {isFromBg && <span className="dnds-skill__src">antecedente</span>}
-                    </div>
-                  </div>
-                  <div className="dnds-skill__r">
-                    {/* Atributo governante */}
-                    <span className="wz-tag">{ABILITY_SHORT[abilityKey]}</span>
-                    {/* Modificador do atributo */}
-                    <span className="dnds-skill__mod">{signed(mod(score))}</span>
-                    {isSelected && <span className="wz-tag wz-tag--accent">+{PROF_BONUS} prof.</span>}
-                    {/* Total */}
-                    <span className="dnds-skill__tot">{signed(totalBonus)}</span>
-                  </div>
+                  {m === "pointbuy" ? "Compra de pontos" : "Array padrão"}
                 </button>
-              );
-            })}
-          </div>
+              ))}
+            </div>
+            <p className="cx-sec__note">
+              {method === "pointbuy"
+                ? `Você tem ${TOTAL_POINTS} pontos. Valores de 8 a 15 (antes dos bônus raciais). Valores altos custam mais: 14 custa 7 pts, 15 custa 9 pts.`
+                : "Atribua os valores 15, 14, 13, 12, 10 e 8 — um para cada atributo. Nenhum valor pode ser repetido."}
+            </p>
+          </CodexSection>
+
+          {method === "pointbuy" && (
+            <div className="dat-budget" data-done={remaining === 0 || undefined} data-over={remaining < 0 || undefined}>
+              <div className="dat-budget__num">
+                <b>{remaining}</b>
+                <span>de {TOTAL_POINTS} pontos restantes</span>
+              </div>
+              <div className="dat-budget__bar" role="img" aria-label={`${spent} de ${TOTAL_POINTS} pontos gastos`}>
+                {Array.from({ length: TOTAL_POINTS }, (_, i) => (
+                  <i key={i} data-on={i < spent || undefined} />
+                ))}
+              </div>
+              <p className="dat-budget__state">
+                {remaining < 0 ? "Orçamento estourado" : remaining === 0 ? "Todos os pontos gastos" : "Bônus racial é aplicado depois"}
+              </p>
+            </div>
+          )}
+
+          {method === "standard" && (
+            <div className="dat-slots">
+              {STANDARD_ARRAY.map((val, idx) => {
+                const assigned = stdAssign[idx];
+                const id = `dat-slot-${idx}`;
+                return (
+                  <div key={idx} className="dat-slot" data-on={assigned || undefined}>
+                    <span className="dat-slot__n">{val}</span>
+                    <label className="dat-slot__l" htmlFor={id}>Atribuir o valor {val}</label>
+                    <select
+                      id={id}
+                      className="ui-input"
+                      value={assigned}
+                      onChange={(e) => assignStdSlot(idx, e.target.value as AbilityKey | "")}
+                    >
+                      <option value="">— atribuir —</option>
+                      {ABILITIES.map((k) => (
+                        <option key={k} value={k}>
+                          {ABILITY_SHORT[k]} — {ABILITY_NAME[k]}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {attrCards}
+
+          {/* Perícias do Antecedente (travadas) */}
+          {bgSkills.length > 0 && (
+            <CodexSection
+              title="Do antecedente"
+              badge={bg?.name}
+              note="Concedidas automaticamente pelo antecedente. Não podem ser removidas."
+            >
+              <div className="dat-skills">
+                {bgSkills.map((skill) => {
+                  const abilityKey = SKILL_MAP[skill] ?? "str";
+                  const totalBonus = mod(finalScores[abilityKey]) + PROF_BONUS;
+                  return (
+                    <div key={skill} className="dat-skill" data-locked>
+                      <span className="dat-skill__box" aria-hidden><Icon name="check" size={16} /></span>
+                      <span className="dat-skill__name">
+                        {skill}
+                        <small>antecedente</small>
+                      </span>
+                      <span className="dat-skill__attr">{ABILITY_SHORT[abilityKey]}</span>
+                      <span className="wz-tag wz-tag--accent">+{PROF_BONUS} prof.</span>
+                      <span className="dat-skill__tot">{signed(totalBonus)}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </CodexSection>
+          )}
+
+          {/* Seleção de perícias */}
+          {cls && (
+            <CodexSection
+              title={`Da classe — escolha ${cls.skillCount}`}
+              badge={cls.name}
+              act
+              aside={
+                <span className="wz-counter" data-done={selectedSkills.length === cls.skillCount || undefined}>
+                  {selectedSkills.length}/{cls.skillCount} escolhidas
+                </span>
+              }
+              note={<>
+                Com proficiência você soma o bônus de proficiência (+{PROF_BONUS}) ao modificador do atributo nos testes
+                dessa perícia. Constituição não possui perícias associadas.
+              </>}
+            >
+              <div className="dat-skills">
+                {cls.skillChoices.map((skill) => {
+                  const abilityKey = SKILL_MAP[skill] ?? "str";
+                  const score      = finalScores[abilityKey];
+                  const isFromBg   = bgSkills.includes(skill);
+                  const isSelected = selectedSkills.includes(skill) || isFromBg;
+                  const totalBonus = mod(score) + (isSelected ? PROF_BONUS : 0);
+                  const isDisabled = isFromBg || (!selectedSkills.includes(skill) && selectedSkills.length >= cls.skillCount);
+                  return (
+                    <button
+                      key={skill}
+                      type="button"
+                      className="dat-skill"
+                      aria-pressed={isSelected}
+                      onClick={() => !isFromBg && toggleSkill(skill)}
+                      disabled={isDisabled}
+                    >
+                      <span className="dat-skill__box" aria-hidden>
+                        {isSelected && <Icon name="check" size={16} />}
+                      </span>
+                      <span className="dat-skill__name">
+                        {skill}
+                        {isFromBg && <small>antecedente</small>}
+                      </span>
+                      <span className="dat-skill__attr">{ABILITY_SHORT[abilityKey]}</span>
+                      {isSelected ? <span className="wz-tag wz-tag--accent">+{PROF_BONUS} prof.</span> : <span />}
+                      <span className="dat-skill__tot">{signed(totalBonus)}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </CodexSection>
+          )}
         </div>
-      )}
+
+        {/* Resumo: fica à vista enquanto o jogador ajusta os atributos */}
+        <aside className="dat-side" aria-label="Resumo">
+          <div className="dat-sum">
+            <h4 className="dat-sum__title">Resumo</h4>
+
+            {method === "pointbuy" && (
+              <div className="dat-sum__points" data-done={remaining === 0 || undefined} data-over={remaining < 0 || undefined}>
+                <span>Pontos restantes</span>
+                <b>{remaining}</b>
+              </div>
+            )}
+
+            <div className="dat-sum__pair">
+              <div className="wz-stat">
+                <span className="wz-stat__k">Proficiência</span>
+                <span className="wz-stat__v">+{PROF_BONUS}</span>
+              </div>
+              <div className="wz-stat wz-stat--accent">
+                <span className="wz-stat__k">PV no nível 1</span>
+                <span className="wz-stat__v">{hp ?? "—"}</span>
+              </div>
+            </div>
+
+            <div className="dat-sum__passive">
+              <div>
+                <strong>Percepção Passiva</strong>
+                <small>10 + mod. SAB{hasPerc ? ` + ${PROF_BONUS}` : ""}</small>
+              </div>
+              <span>{passivePerception}</span>
+            </div>
+
+            <div>
+              <p className="wz-label">Testes de resistência</p>
+              {cls ? (
+                <ul className="dat-saves">
+                  {SAVE_NAMES.map((saveName) => {
+                    const isProficient = cls.savingThrows.includes(saveName);
+                    return (
+                      <li key={saveName} className="dat-save" data-prof={isProficient || undefined}>
+                        <i className="dat-save__mark" aria-hidden />
+                        <span>
+                          {saveName}
+                          {isProficient && <small>proficiente</small>}
+                        </span>
+                        <b>{signed(saveBonus(saveName))}</b>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <p className="cx-sec__note">Escolha uma classe para ver os testes de resistência.</p>
+              )}
+            </div>
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }
@@ -430,52 +460,59 @@ export function StepAttrs({ raceId, subraceId, classId, backgroundId, bases, sel
 /* ── AbilityCard ────────────────────────────────────────────────────── */
 
 function AbilityCard({
-  abilityKey, base, racial, final, onInc, onDec,
+  abilityKey, base, racial, final, nextCost, onInc, onDec,
 }: {
   abilityKey: AbilityKey;
   base:       number;
   racial:     number;
   final:      number;
+  nextCost?:  number;
   onInc?:     () => void;
   onDec?:     () => void;
 }) {
   const showControls = onInc !== undefined || onDec !== undefined;
-  const m = Math.floor((final - 10) / 2);
-  const isHigh = base >= 14;
+  const m = mod(final);
+  const label = ABILITY_NAME[abilityKey];
+  const isHigh = base >= 14 && showControls;
 
   return (
-    <div className="dnds-attr" data-high={(isHigh && showControls) || undefined}>
-      {/* Header: abbrev + full name. A descrição do atributo vem como tooltip —
-          o jogador entende para que serve cada um sem precisar do livro. */}
-      <div title={ABILITY_DESC[abilityKey]}>
-        <p className="dnds-attr__short">{ABILITY_SHORT[abilityKey]}</p>
-        <p className="dnds-attr__name">{ABILITY_LABELS[abilityKey]}</p>
+    <div className="dat-attr" data-high={isHigh || undefined}>
+      <div className="dat-attr__top">
+        <Glyph name={ABILITY_ICON[abilityKey]} size={32} on={isHigh} />
+        <div className="dat-attr__id">
+          <span className="dat-attr__short">{ABILITY_SHORT[abilityKey]}</span>
+          <span className="dat-attr__name">{label}</span>
+        </div>
       </div>
+      <p className="dat-attr__desc">{ABILITY_DESC[abilityKey]}</p>
 
-      {/* Base value + controls */}
-      <div className="dnds-attr__base">
-        {showControls && (
-          <button type="button" className="dnds-attr__btn" onClick={onDec} disabled={!onDec}>−</button>
-        )}
-        <span className="dnds-attr__val">{base}</span>
-        {showControls && (
-          <button type="button" className="dnds-attr__btn" onClick={onInc} disabled={!onInc}>+</button>
-        )}
-      </div>
-
-      {/* Racial bonus */}
-      {racial > 0 ? (
-        <span className="wz-tag wz-tag--accent">+{racial} racial</span>
-      ) : <span style={{ height: 20 }} />}
-
-      <div className="dnds-attr__rule" />
-
-      {/* Final value + modifier */}
-      <div className="dnds-attr__final">
+      <div className="dat-attr__final">
         <b>{final}</b>
-        <span className="dnds-attr__mod" data-neg={m < 0 || undefined}>
-          {m >= 0 ? `+${m}` : `${m}`}
+        <span className="dat-attr__mod" data-neg={m < 0 || undefined}>{signed(m)}</span>
+      </div>
+
+      <div className="dat-attr__ctl">
+        {showControls && (
+          <button type="button" className="dat-attr__btn" onClick={onDec} disabled={!onDec} aria-label={`Diminuir ${label}`}>
+            <span aria-hidden>−</span>
+          </button>
+        )}
+        <span className="dat-attr__base">
+          <small>base</small>
+          {base}
         </span>
+        {showControls && (
+          <button type="button" className="dat-attr__btn" onClick={onInc} disabled={!onInc} aria-label={`Aumentar ${label}`}>
+            <span aria-hidden>+</span>
+          </button>
+        )}
+      </div>
+
+      <div className="dat-attr__foot">
+        {racial > 0 && <span className="wz-tag wz-tag--accent">+{racial} racial</span>}
+        {nextCost !== undefined && (
+          <span className="dat-attr__cost">próximo ponto: {nextCost} pt{nextCost > 1 ? "s" : ""}</span>
+        )}
       </div>
     </div>
   );

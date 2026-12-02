@@ -1,14 +1,16 @@
 "use client";
 
+import { Fragment, useId } from "react";
 import { BACKGROUNDS } from "@/lib/dnd/backgrounds";
 import { RACES } from "@/lib/dnd/races";
 import { randomPhysical, pick } from "@/lib/dnd/physicalTraits";
 import { STANDARD_LANGUAGES, EXOTIC_LANGUAGES, ALIGNMENTS } from "@/lib/dnd/descOptions";
 import { StepHeading } from "@/components/creation/WizardShell";
+import { CodexSection } from "@/components/creation/Codex";
 import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
 import type { WizardData, DescData } from "../CharacterWizard";
-import "../../dnd-responsive.css";
-import "./dnd-steps-b.css";
+import "./dnd-desc.css";
 
 interface Props {
   backgroundId:      string | null;
@@ -18,6 +20,20 @@ interface Props {
   selectedLanguages: string[];
   onChange:          (partial: Partial<WizardData>) => void;
 }
+
+const AXIS_COLS = ["Leal", "Neutro", "Caótico"];
+const AXIS_ROWS = ["Bom", "Neutro", "Mau"];
+
+type PhysicalKey = "age" | "height" | "weight" | "eyes" | "skin" | "hair";
+
+const PHYSICAL: { key: PhysicalKey; label: string; placeholder: string }[] = [
+  { key: "age",    label: "Idade",  placeholder: "Ex: 27 anos" },
+  { key: "height", label: "Altura", placeholder: "Ex: 1,75 m" },
+  { key: "weight", label: "Peso",   placeholder: "Ex: 70 kg" },
+  { key: "eyes",   label: "Olhos",  placeholder: "Ex: Castanhos" },
+  { key: "skin",   label: "Pele",   placeholder: "Ex: Bronzeada" },
+  { key: "hair",   label: "Cabelo", placeholder: "Ex: Preto longo" },
+];
 
 export function StepDesc({ backgroundId, raceId, subraceId, desc, selectedLanguages, onChange }: Props) {
   const bg      = BACKGROUNDS.find((b) => b.id === backgroundId);
@@ -53,218 +69,178 @@ export function StepDesc({ backgroundId, raceId, subraceId, desc, selectedLangua
         lead="Alinhamento é obrigatório. Os demais campos são opcionais — você pode preencher depois."
       />
 
-      {/* Alignment */}
-      <Section label="Alinhamento" required>
-        <div
-          className="dnd-alignment-grid"
-          style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10 }}
+      <CodexSection
+        title="Alinhamento"
+        badge="Obrigatório"
+        act
+        note="Como o seu personagem enxerga a lei e a moral. Clique de novo na opção escolhida para desmarcar."
+      >
+        <div className="dds-align" role="group" aria-label="Alinhamento">
+          <span aria-hidden />
+          {AXIS_COLS.map((c) => <span key={c} className="dds-align__axis" aria-hidden>{c}</span>)}
+          {AXIS_ROWS.map((row, r) => (
+            <Fragment key={row}>
+              <span className="dds-align__axis dds-align__axis--row" aria-hidden>{row}</span>
+              {ALIGNMENTS.slice(r * 3, r * 3 + 3).map((a) => {
+                const sel = desc.alignment === a.id;
+                return (
+                  <button
+                    key={a.id}
+                    type="button"
+                    className="wz-choice wz-choice--center dds-cell"
+                    aria-pressed={sel}
+                    aria-label={a.label}
+                    onClick={() => set("alignment", sel ? "" : a.id)}
+                  >
+                    <span className="dds-cell__abbr">{a.abbr}</span>
+                    <span className="dds-cell__name">{a.label}</span>
+                  </button>
+                );
+              })}
+            </Fragment>
+          ))}
+        </div>
+      </CodexSection>
+
+      <section className="wz-card">
+        <CodexSection
+          title="Aparência física"
+          aside={
+            <Button
+              variant="secondary"
+              size="sm"
+              icon="dice"
+              onClick={randomizePhysical}
+              disabled={!raceId}
+              title={raceId ? "Sortear aparência com base na raça" : "Selecione uma raça primeiro"}
+            >
+              Sortear tudo
+            </Button>
+          }
         >
-          {ALIGNMENTS.map((a) => {
-            const sel = desc.alignment === a.id;
-            return (
-              <button
-                key={a.id}
-                type="button"
-                className="wz-choice wz-choice--center"
-                aria-pressed={sel}
-                onClick={() => set("alignment", sel ? "" : a.id)}
-                style={{ padding: "12px 10px", gap: 2 }}
-              >
-                <span className="wz-choice__title">{a.abbr}</span>
-                <span className="wz-choice__meta">{a.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </Section>
+          <div className="dds-grid">
+            {PHYSICAL.map((f) => (
+              <PhysicalField
+                key={f.key}
+                label={f.label}
+                placeholder={f.placeholder}
+                value={desc[f.key] ?? ""}
+                onChange={(v) => set(f.key, v)}
+                onRandom={raceId ? () => {
+                  const r = randomPhysical(raceId);
+                  if (r) set(f.key, r[f.key]);
+                } : undefined}
+              />
+            ))}
+          </div>
+        </CodexSection>
+      </section>
 
-      {/* Physical appearance */}
-      <Section label="Aparência Física">
-        <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 14 }}>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={randomizePhysical}
-            disabled={!raceId}
-            title={raceId ? "Gerar aparência aleatória baseada na raça" : "Selecione uma raça primeiro"}
-          >
-            Gerar tudo
-          </Button>
-        </div>
-        <div className="wz-grid" style={{ "--wz-min": "160px" } as React.CSSProperties}>
-          <FieldWithRandom
-            label="Idade"
-            placeholder="Ex: 27 anos"
-            value={desc.age ?? ""}
-            onChange={(v) => set("age", v)}
-            onRandom={raceId ? () => {
-              const r = randomPhysical(raceId);
-              if (r) set("age", r.age);
-            } : undefined}
-          />
-          <FieldWithRandom
-            label="Altura"
-            placeholder="Ex: 1,75 m"
-            value={desc.height ?? ""}
-            onChange={(v) => set("height", v)}
-            onRandom={raceId ? () => {
-              const r = randomPhysical(raceId);
-              if (r) set("height", r.height);
-            } : undefined}
-          />
-          <FieldWithRandom
-            label="Peso"
-            placeholder="Ex: 70 kg"
-            value={desc.weight ?? ""}
-            onChange={(v) => set("weight", v)}
-            onRandom={raceId ? () => {
-              const r = randomPhysical(raceId);
-              if (r) set("weight", r.weight);
-            } : undefined}
-          />
-          <FieldWithRandom
-            label="Olhos"
-            placeholder="Ex: Castanhos"
-            value={desc.eyes ?? ""}
-            onChange={(v) => set("eyes", v)}
-            onRandom={raceId ? () => {
-              const r = randomPhysical(raceId);
-              if (r) set("eyes", r.eyes);
-            } : undefined}
-          />
-          <FieldWithRandom
-            label="Pele"
-            placeholder="Ex: Bronzeada"
-            value={desc.skin ?? ""}
-            onChange={(v) => set("skin", v)}
-            onRandom={raceId ? () => {
-              const r = randomPhysical(raceId);
-              if (r) set("skin", r.skin);
-            } : undefined}
-          />
-          <FieldWithRandom
-            label="Cabelo"
-            placeholder="Ex: Preto longo"
-            value={desc.hair ?? ""}
-            onChange={(v) => set("hair", v)}
-            onRandom={raceId ? () => {
-              const r = randomPhysical(raceId);
-              if (r) set("hair", r.hair);
-            } : undefined}
-          />
-        </div>
-      </Section>
-
-      {/* Personality */}
-      <Section label="Personalidade">
-        {bg && (
-          <p className="dsb-hint" style={{ marginBottom: 16 }}>
-            Sugestões do antecedente <strong>{bg.name}</strong> aparecem
-            abaixo — clique para usar ou escreva livremente.
-          </p>
-        )}
-        <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
-          <PersonalityField
-            label="Traço de Personalidade"
-            placeholder="Como as pessoas ao redor percebem você?"
-            value={desc.personalityTrait ?? ""}
-            suggestions={bg?.personalityTraits ?? []}
-            onChange={(v) => set("personalityTrait", v)}
-          />
-          <PersonalityField
-            label="Ideal"
-            placeholder="O que guia suas ações e decisões?"
-            value={desc.ideal ?? ""}
-            suggestions={bg?.ideals ?? []}
-            onChange={(v) => set("ideal", v)}
-          />
-          <PersonalityField
-            label="Vínculo"
-            placeholder="O que ou quem você protege acima de tudo?"
-            value={desc.bond ?? ""}
-            suggestions={bg?.bonds ?? []}
-            onChange={(v) => set("bond", v)}
-          />
-          <PersonalityField
-            label="Fraqueza"
-            placeholder="Qual é o seu ponto fraco ou vício?"
-            value={desc.flaw ?? ""}
-            suggestions={bg?.flaws ?? []}
-            onChange={(v) => set("flaw", v)}
-          />
-        </div>
-      </Section>
-
-      {/* Languages */}
-      {totalLanguages > 0 && (
-        <Section label={`Línguas Adicionais — escolha ${totalLanguages}`}>
-          <p className="dsb-hint" style={{ marginBottom: 14 }}>
-            {bg && (bg.languages ?? 0) > 0 && (
-              <>Antecedente <strong>{bg.name}</strong>: {bg.languages} língua{bg.languages > 1 ? "s" : ""}.{" "}</>
-            )}
-            {(subrace?.languages ?? 0) > 0 && (
-              <>Sub-raça <strong>{subrace!.name}</strong>: {subrace!.languages} língua adicional.{" "}</>
-            )}
-            {(race?.languageBonus ?? 0) > 0 && (
-              <>Raça <strong>{race!.name}</strong>: {race!.languageBonus} língua adicional.</>
-            )}
-          </p>
-          <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-            <LangGroup
-              label="Línguas Padrão"
-              langs={STANDARD_LANGUAGES}
-              selected={selectedLanguages}
-              max={totalLanguages}
-              onChange={(l) => onChange({ selectedLanguages: l })}
+      <section className="wz-card">
+        <CodexSection
+          title="Personalidade"
+          note={bg
+            ? <>Sugestões do antecedente <strong>{bg.name}</strong> ficam recolhidas em cada campo — clique para usar ou escreva livremente.</>
+            : "Escolha um antecedente para ver sugestões, ou escreva livremente."}
+        >
+          <div className="dds-grid dds-grid--2">
+            <PersonalityField
+              label="Traço de personalidade"
+              placeholder="Como as pessoas ao redor percebem você?"
+              value={desc.personalityTrait ?? ""}
+              suggestions={bg?.personalityTraits ?? []}
+              onChange={(v) => set("personalityTrait", v)}
             />
-            <LangGroup
-              label="Línguas Exóticas"
-              langs={EXOTIC_LANGUAGES}
-              selected={selectedLanguages}
-              max={totalLanguages}
-              onChange={(l) => onChange({ selectedLanguages: l })}
+            <PersonalityField
+              label="Ideal"
+              placeholder="O que guia suas ações e decisões?"
+              value={desc.ideal ?? ""}
+              suggestions={bg?.ideals ?? []}
+              onChange={(v) => set("ideal", v)}
+            />
+            <PersonalityField
+              label="Vínculo"
+              placeholder="O que ou quem você protege acima de tudo?"
+              value={desc.bond ?? ""}
+              suggestions={bg?.bonds ?? []}
+              onChange={(v) => set("bond", v)}
+            />
+            <PersonalityField
+              label="Fraqueza"
+              placeholder="Qual é o seu ponto fraco ou vício?"
+              value={desc.flaw ?? ""}
+              suggestions={bg?.flaws ?? []}
+              onChange={(v) => set("flaw", v)}
             />
           </div>
-        </Section>
+        </CodexSection>
+      </section>
+
+      {totalLanguages > 0 && (
+        <section className="wz-card">
+          <CodexSection
+            title="Idiomas"
+            aside={
+              <span className="wz-counter" data-done={selectedLanguages.length >= totalLanguages || undefined}>
+                {selectedLanguages.length}/{totalLanguages}
+              </span>
+            }
+            note={
+              <>
+                Escolha {totalLanguages} idioma{totalLanguages > 1 ? "s" : ""} adicional{totalLanguages > 1 ? "is" : ""}.{" "}
+                {bg && (bg.languages ?? 0) > 0 && (
+                  <>Antecedente <strong>{bg.name}</strong>: {bg.languages}.{" "}</>
+                )}
+                {(subrace?.languages ?? 0) > 0 && (
+                  <>Sub-raça <strong>{subrace!.name}</strong>: {subrace!.languages}.{" "}</>
+                )}
+                {(race?.languageBonus ?? 0) > 0 && (
+                  <>Raça <strong>{race!.name}</strong>: {race!.languageBonus}.</>
+                )}
+              </>
+            }
+          >
+            <div className="dds-langs">
+              <LangGroup
+                label="Idiomas padrão"
+                langs={STANDARD_LANGUAGES}
+                selected={selectedLanguages}
+                max={totalLanguages}
+                onChange={(l) => onChange({ selectedLanguages: l })}
+              />
+              <LangGroup
+                label="Idiomas exóticos"
+                langs={EXOTIC_LANGUAGES}
+                selected={selectedLanguages}
+                max={totalLanguages}
+                onChange={(l) => onChange({ selectedLanguages: l })}
+              />
+            </div>
+          </CodexSection>
+        </section>
       )}
 
-      {/* Backstory */}
-      <Section label="História do Personagem">
-        <textarea
-          className="ui-input"
-          value={desc.backstory ?? ""}
-          onChange={(e) => set("backstory", e.target.value)}
-          placeholder="Escreva a história de origem do seu personagem…"
-          rows={5}
-          style={{ padding: "12px 16px", minHeight: 96, resize: "vertical" }}
-        />
-      </Section>
+      <section className="wz-card">
+        <CodexSection title="História do personagem">
+          <label htmlFor="dds-backstory" className="sr-only">História do personagem</label>
+          <textarea
+            id="dds-backstory"
+            className="ui-input dds-textarea dds-textarea--lg"
+            value={desc.backstory ?? ""}
+            onChange={(e) => set("backstory", e.target.value)}
+            placeholder="Escreva a história de origem do seu personagem…"
+            rows={7}
+          />
+        </CodexSection>
+      </section>
     </div>
   );
 }
 
 /* ── helpers ── */
 
-function Section({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
-  return (
-    <section className="wz-card">
-      <p className="wz-label">
-        <span>
-          {label}
-          {required && <span style={{ color: "var(--accent-light)", marginLeft: 4 }}>*</span>}
-        </span>
-      </p>
-      {children}
-    </section>
-  );
-}
-
-function FieldWithRandom({
-  label,
-  placeholder,
-  value,
-  onChange,
-  onRandom,
+function PhysicalField({
+  label, placeholder, value, onChange, onRandom,
 }: {
   label: string;
   placeholder: string;
@@ -272,28 +248,30 @@ function FieldWithRandom({
   onChange: (v: string) => void;
   onRandom?: () => void;
 }) {
+  const id = useId();
   return (
-    <div className="dsb-field">
-      <div className="dsb-field__head">
-        <label className="dsb-field__label">{label}</label>
-        {onRandom && (
-          <button
-            type="button"
-            className="dsb-link"
-            onClick={onRandom}
-            title={`Gerar ${label} aleatório`}
-          >
-            Gerar
-          </button>
-        )}
+    <div className="dds-field">
+      <label htmlFor={id} className="dds-label">{label}</label>
+      <div className="dds-input">
+        <input
+          id={id}
+          type="text"
+          className="ui-input"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+        />
+        <button
+          type="button"
+          className="dds-dice"
+          onClick={onRandom}
+          disabled={!onRandom}
+          aria-label={`Sortear ${label.toLowerCase()}`}
+          title={onRandom ? `Sortear ${label.toLowerCase()}` : "Selecione uma raça primeiro"}
+        >
+          <Icon name="dice" size={16} />
+        </button>
       </div>
-      <input
-        type="text"
-        className="ui-input"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-      />
     </div>
   );
 }
@@ -315,7 +293,7 @@ function LangGroup({
     }
   }
   return (
-    <div>
+    <div className="dds-langs__group">
       <p className="wz-label">{label}</p>
       <div className="wz-chips">
         {langs.map((lang) => {
@@ -340,11 +318,7 @@ function LangGroup({
 }
 
 function PersonalityField({
-  label,
-  placeholder,
-  value,
-  suggestions,
-  onChange,
+  label, placeholder, value, suggestions, onChange,
 }: {
   label: string;
   placeholder: string;
@@ -352,44 +326,51 @@ function PersonalityField({
   suggestions: string[];
   onChange: (v: string) => void;
 }) {
+  const id = useId();
   return (
-    <div className="dsb-field" style={{ gap: 8 }}>
-      <div className="dsb-field__head">
-        <label className="dsb-field__label">{label}</label>
-        {suggestions.length > 0 && (
-          <button
-            type="button"
-            className="dsb-link"
-            onClick={() => onChange(pick(suggestions))}
-            title={`Gerar ${label} aleatório`}
-          >
-            Aleatório
-          </button>
-        )}
+    <div className="dds-field">
+      <div className="dds-field__head">
+        <label htmlFor={id} className="dds-label">{label}</label>
+        <button
+          type="button"
+          className="dds-roll"
+          onClick={() => onChange(pick(suggestions))}
+          disabled={suggestions.length === 0}
+          aria-label={`Sortear ${label.toLowerCase()}`}
+          title={suggestions.length ? "Sortear uma sugestão do antecedente" : "Selecione um antecedente primeiro"}
+        >
+          <Icon name="dice" size={16} />
+          Sortear
+        </button>
       </div>
       <textarea
-        className="ui-input"
+        id={id}
+        className="ui-input dds-textarea"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        rows={2}
-        style={{ padding: "12px 16px", minHeight: 72, resize: "vertical" }}
+        rows={3}
       />
       {suggestions.length > 0 && (
-        <div className="dsb-sugg">
-          <p className="wz-label" style={{ margin: "4px 0 2px" }}>Sugestões</p>
-          {suggestions.map((s, i) => (
-            <button
-              key={i}
-              type="button"
-              className="dsb-sugg__item"
-              aria-pressed={value === s}
-              onClick={() => onChange(s)}
-            >
-              {s}
-            </button>
-          ))}
-        </div>
+        <details className="dds-sugg">
+          <summary className="dds-sugg__sum">
+            <span>Sugestões do antecedente ({suggestions.length})</span>
+            <Icon name="chevronDown" size={16} />
+          </summary>
+          <div className="dds-sugg__list">
+            {suggestions.map((s, i) => (
+              <button
+                key={i}
+                type="button"
+                className="dds-sugg__item"
+                aria-pressed={value === s}
+                onClick={() => onChange(s)}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+        </details>
       )}
     </div>
   );
