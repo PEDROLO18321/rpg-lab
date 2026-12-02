@@ -10,6 +10,7 @@ import { Icon } from "@/components/ui/Icon";
 import { SYSTEM_ART, SYSTEM_ORDER } from "@/components/ui/systemArt";
 import { systemVars } from "@/components/ui/systemTheme";
 import type { PlaySystem } from "@/components/play/theme";
+import { DiceTrayLazy } from "@/components/dashboard/DiceTrayLazy";
 import "@/components/dashboard/dashboard-ui.css";
 
 const SYSTEMS: Record<PlaySystem, { name: string; edition: string; description: string }> = {
@@ -120,6 +121,8 @@ export default async function SystemSelectPage() {
           </span>
           <Icon name="arrowRight" size={20} />
         </Link>
+
+        <DiceTrayLazy />
       </main>
     </div>
   );

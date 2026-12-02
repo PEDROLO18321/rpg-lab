@@ -69,7 +69,7 @@
 .home-sys { display: flex; flex-direction: column; height: 100%; text-decoration: none; color: inherit; }
 .home-sys__body { flex: 1; }
 .home-sys__art { position: relative; aspect-ratio: 4 / 3; }
-.home-sys__shade { position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 40%, var(--surface) 100%); }
+.home-sys__shade { position: absolute; inset: -1px -1px -3px; background: linear-gradient(to bottom, transparent 40%, var(--surface) 94%); }
 .home-sys__body { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-4) var(--sp-6) var(--sp-6); }
 .home-sys__name { font-family: var(--font-cinzel), serif; font-size: var(--fs-18); font-weight: 700; line-height: 1.25; color: var(--text); }
 .home-sys__tag { margin-top: 2px; font-size: var(--fs-13); color: var(--text-muted); }
@@ -141,7 +141,7 @@
 /* d6: cubo 3D em CSS, rola até a face sorteada. */
 .hv__die {
   position: absolute; right: -34px; bottom: 6px; z-index: 3;
-  display: grid; place-items: center; width: 76px; height: 76px; padding: 0;
+  display: grid; place-items: center; width: 92px; height: 92px; padding: 0;
   background: none; border: 0; cursor: pointer; perspective: 420px;
   animation: hv-die-float 3.6s ease-in-out infinite;
 }
@@ -181,6 +181,11 @@
 .hv__die:hover .hv__die-hint { opacity: 1; }
 /* Filtro nas faces, não no cubo: filter no pai achata o preserve-3d. */
 .hv__die:hover:not(:disabled) .d6__face { filter: brightness(1.12); }
+/* Dado 3D das fichas (o cubo em CSS fica só como reserva sem WebGL). */
+.hv__die3d { display: block; transition: transform var(--dur-base) var(--ease-out); }
+/* Sombra só no canvas: filter no pai achataria o cubo CSS de reserva. */
+.hv__die3d canvas { filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 14px var(--accent-glow)); }
+.hv__die:hover:not(:disabled) .hv__die3d { transform: scale(1.08); }
 
 /* ── Mestre IA (destaque nos recursos) ──────────────────────────────────── */
 .home-ia {

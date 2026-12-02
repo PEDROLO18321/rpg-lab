@@ -4,10 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { Icon } from "@/components/ui/Icon";
 import { systemVars } from "@/components/ui/systemTheme";
+import { RollResultDie } from "@/components/three/DiceRollFx";
+import { PLAY_THEME } from "@/components/play/theme";
 import { fillerFor, randomHeroSheet, type HeroSheet } from "./heroSheets";
 
-// Ficha flutuante da landing com um d6 de verdade (cubo 3D em CSS). Clicar no
-// dado rola o cubo, sorteia outra ficha — muitas vezes de outro sistema, com
+// Ficha flutuante da landing com um d6 de verdade: o mesmo dado 3D das fichas
+// (cubo em CSS só sem WebGL / com "reduzir movimento"). Clicar no dado rola, sorteia outra ficha — muitas vezes de outro sistema, com
 // outro layout e outra cor — e cada valor gira como um rolo de caça-níquel,
 // parando um por um de cima para baixo até a ficha assentar.
 
@@ -50,6 +52,9 @@ export function HeroRoller({ initial }: { initial: HeroSheet }) {
   const [cube, setCube] = useState({ x: 0, y: 0 });
   const [rolling, setRolling] = useState(false);
   const [dieValue, setDieValue] = useState(14);
+  // Objeto estável entre renders: os rolos re-renderizam a cada 115 ms e um
+  // objeto novo reiniciaria a espera do dado para mostrar o número.
+  const [d6, setD6] = useState<{ id: number; label: string; dice: number; total: number } | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
@@ -61,6 +66,7 @@ export function HeroRoller({ initial }: { initial: HeroSheet }) {
     const target = FACE_ROT[face];
     const base = (v: number) => Math.ceil(v / 360) * 360 + 720;
     setCube((c) => ({ x: base(c.x) + target.x, y: base(c.y) + target.y }));
+    setD6((d) => ({ id: (d?.id ?? 0) + 1, label: "d6", dice: 6, total: face }));
     setRolling(true);
 
     const entries = reelEntries(next);
@@ -167,16 +173,30 @@ export function HeroRoller({ initial }: { initial: HeroSheet }) {
         aria-label="Rolar o dado e sortear outra ficha"
         title="Role o dado"
       >
-        <span className="d6-stage">
-          <span className="d6" style={{ transform: `rotateX(${cube.x}deg) rotateY(${cube.y}deg)` }}>
-            {[1, 2, 3, 4, 5, 6].map((f) => (
-              <span key={f} className={`d6__face d6__face--${f}`}>
-                {Array.from({ length: 9 }, (_, i) => (
-                  <span key={i} className={PIPS[f].includes(i) ? "d6__pip" : undefined} />
-                ))}
+        <span className="hv__die3d">
+          <RollResultDie
+            sides={6}
+            size={84}
+            roll={d6}
+            color={PLAY_THEME[sheet.system].accent}
+            edgeColor={PLAY_THEME[sheet.system].accentLight}
+            emissive={PLAY_THEME[sheet.system].dieEmissive}
+            resultColor={PLAY_THEME[sheet.system].dieResult}
+            label=" "
+            fallback={
+              <span className="d6-stage">
+                <span className="d6" style={{ transform: `rotateX(${cube.x}deg) rotateY(${cube.y}deg)` }}>
+                  {[1, 2, 3, 4, 5, 6].map((f) => (
+                    <span key={f} className={`d6__face d6__face--${f}`}>
+                      {Array.from({ length: 9 }, (_, i) => (
+                        <span key={i} className={PIPS[f].includes(i) ? "d6__pip" : undefined} />
+                      ))}
+                    </span>
+                  ))}
+                </span>
               </span>
-            ))}
-          </span>
+            }
+          />
         </span>
         <span className="hv__die-hint">Role!</span>
       </button>
