@@ -7,7 +7,7 @@ import { Glyph, CodexSection } from "@/components/creation/Codex";
 import { useState } from "react";
 import {
   ATTR_DICE, ATTR_LABELS, ATTR_ABBR,
-  rollAttr, rollAll, rollSorteForAge, applyAgeModifiers,
+  rollAttr, rollSorteForAge, applyAgeModifiers,
   calcPV, calcPM, calcMOV, calcDamageBonus, calcCorpo,
   half, fifth,
   type AttrKey, type CthulhuAttrs,
@@ -25,59 +25,63 @@ interface Props {
   onChange: (p: Partial<WizardData>) => void;
 }
 
+type RollKey = AttrKey | "sorte";
+const ROLL_KEYS: RollKey[] = [...ATTR_KEYS, "sorte"];
+
 export function StepAttrs({ data, onChange }: Props) {
   const [name,    setName]    = useState(data.name ?? "");
   const [era,     setEra]     = useState<"1920s" | "modern">(data.era ?? "1920s");
   const [age,     setAge]     = useState(data.age ?? 25);
-  const [raw,       setRaw]       = useState<CthulhuAttrs | null>(data.attrs ?? null);
-  const [rolling,   setRolling]   = useState<AttrKey | "all" | null>(null);
-  const [hasRolled, setHasRolled] = useState(!!data.attrs);
+  // Valores rolados, antes dos modificadores de idade. Cada atributo rola uma
+  // única vez — sozinho ou junto no "Rolar todos" — e fica guardado no
+  // assistente, então voltar a este passo não libera rolar de novo.
+  const [rolls,   setRolls]   = useState<Partial<CthulhuAttrs>>(data.rawRolls ?? {});
+  const [rolling, setRolling] = useState<RollKey | "all" | null>(null);
 
+  const rolledCount = ROLL_KEYS.filter((k) => rolls[k] !== undefined).length;
+  const complete = rolledCount === ROLL_KEYS.length;
+  const raw = complete ? (rolls as CthulhuAttrs) : null;
   const attrs = raw ? applyAgeModifiers(raw, age) : null;
 
-  function emit(overrides: { n?: string; e?: "1920s" | "modern"; a?: number; r?: CthulhuAttrs | null }) {
+  function emit(overrides: { n?: string; e?: "1920s" | "modern"; a?: number; r?: Partial<CthulhuAttrs> }) {
     const n = overrides.n ?? name;
     const e = overrides.e ?? era;
     const a = overrides.a ?? age;
-    const r = overrides.r !== undefined ? overrides.r : raw;
-    const computed = r ? applyAgeModifiers(r, a) : null;
-    onChange({ name: n, era: e, age: a, ...(computed ? { attrs: computed } : {}) });
+    const r = overrides.r ?? rolls;
+    const full = ROLL_KEYS.every((k) => r[k] !== undefined);
+    onChange({ name: n, era: e, age: a, rawRolls: r, attrs: full ? applyAgeModifiers(r as CthulhuAttrs, a) : undefined });
   }
 
   function handleName(v: string) { setName(v); emit({ n: v }); }
   function handleEra(v: "1920s" | "modern") { setEra(v); emit({ e: v }); }
   function handleAge(v: number) { setAge(v); emit({ a: v }); }
 
+  function rollValue(key: RollKey) {
+    return key === "sorte" ? rollSorteForAge(age) : rollAttr(key);
+  }
+
+  /** Rola todos os que ainda não foram rolados (todos, se nenhum foi). */
   function doRollAll() {
-    if (hasRolled) return;
+    if (complete || rolling) return;
     setRolling("all");
     setTimeout(() => {
-      const r = rollAll();
-      r.sorte = rollSorteForAge(age);
-      setRaw(r);
+      const next = { ...rolls };
+      for (const k of ROLL_KEYS) if (next[k] === undefined) next[k] = rollValue(k);
+      setRolls(next);
       setRolling(null);
-      setHasRolled(true);
-      emit({ r });
+      emit({ r: next });
     }, 260);
   }
 
-  function doRollOne(key: AttrKey) {
-    if (hasRolled) return;
+  function doRollOne(key: RollKey) {
+    if (rolls[key] !== undefined || rolling) return;
     setRolling(key);
     setTimeout(() => {
-      const next = raw ? { ...raw } : rollAll();
-      next[key] = rollAttr(key);
-      setRaw(next);
-      emit({ r: next });
+      const next = { ...rolls, [key]: rollValue(key) };
+      setRolls(next);
       setRolling(null);
+      emit({ r: next });
     }, 220);
-  }
-
-  function doRollSorte() {
-    if (!raw || hasRolled) return;
-    const next = { ...raw, sorte: rollSorteForAge(age) };
-    setRaw(next);
-    emit({ r: next });
   }
 
   const diceLabel = (key: AttrKey) => {
@@ -85,7 +89,6 @@ export function StepAttrs({ data, onChange }: Props) {
     return add > 0 ? `(${count}D${sides}+${add})×5` : `${count}D${sides}×5`;
   };
 
-  const rollBlocked = rolling !== null || hasRolled;
 
   const ageNote =
     age < 20 ? `Investigador jovem (${age} anos): EDU −5, FOR −3, TAM −2. Role a Sorte duas vezes e use o maior valor.`
@@ -100,7 +103,7 @@ export function StepAttrs({ data, onChange }: Props) {
     { label: "PV Máximo",  value: `${calcPV(attrs)}` },
     { label: "PM Máximo",  value: `${calcPM(attrs)}` },
     { label: "Sanidade",   value: `${attrs.pod}` },
-    { label: "Sorte",      value: `${raw?.sorte ?? attrs.sorte}` },
+    { label: "Sorte",      value: `${rolls.sorte ?? attrs.sorte}` },
     { label: "Movimento",  value: `${calcMOV(attrs, age)}` },
     { label: "Dano Extra", value: calcDamageBonus(attrs) },
     { label: "Corpo",      value: `${calcCorpo(attrs) > 0 ? "+" : ""}${calcCorpo(attrs)}` },
@@ -113,20 +116,21 @@ export function StepAttrs({ data, onChange }: Props) {
       abbr: ATTR_ABBR[key],
       name: ATTR_LABELS[key],
       dice: diceLabel(key),
-      val: attrs?.[key] ?? null,
+      // Antes de completar, mostra o valor rolado; completo, já com a idade aplicada.
+      val: attrs?.[key] ?? rolls[key] ?? null,
       onRoll: () => doRollOne(key),
-      disabled: rollBlocked,
-      rollingNow: rolling === key || rolling === "all",
+      disabled: rolls[key] !== undefined || rolling !== null,
+      rollingNow: rolling === key || (rolling === "all" && rolls[key] === undefined),
     })),
     {
       key: "sorte",
       abbr: "SORTE",
       name: "Sorte",
       dice: age < 20 ? "melhor de 2× 3D6×5" : "3D6×5",
-      val: raw?.sorte !== undefined ? raw.sorte : null,
-      onRoll: doRollSorte,
-      disabled: !raw || rollBlocked,
-      rollingNow: false,
+      val: rolls.sorte ?? null,
+      onRoll: () => doRollOne("sorte"),
+      disabled: rolls.sorte !== undefined || rolling !== null,
+      rollingNow: rolling === "sorte" || (rolling === "all" && rolls.sorte === undefined),
     },
   ];
 
@@ -186,17 +190,17 @@ export function StepAttrs({ data, onChange }: Props) {
             title="Atributos"
             badge="Obrigatório"
             aside={
-              <span className="wz-counter" data-done={hasRolled || undefined}>
-                {hasRolled ? "Atributos rolados" : "Aguardando rolagem"}
+              <span className="wz-counter" data-done={complete || undefined}>
+                {rolledCount}/{ROLL_KEYS.length} rolados
               </span>
             }
-            note={hasRolled
-              ? "Atributos já foram rolados — valores fixos para este personagem."
-              : "As rolagens são definitivas: depois de rolar, os valores não mudam."}
+            note={complete
+              ? "Todos os atributos foram rolados — valores fixos para este personagem."
+              : "Cada atributo rola uma única vez: um por um, ou todos de uma vez. Depois de rolado, o valor não muda."}
           >
             <div className="ct-roll-bar">
-              <Button onClick={doRollAll} disabled={rollBlocked} icon="dice">
-                {rolling === "all" ? "Rolando…" : "Rolar Todos os Atributos"}
+              <Button onClick={doRollAll} disabled={complete || rolling !== null} icon="dice">
+                {rolling === "all" ? "Rolando…" : rolledCount === 0 ? "Rolar Todos os Atributos" : complete ? "Todos rolados" : "Rolar os Restantes"}
               </Button>
             </div>
 
@@ -214,8 +218,8 @@ export function StepAttrs({ data, onChange }: Props) {
                       className="ct-iconbtn"
                       onClick={c.onRoll}
                       disabled={c.disabled}
-                      aria-label={hasRolled ? "Atributos já rolados" : `Rolar ${c.name}`}
-                      title={hasRolled ? "Atributos já rolados" : `Rolar ${c.name}`}
+                      aria-label={c.val !== null ? `${c.name} já rolado` : `Rolar ${c.name}`}
+                      title={c.val !== null ? `${c.name} já rolado` : `Rolar ${c.name}`}
                     >
                       <Icon name="dice" size={16} />
                     </button>
@@ -233,7 +237,7 @@ export function StepAttrs({ data, onChange }: Props) {
             </div>
           </CodexSection>
 
-          {raw && <p className="wz-callout">{ageNote}</p>}
+          {complete && <p className="wz-callout">{ageNote}</p>}
         </div>
 
         {/* Resumo: fica à vista enquanto o jogador rola e ajusta a idade */}

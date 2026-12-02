@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { StepHeading } from "@/components/creation/WizardShell";
 import { Codex, CodexOption, CodexHero, CodexSection, Glyph, type CodexFact } from "@/components/creation/Codex";
-import { ROLL_RESET, defaultCompleteSkills, type Method, type WizardData } from "../wizardModel";
+import { defaultCompleteSkills, statsForMethod, type Method, type WizardData } from "../wizardModel";
 import { METHOD_GLYPH, STAT_GLYPH } from "./glyphs";
 import "./cyberpunk-steps.css";
 
@@ -45,11 +45,11 @@ export function StepStats({ data, onChange }: Props) {
   const table = STREETRAT_STATS[data.role];
 
   function setMethod(m: Method) {
-    // Trocar de método descarta o que o outro produziu: misturar linhas de
-    // tabela com pontos distribuídos não tem regra no livro.
+    // Trocar de método recupera o que aquele método já tinha rolado: cada um
+    // rola uma única vez, e ir e voltar não libera um sorteio novo.
     onChange({
-      method: m, stats: m === "complete" ? { ...BASE_COMPLETE } : null,
-      ...ROLL_RESET,
+      method: m,
+      stats: m === "complete" ? { ...BASE_COMPLETE } : statsForMethod(data, m, data.role),
       skills: m === "complete" ? defaultCompleteSkills() : {},
     });
   }
@@ -136,7 +136,7 @@ export function StepStats({ data, onChange }: Props) {
                   <div className="cps-actions">
                     <Button icon="dice" onClick={rollRow} disabled={data.streetratRolled}>{data.streetratRolled ? "Rolado" : "Rolar 1d10"}</Button>
                     <span className="cps-hint">
-                      {data.streetratRolled ? "O d10 já foi usado. Para sortear de novo, troque de método ou de papel; a tabela segue clicável." : "ou toque numa linha da tabela."}
+                      {data.streetratRolled ? "O d10 já foi usado e não rola de novo, nem trocando de método ou de papel. A tabela segue clicável." : "ou toque numa linha da tabela."}
                     </span>
                   </div>
                   <StatTable
@@ -152,7 +152,7 @@ export function StepStats({ data, onChange }: Props) {
                 <div className="cps-actions">
                   <Button icon="dice" onClick={rollEdge} disabled={data.edgeLocked}>{data.edgeLocked ? "Rolado" : "Rolar todos"}</Button>
                   <span className="cps-hint">
-                    {data.edgeLocked ? "Valores travados: o livro manda rolar uma vez só. Para sortear de novo, troque de método ou de papel." : "Cada atributo usa o próprio d10, uma única vez."}
+                    {data.edgeLocked ? "Valores travados: o livro manda rolar uma vez só. Trocar de papel relê a tabela com os mesmos d10." : "Cada atributo usa o próprio d10, uma única vez."}
                   </span>
                 </div>
               )}

@@ -8,7 +8,9 @@ import { Field } from "@/components/ui/Field";
 import { StepHeading } from "@/components/creation/WizardShell";
 import { Codex, CodexOption, CodexHero, CodexSection, Glyph, revealPage } from "@/components/creation/Codex";
 import { labelStyle } from "../../ui";
-import { ROLL_RESET, type WizardData } from "../wizardModel";
+import { statsForMethod, type WizardData } from "../wizardModel";
+import { randomCyberpunkName } from "@/lib/cyberpunk/names";
+import { Button } from "@/components/ui/Button";
 import { ROLE_GLYPH } from "./glyphs";
 import "./cyberpunk-steps.css";
 
@@ -29,7 +31,8 @@ export function StepRole({ data, onChange }: Props) {
   const nameOk = data.name.trim().length > 0;
 
   function pick(key: RoleKey) {
-    onChange({ role: key, skills: data.method === "complete" ? data.skills : {}, choices: {}, kitSel: {}, ...ROLL_RESET, stats: data.method === "complete" ? data.stats : null });
+    // Os d10 já rolados continuam valendo: o papel novo só troca a tabela lida.
+    onChange({ role: key, skills: data.method === "complete" ? data.skills : {}, choices: {}, kitSel: {}, stats: data.method === "complete" ? data.stats : statsForMethod(data, data.method, key) });
     setTimeout(() => revealPage(pageRef.current), 60);
   }
 
@@ -60,6 +63,9 @@ export function StepRole({ data, onChange }: Props) {
               onChange={(e) => onChange({ name: e.target.value })}
             />
           </Field>
+          <Button type="button" variant="secondary" icon="dice" onClick={() => onChange({ name: randomCyberpunkName() })}>
+            Sortear
+          </Button>
         </div>
       </CodexSection>
 

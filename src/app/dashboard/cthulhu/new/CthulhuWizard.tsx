@@ -36,6 +36,8 @@ export interface WizardData {
   era:              "1920s" | "modern";
   age:              number;
   attrs:            CthulhuAttrs;
+  /** Rolagens antes da idade; guarda o que já foi rolado (cada atributo rola uma vez). */
+  rawRolls:         Partial<CthulhuAttrs>;
   occupationId:     string;
   occupationSkills: Record<string, number>;
   interestSkills:   Record<string, number>;

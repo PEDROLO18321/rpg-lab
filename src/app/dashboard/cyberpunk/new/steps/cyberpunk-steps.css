@@ -14,7 +14,8 @@
 .cps-cap--danger { color: var(--danger); }
 
 /* Nome do edgerunner: campo estreito, não precisa da largura toda da página. */
-.cps-name { max-width: 460px; }
+.cps-name { max-width: 560px; display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+.cps-name > :first-child { flex: 1 1 240px; min-width: 0; }
 /* Campos de texto lado a lado, sem sobra vazia à direita. */
 .cps-fields { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }
 .cps-textarea { padding: 12px 16px; min-height: 96px; resize: vertical; }

@@ -25,6 +25,7 @@ import { randomTormentaName } from "./names";
 import { casterProgressionFor, maxCircleAtLevel, canIncreaseAttribute, type ChosenPower, type LevelUpPlan } from "./leveling";
 import { getClassPowers, GENERAL_POWERS, type Power } from "./powers/registry";
 import { ATTRIBUTE_INCREASE_POWER } from "./powers/types";
+import { unmetRequirements } from "./sheetRules";
 
 function pick<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
@@ -224,6 +225,22 @@ export function generateLevel1Build(opts: AutoGenerateOptions = {}) {
 
 export interface AutoLevelChoice { power: Power; attrKey?: AttrKey; newSpells: string[] }
 
+/** O que o sorteio precisa saber da ficha para só escolher poderes liberados. */
+export interface AutoLevelContext {
+  /** Perícias treinadas conhecidas (na dúvida, fica de fora — nunca sobra). */
+  trained: Record<string, boolean>;
+  godId: string | null;
+}
+
+/** Perícias treinadas que a criação automática garante, para checar pré-requisitos. */
+export function trainedFromBuild(build: ReturnType<typeof generateLevel1Build>): Record<string, boolean> {
+  const ids = [
+    ...resolveClassFixedSkills(build.classId, build.classFixedChoice),
+    ...build.originSkillChoices, ...build.classSkillChoices, ...build.intBonusSkillChoices,
+  ];
+  return Object.fromEntries(ids.map((id) => [id, true]));
+}
+
 export function pickLevelUpChoice(
   classId: string,
   pathId: string | null,
@@ -232,14 +249,20 @@ export function pickLevelUpChoice(
   existingPowers: ChosenPower[],
   spellsKnown: string[],
   schoolsChosen: string[],
+  ctx: AutoLevelContext = { trained: {}, godId: null },
 ): AutoLevelChoice {
   const cls = CLASS_BY_ID[classId];
   const primary = primaryAttrFor(classId, pathId);
   const priority = buildPriorityOrder(primary);
 
+  // Só entra no sorteio o que a regra libera neste nível: atributo, perícia,
+  // nível mínimo, poder anterior e devoção — a mesma checagem do servidor.
   const ownedIds = new Set(existingPowers.map((p) => p.id));
-  const classPowers = getClassPowers(classId).filter((p) => !ownedIds.has(p.id));
-  const generalPowers = GENERAL_POWERS.filter((p) => !ownedIds.has(p.id));
+  const allowed = (p: Power) =>
+    !ownedIds.has(p.id) &&
+    unmetRequirements(p, { attrs: currentAttrs, trained: ctx.trained, level: plan.toLevel, owned: existingPowers, godId: ctx.godId }).length === 0;
+  const classPowers = getClassPowers(classId).filter(allowed);
+  const generalPowers = GENERAL_POWERS.filter(allowed);
 
   const wantsAttrIncrease = plan.toLevel % 3 === 0;
   const attrTarget = priority.find((k) => canIncreaseAttribute(existingPowers, k, plan.toLevel));

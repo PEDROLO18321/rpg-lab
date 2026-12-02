@@ -6,7 +6,7 @@ import { ARMORS_MAP, armorToSheetSlot, BULLETPROOF_SHIELD } from "@/lib/cyberpun
 import { CYBERWARE_MAP, cyberwareToSheetItem } from "@/lib/cyberpunk/cyberware";
 import {
   BASIC_SKILL_KEYS, COMPLETE_PACKAGE_GEAR_EB, ROLE_KITS, ROLE_SKILL_CHOICES, ROLE_SKILL_PACKAGES,
-  STARTING_EUROBUCKS_STREETRAT, STARTING_ROLE_RANK, type RoleKey, type Stats,
+  STARTING_EUROBUCKS_STREETRAT, STARTING_ROLE_RANK, STAT_KEYS, STREETRAT_STATS, statsFromRow, type RoleKey, type Stats,
 } from "@/lib/cyberpunk/data";
 import { GEAR_MAP, sheetGearItem } from "@/lib/cyberpunk/gear";
 import type { Lifepath } from "@/lib/cyberpunk/lifepath";
@@ -52,12 +52,19 @@ export const INITIAL: WizardData = {
 };
 
 /**
- * Zera tudo que o sorteio de atributos produziu, travas incluídas. Só trocar de
- * método ou de papel chama isto: é a única forma de rolar de novo.
+ * Atributos que o método produz com o que já foi rolado/escolhido. Os dados
+ * ficam guardados (cada método rola uma única vez): trocar de método ou de
+ * papel só relê a tabela com os mesmos d10, nunca libera rolar de novo.
  */
-export const ROLL_RESET = {
-  edgeRolls: INITIAL.edgeRolls, edgeLocked: false, streetratRow: null, streetratRolled: false,
-} satisfies Partial<WizardData>;
+export function statsForMethod(d: Pick<WizardData, "edgeRolls" | "edgeLocked" | "streetratRow">, method: Method, role: RoleKey): Stats | null {
+  const table = STREETRAT_STATS[role];
+  if (method === "streetrat") return d.streetratRow !== null ? statsFromRow(table[d.streetratRow]) : null;
+  if (method === "edgerunner") {
+    if (!d.edgeLocked) return null;
+    return statsFromRow(STAT_KEYS.map((_, c) => table[(d.edgeRolls[c] ?? 1) - 1][c]));
+  }
+  return null;
+}
 
 /** Pacote Completo: as 13 básicas já nascem em 2 (idioma e conhecimento local com a especialidade padrão). */
 export function defaultCompleteSkills(): Record<string, number> {

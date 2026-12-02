@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { CLASSES } from "@/lib/tormenta/classes";
 import { MAX_LEVEL, buildLevelUpPlan, nextAttributeIncreaseAmount, type ChosenPower } from "@/lib/tormenta/leveling";
 import { finalAttrsFor } from "@/lib/tormenta/creation";
-import { generateLevel1Build, pickLevelUpChoice } from "@/lib/tormenta/autoGenerate";
+import { generateLevel1Build, pickLevelUpChoice, trainedFromBuild } from "@/lib/tormenta/autoGenerate";
 import type { TormentaAttrs } from "@/lib/tormenta/data";
 import { Field } from "@/components/ui/Field";
 import { GenerateShell } from "@/components/creation/GenerateShell";
@@ -47,13 +47,14 @@ export function AutoGenerateForm({ onBack }: Props) {
         let spellsKnown: string[] = [...build.selectedSpells];
         const schoolsChosen = build.schoolsChosen ?? [];
         let currentLevel = 1;
+        const levelCtx = { trained: trainedFromBuild(build), godId: build.godId ?? null };
 
         while (currentLevel < level) {
           const plan = buildLevelUpPlan(build.classId, build.pathId ?? null, currentLevel);
           if (!plan) break;
           setDetail(`Nível ${plan.toLevel} de ${level}`);
 
-          const choice = pickLevelUpChoice(build.classId, build.pathId ?? null, plan, attrs, existingPowers, spellsKnown, schoolsChosen);
+          const choice = pickLevelUpChoice(build.classId, build.pathId ?? null, plan, attrs, existingPowers, spellsKnown, schoolsChosen, levelCtx);
 
           const res = await fetch(`/api/tormenta/characters/${id}/levelup`, {
             method: "POST",
