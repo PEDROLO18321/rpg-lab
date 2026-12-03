@@ -72,7 +72,7 @@ function parseSlots(raw: unknown, maxPerLevel: Record<string, number>): SlotStat
     return Object.fromEntries(
       Object.entries(maxPerLevel).map(([level, max]) => {
         const stored = data[level];
-        if (Array.isArray(stored)) return [level, stored.slice(0, max).map(Boolean)];
+        if (Array.isArray(stored)) return [level, Array.from({ length: max }, (_, i) => !!stored[i])];
         // backward compat: old format stored count-used as number
         if (typeof stored === "number") return [level, Array.from({ length: max }, (_, i) => i < stored)];
         return [level, make(max)];
@@ -174,6 +174,12 @@ export function SheetClient({ characterId, characterName, sheet: initial, notes,
 
   // Slot state: must be init after maxSlots is computed
   const [slotsUsed, setSlotsUsed] = useState<SlotState>(() => parseSlots(initial.spellSlotsUsed, maxSlots));
+  // Espaços ganhos ao subir de nível aparecem sem F5.
+  const [slotsFrom, setSlotsFrom] = useState(initial);
+  if (slotsFrom !== initial) {
+    setSlotsFrom(initial);
+    setSlotsUsed(parseSlots(initial.spellSlotsUsed, maxSlots));
+  }
 
   // ── Derived data for print export ──────────────────────────────────────
   const PROF_BONUS = proficiencyBonus(initial.level);

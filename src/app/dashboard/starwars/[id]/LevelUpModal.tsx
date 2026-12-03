@@ -1,25 +1,29 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CLASSES, CLASS_BY_ID, ARCHETYPE_LABEL } from "@/lib/starwars/classes";
 import {
   canCombineClasses, canUnlockPathClass, PATH_CLASS_UNLOCK_LEVEL, CLASS_LEVEL_CAP, BONUS_LEVEL_ID, MAX_LEVEL,
   countExpertSkills, expertSkillsRequiredForNewClass, isFreeMulticlassWindow, isMilestone5, isMilestone10,
-  levelUpGain, type MandatoryChoiceKind, POOL_CLASS_IDS, getRemainingPoolAbilities,
+  levelUpGain, ppLevelUpGain, type MandatoryChoiceKind, POOL_CLASS_IDS, getRemainingPoolAbilities,
 } from "@/lib/starwars/leveling";
 import { parseJsonField } from "@/lib/characterTransfer";
-import { useEscapeKey } from "@/lib/useEscapeKey";
+import {
+  LevelUpDone, LevelUpShell, LvAttr, LvChip, LvFeature, LvOption, LvSection, type LevelGain,
+} from "@/components/levelup/LevelUpShell";
+import { Button } from "@/components/ui/Button";
+import { Icon } from "@/components/ui/Icon";
+import { TextField } from "@/components/ui/TextField";
 import { getAvailableAbilities } from "@/lib/starwars/powers/registry";
 import { GENERAL_POWERS, GENERAL_POWER_BY_ID } from "@/lib/starwars/powers/generalPowers";
 import type { ChosenPower } from "@/lib/starwars/powers/types";
-import { ATTR_KEYS, ATTR_LABEL, SKILL_GRADE_LABEL, nextSkillGrade, type AttrKey, type SkillGrade } from "@/lib/starwars/data";
+import { ATTR_ABBR, ATTR_KEYS, ATTR_LABEL, SKILL_GRADE_LABEL, nextSkillGrade, type AttrKey, type SkillGrade } from "@/lib/starwars/data";
 import { SKILLS } from "@/lib/starwars/skills";
-import { SW, Dropdown } from "../ui";
 
 interface Props {
   characterId: string;
-  sheet: {
+  sheet: Record<AttrKey, number> & {
     level: number; classes: string; skills: string | null; generalPowers: string | null; unlockedProphecies: string;
     classPowers?: string | null;
   };
@@ -43,105 +47,59 @@ function normalizeWord(s: string): string {
   return stripped.join("").trim().toLowerCase();
 }
 
-/** Fade + slide sutil só no instante em que a classe é liberada nesta sessão do modal. */
-function AnimatedReveal({ children }: { children: React.ReactNode }) {
-  const [shown, setShown] = useState(false);
-  useEffect(() => {
-    const t = requestAnimationFrame(() => setShown(true));
-    return () => cancelAnimationFrame(t);
-  }, []);
-  return (
-    <div style={{ opacity: shown ? 1 : 0, transform: shown ? "translateY(0)" : "translateY(-6px)", transition: "opacity 0.45s ease, transform 0.45s ease" }}>
-      {children}
-    </div>
-  );
+type Ability = ReturnType<typeof getAvailableAbilities>[number];
+
+function abilityNote(a: Ability): string | undefined {
+  return [
+    a.combat && "Combate",
+    a.weaponDamage === "sabre" && (a.formTag ? "Sabre 6d6×atributo+perícia ×2" : "Sabre 6d6×atributo+perícia"),
+    a.damageDice && `${a.heal ? "Cura" : "Dano"} ${a.damageDice}`,
+    a.dt !== undefined && `${a.skillId ? `${SKILLS.find((s) => s.id === a.skillId)?.name} ` : ""}DT ${a.dt}`,
+  ].filter(Boolean).join(" · ") || undefined;
 }
 
-function FieldLabel({ children }: { children: React.ReactNode }) {
-  return <label style={{ fontSize: "0.68rem", fontWeight: 800, color: SW.textMuted, letterSpacing: "0.09em", textTransform: "uppercase" }}>{children}</label>;
-}
-
-function AttrGrid({ value, onPick }: { value: AttrKey | null; onPick: (k: AttrKey) => void }) {
+function AbilityGrid({ abilities, selected, onPick }: { abilities: Ability[]; selected: string | null; onPick: (name: string) => void }) {
   return (
-    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-      {ATTR_KEYS.map((k) => (
-        <button key={k} onClick={() => onPick(k)} style={{ padding: "6px 12px", border: `1px solid ${value === k ? SW.accentBord : "var(--border)"}`, background: value === k ? SW.accentDim : "rgba(255,255,255,0.02)", color: value === k ? SW.accentBright : SW.textMuted, cursor: "pointer", fontSize: "0.78rem", borderRadius: 6 }}>
-          {ATTR_LABEL[k]}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function AbilityPicker({ abilities, selected, onPick }: { abilities: ReturnType<typeof getAvailableAbilities>; selected: string | null; onPick: (name: string) => void }) {
-  return (
-    <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 6 }}>
+    <div className={abilities.length > 6 ? "lv-grid lv-grid--scroll" : "lv-grid"}>
       {abilities.map((a) => (
-        <button key={a.name} onClick={() => onPick(a.name)}
-          style={{ textAlign: "left", padding: "9px 13px", border: `1px solid ${selected === a.name ? SW.accentBord : "var(--border)"}`, background: selected === a.name ? SW.accentDim : "rgba(255,255,255,0.02)", color: "var(--text)", cursor: "pointer", fontSize: "0.78rem", borderRadius: 6 }}>
-          <strong style={{ color: selected === a.name ? SW.accentBright : "var(--text)" }}>{a.name}</strong>{a.combat ? <span style={{ color: SW.danger }}> (combate)</span> : null}: {a.description}
-          <div style={{ display: "flex", gap: 6, marginTop: 5 }}>
-            <span style={{ fontSize: "0.66rem", fontWeight: 700, color: "#5ec8e8" }}>{a.peCost} PE</span>
-            {a.weaponDamage === "sabre" && <span style={{ fontSize: "0.66rem", fontWeight: 700, color: SW.danger }}>{a.formTag ? "Sabre: 6d6×atributo+perícia ×2" : "Sabre: 6d6×atributo+perícia"}</span>}
-            {a.damageDice && <span style={{ fontSize: "0.66rem", fontWeight: 700, color: SW.danger }}>{a.heal ? "Cura" : "Dano"} {a.damageDice}</span>}
-            {a.dt !== undefined && <span style={{ fontSize: "0.66rem", fontWeight: 700, color: SW.gold }}>{a.skillId ? `${SKILLS.find((s) => s.id === a.skillId)?.name} · ` : ""}DT {a.dt}</span>}
-          </div>
-        </button>
+        <LvOption key={a.name} on={selected === a.name} onClick={() => onPick(a.name)} name={a.name} tag={`${a.peCost} PE`} note={abilityNote(a)}>
+          {a.description}
+        </LvOption>
       ))}
     </div>
   );
 }
 
-function PowerPicker({ selected, onPick, existingGeneralPowers }: { selected: string | null; onPick: (id: string) => void; existingGeneralPowers: string[] }) {
+function AttrGrid({ attrs, value, onPick }: { attrs: Record<AttrKey, number>; value: AttrKey | null; onPick: (k: AttrKey) => void }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      {(["basico", "avancado"] as const).map((tier) => (
-        <div key={tier}>
-          <p style={{ fontSize: "0.66rem", fontWeight: 800, color: SW.textSubtle, letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 6 }}>
-            {tier === "basico" ? "Básicos" : "Avançados"}
-          </p>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-            {GENERAL_POWERS.filter((p) => p.tier === tier && !existingGeneralPowers.includes(p.id)).map((p) => {
-              const isSelected = selected === p.id;
-              return (
-                <button key={p.id} onClick={() => onPick(p.id)}
-                  style={{ padding: "6px 12px", border: `1px solid ${isSelected ? SW.accentBord : "var(--border)"}`, background: isSelected ? SW.accentDim : "rgba(255,255,255,0.02)", color: isSelected ? SW.accentBright : "var(--text)", cursor: "pointer", fontSize: "0.78rem", borderRadius: 6, display: "flex", alignItems: "center", gap: 6 }}>
-                  {p.name}
-                  <span style={{ fontSize: "0.68rem", color: isSelected ? SW.accentBright : SW.gold, fontWeight: 700 }}>{p.cost} PP</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
+    <div className="lv-attrs">
+      {ATTR_KEYS.map((k) => (
+        <LvAttr key={k} on={value === k} onClick={() => onPick(k)} abbr={ATTR_ABBR[k]} name={ATTR_LABEL[k]} value={attrs[k]} next={attrs[k] + 1} />
       ))}
-      {selected && GENERAL_POWER_BY_ID[selected] && (
-        <div style={{ padding: "11px 14px", background: SW.accentDim, border: `1px solid ${SW.accentBord}`, borderRadius: 6 }}>
-          <p style={{ fontSize: "0.84rem", color: SW.accentBright, fontWeight: 700, marginBottom: 4 }}>
-            {GENERAL_POWER_BY_ID[selected].name}
-            <span style={{ fontWeight: 400, color: SW.textMuted, fontSize: "0.74rem" }}> · {GENERAL_POWER_BY_ID[selected].cost} PP · {GENERAL_POWER_BY_ID[selected].sustain === "sustentado" ? "sustentado" : "instantâneo"}</span>
-          </p>
-          <p style={{ fontSize: "0.8rem", color: "var(--text)", lineHeight: 1.6 }}>{GENERAL_POWER_BY_ID[selected].description}</p>
-          {GENERAL_POWER_BY_ID[selected].prerequisite && (
-            <p style={{ fontSize: "0.72rem", color: SW.gold, marginTop: 6 }}>Pré-requisito: {GENERAL_POWER_BY_ID[selected].prerequisite}</p>
-          )}
-        </div>
-      )}
     </div>
   );
 }
 
-const MANDATORY_LABEL: Record<MandatoryChoiceKind, string> = {
-  habilidade_classe: "Habilidade de Classe",
-  grau_pericia: "Perícia",
-  atributo: "+1 Atributo",
-};
+function SkillChips({ gradeOf, selected, onPick }: { gradeOf: (id: string) => SkillGrade; selected: string | null; onPick: (id: string) => void }) {
+  return (
+    <div className="lv-chips">
+      {SKILLS.map((s) => {
+        const next = nextSkillGrade(gradeOf(s.id));
+        return next && (
+          <LvChip key={s.id} on={selected === s.id} onClick={() => onPick(s.id)} tooltip={`${SKILL_GRADE_LABEL[gradeOf(s.id)]} → ${SKILL_GRADE_LABEL[next]}`}>
+            {s.name} <small>{SKILL_GRADE_LABEL[next]}</small>
+          </LvChip>
+        );
+      })}
+    </div>
+  );
+}
 
-const STEP_LABEL = ["Classe", "Vitais", "Escolha", "Múltiplo de 5", "Múltiplo de 10", "Finalizar"];
-const LAST_STEP = STEP_LABEL.length - 1;
+interface Summary { newLevel: number; pvGain: number; peGain: number; ppGain: number }
+
+const signed = (n: number) => `${n < 0 ? "−" : "+"}${Math.abs(n)}`;
 
 export function LevelUpModal({ characterId, sheet, onClose, onDone }: Props) {
-  useEscapeKey(true, onClose);
-
   const router = useRouter();
   const classLevels = parseJsonField<Record<string, number>>(sheet.classes, {});
   const existingClassIds = Object.keys(classLevels);
@@ -154,7 +112,6 @@ export function LevelUpModal({ characterId, sheet, onClose, onDone }: Props) {
   const [unlockedProphecies, setUnlockedProphecies] = useState<string[]>(() => parseJsonField<string[]>(sheet.unlockedProphecies, []));
   const [passwordInputs, setPasswordInputs] = useState<Record<string, string>>({});
   const [passwordError, setPasswordError] = useState<Record<string, string | null>>({});
-  const [justUnlocked, setJustUnlocked] = useState<Record<string, boolean>>({});
 
   const fromLevel = sheet.level;
   const toLevel = fromLevel + 1;
@@ -164,9 +121,8 @@ export function LevelUpModal({ characterId, sheet, onClose, onDone }: Props) {
   const milestone5 = isMilestone5(toLevel);
   const milestone10 = isMilestone10(toLevel);
 
-  const [step, setStep] = useState(0);
   const [classId, setClassId] = useState(() => existingClassIds.find((cid) => (classLevels[cid] ?? 0) < CLASS_LEVEL_CAP) ?? BONUS_LEVEL_ID);
-  const [specialsOpen, setSpecialsOpen] = useState(false);
+  const [addingClass, setAddingClass] = useState(false);
   const [classPowerName, setClassPowerName] = useState<string | null>(null);
   const [mandatorySkillId, setMandatorySkillId] = useState<string | null>(null);
   const [mandatoryAttrKey, setMandatoryAttrKey] = useState<AttrKey | null>(null);
@@ -176,6 +132,7 @@ export function LevelUpModal({ characterId, sheet, onClose, onDone }: Props) {
   const [multiclassAttrKey, setMulticlassAttrKey] = useState<AttrKey | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [summary, setSummary] = useState<Summary | null>(null);
 
   const isBonus = classId === BONUS_LEVEL_ID;
   const isNewClass = !isBonus && !existingClassIds.includes(classId);
@@ -183,7 +140,7 @@ export function LevelUpModal({ characterId, sheet, onClose, onDone }: Props) {
   const toLevelInClass = isBonus ? 0 : (classLevels[classId] ?? 0) + 1;
 
   // Habilidade de nível 1 da nova classe (fluxo de multiclasse).
-  const newClassFirstAbilities = isNewClass ? getAvailableAbilities(classId, 1).filter((a) => a.level === 1) : [];
+  const newClassFirstAbilities = isNewClass && cls ? getAvailableAbilities(classId, 1).filter((a) => a.level === 1) : [];
 
   // Habilidade de Classe — escolha obrigatória, prioridade 1. Nas 13 classes de Pool, "disponível"
   // é tudo que já abriu (pool 1/6/11/16, nunca fecha) e ainda não foi escolhido nessa classe.
@@ -210,7 +167,7 @@ export function LevelUpModal({ characterId, sheet, onClose, onDone }: Props) {
         id: c.id,
         name: c.name,
         disabled: !combinable || (!special && !canAddNewClass),
-        hint: !combinable ? "incompatível" : special ? "grátis — classe especial" : freeWindow ? "grátis" : `precisa ${expertRequired} Expert`,
+        hint: !combinable ? "Não combina com a sua classe" : `Precisa de ${expertRequired} perícias Expert`,
       };
     });
   const newClassOptions = selectableClasses.filter((c) => !CLASS_BY_ID[c.id]?.isPathClass && !CLASS_BY_ID[c.id]?.isPropheticClass);
@@ -224,7 +181,6 @@ export function LevelUpModal({ characterId, sheet, onClose, onDone }: Props) {
       return;
     }
     setPasswordError((e) => ({ ...e, [prophecyClassId]: null }));
-    setJustUnlocked((j) => ({ ...j, [prophecyClassId]: true }));
     const next = [...new Set([...unlockedProphecies, prophecyClassId])];
     setUnlockedProphecies(next);
     await fetch(`/api/starwars/characters/${characterId}`, {
@@ -239,30 +195,21 @@ export function LevelUpModal({ characterId, sheet, onClose, onDone }: Props) {
     setMilestoneSkillId(null); setMilestonePowerId(null); setMilestoneAttrKey(null); setMulticlassAttrKey(null);
   }
 
-  function goNext() {
-    if (step === 0) { setStep(isNewClass ? LAST_STEP : 1); return; }
-    if (step === 1) { setStep(2); return; }
-    if (step === 2) { setStep(milestone5 ? 3 : milestone10 ? 4 : LAST_STEP); return; }
-    if (step === 3) { setStep(milestone10 ? 4 : LAST_STEP); return; }
-    setStep((s) => Math.min(s + 1, LAST_STEP));
-  }
-  function goBack() {
-    if (step === LAST_STEP && isNewClass) { setStep(0); return; }
-    if (step === LAST_STEP) { setStep(milestone10 ? 4 : milestone5 ? 3 : 2); return; }
-    if (step === 4) { setStep(milestone5 ? 3 : 2); return; }
-    if (step === 3) { setStep(2); return; }
-    setStep((s) => Math.max(s - 1, 0));
-  }
+  // A perícia da escolha obrigatória já conta um grau acima no bônus do múltiplo de 5.
+  const gradeNow = (id: string): SkillGrade => skills[id] ?? "inexperiente";
+  const gradeAfter = (id: string): SkillGrade =>
+    mandatoryKind === "grau_pericia" && id === mandatorySkillId ? nextSkillGrade(gradeNow(id)) ?? gradeNow(id) : gradeNow(id);
+  const hasMilestoneSkill = SKILLS.some((s) => nextSkillGrade(gradeAfter(s.id)) !== null);
 
-  const mandatoryReady = mandatoryKind === "habilidade_classe" ? !!classPowerName
-    : mandatoryKind === "grau_pericia" ? !!mandatorySkillId
-    : !!mandatoryAttrKey;
-  const milestone5Ready = !milestone5 || ((nonMaxSkills.length === 0 || !!milestoneSkillId) && (!hasPoderGeral || !!milestonePowerId));
-  const milestone10Ready = !milestone10 || !!milestoneAttrKey;
-
-  const canSubmit = isNewClass
-    ? !!classPowerName && !!multiclassAttrKey
-    : mandatoryReady && milestone5Ready && milestone10Ready;
+  const pending = isNewClass
+    ? (!cls ? "a nova classe" : !classPowerName ? "a habilidade inicial" : !multiclassAttrKey ? "o atributo que sobe" : null)
+    : mandatoryKind === "habilidade_classe" && !classPowerName ? "a habilidade de classe"
+    : mandatoryKind === "grau_pericia" && !mandatorySkillId ? "a perícia que sobe"
+    : mandatoryKind === "atributo" && !mandatoryAttrKey ? "o atributo que sobe"
+    : milestone5 && hasMilestoneSkill && !milestoneSkillId ? "mais uma perícia"
+    : milestone5 && hasPoderGeral && !milestonePowerId ? "o poder geral"
+    : milestone10 && !milestoneAttrKey ? "mais um atributo"
+    : null;
 
   async function submit() {
     setSaving(true);
@@ -286,7 +233,7 @@ export function LevelUpModal({ characterId, sheet, onClose, onDone }: Props) {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Erro ao subir de nível");
-      onDone();
+      setSummary(json.summary);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erro ao subir de nível");
     } finally {
@@ -294,251 +241,206 @@ export function LevelUpModal({ characterId, sheet, onClose, onDone }: Props) {
     }
   }
 
-  function skillDropdownOptions(pool: typeof SKILLS) {
-    return pool.map((s) => {
-      const grade: SkillGrade = skills[s.id] ?? "inexperiente";
-      const next = nextSkillGrade(grade);
-      return { value: s.id, label: `${s.name} — ${SKILL_GRADE_LABEL[grade]} → ${next ? SKILL_GRADE_LABEL[next] : "máximo"}`, disabled: !next };
-    });
+  // Atributo que sobe agora já vale na conta dos vitais, como no servidor.
+  const attrPicks = isNewClass ? [multiclassAttrKey] : [mandatoryKind === "atributo" ? mandatoryAttrKey : null, milestone10 ? milestoneAttrKey : null];
+  const attrAfter = (k: AttrKey) => sheet[k] + attrPicks.filter((x) => x === k).length;
+
+  const className = isBonus ? "Nível bônus" : cls?.name ?? "Nova classe";
+
+  if (summary) {
+    const ability = [...nextAbilities, ...newClassFirstAbilities].find((a) => a.name === classPowerName);
+    const power = milestone5 && !isNewClass && milestonePowerId ? GENERAL_POWER_BY_ID[milestonePowerId] : undefined;
+    const raised = isNewClass ? [] : [mandatoryKind === "grau_pericia" ? mandatorySkillId : null, milestone5 ? milestoneSkillId : null].filter(Boolean);
+    return (
+      <LevelUpDone
+        system="starwars"
+        kicker={isNewClass ? "Nova classe" : "Nível alcançado"}
+        value={String(summary.newLevel)}
+        title={isNewClass ? className : `Nível ${summary.newLevel}`}
+        gains={[
+          { label: "Vida", value: signed(summary.pvGain), tone: "hp" },
+          { label: "Energia da Força", value: signed(summary.peGain), tone: "energy" },
+          { label: "Pontos de Poder", value: signed(summary.ppGain), tone: "mind" },
+        ]}
+        onClose={onDone}
+      >
+        <ul className="lv-feats">
+          {ability && <LvFeature name={ability.name}>{ability.description}</LvFeature>}
+          {raised.length > 0 && <LvFeature name="Perícias que subiram">{raised.map((id) => SKILLS.find((s) => s.id === id)?.name).join(", ")}</LvFeature>}
+          {power && <LvFeature name={power.name}>{power.description}</LvFeature>}
+          {ATTR_KEYS.filter((k) => attrAfter(k) > sheet[k]).map((k) => <LvFeature key={k} name={ATTR_LABEL[k]}>{sheet[k]} → {attrAfter(k)}</LvFeature>)}
+        </ul>
+      </LevelUpDone>
+    );
   }
 
+  const vitals = cls ? levelUpGain(classId, attrAfter("vig"), attrAfter("sen"), toLevelInClass) : { pv: 0, pe: 0 };
+  const choosing = isNewClass && !cls;
+  const gains: LevelGain[] = [
+    { label: "Vida", value: choosing ? "—" : signed(vitals.pv), tone: "hp" },
+    { label: "Energia da Força", value: choosing ? "—" : signed(vitals.pe), tone: "energy" },
+    { label: "Pontos de Poder", value: choosing ? "—" : signed(isNewClass ? cls?.ppModifier ?? 0 : ppLevelUpGain(attrAfter("pre"))), tone: "mind" },
+  ];
+
   return (
-    <div role="presentation" style={{ position: "fixed", inset: 0, background: "rgba(2,4,8,0.78)", backdropFilter: "blur(3px)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 100, padding: 20 }} onClick={onClose}>
-      <div role="presentation" onClick={(e) => e.stopPropagation()} style={{ background: SW.panel, border: `1px solid ${SW.accentBord}`, boxShadow: `0 0 40px ${SW.glow}`, padding: 30, maxWidth: 560, width: "100%", maxHeight: "85vh", overflowY: "auto", display: "flex", flexDirection: "column", gap: 20 }}>
-        <div>
-          <p style={{ fontSize: "0.68rem", fontWeight: 800, color: SW.accentLight, letterSpacing: "0.14em", textTransform: "uppercase", marginBottom: 4 }}>
-            Progressão · Etapa {step + 1} de {STEP_LABEL.length} — {STEP_LABEL[step]}
-          </p>
-          <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1.3rem", fontWeight: 700, color: "var(--text)" }}>
-            Nível <span style={{ color: SW.textSubtle }}>{fromLevel}</span> → <span style={{ color: SW.accentBright }}>{toLevel}</span>
-          </h2>
+    <LevelUpShell
+      system="starwars"
+      kicker={`Subir de nível · ${className}`}
+      from={`Nível ${fromLevel}`}
+      to={String(toLevel)}
+      gains={gains}
+      pending={pending}
+      confirmLabel={isNewClass ? "Adicionar classe" : `Subir para o nível ${toLevel}`}
+      canConfirm={pending === null && !saving}
+      saving={saving}
+      error={error}
+      onConfirm={submit}
+      onClose={onClose}
+    >
+      <LvSection title="Classe que recebe o nível">
+        <div className="lv-chips">
+          {existingClassIds.map((cid) => {
+            const atCap = (classLevels[cid] ?? 0) >= CLASS_LEVEL_CAP;
+            return (
+              <LvChip
+                key={cid}
+                on={classId === cid}
+                disabled={atCap}
+                onClick={() => { setAddingClass(false); pickClass(cid); }}
+                tooltip={atCap ? `Esta classe já está no nível ${CLASS_LEVEL_CAP}, o máximo` : undefined}
+              >
+                {CLASS_BY_ID[cid]?.name} <small>nível {classLevels[cid]}</small>
+              </LvChip>
+            );
+          })}
+          <LvChip on={isBonus} onClick={() => { setAddingClass(false); pickClass(BONUS_LEVEL_ID); }}>Nível bônus</LvChip>
+          <LvChip on={addingClass} onClick={() => { setAddingClass(true); pickClass(""); }}><Icon name="plus" size={16} />Outra classe</LvChip>
         </div>
+        {isBonus && <p className="lv-note">Conta no nível total (até {MAX_LEVEL}), mas não é de nenhuma classe: sem Vida, Energia da Força nem habilidade de classe.</p>}
+      </LvSection>
 
-        {step === 0 && (
-          <div>
-            <FieldLabel>Classe que recebe este nível</FieldLabel>
-            <div style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap" }}>
-              {existingClassIds.map((cid) => {
-                const atCap = (classLevels[cid] ?? 0) >= CLASS_LEVEL_CAP;
-                return (
-                  <button key={cid} disabled={atCap} onClick={() => { pickClass(cid); setSpecialsOpen(false); }}
-                    title={atCap ? `Nível máximo por classe (${CLASS_LEVEL_CAP}) já atingido — escolha outra classe ou Bônus.` : undefined}
-                    style={{ padding: "8px 14px", border: `1px solid ${classId === cid ? SW.accentBord : "var(--border)"}`, background: classId === cid ? SW.accentDim : "rgba(255,255,255,0.02)", color: atCap ? SW.textSubtle : classId === cid ? SW.accentBright : "var(--text)", cursor: atCap ? "not-allowed" : "pointer", opacity: atCap ? 0.5 : 1, fontSize: "0.8rem", fontWeight: 700, borderRadius: 6 }}>
-                    {CLASS_BY_ID[cid]?.name} <span style={{ color: SW.textSubtle, fontWeight: 400 }}>nv. {classLevels[cid]}{atCap ? " (máx)" : ""}</span>
-                  </button>
-                );
-              })}
-              <button onClick={() => {
-                if (specialsOpen) { setSpecialsOpen(false); pickClass(existingClassIds.find((cid) => (classLevels[cid] ?? 0) < CLASS_LEVEL_CAP) ?? ""); }
-                else { setSpecialsOpen(true); pickClass(BONUS_LEVEL_ID); }
-              }}
-                title="Nível que conta pro total mas não pertence a nenhuma classe — sem PV/PE, sem habilidade de classe. Também é aqui que aparecem as classes Especiais (Caminho e Profecia)."
-                style={{ padding: "8px 14px", border: `1px dashed ${specialsOpen ? SW.gold : "var(--border)"}`, background: specialsOpen ? "rgba(201,148,31,0.14)" : "rgba(255,255,255,0.02)", color: specialsOpen ? SW.gold : "var(--text)", cursor: "pointer", fontSize: "0.8rem", fontWeight: 700, borderRadius: 6 }}>
-                Bônus <span style={{ color: SW.textSubtle, fontWeight: 400 }}>(sem classe)</span>
-              </button>
+      {addingClass && (
+        <>
+          <LvSection
+            title="Nova classe"
+            hint={freeWindow
+              ? "Neste nível a nova classe é livre."
+              : expertRequired > 0 ? `Pede ${expertRequired} perícias em grau Expert. Você tem ${expertCount}.` : undefined}
+          >
+            <div className="lv-grid lv-grid--scroll">
+              {newClassOptions.map((c) => (
+                <LvOption
+                  key={c.id}
+                  on={classId === c.id}
+                  disabled={c.disabled}
+                  onClick={() => pickClass(c.id)}
+                  name={c.name}
+                  tag={ARCHETYPE_LABEL[CLASS_BY_ID[c.id].archetype]}
+                  locked={c.disabled ? c.hint : undefined}
+                />
+              ))}
             </div>
+          </LvSection>
 
-            {!specialsOpen && newClassOptions.length > 0 && (
-              <div style={{ marginTop: 10 }}>
-                <p style={{ fontSize: "0.66rem", color: SW.textSubtle, letterSpacing: "0.06em", textTransform: "uppercase", fontWeight: 700, marginBottom: 6 }}>
-                  Multiclasse {freeWindow
-                    ? <span style={{ color: SW.gold }}>· janela grátis neste nível!</span>
-                    : <span style={{ color: canAddNewClass ? SW.textSubtle : SW.danger }}>· exige {expertRequired} Expert (você tem {expertCount})</span>}
-                </p>
-                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                  {newClassOptions.map((c) => (
-                    <button key={c.id} disabled={c.disabled} onClick={() => pickClass(c.id)}
-                      title={c.hint}
-                      style={{ padding: "8px 14px", border: `1px solid ${classId === c.id ? SW.accentBord : "var(--border)"}`, background: classId === c.id ? SW.accentDim : "rgba(255,255,255,0.02)", color: c.disabled ? SW.textSubtle : classId === c.id ? SW.accentBright : "var(--text)", cursor: c.disabled ? "not-allowed" : "pointer", opacity: c.disabled ? 0.5 : 1, fontSize: "0.8rem", fontWeight: 700, borderRadius: 6 }}>
-                      + {c.name} <span style={{ fontWeight: 400, color: SW.textSubtle }}>({c.hint})</span>
-                    </button>
-                  ))}
-                </div>
+          <LvSection
+            title="Caminho e profecia"
+            hint={pathReady ? undefined : `O Lado da Luz, O Equilíbrio e O Lado Negro abrem com nível ${PATH_CLASS_UNLOCK_LEVEL} em Padawan Jedi, Acólito Sith ou Andarilho da Força.`}
+          >
+            {specialOptions.length > 0 && (
+              <div className="lv-grid">
+                {specialOptions.map((c) => (
+                  <LvOption
+                    key={c.id}
+                    on={classId === c.id}
+                    disabled={c.disabled}
+                    onClick={() => pickClass(c.id)}
+                    name={c.name}
+                    tag="Especial"
+                    locked={c.disabled ? c.hint : undefined}
+                  />
+                ))}
               </div>
             )}
+            {lockedProphecyIds.map((id) => (
+              <form key={id} className="lv-secret" onSubmit={(e) => { e.preventDefault(); tryUnlockProphecy(id); }}>
+                <TextField
+                  label={`Senha de ${CLASS_BY_ID[id]?.name ?? id}`}
+                  value={passwordInputs[id] ?? ""}
+                  onChange={(e) => setPasswordInputs((p) => ({ ...p, [id]: e.target.value }))}
+                  error={passwordError[id] ?? undefined}
+                  autoComplete="off"
+                />
+                <Button type="submit" variant="secondary" icon="key">Revelar</Button>
+              </form>
+            ))}
+          </LvSection>
+        </>
+      )}
 
-            {specialsOpen && (
-              <div style={{ marginTop: 14, padding: "12px 14px", background: "rgba(201,148,31,0.05)", border: `1px solid ${SW.gold}44`, borderRadius: 8 }}>
-                <p style={{ fontSize: "0.66rem", color: SW.gold, letterSpacing: "0.06em", textTransform: "uppercase", fontWeight: 700, marginBottom: 8 }}>
-                  Especiais — Caminho e Profecia
-                </p>
+      {isNewClass && cls && (
+        <>
+          <LvSection title={`Habilidade inicial de ${cls.name}`} count={[classPowerName ? 1 : 0, 1]}>
+            <AbilityGrid abilities={newClassFirstAbilities} selected={classPowerName} onPick={setClassPowerName} />
+          </LvSection>
+          <LvSection title="Atributo que sobe" count={[multiclassAttrKey ? 1 : 0, 1]}>
+            <AttrGrid attrs={sheet} value={multiclassAttrKey} onPick={setMulticlassAttrKey} />
+          </LvSection>
+        </>
+      )}
 
-                {specialOptions.length > 0 && (
-                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: lockedProphecyIds.length > 0 ? 12 : 0 }}>
-                    {specialOptions.map((c) => {
-                      const button = (
-                        <button key={c.id} disabled={c.disabled} onClick={() => pickClass(c.id)}
-                          title={c.hint}
-                          style={{ padding: "8px 14px", border: `1px solid ${classId === c.id ? SW.gold : "var(--border)"}`, background: classId === c.id ? "rgba(201,148,31,0.14)" : "rgba(255,255,255,0.02)", color: c.disabled ? SW.textSubtle : classId === c.id ? SW.gold : "var(--text)", cursor: c.disabled ? "not-allowed" : "pointer", opacity: c.disabled ? 0.5 : 1, fontSize: "0.8rem", fontWeight: 700, borderRadius: 6 }}>
-                          + {c.name} <span style={{ fontWeight: 400, color: SW.textSubtle }}>({c.hint})</span>
-                        </button>
-                      );
-                      return justUnlocked[c.id] ? <AnimatedReveal key={c.id}>{button}</AnimatedReveal> : button;
-                    })}
-                  </div>
-                )}
+      {!isNewClass && mandatoryKind === "habilidade_classe" && (
+        <LvSection title="Habilidade de classe" count={[classPowerName ? 1 : 0, 1]} picked={classPowerName ?? undefined}>
+          <AbilityGrid abilities={nextAbilities} selected={classPowerName} onPick={setClassPowerName} />
+        </LvSection>
+      )}
+      {!isNewClass && mandatoryKind === "grau_pericia" && (
+        <LvSection title="Perícia que sobe de grau" count={[mandatorySkillId ? 1 : 0, 1]}>
+          <SkillChips
+            gradeOf={gradeNow}
+            selected={mandatorySkillId}
+            onPick={(id) => { setMandatorySkillId(id); if (id === milestoneSkillId) setMilestoneSkillId(null); }}
+          />
+        </LvSection>
+      )}
+      {!isNewClass && mandatoryKind === "atributo" && (
+        <LvSection title="Atributo que sobe" hint="Todas as perícias já estão no grau máximo, então sobe um atributo." count={[mandatoryAttrKey ? 1 : 0, 1]}>
+          <AttrGrid attrs={sheet} value={mandatoryAttrKey} onPick={setMandatoryAttrKey} />
+        </LvSection>
+      )}
 
-                {!pathReady && (
-                  <p style={{ fontSize: "0.72rem", color: SW.textSubtle, marginBottom: lockedProphecyIds.length > 0 ? 10 : 0 }}>
-                    O Lado da Luz, O Equilíbrio e O Lado Negro liberam com nível {PATH_CLASS_UNLOCK_LEVEL} em Padawan Jedi, Acólito Sith ou Andarilho da Força.
-                  </p>
-                )}
-
-                {lockedProphecyIds.length > 0 && (
-                  <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                    {lockedProphecyIds.map((id) => (
-                      <div key={id}>
-                        <div style={{ display: "flex", gap: 6 }}>
-                          <input
-                            value={passwordInputs[id] ?? ""}
-                            onChange={(e) => setPasswordInputs((p) => ({ ...p, [id]: e.target.value }))}
-                            onKeyDown={(e) => { if (e.key === "Enter") tryUnlockProphecy(id); }}
-                            placeholder={`Senha — ${CLASS_BY_ID[id]?.name ?? id}`}
-                            style={{ flex: 1, padding: "7px 10px", background: "rgba(255,255,255,0.02)", border: "1px solid var(--border)", color: "var(--text)", fontSize: "0.8rem", borderRadius: 6 }}
-                          />
-                          <button onClick={() => tryUnlockProphecy(id)} style={{ padding: "7px 14px", background: "rgba(201,148,31,0.12)", border: `1px solid ${SW.gold}66`, color: SW.gold, cursor: "pointer", fontSize: "0.78rem", fontWeight: 700, borderRadius: 6, whiteSpace: "nowrap" }}>
-                            Revelar
-                          </button>
-                        </div>
-                        {passwordError[id] && <p style={{ fontSize: "0.7rem", color: SW.danger, marginTop: 4 }}>{passwordError[id]}</p>}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {isNewClass && cls && (
-              <p style={{ fontSize: "0.76rem", color: SW.gold, marginTop: 8 }}>
-                Nova classe: {cls.name} ({ARCHETYPE_LABEL[cls.archetype]}) começa no nível 1 dela — ganha o PV/PE base da classe, a habilidade de nível 1 e +1 atributo. Evento isolado, ignora as regras normais de subida desse nível.
-              </p>
-            )}
-            {isBonus && (
-              <p style={{ fontSize: "0.76rem", color: SW.textSubtle, marginTop: 8 }}>
-                Nível Bônus: soma no nível total (até {MAX_LEVEL}), mas não pertence a nenhuma classe — sem PV/PE nem Habilidade de Classe, só PP e a evolução de perícia/atributo.
-              </p>
-            )}
+      {!isNewClass && milestone5 && hasMilestoneSkill && (
+        <LvSection title="Mais uma perícia" hint="Bônus dos níveis múltiplos de 5." count={[milestoneSkillId ? 1 : 0, 1]}>
+          <SkillChips gradeOf={gradeAfter} selected={milestoneSkillId} onPick={setMilestoneSkillId} />
+        </LvSection>
+      )}
+      {!isNewClass && milestone5 && hasPoderGeral && (
+        <LvSection
+          title="Poder geral"
+          hint="Bônus dos níveis múltiplos de 5."
+          count={[milestonePowerId ? 1 : 0, 1]}
+          picked={milestonePowerId ? GENERAL_POWER_BY_ID[milestonePowerId]?.name : undefined}
+        >
+          <div className="lv-grid lv-grid--scroll">
+            {GENERAL_POWERS.filter((p) => !existingGeneralPowers.includes(p.id)).map((p) => (
+              <LvOption
+                key={p.id}
+                on={milestonePowerId === p.id}
+                onClick={() => setMilestonePowerId(p.id)}
+                name={p.name}
+                tag={`${p.tier === "basico" ? "Básico" : "Avançado"} · ${p.cost} PP`}
+                note={p.prerequisite ? `Pré-requisito: ${p.prerequisite}` : undefined}
+              >
+                {p.description}
+              </LvOption>
+            ))}
           </div>
-        )}
-
-        {step === 1 && !isNewClass && (
-          <div>
-            <FieldLabel>O que sobe neste nível</FieldLabel>
-            <p style={{ fontSize: "0.78rem", color: SW.textMuted, marginTop: 8, marginBottom: 12 }}>
-              Todo nível sobe Vida, Energia da Força e Pontos de Poder.
-              {milestone5 && " Este também é múltiplo de 5."}
-              {milestone10 && " E múltiplo de 10."}
-            </p>
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              {!isBonus && <span style={{ padding: "8px 14px", background: SW.accentDim, border: `1px solid ${SW.accentBord}`, borderRadius: 6, color: SW.accentBright, fontSize: "0.82rem", fontWeight: 700 }}>Vida sobe {levelUpGain(classId, 0, 0, toLevelInClass).pv}+Vig</span>}
-              {!isBonus && <span style={{ padding: "8px 14px", background: SW.accentDim, border: `1px solid ${SW.accentBord}`, borderRadius: 6, color: SW.accentBright, fontSize: "0.82rem", fontWeight: 700 }}>Energia da Força sobe</span>}
-              <span style={{ padding: "8px 14px", background: "rgba(201,148,31,0.12)", border: `1px solid ${SW.gold}66`, borderRadius: 6, color: SW.gold, fontSize: "0.82rem", fontWeight: 700 }}>Pontos de Poder sobe</span>
-              {isBonus && <span style={{ fontSize: "0.78rem", color: SW.textSubtle }}>Nível Bônus: sem Vida/Energia da Força, só PP.</span>}
-            </div>
-          </div>
-        )}
-
-        {step === 2 && !isNewClass && (
-          <div>
-            <FieldLabel>Escolha obrigatória: {MANDATORY_LABEL[mandatoryKind]}</FieldLabel>
-            <div style={{ marginTop: 10 }}>
-              {mandatoryKind === "habilidade_classe" && (
-                <AbilityPicker abilities={nextAbilities} selected={classPowerName} onPick={setClassPowerName} />
-              )}
-              {mandatoryKind === "grau_pericia" && (
-                <Dropdown value={mandatorySkillId ?? ""} onChange={(v) => setMandatorySkillId(v || null)} options={skillDropdownOptions(SKILLS)} />
-              )}
-              {mandatoryKind === "atributo" && (
-                <>
-                  <p style={{ fontSize: "0.74rem", color: SW.textMuted, marginBottom: 8 }}>Nenhuma Habilidade de Classe nem perícia disponível neste nível (todas em grau Mestre) — sobra atributo.</p>
-                  <AttrGrid value={mandatoryAttrKey} onPick={setMandatoryAttrKey} />
-                </>
-              )}
-            </div>
-          </div>
-        )}
-
-        {step === 3 && !isNewClass && milestone5 && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-            <div>
-              <FieldLabel>Múltiplo de 5 — mais uma Perícia</FieldLabel>
-              <div style={{ marginTop: 10 }}>
-                {nonMaxSkills.length > 0
-                  ? <Dropdown value={milestoneSkillId ?? ""} onChange={(v) => setMilestoneSkillId(v || null)} options={skillDropdownOptions(SKILLS)} />
-                  : <p style={{ fontSize: "0.76rem", color: SW.textSubtle }}>Todas as perícias já estão no grau máximo.</p>}
-              </div>
-            </div>
-            <div>
-              <FieldLabel>Múltiplo de 5 — Poder Geral</FieldLabel>
-              <div style={{ marginTop: 10 }}>
-                {hasPoderGeral
-                  ? <PowerPicker selected={milestonePowerId} onPick={setMilestonePowerId} existingGeneralPowers={existingGeneralPowers} />
-                  : <p style={{ fontSize: "0.76rem", color: SW.textSubtle }}>Todos os 50 Poderes Gerais já foram aprendidos.</p>}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {step === 4 && !isNewClass && milestone10 && (
-          <div>
-            <FieldLabel>Múltiplo de 10 — mais +1 Atributo</FieldLabel>
-            <div style={{ marginTop: 10 }}>
-              <AttrGrid value={milestoneAttrKey} onPick={setMilestoneAttrKey} />
-            </div>
-          </div>
-        )}
-
-        {step === LAST_STEP && (
-          <div>
-            {isNewClass ? (
-              <>
-                <FieldLabel>Habilidade de nível 1 — {cls?.name}</FieldLabel>
-                <AbilityPicker abilities={newClassFirstAbilities} selected={classPowerName} onPick={setClassPowerName} />
-                <FieldLabel>+1 Atributo (bônus de multiclasse)</FieldLabel>
-                <div style={{ marginTop: 10 }}>
-                  <AttrGrid value={multiclassAttrKey} onPick={setMulticlassAttrKey} />
-                </div>
-              </>
-            ) : (
-              <>
-                <FieldLabel>Resumo</FieldLabel>
-                <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 6, fontSize: "0.82rem", color: "var(--text)" }}>
-                  <p>Classe: <strong>{isBonus ? "Bônus (sem classe)" : cls?.name}</strong></p>
-                  <p>Sobe: {[!isBonus && "Vida", !isBonus && "Energia da Força", "Pontos de Poder"].filter(Boolean).join(", ")}</p>
-                  <p>{MANDATORY_LABEL[mandatoryKind]}: {
-                    mandatoryKind === "habilidade_classe" ? classPowerName ?? "—"
-                    : mandatoryKind === "grau_pericia" ? SKILLS.find((s) => s.id === mandatorySkillId)?.name ?? "—"
-                    : mandatoryAttrKey ? ATTR_LABEL[mandatoryAttrKey] : "—"
-                  }</p>
-                  {milestone5 && (
-                    <p>Múltiplo de 5: {SKILLS.find((s) => s.id === milestoneSkillId)?.name ?? "—"} + {GENERAL_POWER_BY_ID[milestonePowerId ?? ""]?.name ?? "—"}</p>
-                  )}
-                  {milestone10 && (
-                    <p>Múltiplo de 10: {milestoneAttrKey ? ATTR_LABEL[milestoneAttrKey] : "—"}</p>
-                  )}
-                </div>
-              </>
-            )}
-          </div>
-        )}
-
-        {error && <p style={{ fontSize: "0.78rem", color: SW.danger }}>{error}</p>}
-
-        <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
-          <button onClick={step === 0 ? onClose : goBack} style={{ padding: "9px 18px", background: "rgba(255,255,255,0.02)", border: "1px solid var(--border)", color: "var(--text)", cursor: "pointer", fontSize: "0.84rem", borderRadius: 6 }}>
-            {step === 0 ? "Cancelar" : "← Voltar"}
-          </button>
-          {step < LAST_STEP ? (
-            <button onClick={goNext} style={{ padding: "9px 22px", background: `linear-gradient(135deg, ${SW.accentLight} 0%, ${SW.accent} 100%)`, border: "none", color: "#04070c", fontWeight: 800, cursor: "pointer", fontSize: "0.84rem", borderRadius: 6, boxShadow: `0 0 18px ${SW.glow}` }}>
-              Próximo →
-            </button>
-          ) : (
-            <button onClick={submit} disabled={saving || !canSubmit} style={{ padding: "9px 22px", background: `linear-gradient(135deg, ${SW.accentLight} 0%, ${SW.accent} 100%)`, border: "none", color: "#04070c", fontWeight: 800, cursor: saving ? "wait" : "pointer", fontSize: "0.84rem", borderRadius: 6, boxShadow: `0 0 18px ${SW.glow}`, opacity: canSubmit ? 1 : 0.5 }}>
-              {saving ? "Salvando…" : "Confirmar"}
-            </button>
-          )}
-        </div>
-      </div>
-    </div>
+        </LvSection>
+      )}
+      {!isNewClass && milestone10 && (
+        <LvSection title="Mais um atributo" hint="Bônus dos níveis múltiplos de 10." count={[milestoneAttrKey ? 1 : 0, 1]}>
+          <AttrGrid attrs={sheet} value={milestoneAttrKey} onPick={setMilestoneAttrKey} />
+        </LvSection>
+      )}
+    </LevelUpShell>
   );
 }

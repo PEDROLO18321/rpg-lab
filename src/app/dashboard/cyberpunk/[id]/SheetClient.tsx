@@ -5,7 +5,7 @@ import { DashboardNav } from "@/components/dashboard/DashboardNav";
 import { ExportJsonButton } from "@/components/dashboard/ExportJsonButton";
 import { RollToast, type DiceFxRoll } from "@/components/three/DiceRollFx";
 import { PLAY_THEME } from "@/components/play/theme";
-import { SheetHeader, type SheetTab } from "@/components/sheet/SheetHeader";
+import { SheetHeader, SheetProgressBtn, type SheetTab } from "@/components/sheet/SheetHeader";
 import type { DiceResult } from "@/components/play/DicePanel";
 import { getRole } from "@/lib/cyberpunk/data";
 import { rollCheck, beatsDv } from "@/lib/cyberpunk/rules";
@@ -14,6 +14,7 @@ import { parseJsonField } from "@/lib/characterTransfer";
 import "../cyberpunk-responsive.css";
 import { CP } from "../ui";
 import type { RollEntry, RollOpts, SheetState, TabProps } from "./sheetModel";
+import { ImproveModal } from "./ImproveModal";
 import { FichaTab } from "./tabs/FichaTab";
 import { SkillsTab } from "./tabs/SkillsTab";
 import { CombatTab } from "./tabs/CombatTab";
@@ -71,6 +72,7 @@ function initialState(c: Props["character"]): SheetState {
 export function SheetClient({ character }: Props) {
   const [sh, setSh] = useState<SheetState>(() => initialState(character));
   const [tab, setTab] = useState("ficha");
+  const [improving, setImproving] = useState(false);
   const [log, setLog] = useState<RollEntry[]>([]);
   const [fx, setFx] = useState<DiceFxRoll | null>(null);
   const [save, setSave] = useState<{ state: "idle" | "saving" | "saved" | "error"; msg?: string }>({ state: "idle" });
@@ -199,6 +201,9 @@ export function SheetClient({ character }: Props) {
           mode={activeTab}
           onMode={setTab}
           tabs={tabs}
+          progression={activeTab === "ficha" || activeTab === "pericias" ? (
+            <SheetProgressBtn onClick={() => setImproving(true)}>Evoluir</SheetProgressBtn>
+          ) : undefined}
           status={
             <span role="status" style={{ fontSize: "0.74rem", color: save.state === "error" ? CP.danger : "var(--accent-light)" }}>
               {save.state === "saving" ? "Salvando…" : save.state === "saved" ? "Salvo" : save.state === "error" ? save.msg : ""}
@@ -231,6 +236,8 @@ export function SheetClient({ character }: Props) {
         {activeTab === "notas" && <NotesTab {...tabProps} />}
         {activeTab === "editar" && <EditTab {...tabProps} />}
       </main>
+
+      {improving && <ImproveModal sh={sh} patch={patch} onClose={() => setImproving(false)} />}
 
       <RollToast roll={fx} color={PLAY_THEME.cyberpunk.accent} edgeColor={PLAY_THEME.cyberpunk.accentLight} emissive={PLAY_THEME.cyberpunk.dieEmissive} />
     </div>

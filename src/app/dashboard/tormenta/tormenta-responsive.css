@@ -5,15 +5,9 @@
    Call of Cthulhu systems. */
 
 @media (max-width: 640px) {
-  /* LevelUpModal.tsx / Bestiary.tsx / NpcCreator.tsx — 6-attribute grids
+  /* Bestiary.tsx / NpcCreator.tsx — 6-attribute grids
      (FOR/DES/CON/INT/SAB/CAR pickers and displays) */
   .tm-attr-grid-6 { grid-template-columns: repeat(3, 1fr) !important; }
-
-  /* LevelUpModal.tsx — PV/PM/Defesa delta cards */
-  .tm-delta-grid {
-    gap: 6px !important;
-    padding: 8px 4px !important;
-  }
 
   /* Bestiary.tsx / NpcCreator.tsx — new attack row (name / bonus / dano) */
   .tm-npc-attack-grid { grid-template-columns: 1fr !important; }

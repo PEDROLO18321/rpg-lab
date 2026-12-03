@@ -26,7 +26,7 @@ import { SheetSection } from "@/components/sheet/SheetSection";
 import { SheetSaveBar } from "@/components/sheet/SheetSaveBar";
 import type { PlayRollEntry, RollTone } from "@/components/play/types";
 import { parseJsonField } from "@/lib/characterTransfer";
-import { useEscapeKey } from "@/lib/useEscapeKey";
+import { LevelUpDone, LevelUpShell, LvFeature, LvSection } from "@/components/levelup/LevelUpShell";
 import "../cthulhu-responsive.css";
 
 const ACCENT       = "#7d9c3e";
@@ -109,7 +109,6 @@ export function SheetClient({ character }: Props) {
   const [saving,   setSaving]   = useState(false);
   const [saved,    setSaved]    = useState(false);
   const [devOpen,  setDevOpen]  = useState(false);
-  useEscapeKey(devOpen, () => setDevOpen(false));
   const [devResults, setDevResults] = useState<DevResult[] | null>(null);
 
   const [portrait,       setPortrait]       = useState<string | null>(character.portraitUrl ?? null);
@@ -1267,64 +1266,51 @@ export function SheetClient({ character }: Props) {
         )}
       </main>
 
-      {devOpen && (
-        <div role="presentation"
-          onClick={() => setDevOpen(false)}
-          style={{ position: "fixed", inset: 0, zIndex: 80, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}
+      {devOpen && devResults === null && (
+        <LevelUpShell
+          system="cthulhu"
+          kicker="Entre uma sessão e outra"
+          title="Fase de desenvolvimento"
+          icon="trendingUp"
+          pending={marked.length === 0 ? "marcar na ficha as perícias usadas com sucesso" : null}
+          confirmLabel="Rolar desenvolvimento"
+          canConfirm={marked.length > 0}
+          onConfirm={runDevelopment}
+          onClose={() => setDevOpen(false)}
         >
-          <div
-            role="presentation"
-            onClick={(e) => e.stopPropagation()}
-            style={{ width: 460, maxWidth: "100%", maxHeight: "85vh", overflowY: "auto", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)" }}
-          >
-            <div style={{ padding: "14px 20px", borderBottom: "1px solid var(--border)", background: "var(--surface-2)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <span style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "0.95rem", fontWeight: 700, color: "var(--text)" }}>Fase de Desenvolvimento</span>
-              <button onClick={() => setDevOpen(false)} style={{ background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer", fontSize: "1.1rem" }}>×</button>
-            </div>
-            <div style={{ padding: "16px 20px" }}>
-              {devResults === null ? (
-                <>
-                  <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", lineHeight: 1.6, marginTop: 0 }}>
-                    Para cada perícia marcada como usada, rola-se 1D100. Se o resultado for <b>maior</b> que o valor atual, ela sobe <b>1D10</b> pontos (máx. 99).
-                  </p>
-                  {marked.length === 0 ? (
-                    <p style={{ fontSize: "0.82rem", color: "var(--text-subtle)" }}>Nenhuma perícia marcada. Marque ◻ as perícias usadas com sucesso durante o jogo.</p>
-                  ) : (
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 14 }}>
-                      {marked.map((id) => {
-                        const sk = SKILLS.find((x) => x.id === id);
-                        return <span key={id} style={{ fontSize: "0.74rem", padding: "3px 10px", background: ACCENT_DIM, border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-full)", color: ACCENT_LIGHT }}>{sk?.name ?? id}</span>;
-                      })}
-                    </div>
-                  )}
-                  <button
-                    onClick={runDevelopment}
-                    disabled={marked.length === 0}
-                    style={{ ...pillBtn, width: "100%", padding: "10px", background: marked.length ? ACCENT : "var(--surface-2)", color: marked.length ? "#06090f" : "var(--text-subtle)", border: "none", cursor: marked.length ? "pointer" : "default" }}
-                  >
-                    <Icon name="dice" size={16} className="sheet-ic" />Rolar Desenvolvimento
-                  </button>
-                </>
-              ) : (
-                <>
-                  <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 14 }}>
-                    {devResults.map((r) => (
-                      <div key={r.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "8px 10px", background: r.improved ? ACCENT_DIM : "var(--surface-2)", border: `1px solid ${r.improved ? ACCENT_BORD : "var(--border)"}`, borderRadius: "var(--radius)" }}>
-                        <span style={{ fontSize: "0.8rem", color: "var(--text)" }}>{r.name}</span>
-                        <span style={{ fontSize: "0.74rem", color: "var(--text-muted)" }}>
-                          rolou {r.roll} vs {r.from}% · {r.improved ? <b style={{ color: ACCENT_LIGHT }}>+{r.gain} → {r.to}%</b> : <span style={{ color: "var(--text-subtle)" }}>sem ganho</span>}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                  <button onClick={() => setDevOpen(false)} style={{ ...pillBtn, width: "100%", padding: "10px", background: ACCENT, color: "#06090f", border: "none" }}>
-                    Concluir
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
+          <p className="lv-note">Cada perícia marcada rola <b>1d100</b>. Se passar do valor atual, ela sobe <b>1d10</b> pontos.</p>
+          {marked.length > 0 && (
+            <LvSection title={marked.length === 1 ? "1 perícia marcada" : `${marked.length} perícias marcadas`}>
+              <ul className="lv-feats">
+                {marked.map((id) => {
+                  const sk = SKILLS.find((x) => x.id === id);
+                  if (!sk) return null;
+                  const value = getSkillBase(sk, attrs.edu, attrs.des) + (skillPoints[id] ?? 0);
+                  return <LvFeature key={id} name={sk.name}>Hoje {value}%</LvFeature>;
+                })}
+              </ul>
+            </LvSection>
+          )}
+        </LevelUpShell>
+      )}
+      {devOpen && devResults !== null && (
+        <LevelUpDone
+          system="cthulhu"
+          kicker="Fase de desenvolvimento"
+          icon="trendingUp"
+          title={devResults.some((r) => r.improved)
+            ? `${devResults.filter((r) => r.improved).length} de ${devResults.length} ${devResults.length === 1 ? "perícia subiu" : "perícias subiram"}`
+            : "Nada subiu desta vez"}
+          onClose={() => setDevOpen(false)}
+        >
+          <ul className="lv-feats">
+            {devResults.map((r) => (
+              <LvFeature key={r.id} name={r.name} muted={!r.improved}>
+                {r.improved ? `${r.from}% → ${r.to}% (+${r.gain}). ` : `Continua em ${r.from}%. `}Saiu {r.roll} no dado.
+              </LvFeature>
+            ))}
+          </ul>
+        </LevelUpDone>
       )}
 
       {mode !== "jogar" && <RollPanel log={log} onClear={() => setLog([])} />}

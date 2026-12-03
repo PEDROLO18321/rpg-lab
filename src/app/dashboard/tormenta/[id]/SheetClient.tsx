@@ -63,6 +63,14 @@ export function SheetClient({ character, labels }: { character: AnyChar; labels:
   const [saving, setSaving] = useState(false);
   const [levelingUp, setLevelingUp] = useState(false);
 
+  // Subir de nível traz um `sheet` novo do servidor: PV e PM acompanham sem F5.
+  const [syncedSheet, setSyncedSheet] = useState(sheet);
+  if (syncedSheet !== sheet) {
+    setSyncedSheet(sheet);
+    setPv({ cur: sheet.pvCurrent, max: sheet.pvMax, temp: sheet.pvTemp });
+    setPm({ cur: sheet.pmCurrent, max: sheet.pmMax, temp: sheet.pmTemp });
+  }
+
   // Estado alterável em mesa (modo Jogar) — a ficha lê os mesmos valores.
   const [conditions, setConditions] = useState<string[]>(() => parse<string[]>(sheet.conditions, []));
   const [money, setMoney] = useState<number>(sheet.money);

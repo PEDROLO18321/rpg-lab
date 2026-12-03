@@ -117,10 +117,17 @@ export function SheetClient({ character }: { character: AnyChar }) {
   const [pv,     setPv]     = useState({ cur: sheet.pvCurrent,  max: sheet.pvMax,  temp: sheet.pvTemp  });
   const [pe,     setPe]     = useState({ cur: sheet.peCurrent,  max: sheet.peMax,  temp: sheet.peTemp  });
   const [san,    setSan]    = useState({ cur: sheet.sanCurrent, max: sheet.sanMax, temp: sheet.sanTemp });
-  const [skills] = useState<Record<string, TrainDegree>>(
-    parse(sheet.skills, {} as Record<string, TrainDegree>)
-  );
+  const skills = parse(sheet.skills, {} as Record<string, TrainDegree>);
   const [notes, setNotes]   = useState<string>(sheet.notes ?? "");
+
+  // Subir NEX traz um `sheet` novo do servidor: PV, PE e SAN acompanham sem F5.
+  const [syncedSheet, setSyncedSheet] = useState(sheet);
+  if (syncedSheet !== sheet) {
+    setSyncedSheet(sheet);
+    setPv({ cur: sheet.pvCurrent, max: sheet.pvMax, temp: sheet.pvTemp });
+    setPe({ cur: sheet.peCurrent, max: sheet.peMax, temp: sheet.peTemp });
+    setSan({ cur: sheet.sanCurrent, max: sheet.sanMax, temp: sheet.sanTemp });
+  }
 
   // ── Atributo-base escolhido por perícia (persistido em localStorage) ──────────
   const [skillAttr, setSkillAttr] = useState<Record<string, AttrKey>>(() => {
@@ -288,7 +295,9 @@ export function SheetClient({ character }: { character: AnyChar }) {
           }
         />
 
-        {showLevelUp && <LevelUpModal character={character} onClose={() => setShowLevelUp(false)} />}
+        {showLevelUp && (
+          <LevelUpModal character={character} current={{ pv: pv.cur, pe: pe.cur, san: san.cur }} onClose={() => setShowLevelUp(false)} />
+        )}
 
         {mode === "ficha" && (
           <ViewMode

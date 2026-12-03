@@ -1,7 +1,6 @@
 "use client";
 
-import "../tormenta-responsive.css";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ATTR_KEYS, ATTR_ABBR, ATTR_LABEL, type AttrKey, type TormentaAttrs } from "@/lib/tormenta/data";
 import { CLASS_BY_ID } from "@/lib/tormenta/classes";
@@ -11,16 +10,13 @@ import {
   nextAttributeIncreaseAmount, type ChosenPower,
 } from "@/lib/tormenta/leveling";
 import { parseJsonField } from "@/lib/characterTransfer";
-import { useEscapeKey } from "@/lib/useEscapeKey";
+import {
+  LevelUpDone, LevelUpShell, LvAttr, LvChip, LvFeature, LvOption, LvSection, type LevelGain,
+} from "@/components/levelup/LevelUpShell";
 import { getAvailablePowers, getFeaturesAtLevel, type PowerCategory } from "@/lib/tormenta/powers/registry";
 import { computeTormentaDefense } from "@/lib/tormenta/items";
 import { maxSpellCircle } from "@/lib/tormenta/spells";
 import { equippedArmor, findPower, learnableSpells, unmetRequirements } from "@/lib/tormenta/sheetRules";
-
-const ACCENT       = "#a01818";
-const ACCENT_LIGHT = "#d56c6c";
-const ACCENT_DIM   = "rgba(160,24,24,0.12)";
-const ACCENT_BORD  = "rgba(160,24,24,0.35)";
 
 const CATEGORY_LABEL: Record<PowerCategory | "todos", string> = {
   todos: "Todos", classe: "De Classe", combate: "Combate", destino: "Destino",
@@ -46,29 +42,18 @@ export function LevelUpModal({ character, onClose }: { character: AnyChar; onClo
   const [spellPicks, setSpellPicks] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
 
   const existingPowers: ChosenPower[] = parse(sheet.powers, []);
   const spellsKnown: string[] = parse(sheet.spellsKnown, []);
   const schoolsChosen: string[] = parse(sheet.schoolsChosen, []);
   const equipment: string[] = parse(sheet.equipment, []);
 
-  // Precisa ficar acima do `return` de nível máximo: hooks têm de rodar em toda
-  // renderização, na mesma ordem. O caso `plan === null` é tratado aqui dentro.
-  const eligibleSpells = useMemo(() => {
-    if (!plan || plan.spellsGained === 0) return [];
-    // Tradição da classe + universais, até o círculo do novo nível.
-    return learnableSpells(cls.id, plan.toLevel, schoolsChosen, spellsKnown);
-  }, [cls, plan, schoolsChosen, spellsKnown]);
+  // No 20º nível a ficha nem mostra o botão.
+  if (!plan) return null;
 
-  if (!plan) {
-    return (
-      <Overlay onClose={onClose}>
-        <h2 style={titleStyle}>Nível máximo</h2>
-        <p style={{ color: "var(--text-muted)", fontSize: "0.86rem" }}>Este herói já alcançou o 20º nível — o auge do poder em Arton.</p>
-        <button onClick={onClose} style={primaryBtn}>Fechar</button>
-      </Overlay>
-    );
-  }
+  // Tradição da classe + universais, até o círculo do novo nível.
+  const eligibleSpells = plan.spellsGained > 0 ? learnableSpells(cls.id, plan.toLevel, schoolsChosen, spellsKnown) : [];
 
   const currentAttrs: TormentaAttrs = { for: sheet.forca, des: sheet.des, con: sheet.con, int: sheet.int, sab: sheet.sab, car: sheet.car };
   const available = getAvailablePowers(cls.id);
@@ -112,9 +97,11 @@ export function LevelUpModal({ character, onClose }: { character: AnyChar; onClo
     return repeatable || !ownedIds.has(p.id);
   });
 
+  const attrPending = isAttrIncrease && !attrKey;
   const powerOK = !!chosenPower && unmetOf(chosenPower).length === 0 && (!isAttrIncrease || (!!attrKey && canIncreaseAttribute(existingPowers, attrKey, plan.toLevel)));
   const spellsOK = spellPicks.length === plan.spellsGained;
   const canConfirm = powerOK && spellsOK && !saving;
+  const pending = !chosenPower ? "escolher um poder" : attrPending ? "o atributo que sobe" : !spellsOK ? "escolher as magias" : null;
 
   async function confirm() {
     if (!chosenPower) return;
@@ -130,189 +117,153 @@ export function LevelUpModal({ character, onClose }: { character: AnyChar; onClo
         const j = await res.json().catch(() => ({}));
         throw new Error(j.error ?? "Erro ao salvar.");
       }
-      router.refresh();
-      onClose();
+      setDone(true);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Erro ao salvar.");
       setSaving(false);
     }
   }
 
+  const delta = (n: number) => (n === 0 ? undefined : `${n > 0 ? "+" : "−"}${Math.abs(n)}`);
+  const gains: LevelGain[] = [
+    { label: "Pontos de Vida", value: newPvMax, delta: delta(dPv), tone: "hp" },
+    { label: "Pontos de Mana", value: newPmMax, delta: delta(dPm), tone: "energy" },
+    { label: "Defesa", value: newDefense, delta: delta(dDefense) },
+  ];
+  const automatic = (
+    <>
+      {plan.circleUnlocked && <LvFeature name={`${plan.circleUnlocked}º círculo`}>Você já pode aprender e lançar magias deste círculo.</LvFeature>}
+      {fixedFeatures.map((f) => <LvFeature key={f.name} name={f.name}>{f.description}</LvFeature>)}
+    </>
+  );
+  const hasAutomatic = !!plan.circleUnlocked || fixedFeatures.length > 0;
+
+  if (done && chosenPower) {
+    return (
+      <LevelUpDone
+        system="tormenta"
+        kicker="Nível alcançado"
+        value={String(plan.toLevel)}
+        title={`${cls.name} de ${plan.toLevel}º nível`}
+        gains={gains}
+        onClose={() => { onClose(); router.refresh(); }}
+      >
+        <ul className="lv-feats">
+          <LvFeature name={chosenPower.name}>
+            {isAttrIncrease && attrKey ? `${ATTR_LABEL[attrKey]} ${currentAttrs[attrKey]} → ${newAttrs[attrKey]}` : chosenPower.description}
+          </LvFeature>
+          {spellPicks.length > 0 && (
+            <LvFeature name="Magias aprendidas">{eligibleSpells.filter((sp) => spellPicks.includes(sp.id)).map((sp) => sp.name).join(", ")}</LvFeature>
+          )}
+          {automatic}
+        </ul>
+      </LevelUpDone>
+    );
+  }
+
   return (
-    <Overlay onClose={onClose}>
-      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-        <h2 style={titleStyle}>Subir de Nível · {cls.name}</h2>
-        <span style={{ fontSize: "1.1rem", fontWeight: 800, color: ACCENT_LIGHT, fontFamily: "var(--font-cinzel), serif" }}>
-          {plan.fromLevel}º → {plan.toLevel}º
-        </span>
-      </div>
-
-      <div className="tm-delta-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10 }}>
-        <Delta label="PV" value={newPvMax} delta={dPv} color="#c03030" />
-        <Delta label="PM" value={newPmMax} delta={dPm} color={ACCENT} />
-        <Delta label="Defesa" value={newDefense} delta={dDefense} color="#c9941f" />
-      </div>
-
-      {fixedFeatures.length > 0 && (
-        <Group label="Características automáticas deste nível" hint="Concedidas automaticamente, sem escolha.">
-          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-            {fixedFeatures.map((f) => (
-              <div key={f.name} style={{ ...cardBtn(true), cursor: "default" }}>
-                <p style={{ fontSize: "0.84rem", fontWeight: 700, color: ACCENT_LIGHT }}>{f.name}</p>
-                <p style={{ fontSize: "0.74rem", color: "var(--text-muted)", lineHeight: 1.5, marginTop: 3 }}>{f.description}</p>
-              </div>
-            ))}
-          </div>
-        </Group>
+    <LevelUpShell
+      system="tormenta"
+      kicker={`Subir de nível · ${cls.name}`}
+      from={`Nível ${plan.fromLevel}`}
+      to={String(plan.toLevel)}
+      gains={gains}
+      pending={pending}
+      confirmLabel={`Subir para o nível ${plan.toLevel}`}
+      canConfirm={canConfirm}
+      saving={saving}
+      error={error}
+      onConfirm={confirm}
+      onClose={onClose}
+    >
+      {hasAutomatic && (
+        <LvSection title="Você já ganha">
+          <ul className="lv-feats">{automatic}</ul>
+        </LvSection>
       )}
 
-      {plan.circleUnlocked && (
-        <p style={{ fontSize: "0.8rem", color: ACCENT_LIGHT, background: ACCENT_DIM, border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius)", padding: "8px 12px" }}>
-          {plan.circleUnlocked}º círculo de magia desbloqueado!
-        </p>
-      )}
-
-      <Group label="Escolha de Poder" hint='Um poder da sua classe ou "Poder Geral" (Combate/Destino/Magia/Tormenta/Concedido) — você pode sempre trocar um poder de classe por um geral.'>
-        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 4 }}>
+      <LvSection
+        title="Escolha um poder"
+        hint="Da sua classe ou um poder geral: combate, destino, magia, Tormenta ou concedido."
+        count={[chosenPower ? 1 : 0, 1]}
+        picked={chosenPower?.name}
+      >
+        <div className="lv-chips">
           {categories.map((c) => (
-            <FilterChip key={c} label={CATEGORY_LABEL[c]} on={category === c} onClick={() => setCategory(c)} />
+            <LvChip key={c} on={category === c} onClick={() => setCategory(c)}>{CATEGORY_LABEL[c]}</LvChip>
           ))}
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(240px, 100%), 1fr))", gap: 8, maxHeight: 300, overflowY: "auto" }}>
-          {visiblePowers.map((p) => {
-            const on = powerId === p.id;
-            const unmet = unmetOf(p);
-            const locked = unmet.length > 0;
-            return (
-              <button key={p.id} disabled={locked} onClick={() => { setPowerId(p.id); if (p.special !== "attribute-increase") setAttrKey(null); }}
-                style={{ ...cardBtn(on), minWidth: 0, opacity: locked ? 0.5 : 1, cursor: locked ? "not-allowed" : "pointer" }}>
-                <p style={{ fontSize: "0.82rem", fontWeight: 700, color: on ? ACCENT_LIGHT : "var(--text)" }}>{p.name}</p>
-                {p.prerequisite !== "—" && <p style={{ fontSize: "0.64rem", color: "#c9941f", marginTop: 2 }}>Pré-req: {p.prerequisite}</p>}
-                {locked && <p style={{ fontSize: "0.64rem", color: "#ff8a8a", marginTop: 2 }}>Falta: {unmet.join(", ")}</p>}
-                <p style={{ fontSize: "0.7rem", color: "var(--text-subtle)", lineHeight: 1.45, marginTop: 3 }}>{p.description}</p>
-              </button>
-            );
-          })}
-          {visiblePowers.length === 0 && <p style={{ fontSize: "0.78rem", color: "var(--text-subtle)", fontStyle: "italic" }}>Nenhum poder nesta categoria.</p>}
-        </div>
-      </Group>
-
-      {isAttrIncrease && (
-        <Group label={`Atributo (+${attrAmount ?? 1})`} hint={`Escolha o atributo que recebe +1. Cada atributo só pode ser aumentado uma vez por patamar (este é o ${patamar}º).`}>
-          <div className="tm-attr-grid-6" style={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: 8 }}>
-            {ATTR_KEYS.map((k) => {
-              const on = attrKey === k;
-              const amt = nextAttributeIncreaseAmount(existingPowers, k);
-              const allowed = canIncreaseAttribute(existingPowers, k, plan.toLevel);
+        {visiblePowers.length === 0 ? <p className="lv-note">Nenhum poder nesta categoria.</p> : (
+          <div className="lv-grid lv-grid--scroll">
+            {visiblePowers.map((p) => {
+              const unmet = unmetOf(p);
               return (
-                <button key={k} disabled={!allowed} onClick={() => setAttrKey(k)}
-                  title={allowed ? undefined : `${ATTR_LABEL[k]} já aumentada neste patamar`}
-                  style={{ ...cardBtn(on), textAlign: "center", minWidth: 0, opacity: allowed ? 1 : 0.4, cursor: allowed ? "pointer" : "not-allowed" }}>
-                  <p style={{ fontSize: "0.62rem", color: "var(--text-subtle)", fontWeight: 700 }}>{ATTR_ABBR[k]}</p>
-                  <p style={{ fontSize: "1.1rem", fontWeight: 800, color: on ? ACCENT_LIGHT : "var(--text)", fontFamily: "var(--font-cinzel), serif" }}>
-                    {currentAttrs[k]}{on ? `→${currentAttrs[k] + amt}` : ""}
-                  </p>
-                  <p style={{ fontSize: "0.56rem", color: "var(--text-subtle)" }}>{ATTR_LABEL[k]} (+{amt})</p>
-                </button>
+                <LvOption
+                  key={p.id}
+                  on={powerId === p.id}
+                  disabled={unmet.length > 0}
+                  onClick={() => { setPowerId(p.id); if (p.special !== "attribute-increase") setAttrKey(null); }}
+                  name={p.name}
+                  note={p.prerequisite !== "—" ? `Pré-requisito: ${p.prerequisite}` : undefined}
+                  locked={unmet.length > 0 ? `Falta: ${unmet.join(", ")}` : undefined}
+                >
+                  {p.description}
+                </LvOption>
               );
             })}
           </div>
-        </Group>
+        )}
+      </LvSection>
+
+      {isAttrIncrease && (
+        <LvSection title="Atributo que sobe" hint={`Cada atributo sobe uma vez por patamar (este é o ${patamar}º).`} count={[attrKey ? 1 : 0, 1]}>
+          <div className="lv-attrs">
+            {ATTR_KEYS.map((k) => {
+              const allowed = canIncreaseAttribute(existingPowers, k, plan.toLevel);
+              return (
+                <LvAttr
+                  key={k}
+                  on={attrKey === k}
+                  disabled={!allowed}
+                  onClick={() => setAttrKey(k)}
+                  abbr={ATTR_ABBR[k]}
+                  name={ATTR_LABEL[k]}
+                  value={currentAttrs[k]}
+                  next={currentAttrs[k] + nextAttributeIncreaseAmount(existingPowers, k)}
+                  tooltip={allowed ? undefined : `${ATTR_LABEL[k]} já subiu neste patamar`}
+                />
+              );
+            })}
+          </div>
+        </LvSection>
       )}
 
       {plan.spellsGained > 0 && (
-        <Group label={`Magias Novas (${spellPicks.length}/${plan.spellsGained})`} hint={`Escolha entre magias de até o ${maxCircle}º círculo que você pode lançar.`}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: 260, overflowY: "auto" }}>
+        <LvSection
+          title="Novas magias"
+          hint={`Até o ${maxCircle}º círculo.`}
+          count={[spellPicks.length, plan.spellsGained]}
+          picked={eligibleSpells.filter((sp) => spellPicks.includes(sp.id)).map((sp) => sp.name).join(", ") || undefined}
+        >
+          <div className="lv-grid lv-grid--scroll">
             {eligibleSpells.map((sp) => {
               const on = spellPicks.includes(sp.id);
-              const full = spellPicks.length >= plan.spellsGained && !on;
               return (
-                <button key={sp.id} disabled={full} onClick={() => setSpellPicks(on ? spellPicks.filter((x) => x !== sp.id) : [...spellPicks, sp.id])}
-                  style={{ ...cardBtn(on), opacity: full ? 0.5 : 1, cursor: full ? "default" : "pointer" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
-                    <span style={{ fontSize: "0.82rem", fontWeight: 700, color: on ? ACCENT_LIGHT : "var(--text)" }}>{sp.name}</span>
-                    <span style={{ fontSize: "0.66rem", color: "var(--text-subtle)" }}>{sp.school} · {sp.circle}º{sp.tradition === "universal" ? " · universal" : ""}</span>
-                  </div>
-                  <p style={{ fontSize: "0.7rem", color: "var(--text-subtle)", marginTop: 2 }}>{sp.description}</p>
-                </button>
+                <LvOption
+                  key={sp.id}
+                  on={on}
+                  disabled={!on && spellPicks.length >= plan.spellsGained}
+                  onClick={() => setSpellPicks(on ? spellPicks.filter((x) => x !== sp.id) : [...spellPicks, sp.id])}
+                  name={sp.name}
+                  tag={`${sp.circle}º · ${sp.school}`}
+                >
+                  {sp.description}
+                </LvOption>
               );
             })}
-            {eligibleSpells.length === 0 && <p style={{ fontSize: "0.78rem", color: "var(--text-subtle)", fontStyle: "italic" }}>Nenhuma magia nova elegível.</p>}
           </div>
-        </Group>
+        </LvSection>
       )}
-
-      {error && <p style={{ fontSize: "0.8rem", color: "#ff6b6b" }}>{error}</p>}
-
-      <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 4 }}>
-        <button onClick={onClose} style={ghostBtn}>Cancelar</button>
-        <button onClick={confirm} disabled={!canConfirm} style={{ ...primaryBtn, opacity: canConfirm ? 1 : 0.45, cursor: canConfirm ? "pointer" : "default" }}>
-          {saving ? "Aplicando…" : `Confirmar Nível ${plan.toLevel}`}
-        </button>
-      </div>
-    </Overlay>
+    </LevelUpShell>
   );
 }
-
-function Overlay({ children, onClose }: { children: React.ReactNode; onClose: () => void }) {
-  useEscapeKey(true, onClose);
-
-  return (
-    <div role="presentation" onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 100, background: "rgba(3,5,10,0.78)", backdropFilter: "blur(8px)", display: "flex", alignItems: "flex-start", justifyContent: "center", padding: "40px 12px", overflowY: "auto" }}>
-      <div role="presentation" onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 780, background: "var(--surface)", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-xl)", padding: "24px clamp(14px, 4vw, 26px)", minWidth: 0, display: "flex", flexDirection: "column", gap: 18, boxShadow: "0 24px 70px rgba(0,0,0,0.6)" }}>
-        {children}
-      </div>
-    </div>
-  );
-}
-
-function Group({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-      <div>
-        <p style={{ fontSize: "0.72rem", fontWeight: 700, color: ACCENT_LIGHT, letterSpacing: "0.04em", textTransform: "uppercase" }}>{label}</p>
-        {hint && <p style={{ fontSize: "0.72rem", color: "var(--text-subtle)", marginTop: 2 }}>{hint}</p>}
-      </div>
-      {children}
-    </div>
-  );
-}
-
-function Delta({ label, value, delta, color }: { label: string; value: number; delta: number; color: string }) {
-  return (
-    <div style={{ textAlign: "center", padding: "10px 8px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)" }}>
-      <p style={{ fontSize: "0.62rem", color: "var(--text-subtle)", fontWeight: 700 }}>{label}</p>
-      <p style={{ fontSize: "1.3rem", fontWeight: 800, color, fontFamily: "var(--font-cinzel), serif" }}>{value}</p>
-      <p style={{ fontSize: "0.68rem", color: delta > 0 ? "#5fbf7f" : "var(--text-subtle)", fontWeight: 700 }}>{delta > 0 ? `+${delta}` : "—"}</p>
-    </div>
-  );
-}
-
-function FilterChip({ label, on, onClick }: { label: string; on: boolean; onClick: () => void }) {
-  return (
-    <button onClick={onClick} style={{ padding: "4px 11px", fontSize: "0.72rem", fontWeight: 600, background: on ? ACCENT_DIM : "var(--surface-2)", border: `1px solid ${on ? ACCENT_BORD : "var(--border)"}`, borderRadius: "var(--radius-full)", color: on ? ACCENT_LIGHT : "var(--text-muted)", cursor: "pointer" }}>
-      {label}
-    </button>
-  );
-}
-
-function cardBtn(on: boolean): React.CSSProperties {
-  return {
-    textAlign: "left", padding: "10px 12px",
-    background: on ? ACCENT_DIM : "var(--surface-2)",
-    border: `1px solid ${on ? ACCENT_BORD : "var(--border)"}`,
-    borderRadius: "var(--radius-lg)", cursor: "pointer", transition: "all 0.12s",
-    display: "flex", flexDirection: "column", gap: 0,
-  };
-}
-
-const titleStyle: React.CSSProperties = { fontFamily: "var(--font-cinzel), serif", fontSize: "1.25rem", fontWeight: 700, color: "var(--text)" };
-const primaryBtn: React.CSSProperties = {
-  padding: "10px 22px", borderRadius: "var(--radius-lg)", background: ACCENT_DIM,
-  border: `1px solid ${ACCENT_BORD}`, color: ACCENT_LIGHT, fontWeight: 700, fontSize: "0.88rem",
-  fontFamily: "inherit", boxShadow: `0 0 16px ${ACCENT_DIM}`,
-};
-const ghostBtn: React.CSSProperties = {
-  padding: "10px 22px", borderRadius: "var(--radius-lg)", background: "var(--surface-2)",
-  border: "1px solid var(--border)", color: "var(--text-muted)", fontWeight: 600, fontSize: "0.88rem", fontFamily: "inherit", cursor: "pointer",
-};

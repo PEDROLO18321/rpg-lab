@@ -13,8 +13,6 @@
   .op-master-dice-grid { grid-template-columns: repeat(4, 1fr) !important; }
 
   /* LevelUpModal.tsx — ganhos de vitais (PV/PE/SAN) e aumento de atributo */
-  .op-lvlup-vitals-grid { grid-template-columns: repeat(2, 1fr) !important; }
-  .op-lvlup-attrpick-grid { grid-template-columns: repeat(3, 1fr) !important; }
 
   /* OrdemNpcCreator.tsx — atributos do NPC (5), vitais (PV/PE/SAN/DEFESA) e
      linha de criação de ataque (Nome/Teste/Dano) */
