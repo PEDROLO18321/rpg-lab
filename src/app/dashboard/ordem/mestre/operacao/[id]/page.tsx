@@ -118,7 +118,7 @@ export default function OrdemOperacaoPage({ params }: { params: Promise<{ id: st
           {tab === "generators" && <OrdemGenerators api={api} />}
           {tab === "notes"      && <OrdemSessionNotes api={api} />}
           {tab === "agenda"     && <OrdemAgenda api={api} />}
-          {tab === "party"      && <PartyTab system="ordem" campaignId={id} accentColor={"#d4d4d4"} />}
+          {tab === "party"      && <PartyTab api={api} system="ordem" campaignId={id} accentColor={"#d4d4d4"} />}
           {tab === "guide"      && <OrdemGuide />}
         </div>
       </main>

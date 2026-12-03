@@ -7,7 +7,7 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { CAMPAIGNS, type SystemKey } from "@/lib/campaign/registry";
 import { ownedCampaign } from "@/lib/campaign/ownership";
-import { toPartySheet, partyInclude, type PartySheet } from "@/lib/party/summary";
+import { toPartySheet, partyInclude, sheetTable, type PartySheet } from "@/lib/party/summary";
 
 export const OTHER_SYSTEM_MESSAGE =
   "Esta ficha pertence a outro sistema e não pode ser visualizada aqui.";
@@ -191,16 +191,34 @@ export async function linkToCampaign(
   return { ok: true, value: { campaignId, system } };
 }
 
-/** Fichas vinculadas à campanha, já normalizadas para a aba do mestre. */
+/**
+ * Fichas vinculadas à campanha, já normalizadas para a aba do mestre. A aba
+ * pergunta a cada instante se algo mudou: `revs` traz a revisão de cada ficha, e
+ * `party` só as que o mestre ainda não tem (`seen`). A revisão é o `xmin` do
+ * Postgres, que troca a cada gravação da linha, venha de onde vier.
+ */
 export async function listParty(
   system: SystemKey,
   campaignId: string,
   userId: string,
-): Promise<PartyResult<(PartySheet & { canEdit: boolean })[]>> {
+  seen: string[],
+): Promise<PartyResult<{ revs: Record<string, string>; party: (PartySheet & { canEdit: boolean })[] }>> {
   if (!(await ownedCampaign(campaignId, userId))) return fail("Campanha não encontrada.", 404);
 
+  const rows = await prisma.$queryRawUnsafe<{ id: string; rev: string }[]>(
+    `SELECT c."id", concat_ws('.', c."id", l.xmin, c.xmin, s.xmin) AS rev
+     FROM "CampaignCharacter" l
+     JOIN "Character" c ON c."id" = l."characterId"
+     JOIN "${sheetTable(system)}" s ON s."id" = c."id"
+     WHERE l."campaignId" = $1 ORDER BY l."linkedAt"`,
+    campaignId,
+  );
+  const revs = Object.fromEntries(rows.map((r) => [r.id, r.rev]));
+  const changed = rows.filter((r) => !seen.includes(r.rev)).map((r) => r.id);
+  if (changed.length === 0) return { ok: true, value: { revs, party: [] } };
+
   const links = await prisma.campaignCharacter.findMany({
-    where: { campaignId },
+    where: { campaignId, characterId: { in: changed } },
     orderBy: { linkedAt: "asc" },
     include: { character: { include: partyInclude(system) as never } },
   });
@@ -210,7 +228,7 @@ export async function listParty(
     return sheet ? [{ ...sheet, canEdit: link.canEdit }] : [];
   });
 
-  return { ok: true, value: sheets };
+  return { ok: true, value: { revs, party: sheets } };
 }
 
 /**

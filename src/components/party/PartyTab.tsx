@@ -7,6 +7,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Carregando from "@/components/ui/Carregando";
+import { AddToInitiative, type InitiativeApi } from "./AddToInitiative";
 
 interface Vital { label: string; current: number; max: number; temp: number }
 interface Attr { label: string; value: number; detail?: string }
@@ -31,6 +32,7 @@ interface PartySheet {
   lists?: List[];
   conditions: string[];
   notes: string | null;
+  combatant: Record<string, number>;
 }
 
 interface Props {
@@ -38,7 +40,11 @@ interface Props {
   campaignId: string;
   /** Cor do sistema, usada nas barras de vitais. */
   accentColor: string;
+  /** Campanha aberta na página: é por ela que a ficha entra na iniciativa. */
+  api: InitiativeApi;
 }
+
+const REFRESH_MS = 2000;
 
 const panel: React.CSSProperties = {
   background: "var(--surface)",
@@ -80,11 +86,12 @@ function VitalBar({ vital, accent }: { vital: Vital; accent: string }) {
 }
 
 function SheetCard({
-  sheet, system, accent, onUnlink, busy,
+  sheet, system, accent, api, onUnlink, busy,
 }: {
   sheet: PartySheet;
   system: string;
   accent: string;
+  api: InitiativeApi;
   onUnlink: (id: string, name: string) => void;
   busy: boolean;
 }) {
@@ -158,6 +165,7 @@ function SheetCard({
             Remover
           </button>
         </div>
+        <AddToInitiative api={api} system={system} accent={accent} sheet={sheet} />
       </header>
 
       {sheet.vitals.length > 0 && (
@@ -270,24 +278,50 @@ function SheetCard({
   );
 }
 
-export function PartyTab({ system, campaignId, accentColor }: Props) {
+export function PartyTab({ system, campaignId, accentColor, api }: Props) {
   const [party, setParty] = useState<PartySheet[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const base = `/api/campaigns/${system}/${campaignId}/party`;
 
+  // Ao vivo: o que o jogador muda na ficha aparece aqui sem recarregar.
   useEffect(() => {
     let alive = true;
-    fetch(base)
-      .then(async (res) => ({ ok: res.ok, data: await res.json().catch(() => ({})) }))
-      .then(({ ok, data }) => {
+    let loading = false;
+    let revs: Record<string, string> | null = null;
+
+    async function load() {
+      if (loading || (revs && document.visibilityState !== "visible")) return;
+      loading = true;
+      try {
+        const res = await fetch(`${base}?seen=${Object.values(revs ?? {}).join()}`);
+        if (!res.ok) throw new Error();
+        const data = await res.json();
         if (!alive) return;
-        if (ok) setParty(data.party);
-        else setError(data.error ?? "Não foi possível carregar as fichas.");
-      })
-      .catch(() => { if (alive) setError("Não foi possível carregar as fichas."); });
-    return () => { alive = false; };
+        if (!revs) setError(null);
+        revs = data.revs;
+        const ids = Object.keys(data.revs);
+        const changed: PartySheet[] = data.party;
+        setParty((prev) => prev && changed.length === 0 && ids.length === prev.length
+          ? prev
+          : ids.flatMap((id) => [...changed, ...(prev ?? [])].find((p) => p.id === id) ?? []));
+      } catch {
+        // Já com as fichas na tela, uma falha passageira espera a próxima consulta.
+        if (alive && !revs) setError("Não foi possível carregar as fichas.");
+      } finally {
+        loading = false;
+      }
+    }
+
+    load();
+    const timer = setInterval(load, REFRESH_MS);
+    document.addEventListener("visibilitychange", load);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", load);
+    };
   }, [base]);
 
   async function unlink(id: string, name: string) {
@@ -330,6 +364,7 @@ export function PartyTab({ system, campaignId, accentColor }: Props) {
           sheet={sheet}
           system={system}
           accent={accentColor}
+          api={api}
           onUnlink={unlink}
           busy={busyId === sheet.id}
         />

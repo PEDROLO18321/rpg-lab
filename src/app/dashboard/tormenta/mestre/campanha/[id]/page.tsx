@@ -109,7 +109,7 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
           {tab === "generators" && <CampaignGenerators api={api} />}
           {tab === "notes"      && <SessionNotes api={api} />}
           {tab === "agenda"     && <CampaignAgenda api={api} />}
-          {tab === "party"      && <PartyTab system="tormenta" campaignId={id} accentColor={"#a01818"} />}
+          {tab === "party"      && <PartyTab api={api} system="tormenta" campaignId={id} accentColor={"#a01818"} />}
           {tab === "guide"      && <TormentaGuide />}
         </div>
       </main>

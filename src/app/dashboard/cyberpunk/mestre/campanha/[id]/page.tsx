@@ -98,7 +98,7 @@ export default function CyberpunkCampaignPage({ params }: { params: Promise<{ id
           {tab === "items"      && <CampaignItems api={api} />}
           {tab === "generators" && <CampaignGenerators api={api} />}
           {tab === "notes"      && <SessionNotes api={api} />}
-          {tab === "party"      && <PartyTab system="cyberpunk" campaignId={id} accentColor={CP.accent} />}
+          {tab === "party"      && <PartyTab api={api} system="cyberpunk" campaignId={id} accentColor={CP.accent} />}
           {tab === "guide"      && <CyberpunkGuide />}
         </div>
       </main>

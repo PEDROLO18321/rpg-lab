@@ -58,9 +58,9 @@ export function InitiativeTracker({ api }: { api: TormentaApi }) {
     setName(""); setInitVal(""); setPv(""); setPm(""); setDefense(""); setIsPlayer(false);
   }
 
-  async function sortByInit() {
+  function sortByInit() {
     const sorted = [...combatants].sort((a, b) => b.initiative - a.initiative);
-    for (let i = 0; i < sorted.length; i++) if (sorted[i].order !== i) await api.editChild("combatants", sorted[i].id, { order: i });
+    for (let i = 0; i < sorted.length; i++) if (sorted[i].order !== i) api.editChild("combatants", sorted[i].id, { order: i });
   }
 
   function nextTurn() {

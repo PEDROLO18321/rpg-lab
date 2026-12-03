@@ -54,10 +54,10 @@ export function OrdemInitiative({ api }: { api: OperacaoApi }) {
     setName(""); setInitVal(""); setPv(""); setPe(""); setSan(""); setRd(""); setIsPlayer(false);
   }
 
-  async function sortByInit() {
+  function sortByInit() {
     const sorted = [...combatants].sort((a, b) => b.init - a.init);
     for (let i = 0; i < sorted.length; i++) {
-      if (sorted[i].order !== i) await api.editChild("combatants", sorted[i].id, { order: i });
+      if (sorted[i].order !== i) api.editChild("combatants", sorted[i].id, { order: i });
     }
   }
 

@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { DashboardNav } from "@/components/dashboard/DashboardNav";
+import { saveSheet } from "@/lib/saveSheet";
 import { DeleteCharacterButton } from "@/components/dashboard/DeleteCharacterButton";
 import { Icon } from "@/components/ui/Icon";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -85,11 +86,7 @@ export function SheetClient({ character, labels }: { character: AnyChar; labels:
   async function save(patch: Record<string, unknown>) {
     setSaving(true);
     try {
-      await fetch(`/api/tormenta/characters/${character.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(patch),
-      });
+      await saveSheet(`/api/tormenta/characters/${character.id}`, patch);
     } finally { setSaving(false); }
   }
 

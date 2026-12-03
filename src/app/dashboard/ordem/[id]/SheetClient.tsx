@@ -10,6 +10,7 @@ import "../ordem-responsive.css";
 import { parseJsonField } from "@/lib/characterTransfer";
 
 import { DashboardNav } from "@/components/dashboard/DashboardNav";
+import { saveSheet } from "@/lib/saveSheet";
 import { ExportJsonButton } from "@/components/dashboard/ExportJsonButton";
 import { RollToast, type DiceFxRoll } from "@/components/three/DiceRollFx";
 import { Icon } from "@/components/ui/Icon";
@@ -181,23 +182,12 @@ export function SheetClient({ character }: { character: AnyChar }) {
   const [fxRoll, setFxRoll] = useState<DiceFxRoll | null>(null);
   const rollId        = useRef(0);
 
-  // ── Autosave (debounced) ──────────────────────────────────────────────────────
+  // ── Autosave ──────────────────────────────────────────────────────
   const [saved, setSaved]   = useState<"idle" | "saving" | "ok">("idle");
-  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const save = useCallback((payload: Record<string, unknown>) => {
     setSaved("saving");
-    if (saveTimer.current) clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(async () => {
-      try {
-        await fetch(`/api/ordem/characters/${character.id}`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-        setSaved("ok");
-        setTimeout(() => setSaved("idle"), 1500);
-      } catch { setSaved("idle"); }
-    }, 600);
+    saveSheet(`/api/ordem/characters/${character.id}`, payload)
+      .then(() => { setSaved("ok"); setTimeout(() => setSaved("idle"), 1500); });
   }, [character.id]);
 
   function rollSkillRow(id: string) {

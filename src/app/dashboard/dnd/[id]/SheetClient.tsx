@@ -11,6 +11,7 @@ import { BACKGROUNDS } from "@/lib/dnd/backgrounds";
 import { SPELLCASTING } from "@/lib/dnd/spellcasting";
 import type { SpellcastingConfig } from "@/lib/dnd/spellcasting";
 import { DashboardNav } from "@/components/dashboard/DashboardNav";
+import { saveSheet } from "@/lib/saveSheet";
 import { DeleteCharacterButton } from "@/components/dashboard/DeleteCharacterButton";
 import type { AbilityKey } from "@/lib/dnd/races";
 import { WEAPONS, ALL_PHB_ITEMS, PICKER_GROUPS } from "@/lib/dnd/items";
@@ -205,12 +206,8 @@ export function SheetClient({ characterId, characterName, sheet: initial, notes,
   );
   const hitDieSidesPrint = parseInt((initial.hitDice ?? "d8").replace(/\d*d/, "")) || 8;
 
-  async function patchSheet(data: Record<string, unknown>) {
-    await fetch(`/api/dnd/characters/${characterId}/sheet`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data),
-    });
+  function patchSheet(data: Record<string, unknown>) {
+    return saveSheet(`/api/dnd/characters/${characterId}/sheet`, data);
   }
 
   return (

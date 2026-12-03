@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useRef } from "react";
 import { DashboardNav } from "@/components/dashboard/DashboardNav";
+import { saveSheet } from "@/lib/saveSheet";
 import { ExportJsonButton } from "@/components/dashboard/ExportJsonButton";
 import {
   SKILLS, ATTR_ABBR, ATTR_LABELS, OCCUPATIONS, WEAPONS,
@@ -312,11 +313,7 @@ export function SheetClient({ character }: Props) {
 
   const patchSheet = useCallback(async (updates: Record<string, unknown>) => {
     setSaving(true);
-    await fetch(`/api/cthulhu/characters/${character.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(updates),
-    }).finally(() => setSaving(false));
+    await saveSheet(`/api/cthulhu/characters/${character.id}`, updates).finally(() => setSaving(false));
   }, [character.id]);
 
   // ── Vital changes (temp absorbs damage first, D&D-style) ──
@@ -405,7 +402,12 @@ export function SheetClient({ character }: Props) {
 
   // ── Save edits ──
   async function saveEdits() {
+    // Os valores atuais não passam dos novos máximos.
+    const current = {
+      pvCurrent: Math.min(pvCurrent, pvMax), sanCurrent: Math.min(sanCurrent, sanMax), pmCurrent: Math.min(pmCurrent, pmMax),
+    };
     await patchSheet({
+      ...current,
       name,
       occupation: occupation || null,
       age,
@@ -419,10 +421,9 @@ export function SheetClient({ character }: Props) {
       equipment: equipmentText || null,
       background: Object.keys(editBg).length > 0 ? editBg : null,
     });
-    // clamp currents to new maxes
-    setPvCurrent((c) => Math.min(c, pvMax));
-    setSanCurrent((c) => Math.min(c, sanMax));
-    setPmCurrent((c) => Math.min(c, pmMax));
+    setPvCurrent(current.pvCurrent);
+    setSanCurrent(current.sanCurrent);
+    setPmCurrent(current.pmCurrent);
     setWeaponPickerOpen(false);
     // Fica no Editar e confirma, como os outros quatro: sair sozinho da aba
     // deixava o usuário sem saber se gravou, e obrigava a voltar para conferir.

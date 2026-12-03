@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { DashboardNav } from "@/components/dashboard/DashboardNav";
+import { saveSheet } from "@/lib/saveSheet";
 import { ExportJsonButton } from "@/components/dashboard/ExportJsonButton";
 import { SPECIES_BY_ID } from "@/lib/starwars/species";
 import { PLANET_BY_ID } from "@/lib/starwars/planets";
@@ -393,9 +394,8 @@ export function SheetClient({ character }: { character: CharacterProp }) {
 
   function save(payload: Record<string, unknown>) {
     setSaved("saving");
-    fetch(`/api/starwars/characters/${character.id}`, {
-      method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
-    }).then(() => { setSaved("ok"); setTimeout(() => setSaved("idle"), 1200); }).catch(() => setSaved("idle"));
+    saveSheet(`/api/starwars/characters/${character.id}`, payload)
+      .then(() => { setSaved("ok"); setTimeout(() => setSaved("idle"), 1200); });
   }
 
   function adjust(field: "pv" | "pe" | "pp", delta: number) {

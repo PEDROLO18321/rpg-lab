@@ -6,13 +6,13 @@ import { listParty } from "@/lib/party/service";
 
 type Params = { params: Promise<{ system: string; id: string }> };
 
-export async function GET(_req: NextRequest, { params }: Params) {
+export async function GET(req: NextRequest, { params }: Params) {
   const { system, id } = await params;
   const g = await guardSystem(system);
   if (!g.ok) return g.response;
 
-  const result = await listParty(g.system, id, g.userId);
+  const result = await listParty(g.system, id, g.userId, req.nextUrl.searchParams.get("seen")?.split(",") ?? []);
   if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status });
 
-  return NextResponse.json({ party: result.value });
+  return NextResponse.json(result.value);
 }

@@ -105,7 +105,7 @@ export default function StarWarsCampaignPage({ params }: { params: Promise<{ id:
           {tab === "items"      && <CampaignItems api={api} />}
           {tab === "generators" && <CampaignGenerators api={api} />}
           {tab === "notes"      && <SessionNotes api={api} />}
-          {tab === "party"      && <PartyTab system="starwars" campaignId={id} accentColor={SW.accent} />}
+          {tab === "party"      && <PartyTab api={api} system="starwars" campaignId={id} accentColor={SW.accent} />}
           {tab === "guide"      && <StarWarsGuide />}
         </div>
       </main>

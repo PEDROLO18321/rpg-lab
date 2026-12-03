@@ -68,10 +68,13 @@ export function useCampaign<TCampaign, TStory, TResource extends string>(
   }, [client, id, mutate]);
 
   const editChild = useCallback<CampaignApi<TCampaign, TStory, TResource>["editChild"]>(async (resource, itemId, data) => {
-    mutate((prev) => ({
-      ...prev,
-      [resource]: ((prev[resource] as { id: string }[]) ?? []).map((it) => (it.id === itemId ? { ...it, ...data } : it)),
-    }));
+    mutate((prev) => {
+      const items = ((prev[resource] as { id: string; order?: number }[]) ?? [])
+        .map((it) => (it.id === itemId ? { ...it, ...data } : it));
+      // O servidor devolve a lista por `order`; a cópia local acompanha.
+      if ("order" in data) items.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+      return { ...prev, [resource]: items };
+    });
     await client.updateChild(id, resource, itemId, data);
   }, [client, id, mutate]);
 

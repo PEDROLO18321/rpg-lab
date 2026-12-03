@@ -58,6 +58,10 @@ describe("D&D 5e — ficha na visão do mestre", () => {
   it("repassa as condições ativas", () => {
     expect(sheet.conditions).toEqual(["Envenenado"]);
   });
+
+  it("entra na iniciativa com a vida e a CA atuais", () => {
+    expect(sheet.combatant).toEqual({ hp: 22, maxHp: 28, tempHp: 4, ac: 18 });
+  });
 });
 
 describe("Tormenta 20 — ficha na visão do mestre", () => {
@@ -130,6 +134,10 @@ describe("Call of Cthulhu 7e — ficha na visão do mestre", () => {
   it("mostra metade e um quinto do atributo, que é como se rola", () => {
     const edu = sheet.attrs.find((a) => a.value === 80)!;
     expect(edu.detail).toBe("40/16");
+  });
+
+  it("entra na ordem de ação com a Destreza e os Pontos de Magia", () => {
+    expect(sheet.combatant).toMatchObject({ dex: 50, hp: 9, mp: 11, maxMp: 11 });
   });
 
   it("lista só perícias acima do valor base", () => {

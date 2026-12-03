@@ -97,7 +97,7 @@ export default function CthulhuCenarioPage({ params }: { params: Promise<{ id: s
           {tab === "generators" && <CthulhuGenerators api={api} />}
           {tab === "notes"      && <CthulhuSessionNotes api={api} />}
           {tab === "agenda"     && <CthulhuAgenda api={api} />}
-  {tab === "party"      && <PartyTab system="cthulhu" campaignId={id} accentColor={"#6b7a3a"} />}
+  {tab === "party"      && <PartyTab api={api} system="cthulhu" campaignId={id} accentColor={"#6b7a3a"} />}
   {tab === "guide"      && <CthulhuGuide />}
         </div>
       </main>

@@ -42,9 +42,9 @@ export function CthulhuInitiative({ api }: { api: CthulhuApi }) {
     setName(""); setDexVal(""); setHp(""); setSan(""); setMp(""); setIsPlayer(false);
   }
 
-  async function sortByDex() {
+  function sortByDex() {
     const sorted = [...combatants].sort((a, b) => b.dex - a.dex);
-    for (let i = 0; i < sorted.length; i++) if (sorted[i].order !== i) await api.editChild("combatants", sorted[i].id, { order: i });
+    for (let i = 0; i < sorted.length; i++) if (sorted[i].order !== i) api.editChild("combatants", sorted[i].id, { order: i });
   }
 
   function nextTurn() {

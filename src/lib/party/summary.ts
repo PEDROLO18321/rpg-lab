@@ -24,6 +24,7 @@ import { ORIGIN_BY_ID as T20_ORIGIN } from "@/lib/tormenta/origins";
 import {
   ATTR_LABELS as COC_LABEL, SKILLS as COC_SKILLS, OCCUPATIONS as COC_OCC,
 } from "@/lib/cthulhu/data";
+import { CTHULHU_STATE_BY_ID } from "@/lib/cthulhu/states";
 
 import { STATS as CP_STATS, getRole as cpRole, getSkillDef as cpSkill, skillBaseKey } from "@/lib/cyberpunk/data";
 import { woundState } from "@/lib/cyberpunk/rules";
@@ -68,6 +69,8 @@ export interface PartySheet {
   lists: PartyList[];
   conditions: string[];
   notes: string | null;
+  /** Valores com que o personagem entra na iniciativa (colunas do combatente do sistema). */
+  combatant: Record<string, number>;
 }
 
 /** Parte da ficha que depende do sistema; o resto vem do Character. */
@@ -125,6 +128,7 @@ function fromDnd(s: Row): SystemPart {
   return {
     subtitle: line(race, classLine, `Nível ${s.level}`, s.background, s.alignment),
     vitals: [vital("PV", s.hpCurrent, s.hpMax, s.hpTemp)],
+    combatant: { hp: s.hpCurrent, maxHp: s.hpMax, tempHp: s.hpTemp, ac: s.armorClass },
     attrs,
     stats: [
       { label: "CA", value: String(s.armorClass) },
@@ -218,6 +222,7 @@ function fromTormenta(s: Row): SystemPart {
       vital("PV", s.pvCurrent, s.pvMax, s.pvTemp),
       vital("PM", s.pmCurrent, s.pmMax, s.pmTemp),
     ],
+    combatant: { pv: s.pvCurrent, maxPv: s.pvMax, pm: s.pmCurrent, maxPm: s.pmMax, defense: s.defense },
     attrs,
     stats: [
       { label: "Defesa", value: defesa.efetivo !== defesa.base ? `${defesa.efetivo} (base ${defesa.base})` : String(defesa.base) },
@@ -268,6 +273,10 @@ function fromCthulhu(s: Row): SystemPart {
       vital("PV", s.pvCurrent, s.pvMax, s.pvTemp),
       vital("Sanidade", s.sanCurrent, s.sanMax, s.sanTemp),
     ],
+    combatant: {
+      dex: s.atribDes, hp: s.pvCurrent, maxHp: s.pvMax, san: s.sanCurrent, maxSan: s.sanMax,
+      mp: s.pmCurrent, maxMp: Math.floor(s.atribPod / 5),
+    },
     attrs,
     stats: [
       { label: "Sorte", value: String(s.luck) },
@@ -277,6 +286,7 @@ function fromCthulhu(s: Row): SystemPart {
     ],
     skills,
     conditions: [
+      ...(Array.isArray(insanity.states) ? insanity.states.map((id: string) => CTHULHU_STATE_BY_ID[id]?.name ?? id) : []),
       ...(Array.isArray(insanity.phobias) ? insanity.phobias.map(String) : []),
       ...(Array.isArray(insanity.manias) ? insanity.manias.map(String) : []),
     ],
@@ -316,6 +326,9 @@ function fromOrdem(s: Row): SystemPart {
       vital("PE", s.peCurrent, s.peMax, s.peTemp),
       vital("Sanidade", s.sanCurrent, s.sanMax, s.sanTemp),
     ],
+    combatant: {
+      pv: s.pvCurrent, maxPv: s.pvMax, pe: s.peCurrent, maxPe: s.peMax, san: s.sanCurrent, maxSan: s.sanMax,
+    },
     attrs,
     stats: [
       { label: "Defesa", value: String(s.defense) },
@@ -365,6 +378,7 @@ function fromStarWars(s: Row): SystemPart {
       vital("PE", s.peCurrent, s.peMax, s.peTemp),
       vital("PP", s.ppCurrent, s.ppMax, s.ppTemp),
     ],
+    combatant: { pv: s.pvCurrent, maxPv: s.pvMax, pe: s.peCurrent, maxPe: s.peMax },
     attrs,
     stats: [
       { label: "Organização", value: bg.organization ? String(bg.organization) : "—" },
@@ -405,6 +419,10 @@ function fromCyberpunk(s: Row): SystemPart {
       vital("PV", s.hpCurrent, s.hpMax),
       vital("Humanidade", s.humanity, s.humanityMax),
     ],
+    combatant: {
+      hp: s.hpCurrent, maxHp: s.hpMax,
+      spHead: Number(armor.head?.sp) || 0, spBody: Number(armor.body?.sp) || 0,
+    },
     attrs,
     stats: [
       { label: "PA cabeça", value: String(Number(armor.head?.sp) || 0) },
@@ -442,6 +460,10 @@ const BUILDERS: Record<SystemKey, Builder> = {
   starwars: { relation: "starWarsSheet", build: fromStarWars },
   cyberpunk: { relation: "cyberpunkSheet", build: fromCyberpunk },
 };
+
+/** Tabela da ficha no banco. Vem do mapa acima, nunca do pedido. */
+export const sheetTable = (system: SystemKey) =>
+  BUILDERS[system].relation.replace(/^./, (c) => c.toUpperCase());
 
 /** `include` do Character que traz a ficha daquele sistema e o dono. */
 export function partyInclude(system: SystemKey): Row {
