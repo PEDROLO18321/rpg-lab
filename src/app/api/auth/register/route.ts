@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
+import { emailAtivo } from "@/lib/email";
 import { registraTentativa, identificaOrigem } from "@/lib/rateLimit";
 
 /**
@@ -16,6 +17,9 @@ import { registraTentativa, identificaOrigem } from "@/lib/rateLimit";
  * que cria alguns usuários por execução a partir de um endereço só.
  */
 const LIMITE = { max: 20, janelaSeg: 3600 };
+
+/** Um endereço só: vírgula ou ponto e vírgula mandariam o código para vários. */
+const EMAIL = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/;
 
 export async function POST(req: NextRequest) {
   try {
@@ -48,8 +52,19 @@ export async function POST(req: NextRequest) {
     // pela checagem e estoura na constraint única como erro 500.
     const normalizedEmail = email.toLowerCase().trim();
 
-    const existing = await prisma.user.findUnique({ where: { email: normalizedEmail } });
-    if (existing) {
+    if (!EMAIL.test(normalizedEmail)) {
+      return NextResponse.json({ error: "Digite um email válido." }, { status: 400 });
+    }
+
+    const existing = await prisma.user.findUnique({
+      where: { email: normalizedEmail },
+      include: { _count: { select: { characters: true, campaigns: true } } },
+    });
+    // Conta vazia que nunca foi confirmada pode ser refeita: senão, quem errou a
+    // senha no cadastro, ou teve o email usado por outra pessoa, ficaria preso.
+    const pendente = !!existing && emailAtivo() && !existing.emailVerified
+      && existing._count.characters + existing._count.campaigns === 0;
+    if (existing && !pendente) {
       return NextResponse.json(
         { error: "Este email já está cadastrado." },
         { status: 409 },
@@ -57,6 +72,17 @@ export async function POST(req: NextRequest) {
     }
 
     const hashed = await bcrypt.hash(password, 12);
+
+    if (pendente) {
+      // `emailVerified: null` de novo aqui: a conta pode ter sido confirmada agora mesmo.
+      const { count } = await prisma.user.updateMany({
+        where: { email: normalizedEmail, emailVerified: null },
+        data: { name: name.trim(), password: hashed },
+      });
+      return count > 0
+        ? NextResponse.json({ ok: true }, { status: 201 })
+        : NextResponse.json({ error: "Este email já está cadastrado." }, { status: 409 });
+    }
 
     try {
       await prisma.user.create({

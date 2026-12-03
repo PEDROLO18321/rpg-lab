@@ -6,14 +6,11 @@ import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Carregando from "@/components/ui/Carregando";
 import { AuthShell } from "@/components/auth/AuthShell";
+import { authError } from "@/components/auth/errors";
+import { VerifyEmail } from "@/components/auth/VerifyEmail";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { TextField } from "@/components/ui/TextField";
-
-const ERROR_MESSAGES: Record<string, string> = {
-  invalid_credentials: "Email ou senha incorretos.",
-  Default: "Ocorreu um erro. Tente novamente.",
-};
 
 function LoginForm() {
   const router = useRouter();
@@ -22,8 +19,9 @@ function LoginForm() {
 
   const urlError = params.get("error");
   const [form, setForm]   = useState({ email: "", password: "" });
-  const [error, setError] = useState(urlError ? (ERROR_MESSAGES[urlError] ?? ERROR_MESSAGES.Default) : "");
+  const [error, setError] = useState(urlError ? authError(urlError) : "");
   const [loading, setLoading] = useState(false);
+  const [verifying, setVerifying] = useState(false);
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -40,8 +38,12 @@ function LoginForm() {
         redirect: false,
       });
 
+      if (result?.code === "email_not_verified") {
+        setVerifying(true);
+        return;
+      }
       if (result?.error) {
-        setError(ERROR_MESSAGES[result.code ?? ""] ?? ERROR_MESSAGES.Default);
+        setError(authError(result.code));
         return;
       }
 
@@ -50,6 +52,10 @@ function LoginForm() {
     } finally {
       setLoading(false);
     }
+  }
+
+  if (verifying) {
+    return <VerifyEmail email={form.email} password={form.password} callbackUrl={callbackUrl} onBack={() => setVerifying(false)} />;
   }
 
   return (

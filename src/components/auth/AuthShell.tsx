@@ -6,7 +6,7 @@ import "./auth.css";
 
 interface Props {
   title: string;
-  subtitle: string;
+  subtitle: ReactNode;
   /** Link para a outra tela ("Não tem conta? Criar"). */
   footer: ReactNode;
   children: ReactNode;

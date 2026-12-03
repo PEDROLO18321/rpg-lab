@@ -104,6 +104,8 @@ cp .env.example .env
 | `DATABASE_URL` | Connection string do PostgreSQL |
 | `AUTH_SECRET` | Segredo do NextAuth — gerar com `openssl rand -base64 32` |
 | `AUTH_TRUST_HOST` | `true` — necessário para rodar o build de produção fora da Vercel |
+| `EMAIL_USER` | Opcional. Gmail que envia o código de confirmação do cadastro |
+| `EMAIL_PASSWORD` | Opcional. [Senha de app](https://myaccount.google.com/apppasswords) desse Gmail. Sem as duas, o cadastro não pede confirmação |
 
 ### 4. Banco de dados
 

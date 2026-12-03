@@ -663,6 +663,13 @@ cadastro quanto no login — caso contrário `Pedro@x.com` cria um registro que 
 próprio dono não consegue acessar. Cookies de sessão `HttpOnly` e
 `SameSite=Lax`; nenhum SQL cru no código da aplicação.
 
+**Confirmação de e-mail** ([`emailCode.ts`](../src/lib/emailCode.ts)). O primeiro
+login manda um código de seis dígitos e só libera a sessão com ele. O código vale
+dez minutos, é guardado como HMAC e aceita dez tentativas por hora, contadas no
+banco. Ele é conferido dentro do próprio login, então só quem já acertou a senha
+consegue pedir ou testar um código. Sem as variáveis `EMAIL_*`, a confirmação
+fica desligada.
+
 **Token de compartilhamento.** O valor inicial nascia de `cuid()`. Tokens reais
 mostram a estrutura — `cmvpiubn7|0001|gkd8|8gxu8g5u` —: tempo, contador e
 impressão da máquina **iguais entre fichas do mesmo servidor**, com só os
