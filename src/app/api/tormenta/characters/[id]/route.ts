@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { canEditSheet } from "@/lib/party/access";
 import { toJsonFieldOrNull, LIMITS } from "@/lib/characterTransfer";
 import { MAX_LEVEL } from "@/lib/tormenta/leveling";
 import { numIn, textIn, nameIn, portraitIn, comGuardas } from "@/lib/sheetPatch";
@@ -15,7 +16,7 @@ export async function PATCH(
   const { id } = await params;
   const character = await prisma.character.findUnique({ where: { id } });
   if (!character) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (character.userId !== session.user.id) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!(await canEditSheet(id, character.userId, session.user.id))) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   return comGuardas(async () => {
   const body = await req.json();

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { canEditSheet } from "@/lib/party/access";
 import { CLASSES } from "@/lib/dnd/classes";
 import { SPELLCASTING } from "@/lib/dnd/spellcasting";
 import {
@@ -38,7 +39,7 @@ export async function POST(
     },
   });
   if (!character) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (character.userId !== session.user.id)
+  if (!(await canEditSheet(id, character.userId, session.user.id)))
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const sheet = character.dndSheet;
   if (!sheet) return NextResponse.json({ error: "No sheet" }, { status: 404 });

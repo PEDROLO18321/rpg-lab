@@ -93,6 +93,9 @@ model Character {
   // `randomUUID()`; só o valor inicial estava fraco — e é o que quase todo
   // mundo usa, porque ninguém regera.
   shareToken  String   @unique @default(uuid(4)) // link da ficha; regerar invalida o anterior
+  shareCanEdit   Boolean   @default(false) // o link concede edição, não só leitura
+  playerEditedAt DateTime? // última mudança do jogador, só em ficha com mestre editor
+  masterEditedAt DateTime? // última mudança de um mestre editor
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -1245,11 +1248,12 @@ model CyberpunkClock {
 }
 
 // Ficha de jogador vinculada a uma campanha por link de compartilhamento.
-// A ficha continua pertencendo ao jogador; o mestre só lê.
+// A ficha continua pertencendo ao jogador; o mestre lê, ou edita se `canEdit`.
 model CampaignCharacter {
   id          String   @id @default(cuid())
   campaignId  String
   characterId String
+  canEdit     Boolean  @default(false)
   linkedAt    DateTime @default(now())
 
   campaign  Campaign  @relation(fields: [campaignId], references: [id], onDelete: Cascade)

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { canEditSheet } from "@/lib/party/access";
 import { parseJsonField, toJsonFieldOrNull } from "@/lib/characterTransfer";
 import { ATTR_KEYS, ATTR_LABEL, type AttrKey, type TormentaAttrs } from "@/lib/tormenta/data";
 import { CLASS_BY_ID } from "@/lib/tormenta/classes";
@@ -29,7 +30,7 @@ export async function POST(
   const { id } = await params;
   const character = await prisma.character.findUnique({ where: { id }, include: { tormentaSheet: true } });
   if (!character) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (character.userId !== session.user.id) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!(await canEditSheet(id, character.userId, session.user.id))) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const sheet = character.tormentaSheet;
   if (!sheet) return NextResponse.json({ error: "No sheet" }, { status: 404 });
 

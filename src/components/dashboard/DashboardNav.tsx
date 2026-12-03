@@ -4,6 +4,7 @@ import Link from "next/link";
 import { signOut } from "next-auth/react";
 import { useEffect, useRef, useState } from "react";
 import { ShareSheetButton } from "@/components/party/ShareSheetButton";
+import { useSheetAccess } from "@/components/party/SheetAccess";
 import { useScrolled } from "@/components/ui/useScrolled";
 
 interface Props {
@@ -23,6 +24,15 @@ export function DashboardNav({ userName, systemName, systemHref, backLabel, acce
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const scrolled = useScrolled();
+
+  // Mestre editando a ficha de um jogador: volta para a campanha, e o menu é o dele.
+  const editor = useSheetAccess()?.editor;
+  if (editor) {
+    userName = editor.viewerName;
+    systemName = `Ficha de ${editor.ownerName}`;
+    systemHref = editor.campaignHref;
+    backLabel = editor.campaignName;
+  }
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -122,7 +132,7 @@ export function DashboardNav({ userName, systemName, systemHref, backLabel, acce
 
         {/* Right — export + user menu */}
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
-          {shareCharacterId && <ShareSheetButton characterId={shareCharacterId} />}
+          {shareCharacterId && !editor && <ShareSheetButton characterId={shareCharacterId} />}
           {onExportPdf && (
             <button
               className="no-print"

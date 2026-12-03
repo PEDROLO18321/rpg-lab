@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { canEditSheet } from "@/lib/party/access";
 import { ImportError, LIMITS, toJsonFieldOrNull } from "@/lib/characterTransfer";
 import { MAX_LEVEL } from "@/lib/dnd/leveling";
 import { numIn, textIn, comGuardas } from "@/lib/sheetPatch";
@@ -18,7 +19,7 @@ export async function PATCH(
     select: { userId: true, dndSheet: { select: { id: true } } },
   });
   if (!character) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (character.userId !== session.user.id) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!(await canEditSheet(id, character.userId, session.user.id))) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   if (!character.dndSheet) return NextResponse.json({ error: "No sheet" }, { status: 404 });
 
   const sheetId = character.dndSheet.id; // fora do closure: o TS perde o estreitamento lá dentro

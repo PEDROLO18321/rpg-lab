@@ -1,13 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { canEditSheet } from "@/lib/party/access";
 
 async function getSheet(charId: string, userId: string) {
   const character = await prisma.character.findUnique({
     where: { id: charId },
     select: { userId: true, dndSheet: { select: { id: true } } },
   });
-  if (!character || character.userId !== userId || !character.dndSheet) return null;
+  if (!character?.dndSheet || !(await canEditSheet(charId, character.userId, userId))) return null;
   return character.dndSheet.id;
 }
 

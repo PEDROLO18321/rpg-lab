@@ -2,9 +2,10 @@
 
 // Aba "Fichas de Jogadores" da área do Mestre. Mesma tela nos cinco sistemas:
 // o servidor já entrega cada ficha reduzida à forma comum (vitais, atributos,
-// estatísticas, perícias). Somente leitura — o único botão que escreve remove o
-// vínculo, nunca a ficha do jogador.
+// estatísticas, perícias). Este resumo é só leitura; quem recebeu a ficha como
+// editor abre a ficha completa pelo botão "Editar".
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import Carregando from "@/components/ui/Carregando";
 
 interface Vital { label: string; current: number; max: number; temp: number }
@@ -20,6 +21,7 @@ interface PartySheet {
   portraitUrl: string | null;
   ownerName: string;
   linkedAt: string;
+  canEdit: boolean;
   subtitle: string;
   vitals: Vital[];
   attrs: Attr[];
@@ -78,9 +80,10 @@ function VitalBar({ vital, accent }: { vital: Vital; accent: string }) {
 }
 
 function SheetCard({
-  sheet, accent, onUnlink, busy,
+  sheet, system, accent, onUnlink, busy,
 }: {
   sheet: PartySheet;
+  system: string;
   accent: string;
   onUnlink: (id: string, name: string) => void;
   busy: boolean;
@@ -112,11 +115,24 @@ function SheetCard({
           </h3>
           <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginTop: 2 }}>{sheet.subtitle}</p>
           <p style={{ fontSize: "0.72rem", color: "var(--text-subtle)", marginTop: 4 }}>
-            Jogador: {sheet.ownerName}
+            Jogador: {sheet.ownerName} · você é {sheet.canEdit ? "editor" : "visualizador"}
           </p>
         </div>
 
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+          {sheet.canEdit && (
+            <Link
+              href={`/dashboard/${system}/${sheet.id}`}
+              aria-label={`Editar a ficha de ${sheet.name}`}
+              style={{
+                padding: "7px 12px", background: `${accent}22`, border: `1px solid ${accent}88`,
+                borderRadius: "var(--radius-lg)", color: "var(--text)", fontSize: "0.76rem",
+                fontWeight: 600, textDecoration: "none",
+              }}
+            >
+              Editar
+            </Link>
+          )}
           <button
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
@@ -306,12 +322,13 @@ export function PartyTab({ system, campaignId, accentColor }: Props) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <p aria-live="polite" style={{ fontSize: "0.78rem", color: "var(--text-subtle)" }}>
-        {party.length} ficha{party.length > 1 ? "s" : ""} vinculada{party.length > 1 ? "s" : ""} · somente leitura
+        {party.length} ficha{party.length > 1 ? "s" : ""} vinculada{party.length > 1 ? "s" : ""}
       </p>
       {party.map((sheet) => (
         <SheetCard
           key={sheet.id}
           sheet={sheet}
+          system={system}
           accent={accentColor}
           onUnlink={unlink}
           busy={busyId === sheet.id}

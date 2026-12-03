@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { safeFileName } from "@/lib/characterTransfer";
 import { Icon } from "@/components/ui/Icon";
+import { useSheetAccess } from "@/components/party/SheetAccess";
 import "@/components/sheet/sheet.css";
 
 interface Props {
@@ -13,6 +14,7 @@ interface Props {
 
 export function ExportJsonButton({ exportUrl, characterName, systemSlug }: Props) {
   const [state, setState] = useState<"idle" | "loading" | "error">("idle");
+  const editor = useSheetAccess()?.editor;
 
   async function handleClick() {
     setState("loading");
@@ -36,6 +38,7 @@ export function ExportJsonButton({ exportUrl, characterName, systemSlug }: Props
   }
 
   // Item do menu "Mais ações" do SheetHeader — a única casa deste botão.
+  if (editor) return null; // só o dono exporta
   return (
     <button
       type="button"

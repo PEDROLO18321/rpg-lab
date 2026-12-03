@@ -394,7 +394,7 @@ describe("5 · o jogador regera o link", () => {
 
   it("o jogador vê quantas campanhas acompanham sua ficha", async () => {
     const { body } = await jogador.json(`/api/characters/${fichas.dnd}/share`);
-    expect(body.linkedCampaigns).toBe(1);
+    expect(body.campaigns).toEqual([{ id: campanhas.dnd, name: `Mesa dnd ${MARCA}`, master: MESTRE.name, canEdit: false }]);
   });
 });
 
@@ -448,4 +448,53 @@ describe("7 · a página do link responde", () => {
     const res = await mestre.fetch(`/s/${tokens.dnd}`);
     expect(res.status).toBe(200);
   });
+});
+
+describe("8 · visualizador e editor", () => {
+  const envia = (quem: Sessao, path: string, method: string, data?: unknown) =>
+    quem.json(path, { method, headers: { "Content-Type": "application/json" }, body: data ? JSON.stringify(data) : undefined });
+  const grava = (quem: Sessao, s: SystemKey, pv: number) => {
+    const campo = s === "dnd" || s === "cyberpunk" ? "hpCurrent" : "pvCurrent";
+    return envia(quem, `/api/${s}/characters/${fichas[s]}${s === "dnd" ? "/sheet" : ""}`, "PATCH", { [campo]: pv });
+  };
+
+  for (const s of SISTEMAS) {
+    it(`${s}: visualizador não abre nem grava; editor abre e grava; só o dono apaga`, async () => {
+      const pagina = `/dashboard/${s}/${fichas[s]}`;
+      expect((await grava(mestre, s, 5)).status).toBe(403);
+      expect((await mestre.fetch(pagina)).status).toBe(404);
+
+      const antes = (await jogador.json(`/api/characters/${fichas[s]}/share`)).body.token;
+      const { body } = await jogador.post(`/api/characters/${fichas[s]}/share`, { canEdit: true });
+      expect(body.token).not.toBe(antes); // quem tinha o link de visualizador não vira editor
+      expect((await grava(mestre, s, 5)).status).toBe(403); // o link concede; o vínculo antigo não muda sozinho
+
+      expect((await mestre.post(`/api/share/${body.token}`, { campaignId: campanhas[s] })).status).toBe(200);
+      const aberta = await mestre.fetch(pagina);
+      expect(aberta.status).toBe(200);
+      expect(await aberta.text()).not.toContain(body.token); // a página não entrega o link ao mestre
+
+      expect((await grava(mestre, s, 5)).status).toBe(200);
+      const { body: grupo } = await mestre.json(`/api/campaigns/${s}/${campanhas[s]}/party`);
+      expect(grupo.party[0].canEdit).toBe(true);
+      expect(grupo.party[0].vitals[0].current).toBe(5);
+      // O jogador é avisado da mudança do mestre, e o contrário também.
+      expect((await jogador.json(`/api/characters/${fichas[s]}/edits`)).body.at).toEqual(expect.any(String));
+      expect((await mestre.json(`/api/characters/${fichas[s]}/edits`)).body.at).toBeNull();
+      expect((await grava(jogador, s, 6)).status).toBe(200);
+      await expect.poll(async () => (await mestre.json(`/api/characters/${fichas[s]}/edits`)).body.at).toEqual(expect.any(String));
+
+      expect((await envia(mestre, `/api/${s}/characters/${fichas[s]}`, "DELETE")).status).toBe(403);
+      expect((await mestre.fetch(`/api/${s}/characters/${fichas[s]}/export`)).status).toBe(404);
+      expect((await mestre.post(`/api/characters/${fichas[s]}/share`, { canEdit: true })).status).toBe(403);
+
+      // Rebaixar corta a edição na hora e mata o link que a devolveria.
+      const muda = (access: string) => envia(jogador, `/api/characters/${fichas[s]}/share`, "PATCH", { campaignId: campanhas[s], access });
+      expect((await muda("viewer")).status).toBe(200);
+      expect((await grava(mestre, s, 5)).status).toBe(403);
+      expect((await mestre.json(`/api/share/${body.token}`)).status).toBe(404);
+      expect((await muda("none")).status).toBe(200);
+      expect((await mestre.json(`/api/campaigns/${s}/${campanhas[s]}/party`)).body.party).toEqual([]);
+    });
+  }
 });

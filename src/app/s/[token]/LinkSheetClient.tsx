@@ -6,11 +6,13 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { CAMPAIGN_PATH } from "@/lib/party/paths";
 
 interface Target {
   character: { id: string; name: string; portraitUrl: string | null; ownerName: string };
   system: string;
   systemLabel: string;
+  canEdit: boolean;
   campaigns: { id: string; name: string; linked: boolean }[];
 }
 
@@ -22,16 +24,6 @@ const MASTER_HOME: Record<string, string> = {
   ordem: "/dashboard/ordem/mestre",
   starwars: "/dashboard/starwars/mestre",
   cyberpunk: "/dashboard/cyberpunk/mestre",
-};
-
-/** Rota da campanha aberta, que difere de nome entre os sistemas. */
-const CAMPAIGN_PATH: Record<string, string> = {
-  dnd: "/dashboard/dnd/mestre/campanha",
-  tormenta: "/dashboard/tormenta/mestre/campanha",
-  cthulhu: "/dashboard/cthulhu/mestre/cenario",
-  ordem: "/dashboard/ordem/mestre/operacao",
-  starwars: "/dashboard/starwars/mestre/campanha",
-  cyberpunk: "/dashboard/cyberpunk/mestre/campanha",
 };
 
 const card: React.CSSProperties = {
@@ -119,8 +111,10 @@ export function LinkSheetClient({ token }: { token: string }) {
         {target.character.name}
       </h1>
       <p style={{ fontSize: "0.84rem", color: "var(--text-muted)", marginBottom: 22 }}>
-        Ficha de {target.character.ownerName}. Escolha a campanha que vai acompanhá-la.
-        Você terá acesso <strong>somente de leitura</strong>.
+        Ficha de {target.character.ownerName}. Escolha a campanha que vai acompanhá-la.{" "}
+        {target.canEdit
+          ? <>Você será <strong>editor</strong>: pode ver e alterar a ficha.</>
+          : <>Você será <strong>visualizador</strong>: pode ver a ficha, sem alterar nada.</>}
       </p>
 
       {target.campaigns.length === 0 ? (

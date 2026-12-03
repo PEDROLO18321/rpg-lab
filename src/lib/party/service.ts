@@ -1,8 +1,8 @@
 // ─── Vinculação de ficha à campanha, via link ────────────────────────────────
 // O jogador liga o compartilhamento da própria ficha e recebe um link. Quem
 // abrir o link, estando logado, pode anexar aquela ficha a uma campanha *sua*
-// do *mesmo sistema*. A partir daí o mestre só lê: nada neste módulo escreve na
-// ficha do jogador, apenas na tabela de vínculo.
+// do *mesmo sistema*, como visualizador ou editor, conforme o jogador escolheu.
+// Nada neste módulo escreve na ficha: quem pode gravar está em `access.ts`.
 import { randomUUID } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { CAMPAIGNS, type SystemKey } from "@/lib/campaign/registry";
@@ -24,20 +24,44 @@ const fail = (error: string, status: number) => ({ ok: false as const, error, st
 // ── Lado do jogador ──────────────────────────────────────────────────────────
 
 /**
- * Liga o compartilhamento e devolve o token do link. Com `regenerate`, sorteia
- * um token novo — o link anterior deixa de resolver. Os vínculos já criados
- * continuam valendo: o link concede o acesso, não o mantém.
+ * Liga o compartilhamento e devolve o token do link. Com `regenerate`, ou ao
+ * trocar a permissão, sorteia um token novo — o link anterior deixa de resolver,
+ * e quem o tinha não herda a permissão nova. Os vínculos já criados continuam
+ * valendo: o link concede o acesso, não o mantém.
  */
-export async function enableShare(characterId: string, regenerate: boolean): Promise<string> {
-  const data: { isPublic: boolean; shareToken?: string } = { isPublic: true };
-  if (regenerate) data.shareToken = randomUUID();
-
+export async function enableShare(characterId: string, canEdit: boolean, regenerate: boolean): Promise<string> {
+  const current = await prisma.character.findUniqueOrThrow({
+    where: { id: characterId },
+    select: { shareCanEdit: true },
+  });
   const row = await prisma.character.update({
     where: { id: characterId },
-    data,
+    data: {
+      isPublic: true,
+      shareCanEdit: canEdit,
+      ...(regenerate || canEdit !== current.shareCanEdit ? { shareToken: randomUUID() } : {}),
+    },
     select: { shareToken: true },
   });
   return row.shareToken;
+}
+
+/**
+ * Muda ou retira o acesso de uma campanha já vinculada. Ao reduzir, o link
+ * também é trocado: com o antigo, o mestre recuperaria o acesso sozinho.
+ */
+export async function setCampaignAccess(
+  characterId: string,
+  campaignId: string,
+  access: "viewer" | "editor" | "none",
+): Promise<void> {
+  const link = { characterId, campaignId };
+  await prisma.$transaction([
+    ...(access === "editor" ? [] : [prisma.character.update({ where: { id: characterId }, data: { shareToken: randomUUID() } })]),
+    access === "none"
+      ? prisma.campaignCharacter.deleteMany({ where: link })
+      : prisma.campaignCharacter.updateMany({ where: link, data: { canEdit: access === "editor" } }),
+  ]);
 }
 
 /** Desliga o compartilhamento: o link para de resolver. Vínculos existentes ficam. */
@@ -47,14 +71,26 @@ export async function disableShare(characterId: string): Promise<void> {
 
 /** Estado do compartilhamento para exibir na ficha do jogador. */
 export async function shareState(characterId: string) {
-  return prisma.character.findUnique({
+  const row = await prisma.character.findUnique({
     where: { id: characterId },
     select: {
       isPublic: true,
       shareToken: true,
-      _count: { select: { campaignCharacters: true } },
+      shareCanEdit: true,
+      campaignCharacters: {
+        orderBy: { linkedAt: "asc" },
+        select: { canEdit: true, campaign: { select: { id: true, name: true, owner: { select: { name: true } } } } },
+      },
     },
   });
+  return row && {
+    enabled: row.isPublic,
+    token: row.isPublic ? row.shareToken : null,
+    canEdit: row.shareCanEdit,
+    campaigns: row.campaignCharacters.map(({ canEdit, campaign }) => ({
+      id: campaign.id, name: campaign.name, master: campaign.owner.name ?? "sem nome", canEdit,
+    })),
+  };
 }
 
 // ── Lado do mestre ───────────────────────────────────────────────────────────
@@ -63,6 +99,8 @@ export interface ShareTarget {
   character: { id: string; name: string; portraitUrl: string | null; ownerName: string };
   system: SystemKey;
   systemLabel: string;
+  /** O link concede edição, não só leitura. */
+  canEdit: boolean;
   /** Campanhas do visitante naquele sistema, com o vínculo já existente marcado. */
   campaigns: { id: string; name: string; linked: boolean }[];
 }
@@ -76,7 +114,7 @@ export async function resolveShare(token: string, viewerId: string): Promise<Par
   const character = await prisma.character.findUnique({
     where: { shareToken: token },
     select: {
-      id: true, name: true, portraitUrl: true, isPublic: true, systemId: true,
+      id: true, name: true, portraitUrl: true, isPublic: true, shareCanEdit: true, systemId: true,
       system: { select: { slug: true } },
       user: { select: { name: true, email: true } },
     },
@@ -106,6 +144,7 @@ export async function resolveShare(token: string, viewerId: string): Promise<Par
       },
       system,
       systemLabel: CAMPAIGNS[system].label,
+      canEdit: character.shareCanEdit,
       campaigns: campaigns.map((c) => ({
         id: c.id,
         name: c.name,
@@ -127,7 +166,7 @@ export async function linkToCampaign(
 ): Promise<PartyResult<{ campaignId: string; system: SystemKey }>> {
   const character = await prisma.character.findUnique({
     where: { shareToken: token },
-    select: { id: true, isPublic: true, systemId: true, system: { select: { slug: true } } },
+    select: { id: true, isPublic: true, shareCanEdit: true, systemId: true, system: { select: { slug: true } } },
   });
   if (!character || !character.isPublic) return fail("Link inválido ou desativado.", 404);
 
@@ -141,11 +180,12 @@ export async function linkToCampaign(
   const system = KEY_BY_SLUG[character.system.slug];
   if (!system) return fail("Sistema não reconhecido.", 500);
 
-  // Reabrir o mesmo link não duplica a ficha na campanha.
+  // Reabrir o mesmo link não duplica a ficha na campanha. Um link de editor
+  // promove o vínculo; um de visualizador não rebaixa quem já edita.
   await prisma.campaignCharacter.upsert({
     where: { campaignId_characterId: { campaignId, characterId: character.id } },
-    create: { campaignId, characterId: character.id },
-    update: {},
+    create: { campaignId, characterId: character.id, canEdit: character.shareCanEdit },
+    update: character.shareCanEdit ? { canEdit: true } : {},
   });
 
   return { ok: true, value: { campaignId, system } };
@@ -156,7 +196,7 @@ export async function listParty(
   system: SystemKey,
   campaignId: string,
   userId: string,
-): Promise<PartyResult<PartySheet[]>> {
+): Promise<PartyResult<(PartySheet & { canEdit: boolean })[]>> {
   if (!(await ownedCampaign(campaignId, userId))) return fail("Campanha não encontrada.", 404);
 
   const links = await prisma.campaignCharacter.findMany({
@@ -165,9 +205,10 @@ export async function listParty(
     include: { character: { include: partyInclude(system) as never } },
   });
 
-  const sheets = links
-    .map((link) => toPartySheet(system, link.character, link.linkedAt))
-    .filter((s): s is PartySheet => s !== null);
+  const sheets = links.flatMap((link) => {
+    const sheet = toPartySheet(system, link.character, link.linkedAt);
+    return sheet ? [{ ...sheet, canEdit: link.canEdit }] : [];
+  });
 
   return { ok: true, value: sheets };
 }

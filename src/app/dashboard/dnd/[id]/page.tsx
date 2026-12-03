@@ -1,11 +1,13 @@
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { openableBy } from "@/lib/party/access";
+import { SheetFrame } from "@/components/party/SheetFrame";
 import { SheetClient } from "./SheetClient";
 
 async function fetchCharacter(id: string, userId: string) {
   return prisma.character.findFirst({
-    where: { id, userId },
+    where: { id, ...openableBy(userId) },
     select: {
       id: true,
       name: true,
@@ -53,13 +55,15 @@ export default async function CharacterSheetPage({
   if (!character || !character.dndSheet) notFound();
 
   return (
-    <SheetClient
-      characterId={character.id}
-      characterName={character.name}
-      sheet={character.dndSheet}
-      notes={character.notes}
-      portraitUrl={character.portraitUrl}
-      userName={session.user.name ?? session.user.email ?? "Usuário"}
-    />
+    <SheetFrame characterId={id} system="dnd" viewer={session.user}>
+      <SheetClient
+        characterId={character.id}
+        characterName={character.name}
+        sheet={character.dndSheet}
+        notes={character.notes}
+        portraitUrl={character.portraitUrl}
+        userName={session.user.name ?? session.user.email ?? "Usuário"}
+      />
+    </SheetFrame>
   );
 }

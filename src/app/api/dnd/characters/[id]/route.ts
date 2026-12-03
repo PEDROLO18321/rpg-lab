@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { canEditSheet } from "@/lib/party/access";
 import { LIMITS } from "@/lib/characterTransfer";
 import { textIn, nameIn, portraitIn, comGuardas } from "@/lib/sheetPatch";
 
@@ -18,7 +19,7 @@ export async function PATCH(
     select: { userId: true },
   });
   if (!character) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (character.userId !== session.user.id)
+  if (!(await canEditSheet(id, character.userId, session.user.id)))
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   return comGuardas(async () => {

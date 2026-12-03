@@ -1,6 +1,8 @@
 import { redirect, notFound } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { openableBy } from "@/lib/party/access";
+import { SheetFrame } from "@/components/party/SheetFrame";
 import { SheetClient } from "./SheetClient";
 import { RACE_BY_ID } from "@/lib/tormenta/races";
 import { CLASS_BY_ID } from "@/lib/tormenta/classes";
@@ -20,7 +22,8 @@ export default async function TormentaSheetPage({
   const { id } = await params;
 
   const character = await prisma.character.findFirst({
-    where: { id, userId: session.user.id },
+    where: { id, ...openableBy(session.user.id) },
+    omit: { shareToken: true }, // vai inteiro para o navegador, e o mestre editor não pode ver o link
     include: { tormentaSheet: true, user: { select: { name: true } } },
   });
 
@@ -50,5 +53,9 @@ export default async function TormentaSheetPage({
     }),
   };
 
-  return <SheetClient character={character as never} labels={labels} />;
+  return (
+    <SheetFrame characterId={id} system="tormenta" viewer={session.user}>
+      <SheetClient character={character as never} labels={labels} />
+    </SheetFrame>
+  );
 }

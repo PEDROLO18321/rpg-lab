@@ -574,22 +574,20 @@ convite e sem cadastro de membro.
 
 O fluxo tem três passos e uma direção só:
 
-1. O jogador liga o compartilhamento na própria ficha e recebe um link
-   (`/s/<token>`). Pode regerar o token — o link anterior para de resolver — ou
+1. O jogador escolhe se o mestre será **visualizador** ou **editor** e recebe um
+   link (`/s/<token>`). Pode regerar o token — o link anterior para de resolver — ou
    desligar o compartilhamento.
 2. Quem abrir o link, **logado**, escolhe uma campanha **sua, do mesmo sistema**,
    e anexa a ficha.
-3. A ficha aparece na aba *Grupo* da campanha, **somente leitura**.
+3. A ficha aparece na aba *Grupo* da campanha. O visualizador lê o resumo; o
+   editor também abre a ficha completa e a altera.
 
-```ts
-// src/lib/party/service.ts — nada aqui escreve na ficha do jogador,
-// apenas na tabela de vínculo.
-await prisma.campaignCharacter.upsert({
-  where: { campaignId_characterId: { campaignId, characterId: character.id } },
-  create: { campaignId, characterId: character.id },
-  update: {},
-});
-```
+Toda rota que grava numa ficha pergunta a `canEditSheet`
+([`party/access.ts`](../src/lib/party/access.ts)): passa o dono, ou o dono de uma
+campanha com vínculo `canEdit`. Apagar, duplicar, exportar e compartilhar
+continuam só do jogador. Como jogador e mestre podem estar na mesma ficha, cada
+lado anota quando gravou, e a tela do outro avisa e oferece atualizar
+([`SheetAccess.tsx`](../src/components/party/SheetAccess.tsx)).
 
 **Por que link e não convite.** `CampaignMember` modelava convite de usuário à
 campanha e nunca foi usado (0 linhas em produção). O que o Mestre precisa é da
@@ -611,8 +609,9 @@ comum — vitais, atributos, estatísticas, perícias — e a UI é uma só.
 | Enumeração de fichas | Token inválido e ficha fechada devolvem **a mesma** resposta — não revelamos qual dos dois é |
 | Ficha em campanha alheia | `campaign.ownerId !== viewerId → 404` |
 | Ficha em sistema errado | `campaign.systemId !== character.systemId → 409`, checado no servidor e não só na lista de campanhas |
-| Mestre editando ficha alheia | A rota do grupo é **só GET**; desvincular apaga o vínculo, nunca a ficha |
-| Revogação | Desligar o link para a resolução; vínculos já criados permanecem — o link **concede** o acesso, não o mantém |
+| Mestre editando sem permissão | `canEditSheet` exige o vínculo `canEdit`; desvincular apaga o vínculo, nunca a ficha |
+| Link antigo ganhando poder | Trocar a permissão do link sorteia um token novo |
+| Revogação | O jogador muda ou remove o acesso de cada campanha, e o link é trocado junto. Só desligar o link não derruba vínculos: ele **concede** o acesso, não o mantém |
 
 ---
 
@@ -655,8 +654,8 @@ buscavam por id e redirecionavam quando o dono não batia, o que distinguia
 "alheia" de "inexistente". Hoje filtram por dono na própria consulta
 (`findFirst({ where: { id, userId } })`) e devolvem 404 nos dois casos.
 
-A única exceção é deliberada e estreita: a ficha compartilhada por link, lida
-pelo Mestre em modo somente leitura, sob as guardas da seção 6.
+A única exceção é deliberada e estreita: a ficha compartilhada por link, lida ou
+editada pelo Mestre conforme o jogador escolheu, sob as guardas da seção 6.
 
 Senhas com bcrypt (custo 12). E-mail normalizado para minúsculas tanto no
 cadastro quanto no login — caso contrário `Pedro@x.com` cria um registro que o
