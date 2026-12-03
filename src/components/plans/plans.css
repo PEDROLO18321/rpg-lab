@@ -1,0 +1,30 @@
+/* Vitrine dos planos (página inicial e /planos). */
+.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-6); }
+.plan { display: flex; flex-direction: column; gap: var(--sp-6); }
+.plan__die { width: 72px; height: 72px; fill: var(--accent-light); stroke: var(--accent-light); stroke-width: 1.25; stroke-linejoin: round; filter: drop-shadow(0 8px 18px var(--accent-glow)); }
+.plan__name { font-family: var(--font-cinzel), serif; font-size: var(--fs-28); font-weight: 700; line-height: var(--lh-title); color: var(--text); }
+.plan__pitch { margin-top: var(--sp-1); font-size: var(--fs-14); line-height: var(--lh-body); color: var(--text-muted); }
+.plan__price { font-size: var(--fs-14); color: var(--text-muted); white-space: nowrap; }
+.plan__price b { font-size: var(--fs-48); font-weight: 700; line-height: 1; letter-spacing: -0.03em; color: var(--text); }
+
+/* O que muda entre os planos: quanto a conta guarda. */
+.plan__quota {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center;
+  margin-top: auto; padding: var(--sp-4) var(--sp-2); text-align: center;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md);
+}
+.plan__quota-cell { font-size: var(--fs-13); color: var(--text-muted); }
+.plan__quota-cell b { display: block; height: 36px; font-size: var(--fs-28); line-height: 36px; color: var(--accent-light); }
+.plan__quota-cell b[aria-hidden] { font-size: var(--fs-48); font-weight: 400; }
+.plan__quota i { font-size: var(--fs-13); font-style: normal; color: var(--text-subtle); }
+
+.plans-all { margin-top: var(--sp-12); text-align: center; }
+.plans-all__title { font-size: var(--fs-16); font-weight: 600; color: var(--text); }
+.plans-all ul { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2) var(--sp-6); margin-top: var(--sp-4); }
+.plans-all li { display: inline-flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-14); color: var(--text-muted); }
+.plans-all svg { flex-shrink: 0; color: var(--accent-light); }
+.plans-note { max-width: 620px; margin: var(--sp-8) auto 0; text-align: center; font-size: var(--fs-13); line-height: var(--lh-body); color: var(--text-subtle); }
+
+@media (max-width: 1023px) {
+  .plans { grid-template-columns: minmax(0, 480px); justify-content: center; gap: var(--sp-4); }
+}

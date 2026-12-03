@@ -227,6 +227,16 @@ export function DashboardNav({ userName, systemName, systemHref, backLabel, acce
                   </p>
                 </div>
 
+                <Link
+                  role="menuitem"
+                  href="/planos"
+                  style={{ display: "block", padding: "10px 14px", borderBottom: "1px solid var(--border)", color: "var(--text-muted)", fontSize: "0.84rem", fontWeight: 500, textDecoration: "none", transition: "background 0.15s" }}
+                  onMouseEnter={(e) => (e.currentTarget.style.background = "rgba(255,255,255,0.04)")}
+                  onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
+                >
+                  Planos
+                </Link>
+
                 <button
                   role="menuitem"
                   onClick={() => signOut({ callbackUrl: "/login" })}

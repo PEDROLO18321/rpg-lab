@@ -20,6 +20,7 @@ const PUBLICAS = [
   { nome: "landing", url: "/" },
   { nome: "login", url: "/login" },
   { nome: "cadastro", url: "/register" },
+  { nome: "planos", url: "/planos" },
 ];
 
 /** Rotas que exigem sessão. `:id` é trocado pelo personagem do sistema. */

@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/Card";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { BrandLink } from "@/components/ui/BrandMark";
 import { SiteFooter } from "@/components/ui/SiteFooter";
+import { Plans } from "@/components/plans/Plans";
 import { SYSTEM_ART, SYSTEM_NAME, SYSTEM_ORDER } from "@/components/ui/systemArt";
 import { systemVars } from "@/components/ui/systemTheme";
 import "@/components/ui/page-header.css";
@@ -225,6 +226,7 @@ export function HomeClient({ session }: Props) {
             <SystemsSection />
             <FeaturesSection />
             <HowSection />
+            <PlansSection />
             <CtaSection />
           </>
         )}
@@ -643,6 +645,22 @@ function DemoSection() {
   );
 }
 
+// ── Planos ────────────────────────────────────────────────────────────────────
+
+function PlansSection() {
+  return (
+    <section id="planos" className="home-sec home-sec--tight">
+      <div className="home-wrap">
+        <div className="home-sec__head">
+          <h2 className="home-sec__title" style={{ textWrap:"balance" }}>Escolha o tamanho da sua aventura</h2>
+          <p className="home-sec__sub">Todos os recursos vêm em todos os planos. O que muda é quantos personagens e campanhas você cria.</p>
+        </div>
+        <Plans isAuthed={false} heading="h3" />
+      </div>
+    </section>
+  );
+}
+
 // ── Final CTA ─────────────────────────────────────────────────────────────────
 
 function CtaSection() {
@@ -695,8 +713,8 @@ function TopNav({ isAuthed, userName }: { isAuthed: boolean; userName: string })
         <BrandLink />
 
         {!isAuthed && (
-          <nav aria-label="Seções" className="hidden md:flex" style={{ gap:2, flex:1, justifyContent:"center" }}>
-            {[["Demonstração","#demo"],["Sistemas","#systems"],["Recursos","#features"],["Sobre","#sobre"]].map(([label, href]) => (
+          <nav aria-label="Seções" className="hidden lg:flex" style={{ gap:2, flex:1, justifyContent:"center" }}>
+            {[["Demonstração","#demo"],["Sistemas","#systems"],["Recursos","#features"],["Sobre","#sobre"],["Planos","#planos"]].map(([label, href]) => (
               <a key={label} href={href} style={{ display:"inline-flex", alignItems:"center", minHeight:36, padding:"0 15px", fontSize:"var(--fs-14)", color:"var(--text-muted)", textDecoration:"none", borderRadius:"var(--r-md)", transition:"color 0.15s, background 0.15s" }}
                 onMouseEnter={(e) => { e.currentTarget.style.color="var(--text)"; e.currentTarget.style.background="rgba(255,255,255,0.05)"; }}
                 onMouseLeave={(e) => { e.currentTarget.style.color="var(--text-muted)"; e.currentTarget.style.background="transparent"; }}>
@@ -731,6 +749,12 @@ function TopNav({ isAuthed, userName }: { isAuthed: boolean; userName: string })
                       onMouseEnter={(e) => { const el=e.currentTarget as HTMLAnchorElement; el.style.color="var(--text)"; el.style.background="rgba(255,255,255,0.04)"; }}
                       onMouseLeave={(e) => { const el=e.currentTarget as HTMLAnchorElement; el.style.color="var(--text-muted)"; el.style.background="transparent"; }}>
                       Dashboard
+                    </Link>
+                    <Link role="menuitem" href="/planos" onClick={() => setMenuOpen(false)}
+                      style={{ display:"block", padding:"12px 14px", fontSize:"var(--fs-14)", color:"var(--text-muted)", textDecoration:"none", borderBottom:"1px solid var(--border)", transition:"color 0.15s, background 0.15s" }}
+                      onMouseEnter={(e) => { const el=e.currentTarget as HTMLAnchorElement; el.style.color="var(--text)"; el.style.background="rgba(255,255,255,0.04)"; }}
+                      onMouseLeave={(e) => { const el=e.currentTarget as HTMLAnchorElement; el.style.color="var(--text-muted)"; el.style.background="transparent"; }}>
+                      Planos
                     </Link>
                     <button type="button" role="menuitem" onClick={() => signOut({ callbackUrl:"/" })}
                       style={{ width:"100%", padding:"12px 14px", background:"transparent", border:"none", textAlign:"left", fontSize:"var(--fs-14)", color:"var(--danger)", cursor:"pointer", transition:"background 0.15s" }}

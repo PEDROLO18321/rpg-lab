@@ -37,6 +37,7 @@ export function SiteFooter({ isAuthed }: { isAuthed: boolean }) {
                   <li><Link href="/register">Criar conta</Link></li>
                 </>
               )}
+              <li><Link href="/planos">Planos</Link></li>
             </ul>
           </nav>
         </div>

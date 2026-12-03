@@ -3,7 +3,8 @@
 
 .home-wrap { max-width: 1160px; margin: 0 auto; padding: 0 var(--sp-6); }
 .home-sec { padding: var(--sp-18) 0; }
-.home-sec--tight { padding-top: 0; }
+/* Sem respiro no topo, o título pararia embaixo da barra fixa ao vir pelo menu. */
+.home-sec--tight { padding-top: 0; scroll-margin-top: 104px; }
 .home-sec__head { max-width: 640px; margin: 0 auto var(--sp-12); text-align: center; }
 .home-sec__title { font-family: var(--font-cinzel), serif; font-size: clamp(var(--fs-28), 3.4vw, var(--fs-36)); font-weight: 700; line-height: var(--lh-title); color: var(--text); }
 .home-sec__sub { margin-top: var(--sp-3); font-size: var(--fs-16); line-height: var(--lh-body); color: var(--text-muted); }
