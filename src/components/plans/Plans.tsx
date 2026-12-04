@@ -43,15 +43,43 @@ function Quota({ n, one, many }: { n: number; one: string; many: string }) {
   );
 }
 
+function PlanDie({ faces }: { faces: Face[] }) {
+  return (
+    <svg className="plan__die" viewBox="0 0 64 64" aria-hidden>
+      {faces.map(([points, opacity]) => <polygon key={points} points={points} fillOpacity={opacity} />)}
+    </svg>
+  );
+}
+
+/** Chamada para /planos na página inicial de quem já entrou. */
+export function PlansBanner() {
+  return (
+    <Card variant="highlight" padding="none" className="plans-cta">
+      <div className="plans-cta__text">
+        <h2 className="plans-cta__title">Conheça nossos planos</h2>
+        <p className="plans-cta__sub">Mais personagens e mais campanhas na mesma conta, para quem joga uma mesa ou mestra várias.</p>
+        <Button href="/planos" size="lg" className="home-cta" iconRight="arrowRight">Ver os planos</Button>
+      </div>
+      <ul className="plans-cta__dice">
+        {PLANS.map((p) => (
+          <li key={p.name}>
+            <PlanDie faces={p.die} />
+            <b>{p.name}</b>
+            <span>R$ {p.price}</span>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
 export function Plans({ isAuthed, heading: Heading }: { isAuthed: boolean; heading: "h2" | "h3" }) {
   return (
     <>
       <div className="plans">
         {PLANS.map((p) => (
           <Card key={p.name} variant={p.name === "Prata" ? "highlight" : "default"} padding="lg" className="plan">
-            <svg className="plan__die" viewBox="0 0 64 64" aria-hidden>
-              {p.die.map(([points, opacity]) => <polygon key={points} points={points} fillOpacity={opacity} />)}
-            </svg>
+            <PlanDie faces={p.die} />
             <div>
               <Heading className="plan__name">{p.name}</Heading>
               <p className="plan__pitch">{p.pitch}</p>

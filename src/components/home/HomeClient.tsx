@@ -10,7 +10,7 @@ import { Card } from "@/components/ui/Card";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { BrandLink } from "@/components/ui/BrandMark";
 import { SiteFooter } from "@/components/ui/SiteFooter";
-import { Plans } from "@/components/plans/Plans";
+import { Plans, PlansBanner } from "@/components/plans/Plans";
 import { SYSTEM_ART, SYSTEM_NAME, SYSTEM_ORDER } from "@/components/ui/systemArt";
 import { systemVars } from "@/components/ui/systemTheme";
 import "@/components/ui/page-header.css";
@@ -218,6 +218,9 @@ export function HomeClient({ session }: Props) {
         {isAuthed ? (
           <>
             <QuestBoard />
+            <section className="home-sec home-sec--tight" style={{ paddingBottom: 0 }}>
+              <div className="home-wrap"><PlansBanner /></div>
+            </section>
             <SystemsSection />
           </>
         ) : (
