@@ -733,6 +733,9 @@ function TopNav({ isAuthed, userName }: { isAuthed: boolean; userName: string })
               <Link href="/dashboard" className="hidden sm:inline-flex ui-btn ui-btn--primary ui-btn--md home-cta">
                 Laboratório
               </Link>
+              <Link href="/dashboard/mapa" className="hidden sm:inline-flex ui-btn ui-btn--secondary ui-btn--md">
+                <Icon name="map" size={16} />Mapa
+              </Link>
 
               <div ref={ref} style={{ position:"relative" }}>
                 <button type="button" onClick={() => setMenuOpen((v) => !v)} aria-haspopup="menu" aria-expanded={menuOpen} aria-label="Menu do usuário"
@@ -752,6 +755,12 @@ function TopNav({ isAuthed, userName }: { isAuthed: boolean; userName: string })
                       onMouseEnter={(e) => { const el=e.currentTarget as HTMLAnchorElement; el.style.color="var(--text)"; el.style.background="rgba(255,255,255,0.04)"; }}
                       onMouseLeave={(e) => { const el=e.currentTarget as HTMLAnchorElement; el.style.color="var(--text-muted)"; el.style.background="transparent"; }}>
                       Dashboard
+                    </Link>
+                    <Link role="menuitem" href="/dashboard/mapa" onClick={() => setMenuOpen(false)}
+                      style={{ display:"block", padding:"12px 14px", fontSize:"var(--fs-14)", color:"var(--text-muted)", textDecoration:"none", borderBottom:"1px solid var(--border)", transition:"color 0.15s, background 0.15s" }}
+                      onMouseEnter={(e) => { const el=e.currentTarget as HTMLAnchorElement; el.style.color="var(--text)"; el.style.background="rgba(255,255,255,0.04)"; }}
+                      onMouseLeave={(e) => { const el=e.currentTarget as HTMLAnchorElement; el.style.color="var(--text-muted)"; el.style.background="transparent"; }}>
+                      Mapa
                     </Link>
                     <Link role="menuitem" href="/planos" onClick={() => setMenuOpen(false)}
                       style={{ display:"block", padding:"12px 14px", fontSize:"var(--fs-14)", color:"var(--text-muted)", textDecoration:"none", borderBottom:"1px solid var(--border)", transition:"color 0.15s, background 0.15s" }}

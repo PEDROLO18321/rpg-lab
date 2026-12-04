@@ -30,7 +30,10 @@ export function SiteFooter({ isAuthed }: { isAuthed: boolean }) {
             <p className="sitefoot__title">Conta</p>
             <ul className="sitefoot__list">
               {isAuthed ? (
-                <li><Link href="/dashboard">Laboratório</Link></li>
+                <>
+                  <li><Link href="/dashboard">Laboratório</Link></li>
+                  <li><Link href="/dashboard/mapa">Mapa</Link></li>
+                </>
               ) : (
                 <>
                   <li><Link href="/login">Entrar</Link></li>

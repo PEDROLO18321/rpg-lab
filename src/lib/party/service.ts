@@ -13,7 +13,7 @@ export const OTHER_SYSTEM_MESSAGE =
   "Esta ficha pertence a outro sistema e não pode ser visualizada aqui.";
 
 /** slug do System no banco → chave usada nas rotas e no registro. */
-const KEY_BY_SLUG: Record<string, SystemKey> = Object.fromEntries(
+export const KEY_BY_SLUG: Record<string, SystemKey> = Object.fromEntries(
   (Object.keys(CAMPAIGNS) as SystemKey[]).map((key) => [CAMPAIGNS[key].slug, key]),
 );
 

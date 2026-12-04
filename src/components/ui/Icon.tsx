@@ -9,6 +9,8 @@ import {
   MountainSnow, Music, Pickaxe, Rat, ShieldPlus, ShipWheel, Sun, VenetianMask, Wheat, ZodiacAries,
   // Brasões dos demais sistemas (criação de Tormenta, Cthulhu, Ordem, Star Wars, Cyberpunk).
   Anchor, Anvil, Atom, Banknote, Biohazard, Bird, Sword, Bomb, Bone, Bot, Briefcase, Bug, Building2, Car, Cat, ChefHat, Clapperboard, Code, Coins, Cpu, Cross, Database, Dna, Droplets, Ear, Earth, Factory, Fish, FlaskConical, Flower2, Gamepad2, Gavel, Gem, Ghost, Glasses, Globe, GraduationCap, Guitar, Hand, HandHeart, Handshake, Hourglass, Landmark, Laptop, Library, Lightbulb, Map as MapIcon, MapPin, Megaphone, Mic, Microscope, Network, Newspaper, Orbit, Palette, PawPrint, Mountain, PenTool, Pill, TreePine, Plane, Puzzle, Radiation, Radio, Scale, ScanEye, Scissors, Server, Shell, ShieldAlert, Ship, Shovel, Siren, Snowflake, Sprout, Stethoscope, CloudLightning, Store, Syringe, Telescope, Tent, Terminal, Tornado, Trees, Trophy, Truck, Waves, Waypoints, Wifi, Wine, Worm, Wrench,
+  // Mesa 2D (Mapa).
+  DoorOpen, Eraser, Image as ImageIcon, Maximize, Minus, MousePointer2, Package, PanelRight, Pencil, Ruler, Square, TriangleAlert, Undo2,
   type LucideIcon,
 } from "lucide-react";
 
@@ -189,6 +191,20 @@ const ICONS = {
   wine: Wine,
   worm: Worm,
   wrench: Wrench,
+  // Mesa 2D (Mapa)
+  box: Package,
+  cursor: MousePointer2,
+  door: DoorOpen,
+  eraser: Eraser,
+  fit: Maximize,
+  image: ImageIcon,
+  minus: Minus,
+  panel: PanelRight,
+  pencil: Pencil,
+  ruler: Ruler,
+  square: Square,
+  trap: TriangleAlert,
+  undo: Undo2,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

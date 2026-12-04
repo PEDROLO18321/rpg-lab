@@ -43,6 +43,8 @@ const PRIVADAS = [
   { nome: "criar-dnd", url: "/dashboard/dnd/new" },
   { nome: "criar-ordem", url: "/dashboard/ordem/new" },
   { nome: "mestre-ia", url: "/dashboard/ia" },
+  { nome: "mapas", url: "/dashboard/mapa" },
+  { nome: "mesa-livre", url: "/dashboard/mapa/livre" },
 ];
 
 

@@ -23,6 +23,7 @@ model User {
   sessions   Session[]
   characters Character[]
   campaigns  Campaign[]
+  mapScenes  MapScene[]
 }
 
 model Account {
@@ -487,6 +488,7 @@ model Campaign {
   owner      User                @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   system     System              @relation(fields: [systemId], references: [id])
   characters CampaignCharacter[]
+  mapScenes  MapScene[]
 
   ordemStory      OrdemStory?
   ordemNpcs       OrdemNpc[]
@@ -538,6 +540,24 @@ model Campaign {
   cyberpunkItems      CyberpunkCampaignItem[]
   cyberpunkClues      CyberpunkClue[]
   cyberpunkClocks     CyberpunkClock[]
+}
+
+// Cena da mesa 2D (menu Mapa). Sem campanha, é da mesa livre do usuário.
+model MapScene {
+  id         String   @id @default(cuid())
+  ownerId    String
+  campaignId String?
+  name       String
+  board      Json     @default("{}") // terreno, tamanho, peças e desenhos
+  image      String? // mapa enviado, fora de `board` para não ir junto em cada gravação
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  owner    User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  campaign Campaign? @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId, campaignId])
+  @@index([campaignId])
 }
 
 // ─── MESTRE D&D 5e ────────────────────────────────────────────────────────────
