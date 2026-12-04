@@ -66,6 +66,6 @@ export type ResourceName = "npcs" | "combatants" | "sessions" | "items" | "clues
 export const dndClient = campaignClient<DndCampaign, DndCampaignSummary, ResourceName>("dnd");
 
 export const {
-  listCampaigns, getCampaign, createCampaign, deleteCampaign, patchCampaign,
+  listCampaigns, lastCampaigns, getCampaign, createCampaign, deleteCampaign, patchCampaign,
   createChild, updateChild, deleteChild,
 } = dndClient;

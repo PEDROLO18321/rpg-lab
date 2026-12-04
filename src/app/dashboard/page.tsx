@@ -52,6 +52,9 @@ const SYSTEMS: Record<PlaySystem, { name: string; edition: string; description: 
   },
 };
 
+// Menu sem dados do jogo: a aba guarda por 5 minutos e reabre na hora.
+export const unstable_dynamicStaleTime = 300;
+
 // Página de servidor: precisa da sessão para a barra de topo (usuário e sair),
 // que as demais telas do laboratório já tinham e esta não.
 export default async function SystemSelectPage() {
@@ -97,7 +100,7 @@ export default async function SystemSelectPage() {
                     <h2 className="syscard__name">
                       {/* Link esticado: o ::after cobre o cartão todo, então o clique
                           em qualquer ponto entra no sistema sem aninhar âncoras. */}
-                      <Link href={`/dashboard/${id}`} className="syscard__link">{sys.name}</Link>
+                      <Link prefetch href={`/dashboard/${id}`} className="syscard__link">{sys.name}</Link>
                     </h2>
                     <p className="syscard__desc">{sys.description}</p>
                     <div className="syscard__foot">

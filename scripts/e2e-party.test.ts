@@ -462,7 +462,8 @@ describe("8 · visualizador e editor", () => {
     it(`${s}: visualizador não abre nem grava; editor abre e grava; só o dono apaga`, async () => {
       const pagina = `/dashboard/${s}/${fichas[s]}`;
       expect((await grava(mestre, s, 5)).status).toBe(403);
-      expect((await mestre.fetch(pagina)).status).toBe(404);
+      // O carregamento sai antes da resposta, então o código é 200 mesmo em "não encontrada".
+      expect(await (await mestre.fetch(pagina)).text()).not.toContain(`Herói ${s}`);
 
       const antes = (await jogador.json(`/api/characters/${fichas[s]}/share`)).body.token;
       const { body } = await jogador.post(`/api/characters/${fichas[s]}/share`, { canEdit: true });
@@ -472,7 +473,9 @@ describe("8 · visualizador e editor", () => {
       expect((await mestre.post(`/api/share/${body.token}`, { campaignId: campanhas[s] })).status).toBe(200);
       const aberta = await mestre.fetch(pagina);
       expect(aberta.status).toBe(200);
-      expect(await aberta.text()).not.toContain(body.token); // a página não entrega o link ao mestre
+      const html = await aberta.text();
+      expect(html).toContain(`Herói ${s}`);
+      expect(html).not.toContain(body.token); // a página não entrega o link ao mestre
 
       expect((await grava(mestre, s, 5)).status).toBe(200);
       const { body: grupo } = await mestre.json(`/api/campaigns/${s}/${campanhas[s]}/party`);

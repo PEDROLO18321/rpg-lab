@@ -22,11 +22,16 @@ export function campaignClient<TCampaign, TSummary, TResource extends string, TC
   system: SystemKey,
 ) {
   const BASE = `/api/campaigns/${system}`;
+  let last: TSummary[] = [];
 
   return {
     async listCampaigns(): Promise<TSummary[]> {
-      return (await jsonOrThrow(await fetch(BASE))).campaigns;
+      last = (await jsonOrThrow(await fetch(BASE))).campaigns;
+      return last;
     },
+
+    /** Última lista lida nesta aba: aparece na hora, enquanto a nova não chega. */
+    lastCampaigns: () => last,
 
     async getCampaign(id: string): Promise<TCampaign> {
       return (await jsonOrThrow(await fetch(`${BASE}/${id}`))).campaign;

@@ -66,6 +66,6 @@ export type ResourceName = "npcs" | "combatants" | "sessions" | "items" | "clues
 export const starWarsClient = campaignClient<StarWarsCampaign, StarWarsCampaignSummary, ResourceName>("starwars");
 
 export const {
-  listCampaigns, getCampaign, createCampaign, deleteCampaign, patchCampaign,
+  listCampaigns, lastCampaigns, getCampaign, createCampaign, deleteCampaign, patchCampaign,
   createChild, updateChild, deleteChild,
 } = starWarsClient;

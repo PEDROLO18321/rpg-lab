@@ -1,6 +1,8 @@
+import { randomUUID } from "node:crypto";
 import type { ReactNode } from "react";
 import { prisma } from "@/lib/prisma";
 import { CAMPAIGN_PATH } from "@/lib/party/paths";
+import { FreshSheet } from "./FreshSheet";
 import { SheetAccess } from "./SheetAccess";
 
 /** Moldura das seis fichas: diz se quem abriu é o jogador ou o mestre editor. */
@@ -23,18 +25,20 @@ export async function SheetFrame({ characterId, system, viewer, children }: {
   const seen = isOwner ? character.masterEditedAt : character.playerEditedAt;
 
   return (
-    <SheetAccess
-      characterId={characterId}
-      seen={seen?.toISOString() ?? null}
-      shared={character.campaignCharacters.length > 0}
-      editor={isOwner || !campaign ? null : {
-        viewerName: viewer.name ?? viewer.email ?? "Mestre",
-        ownerName: character.user.name ?? "Jogador",
-        campaignName: campaign.name,
-        campaignHref: `${CAMPAIGN_PATH[system]}/${campaign.id}`,
-      }}
-    >
-      {children}
-    </SheetAccess>
+    <FreshSheet version={randomUUID()}>
+      <SheetAccess
+        characterId={characterId}
+        seen={seen?.toISOString() ?? null}
+        shared={character.campaignCharacters.length > 0}
+        editor={isOwner || !campaign ? null : {
+          viewerName: viewer.name ?? viewer.email ?? "Mestre",
+          ownerName: character.user.name ?? "Jogador",
+          campaignName: campaign.name,
+          campaignHref: `${CAMPAIGN_PATH[system]}/${campaign.id}`,
+        }}
+      >
+        {children}
+      </SheetAccess>
+    </FreshSheet>
   );
 }

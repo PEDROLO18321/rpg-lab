@@ -10,7 +10,7 @@ import { DashboardNav } from "@/components/dashboard/DashboardNav";
 import { CyberpunkMasterDiceRoller } from "./CyberpunkMasterDiceRoller";
 import { CP, Panel, PrimaryButton, GhostButton, gridAutoFill, inputStyle } from "../ui";
 import {
-  listCampaigns, createCampaign, deleteCampaign,
+  listCampaigns, lastCampaigns, createCampaign, deleteCampaign,
   type CyberpunkCampaignSummary,
 } from "@/lib/cyberpunk/cyberpunkCampaignClient";
 import "../cyberpunk-responsive.css";
@@ -19,7 +19,7 @@ export default function CyberpunkMestrePage() {
   const { data: session, status } = useSession();
   const router = useRouter();
 
-  const [campaigns, setCampaigns] = useState<CyberpunkCampaignSummary[]>([]);
+  const [campaigns, setCampaigns] = useState<CyberpunkCampaignSummary[]>(lastCampaigns);
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState("");
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);

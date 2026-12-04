@@ -10,7 +10,7 @@ import Link from "next/link";
 import { DashboardNav } from "@/components/dashboard/DashboardNav";
 import { MasterDiceRoller } from "./MasterDiceRoller";
 import {
-  listCampaigns,
+  listCampaigns, lastCampaigns,
   createCampaign,
   deleteCampaign,
   type DndCampaignSummary,
@@ -22,7 +22,7 @@ export default function MestrePage() {
   const { data: session, status } = useSession();
   const router = useRouter();
 
-  const [campaigns, setCampaigns] = useState<DndCampaignSummary[]>([]);
+  const [campaigns, setCampaigns] = useState<DndCampaignSummary[]>(lastCampaigns);
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState("");
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);

@@ -102,6 +102,6 @@ export const ordemClient =
   campaignClient<OrdemCampaign, CampaignSummary, ResourceName, { tier: Tier }>("ordem");
 
 export const {
-  listCampaigns, getCampaign, createCampaign, deleteCampaign, patchCampaign,
+  listCampaigns, lastCampaigns, getCampaign, createCampaign, deleteCampaign, patchCampaign,
   createChild, updateChild, deleteChild,
 } = ordemClient;

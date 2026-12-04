@@ -10,7 +10,7 @@ import Link from "next/link";
 import { DashboardNav } from "@/components/dashboard/DashboardNav";
 import { GuardianDiceRoller } from "./GuardianDiceRoller";
 import {
-  listCampaigns,
+  listCampaigns, lastCampaigns,
   createCampaign,
   deleteCampaign,
   type CthulhuCampaignSummary,
@@ -29,7 +29,7 @@ export default function GuardiaoPage() {
   const { data: session, status } = useSession();
   const router = useRouter();
 
-  const [campaigns, setCampaigns] = useState<CthulhuCampaignSummary[]>([]);
+  const [campaigns, setCampaigns] = useState<CthulhuCampaignSummary[]>(lastCampaigns);
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState("");
   const [newEra, setNewEra] = useState<Era>("1920s");

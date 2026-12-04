@@ -10,7 +10,7 @@ import { DashboardNav } from "@/components/dashboard/DashboardNav";
 import { StarWarsMasterDiceRoller } from "./StarWarsMasterDiceRoller";
 import { SW, Panel, PrimaryButton, GhostButton, gridAutoFill } from "../ui";
 import {
-  listCampaigns, createCampaign, deleteCampaign,
+  listCampaigns, lastCampaigns, createCampaign, deleteCampaign,
   type StarWarsCampaignSummary,
 } from "@/lib/starwars/starwarsCampaignClient";
 
@@ -18,7 +18,7 @@ export default function StarWarsMestrePage() {
   const { data: session, status } = useSession();
   const router = useRouter();
 
-  const [campaigns, setCampaigns] = useState<StarWarsCampaignSummary[]>([]);
+  const [campaigns, setCampaigns] = useState<StarWarsCampaignSummary[]>(lastCampaigns);
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState("");
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);

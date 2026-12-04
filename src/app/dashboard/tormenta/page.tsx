@@ -2,6 +2,9 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { RoleHubPage } from "@/components/dashboard/RoleHubPage";
 
+// Menu sem dados do jogo: a aba guarda por 5 minutos e reabre na hora.
+export const unstable_dynamicStaleTime = 300;
+
 export default async function TormentaRolePage() {
   const session = await auth();
   if (!session?.user?.id) redirect("/login");

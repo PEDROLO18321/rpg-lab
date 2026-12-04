@@ -4,7 +4,7 @@
 // Carrega a campanha e aplica alterações otimistas. Como a API entrega a
 // campanha normalizada (`story`, `npcs`, `combatants`…), a chave do sub-recurso
 // é o próprio nome do recurso — não é preciso mapear nomes por sistema.
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 /** Só o que o hook consome do cliente — desacopla dos genéricos de campaignClient. */
 export interface CampaignDataClient<TCampaign, TResource extends string> {
@@ -30,24 +30,42 @@ export interface CampaignState<TCampaign, TStory, TResource extends string> {
 
 type Bag = Record<string, unknown>;
 
+// Campanhas abertas há pouco nesta aba. Reabrir mostra a cópia na hora e busca a
+// atual em seguida. Prazo curto: os formulários copiam os textos ao abrir, e uma
+// cópia antiga esconderia o que foi escrito em outro aparelho.
+const KEEP_MS = 2 * 60_000;
+const recent = new Map<string, { campaign: unknown; at: number }>();
+
+function recall(id: string) {
+  const entry = recent.get(id);
+  return entry && Date.now() - entry.at < KEEP_MS ? entry.campaign : null;
+}
+
 export function useCampaign<TCampaign, TStory, TResource extends string>(
   client: CampaignDataClient<TCampaign, TResource>,
   id: string,
   blankStory: () => TStory,
 ): CampaignState<TCampaign, TStory, TResource> {
-  const [campaign, setCampaign] = useState<TCampaign | null>(null);
-  const [status, setStatus] = useState<CampaignState<TCampaign, TStory, TResource>["status"]>("loading");
+  const [campaign, setCampaign] = useState(() => recall(id) as TCampaign | null);
+  const [status, setStatus] = useState<CampaignState<TCampaign, TStory, TResource>["status"]>(campaign ? "ready" : "loading");
+  /** Já houve mudança nesta tela: a resposta que estava a caminho ficou velha. */
+  const touched = useRef(false);
 
   useEffect(() => {
     let alive = true;
     client.getCampaign(id)
-      .then((c) => { if (alive) { setCampaign(c); setStatus("ready"); } })
-      .catch(() => { if (alive) setStatus("notfound"); });
+      .then((c) => { if (alive) { if (!touched.current) setCampaign(c); setStatus("ready"); } })
+      .catch(() => { recent.delete(id); if (alive) setStatus("notfound"); });
     return () => { alive = false; };
   }, [client, id]);
 
+  useEffect(() => {
+    if (campaign) recent.set(id, { campaign, at: Date.now() });
+  }, [id, campaign]);
+
   /** Aplica uma alteração na cópia local da campanha. */
   const mutate = useCallback((fn: (prev: Bag) => Bag) => {
+    touched.current = true;
     setCampaign((prev) => (prev ? (fn(prev as Bag) as TCampaign) : prev));
   }, []);
 

@@ -10,7 +10,7 @@ import Link from "next/link";
 import { DashboardNav } from "@/components/dashboard/DashboardNav";
 import { OrdemMasterDiceRoller } from "./OrdemMasterDiceRoller";
 import {
-  listCampaigns,
+  listCampaigns, lastCampaigns,
   createCampaign,
   deleteCampaign,
   TIER_LABEL,
@@ -36,7 +36,7 @@ export default function OrdemMestrePage() {
   const { data: session, status } = useSession();
   const router = useRouter();
 
-  const [campaigns, setCampaigns] = useState<CampaignSummary[]>([]);
+  const [campaigns, setCampaigns] = useState<CampaignSummary[]>(lastCampaigns);
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState("");
   const [newTier, setNewTier] = useState<Tier>("1");

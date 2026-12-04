@@ -67,6 +67,6 @@ export const cyberpunkClient =
   campaignClient<CyberpunkCampaign, CyberpunkCampaignSummary, ResourceName>("cyberpunk");
 
 export const {
-  listCampaigns, getCampaign, createCampaign, deleteCampaign, patchCampaign,
+  listCampaigns, lastCampaigns, getCampaign, createCampaign, deleteCampaign, patchCampaign,
   createChild, updateChild, deleteChild,
 } = cyberpunkClient;

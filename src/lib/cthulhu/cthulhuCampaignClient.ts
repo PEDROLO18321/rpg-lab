@@ -77,6 +77,6 @@ export const cthulhuClient =
   campaignClient<CthulhuCampaign, CthulhuCampaignSummary, ResourceName, { era: Era }>("cthulhu");
 
 export const {
-  listCampaigns, getCampaign, createCampaign, deleteCampaign, patchCampaign,
+  listCampaigns, lastCampaigns, getCampaign, createCampaign, deleteCampaign, patchCampaign,
   createChild, updateChild, deleteChild,
 } = cthulhuClient;

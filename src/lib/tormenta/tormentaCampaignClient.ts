@@ -64,6 +64,6 @@ export type ResourceName = "npcs" | "combatants" | "sessions" | "items" | "clues
 export const tormentaClient = campaignClient<TormentaCampaign, TormentaCampaignSummary, ResourceName>("tormenta");
 
 export const {
-  listCampaigns, getCampaign, createCampaign, deleteCampaign, patchCampaign,
+  listCampaigns, lastCampaigns, getCampaign, createCampaign, deleteCampaign, patchCampaign,
   createChild, updateChild, deleteChild,
 } = tormentaClient;
