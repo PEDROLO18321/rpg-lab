@@ -1,5 +1,5 @@
 // ─── ORDEM PARANORMAL — Mestre: cliente de dados (API DB) ─────────────────────
-import { campaignClient, type CampaignCounts } from "@/lib/campaign/client";
+import { campaignClient, type CampaignCounts, type NpcItem } from "@/lib/campaign/client";
 // Substitui o antigo ordemCampaignStorage (localStorage) por chamadas à API.
 // Os tipos espelham os modelos Prisma da operação.
 
@@ -14,6 +14,7 @@ export interface OrdemNpc {
   notes: string; agi: number | null; forca: number | null; int: number | null;
   pre: number | null; vig: number | null; pv: number | null; pe: number | null;
   san: number | null; defense: number | null; attacks: OrdemNPCAttack[];
+  items: NpcItem[];
 }
 
 export interface OrdemCombatant {

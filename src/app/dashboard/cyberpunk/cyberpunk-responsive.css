@@ -10,8 +10,6 @@
   .cp-clue-grid { grid-template-columns: 1fr !important; }
   .cp-item-form-grid { grid-template-columns: 1fr !important; }
   .cp-init-add-grid { grid-template-columns: 1fr 1fr !important; }
-  .cp-npc-form-row { grid-template-columns: 1fr !important; }
-  .cp-npc-attr-grid { grid-template-columns: repeat(5, 1fr) !important; }
   .cp-bestiary-grid { grid-template-columns: repeat(5, 1fr) !important; }
 }
 

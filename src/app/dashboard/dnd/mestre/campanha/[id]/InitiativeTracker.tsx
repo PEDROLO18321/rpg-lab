@@ -5,6 +5,7 @@ import type { DndApi } from "@/lib/dnd/useDndCampaign";
 import type { DndCombatant } from "@/lib/dnd/dndCampaignClient";
 import { DND_CONDITIONS, DND_CONDITION_BY_ID } from "@/lib/dnd/conditions";
 import "../../../dnd-responsive.css";
+import { InitiativeValue } from "@/components/party/InitiativeValue";
 import { parseJsonField } from "@/lib/characterTransfer";
 
 const ACCENT = "var(--accent)";
@@ -119,7 +120,7 @@ export function InitiativeTracker({ api }: { api: DndApi }) {
               <div key={c.id} style={{ background: isActive ? ACCENT_DIM : "var(--surface)", border: `1px solid ${isActive ? ACCENT_BORD : "var(--border)"}`, borderRadius: "var(--radius-xl)", transition: "all 0.2s", overflow: "hidden" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "12px 14px", flexWrap: "wrap" }}>
                   <div style={{ width: 8, height: 8, borderRadius: "50%", background: isActive ? ACCENT : "transparent", border: `2px solid ${isActive ? ACCENT : "var(--border)"}`, flexShrink: 0 }} />
-                  <div style={{ minWidth: 36, height: 36, borderRadius: "var(--radius)", background: isActive ? ACCENT_DIM : c.isPlayer ? "rgba(99,179,237,0.1)" : "var(--surface-2)", border: `1px solid ${isActive ? ACCENT_BORD : c.isPlayer ? "rgba(99,179,237,0.25)" : "var(--border)"}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "0.82rem", fontWeight: 700, color: isActive ? ACCENT_LIGHT : c.isPlayer ? "#63b3ed" : "var(--text-muted)", flexShrink: 0 }}>{c.initiative}</div>
+                  <div style={{ minWidth: 36, height: 36, borderRadius: "var(--radius)", background: isActive ? ACCENT_DIM : c.isPlayer ? "rgba(99,179,237,0.1)" : "var(--surface-2)", border: `1px solid ${isActive ? ACCENT_BORD : c.isPlayer ? "rgba(99,179,237,0.25)" : "var(--border)"}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "0.82rem", fontWeight: 700, color: isActive ? ACCENT_LIGHT : c.isPlayer ? "#63b3ed" : "var(--text-muted)", flexShrink: 0 }}><InitiativeValue api={api} field="initiative" combatant={c} /></div>
                   <div style={{ flex: 1, minWidth: 90 }}>
                     <p style={{ fontSize: "0.88rem", fontWeight: 700, color: isActive ? ACCENT_LIGHT : "var(--text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.name}{c.concentration && <span title="Concentrando" style={{ color: "#a78bfa", marginLeft: 6, fontSize: "0.72rem" }}>◈ conc.</span>}</p>
                     <p style={{ fontSize: "0.68rem", color: "var(--text-subtle)" }}>{c.isPlayer ? "Jogador" : "Monstro/NPC"}{c.ac !== null ? ` · CA ${c.ac}` : ""}{c.tempHp > 0 ? ` · PV temp ${c.tempHp}` : ""}</p>

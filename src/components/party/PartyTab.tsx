@@ -7,7 +7,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Carregando from "@/components/ui/Carregando";
-import { AddToInitiative, type InitiativeApi } from "./AddToInitiative";
+import { AddToInitiative } from "./AddToInitiative";
+import type { InitiativeApi } from "./initiative";
 
 interface Vital { label: string; current: number; max: number; temp: number }
 interface Attr { label: string; value: number; detail?: string }

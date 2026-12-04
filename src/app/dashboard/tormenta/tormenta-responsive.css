@@ -5,13 +5,6 @@
    Call of Cthulhu systems. */
 
 @media (max-width: 640px) {
-  /* Bestiary.tsx / NpcCreator.tsx — 6-attribute grids
-     (FOR/DES/CON/INT/SAB/CAR pickers and displays) */
-  .tm-attr-grid-6 { grid-template-columns: repeat(3, 1fr) !important; }
-
-  /* Bestiary.tsx / NpcCreator.tsx — new attack row (name / bonus / dano) */
-  .tm-npc-attack-grid { grid-template-columns: 1fr !important; }
-
   /* SheetClient.tsx (modo Jogar) — grade de 3 colunas (230px 1fr 290px) empilha */
   .tm-sheet-columns { grid-template-columns: 1fr !important; }
 
@@ -22,8 +15,6 @@
   .tm-initiative-add-grid { grid-template-columns: 1fr !important; }
 
   /* Mestre — Bestiário/NPCs/Pistas/Itens/História/Dados (área de campanha, sem cobertura ainda) */
-  .tm-bestiary-form-row { grid-template-columns: 1fr !important; }
-  .tm-npc-form-row { grid-template-columns: 1fr !important; }
   .tm-clues-form-grid { grid-template-columns: 1fr !important; }
   .tm-items-form-grid { grid-template-columns: 1fr !important; }
   .tm-story-form-grid { grid-template-columns: 1fr !important; }

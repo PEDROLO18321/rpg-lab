@@ -52,3 +52,9 @@
 .to-init__error { flex-basis: 100%; padding: 0 var(--sp-3) var(--sp-2); font-size: var(--fs-13); color: #fca5a5; }
 @keyframes to-init-grow { from { max-width: 0; opacity: 0; } to { max-width: 180px; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .to-init__text { animation: none; } }
+
+/* Valor da iniciativa, editável na própria lista. */
+.init-value { appearance: textfield; width: 42px; height: 24px; padding: 0; font: inherit; font-size: 16px; text-align: center; color: inherit; cursor: pointer; background: transparent; border: 1px solid transparent; text-decoration: underline dotted; text-underline-offset: 3px; border-radius: var(--r-sm); }
+.init-value::-webkit-inner-spin-button { appearance: none; }
+.init-value:hover { border-color: currentColor; }
+.init-value:focus { cursor: text; color: var(--text); background: var(--surface); border: 1px solid currentColor; }

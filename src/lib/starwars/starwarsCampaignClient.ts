@@ -1,14 +1,15 @@
 // ─── STAR WARS: ALÉM DA FRONTEIRA — Mestre: cliente de dados (API DB) ────────
-import { campaignClient, type CampaignCounts } from "@/lib/campaign/client";
+import { campaignClient, type CampaignCounts, type NpcItem } from "@/lib/campaign/client";
 export interface NPCAttack { name: string; bonus: string; damage: string; description: string }
 export interface NPCSkill { skillId: string; value: number }
 
 export interface StarWarsNpc {
-  id: string; name: string; species: string; role: string; description: string;
+  id: string; name: string; age: number | null; species: string; role: string; description: string;
   personality: string; notes: string; pv: number | null;
   agi: number | null; int: number | null; forca: number | null;
   vig: number | null; pre: number | null; sen: number | null; attacks: NPCAttack[];
   skills: NPCSkill[];
+  items: NpcItem[];
 }
 
 export interface StarWarsCombatant {

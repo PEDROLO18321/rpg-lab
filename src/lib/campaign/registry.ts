@@ -48,8 +48,8 @@ export const CAMPAIGNS: Record<SystemKey, CampaignConfig> = {
     resources: {
       npcs: {
         delegate: "dndNpc", relation: "dndNpcs", orderBy: BY_CREATED,
-        fields: ["name", "race", "role", "alignment", "trait", "appearance", "notes",
-          "hp", "ac", "str", "dex", "con", "int", "wis", "cha", "attacks"],
+        fields: ["name", "age", "race", "role", "alignment", "trait", "appearance", "notes",
+          "hp", "ac", "str", "dex", "con", "int", "wis", "cha", "attacks", "items"],
       },
       combatants: {
         delegate: "dndCombatant", relation: "dndCombatants", orderBy: BY_ORDER,
@@ -75,8 +75,8 @@ export const CAMPAIGNS: Record<SystemKey, CampaignConfig> = {
     resources: {
       npcs: {
         delegate: "tormentaNpc", relation: "tormentaNpcs", orderBy: BY_CREATED,
-        fields: ["name", "race", "role", "description", "personality", "notes",
-          "pv", "defense", "forca", "des", "con", "int", "sab", "car", "attacks"],
+        fields: ["name", "age", "race", "role", "description", "personality", "notes",
+          "pv", "defense", "forca", "des", "con", "int", "sab", "car", "attacks", "items"],
       },
       combatants: {
         delegate: "tormentaCombatant", relation: "tormentaCombatants", orderBy: BY_ORDER,
@@ -105,7 +105,7 @@ export const CAMPAIGNS: Record<SystemKey, CampaignConfig> = {
         delegate: "cthulhuNpc", relation: "cthulhuNpcs", orderBy: BY_CREATED,
         fields: ["name", "occupation", "age", "gender", "nationality", "description",
           "personality", "mythosTies", "notes",
-          "str", "con", "siz", "dex", "int", "pow", "app", "edu", "hp", "san", "attacks"],
+          "str", "con", "siz", "dex", "int", "pow", "app", "edu", "hp", "san", "attacks", "items"],
       },
       combatants: {
         delegate: "cthulhuCombatant", relation: "cthulhuCombatants", orderBy: BY_ORDER,
@@ -139,7 +139,7 @@ export const CAMPAIGNS: Record<SystemKey, CampaignConfig> = {
         delegate: "ordemNpc", relation: "ordemNpcs", orderBy: BY_CREATED,
         fields: ["name", "role", "age", "gender", "affiliation", "description",
           "personality", "paranormalTies", "notes",
-          "agi", "forca", "int", "pre", "vig", "pv", "pe", "san", "defense", "attacks"],
+          "agi", "forca", "int", "pre", "vig", "pv", "pe", "san", "defense", "attacks", "items"],
       },
       combatants: {
         delegate: "ordemCombatant", relation: "ordemCombatants", orderBy: BY_ORDER,
@@ -174,8 +174,8 @@ export const CAMPAIGNS: Record<SystemKey, CampaignConfig> = {
     resources: {
       npcs: {
         delegate: "starWarsNpc", relation: "starWarsNpcs", orderBy: BY_CREATED,
-        fields: ["name", "species", "role", "description", "personality", "notes",
-          "pv", "agi", "int", "forca", "vig", "pre", "sen", "attacks", "skills"],
+        fields: ["name", "age", "species", "role", "description", "personality", "notes",
+          "pv", "agi", "int", "forca", "vig", "pre", "sen", "attacks", "skills", "items"],
       },
       combatants: {
         delegate: "starWarsCombatant", relation: "starWarsCombatants", orderBy: BY_ORDER,
@@ -201,10 +201,10 @@ export const CAMPAIGNS: Record<SystemKey, CampaignConfig> = {
     resources: {
       npcs: {
         delegate: "cyberpunkNpc", relation: "cyberpunkNpcs", orderBy: BY_CREATED,
-        fields: ["name", "role", "threat", "trait", "appearance", "notes",
+        fields: ["name", "age", "role", "threat", "trait", "appearance", "notes",
           "hp", "hpMax", "spHead", "spBody",
           "int", "ref", "dex", "tech", "cool", "will", "luck", "move", "body", "emp",
-          "skills", "weapons", "cyberware"],
+          "skills", "weapons", "cyberware", "items"],
       },
       combatants: {
         delegate: "cyberpunkCombatant", relation: "cyberpunkCombatants", orderBy: BY_ORDER,

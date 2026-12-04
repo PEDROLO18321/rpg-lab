@@ -10,12 +10,6 @@
   /* CthulhuBestiary.tsx — creature attribute grid */
   .cth-bestiary-grid { grid-template-columns: repeat(4, 1fr) !important; }
 
-  /* CthulhuNpcCreator.tsx — NPC attribute grids (form + expanded view) */
-  .cth-npc-attr-grid { grid-template-columns: repeat(4, 1fr) !important; }
-
-  /* CthulhuNpcCreator.tsx — new attack row (name / skill / damage) */
-  .cth-npc-atk-row { grid-template-columns: 1fr !important; }
-
   /* SheetClient.tsx — manual spell form (name / PM / SAN / tempo) */
   .cth-spell-form-grid { grid-template-columns: 1fr !important; }
 
@@ -30,7 +24,6 @@
   /* SheetClient.tsx — seção Mesa (dados de bônus/estados | rolador livre) */
 
   /* Mestre — NpcCreator/Bestiário/Pistas/Artefatos/Cenário/Dados (área de campanha, sem cobertura ainda) */
-  .cth-npc-form-row { grid-template-columns: 1fr !important; }
   .cth-bestiary-detail-row { grid-template-columns: 1fr !important; }
   .cth-clues-form-grid { grid-template-columns: 1fr !important; }
   .cth-scenario-form-grid { grid-template-columns: 1fr !important; }

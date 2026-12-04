@@ -12,12 +12,6 @@
   /* SheetClient — currency grid (cp/sp/ep/gp/pp, 5 cols) */
   .dnd-currency-grid { grid-template-columns: repeat(3, 1fr) !important; }
 
-  /* NpcCreator — attribute grids (6 cols) */
-  .dnd-npc-attr-grid { grid-template-columns: repeat(3, 1fr) !important; }
-
-  /* NpcCreator — new attack row (name / bonus / damage) stacks */
-  .dnd-npc-attack-grid { grid-template-columns: 1fr !important; }
-
   /* Bestiary — key stats row (CA/PV/ND/XP, 4 cols) */
   .dnd-bestiary-stats-grid { grid-template-columns: repeat(2, 1fr) !important; }
 
@@ -34,7 +28,6 @@
   .dnd-initiative-form-grid { grid-template-columns: repeat(2, 1fr) !important; }
 
   /* Mestre — NpcCreator/Bestiário/Pistas/Itens/História/Dados (área de campanha, sem cobertura ainda) */
-  .dnd-npc-form-row { grid-template-columns: 1fr !important; }
   .dnd-bestiary-detail-row { grid-template-columns: 1fr !important; }
   .dnd-clues-form-grid { grid-template-columns: 1fr !important; }
   .dnd-story-form-grid { grid-template-columns: 1fr !important; }

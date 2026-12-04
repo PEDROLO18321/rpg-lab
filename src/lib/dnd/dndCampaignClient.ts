@@ -1,14 +1,15 @@
 // ─── D&D 5e — Mestre: tipos e cliente de dados ───────────────────────────────
 // A mecânica de rede vive em @/lib/campaign/client; aqui só os tipos do sistema.
-import { campaignClient, type CampaignCounts } from "@/lib/campaign/client";
+import { campaignClient, type CampaignCounts, type NpcItem } from "@/lib/campaign/client";
 
 export interface NPCAttack { name: string; bonus: string; damage: string; description: string }
 
 export interface DndNpc {
-  id: string; name: string; race: string; role: string; alignment: string; trait: string;
+  id: string; name: string; age: number | null; race: string; role: string; alignment: string; trait: string;
   appearance: string; notes: string; hp: number | null; ac: number | null;
   str: number | null; dex: number | null; con: number | null; int: number | null;
   wis: number | null; cha: number | null; attacks: NPCAttack[];
+  items: NpcItem[];
 }
 
 export interface DndCombatant {

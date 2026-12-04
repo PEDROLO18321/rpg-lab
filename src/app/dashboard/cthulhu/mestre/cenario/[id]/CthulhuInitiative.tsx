@@ -5,6 +5,7 @@ import type { CthulhuApi } from "@/lib/cthulhu/useCthulhuCampaign";
 import type { CthulhuCombatant } from "@/lib/cthulhu/cthulhuCampaignClient";
 import { CTHULHU_STATES, CTHULHU_STATE_BY_ID } from "@/lib/cthulhu/states";
 import "../../../cthulhu-responsive.css";
+import { InitiativeValue } from "@/components/party/InitiativeValue";
 import { parseJsonField } from "@/lib/characterTransfer";
 
 const A = "#a3b86c";
@@ -131,7 +132,7 @@ export function CthulhuInitiative({ api }: { api: CthulhuApi }) {
                 <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "12px 14px", flexWrap: "wrap" }}>
                   <div style={{ width: 8, height: 8, borderRadius: "50%", background: isActive ? "#7d9c3e" : "transparent", border: `2px solid ${isActive ? "#7d9c3e" : "var(--border)"}`, flexShrink: 0 }} />
                   <div style={{ minWidth: 36, height: 36, borderRadius: "var(--radius)", background: isActive ? ADIM : c.isPlayer ? "rgba(99,179,237,0.1)" : "var(--surface-2)", border: `1px solid ${isActive ? ABORD : c.isPlayer ? "rgba(99,179,237,0.25)" : "var(--border)"}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", fontSize: "0.66rem", fontWeight: 700, color: isActive ? A : c.isPlayer ? "#63b3ed" : "var(--text-muted)", flexShrink: 0 }}>
-                    <span style={{ fontSize: "0.5rem", letterSpacing: "0.04em", opacity: 0.7 }}>DEX</span><span>{c.dex}</span>
+                    <span style={{ fontSize: "0.5rem", letterSpacing: "0.04em", opacity: 0.7 }}>DEX</span><InitiativeValue api={api} field="dex" combatant={c} />
                   </div>
                   <div style={{ flex: 1, minWidth: 90 }}>
                     <p style={{ fontSize: "0.88rem", fontWeight: 700, color: isActive ? A : "var(--text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.name}</p>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { CyberpunkApi } from "@/lib/cyberpunk/useCyberpunkCampaign";
 import type { CyberpunkCombatant, CyberpunkNpc } from "@/lib/cyberpunk/cyberpunkCampaignClient";
 import { rollInitiative, seriousThreshold, woundState } from "@/lib/cyberpunk/rules";
+import { InitiativeValue } from "@/components/party/InitiativeValue";
 import { Field } from "@/components/ui/Field";
 import { CP, PrimaryButton, SectionTitle, dangerBtn, inputStyle, labelStyle, pillBtn } from "../../../ui";
 import "../../../cyberpunk-responsive.css";
@@ -20,7 +21,7 @@ export function InitiativeTracker({ api }: { api: CyberpunkApi }) {
   const [spBody, setSpBody] = useState(7);
   const [isPlayer, setIsPlayer] = useState(false);
   const [npcPick, setNpcPick] = useState("");
-  const [turn, setTurn] = useState(0);
+  const [turnId, setTurnId] = useState("");
   const [round, setRound] = useState(1);
   const [cond, setCond] = useState<Record<string, string>>({});
   const [dmg, setDmg] = useState<Record<string, string>>({});
@@ -28,7 +29,9 @@ export function InitiativeTracker({ api }: { api: CyberpunkApi }) {
   const [refs, setRefs] = useState<Record<string, number>>({});
 
   const sorted = [...combatants].sort((a, b) => b.initiative - a.initiative);
-  const current = sorted.length ? sorted[turn % sorted.length] : null;
+  // Guarda quem está na vez, e não a posição: trocar a iniciativa de alguém não passa o turno.
+  const turn = Math.max(0, sorted.findIndex((c) => c.id === turnId));
+  const current = sorted[turn];
 
   async function add() {
     if (!name.trim()) return;
@@ -73,7 +76,7 @@ export function InitiativeTracker({ api }: { api: CyberpunkApi }) {
     if (!sorted.length) return;
     const next = (turn + 1) % sorted.length;
     if (next === 0) setRound((r) => r + 1);
-    setTurn(next);
+    setTurnId(sorted[next].id);
   }
 
   return (
@@ -107,7 +110,7 @@ export function InitiativeTracker({ api }: { api: CyberpunkApi }) {
         <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
           <span style={{ fontSize: "0.84rem" }}>Rodada <b>{round}</b> · vez de <b style={{ color: CP.accentLight }}>{current?.name}</b></span>
           <PrimaryButton onClick={nextTurn}>Próximo turno →</PrimaryButton>
-          <button type="button" onClick={() => { setTurn(0); setRound(1); }} style={{ ...pillBtn, minHeight: 36 }}>Reiniciar</button>
+          <button type="button" onClick={() => { setTurnId(""); setRound(1); }} style={{ ...pillBtn, minHeight: 36 }}>Reiniciar</button>
         </div>
       )}
 
@@ -120,7 +123,7 @@ export function InitiativeTracker({ api }: { api: CyberpunkApi }) {
           return (
             <div key={c.id} style={{ background: CP.panel, border: `1px solid ${active ? CP.accent : CP.panelBorder}`, borderRadius: "var(--radius-xl)", padding: "12px 14px", display: "flex", flexDirection: "column", gap: 8, boxShadow: active ? `0 0 18px ${CP.glow}` : "none" }}>
               <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-                <span style={{ minWidth: 38, textAlign: "center", fontFamily: "var(--font-cinzel), serif", fontWeight: 800, fontSize: "1.2rem", color: CP.accentLight }}>{c.initiative}</span>
+                <span style={{ minWidth: 38, textAlign: "center", fontFamily: "var(--font-cinzel), serif", fontWeight: 800, fontSize: "1.2rem", color: CP.accentLight }}><InitiativeValue api={api} field="initiative" combatant={c} /></span>
                 <div style={{ flex: "1 1 140px", minWidth: 0 }}>
                   <p style={{ fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.name} {c.isPlayer && <span style={{ fontSize: "0.62rem", color: CP.neon }}>JOGADOR</span>}</p>
                   <p style={{ fontSize: "0.7rem", color: WOUND_COLOR[w.state], fontWeight: 700 }}>

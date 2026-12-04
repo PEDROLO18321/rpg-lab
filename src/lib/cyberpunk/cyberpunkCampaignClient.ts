@@ -1,16 +1,17 @@
 // ─── Cyberpunk RED — Mestre: cliente de dados (API DB) ───────────────────────
-import { campaignClient, type CampaignCounts } from "@/lib/campaign/client";
+import { campaignClient, type CampaignCounts, type NpcItem } from "@/lib/campaign/client";
 
 export type Threat = "mook" | "lieutenant" | "miniboss" | "boss";
 
 export interface CyberpunkNpc {
-  id: string; name: string; role: string; threat: Threat; trait: string;
+  id: string; name: string; age: number | null; role: string; threat: Threat; trait: string;
   appearance: string; notes: string;
   hp: number | null; hpMax: number | null; spHead: number; spBody: number;
   int: number | null; ref: number | null; dex: number | null; tech: number | null;
   cool: number | null; will: number | null; luck: number | null; move: number | null;
   body: number | null; emp: number | null;
   skills: Record<string, number>; weapons: unknown[]; cyberware: unknown[];
+  items: NpcItem[];
 }
 
 export interface CyberpunkCombatant {

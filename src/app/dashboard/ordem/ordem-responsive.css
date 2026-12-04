@@ -14,12 +14,6 @@
 
   /* LevelUpModal.tsx — ganhos de vitais (PV/PE/SAN) e aumento de atributo */
 
-  /* OrdemNpcCreator.tsx — atributos do NPC (5), vitais (PV/PE/SAN/DEFESA) e
-     linha de criação de ataque (Nome/Teste/Dano) */
-  .op-npc-attr-grid { grid-template-columns: repeat(3, 1fr) !important; }
-  .op-npc-vitals-grid { grid-template-columns: repeat(2, 1fr) !important; }
-  .op-npc-attack-row { grid-template-columns: 1fr !important; }
-
   /* OrdemBestiary.tsx — ficha expandida da criatura (AGI/FOR/INT/PRE/VIG/PV/DEF) */
   .op-bestiary-attr-grid { grid-template-columns: repeat(4, 1fr) !important; }
 
@@ -32,6 +26,5 @@
   .op-clues-form-grid { grid-template-columns: 1fr !important; }
   .op-items-form-grid { grid-template-columns: 1fr !important; }
   .op-scenario-form-grid { grid-template-columns: 1fr !important; }
-  .op-npc-form-row { grid-template-columns: 1fr !important; }
   .op-dice-mod-grid { grid-template-columns: 1fr !important; }
 }

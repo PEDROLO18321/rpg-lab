@@ -573,6 +573,8 @@ model DndNpc {
   wis        Int?
   cha        Int?
   attacks    Json   @default("[]") // JSON NPCAttack[]
+  age        Int?
+  items      Json     @default("[]") // JSON NpcItem[]
   createdAt  DateTime @default(now())
 
   campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
@@ -685,6 +687,7 @@ model CthulhuNpc {
   hp          Int?
   san         Int?
   attacks     Json   @default("[]") // JSON CthulhuNPCAttack[]
+  items      Json     @default("[]") // JSON NpcItem[]
   createdAt   DateTime @default(now())
 
   campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
@@ -814,6 +817,7 @@ model OrdemNpc {
   san            Int?
   defense        Int?
   attacks        Json   @default("[]") // JSON: OrdemNPCAttack[]
+  items      Json     @default("[]") // JSON NpcItem[]
   createdAt      DateTime @default(now())
 
   campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
@@ -951,6 +955,8 @@ model TormentaNpc {
   sab         Int?
   car         Int?
   attacks     Json   @default("[]") // JSON NPCAttack[]
+  age        Int?
+  items      Json     @default("[]") // JSON NpcItem[]
   createdAt   DateTime @default(now())
 
   campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
@@ -1058,6 +1064,8 @@ model StarWarsNpc {
   sen         Int?
   attacks     Json   @default("[]") // JSON NPCAttack[]
   skills      Json   @default("[]") // JSON NPCSkill[]
+  age        Int?
+  items      Json     @default("[]") // JSON NpcItem[]
   createdAt   DateTime @default(now())
 
   campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
@@ -1172,6 +1180,8 @@ model CyberpunkNpc {
   skills     Json     @default("{}") // JSON Record<skillKey, nível>
   weapons    Json     @default("[]") // JSON weapon list
   cyberware  Json     @default("[]") // JSON cyberware list
+  age        Int?
+  items      Json     @default("[]") // JSON NpcItem[]
   createdAt  DateTime @default(now())
 
   campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)

@@ -1,5 +1,5 @@
 // ─── Call of Cthulhu — Guardião: cliente de dados (API DB) ───────────────────
-import { campaignClient, type CampaignCounts } from "@/lib/campaign/client";
+import { campaignClient, type CampaignCounts, type NpcItem } from "@/lib/campaign/client";
 export type Era = "1920s" | "modern" | "outro";
 
 export interface CthulhuNPCAttack { name: string; skill: string; damage: string; description: string }
@@ -10,6 +10,7 @@ export interface CthulhuNpc {
   str: number | null; con: number | null; siz: number | null; dex: number | null;
   int: number | null; pow: number | null; app: number | null; edu: number | null;
   hp: number | null; san: number | null; attacks: CthulhuNPCAttack[];
+  items: NpcItem[];
 }
 
 export interface CthulhuCombatant {

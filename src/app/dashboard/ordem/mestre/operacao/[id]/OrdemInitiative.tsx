@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { OperacaoApi } from "@/lib/ordem/useOperacao";
 import type { OrdemCombatant } from "@/lib/ordem/ordemCampaignClient";
 import { CONDITIONS, CONDITION_BY_ID, CATEGORY_COLOR } from "@/lib/ordem/conditions";
+import { InitiativeValue } from "@/components/party/InitiativeValue";
 import { parseJsonField } from "@/lib/characterTransfer";
 
 const A = "#ffffff";
@@ -158,7 +159,7 @@ export function OrdemInitiative({ api }: { api: OperacaoApi }) {
                 <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "12px 14px", flexWrap: "wrap" }}>
                   <div style={{ width: 8, height: 8, borderRadius: "50%", background: isActive ? A : "transparent", border: `2px solid ${isActive ? A : "var(--border)"}`, flexShrink: 0 }} />
                   <div style={{ minWidth: 40, height: 36, borderRadius: "var(--radius)", background: isActive ? AD : c.isPlayer ? "rgba(99,179,237,0.1)" : "var(--surface-2)", border: `1px solid ${isActive ? AB : c.isPlayer ? "rgba(99,179,237,0.25)" : "var(--border)"}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", fontSize: "0.66rem", fontWeight: 700, color: isActive ? AL : c.isPlayer ? "#63b3ed" : "var(--text-muted)", flexShrink: 0 }}>
-                    <span style={{ fontSize: "0.46rem", letterSpacing: "0.04em", opacity: 0.7 }}>INIC</span><span>{c.init}</span>
+                    <span style={{ fontSize: "0.46rem", letterSpacing: "0.04em", opacity: 0.7 }}>INIC</span><InitiativeValue api={api} field="init" combatant={c} />
                   </div>
                   <div style={{ flex: 1, minWidth: 100 }}>
                     <p style={{ fontSize: "0.88rem", fontWeight: 700, color: isActive ? AL : "var(--text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.name}</p>

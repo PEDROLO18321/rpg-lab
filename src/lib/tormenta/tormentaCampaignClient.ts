@@ -1,12 +1,13 @@
 // ─── TORMENTA 20 — Mestre: cliente de dados (API DB) ─────────────────────────
-import { campaignClient, type CampaignCounts } from "@/lib/campaign/client";
+import { campaignClient, type CampaignCounts, type NpcItem } from "@/lib/campaign/client";
 export interface NPCAttack { name: string; bonus: string; damage: string; description: string }
 
 export interface TormentaNpc {
-  id: string; name: string; race: string; role: string; description: string;
+  id: string; name: string; age: number | null; race: string; role: string; description: string;
   personality: string; notes: string; pv: number | null; defense: number | null;
   forca: number | null; des: number | null; con: number | null; int: number | null;
   sab: number | null; car: number | null; attacks: NPCAttack[];
+  items: NpcItem[];
 }
 
 export interface TormentaCombatant {

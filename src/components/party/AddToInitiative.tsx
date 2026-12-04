@@ -4,25 +4,20 @@
 // iniciativa. Se ele já está lá, mostra o valor atual e o próximo envio o troca.
 import { useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
+import { placeInInitiative, type InitiativeApi } from "./initiative";
 import "./party.css";
-
-interface Combatant { id: string; characterId: string | null; initiative?: number; dex?: number; init?: number }
-
-/** O que a bolinha usa da campanha aberta; as seis campanhas cabem aqui. */
-export interface InitiativeApi {
-  campaign: { combatants: Combatant[] };
-  addChild: (resource: "combatants", data: Record<string, unknown>) => Promise<unknown>;
-  editChild: (resource: "combatants", id: string, data: Record<string, unknown>) => Promise<void>;
-}
 
 interface Props {
   api: InitiativeApi;
   system: string;
   accent: string;
-  sheet: { id: string; name: string; combatant: Record<string, number> };
+  /** Sem `id` é um NPC, que pode entrar na iniciativa mais de uma vez. */
+  sheet: { id?: string; name: string; combatant: Record<string, unknown> };
+  /** Valor sugerido ao abrir; sem ele, vale o da ficha. */
+  suggest?: () => number;
 }
 
-export function AddToInitiative({ api, system, accent, sheet }: Props) {
+export function AddToInitiative({ api, system, accent, sheet, suggest }: Props) {
   const [step, setStep] = useState<"closed" | "open" | "value">("closed");
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);
@@ -33,8 +28,8 @@ export function AddToInitiative({ api, system, accent, sheet }: Props) {
   // Cthulhu ordena por Destreza e Ordem chama a coluna de `init`.
   const field = system === "cthulhu" ? "dex" : system === "ordem" ? "init" : "initiative";
   const { combatants } = api.campaign;
-  const current = combatants.find((c) => c.characterId === sheet.id);
-  const currentValue = current?.[field];
+  const current = sheet.id && combatants.find((c) => c.characterId === sheet.id);
+  const currentValue = current ? current[field] : undefined;
 
   function close() {
     setStep("closed");
@@ -49,9 +44,9 @@ export function AddToInitiative({ api, system, accent, sheet }: Props) {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (busy) return;
-    if (step === "closed") { setStep("open"); return; }
+    if (step === "closed") { setMessage(""); setStep("open"); return; }
     if (step === "open") {
-      setValue(String(currentValue ?? sheet.combatant[field] ?? ""));
+      setValue(String(currentValue ?? suggest?.() ?? sheet.combatant[field] ?? ""));
       setStep("value");
       return;
     }
@@ -60,11 +55,11 @@ export function AddToInitiative({ api, system, accent, sheet }: Props) {
     try {
       const number = Number(value);
       if (current) {
-        await api.editChild("combatants", current.id, { [field]: number });
+        await placeInInitiative(api, field, current.id, number);
       } else {
         await api.addChild("combatants", {
           ...sheet.combatant, [field]: number,
-          characterId: sheet.id, name: sheet.name, isPlayer: true, conditions: [], order: combatants.length,
+          ...(sheet.id && { characterId: sheet.id }), name: sheet.name, isPlayer: !!sheet.id, conditions: [], order: combatants.length,
         });
       }
       setMessage(`${sheet.name} está na iniciativa com ${number}.`);
@@ -113,7 +108,7 @@ export function AddToInitiative({ api, system, accent, sheet }: Props) {
         title={step === "closed" ? action : undefined}
       >
         {step !== "value" && (
-          <span className="to-init__ball">{currentValue ?? <Icon name="sword" size={20} />}</span>
+          <span className="to-init__ball">{currentValue ?? <Icon name={message ? "check" : "sword"} size={20} />}</span>
         )}
         {step !== "closed" && <span className="to-init__text">{step === "open" ? action : busy ? "Salvando…" : "Salvar"}</span>}
       </button>

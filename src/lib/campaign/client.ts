@@ -11,6 +11,9 @@ async function jsonOrThrow(res: Response) {
 
 const JSON_HEADERS = { "Content-Type": "application/json" };
 
+/** Item que um NPC carrega, vindo do catálogo do sistema. */
+export interface NpcItem { name: string; type: string; detail: string }
+
 /** Contadores normalizados exibidos na lista de campanhas. */
 export interface CampaignCounts {
   npcs: number;
