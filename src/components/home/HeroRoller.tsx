@@ -1,26 +1,23 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { Icon } from "@/components/ui/Icon";
 import { systemVars } from "@/components/ui/systemTheme";
-import { RollResultDie } from "@/components/three/DiceRollFx";
-import { PLAY_THEME } from "@/components/play/theme";
+import { DieSvg } from "@/components/dice/DieSvg";
+import { HERO_ROLL_MS } from "@/components/three/diceConstants";
+import { usePerformanceTier } from "@/components/three/usePerformanceTier";
 import { fillerFor, randomHeroSheet, type HeroSheet } from "./heroSheets";
 
-// Ficha flutuante da landing com um d6 de verdade: o mesmo dado 3D das fichas
-// (cubo em CSS só sem WebGL / com "reduzir movimento"). Clicar no dado rola, sorteia outra ficha — muitas vezes de outro sistema, com
-// outro layout e outra cor — e cada valor gira como um rolo de caça-níquel,
-// parando um por um de cima para baixo até a ficha assentar.
+// three.js só entra quando o aparelho aguenta (lazy + ssr off).
+const HeroDie = dynamic(() => import("@/components/three/HeroDie"), { ssr: false });
 
-const FACE_ROT: Record<number, { x: number; y: number }> = {
-  1: { x: 0, y: 0 }, 2: { x: 0, y: -90 }, 3: { x: -90, y: 0 },
-  4: { x: 90, y: 0 }, 5: { x: 0, y: 90 }, 6: { x: 0, y: 180 },
-};
-const PIPS: Record<number, number[]> = {
-  1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8],
-};
-const CUBE_MS = 1100;
+// Ficha flutuante da landing com o dado do sistema (d20, d10 ou d100). Clicar rola,
+// sorteia outra ficha — muitas vezes de outro sistema, com outro layout e outra
+// cor — e cada valor gira como um rolo de caça-níquel, parando um por um de cima
+// para baixo. O dado para na face do valor que aparece no balão da rolagem.
+
 const FIRST_STOP_MS = 650;
 const STEP_MS = 115;
 
@@ -39,22 +36,17 @@ function reelEntries(s: HeroSheet): [string, string][] {
   ];
 }
 
-function rollFor(s: HeroSheet) {
-  const sides = s.die === "d100" ? 100 : s.die === "d10" ? 10 : 20;
-  return randomInt(1, sides);
-}
+const SIDES: Record<string, number> = { d20: 20, d10: 10, d100: 100 };
 
 interface Spin { strips: Record<string, string[]>; order: string[]; stopped: number }
 
 export function HeroRoller({ initial }: { initial: HeroSheet }) {
   const [sheet, setSheet] = useState(initial);
   const [spin, setSpin] = useState<Spin | null>(null);
-  const [cube, setCube] = useState({ x: 0, y: 0 });
+  const tier = usePerformanceTier();
   const [rolling, setRolling] = useState(false);
   const [dieValue, setDieValue] = useState(14);
-  // Objeto estável entre renders: os rolos re-renderizam a cada 115 ms e um
-  // objeto novo reiniciaria a espera do dado para mostrar o número.
-  const [d6, setD6] = useState<{ id: number; label: string; dice: number; total: number } | null>(null);
+  const [rollId, setRollId] = useState(0);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
@@ -62,11 +54,7 @@ export function HeroRoller({ initial }: { initial: HeroSheet }) {
   function roll() {
     if (spin || rolling) return;
     const next = randomHeroSheet(sheet.system);
-    const face = randomInt(1, 6);
-    const target = FACE_ROT[face];
-    const base = (v: number) => Math.ceil(v / 360) * 360 + 720;
-    setCube((c) => ({ x: base(c.x) + target.x, y: base(c.y) + target.y }));
-    setD6((d) => ({ id: (d?.id ?? 0) + 1, label: "d6", dice: 6, total: face }));
+    setRollId((n) => n + 1);
     setRolling(true);
 
     const entries = reelEntries(next);
@@ -74,22 +62,22 @@ export function HeroRoller({ initial }: { initial: HeroSheet }) {
     for (const [k, v] of entries) strips[k] = fillerFor(v);
     strips.__roll = fillerFor("20");
     setSheet(next);
-    setDieValue(rollFor(next));
+    setDieValue(randomInt(1, SIDES[next.die]));
     setSpin({ strips, order: entries.map(([k]) => k), stopped: 0 });
 
     timers.current.forEach(clearTimeout);
-    timers.current = [setTimeout(() => setRolling(false), CUBE_MS)];
+    timers.current = [setTimeout(() => setRolling(false), HERO_ROLL_MS)];
     entries.forEach((_, i) => {
       timers.current.push(setTimeout(() => setSpin((s) => (s ? { ...s, stopped: i + 1 } : s)), FIRST_STOP_MS + i * STEP_MS));
     });
     timers.current.push(setTimeout(() => setSpin(null), FIRST_STOP_MS + entries.length * STEP_MS + 120));
   }
 
-  // Campo fora da ordem (o balão da rolagem) gira até o fim.
   const isSpinning = (key: string) => {
     if (!spin) return false;
-    const i = spin.order.indexOf(key);
-    return i < 0 || i >= spin.stopped;
+    // O balão da rolagem só para junto com o dado.
+    if (key === "__roll") return rolling;
+    return spin.order.indexOf(key) >= spin.stopped;
   };
   const reel = (k: string, v: string) => <Reel value={v} strip={spin?.strips[k] ?? []} spinning={isSpinning(k)} />;
 
@@ -162,7 +150,7 @@ export function HeroRoller({ initial }: { initial: HeroSheet }) {
       </div>
       <div className="hv__chip hv__chip--roll float" style={{ animationDelay: "1.2s" }} aria-hidden>
         <span className="hv__roll-n">{reel("__roll", String(big))}</span>
-        <span className="hv__roll-t"><b>{skill.name}</b>{rollText}</span>
+        <span className="hv__roll-t"><b>{skill.name}</b>{rolling ? sheet.die : rollText}</span>
       </div>
 
       <button
@@ -174,33 +162,12 @@ export function HeroRoller({ initial }: { initial: HeroSheet }) {
         title="Role o dado"
       >
         <span className="hv__die3d">
-          <RollResultDie
-            sides={6}
-            size={84}
-            roll={d6}
-            color={PLAY_THEME[sheet.system].accent}
-            edgeColor={PLAY_THEME[sheet.system].accentLight}
-            emissive={PLAY_THEME[sheet.system].dieEmissive}
-            resultColor={PLAY_THEME[sheet.system].dieResult}
-            label=" "
-            fallback={
-              <span className="d6-stage">
-                <span className="d6" style={{ transform: `rotateX(${cube.x}deg) rotateY(${cube.y}deg)` }}>
-                  {[1, 2, 3, 4, 5, 6].map((f) => (
-                    <span key={f} className={`d6__face d6__face--${f}`}>
-                      {Array.from({ length: 9 }, (_, i) => (
-                        <span key={i} className={PIPS[f].includes(i) ? "d6__pip" : undefined} />
-                      ))}
-                    </span>
-                  ))}
-                </span>
-              </span>
-            }
-          />
+          {tier === "off" && <DieSvg sides={SIDES[sheet.die]} active size={104} result={dieValue} />}
+          {tier && tier !== "off" && <HeroDie die={sheet.die} value={dieValue} rollId={rollId} system={sheet.system} />}
         </span>
         <span className="hv__die-hint">Role!</span>
       </button>
-      <span className="sr-only" aria-live="polite">{spin ? "" : `Ficha de ${sheet.sysLabel}: ${sheet.name}`}</span>
+      <span className="sr-only" aria-live="polite">{spin ? "" : `Ficha de ${sheet.sysLabel}: ${sheet.name}. ${skill.name}: ${rollText}`}</span>
     </div>
   );
 }
