@@ -1,5 +1,7 @@
 "use client";
 
+import { CampaignItemRolls, RollsEditor, rollsToSave } from "@/components/items/ItemRolls";
+import type { ItemRoll } from "@/lib/items/custom";
 import { useState } from "react";
 import type { OperacaoApi } from "@/lib/ordem/useOperacao";
 import type { OrdemItem } from "@/lib/ordem/ordemCampaignClient";
@@ -35,7 +37,7 @@ const labelStyle: React.CSSProperties = {
 };
 
 function blankItem() {
-  return { name: "", description: "", type: "misc" as ItemType, paranormal: false, sessionId: null as string | null };
+  return { name: "", description: "", type: "misc" as ItemType, paranormal: false, sessionId: null as string | null, rolls: [{ id: "r1", label: "Dano", expr: "" }] as ItemRoll[] };
 }
 
 export function OrdemItems({ api }: { api: OperacaoApi }) {
@@ -60,7 +62,7 @@ export function OrdemItems({ api }: { api: OperacaoApi }) {
 
   async function addItem() {
     if (!newItem.name.trim()) return;
-    await api.addChild("items", newItem);
+    await api.addChild("items", { ...newItem, rolls: rollsToSave(newItem.rolls) });
     setNewItem(blankItem());
     setAdding(false);
   }
@@ -122,6 +124,7 @@ export function OrdemItems({ api }: { api: OperacaoApi }) {
               <Field label="Descrição / Efeitos" style={labelStyle}><textarea style={{ ...inputStyle, resize: "vertical", minHeight: 80 }} value={newItem.description} onChange={(e) => setNewItem({ ...newItem, description: e.target.value })} placeholder="Categoria, dano, espaços, elemento, custo de PE, perda de SAN..." /></Field>
             </div>
           </div>
+          <div style={{ marginBottom: 14 }}><span style={labelStyle}>Rolagens</span><RollsEditor value={newItem.rolls} onChange={(rolls) => setNewItem({ ...newItem, rolls })} idPrefix="novo-item" /></div>
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
             <button onClick={() => setAdding(false)} style={{ padding: "8px 18px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text-muted)", fontSize: "0.82rem", cursor: "pointer" }}>Cancelar</button>
             <button onClick={addItem} disabled={!newItem.name.trim()} style={{ padding: "8px 20px", background: newItem.name.trim() ? `linear-gradient(135deg, ${A} 0%, #b9b9c6 100%)` : "var(--surface-2)", color: newItem.name.trim() ? "#06090f" : "var(--text-subtle)", border: "none", borderRadius: "var(--radius)", fontSize: "0.82rem", fontWeight: 700, cursor: newItem.name.trim() ? "pointer" : "default" }}>
@@ -197,6 +200,7 @@ function ItemEditor({ api, item, sessions, onDeleted }: {
           <Field label="Descrição" style={labelStyle}><textarea style={{ ...inputStyle, resize: "vertical", minHeight: 80 }} value={d.description} onChange={(e) => set({ description: e.target.value })} onBlur={(e) => commit({ description: e.target.value })} /></Field>
         </div>
       </div>
+      <CampaignItemRolls itemId={item.id} itemName={d.name} rolls={item.rolls} onSave={(rolls) => commit({ rolls })} />
       <div style={{ display: "flex", justifyContent: "flex-end" }}>
         <button onClick={() => { api.removeChild("items", item.id); onDeleted(); }} style={{ padding: "7px 16px", background: "rgba(220,60,60,0.1)", border: "1px solid rgba(220,60,60,0.3)", borderRadius: "var(--radius)", color: "#e06c6c", fontSize: "0.78rem", fontWeight: 700, cursor: "pointer" }}>
           Excluir Item

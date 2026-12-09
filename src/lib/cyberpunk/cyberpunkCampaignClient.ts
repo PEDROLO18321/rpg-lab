@@ -1,5 +1,6 @@
 // ─── Cyberpunk RED — Mestre: cliente de dados (API DB) ───────────────────────
 import { campaignClient, type CampaignCounts, type NpcItem } from "@/lib/campaign/client";
+import type { ItemRoll } from "@/lib/items/custom";
 
 export type Threat = "mook" | "lieutenant" | "miniboss" | "boss";
 
@@ -29,6 +30,8 @@ export interface CyberpunkCampaignItem {
   id: string; name: string; description: string;
   type: "arma" | "armadura" | "cyberware" | "equipamento" | "misc";
   rarity: string; sessionId: string | null;
+  /** Rolagens do item (dano, cura...), na notação da mesa de dados. */
+  rolls?: ItemRoll[];
 }
 
 export interface CyberpunkClue {

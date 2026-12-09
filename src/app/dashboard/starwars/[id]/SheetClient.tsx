@@ -44,6 +44,9 @@ import { SheetShell, SheetVitals, SheetChips } from "@/components/sheet/SheetShe
 import { SheetSection, SheetChip } from "@/components/sheet/SheetSection";
 import { SheetSaveBar } from "@/components/sheet/SheetSaveBar";
 import "../starwars-responsive.css";
+import type { RollOutcome } from "@/lib/dice/expression";
+import { summarizeOutcome } from "@/lib/items/custom";
+import { CustomItemsPanel } from "@/components/items/CustomItemsPanel";
 
 // Fora do componente: a aleatoriedade roda em handlers de evento, não no
 // render — mantém o componente puro para o React Compiler.
@@ -118,7 +121,7 @@ interface StarWarsSheetData {
 }
 
 interface CharacterProp {
-  id: string; name: string; portraitUrl: string | null;
+  id: string; name: string; portraitUrl: string | null; customItems?: unknown;
   starWarsSheet: StarWarsSheetData;
   user?: { name: string | null } | null;
 }
@@ -519,6 +522,7 @@ export function SheetClient({ character }: { character: CharacterProp }) {
           />
         ) : mode === "jogar" ? (
           <PlayMode
+            characterId={character.id} customItems={character.customItems}
             sheet={sheet} attrs={attrs} skills={skills} generalPowerIds={generalPowerIds}
             classLevels={classLevels} classPowers={classPowers}
             equipment={equipment} addEquipment={addEquipment} removeEquipment={removeEquipment}
@@ -724,12 +728,14 @@ function ViewMode({
 
 
 function PlayMode({
+  characterId, customItems,
   sheet, attrs, skills, generalPowerIds, classLevels, classPowers,
   equipment, addEquipment, removeEquipment, addCatalogItem, setEquipmentQty, toggleEquipped,
   pvCur, peCur, ppCur, pvTemp, peTemp, ppTemp,
   adjust, setTempValue,
   conditions, onConditions, notes, onNotes, onNotesBlur,
 }: VitalsProps & {
+  characterId: string; customItems: unknown;
   sheet: StarWarsSheetData; attrs: Record<AttrKey, number>; skills: Record<string, SkillGrade>;
   generalPowerIds: string[]; classLevels: Record<string, number>;
   classPowers: { level: number; name: string; classId?: string }[];
@@ -915,6 +921,13 @@ function PlayMode({
     setLog((l) => [entry, ...l].slice(0, 5));
   }
 
+  function rollItem(o: RollOutcome, label: string) {
+    const s = summarizeOutcome(o);
+    const entry: RollEntry = { id: ++rollId.current, label, dice: s.sides, total: o.total, rolls: s.dice, kept: o.total - s.bonus, bonus: s.bonus };
+    setFxRoll(entry);
+    setLog((l) => [entry, ...l].slice(0, 5));
+  }
+
   const historico: PlayRollEntry[] = log.map((r) => ({
     id: r.id,
     label: r.label,
@@ -1092,6 +1105,8 @@ function PlayMode({
               </div>
             </PlayCard>
           )}
+
+        <CustomItemsPanel characterId={characterId} initial={customItems} onRoll={rollItem} />
 
         <PlayCard title="Catálogo de Itens">
           <ItemCatalogBrowser onAdd={addCatalogItem} />

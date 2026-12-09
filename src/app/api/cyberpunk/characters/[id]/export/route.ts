@@ -20,7 +20,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
   const s = character.cyberpunkSheet;
   const envelope = makeEnvelope(
     FORMAT,
-    { name: character.name, portraitUrl: character.portraitUrl, notes: character.notes },
+    { name: character.name, portraitUrl: character.portraitUrl, notes: character.notes, customItems: character.customItems },
     {
       role: s.role, roleRank: s.roleRank, creationMethod: s.creationMethod,
       int: s.int, ref: s.ref, dex: s.dex, tech: s.tech, cool: s.cool,

@@ -33,6 +33,7 @@ export async function POST(
       name: `${original.name} (cópia)`,
       portraitUrl: original.portraitUrl,
       notes: original.notes,
+      customItems: jsonIn(original.customItems),
       ...(s
         ? {
             dndSheet: {

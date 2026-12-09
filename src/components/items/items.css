@@ -1,0 +1,78 @@
+/* ── Rolagens de item ─────────────────────────────────────────────────────── */
+.irolls { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.irolls__buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.irolls__btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 32px; padding: 4px 12px;
+  background: var(--accent-dim); border: 1px solid var(--border-accent); border-radius: var(--radius);
+  color: var(--accent-light); font: inherit; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+  transition: background 0.15s, transform 0.15s;
+}
+.irolls__btn:hover { background: color-mix(in srgb, var(--accent-dim) 60%, var(--accent) 40%); }
+.irolls__btn:active { transform: translateY(1px); }
+.irolls__btn:focus-visible { outline: 2px solid var(--accent-light); outline-offset: 2px; }
+.irolls__btn small { font-weight: 600; color: inherit; opacity: 0.8; font-size: 0.7rem; }
+.irolls__result {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px;
+  margin: 0; padding: 6px 10px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  animation: irolls-pop 0.25s ease-out;
+}
+.irolls__result strong { font-family: var(--font-cinzel), serif; font-size: 1.2rem; color: var(--text); }
+.irolls__label { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+.irolls__detail { font-size: 0.72rem; color: var(--text-subtle); overflow-wrap: anywhere; }
+@keyframes irolls-pop { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .irolls__result { animation: none; } }
+
+.irolls-editor { display: flex; flex-direction: column; gap: 8px; }
+.irolls-editor__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 6px; align-items: center; }
+.irolls-editor__row .ui-input { min-height: 38px; }
+.irolls-editor__expr { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.irolls-editor__err { grid-column: 1 / -1; margin: 0; font-size: 0.72rem; color: var(--danger); }
+.irolls-editor__add { align-self: flex-start; }
+.irolls-editor__hint { margin: 0; font-size: 0.7rem; color: var(--text-subtle); }
+
+/* ── Itens personalizados da ficha ───────────────────────────────────────── */
+.citems { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.citems__item {
+  padding: 12px 14px; min-width: 0;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-lg);
+}
+.citems__item:has(.citems__form) { grid-column: 1 / -1; }
+.citems__head { display: flex; align-items: center; gap: 8px; }
+.citems__name { flex: 1; min-width: 0; margin: 0; font-size: 0.88rem; font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
+.citems__qty { color: var(--text-muted); font-weight: 600; }
+.citems__kind {
+  flex-shrink: 0; padding: 2px 8px; border-radius: var(--radius-full);
+  background: var(--surface); border: 1px solid var(--border);
+  font-size: 0.62rem; font-weight: 700; color: var(--text-muted); white-space: nowrap;
+}
+.citems__desc { margin: 4px 0 0; font-size: 0.74rem; line-height: 1.45; color: var(--text-subtle); white-space: pre-line; overflow-wrap: anywhere; }
+.citems__empty, .citems__status { margin: 0; font-size: 0.8rem; color: var(--text-subtle); }
+.citems__status { margin-top: 8px; }
+.citems__error { margin: 0 0 10px; font-size: 0.8rem; color: var(--danger); }
+
+.citems__form { display: flex; flex-direction: column; gap: 12px; margin-bottom: 10px; }
+.citems__item .citems__form { margin-bottom: 0; }
+.citems__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.citems__field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.citems__field > span, .citems__rolls legend {
+  font-size: 0.68rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em;
+}
+.citems__field--wide { grid-column: 1 / -1; }
+.citems__field .ui-input { min-height: 40px; }
+.citems__textarea { min-height: 70px; padding: 8px 12px; resize: vertical; }
+.citems__rolls { margin: 0; padding: 0; border: 0; min-width: 0; }
+.citems__rolls legend { padding: 0; margin-bottom: 6px; }
+.citems__actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+@media (max-width: 520px) {
+  .citems__grid { grid-template-columns: 1fr; }
+  .irolls-editor__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+}
+
+/* ── Rolagens nos itens da campanha ──────────────────────────────────────── */
+.irolls-campaign { display: flex; flex-direction: column; gap: 8px; }
+.irolls-campaign__title { font-size: 0.7rem; font-weight: 700; color: var(--text-muted); letter-spacing: 0.06em; text-transform: uppercase; }
+.irolls-campaign .irolls { margin-top: 0; }
+.irolls-campaign__actions { display: flex; justify-content: flex-end; gap: 8px; }

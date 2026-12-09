@@ -19,7 +19,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
   const s = character.cthulhuSheet;
   const envelope = makeEnvelope(
     FORMAT,
-    { name: character.name, portraitUrl: character.portraitUrl, notes: character.notes },
+    { name: character.name, portraitUrl: character.portraitUrl, notes: character.notes, customItems: character.customItems },
     {
       occupation: s.occupation, era: s.era, age: s.age,
       atribFor: s.atribFor, atribCon: s.atribCon, atribTam: s.atribTam, atribDes: s.atribDes,

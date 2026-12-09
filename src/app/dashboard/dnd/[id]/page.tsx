@@ -13,6 +13,7 @@ async function fetchCharacter(id: string, userId: string) {
       name: true,
       notes: true,
       portraitUrl: true,
+      customItems: true,
       dndSheet: {
         select: {
           id: true,
@@ -62,6 +63,7 @@ export default async function CharacterSheetPage({
         sheet={character.dndSheet}
         notes={character.notes}
         portraitUrl={character.portraitUrl}
+        customItems={character.customItems}
         userName={session.user.name ?? session.user.email ?? "Usuário"}
       />
     </SheetFrame>

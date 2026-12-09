@@ -1,6 +1,7 @@
 // ─── D&D 5e — Mestre: tipos e cliente de dados ───────────────────────────────
 // A mecânica de rede vive em @/lib/campaign/client; aqui só os tipos do sistema.
 import { campaignClient, type CampaignCounts, type NpcItem } from "@/lib/campaign/client";
+import type { ItemRoll } from "@/lib/items/custom";
 
 export interface NPCAttack { name: string; bonus: string; damage: string; description: string }
 
@@ -28,6 +29,8 @@ export interface DndCampaignItem {
   type: "arma" | "armadura" | "magia" | "consumível" | "misc";
   rarity: "comum" | "incomum" | "raro" | "muito raro" | "lendário";
   sessionId: string | null;
+  /** Rolagens do item (dano, cura...), na notação da mesa de dados. */
+  rolls?: ItemRoll[];
 }
 
 export interface DndClue {

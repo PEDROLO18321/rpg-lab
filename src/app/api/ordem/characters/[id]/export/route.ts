@@ -19,7 +19,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
   const s = character.ordemSheet;
   const envelope = makeEnvelope(
     FORMAT,
-    { name: character.name, portraitUrl: character.portraitUrl, notes: character.notes },
+    { name: character.name, portraitUrl: character.portraitUrl, notes: character.notes, customItems: character.customItems },
     {
       origin: s.origin, className: s.className, trail: s.trail, nex: s.nex, patente: s.patente,
       agi: s.agi, forca: s.forca, int: s.int, pre: s.pre, vig: s.vig,

@@ -97,6 +97,7 @@ model Character {
   shareCanEdit   Boolean   @default(false) // o link concede edição, não só leitura
   playerEditedAt DateTime? // última mudança do jogador, só em ficha com mestre editor
   masterEditedAt DateTime? // última mudança de um mestre editor
+  customItems    Json      @default("[]") // itens criados pelo jogador, com rolagens (lib/items/custom.ts)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -640,6 +641,7 @@ model DndCampaignItem {
   type        String  @default("misc") // arma|armadura|magia|consumível|misc
   rarity      String  @default("comum")
   sessionId   String?
+  rolls       Json    @default("[]") // rolagens do item: { id, label, expr }[]
 
   campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
 }
@@ -754,6 +756,7 @@ model CthulhuCampaignItem {
   type        String  @default("misc") // tomo|artefato|arma|equipamento|misc
   mythos      Boolean @default(false)
   sessionId   String?
+  rolls       Json    @default("[]") // rolagens do item: { id, label, expr }[]
 
   campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
 }
@@ -885,6 +888,7 @@ model OrdemItem {
   type        String  @default("misc") // arma|protecao|item-paranormal|equipamento|ritual|misc
   paranormal  Boolean @default(false)
   sessionId   String?
+  rolls       Json    @default("[]") // rolagens do item: { id, label, expr }[]
 
   campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
 }
@@ -1022,6 +1026,7 @@ model TormentaCampaignItem {
   type        String  @default("misc") // arma|armadura|magico|consumivel|misc
   rarity      String  @default("comum")
   sessionId   String?
+  rolls       Json    @default("[]") // rolagens do item: { id, label, expr }[]
 
   campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
 }
@@ -1130,6 +1135,7 @@ model StarWarsCampaignItem {
   type        String  @default("misc") // arma|equipamento|nave|artefato|misc
   rarity      String  @default("comum")
   sessionId   String?
+  rolls       Json    @default("[]") // rolagens do item: { id, label, expr }[]
 
   campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
 }
@@ -1247,6 +1253,7 @@ model CyberpunkCampaignItem {
   type        String  @default("misc") // arma|armadura|cyberware|equipamento|misc
   rarity      String  @default("comum")
   sessionId   String?
+  rolls       Json    @default("[]") // rolagens do item: { id, label, expr }[]
 
   campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
 }

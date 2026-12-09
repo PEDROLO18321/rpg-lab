@@ -7,6 +7,7 @@
 // Amaldiçoados.
 
 import type { Weapon, Protection, GeneralItem } from "./items";
+import { formatTerms, parseDice, type DiceTerm, type Term } from "@/lib/dice/expression";
 
 export type ModElement = "Sangue" | "Morte" | "Conhecimento" | "Energia" | "Medo";
 
@@ -285,3 +286,80 @@ export const CURSE_PRICE: Record<ModElement, string> = {
   Sangue: "Ao falhar em teste de Força ou Vigor: −2 SAN por maldição de Sangue.",
   Medo: "Preço específico definido pelo mestre.",
 };
+
+// ─── Rolagem de dano com modificações e maldições ────────────────────────────
+// Transforma o resumo acima numa expressão que a mesa de dados rola. Regra do
+// crítico (Livro de Regras, cap. 5): multiplicam-se só os dados da arma — dados
+// extras e bônus fixos ficam como estão. Calibre Grosso entra como dado da arma;
+// Lancinante diz no próprio texto que é multiplicado em crítico.
+export interface WeaponDamage {
+  /** Dano normal, ex.: "2d12 + 2d6 + 2". */
+  expr: string;
+  /** Dano em acerto crítico. */
+  critExpr: string;
+  critMult: number;
+  attackBonus: number;
+}
+
+/** Multiplicador de crítico do campo `crit` ("19" → 2, "x3" → 3, "19/x3" → 3). */
+export function critMultiplier(crit: string, critMultBonus = 0): number {
+  const m = crit.match(/[x×](\d+)/i);
+  return (m ? parseInt(m[1], 10) : 2) + critMultBonus;
+}
+
+function mergeTerms(terms: Term[]): Term[] {
+  const dice = new Map<number, number>();
+  let flat = 0;
+  for (const t of terms) {
+    if (t.kind === "const") flat += t.sign * t.value;
+    else dice.set(t.sides, (dice.get(t.sides) ?? 0) + t.sign * t.count);
+  }
+  const out: Term[] = [];
+  for (const [sides, count] of dice) if (count > 0) out.push({ kind: "dice", sign: 1, count, sides });
+  if (flat !== 0) out.push({ kind: "const", sign: flat < 0 ? -1 : 1, value: Math.abs(flat) });
+  return out;
+}
+
+export function weaponDamage(w: Weapon, mods: string[], curses: string[]): WeaponDamage {
+  const eff = weaponEffectSummary(w, mods, curses);
+  const critMult = critMultiplier(w.crit, eff.critMultBonus);
+  const base = w.damage.split("/")[0].trim();
+  let weaponDice: Term[];
+  try {
+    weaponDice = parseDice(base);
+  } catch {
+    return { expr: base, critExpr: base, critMult, attackBonus: eff.attackBonus };
+  }
+  if (mods.includes("calibre-grosso")) {
+    const i = weaponDice.findIndex((t) => t.kind === "dice");
+    if (i >= 0) {
+      const t = weaponDice[i] as DiceTerm;
+      weaponDice = weaponDice.map((x, j) => (j === i ? { ...t, count: t.count + 1 } : x));
+    }
+  }
+  // Dados que o crítico multiplica junto com os da arma.
+  const multiplied: Term[] = curses.includes("lancinante") ? [{ kind: "dice", sign: 1, count: 1, sides: 8 }] : [];
+  const extra: Term[] = [];
+  if (mods.includes("explosiva")) extra.push({ kind: "dice", sign: 1, count: 2, sides: 6 });
+  if (curses.includes("erosiva")) extra.push({ kind: "dice", sign: 1, count: 1, sides: 8 });
+  if (eff.damageBonus) extra.push({ kind: "const", sign: 1, value: eff.damageBonus });
+
+  const times = (ts: Term[]) => ts.map((t) => (t.kind === "dice" ? { ...t, count: t.count * critMult } : t));
+  return {
+    expr: formatTerms(mergeTerms([...weaponDice, ...multiplied, ...extra])),
+    critExpr: formatTerms(mergeTerms([...times(weaponDice), ...times(multiplied), ...extra])),
+    critMult,
+    attackBonus: eff.attackBonus,
+  };
+}
+
+/** Menor resultado natural do d20 que ameaça crítico ("19" → 19, "17/x3" → 17, "x3" → 20). */
+export function threatRange(crit: string): number {
+  for (const part of crit.split("/")) {
+    const t = part.trim();
+    if (/^[x×]/i.test(t)) continue;
+    const n = parseInt(t, 10);
+    if (!isNaN(n)) return n;
+  }
+  return 20;
+}

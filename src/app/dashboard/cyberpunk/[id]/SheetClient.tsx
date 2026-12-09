@@ -27,7 +27,7 @@ import { EditTab } from "./tabs/EditTab";
 
 interface Props {
   character: {
-    id: string; name: string; portraitUrl: string | null;
+    id: string; name: string; portraitUrl: string | null; customItems?: unknown;
     cyberpunkSheet: Record<string, unknown>;
     user?: { name: string | null } | null;
   };
@@ -228,7 +228,7 @@ export function SheetClient({ character }: Props) {
       <main id="conteudo" style={{ maxWidth: 1100, margin: "0 auto", padding: "18px 24px 80px", display: "flex", flexDirection: "column", gap: 24 }}>
         {activeTab === "ficha" && <FichaTab {...tabProps} log={log} onClearLog={() => setLog([])} onDice={onDice} />}
         {activeTab === "pericias" && <SkillsTab {...tabProps} />}
-        {activeTab === "combate" && <CombatTab {...tabProps} />}
+        {activeTab === "combate" && <CombatTab {...tabProps} characterId={character.id} customItems={character.customItems} />}
         {activeTab === "cyberware" && <CyberwareTab {...tabProps} />}
         {activeTab === "netrunning" && isNetrunner && <NetrunningTab {...tabProps} />}
         {activeTab === "equipamento" && <GearTab {...tabProps} />}

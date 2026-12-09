@@ -32,6 +32,9 @@ import { PLAY_THEME, hpColor } from "@/components/play/theme";
 import type { PlayRollEntry } from "@/components/play/types";
 import { useEscapeKey } from "@/lib/useEscapeKey";
 import "../tormenta-responsive.css";
+import type { RollOutcome } from "@/lib/dice/expression";
+import { summarizeOutcome } from "@/lib/items/custom";
+import { CustomItemsPanel } from "@/components/items/CustomItemsPanel";
 
 const ACCENT       = "#a01818";
 const ACCENT_LIGHT = "#d56c6c";
@@ -74,12 +77,14 @@ interface Props {
   spells: { id: string; name: string; school: string; circle: number; description: string }[];
   powers: ChosenPower[];
   save: (patch: Record<string, unknown>) => void;
+  characterId: string;
+  customItems: unknown;
 }
 
 export function PlayMode({
   level, attrs, skillsData, defense, movement,
   pv, setPv, pm, setPm, conditions, setConditions, money, setMoney,
-  weaponIds, setWeaponIds, equipment, setEquipment, spells, powers, save,
+  weaponIds, setWeaponIds, equipment, setEquipment, spells, powers, save, characterId, customItems,
 }: Props) {
   // Rolador
   const [rollHistory, setRollHistory] = useState<RollEntry[]>([]);
@@ -148,6 +153,13 @@ export function PlayMode({
       isCrit: r.sides === 20 && r.kept === 20,
       isFumble: r.sides === 20 && r.kept === 1,
     };
+    setRollHistory((prev) => [entry, ...prev].slice(0, 5));
+    setFxRoll(entry);
+  }
+
+  function rollItem(o: RollOutcome, label: string) {
+    const s = summarizeOutcome(o);
+    const entry: RollEntry = { id: ++rollId.current, label, dice: s.sides as DiceType, count: s.count, modifier: s.bonus, rolls: s.dice, total: o.total };
     setRollHistory((prev) => [entry, ...prev].slice(0, 5));
     setFxRoll(entry);
   }
@@ -579,6 +591,8 @@ export function PlayMode({
                 </div>
               </PlayCard>
             )}
+
+            <CustomItemsPanel characterId={characterId} initial={customItems} onRoll={rollItem} />
 
             {/* Inventário */}
             <PlayCard>

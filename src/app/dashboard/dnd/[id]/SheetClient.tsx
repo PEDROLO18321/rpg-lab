@@ -57,6 +57,7 @@ interface Props {
   notes: string | null;
   portraitUrl: string | null;
   userName: string;
+  customItems: unknown;
 }
 
 function parseConditions(raw: unknown): string[] {
@@ -84,7 +85,7 @@ function parseSlots(raw: unknown, maxPerLevel: Record<string, number>): SlotStat
 
 // ── Main Component ────────────────────────────────────────────────────────────
 
-export function SheetClient({ characterId, characterName, sheet: initial, notes, portraitUrl, userName }: Props) {
+export function SheetClient({ characterId, characterName, sheet: initial, notes, portraitUrl, userName, customItems }: Props) {
   const [mode, setMode] = useState<"ficha" | "jogar" | "editar">("ficha");
   const desc = parseDesc(notes);
 
@@ -285,6 +286,7 @@ export function SheetClient({ characterId, characterName, sheet: initial, notes,
         ) : (
           <PlayMode
             characterId={characterId}
+            customItems={customItems}
             sheet={initial}
             scores={scores}
             cls={cls}

@@ -9,6 +9,8 @@ export interface TransferEnvelope<TSheet> {
     name: string;
     portraitUrl: string | null;
     notes: string | null;
+    /** Itens personalizados (lib/items/custom.ts); ausente em arquivos antigos. */
+    customItems?: unknown;
   };
   sheet: TSheet;
 }
@@ -34,7 +36,7 @@ export class ImportError extends Error {
 
 export function makeEnvelope<TSheet>(
   format: string,
-  character: { name: string; portraitUrl: string | null; notes: string | null },
+  character: TransferEnvelope<TSheet>["character"],
   sheet: TSheet
 ): TransferEnvelope<TSheet> {
   return { format, exportedAt: new Date().toISOString(), character, sheet };

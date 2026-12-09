@@ -1,5 +1,6 @@
 // ─── STAR WARS: ALÉM DA FRONTEIRA — Mestre: cliente de dados (API DB) ────────
 import { campaignClient, type CampaignCounts, type NpcItem } from "@/lib/campaign/client";
+import type { ItemRoll } from "@/lib/items/custom";
 export interface NPCAttack { name: string; bonus: string; damage: string; description: string }
 export interface NPCSkill { skillId: string; value: number }
 
@@ -28,6 +29,8 @@ export interface StarWarsCampaignItem {
   type: "arma" | "equipamento" | "nave" | "artefato" | "misc";
   rarity: "comum" | "incomum" | "raro" | "muito raro" | "lendário";
   sessionId: string | null;
+  /** Rolagens do item (dano, cura...), na notação da mesa de dados. */
+  rolls?: ItemRoll[];
 }
 
 export interface StarWarsClue {

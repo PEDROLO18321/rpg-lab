@@ -19,7 +19,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
   const s = character.tormentaSheet;
   const envelope = makeEnvelope(
     FORMAT,
-    { name: character.name, portraitUrl: character.portraitUrl, notes: character.notes },
+    { name: character.name, portraitUrl: character.portraitUrl, notes: character.notes, customItems: character.customItems },
     {
       race: s.race, raceVariant: s.raceVariant, className: s.className, path: s.path,
       origin: s.origin, godId: s.godId, level: s.level, xp: s.xp,

@@ -117,6 +117,13 @@ export function getWeapon(key: string): WeaponDef | undefined {
   return WEAPONS_MAP[key];
 }
 
+export const QUALITY_LABEL: Record<WeaponQuality, string> = { poor: "Ruim", standard: "Padrão", excellent: "Excelente" };
+
+/** Qualidade da arma no teste de ataque: Excelente dá +1 (livro básico, Armas Exóticas e Qualidade). */
+export function qualityAttackBonus(quality: string): number {
+  return quality === "excellent" ? 1 : 0;
+}
+
 /** Rola o dano de uma arma e já avisa se foi crítico (dois ou mais 6). */
 export function rollWeaponDamage(damage: string, rng?: Rng): { dice: number[]; total: number; critical: boolean } {
   const r = rollDice(damage, rng);

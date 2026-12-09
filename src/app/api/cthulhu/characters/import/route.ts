@@ -1,3 +1,4 @@
+import { cleanCustomItems } from "@/lib/items/custom";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { readImportRequest, handleImportError } from "@/lib/characterImport";
@@ -20,6 +21,7 @@ export async function POST(req: NextRequest) {
         name: (char.name as string).trim(),
         notes: strOrNull(char.notes),
         portraitUrl: strOrNull(char.portraitUrl, LIMITS.url),
+        customItems: toJsonFieldOrNull(cleanCustomItems(char.customItems)),
         cthulhuSheet: {
           create: {
             occupation: strOrNull(s.occupation, LIMITS.name),

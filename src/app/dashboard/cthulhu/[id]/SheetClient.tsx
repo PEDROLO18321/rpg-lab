@@ -29,6 +29,8 @@ import type { PlayRollEntry, RollTone } from "@/components/play/types";
 import { parseJsonField } from "@/lib/characterTransfer";
 import { LevelUpDone, LevelUpShell, LvFeature, LvSection } from "@/components/levelup/LevelUpShell";
 import "../cthulhu-responsive.css";
+import { summarizeOutcome } from "@/lib/items/custom";
+import { CustomItemsPanel } from "@/components/items/CustomItemsPanel";
 
 const ACCENT       = "#7d9c3e";
 const ACCENT_LIGHT  = "#a3b86c";
@@ -74,7 +76,7 @@ type RollEntry =
   | { kind: "damage"; label: string; segments: { label?: string; total: number; expr: string; rolls: number[] }[] }
   | { kind: "raw"; label: string; total: number; expr: string; rolls: number[] };
 
-type Character = { id: string; name: string; portraitUrl: string | null; cthulhuSheet: Sheet; system: { name: string }; user?: { name: string | null } | null };
+type Character = { id: string; name: string; portraitUrl: string | null; customItems?: unknown; cthulhuSheet: Sheet; system: { name: string }; user?: { name: string | null } | null };
 
 interface Props { character: Character; }
 
@@ -1057,6 +1059,8 @@ export function SheetClient({ character }: Props) {
                 <PlayCard title="Atributos">{blocoAtributos}</PlayCard>
                 <PlayCard title="Perícias">{blocoPericias}</PlayCard>
                 {equipped.length > 0 && <PlayCard title="Armas">{blocoArmas}</PlayCard>}
+                <CustomItemsPanel characterId={character.id} initial={character.customItems}
+                  onRoll={(o, label) => pushLog({ kind: "raw", label, total: o.total, expr: o.formula, rolls: summarizeOutcome(o).dice })} />
                 <PlayCard title="Feitiços Conhecidos" collapsible defaultOpen={spells.length > 0}>{blocoFeiticos}</PlayCard>
                 {equipmentText.trim() && <PlayCard title="Equipamento e Posses" collapsible>{blocoEquipamento}</PlayCard>}
               </>

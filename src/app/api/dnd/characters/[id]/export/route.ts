@@ -16,6 +16,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
       name: true,
       notes: true,
       portraitUrl: true,
+      customItems: true,
       dndSheet: {
         select: {
           race: true, background: true, alignment: true, xp: true, level: true,
@@ -40,7 +41,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
   const s = character.dndSheet;
   const envelope = makeEnvelope(
     FORMAT,
-    { name: character.name, portraitUrl: character.portraitUrl, notes: character.notes },
+    { name: character.name, portraitUrl: character.portraitUrl, notes: character.notes, customItems: character.customItems },
     {
       race: s.race, background: s.background, alignment: s.alignment, xp: s.xp, level: s.level,
       str: s.str, dex: s.dex, con: s.con, int: s.int, wis: s.wis, cha: s.cha,

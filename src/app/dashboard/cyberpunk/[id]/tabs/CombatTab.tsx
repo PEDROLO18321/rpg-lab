@@ -8,17 +8,19 @@ import {
 } from "@/lib/cyberpunk/criticalInjuries";
 import { SKILLS_MAP } from "@/lib/cyberpunk/data";
 import { applyDamage, effectiveSp } from "@/lib/cyberpunk/rules";
-import { WEAPONS, WEAPONS_MAP } from "@/lib/cyberpunk/weapons";
+import { QUALITY_LABEL, WEAPONS, WEAPONS_MAP, qualityAttackBonus, type WeaponQuality } from "@/lib/cyberpunk/weapons";
 import { SheetShell } from "@/components/sheet/SheetShell";
 import { SheetSection } from "@/components/sheet/SheetSection";
 import { Field } from "@/components/ui/Field";
 import { CP, PrimaryButton, dangerBtn, inputStyle, labelStyle, pillBtn } from "../../ui";
 import { autoModifier, skillLabel, type ArmorSlot, type SheetInjury, type SheetWeapon, type TabProps } from "../sheetModel";
+import { summarizeOutcome } from "@/lib/items/custom";
+import { CustomItemsPanel } from "@/components/items/CustomItemsPanel";
 
 type SlotKey = "head" | "body" | "shield";
 const SLOT_LABEL: Record<SlotKey, string> = { head: "Cabeça", body: "Corpo", shield: "Escudo (HP)" };
 
-export function CombatTab({ sh, patch, roll, rollDamage }: TabProps) {
+export function CombatTab({ sh, patch, roll, push, rollDamage, characterId, customItems }: TabProps & { characterId: string; customItems: unknown }) {
   const [dv, setDv] = useState("");
   const [pick, setPick] = useState("");
   const [dmg, setDmg] = useState(0);
@@ -36,7 +38,8 @@ export function CombatTab({ sh, patch, roll, rollDamage }: TabProps) {
     const def = SKILLS_MAP[w.skill];
     const stat = def?.stat ?? "ref";
     if (w.mag !== null && (w.ammo ?? 0) > 0) updateWeapon(w.id, { ammo: (w.ammo ?? 0) - 1 });
-    roll(`Ataque · ${w.name}`, sh[stat], sh.skills[w.skill] ?? 0, { modifier: autoModifier(sh, stat), dv: dvNum });
+    const q = qualityAttackBonus(w.quality);
+    roll(`Ataque · ${w.name}${q ? " (excelente +1)" : ""}`, sh[stat], sh.skills[w.skill] ?? 0, { modifier: autoModifier(sh, stat) + q, dv: dvNum });
   }
 
   function updateWeapon(id: string, p: Partial<SheetWeapon>) {
@@ -123,7 +126,7 @@ export function CombatTab({ sh, patch, roll, rollDamage }: TabProps) {
                 <div style={{ minWidth: 0 }}>
                   <p style={{ fontWeight: 700, fontSize: "0.88rem" }}>{w.name}</p>
                   <p style={{ fontSize: "0.7rem", color: CP.textMuted }}>
-                    {w.damage} · ROF {w.rof} · {def ? skillLabel(w.skill) : w.skill} {base} · {w.hands} mão(s){w.quality !== "standard" ? ` · ${w.quality === "poor" ? "ruim" : "excelente"}` : ""}
+                    {w.damage} · ROF {w.rof} · {def ? skillLabel(w.skill) : w.skill} {base} · {w.hands} mão(s)
                   </p>
                   {w.notes && <p style={{ fontSize: "0.68rem", color: CP.textSubtle, marginTop: 2 }}>{w.notes}</p>}
                 </div>
@@ -137,6 +140,9 @@ export function CombatTab({ sh, patch, roll, rollDamage }: TabProps) {
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                 <button type="button" onClick={() => attack(w)} disabled={empty} style={{ ...pillBtn, color: CP.accentLight, borderColor: CP.accentBord, background: CP.accentDim, opacity: empty ? 0.5 : 1 }}><Icon name="target" size={16} className="sheet-ic" />Atacar</button>
                 <button type="button" onClick={() => rollDamage(`Dano · ${w.name}`, w.damage)} style={{ ...pillBtn, color: CP.warn, borderColor: "rgba(240,180,41,0.4)" }}><Icon name="dice" size={16} className="sheet-ic" />Dano {w.damage}</button>
+                <select aria-label={`Qualidade de ${w.name}`} title="Excelente: +1 no ataque" value={w.quality in QUALITY_LABEL ? w.quality : "standard"} onChange={(e) => updateWeapon(w.id, { quality: e.target.value })} style={{ ...inputStyle, width: "auto", minHeight: 30, padding: "4px 8px", fontSize: "0.74rem" }}>
+                  {(Object.keys(QUALITY_LABEL) as WeaponQuality[]).map((k) => <option key={k} value={k}>{QUALITY_LABEL[k]}{k === "excellent" ? " (+1 ataque)" : ""}</option>)}
+                </select>
                 <button type="button" onClick={() => patch({ weapons: sh.weapons.filter((x) => x.id !== w.id) })} aria-label={`Remover ${w.name}`} style={dangerBtn}>×</button>
               </div>
             </div>
@@ -150,6 +156,9 @@ export function CombatTab({ sh, patch, roll, rollDamage }: TabProps) {
           <PrimaryButton onClick={addWeapon} disabled={!pick}>+ Adicionar</PrimaryButton>
         </div>
       </SheetSection>
+
+      <CustomItemsPanel characterId={characterId} initial={customItems}
+        onRoll={(o, label) => { const s = summarizeOutcome(o); push({ label, total: o.total, sides: s.sides, detail: `${o.formula} → ${s.detail}` }); }} />
 
       <SheetSection title="Armadura (PA por local)">
         {(["head", "body", "shield"] as SlotKey[]).map((k) => {

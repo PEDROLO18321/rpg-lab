@@ -59,7 +59,7 @@ export const CAMPAIGNS: Record<SystemKey, CampaignConfig> = {
       sessions: { delegate: "dndGameSession", relation: "dndSessions", orderBy: BY_NUMBER, fields: SESSION_FIELDS },
       items: {
         delegate: "dndCampaignItem", relation: "dndItems",
-        fields: ["name", "description", "type", "rarity", "sessionId"],
+        fields: ["name", "description", "type", "rarity", "sessionId", "rolls"],
       },
       clues: { delegate: "dndClue", relation: "dndClues", orderBy: BY_CREATED, fields: CLUE_FIELDS },
       clocks: { delegate: "dndClock", relation: "dndClocks", orderBy: BY_CREATED, fields: CLOCK_FIELDS },
@@ -86,7 +86,7 @@ export const CAMPAIGNS: Record<SystemKey, CampaignConfig> = {
       sessions: { delegate: "tormentaGameSession", relation: "tormentaSessions", orderBy: BY_NUMBER, fields: SESSION_FIELDS },
       items: {
         delegate: "tormentaCampaignItem", relation: "tormentaItems",
-        fields: ["name", "description", "type", "rarity", "sessionId"],
+        fields: ["name", "description", "type", "rarity", "sessionId", "rolls"],
       },
       clues: { delegate: "tormentaClue", relation: "tormentaClues", orderBy: BY_CREATED, fields: CLUE_FIELDS },
       clocks: { delegate: "tormentaClock", relation: "tormentaClocks", orderBy: BY_CREATED, fields: CLOCK_FIELDS },
@@ -115,7 +115,7 @@ export const CAMPAIGNS: Record<SystemKey, CampaignConfig> = {
       sessions: { delegate: "cthulhuGameSession", relation: "cthulhuSessions", orderBy: BY_NUMBER, fields: SESSION_FIELDS },
       items: {
         delegate: "cthulhuCampaignItem", relation: "cthulhuItems",
-        fields: ["name", "description", "type", "mythos", "sessionId"],
+        fields: ["name", "description", "type", "mythos", "sessionId", "rolls"],
       },
       insanity: {
         delegate: "cthulhuInsanityRecord", relation: "cthulhuInsanity",
@@ -149,7 +149,7 @@ export const CAMPAIGNS: Record<SystemKey, CampaignConfig> = {
       sessions: { delegate: "ordemGameSession", relation: "ordemSessions", orderBy: BY_NUMBER, fields: SESSION_FIELDS },
       items: {
         delegate: "ordemItem", relation: "ordemItems",
-        fields: ["name", "description", "type", "paranormal", "sessionId"],
+        fields: ["name", "description", "type", "paranormal", "sessionId", "rolls"],
       },
       sanity: {
         delegate: "ordemSanityRecord", relation: "ordemSanity",
@@ -185,7 +185,7 @@ export const CAMPAIGNS: Record<SystemKey, CampaignConfig> = {
       sessions: { delegate: "starWarsGameSession", relation: "starWarsSessions", orderBy: BY_NUMBER, fields: SESSION_FIELDS },
       items: {
         delegate: "starWarsCampaignItem", relation: "starWarsItems",
-        fields: ["name", "description", "type", "rarity", "sessionId"],
+        fields: ["name", "description", "type", "rarity", "sessionId", "rolls"],
       },
       clues: { delegate: "starWarsClue", relation: "starWarsClues", orderBy: BY_CREATED, fields: CLUE_FIELDS },
       clocks: { delegate: "starWarsClock", relation: "starWarsClocks", orderBy: BY_CREATED, fields: CLOCK_FIELDS },
@@ -214,7 +214,7 @@ export const CAMPAIGNS: Record<SystemKey, CampaignConfig> = {
       sessions: { delegate: "cyberpunkGameSession", relation: "cyberpunkSessions", orderBy: BY_NUMBER, fields: SESSION_FIELDS },
       items: {
         delegate: "cyberpunkCampaignItem", relation: "cyberpunkItems",
-        fields: ["name", "description", "type", "rarity", "sessionId"],
+        fields: ["name", "description", "type", "rarity", "sessionId", "rolls"],
       },
       clues: { delegate: "cyberpunkClue", relation: "cyberpunkClues", orderBy: BY_CREATED, fields: CLUE_FIELDS },
       clocks: { delegate: "cyberpunkClock", relation: "cyberpunkClocks", orderBy: BY_CREATED, fields: CLOCK_FIELDS },

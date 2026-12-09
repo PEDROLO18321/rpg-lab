@@ -1,5 +1,6 @@
 // ─── Call of Cthulhu — Guardião: cliente de dados (API DB) ───────────────────
 import { campaignClient, type CampaignCounts, type NpcItem } from "@/lib/campaign/client";
+import type { ItemRoll } from "@/lib/items/custom";
 export type Era = "1920s" | "modern" | "outro";
 
 export interface CthulhuNPCAttack { name: string; skill: string; damage: string; description: string }
@@ -28,6 +29,8 @@ export interface CthulhuCampaignItem {
   id: string; name: string; description: string;
   type: "tomo" | "artefato" | "arma" | "equipamento" | "misc";
   mythos: boolean; sessionId: string | null;
+  /** Rolagens do item (dano, cura...), na notação da mesa de dados. */
+  rolls?: ItemRoll[];
 }
 
 export interface CthulhuInsanityRecord {

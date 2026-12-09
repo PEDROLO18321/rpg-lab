@@ -41,11 +41,14 @@ import {
 } from "@/lib/ordem/items";
 import {
   normalizeItems, configuredCategory, weaponSpaceDelta, protectionSpaceDelta,
-  accessorySpaceDelta, isAccessory, weaponEffectSummary, effectiveCrit,
+  accessorySpaceDelta, isAccessory, weaponEffectSummary, effectiveCrit, weaponDamage, threatRange,
   WEAPON_MOD_BY_ID, WEAPON_CURSE_BY_ID, PROTECTION_MOD_BY_ID, PROTECTION_CURSE_BY_ID,
   ACCESSORY_MOD_BY_ID, ACCESSORY_CURSE_BY_ID, CURSE_PRICE,
   type ConfiguredItem, type ModElement,
 } from "@/lib/ordem/modifications";
+import { parseDice, rollTerms, type RollOutcome } from "@/lib/dice/expression";
+import { summarizeOutcome } from "@/lib/items/custom";
+import { CustomItemsPanel } from "@/components/items/CustomItemsPanel";
 import { sanityStatus, SANITY_STATUS_LABEL, lifeStatus, rollInsanity } from "@/lib/ordem/sanity";
 import {
   getUnlockedAbilities, TRAILS_BY_CLASS, CLASS_POWERS_BY_CLASS, PARANORMAL_POWERS,
@@ -205,14 +208,32 @@ export function SheetClient({ character }: { character: AnyChar }) {
     pushLog({ ...res, id: ++rollId.current, label: ATTR_LABEL[k] });
   }
 
+  // Aceita qualquer expressão da mesa ("2d6 + 1d8 + 2"); antes só "NdM" rolava,
+  // e o bônus das modificações ficava de fora. "1d8/1d10" rola a primeira parte.
   function rollDamage(expr: string, label: string) {
-    const part = expr.split("/")[0].trim();
-    const m = part.match(/^(\d+)d(\d+)$/i);
-    if (!m) return;
-    const n = parseInt(m[1], 10), faces = parseInt(m[2], 10);
-    const diceArr = Array.from({ length: n }, () => Math.floor(Math.random() * faces) + 1);
-    const total = diceArr.reduce((a, b) => a + b, 0);
-    pushLog({ dice: diceArr, chosen: total, bonus: 0, total, worstChosen: false, id: ++rollId.current, label: `Dano · ${label}`, faces });
+    let out;
+    try { out = rollTerms(parseDice(expr.split("/")[0])); } catch { return; }
+    logOutcome(out, `Dano · ${label}`);
+  }
+
+  function logOutcome(out: RollOutcome, label: string) {
+    const s = summarizeOutcome(out);
+    pushLog({ dice: s.dice, chosen: out.total - s.bonus, bonus: s.bonus, total: out.total, worstChosen: false, id: ++rollId.current, label, faces: s.sides });
+  }
+
+  // Ataque com a arma: Luta no corpo a corpo, Pontaria no resto, somando o
+  // bônus de ataque das modificações (Certeira, Alongada) e avisando a ameaça
+  // de crítico pela margem já ajustada (Perigosa, Mira Laser).
+  function rollWeaponAttack(item: ConfiguredItem) {
+    const w = WEAPON_BY_ID[item.id]; if (!w) return;
+    const skillId = w.kind === "corpo" ? "luta" : "pontaria";
+    const degree = skills[skillId] ?? "destreinado";
+    const attr = (skillAttr[skillId] ?? SKILL_BY_ID[skillId].attr) as AttrKey;
+    const eff = weaponEffectSummary(w, item.mods, item.curses);
+    const res = rollSkill(attrs[attr], degree);
+    const threat = threatRange(effectiveCrit(w.crit, eff.threatBonus, eff.critMultBonus));
+    const ameaca = !res.worstChosen && res.chosen >= threat;
+    pushLog({ ...res, bonus: res.bonus + eff.attackBonus, total: res.total + eff.attackBonus, id: ++rollId.current, label: `Ataque · ${w.name}${ameaca ? " · ameaça de crítico!" : ""}` });
   }
 
   function pushLog(raw: Omit<RollLog, "id"> & { id?: number; faces?: number }) {
@@ -309,6 +330,8 @@ export function SheetClient({ character }: { character: AnyChar }) {
             rollSkillRow={rollSkillRow}
             rollAttribute={rollAttribute}
             rollDamage={rollDamage}
+            rollWeaponAttack={rollWeaponAttack}
+            logOutcome={logOutcome}
             pushLog={pushLog}
             clearLog={() => setLog([])}
             save={save}
@@ -609,12 +632,14 @@ interface PlayProps extends SharedProps {
   rollSkillRow: (id: string) => void;
   rollAttribute: (k: AttrKey) => void;
   rollDamage: (expr: string, label: string) => void;
+  rollWeaponAttack: (item: ConfiguredItem) => void;
+  logOutcome: (out: RollOutcome, label: string) => void;
   pushLog: (entry: Omit<RollLog, "id"> & { id?: number; faces?: number }) => void;
   clearLog: () => void;
   save: (payload: Record<string, unknown>) => void;
 }
 
-function PlayMode({ sheet, origin, attrs, nex, pv, pe, san, skills, skillAttr, notes, weapons, protections, generals, load, armorBonus, effectiveDefense, effectiveMove, background, log, sanStatus, lifeStat, fxRoll, setPv, setPe, setSan, setNotes, setSkillAttrFor, rollSkillRow, rollAttribute, rollDamage, pushLog, clearLog, save }: PlayProps) {
+function PlayMode({ character, sheet, origin, attrs, nex, pv, pe, san, skills, skillAttr, notes, weapons, protections, generals, load, armorBonus, effectiveDefense, effectiveMove, background, log, sanStatus, lifeStat, fxRoll, setPv, setPe, setSan, setNotes, setSkillAttrFor, rollSkillRow, rollAttribute, rollDamage, rollWeaponAttack, logOutcome, pushLog, clearLog, save }: PlayProps) {
   const historico: PlayRollEntry[] = log.map((r) => ({
     id: r.id,
     label: r.label,
@@ -751,13 +776,14 @@ function PlayMode({ sheet, origin, attrs, nex, pv, pe, san, skills, skillAttr, n
             {(weapons.length > 0 || protections.length > 0 || generals.length > 0) && (
               <PlayCard title="Equipamento">
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 10 }}>
-                  {weapons.map((c, i) => <WeaponCard key={`w${i}`} item={c} onRollDamage={rollDamage} />)}
+                  {weapons.map((c, i) => <WeaponCard key={`w${i}`} item={c} onRollDamage={rollDamage} onAttack={rollWeaponAttack} />)}
                   {protections.map((c, i) => <ProtectionCard key={`p${i}`} item={c} />)}
                   {generals.map((c, i) => <GeneralCard key={`g${i}`} item={c} />)}
                 </div>
                 <CursePricePanel weapons={weapons} protections={protections} generals={generals} />
               </PlayCard>
             )}
+            <CustomItemsPanel characterId={character.id} initial={character.customItems} onRoll={logOutcome} />
           </>
         }
         right={
@@ -849,36 +875,35 @@ function CatBadge({ base, eff }: { base: number; eff: number }) {
   );
 }
 
-function WeaponCard({ item, onRollDamage }: { item: ConfiguredItem; onRollDamage?: (expr: string, label: string) => void }) {
+function WeaponCard({ item, onRollDamage, onAttack }: { item: ConfiguredItem; onRollDamage?: (expr: string, label: string) => void; onAttack?: (item: ConfiguredItem) => void }) {
   const w = WEAPON_BY_ID[item.id]; if (!w) return null;
   const eff = weaponEffectSummary(w, item.mods, item.curses);
   const cat = configuredCategory(w.category, item);
   const crit = effectiveCrit(w.crit, eff.threatBonus, eff.critMultBonus);
-  const dmgExtra = eff.extraDamage.length ? ` ${eff.extraDamage.join(" ")}` : "";
-  const dmgBonus = eff.damageBonus ? ` +${eff.damageBonus}` : "";
+  const dmg = weaponDamage(w, item.mods, item.curses);
   const atk = eff.attackBonus ? ` · atq +${eff.attackBonus}` : "";
+  const btn: React.CSSProperties = { padding: "5px 11px", fontSize: "0.72rem", fontWeight: 700, background: ACCENT_DIM, border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius)", color: ACCENT_LIGHT, cursor: "pointer", whiteSpace: "nowrap" };
   return (
     <div style={{ padding: "12px 14px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)", display: "flex", flexDirection: "column", gap: 2 }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
         <p style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--text)" }}>{w.name}</p>
-        <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
-          <CatBadge base={w.category} eff={cat} />
-          {onRollDamage && (
-            <button onClick={() => onRollDamage(w.damage, w.name)}
-              style={{ padding: "5px 11px", fontSize: "0.72rem", fontWeight: 700, background: ACCENT_DIM, border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius)", color: ACCENT_LIGHT, cursor: "pointer", whiteSpace: "nowrap" }}>
-              Dano
-            </button>
-          )}
-        </div>
+        <CatBadge base={w.category} eff={cat} />
       </div>
       <p style={{ fontSize: "0.68rem", color: "var(--text-subtle)" }}>
-        {w.damage}{dmgBonus}{dmgExtra} · {DAMAGE_TYPE_LABEL[w.type]} · crít {crit}{w.range ? ` · ${w.range}` : ""}{atk}
+        {dmg.expr}{w.damage.includes("/") ? ` (base ${w.damage})` : ""} · {DAMAGE_TYPE_LABEL[w.type]} · crít {crit}{w.range ? ` · ${w.range}` : ""}{atk}
       </p>
       <ModTags mods={item.mods} curses={item.curses} modMap={WEAPON_MOD_BY_ID} curseMap={WEAPON_CURSE_BY_ID} />
       {eff.notes.length > 0 && (
         <ul style={{ margin: "4px 0 0", paddingLeft: 16, listStyle: "disc" }}>
           {eff.notes.map((n, i) => <li key={i} style={{ fontSize: "0.62rem", color: "var(--text-subtle)", lineHeight: 1.4 }}>{n}</li>)}
         </ul>
+      )}
+      {(onAttack || onRollDamage) && (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
+          {onAttack && <button type="button" onClick={() => onAttack(item)} style={btn} title={w.kind === "corpo" ? "Luta + bônus da arma" : "Pontaria + bônus da arma"}>Ataque{eff.attackBonus ? ` +${eff.attackBonus}` : ""}</button>}
+          {onRollDamage && <button type="button" onClick={() => onRollDamage(dmg.expr, w.name)} style={btn} title={dmg.expr}>Dano</button>}
+          {onRollDamage && <button type="button" onClick={() => onRollDamage(dmg.critExpr, `${w.name} (crítico ×${dmg.critMult})`)} style={btn} title={dmg.critExpr}>Crítico ×{dmg.critMult}</button>}
+        </div>
       )}
     </div>
   );

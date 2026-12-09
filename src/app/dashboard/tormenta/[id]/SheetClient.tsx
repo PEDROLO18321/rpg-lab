@@ -149,6 +149,8 @@ export function SheetClient({ character, labels }: { character: AnyChar; labels:
           />
         ) : mode === "jogar" ? (
           <PlayMode
+            characterId={character.id}
+            customItems={character.customItems}
             level={sheet.level}
             attrs={attrs}
             skillsData={skillsData}

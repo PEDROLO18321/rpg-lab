@@ -1,5 +1,7 @@
 "use client";
 
+import { CampaignItemRolls, RollsEditor, rollsToSave } from "@/components/items/ItemRolls";
+import type { ItemRoll } from "@/lib/items/custom";
 import { useState } from "react";
 import type { CyberpunkApi } from "@/lib/cyberpunk/useCyberpunkCampaign";
 import type { CyberpunkCampaignItem } from "@/lib/cyberpunk/cyberpunkCampaignClient";
@@ -33,7 +35,7 @@ const inputStyle: React.CSSProperties = { width: "100%", padding: "9px 12px", ba
 const selectStyle: React.CSSProperties = { ...inputStyle, cursor: "pointer" };
 
 function blankItem() {
-  return { name: "", description: "", type: "misc" as ItemType, rarity: "comum" as ItemRarity, sessionId: null as string | null };
+  return { name: "", description: "", type: "misc" as ItemType, rarity: "comum" as ItemRarity, sessionId: null as string | null, rolls: [{ id: "r1", label: "Dano", expr: "" }] as ItemRoll[] };
 }
 
 export function CampaignItems({ api }: { api: CyberpunkApi }) {
@@ -54,7 +56,7 @@ export function CampaignItems({ api }: { api: CyberpunkApi }) {
 
   async function addItem() {
     if (!newItem.name.trim()) return;
-    await api.addChild("items", newItem);
+    await api.addChild("items", { ...newItem, rolls: rollsToSave(newItem.rolls) });
     setNewItem(blankItem());
     setAdding(false);
   }
@@ -90,6 +92,7 @@ export function CampaignItems({ api }: { api: CyberpunkApi }) {
             <div style={{ gridColumn: "1 / -1" }}><Field label="Vínculo" style={labelStyle}><select style={selectStyle} value={newItem.sessionId ?? ""} onChange={(e) => setNewItem({ ...newItem, sessionId: e.target.value || null })}><option value="">Geral (campanha)</option>{sessions.map((s) => <option key={s.id} value={s.id}>Sessão {s.number}{s.name ? ` · ${s.name}` : ""}</option>)}</select></Field></div>
             <div style={{ gridColumn: "1 / -1" }}><Field label="Descrição" style={labelStyle}><textarea style={{ ...inputStyle, resize: "vertical", minHeight: 70 }} value={newItem.description} onChange={(e) => setNewItem({ ...newItem, description: e.target.value })} placeholder="Propriedades, lore, efeitos..." /></Field></div>
           </div>
+          <div style={{ marginBottom: 14 }}><span style={labelStyle}>Rolagens</span><RollsEditor value={newItem.rolls} onChange={(rolls) => setNewItem({ ...newItem, rolls })} idPrefix="novo-item" /></div>
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
             <button onClick={() => setAdding(false)} style={{ padding: "8px 18px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text-muted)", fontSize: "0.82rem", cursor: "pointer" }}>Cancelar</button>
             <button onClick={addItem} disabled={!newItem.name.trim()} style={{ padding: "8px 20px", background: newItem.name.trim() ? `linear-gradient(135deg, ${ACCENT_LIGHT} 0%, ${ACCENT} 100%)` : "var(--surface-2)", color: newItem.name.trim() ? "#06090f" : "var(--text-subtle)", border: "none", borderRadius: "var(--radius)", fontSize: "0.82rem", fontWeight: 700, cursor: newItem.name.trim() ? "pointer" : "default" }}>Salvar Item</button>
@@ -138,6 +141,7 @@ function ItemEditor({ api, item, sessions, onDeleted }: { api: CyberpunkApi; ite
         <div style={{ gridColumn: "1 / -1" }}><Field label="Vínculo à Sessão" style={labelStyle}><select style={selectStyle} value={d.sessionId ?? ""} onChange={(e) => { const v = e.target.value || null; set({ sessionId: v }); commit({ sessionId: v }); }}><option value="">Geral (campanha)</option>{sessions.map((s) => <option key={s.id} value={s.id}>Sessão {s.number}{s.name ? ` · ${s.name}` : ""}</option>)}</select></Field></div>
         <div style={{ gridColumn: "1 / -1" }}><Field label="Descrição" style={labelStyle}><textarea style={{ ...inputStyle, resize: "vertical", minHeight: 80 }} value={d.description} onChange={(e) => set({ description: e.target.value })} onBlur={(e) => commit({ description: e.target.value })} /></Field></div>
       </div>
+      <CampaignItemRolls itemId={item.id} itemName={d.name} rolls={item.rolls} onSave={(rolls) => commit({ rolls })} />
       <div style={{ display: "flex", justifyContent: "flex-end" }}>
         <button onClick={() => { api.removeChild("items", item.id); onDeleted(); }} style={{ padding: "7px 16px", background: "rgba(220,60,60,0.1)", border: "1px solid rgba(220,60,60,0.3)", borderRadius: "var(--radius)", color: "#e06c6c", fontSize: "0.78rem", fontWeight: 700, cursor: "pointer" }}>Excluir Item</button>
       </div>

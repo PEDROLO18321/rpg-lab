@@ -30,6 +30,9 @@ import { PLAY_THEME, hpColor } from "@/components/play/theme";
 import type { PlayRollEntry } from "@/components/play/types";
 import { rollDie } from "@/components/dice/DieSvg";
 import { ABILITIES, ABILITY_SHORT, CONDITIONS, CONDITION_COLOR, CP_VALUE, CURRENCY_COLOR, CURRENCY_LABEL, DiceType, RollEntry, SKILL_MAP, SheetRow, SlotState, mod, signed, smallBtn } from "./sheetShared";
+import type { RollOutcome } from "@/lib/dice/expression";
+import { summarizeOutcome } from "@/lib/items/custom";
+import { CustomItemsPanel } from "@/components/items/CustomItemsPanel";
 
 interface PlayProps {
   characterId: string;
@@ -60,6 +63,7 @@ interface PlayProps {
   pp: number; setPp: (v: number) => void;
   equipment: SheetRow["equipment"]; setEquipment: (v: SheetRow["equipment"]) => void;
   patchSheet: (data: Record<string, unknown>) => Promise<void>;
+  customItems: unknown;
 }
 
 export function PlayMode({
@@ -71,7 +75,7 @@ export function PlayMode({
   inspiration, setInspiration, conditions, setConditions,
   slotsUsed, setSlotsUsed,
   gp, setGp, cp, setCp, sp, setSp, ep, setEp, pp, setPp,
-  equipment, setEquipment, patchSheet,
+  equipment, setEquipment, patchSheet, customItems,
 }: PlayProps) {
   const [rollHistory, setRollHistory] = useState<RollEntry[]>([]);
   // Rolagem disparada fora do painel de dados (perícias, ataques, saves) →
@@ -182,6 +186,13 @@ export function PlayMode({
     };
     setRollHistory((prev) => [entry, ...prev].slice(0, 5));
     return entry;
+  }
+
+  function rollItem(o: RollOutcome, label: string) {
+    const s = summarizeOutcome(o);
+    const entry: RollEntry = { id: ++rollId.current, label, dice: s.sides as DiceType, count: s.count, modifier: s.bonus, rolls: s.dice, total: o.total };
+    setRollHistory((prev) => [entry, ...prev].slice(0, 5));
+    setFxRoll(entry);
   }
 
   function quickRoll(label: string, bonus: number) {
@@ -659,6 +670,8 @@ export function PlayMode({
                 </div>
               </PlayCard>
             )}
+
+              <CustomItemsPanel characterId={characterId} initial={customItems} onRoll={rollItem} />
 
               {/* Inventory — placed here, below spells */}
               <PlayCard>

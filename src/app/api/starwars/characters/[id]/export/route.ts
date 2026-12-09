@@ -19,7 +19,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
   const s = character.starWarsSheet;
   const envelope = makeEnvelope(
     FORMAT,
-    { name: character.name, portraitUrl: character.portraitUrl, notes: character.notes },
+    { name: character.name, portraitUrl: character.portraitUrl, notes: character.notes, customItems: character.customItems },
     {
       species: s.species, planet: s.planet, planetSkillChoice: s.planetSkillChoice, path: s.path,
       classes: parseJsonField<Record<string, number>>(s.classes, {}),
