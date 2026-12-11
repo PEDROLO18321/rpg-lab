@@ -3,7 +3,8 @@
 import { useState, useMemo } from "react";
 import { RACES } from "@/lib/dnd/races";
 import { CLASSES } from "@/lib/dnd/classes";
-import { BACKGROUNDS } from "@/lib/dnd/backgrounds";
+import { resolveBackground } from "@/lib/dnd/backgrounds";
+import type { CustomBackgroundInput } from "@/lib/dnd/backgrounds";
 import type { AbilityKey } from "@/lib/dnd/races";
 import type { WizardData } from "../CharacterWizard";
 import { StepHeading } from "@/components/creation/WizardShell";
@@ -99,6 +100,7 @@ interface Props {
   subraceId:      string | null;
   classId:        string | null;
   backgroundId:   string | null;
+  customBackground?: CustomBackgroundInput;
   bases:          Partial<Record<AbilityKey, number>>;
   /** +1 escolhidos no passo Raça (Meio-Elfo). */
   racialChoices:  Partial<Record<AbilityKey, number>>;
@@ -106,7 +108,7 @@ interface Props {
   onChange:       (partial: Partial<WizardData>) => void;
 }
 
-export function StepAttrs({ raceId, subraceId, classId, backgroundId, bases, racialChoices, selectedSkills, onChange }: Props) {
+export function StepAttrs({ raceId, subraceId, classId, backgroundId, customBackground, bases, racialChoices, selectedSkills, onChange }: Props) {
   const [method, setMethod] = useState<Method>("pointbuy");
   const [stdAssign, setStdAssign] = useState<Record<number, AbilityKey | "">>(() =>
     STANDARD_ARRAY.reduce((acc, _, i) => ({ ...acc, [i]: "" }), {} as Record<number, AbilityKey | "">)
@@ -115,7 +117,7 @@ export function StepAttrs({ raceId, subraceId, classId, backgroundId, bases, rac
   const race    = RACES.find((r) => r.id === raceId);
   const subrace = race?.subraces.find((s) => s.id === subraceId);
   const cls     = CLASSES.find((c) => c.id === classId);
-  const bg      = BACKGROUNDS.find((b) => b.id === backgroundId);
+  const bg      = resolveBackground(backgroundId, customBackground);
   const bgSkills = bg?.skills ?? [];
 
   // Bônus raciais mesclados (raça + sub-raça + escolhas), como o servidor salva

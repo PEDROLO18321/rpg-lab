@@ -158,7 +158,7 @@ export function DndPrintSheet(props: Props) {
       {/* Header */}
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 16, borderBottom: "2px solid var(--accent)", paddingBottom: 12 }}>
         <div>
-          <div style={label}>RPG Lab · D&D 5e</div>
+          <div style={label}>RPG Lab · 5ª Edição (SRD)</div>
           <h1 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1.8rem", fontWeight: 700, color: "var(--text)" }}>
             {characterName}
           </h1>
@@ -181,7 +181,7 @@ export function DndPrintSheet(props: Props) {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: 10 }}>
         <Field heading="Classe de Armadura">{ac}</Field>
         <Field heading="Iniciativa">{signed(initiative)}</Field>
-        <Field heading="Deslocamento">{speed} m</Field>
+        <Field heading="Deslocamento">{String(speed).replace(".", ",")} m</Field>
         <Field heading="Pontos de Vida">{hpCurrent} / {hpMax}{hpTemp > 0 ? ` (+${hpTemp} temp)` : ""}</Field>
         <Field heading="Dados de Vida">{hitDiceAvailable}/{hitDiceTotal} {hitDiceType}</Field>
         <Field heading="Inspiração">{inspiration ? "Sim" : "Não"}</Field>

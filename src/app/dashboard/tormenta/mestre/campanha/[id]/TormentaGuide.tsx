@@ -282,7 +282,7 @@ export function TormentaGuide() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>
-        Guia do Mestre — Lembretes de Regras
+        Lembretes de Regras do Mestre
       </h2>
       <p style={{ fontSize: "0.8rem", color: "var(--text-subtle)", marginTop: -6 }}>
         Referência rápida de Tormenta 20 (Jogo do Ano) — acúmulo de efeitos, resistência, magia, perícias, combate e condições. Consulte o livro para o texto completo.

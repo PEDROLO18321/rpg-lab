@@ -2,7 +2,7 @@ import { cleanCustomItems } from "@/lib/items/custom";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { readImportRequest, handleImportError } from "@/lib/characterImport";
-import { ImportError, LIMITS, intIn, strOrNull, boolOr, toJsonFieldOrNull } from "@/lib/characterTransfer";
+import { ImportError, LIMITS, intIn, numOr, strOrNull, boolOr, toJsonFieldOrNull } from "@/lib/characterTransfer";
 import { MAX_LEVEL } from "@/lib/dnd/leveling";
 import { FORMAT } from "../[id]/export/route";
 
@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
     const { userId, systemId, character: char, sheet: s } = await readImportRequest(req, {
       slug: "dnd",
       format: FORMAT,
-      label: "D&D 5e",
+      label: "5ª Edição (SRD)",
     });
 
     const classes = rows(s.classes, "classes")
@@ -100,7 +100,7 @@ export async function POST(req: NextRequest) {
             deathSavesFailure: intIn(s.deathSavesFailure, 0, 3, 0),
             armorClass: intIn(s.armorClass, 0, 100, 10),
             initiative: intIn(s.initiative, -50, 100, 0),
-            speed: intIn(s.speed, 0, 1_000, 30),
+            speed: Math.min(1_000, Math.max(0, numOr(s.speed, 9))), // metros; 7,5 m é válido
             inspiration: boolOr(s.inspiration, false),
             cp: intIn(s.cp, 0, 10_000_000, 0), sp: intIn(s.sp, 0, 10_000_000, 0),
             ep: intIn(s.ep, 0, 10_000_000, 0), gp: intIn(s.gp, 0, 10_000_000, 0),

@@ -11,7 +11,7 @@ referência durante o desenvolvimento não são versionados (ver `.gitignore`).
 
 ---
 
-## Dungeons & Dragons 5e — SRD 5.1, CC BY 4.0
+## 5ª Edição (SRD 5.1) — CC BY 4.0
 
 > This work includes material taken from the System Reference Document 5.1
 > ("SRD 5.1") by Wizards of the Coast LLC and available at
@@ -19,12 +19,16 @@ referência durante o desenvolvimento não são versionados (ver `.gitignore`).
 > licensed under the Creative Commons Attribution 4.0 International License
 > available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
+O conteúdo de regras da 5ª Edição foi traduzido e adaptado do original em inglês
+pelo RPG Lab. O RPG Lab é compatível com a 5ª edição. A mesma atribuição aparece
+no app, na página `/licencas`.
+
 Arquivos derivados do SRD 5.1: `src/lib/dnd/races.ts`, `classes.ts`,
 `backgrounds.ts`, `spells.ts`, `monsters.ts`, `items.ts`, `equipmentData.ts`,
 `conditions.ts`, `leveling.ts`.
 
-Nada fora do SRD 5.1 é reproduzido — subclasses, magias e monstros exclusivos
-dos livros fechados (*Player's Handbook*, *Xanathar's*, *Tasha's*) não constam.
+Nada fora do SRD 5.1 é reproduzido — subclasses, magias e monstros que só
+existem nos livros fechados da 5ª edição não constam.
 
 ## Tormenta 20 — Jambô Editora
 

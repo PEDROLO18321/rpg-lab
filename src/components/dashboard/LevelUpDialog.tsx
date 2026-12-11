@@ -1,7 +1,7 @@
 "use client";
 
 import { Icon } from "@/components/ui/Icon";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   buildLevelUpPlan,
@@ -12,7 +12,20 @@ import {
   checkMulticlassPrereqs,
   averageHpGain,
   proficiencyBonus,
+  MULTICLASS_SKILL,
+  FEATS,
+  checkFeatPrereq,
+  featPrereqLabel,
+  PACT_BOONS,
+  PACT_BOON_LEVEL,
+  INVOCATIONS,
+  invocationsKnownAt,
+  checkInvocationPrereq,
+  invocationPrereqLabel,
+  knowsEldritchBlast,
+  type PactBoonId,
 } from "@/lib/dnd/leveling";
+import { ALL_SKILLS } from "@/lib/dnd/skillsData";
 import {
   LevelUpDone, LevelUpShell, LvAttr, LvChip, LvFeature, LvOption, LvSection, type LevelGain,
 } from "@/components/levelup/LevelUpShell";
@@ -54,7 +67,19 @@ interface Summary {
   spellsKnownBefore: number;
   spellsKnownAfter: number;
   spellsLearned: string[];
+  featTaken?: string;
+  pactBoonTaken?: string;
+  invocationsLearned?: string[];
   newClassName?: string;
+}
+
+/** Escolhas já feitas na ficha, vindas do GET da rota de subida. */
+interface LevelUpContext {
+  pactBoon: PactBoonId | null;
+  invocations: string[];
+  feats: string[];
+  classes: { id: string; subclass: string | null }[];
+  proficientSkills: string[];
 }
 
 type ClassEntry = { id: string; className: string; level: number };
@@ -135,6 +160,25 @@ function LevelUpModal({
   const [submitting, setSubmitting] = useState(false);
   const [error,      setError]      = useState<string | null>(null);
   const [summary,    setSummary]    = useState<Summary | null>(null);
+  const [ctx,        setCtx]        = useState<LevelUpContext | null>(null);
+  const [asiOrFeat,  setAsiOrFeat]  = useState<"asi" | "feat">("asi");
+  const [featId,     setFeatId]     = useState<string | null>(null);
+  const [pactBoon,   setPactBoon]   = useState<PactBoonId | null>(null);
+  const [pickedInv,  setPickedInv]  = useState<Set<string>>(new Set());
+  const [mcSkill,    setMcSkill]    = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    fetch(`/api/dnd/characters/${characterId}/levelup`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: LevelUpContext | null) => {
+        if (alive) setCtx(data ?? { pactBoon: null, invocations: [], feats: [], classes: [], proficientSkills: [] });
+      })
+      .catch(() => {
+        if (alive) setCtx({ pactBoon: null, invocations: [], feats: [], classes: [], proficientSkills: [] });
+      });
+    return () => { alive = false; };
+  }, [characterId]);
 
   const isMulticlassMode = targetClassEntryId === null;
 
@@ -149,8 +193,9 @@ function LevelUpModal({
   );
   const plan = useMemo(() => {
     if (!targetEntry || !targetCls) return null;
-    return buildLevelUpPlan(targetCls.id, raceKey, targetEntry.level, targetCls.hitDie, currentLevel);
-  }, [targetEntry, targetCls, raceKey, currentLevel]);
+    const subclass = ctx?.classes.find((c) => c.id === targetEntry.id)?.subclass ?? null;
+    return buildLevelUpPlan(targetCls.id, raceKey, targetEntry.level, targetCls.hitDie, currentLevel, subclass);
+  }, [targetEntry, targetCls, raceKey, currentLevel, ctx]);
 
   // Nova classe (multiclasse)
   const newCls = useMemo(
@@ -158,9 +203,15 @@ function LevelUpModal({
     [newClassId]
   );
   const prereqError = useMemo(
-    () => (newClassId ? checkMulticlassPrereqs(newClassId, scores) : null),
-    [newClassId, scores]
+    () => (newClassId ? checkMulticlassPrereqs(newClassId, scores, classes.map((c) => c.className)) : null),
+    [newClassId, scores, classes]
   );
+  const mcSkillRule = newClassId ? MULTICLASS_SKILL[newClassId] : undefined;
+  const mcSkillOptions = useMemo(() => {
+    if (!newCls || !mcSkillRule) return [];
+    const have = new Set(ctx?.proficientSkills ?? []);
+    return (mcSkillRule === "any" ? ALL_SKILLS : newCls.skillChoices).filter((sk) => !have.has(sk));
+  }, [newCls, mcSkillRule, ctx]);
   const newClsSpellCfg = newClassId ? SPELLCASTING[newClassId] : null;
 
 
@@ -206,8 +257,21 @@ function LevelUpModal({
     setHpRoll(rollDie(die));
   }
 
+  // ── Bruxo: pacto e invocações ──
+  const isWarlockUp = !isMulticlassMode && targetCls?.id === "bruxo" && !!plan;
+  const needPact = isWarlockUp && plan!.newLevel === PACT_BOON_LEVEL && !ctx?.pactBoon;
+  const needInv = isWarlockUp ? Math.max(0, invocationsKnownAt(plan!.newLevel) - invocationsKnownAt(plan!.fromLevel)) : 0;
+  const pickedSpellNames = SPELLS.filter((sp) => pickedCantrips.has(sp.id) || pickedSpells.has(sp.id)).map((sp) => sp.name);
+  const invCtx = {
+    warlockLevel: plan?.newLevel ?? 0,
+    pactBoon: ctx?.pactBoon ?? pactBoon,
+    knowsEldritchBlast: knowsEldritchBlast([...knownSpellNames, ...pickedSpellNames]),
+  };
+  const invOptions = INVOCATIONS.filter((inv) => !(ctx?.invocations ?? []).includes(inv.id));
+
+  const useFeat = !!plan?.asi && asiOrFeat === "feat";
   const asiIncreases: Partial<Record<AbilityKey, number>> = {};
-  if (plan?.asi) {
+  if (plan?.asi && !useFeat) {
     if (asiMode === "two" && asiPick) asiIncreases[asiPick] = 2;
     if (asiMode === "oneone" && asiPick && asiPick2 && asiPick !== asiPick2) {
       asiIncreases[asiPick] = 1;
@@ -226,8 +290,13 @@ function LevelUpModal({
     : Math.min(choices.spells, spellOptions.length);
 
   const pending =
-    isMulticlassMode && !newClassId ? "a nova classe"
-    : !isMulticlassMode && plan?.asi && Object.keys(asiIncreases).length === 0 ? (asiMode === "two" ? "o atributo que sobe" : "os dois atributos que sobem")
+    !ctx ? "carregar as escolhas da ficha"
+    : isMulticlassMode && !newClassId ? "a nova classe"
+    : isMulticlassMode && mcSkillRule && mcSkillOptions.length > 0 && !mcSkill ? "a perícia da nova classe"
+    : !isMulticlassMode && useFeat && !featId ? "o talento"
+    : !isMulticlassMode && plan?.asi && !useFeat && Object.keys(asiIncreases).length === 0 ? (asiMode === "two" ? "o atributo que sobe" : "os dois atributos que sobem")
+    : needPact && !pactBoon ? "a Dádiva do Pacto"
+    : pickedInv.size < needInv ? "escolher as invocações"
     : pickedCantrips.size < needCantrips ? "escolher os truques"
     : pickedSpells.size < needSpells ? "escolher as magias"
     : hpMode === "roll" && hpRoll === null ? "rolar os pontos de vida"
@@ -246,9 +315,13 @@ function LevelUpModal({
       if (isMulticlassMode) {
         bodyData.newClassId = newClassId;
         bodyData.newSpells  = [...pickedCantrips, ...pickedSpells];
+        if (mcSkill) bodyData.multiclassSkill = mcSkill;
       } else {
         bodyData.targetClassId = targetEntry?.id;
-        if (plan?.asi) bodyData.asi = asiIncreases;
+        if (plan?.asi && !useFeat) bodyData.asi = asiIncreases;
+        if (useFeat && featId) bodyData.feat = featId;
+        if (needPact && pactBoon) bodyData.pactBoon = pactBoon;
+        if (needInv > 0) bodyData.invocations = [...pickedInv];
         bodyData.newSpells = [...pickedCantrips, ...pickedSpells];
       }
       const res  = await fetch(`/api/dnd/characters/${characterId}/levelup`, {
@@ -281,6 +354,7 @@ function LevelUpModal({
     }
     if (Object.keys(summary.slotsGained).length > 0) lines.push(["Espaços de magia", slotsText(summary.slotsGained)]);
     if (summary.spellsLearned.length > 0) lines.push(["Magias aprendidas", summary.spellsLearned.join(", ")]);
+    if (summary.featTaken) lines.push(["Talento", summary.featTaken]);
     return (
       <LevelUpDone
         system="dnd"
@@ -326,6 +400,7 @@ function LevelUpModal({
     setHpMode("average"); setHpRoll(null);
     setAsiPick(null); setAsiPick2(null);
     setPickedCantrips(new Set()); setPickedSpells(new Set());
+    setAsiOrFeat("asi"); setFeatId(null); setPactBoon(null); setPickedInv(new Set()); setMcSkill(null);
   }
 
   function pickAbility(k: AbilityKey) {
@@ -392,7 +467,7 @@ function LevelUpModal({
         <LvSection title="Nova classe" hint="Cada classe pede um atributo mínimo para entrar.">
           <div className="lv-grid">
             {CLASSES.filter((cl) => !classes.some((c) => c.className === cl.id)).map((cl) => {
-              const prereq = checkMulticlassPrereqs(cl.id, scores);
+              const prereq = checkMulticlassPrereqs(cl.id, scores, classes.map((c) => c.className));
               return (
                 <LvOption
                   key={cl.id}
@@ -411,6 +486,16 @@ function LevelUpModal({
         </LvSection>
       )}
 
+      {isMulticlassMode && newCls && mcSkillRule && mcSkillOptions.length > 0 && (
+        <LvSection title={`Perícia de ${newCls.name}`} count={[mcSkill ? 1 : 0, 1]} picked={mcSkill ?? undefined}>
+          <div className="lv-chips">
+            {mcSkillOptions.map((sk) => (
+              <LvChip key={sk} on={mcSkill === sk} onClick={() => setMcSkill(mcSkill === sk ? null : sk)}>{sk}</LvChip>
+            ))}
+          </div>
+        </LvSection>
+      )}
+
       {isMulticlassMode && newCls && (
         <>
           {spellPicker(`Truques de ${newCls.name}`, newCantripOptions, pickedCantrips, needCantrips, setPickedCantrips)}
@@ -419,6 +504,80 @@ function LevelUpModal({
       )}
 
       {!isMulticlassMode && plan?.asi && (
+        <LvSection title="Melhoria ou talento" hint="Regra opcional: troque a melhoria de atributo por um talento.">
+          <div className="lv-chips">
+            <LvChip on={asiOrFeat === "asi"} onClick={() => { setAsiOrFeat("asi"); setFeatId(null); }}>Melhoria de atributo</LvChip>
+            <LvChip on={asiOrFeat === "feat"} onClick={() => { setAsiOrFeat("feat"); setAsiPick(null); setAsiPick2(null); }}>Talento</LvChip>
+          </div>
+        </LvSection>
+      )}
+
+      {!isMulticlassMode && useFeat && (
+        <LvSection title="Talento" count={[featId ? 1 : 0, 1]}>
+          <div className="lv-grid">
+            {FEATS.map((ft) => {
+              const err = checkFeatPrereq(ft, scores, ctx?.feats ?? []);
+              const req = featPrereqLabel(ft);
+              return (
+                <LvOption
+                  key={ft.id}
+                  on={featId === ft.id}
+                  disabled={!!err}
+                  onClick={() => setFeatId(featId === ft.id ? null : ft.id)}
+                  name={ft.name}
+                  tag={req ? `Requer ${req}` : undefined}
+                  locked={err ?? undefined}
+                >
+                  {ft.benefits.join(" ")}
+                </LvOption>
+              );
+            })}
+          </div>
+        </LvSection>
+      )}
+
+      {needPact && (
+        <LvSection title="Dádiva do Pacto" count={[pactBoon ? 1 : 0, 1]}>
+          <div className="lv-grid">
+            {PACT_BOONS.map((b) => (
+              <LvOption key={b.id} on={pactBoon === b.id} onClick={() => { setPactBoon(pactBoon === b.id ? null : b.id); setPickedInv(new Set()); }} name={b.name}>
+                {b.description}
+              </LvOption>
+            ))}
+          </div>
+        </LvSection>
+      )}
+
+      {needInv > 0 && (
+        <LvSection
+          title="Invocações sobrenaturais"
+          count={[pickedInv.size, needInv]}
+          picked={INVOCATIONS.filter((i) => pickedInv.has(i.id)).map((i) => i.name).join(", ") || undefined}
+        >
+          <div className="lv-grid lv-grid--scroll">
+            {invOptions.map((inv) => {
+              const err = checkInvocationPrereq(inv, invCtx);
+              const on = pickedInv.has(inv.id);
+              const req = invocationPrereqLabel(inv);
+              return (
+                <LvOption
+                  key={inv.id}
+                  on={on}
+                  disabled={(!!err && !on) || (!on && pickedInv.size >= needInv)}
+                  onClick={() => toggle(pickedInv, inv.id, needInv, setPickedInv)}
+                  name={inv.name}
+                  tag={req || undefined}
+                  locked={err ?? undefined}
+                >
+                  {inv.description}
+                </LvOption>
+              );
+            })}
+          </div>
+        </LvSection>
+      )}
+
+      {!isMulticlassMode && plan?.asi && !useFeat && (
         <LvSection title="Melhoria de atributo" hint={`Nenhum atributo passa de ${ABILITY_MAX}.`}>
           <div className="lv-chips">
             <LvChip on={asiMode === "two"} onClick={() => { setAsiMode("two"); setAsiPick(null); setAsiPick2(null); }}>+2 em um atributo</LvChip>

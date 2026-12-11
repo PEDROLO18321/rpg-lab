@@ -41,7 +41,7 @@ const CLOCK_FIELDS = ["name", "segments", "filled", "kind", "notes"];
 export const CAMPAIGNS: Record<SystemKey, CampaignConfig> = {
   dnd: {
     slug: "dnd",
-    label: "D&D 5e",
+    label: "5ª Edição (SRD)",
     storyRelation: "dndStory",
     storyFields: ["objective", "purpose", "generalHistory", "currentArc", "mainVillain"],
     counts: ["npcs", "combatants", "sessions"],

@@ -15,6 +15,7 @@ interface WikiSection {
   title: string;
   body: string;
   highlight?: string; // pull-quote / callout text
+  link?: { href: string; label: string }; // link interno ao fim da seção (só da 2ª em diante)
 }
 
 interface SystemData {
@@ -35,60 +36,49 @@ interface SystemData {
 
 const SYSTEMS: Record<string, SystemData> = {
   dnd: {
-    name: "Dungeons & Dragons",
-    tagline: "O RPG de fantasia mais influente da história",
+    name: "5ª Edição (SRD)",
+    tagline: "Fantasia heroica com as regras abertas do SRD 5.1, compatível com a 5ª edição",
     orbColor: "rgba(201,148,31,0.22)",
     accentColor: "#c9941f",
     ctaHref: "/dashboard/dnd",
     lore: "Em terras onde dragões voam sobre montanhas nevadas e magos travam batalhas cósmicas, heróis comuns forjam lendas com aço, magia e coragem.",
     wiki: {
       intro:
-        "Dungeons & Dragons — ou simplesmente D&D — é o jogo de RPG de mesa mais famoso e influente do mundo. Criado em 1974 por Gary Gygax e Dave Arneson, ele estabeleceu as bases de praticamente todo jogo de fantasia que veio depois: videogames, filmes, séries, romances. Mais de 50 anos depois, D&D continua vivo, reinventado e jogado por milhões de pessoas ao redor do planeta.",
+        "A 5ª Edição (SRD) é o sistema de fantasia heroica do RPG Lab, compatível com a 5ª edição. Ele usa as regras abertas do SRD 5.1 (System Reference Document 5.1), que podem ser usadas livremente, inclusive em produtos comerciais, sob a licença Creative Commons Attribution 4.0. Heróis de várias raças e classes exploram masmorras, enfrentam monstros e crescem do nível 1 ao 20, com um d20 decidindo cada momento de risco.",
       quickFacts: [
-        { label: "Criado por",       value: "Gary Gygax & Dave Arneson" },
-        { label: "Ano de criação",   value: "1974" },
-        { label: "Edição atual",     value: "5ª Edição (2014 / revisada 2024)" },
-        { label: "Publicado por",    value: "Wizards of the Coast" },
-        { label: "Gênero",          value: "Fantasia épica" },
-        { label: "Dado principal",   value: "d20 (icosaedro de 20 faces)" },
-        { label: "Jogadores",        value: "3 a 6 + Mestre (DM)" },
+        { label: "Compatível com",  value: "5ª edição" },
+        { label: "Regras",          value: "SRD 5.1" },
+        { label: "Licença",         value: "CC BY 4.0" },
+        { label: "Gênero",          value: "Fantasia heroica" },
+        { label: "Dado principal",  value: "d20 (icosaedro de 20 faces)" },
+        { label: "Níveis",          value: "1 a 20" },
+        { label: "Jogadores",       value: "3 a 6 + Mestre" },
       ],
       sections: [
         {
           title: "O que é um RPG de mesa?",
           body:
-            "Em D&D, um grupo de jogadores — geralmente de 3 a 6 pessoas — cria personagens e vive aventuras em um mundo de fantasia narrado pelo Dungeon Master (DM). O DM é o árbitro e narrador da história: descreve o ambiente, controla os vilões, decide o que acontece. Os jogadores decidem o que seus personagens fazem, e os dados determinam o sucesso ou fracasso das ações.\n\nNão há tabuleiro fixo, não há regras rígidas de \"vencer\". O objetivo é contar uma história juntos — e se divertir no caminho.",
+            "Um grupo de jogadores — geralmente de 3 a 6 pessoas — cria personagens e vive aventuras num mundo de fantasia narrado pelo Mestre. O Mestre descreve o ambiente, interpreta vilões e coadjuvantes e arbitra as regras. Os jogadores decidem o que seus personagens fazem, e os dados determinam o sucesso ou o fracasso das ações.\n\nNão há tabuleiro fixo nem regra de \"vencer\". O objetivo é contar uma história juntos — e se divertir no caminho.",
           highlight:
             "\"Você não joga para ganhar. Você joga para descobrir o que acontece com o seu personagem.\"",
         },
         {
-          title: "O Universo: Mundos Infinitos",
-          body:
-            "D&D não tem um único universo. Ao longo das décadas, Wizards of the Coast e a comunidade criaram dezenas de cenários (settings), cada um com sua própria história, geografias e regras temáticas:\n\n• Forgotten Realms — O cenário mais popular. Lar de Baldur's Gate, Neverwinter e do famoso ranger Drizzt Do'Urden. Um mundo medieval de fantasia clássica, cheio de magia, impérios em conflito e masmorras antigas.\n\n• Eberron — Fantasia noir com elementos steampunk. Magia industrializada, trens movidos por encantamentos, agências de detetives e uma guerra continental recém-encerrada.\n\n• Ravenloft — Horror gótico. Lordes das trevas govem domínios isolados por névoa. Vampiros, lichs e monstros clássicos num cenário inspirado em Drácula e Frankenstein.\n\n• Spelljammer — Ficção científica + fantasia. Naves movidas a magia navegam o espaço entre os planos. Piratas espaciais e lulas gigantes.\n\n• Critical Role: Exandria — Cenário criado pelo famoso podcast/stream de D&D, hoje um dos mais jogados do mundo.\n\nAlém disso, qualquer Mestre pode criar seu próprio mundo do zero — e muitos o fazem.",
-        },
-        {
-          title: "Temática: Heróis, Vilões e Escolhas Morais",
-          body:
-            "No núcleo de D&D está a ideia de heroísmo — mas não ingênuo. Personagens começam fracos, crescem ao longo de campanhas (histórias longas divididas em sessões) e enfrentam desafios crescentes: ladrões locais, cultos sombrios, dragões ancientes, entidades divinas.\n\nO sistema de Alinhamento classifica personagens em um eixo moral (Bem / Neutro / Mal) e um eixo ético (Leal / Neutro / Caótico), gerando 9 combinações. Um paladino Leal e Bom age diferente de um ladino Caótico e Neutro — e isso cria conflito interessante dentro do próprio grupo.\n\nCampanhas famosas como Curse of Strahd, Descent into Avernus e Baldur's Gate 3 exploram dilemas morais genuínos: salvar um vilão que foi uma vítima? Destruir um artefato que poderia salvar a cidade mas corromper o usuário? Essas escolhas definem D&D como narrativa, não só como combate.",
-          highlight:
-            "D&D é o único jogo onde o 'lado do mal' pode ser o seu grupo — e ainda assim a campanha é épica.",
-        },
-        {
           title: "Como Funciona: Mecânicas Básicas",
           body:
-            "O sistema gira em torno do d20 — um dado de 20 faces. Quando um personagem tenta algo com risco de falha, o jogador rola o d20, adiciona modificadores (força, destreza, magia etc.) e compara ao número-alvo definido pelo DM.\n\n• Classes — Definem o papel do personagem: Guerreiro (combate direto), Mago (magia arcana), Ladino (furtividade e golpes), Clérigo (cura e magia divina), Druida, Bárbaro, Paladino, Ranger, Bardo, Feiticeiro, Bruxo, Monge e Artífice, entre outros. Cada classe tem subclasses que especializam ainda mais o estilo.\n\n• Raças — Elfos, Anões, Humanos, Halflings, Meio-Orcs, Tieflings, Draconatos e dezenas de outras raças, cada uma com traços únicos.\n\n• Nível — Personagens sobem de nível 1 a 20. Cada nível traz novas habilidades, pontos de vida e poder. Uma campanha típica vai do nível 1 ao 10-15.\n\n• Pontos de Vida & Morte — Quando os PV chegam a zero, o personagem cai inconsciente. Se cair três vezes em falhas de \"morte\", morre permanentemente.\n\n• Combate por turnos — Em batalha, cada criatura age uma vez por rodada. O DM gerencia posicionamento, iniciativa e consequências.",
+            "Quando um personagem tenta algo com chance de falhar, o jogador rola um d20, soma o modificador do atributo (e o bônus de proficiência, se for treinado) e compara o total a uma Classe de Dificuldade (CD) definida pelo Mestre. Com vantagem ou desvantagem, rolam-se dois d20 e fica o maior ou o menor.\n\n• Atributos — Força, Destreza, Constituição, Inteligência, Sabedoria e Carisma.\n\n• Classes — Bárbaro, Bardo, Bruxo, Clérigo, Druida, Feiticeiro, Guerreiro, Ladino, Mago, Monge, Paladino e Patrulheiro, cada uma com a sua subclasse do SRD.\n\n• Raças — Anão, Draconato, Elfo, Gnomo, Halfling, Humano, Meio-Elfo, Meio-Orc e Tiefling.\n\n• Nível — os personagens vão do nível 1 ao 20, ganhando pontos de vida, características de classe e magias.\n\n• Pontos de vida e morte — com 0 PV o personagem cai inconsciente e faz testes de resistência contra a morte: três sucessos o estabilizam, três falhas o matam.\n\n• Combate por turnos — cada criatura age uma vez por rodada, na ordem da iniciativa.",
         },
         {
-          title: "A 5ª Edição: Por que é tão popular?",
+          title: "O que o RPG Lab oferece",
           body:
-            "Lançada em 2014, a 5ª Edição (5e) simplificou décadas de regras acumuladas sem perder profundidade. O resultado foi uma explosão de popularidade impulsionada pelo podcast Critical Role — onde atores dubladores jogam D&D ao vivo e geram milhões de visualizações — e pelo isolamento social de 2020, que levou milhões de novos jogadores ao RPG de mesa online.\n\nEm 2024, a Wizards lançou o D&D 2024 (\"One D&D\"), uma revisão retrocompatível com a 5e que atualiza classes, raças e regras de magia — mantendo a acessibilidade que tornou a edição famosa.\n\nO jogo hoje tem apps, plataformas digitais (D&D Beyond, Roll20, Foundry VTT), jogos eletrônicos (Baldur's Gate 3, ganhou Game of the Year 2023) e uma série de animação (Honor Among Thieves, 2023).",
+            "• Ficha digital — atributos, perícias, testes de resistência, CA, iniciativa e espaços de magia calculados sozinhos, com um modo Jogar para rolar os dados direto da ficha.\n\n• Criação de personagem — um assistente passo a passo (raça, classe, antecedente, atributos, equipamento e magias) ou o gerador que monta um personagem completo e válido no nível que você escolher.\n\n• Subida de nível — pontos de vida, características de classe, Melhoria de Valor de Habilidade e novas magias aplicados pela regra de cada classe.\n\n• Magias — o grimório do personagem com as magias do SRD: nível, escola, tempo de conjuração, alcance, componentes e duração.\n\n• Bestiário — as criaturas do SRD com CA, PV, atributos, ações e nível de desafio, prontas para o combate.\n\n• Área do Mestre — campanhas, NPCs, iniciativa, sessões, pistas, relógios, recompensas e as fichas dos jogadores vinculadas.",
           highlight:
-            "Baldur's Gate 3 (2023), diretamente baseado em D&D 5e, vendeu mais de 10 milhões de cópias e ganhou o GOTY.",
+            "A ficha faz as contas. Você cuida da história.",
         },
         {
-          title: "Por que jogar D&D?",
+          title: "Conteúdo aberto e licença",
           body:
-            "D&D desenvolve criatividade, trabalho em equipe, improvisação e raciocínio estratégico — tudo disfarçado de diversão. É um hobby social que funciona tanto para grupos de amigos quanto para famílias.\n\nPara iniciantes: a 5e tem o D&D Starter Set e o pacote gratuito Básico, além da aventura online gratuita \"Lost Mine of Phandelver\" — considerada a melhor entrada no sistema. Em 30 minutos dá para criar um personagem e começar a jogar.\n\nNo RPG Lab, a ficha digital de D&D 5e cuida dos cálculos chatos — modificadores, proficiências, espaços de magia — para você focar no que importa: a história.",
+            "O conteúdo de regras deste sistema — classes, raças, magias, monstros e itens — vem do SRD 5.1, publicado sob a licença Creative Commons Attribution 4.0 International (CC BY 4.0). O texto em português foi traduzido e adaptado do original em inglês pelo RPG Lab.\n\nO RPG Lab é um produto independente, compatível com a 5ª edição. Cenários, personagens e livros que não fazem parte do SRD não estão incluídos.",
+          link: { href: "/licencas", label: "Ver a atribuição completa e as licenças" },
         },
       ],
     },
@@ -148,7 +138,7 @@ const SYSTEMS: Record<string, SystemData> = {
           body:
             "Call of Cthulhu oferece algo raro em jogos: consequências reais. Personagens morrem. Personagens enlouquecem. Vitórias são parciais e têm custo. Isso cria tensão genuína que outros sistemas raramente alcançam.\n\nPara grupos que gostam de narrativa, investigação e roleplay — mais do que combate e progressão de poder — CoC é insubstituível. Não há nível 20. Não há poderes que transformem seu investigador em um semideus. Há apenas pessoas tentando entender um mundo que não foi feito para ser entendido.\n\nA 7ª Edição é considerada a mais acessível da história do sistema, com regras simplificadas e apoio visual extenso. E o catálogo de aventuras publicadas é imenso: desde mistérios em uma sessão até campanhas de um ano como Horror em Dunwich ou Masks of Nyarlathotep.\n\nNo RPG Lab, a ficha digital de Call of Cthulhu cuida das perícias percentuais, cálculos de Sanidade, Sorte e Pontos de Vida — para que você pense apenas em como seu investigador vai sobreviver à próxima sessão.",
           highlight:
-            "Call of Cthulhu é o segundo RPG de mesa mais vendido da história, atrás apenas de Dungeons & Dragons.",
+            "Call of Cthulhu está entre os RPGs de mesa mais vendidos da história.",
         },
       ],
     },
@@ -202,7 +192,7 @@ const SYSTEMS: Record<string, SystemData> = {
         {
           title: "Como Funciona: Mecânicas do Sistema",
           body:
-            "Ordem Paranormal usa d20 como dado principal, com um sistema próprio desenvolvido pela Combustível Criativo — distinto de D&D, apesar do dado compartilhado.\n\n• Atributos — Seis atributos base: Força, Agilidade, Intelecto, Presença, Vigor e Poder Paranormal. Cada um alimenta perícias e ações específicas.\n\n• Perícias — Divididas por atributo. Investigação, Medicina, Tecnologia, Furtividade, Combate, Ocultismo entre outras. Personagens escolhem especializações que definem seu papel na equipe.\n\n• Poder Paranormal — Agentes que tiveram contato profundo com o Outro Lado podem desenvolver habilidades sobrenaturais — mas usá-las tem custo em Sanidade. Poder paranormal e estabilidade mental são inversamente proporcionais.\n\n• Sanidade — Recurso central. Cai ao enfrentar o sobrenatural, ao usar poderes e ao sofrer traumas. Quando chega a zero, o personagem desenvolve uma Cicatriz Permanente ou, em casos extremos, é retirado de campo.\n\n• NEX (Nível de Exposição ao Outro Lado) — O equivalente ao nível de personagem. Quanto maior o NEX, mais poderes disponíveis — e mais o Outro Lado conhece e tem interesse no agente.\n\n• Rituais — Magias e rituais do Outro Lado que podem ser aprendidos e usados, com custos variados em Esforço e Sanidade.",
+            "Ordem Paranormal usa d20 como dado principal, com um sistema próprio desenvolvido pela Combustível Criativo — distinto de outros sistemas de d20, apesar do dado compartilhado.\n\n• Atributos — Seis atributos base: Força, Agilidade, Intelecto, Presença, Vigor e Poder Paranormal. Cada um alimenta perícias e ações específicas.\n\n• Perícias — Divididas por atributo. Investigação, Medicina, Tecnologia, Furtividade, Combate, Ocultismo entre outras. Personagens escolhem especializações que definem seu papel na equipe.\n\n• Poder Paranormal — Agentes que tiveram contato profundo com o Outro Lado podem desenvolver habilidades sobrenaturais — mas usá-las tem custo em Sanidade. Poder paranormal e estabilidade mental são inversamente proporcionais.\n\n• Sanidade — Recurso central. Cai ao enfrentar o sobrenatural, ao usar poderes e ao sofrer traumas. Quando chega a zero, o personagem desenvolve uma Cicatriz Permanente ou, em casos extremos, é retirado de campo.\n\n• NEX (Nível de Exposição ao Outro Lado) — O equivalente ao nível de personagem. Quanto maior o NEX, mais poderes disponíveis — e mais o Outro Lado conhece e tem interesse no agente.\n\n• Rituais — Magias e rituais do Outro Lado que podem ser aprendidos e usados, com custos variados em Esforço e Sanidade.",
         },
         {
           title: "Por que jogar Ordem Paranormal?",
@@ -483,7 +473,7 @@ function WikiPage({ id, sys }: { id: PlaySystem; sys: SystemData }) {
           </div>
 
           <div className="syshero__art" style={{ boxShadow: `0 24px 80px ${sys.orbColor}` }}>
-            <Image src={SYSTEM_ART[id]} alt={`Arte de ${sys.name}`} fill priority sizes="(max-width: 900px) 280px, 400px" style={{ objectFit: "cover" }} />
+            <Image src={SYSTEM_ART[id]} alt={`Arte do sistema ${sys.name}`} fill priority sizes="(max-width: 900px) 280px, 400px" style={{ objectFit: "cover" }} />
           </div>
         </div>
       </header>
@@ -578,6 +568,11 @@ function WikiPage({ id, sys }: { id: PlaySystem; sys: SystemData }) {
                 }}>
                   {sec.highlight}
                 </blockquote>
+              )}
+              {sec.link && (
+                <p style={{ margin: "16px 0 0", fontSize: "var(--fs-16)" }}>
+                  <Link href={sec.link.href} style={{ color: "var(--accent-light)", fontWeight: 600 }}>{sec.link.label}</Link>
+                </p>
               )}
             </article>
           ))}

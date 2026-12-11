@@ -404,7 +404,7 @@ export function PlayMode({
             <PlayChips>
               <StatChip label="CA" value={sheet.armorClass} />
               <StatChip label="Init" value={signed(sheet.initiative)} />
-              <StatChip label="Vel" value={`${sheet.speed}m`} />
+              <StatChip label="Vel" value={`${String(sheet.speed).replace(".", ",")}m`} />
               <StatChip
                 label="Inspiração" value={inspiration ? "Sim" : "Não"}
                 onClick={() => { const v = !inspiration; setInspiration(v); patchSheet({ inspiration: v }); }}
@@ -671,7 +671,7 @@ export function PlayMode({
               </PlayCard>
             )}
 
-              <CustomItemsPanel characterId={characterId} initial={customItems} onRoll={rollItem} />
+              <CustomItemsPanel characterId={characterId} initial={customItems} onRoll={rollItem} catalog="dnd" />
 
               {/* Inventory — placed here, below spells */}
               <PlayCard>
@@ -806,7 +806,7 @@ export function PlayMode({
                                 <p style={{ fontSize: "0.74rem", color: "var(--text-muted)", lineHeight: 1.55 }}>{item.description}</p>
                               ) : (
                                 <p style={{ fontSize: "0.72rem", color: "var(--text-subtle)", fontStyle: "italic" }}>
-                                  Sem descrição — consulte o Livro do Jogador.
+                                  Sem descrição registrada.
                                 </p>
                               )}
 

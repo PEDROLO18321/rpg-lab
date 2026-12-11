@@ -47,7 +47,7 @@ export function SiteFooter({ isAuthed }: { isAuthed: boolean }) {
 
         <div className="sitefoot__bottom">
           <span>© {new Date().getFullYear()} RPG Lab</span>
-          <span>Projeto acadêmico de TCC</span>
+          <span>Fichas, campanhas e dados para a sua mesa · <Link href="/licencas">Licenças</Link></span>
         </div>
       </div>
     </footer>

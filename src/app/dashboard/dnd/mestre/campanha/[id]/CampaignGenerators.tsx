@@ -3,6 +3,7 @@
 import { Icon } from "@/components/ui/Icon";
 import { useState } from "react";
 import type { DndApi } from "@/lib/dnd/useDndCampaign";
+import { MAGIC_ITEMS, hasRarity } from "@/lib/dnd/magicItems";
 
 const ACCENT = "var(--accent)";
 const ACCENT_LIGHT = "var(--accent-light)";
@@ -12,20 +13,31 @@ const ACCENT_BORD = "var(--border-accent)";
 function rand<T>(arr: T[]): T { return arr[Math.floor(Math.random() * arr.length)]; }
 
 const FIRST = ["Aldric", "Brennan", "Caelum", "Dorian", "Isolde", "Jorin", "Kira", "Lena", "Mira", "Orin", "Petra", "Soren", "Vera", "Wren", "Zara", "Elara", "Lyra", "Maren"];
-const LAST = ["Pé-de-Ferro", "Corvonegro", "da Colina", "Mãolesta", "Punho-de-Pedra", "Sussurro", "Lobосinza", "do Vale", "Chama-Brilhante", "Sombria"];
+const LAST = ["Pé-de-Ferro", "Corvonegro", "da Colina", "Mãolesta", "Punho-de-Pedra", "Sussurro", "Lobocinza", "do Vale", "Chama-Brilhante", "Sombria"];
 const TRAITS = ["desconfiado", "tagarela", "ganancioso", "covarde", "honrado", "arrogante", "supersticioso", "leal", "vingativo", "bondoso"];
 const MOTIVES = ["proteger a família", "ouro e riquezas", "vingança", "poder político", "conhecimento proibido", "fé devota", "fama e glória", "sobreviver", "redenção", "amor perdido"];
 const TAVERNS = ["O Dragão Adormecido", "A Caneca Rachada", "O Javali Dourado", "A Lua Prateada", "O Porto Seguro", "A Espada Enferrujada", "O Grifo Vermelho", "A Roda do Destino"];
 const HOOKS = ["Um nobre contrata o grupo para recuperar um item roubado.", "Aldeões somem perto de ruínas antigas.", "Uma caravana foi atacada na estrada.", "Um culto realiza rituais à meia-noite.", "Um mapa do tesouro aparece em circunstâncias suspeitas.", "Crianças têm o mesmo pesadelo profético.", "Um morto-vivo é visto rondando o cemitério.", "Uma ponte essencial foi destruída — quem e por quê?"];
 const COMPLICATIONS = ["A guarda chega de surpresa.", "Um aliado trai o grupo.", "Uma armadilha é acionada.", "O clima muda drasticamente.", "Um item essencial quebra.", "Reforços inimigos chegam.", "Um inocente fica no fogo cruzado.", "O chão começa a ceder."];
-const LOOT = ["Poção de cura (2d4+2)", "10 po em moedas", "Pergaminho de magia de 1º círculo", "Adaga +1", "Gema (50 po)", "Chave enferrujada", "Mapa rasgado", "Anel sem encanto aparente", "Frasco de óleo", "Corda de seda (15 m)"];
+const LOOT = ["Poção de cura (2d4+2)", "10 po em moedas", "Pergaminho de magia de 1º nível", "Adaga +1", "Gema (50 po)", "Chave enferrujada", "Mapa rasgado", "Anel sem encanto aparente", "Frasco de óleo", "Corda de seda (15 m)"];
 
 interface Roll { label: string; value: string; }
+
+// Tesouro: "mundano" tira da lista acima; as raridades sorteiam do catálogo
+// de itens mágicos do SRD (itens de raridade variável entram nas suas).
+const LOOT_RARITIES = ["mundano", "comum", "incomum", "raro", "muito raro", "lendário"] as const;
+type LootRarity = (typeof LOOT_RARITIES)[number];
+function drawLoot(r: LootRarity): string {
+  if (r === "mundano") return rand(LOOT);
+  const m = rand(MAGIC_ITEMS.filter((it) => hasRarity(it, r)));
+  return `${m.name} (${m.category.toLowerCase()}, ${r})`;
+}
 
 export function CampaignGenerators({ api }: { api: DndApi }) {
   const [npc, setNpc] = useState<{ name: string; trait: string; motive: string } | null>(null);
   const [rolls, setRolls] = useState<Roll[]>([]);
   const [saveMsg, setSaveMsg] = useState<string | null>(null);
+  const [lootRarity, setLootRarity] = useState<LootRarity>("incomum");
 
   function genNpc() { setNpc({ name: `${rand(FIRST)} ${rand(LAST)}`, trait: rand(TRAITS), motive: rand(MOTIVES) }); }
   function push(label: string, value: string) { setRolls((r) => [{ label, value }, ...r].slice(0, 12)); }
@@ -66,8 +78,15 @@ export function CampaignGenerators({ api }: { api: DndApi }) {
             <button onClick={() => push("Taverna", rand(TAVERNS))} style={genBtn}>Taverna</button>
             <button onClick={() => push("Gancho", rand(HOOKS))} style={genBtn}>Gancho</button>
             <button onClick={() => push("Complicação", rand(COMPLICATIONS))} style={genBtn}>Complicação</button>
-            <button onClick={() => push("Tesouro", rand(LOOT))} style={genBtn}>Tesouro</button>
+            <button onClick={() => push("Tesouro", drawLoot(lootRarity))} style={genBtn}>Tesouro</button>
           </div>
+          <label style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12, fontSize: "0.76rem", color: "var(--text-muted)" }}>
+            Raridade do tesouro
+            <select value={lootRarity} onChange={(e) => setLootRarity(e.target.value as LootRarity)}
+              style={{ padding: "6px 10px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.8rem", fontFamily: "inherit", cursor: "pointer" }}>
+              {LOOT_RARITIES.map((r) => <option key={r} value={r}>{r === "mundano" ? "Mundano" : r}</option>)}
+            </select>
+          </label>
           {rolls.length === 0 ? <p style={{ fontSize: "0.8rem", color: "var(--text-subtle)" }}>Clique para gerar resultados.</p> : (
             <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
               {rolls.map((r, i) => (

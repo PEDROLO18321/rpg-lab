@@ -2,7 +2,7 @@
 
 import { RACES } from "@/lib/dnd/races";
 import { CLASSES } from "@/lib/dnd/classes";
-import { BACKGROUNDS } from "@/lib/dnd/backgrounds";
+import { resolveBackground } from "@/lib/dnd/backgrounds";
 import { resolveEquipment } from "@/lib/dnd/equipmentParser";
 import { computeArmorAC } from "@/lib/dnd/items";
 import { SPELLS } from "@/lib/dnd/spells";
@@ -65,7 +65,7 @@ export function StepReview({ data, onEdit }: Props) {
   const race    = RACES.find((r) => r.id === data.raceId);
   const subrace = race?.subraces.find((s) => s.id === data.subraceId);
   const cls     = CLASSES.find((c) => c.id === data.classId);
-  const bg      = BACKGROUNDS.find((b) => b.id === data.backgroundId);
+  const bg      = resolveBackground(data.backgroundId, data.customBackground);
 
   // Racial bonus
   const racialBonus: Partial<Record<AbilityKey, number>> = {};

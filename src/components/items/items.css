@@ -40,6 +40,7 @@
 }
 .citems__item:has(.citems__form) { grid-column: 1 / -1; }
 .citems__head { display: flex; align-items: center; gap: 8px; }
+.citems__head-actions { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 .citems__name { flex: 1; min-width: 0; margin: 0; font-size: 0.88rem; font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
 .citems__qty { color: var(--text-muted); font-weight: 600; }
 .citems__kind {
@@ -76,3 +77,27 @@
 .irolls-campaign__title { font-size: 0.7rem; font-weight: 700; color: var(--text-muted); letter-spacing: 0.06em; text-transform: uppercase; }
 .irolls-campaign .irolls { margin-top: 0; }
 .irolls-campaign__actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* ── Catálogo de itens mágicos (5E) ──────────────────────────────────────── */
+.mipick {
+  display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; padding: 12px 14px;
+  background: var(--surface-2); border: 1px solid var(--border-accent); border-radius: var(--radius-lg);
+}
+.mipick__head { display: flex; align-items: center; gap: 8px; }
+.mipick__title { flex: 1; margin: 0; font-size: 0.88rem; font-weight: 700; color: var(--text); }
+.mipick__filters { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; }
+.mipick__count { margin: 0; font-size: 0.72rem; color: var(--text-subtle); }
+.mipick__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 420px; overflow-y: auto; }
+.mipick__item {
+  display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+}
+.mipick__info { flex: 1; min-width: 0; }
+.mipick__name { margin: 0; font-size: 0.84rem; font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
+.mipick__meta { margin: 2px 0 0; font-size: 0.7rem; color: var(--text-muted); }
+.mipick__details summary { margin-top: 4px; font-size: 0.7rem; font-weight: 700; color: var(--accent-light); cursor: pointer; }
+.mipick__details summary:focus-visible { outline: 2px solid var(--accent-light); outline-offset: 2px; }
+@media (max-width: 520px) {
+  .mipick__filters { grid-template-columns: 1fr 1fr; }
+  .mipick__search { grid-column: 1 / -1; }
+}

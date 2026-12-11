@@ -29,6 +29,12 @@ export async function POST(req: NextRequest) {
       await prisma.$transaction([
         prisma.dndSheet.update({ where: { id: created.id }, data: plan.sheetUpdate }),
         prisma.dndClass.updateMany({ where: { sheetId: created.id }, data: { level: plan.classLevel } }),
+        // Perícias ganhas ao subir (ex.: Influência Sedutora do bruxo).
+        ...[...new Set(plan.allNewSkills)].map((skillName) => prisma.dndSkill.upsert({
+          where:  { sheetId_skillName: { sheetId: created.id, skillName } },
+          update: { proficient: true },
+          create: { sheetId: created.id, skillName, proficient: true },
+        })),
         ...(plan.allNewFeatures.length > 0
           ? [prisma.dndFeature.createMany({
               data: plan.allNewFeatures.map((f) => ({ sheetId: created.id, ...f })),

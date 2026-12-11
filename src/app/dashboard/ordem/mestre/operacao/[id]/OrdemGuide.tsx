@@ -160,7 +160,7 @@ export function OrdemGuide() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>
-        Guia do Mestre — Lembretes de Regras
+        Lembretes de Regras do Mestre
       </h2>
       <p style={{ fontSize: "0.8rem", color: "var(--text-subtle)", marginTop: -6 }}>
         Referência rápida de perigos ambientais, regras opcionais e sanidade. Consulte o livro para o texto completo.

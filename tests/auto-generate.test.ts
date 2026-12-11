@@ -7,7 +7,8 @@ import { describe, it, expect } from "vitest";
 import { generateLevel1Build as dndBuild } from "@/lib/dnd/autoGenerate";
 import { CLASSES } from "@/lib/dnd/classes";
 import { RACES } from "@/lib/dnd/races";
-import { BACKGROUNDS } from "@/lib/dnd/backgrounds";
+import { CUSTOM_BACKGROUND_ID, resolveBackground, validateCustomBackground } from "@/lib/dnd/backgrounds";
+import { ALL_SKILLS } from "@/lib/dnd/skillsData";
 
 import { generateLevel1Build as t20Build } from "@/lib/tormenta/autoGenerate";
 import { CLASS_BY_ID as T20_CLASS } from "@/lib/tormenta/classes";
@@ -34,7 +35,7 @@ describe("D&D 5e — geração automática", () => {
       const b = dndBuild({ level: 1 });
       expect(RACES.some((r) => r.id === b.raceId)).toBe(true);
       expect(CLASSES.some((c) => c.id === b.classId)).toBe(true);
-      expect(BACKGROUNDS.some((x) => x.id === b.backgroundId)).toBe(true);
+      expect(!!resolveBackground(b.backgroundId, b.customBackground) && (b.backgroundId === CUSTOM_BACKGROUND_ID ? !validateCustomBackground(b.customBackground, ALL_SKILLS) : true)).toBe(true);
     }
   });
 

@@ -20,11 +20,11 @@ function pickRandom<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
-// Idade adulta e longevidade por raça (Livro do Jogador, seção "Idade" de cada raça)
+// Idade adulta e longevidade por raça (SRD 5.1, traço "Age" de cada raça)
 const RACE_AGE: Record<string, { maturity: string; lifespan: string }> = {
   "anao":      { maturity: "~50 anos",              lifespan: "~350 anos" },
   "elfo":      { maturity: "~100 anos",             lifespan: "até 750 anos" },
-  "halfling":  { maturity: "20 anos",               lifespan: "até 150 anos" },
+  "halfling":  { maturity: "20 anos",               lifespan: "até ~150 anos (meados do segundo século)" },
   "humano":    { maturity: "fim da adolescência",   lifespan: "menos de um século" },
   "draconato": { maturity: "15 anos",               lifespan: "até 80 anos" },
   "gnomo":     { maturity: "~40 anos",              lifespan: "350 a 500 anos" },

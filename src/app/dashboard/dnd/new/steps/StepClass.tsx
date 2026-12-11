@@ -40,7 +40,10 @@ export function StepClass({ selected, subclassId, onChange }: Props) {
 
   function selectClass(classId: string) {
     if (classId === selected) return;
-    onChange({ classId, subclassId: "", selectedSkills: [] });
+    const next = CLASSES.find((c) => c.id === classId);
+    // O SRD traz uma subclasse por classe: já fica marcada.
+    const onlySub = next && next.subclasses.length === 1 ? next.subclasses[0].id : "";
+    onChange({ classId, subclassId: onlySub, selectedSkills: [] });
     setTimeout(() => revealPage(pageRef.current), 60);
   }
 
@@ -168,7 +171,7 @@ function SubclassPicker({ cls, selectedId, onSelect }: {
     <CodexSection
       act
       title="Subclasse"
-      badge="Obrigatório"
+      badge={cls.subclassLevel && cls.subclassLevel > 1 ? `Entra no ${cls.subclassLevel}° nível` : "1° nível"}
       aside={<span className="wz-counter" data-done={chosen ? "" : undefined}>{chosen ? "Escolhida" : "0/1"}</span>}
     >
       <div className="dcx-picks">

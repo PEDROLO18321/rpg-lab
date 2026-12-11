@@ -198,7 +198,7 @@ export function StarWarsGuide() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>
-        Guia do Mestre — Star Wars: Além da Fronteira
+        Lembretes do Mestre — Star Wars: Além da Fronteira
       </h2>
       <p style={{ fontSize: "0.8rem", color: "var(--text-subtle)", marginTop: -6 }}>
         Referência rápida do sistema autoral — atributos, perícias, classes, formas de sabre, poderes e progressão.

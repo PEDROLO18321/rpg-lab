@@ -27,6 +27,10 @@ function resolveDetails(row: SpellRow): {
   range: string | null;
   duration: string | null;
   description: string | null;
+  components: string | null;
+  ritual: boolean;
+  concentration: boolean;
+  higherLevels: string | null;
 } {
   const cat = SPELLS.find((s) => s.name.toLowerCase() === row.spellName.toLowerCase());
   return {
@@ -35,13 +39,18 @@ function resolveDetails(row: SpellRow): {
     range: cat?.range ?? row.range,
     duration: cat?.duration ?? row.duration,
     description: cat?.description ?? row.description,
+    components: cat?.components ?? null,
+    ritual: cat?.ritual ?? false,
+    concentration: cat?.concentration ?? false,
+    higherLevels: cat?.higherLevels ?? null,
   };
 }
 
 /**
  * Grimório: magias e truques agrupados por nível. Grupo expande → lista de
  * magias; magia expande → detalhes completos (escola, conjuração, alcance,
- * duração, descrição). Botão de adicionar com aviso para falar com o Mestre.
+ * duração, componentes, ritual, concentração, descrição e efeito em nível
+ * superior). Botão de adicionar com aviso para falar com o Mestre.
  */
 export function SpellbookPanel({
   characterId,
@@ -302,6 +311,9 @@ export function SpellbookPanel({
                                 {d.castingTime && <DetailChip label="Conjuração" value={d.castingTime} />}
                                 {d.range && <DetailChip label="Alcance" value={d.range} />}
                                 {d.duration && <DetailChip label="Duração" value={d.duration} />}
+                                {d.components && <DetailChip label="Componentes" value={d.components} />}
+                                {d.ritual && <DetailChip label="Ritual" value="sim" />}
+                                {d.concentration && <DetailChip label="Concentração" value="sim" />}
                               </div>
                               {d.description ? (
                                 <p style={{ fontSize: "0.74rem", color: "var(--text-muted)", lineHeight: 1.55 }}>
@@ -309,7 +321,12 @@ export function SpellbookPanel({
                                 </p>
                               ) : (
                                 <p style={{ fontSize: "0.72rem", color: "var(--text-subtle)", fontStyle: "italic" }}>
-                                  Sem descrição registrada — consulte o Livro do Jogador.
+                                  Sem descrição.
+                                </p>
+                              )}
+                              {d.higherLevels && (
+                                <p style={{ fontSize: "0.7rem", color: "var(--text-subtle)", lineHeight: 1.5 }}>
+                                  <strong style={{ fontWeight: 700 }}>Em níveis superiores:</strong> {d.higherLevels}
                                 </p>
                               )}
                             </div>

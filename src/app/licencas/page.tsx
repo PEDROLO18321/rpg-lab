@@ -1,0 +1,127 @@
+import type { ReactNode } from "react";
+import { auth } from "@/lib/auth";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { PublicBar } from "@/components/ui/PublicBar";
+import { SiteFooter } from "@/components/ui/SiteFooter";
+import "./licencas.css";
+
+export const metadata = {
+  title: "Licenças · RPG Lab",
+  description: "Atribuição do conteúdo de regras, das fontes e das bibliotecas de código aberto usadas no RPG Lab.",
+};
+
+const SRD_URL = "https://dnd.wizards.com/resources/systems-reference-document";
+const CC_BY_URL = "https://creativecommons.org/licenses/by/4.0/legalcode";
+const OFL_URL = "https://openfontlicense.org/open-font-license-official-text/";
+
+/** Texto de atribuição exigido pelo SRD 5.1, sem nenhuma alteração. */
+function SrdAttribution() {
+  return (
+    <blockquote lang="en" className="lic-quote">
+      This work includes material taken from the System Reference Document 5.1 (&quot;SRD 5.1&quot;) by Wizards of
+      the Coast LLC and available at <a href={SRD_URL}>{SRD_URL}</a>. The SRD 5.1 is licensed under the Creative
+      Commons Attribution 4.0 International License available at <a href={CC_BY_URL}>{CC_BY_URL}</a>.
+    </blockquote>
+  );
+}
+
+// Conteúdo de regras, um item por sistema. Os outros sistemas entram aqui
+// depois, cada um com o seu texto de atribuição.
+const CONTEUDO: { id: string; title: string; body: ReactNode }[] = [
+  {
+    id: "srd-5e",
+    title: "5ª Edição (SRD 5.1)",
+    body: (
+      <>
+        <SrdAttribution />
+        <p>O conteúdo de regras da 5ª Edição foi traduzido e adaptado do original em inglês pelo RPG Lab.</p>
+        <p>Compatível com a 5ª edição.</p>
+      </>
+    ),
+  },
+];
+
+const FONTES: { name: string; license: string }[] = [
+  { name: "Inter", license: "SIL Open Font License 1.1" },
+  { name: "Cinzel", license: "SIL Open Font License 1.1" },
+];
+
+const BIBLIOTECAS: { name: string; license: string }[] = [
+  { name: "Next.js", license: "MIT" },
+  { name: "React", license: "MIT" },
+  { name: "Prisma", license: "Apache 2.0" },
+  { name: "Auth.js (NextAuth)", license: "ISC" },
+  { name: "node-postgres (pg)", license: "MIT" },
+  { name: "Three.js", license: "MIT" },
+  { name: "React Three Fiber e Drei", license: "MIT" },
+  { name: "Lucide", license: "ISC" },
+  { name: "Tailwind CSS", license: "MIT" },
+  { name: "bcrypt.js", license: "BSD 3-Clause" },
+  { name: "Nodemailer", license: "MIT-0" },
+  { name: "Anthropic SDK", license: "Apache 2.0" },
+];
+
+function LicenseList({ items }: { items: { name: string; license: string }[] }) {
+  return (
+    <ul className="lic-list">
+      {items.map((it) => (
+        <li key={it.name}>
+          <span className="lic-list__name">{it.name}</span>
+          <span className="lic-list__lic">{it.license}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export default async function LicencasPage() {
+  const session = await auth();
+  const isAuthed = !!session?.user;
+
+  return (
+    <div style={{ minHeight: "100vh" }}>
+      <PublicBar>
+        <Button href={isAuthed ? "/dashboard" : "/login"} variant="secondary" size="sm">{isAuthed ? "Laboratório" : "Entrar"}</Button>
+      </PublicBar>
+      <main id="conteudo" className="lic">
+        <PageHeader
+          align="center"
+          eyebrow="Licenças"
+          title="Atribuições e licenças"
+          subtitle="De onde vem o conteúdo de regras do RPG Lab e o que mais usamos para construí-lo."
+        />
+
+        <section className="lic-sec" aria-labelledby="lic-conteudo">
+          <h2 id="lic-conteudo" className="lic-sec__title">Conteúdo de regras</h2>
+          {CONTEUDO.map((c) => (
+            <Card key={c.id} padding="lg" className="lic-card">
+              <h3 id={c.id} className="lic-card__title">{c.title}</h3>
+              {c.body}
+            </Card>
+          ))}
+        </section>
+
+        <section className="lic-sec" aria-labelledby="lic-fontes">
+          <h2 id="lic-fontes" className="lic-sec__title">Fontes</h2>
+          <Card padding="lg" className="lic-card">
+            <LicenseList items={FONTES} />
+            <p>
+              Texto completo da licença: <a href={OFL_URL}>SIL Open Font License 1.1</a>.
+            </p>
+          </Card>
+        </section>
+
+        <section className="lic-sec" aria-labelledby="lic-bibliotecas">
+          <h2 id="lic-bibliotecas" className="lic-sec__title">Bibliotecas de código aberto</h2>
+          <Card padding="lg" className="lic-card">
+            <LicenseList items={BIBLIOTECAS} />
+            <p>Cada biblioteca pertence aos seus autores e segue a licença indicada.</p>
+          </Card>
+        </section>
+      </main>
+      <SiteFooter isAuthed={isAuthed} />
+    </div>
+  );
+}

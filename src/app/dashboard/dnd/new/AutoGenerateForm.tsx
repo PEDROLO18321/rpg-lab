@@ -47,8 +47,8 @@ export function AutoGenerateForm({ onBack }: Props) {
   return (
     <GenerateShell
       system="dnd"
-      eyebrow="D&D 5e"
-      lead="Escolha o nível e, se quiser, o nome e a classe. O gerador monta um personagem completo e válido pelas regras de D&D 5e, já progredido até o nível pedido."
+      eyebrow="5ª Edição (SRD)"
+      lead="Escolha o nível e, se quiser, o nome e a classe. O gerador monta um personagem completo e válido pelas regras da 5ª edição, já progredido até o nível pedido."
       noun="personagem"
       cta="Gerar Personagem"
       phases={forgePhases("dnd", level > 1)}

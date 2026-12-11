@@ -71,16 +71,16 @@ export default function MestrePage() {
       <MasterDiceRoller />
       <DashboardNav
         userName={userName}
-        systemName="D&D 5e"
+        systemName="5ª Edição (SRD)"
         systemHref="/dashboard/dnd"
-        backLabel="D&D 5e"
+        backLabel="5ª Edição"
         accentColor="#c9941f"
       />
 
       <main id="conteudo" style={{ maxWidth: 900, margin: "0 auto", padding: "40px 24px 80px" }}>
         <SystemHero
           system="dnd"
-          eyebrow={<>Dungeons &amp; Dragons · 5ª Edição</>}
+          eyebrow={<>5ª Edição (SRD) · Compatível com a 5ª edição</>}
           title={<>Painel do <span className="ui-hl">Mestre</span></>}
           subtitle="Campanhas, NPCs, iniciativa, bestiário e as fichas dos jogadores num lugar só."
           actions={<Button icon="plus" size="lg" onClick={() => { setCreating(true); setNewName(""); }}>Nova Campanha</Button>}
@@ -107,7 +107,7 @@ export default function MestrePage() {
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter") handleCreate(); if (e.key === "Escape") setCreating(false); }}
-                placeholder="Ex: A Maldição de Strahd"
+                placeholder="Ex: A Coroa do Rei Afogado"
                 style={{
                   width: "100%",
                   padding: "10px 14px",

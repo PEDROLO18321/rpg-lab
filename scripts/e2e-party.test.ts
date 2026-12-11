@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- script e2e: respostas JSON sem tipo */
 // ─── Teste ponta a ponta do vínculo de ficha à campanha ──────────────────────
 // Roda contra o servidor de produção real (next start) e o banco real. Fora da
 // suíte normal de propósito: exige servidor no ar.

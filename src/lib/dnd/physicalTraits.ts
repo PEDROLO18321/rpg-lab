@@ -9,7 +9,7 @@ export interface PhysicalTraitTable {
 
 export const PHYSICAL_TRAITS: Record<string, PhysicalTraitTable> = {
   anao: {
-    ageRange: [40, 350],
+    ageRange: [50, 350],
     heights: ["1,20 m", "1,25 m", "1,30 m", "1,35 m", "1,40 m", "1,45 m", "1,50 m"],
     weights: ["60 kg", "65 kg", "70 kg", "75 kg", "80 kg", "85 kg", "90 kg", "100 kg"],
     eyes: ["Castanhos", "Cinzas", "Pretos", "Azuis", "Verdes"],
@@ -25,7 +25,7 @@ export const PHYSICAL_TRAITS: Record<string, PhysicalTraitTable> = {
     hair: ["Preto", "Castanho", "Loiro", "Prata", "Dourado", "Branco", "Verde-musgo"],
   },
   halfling: {
-    ageRange: [20, 250],
+    ageRange: [20, 150],
     heights: ["0,85 m", "0,90 m", "0,95 m", "1,00 m", "1,05 m", "1,10 m"],
     weights: ["18 kg", "20 kg", "22 kg", "25 kg", "28 kg"],
     eyes: ["Castanhos", "Avelã", "Verdes", "Azuis", "Pretos"],

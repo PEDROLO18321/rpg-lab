@@ -56,7 +56,7 @@ function dnd(): HeroSheet {
     return { abbr, score: String(s), mod: sign(Math.floor((s - 10) / 2)) };
   });
   return {
-    system: "dnd", sysLabel: "D&D 5e", die: "d20",
+    system: "dnd", sysLabel: "5ª Edição (SRD)", die: "d20",
     name: pick(["Thorin Ferreiro", "Lyraniel Starblade", "Katara da Luz", "Vex Sombrático", "Bram Alegrote", "Hrunk Trovão", "Sylva Verdeflor", "Edda Martelo-Rubro"]),
     subtitle: `${cls.c} · Nível ${lvl} · ${pick(["Anão", "Elfo", "Humano", "Halfling", "Meio-Orc", "Tiefling", "Draconato", "Gnomo"])}`,
     defLabel: "CA", def: String(int(12, 19)),

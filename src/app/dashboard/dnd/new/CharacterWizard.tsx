@@ -5,7 +5,9 @@ import { useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { RACES } from "@/lib/dnd/races";
 import { CLASSES } from "@/lib/dnd/classes";
-import { BACKGROUNDS } from "@/lib/dnd/backgrounds";
+import { CUSTOM_BACKGROUND_ID, resolveBackground, validateCustomBackground } from "@/lib/dnd/backgrounds";
+import type { CustomBackgroundInput } from "@/lib/dnd/backgrounds";
+import { ALL_SKILLS } from "@/lib/dnd/skillsData";
 import { parseEquipmentLine, isCurrencyItem } from "@/lib/dnd/equipmentParser";
 import type { AbilityKey } from "@/lib/dnd/races";
 import { StepRace } from "./steps/StepRace";
@@ -60,6 +62,8 @@ export interface WizardData {
   selectedCantrips:     string[];
   selectedSpells:       string[];
   selectedLanguages:    string[];
+  /** Escolhas do antecedente personalizado (backgroundId "personalizado"). */
+  customBackground:     CustomBackgroundInput;
 }
 
 
@@ -88,7 +92,13 @@ function missing(step: number, data: Partial<WizardData>): string | null {
     if ((cls?.subclasses?.length ?? 0) > 0 && !data.subclassId) return "escolher a subclasse";
     return null;
   }
-  if (step === 2) return data.backgroundId ? null : "escolher o antecedente";
+  if (step === 2) {
+    if (!data.backgroundId) return "escolher o antecedente";
+    if (data.backgroundId === CUSTOM_BACKGROUND_ID && validateCustomBackground(data.customBackground, ALL_SKILLS)) {
+      return "completar o antecedente personalizado";
+    }
+    return null;
+  }
   if (step === 3) {
     const cls = CLASSES.find((c) => c.id === data.classId);
     if (Object.keys(data.abilityBases ?? {}).length !== 6) return "distribuir os atributos";
@@ -100,7 +110,7 @@ function missing(step: number, data: Partial<WizardData>): string | null {
     // Equipamento inicial obrigatório: toda escolha (e sub-escolha) preenchida
     const choices = data.equipmentChoices ?? {};
     const cls = CLASSES.find((c) => c.id === data.classId);
-    const bg  = BACKGROUNDS.find((b) => b.id === data.backgroundId);
+    const bg  = resolveBackground(data.backgroundId, data.customBackground);
     const sources: [string, string[]][] = [
       ["cls", cls?.startingEquipment ?? []],
       ["bg",  bg?.startingEquipment ?? []],
@@ -221,6 +231,7 @@ export function CharacterWizard() {
       {step === 2 && (
         <StepBackground
           selected={data.backgroundId ?? null}
+          customBackground={data.customBackground}
           onChange={patch}
         />
       )}
@@ -230,6 +241,7 @@ export function CharacterWizard() {
           subraceId={data.subraceId ?? null}
           classId={data.classId ?? null}
           backgroundId={data.backgroundId ?? null}
+          customBackground={data.customBackground}
           bases={data.abilityBases ?? {}}
           racialChoices={data.racialAbilityBonuses ?? {}}
           selectedSkills={data.selectedSkills ?? []}
@@ -239,6 +251,7 @@ export function CharacterWizard() {
       {step === 4 && (
         <StepDesc
           backgroundId={data.backgroundId ?? null}
+          customBackground={data.customBackground}
           raceId={data.raceId ?? null}
           subraceId={data.subraceId ?? null}
           desc={data.desc ?? {}}
@@ -250,6 +263,7 @@ export function CharacterWizard() {
         <StepEquipment
           classId={data.classId ?? null}
           backgroundId={data.backgroundId ?? null}
+          customBackground={data.customBackground}
           equipmentChoices={data.equipmentChoices ?? {}}
           onChange={patch}
         />

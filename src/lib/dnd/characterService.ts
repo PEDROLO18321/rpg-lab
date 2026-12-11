@@ -1,7 +1,14 @@
 import { prisma } from "@/lib/prisma";
 import { RACES } from "./races";
 import { CLASSES } from "./classes";
-import { BACKGROUNDS } from "./backgrounds";
+import {
+  BACKGROUNDS,
+  CUSTOM_BACKGROUND_ID,
+  buildCustomBackground,
+  validateCustomBackground,
+  type CustomBackgroundInput,
+} from "./backgrounds";
+import { ALL_SKILLS } from "./skillsData";
 import { resolveEquipment, extractStartingCurrency } from "./equipmentParser";
 import { computeArmorAC } from "./items";
 import { SPELLS, spellClassKey } from "./spells";
@@ -15,7 +22,30 @@ import {
   validateAsi,
   spellChoicesOnLevelUp,
   maxSpellLevelAt,
+  resolveSubclass,
+  FEATS,
+  checkFeatPrereq,
+  PACT_BOONS,
+  PACT_BOON_LEVEL,
+  INVOCATIONS,
+  invocationsKnownAt,
+  checkInvocationPrereq,
+  knowsEldritchBlast,
+  type PactBoonId,
 } from "./leveling";
+
+/** Origem gravada nas características (DndFeature.source) de escolhas do personagem. */
+export const FEATURE_SOURCE = {
+  feat: "Talento",
+  pact: "Dádiva do Pacto",
+  invocation: "Invocação Sobrenatural",
+  background: "Antecedente",
+} as const;
+
+/** Subclasse que dá +1 PV por nível de feiticeiro e CA 13 + DES sem armadura. */
+const DRACONIC_ID = "linhagem-draconica";
+const HILL_DWARF_ID = "anao-colina";
+const PRIMAL_CHAMPION_MAX = 24;
 
 const ABILITIES: AbilityKey[] = ["str", "dex", "con", "int", "wis", "cha"];
 
@@ -51,6 +81,8 @@ export interface CreateCharacterInput {
   selectedLanguages?: string[];
   racialAbilityBonuses?: Partial<Record<AbilityKey, number>>;
   selectedRacialSkills?: string[];
+  /** Escolhas do antecedente quando `backgroundId` é "personalizado". */
+  customBackground?: CustomBackgroundInput;
 }
 
 /** Estado mínimo de uma ficha necessário para calcular subidas de nível em memória. */
@@ -65,6 +97,14 @@ export interface SheetSnapshot {
   classLevel: number;
   hitDie: number;
   knownSpellNames: Set<string>;
+  /** Subclasse gravada (nome ou id) da classe que sobe. */
+  subclass?: string | null;
+  /** Dádiva do Pacto do bruxo, se já escolhida. */
+  pactBoon?: PactBoonId | null;
+  /** Ids das invocações sobrenaturais conhecidas. */
+  invocations?: string[];
+  /** Nomes dos talentos já escolhidos. */
+  feats?: string[];
 }
 
 export type CreateCharacterResult =
@@ -77,7 +117,7 @@ export async function createCharacter(input: CreateCharacterInput): Promise<Crea
   const {
     userId, systemId, charName, raceId, subraceId, classId, subclassId, backgroundId,
     abilityBases, selectedSkills, desc, equipmentChoices, selectedCantrips, selectedSpells,
-    selectedLanguages, racialAbilityBonuses, selectedRacialSkills,
+    selectedLanguages, racialAbilityBonuses, selectedRacialSkills, customBackground,
   } = input;
 
   if (!userId || !systemId || !charName?.trim() || !raceId || !classId || !backgroundId) {
@@ -118,31 +158,57 @@ export async function createCharacter(input: CreateCharacterInput): Promise<Crea
   const dexMod = mod(finalScores.dex);
   const wisMod = mod(finalScores.wis);
 
-  const isAnaoDaColina = subraceId === "anao-colina";
-  const hpMax = cls.hitDie + conMod + (isAnaoDaColina ? 1 : 0);
+  const subclassObj = subclassId ? cls.subclasses?.find((s) => s.id === subclassId) : null;
+  const isDraconic = subclassObj?.id === DRACONIC_ID;
+
+  const isAnaoDaColina = subraceId === HILL_DWARF_ID;
+  const hpMax = cls.hitDie + conMod + (isAnaoDaColina ? 1 : 0) + (isDraconic ? 1 : 0);
 
   const baseAC = 10 + dexMod;
   const unarmoredDefense = classId === "barbaro" ? 10 + dexMod + conMod
                           : classId === "monge"   ? 10 + dexMod + wisMod
+                          : isDraconic            ? 13 + dexMod
                           : 10 + dexMod;
   const unarmoredBase = Math.max(baseAC, unarmoredDefense);
 
-  const notesData = { ...(desc ?? {}), languages: selectedLanguages ?? [] };
-  const notes = JSON.stringify(notesData);
+  const isCustomBg = backgroundId === CUSTOM_BACKGROUND_ID;
+  if (isCustomBg) {
+    const err = validateCustomBackground(customBackground, ALL_SKILLS);
+    if (err) return { ok: false, error: err, status: 400 };
+  }
+  const bg = isCustomBg && customBackground
+    ? buildCustomBackground(customBackground)
+    : BACKGROUNDS.find((b) => b.id === backgroundId);
+  if (!bg) return { ok: false, error: "Antecedente inválido.", status: 400 };
 
-  const subclassObj = subclassId ? cls.subclasses?.find((s) => s.id === subclassId) : null;
+  const notesData = {
+    ...(desc ?? {}),
+    languages: selectedLanguages ?? [],
+    ...(isCustomBg ? { customBackground: { ...customBackground, name: bg.name } } : {}),
+  };
+  const notes = JSON.stringify(notesData);
 
   const allSelectedSpellIds = [...(selectedCantrips ?? []), ...(selectedSpells ?? [])];
   const resolvedSpells = allSelectedSpellIds
     .map((id) => SPELLS.find((s) => s.id === id))
     .filter((s): s is Spell => !!s);
 
-  const bg = BACKGROUNDS.find((b) => b.id === backgroundId);
   const ec: Record<string, string> = equipmentChoices ?? {};
-  const resolvedItems = resolveEquipment(cls.startingEquipment, bg?.startingEquipment ?? [], ec);
-  const startingCurrency = extractStartingCurrency(cls.startingEquipment, bg?.startingEquipment ?? []);
+  const resolvedItems = resolveEquipment(cls.startingEquipment, bg.startingEquipment, ec);
+  const startingCurrency = extractStartingCurrency(cls.startingEquipment, bg.startingEquipment);
 
-  const ac = computeArmorAC(resolvedItems, dexMod, unarmoredBase);
+  // Itens compostos ("Couro, arco longo e 20 flechas") contam peça por peça na CA.
+  const acNames = resolvedItems.flatMap((i) => i.split(/,\s*|\s+e\s+/));
+  const ac = computeArmorAC(acNames, dexMod, unarmoredBase);
+
+  // Características do 1° nível que não estão no resumo da classe: as da
+  // subclasse (bruxo, clérigo, feiticeiro) e a do antecedente personalizado.
+  const level1Features = [
+    ...(subclassObj?.levelFeatures ?? [])
+      .filter((f) => f.level === 1)
+      .map((f) => ({ name: f.name, description: f.description, source: subclassObj!.name })),
+    ...(isCustomBg ? [{ name: bg.feature, description: bg.featureDesc, source: FEATURE_SOURCE.background }] : []),
+  ];
 
   const raceField = subraceId ? `${raceId}/${subraceId}` : raceId;
 
@@ -155,7 +221,7 @@ export async function createCharacter(input: CreateCharacterInput): Promise<Crea
       dndSheet: {
         create: {
           race:       raceField,
-          background: backgroundId,
+          background: isCustomBg ? bg.name : backgroundId,
           alignment:  desc?.alignment ?? null,
           level:      1,
           str: finalScores.str,
@@ -186,13 +252,17 @@ export async function createCharacter(input: CreateCharacterInput): Promise<Crea
           skills: {
             create: Array.from(new Set([
               ...(selectedSkills ?? []),
+              ...bg.skills,
               ...(selectedRacialSkills ?? []),
-              ...(raceId === "meio-orc" ? ["Intimidação"] : []),
+              ...(race.fixedSkills ?? []),
             ])).map((skillName: string) => ({
               skillName,
               proficient: true,
             })),
           },
+          features: level1Features.length > 0 ? {
+            create: level1Features.map((f) => ({ name: f.name, source: f.source, description: f.description })),
+          } : undefined,
           equipment: resolvedItems.length > 0 ? {
             create: resolvedItems.map((itemName: string) => ({
               itemName,
@@ -232,6 +302,10 @@ export async function createCharacter(input: CreateCharacterInput): Promise<Crea
       classLevel: 1,
       hitDie: cls.hitDie,
       knownSpellNames: new Set(resolvedSpells.map((s) => s.name.toLowerCase())),
+      subclass: subclassObj?.name ?? null,
+      pactBoon: null,
+      invocations: [],
+      feats: [],
     },
   };
 }
@@ -243,6 +317,12 @@ export interface LevelUpOnceOptions {
   hpRoll?: number;
   asi?: Partial<Record<AbilityKey, number>>;
   newSpells?: string[];
+  /** Talento no lugar da Melhoria de Valor de Atributo (id em FEATS). */
+  feat?: string;
+  /** Dádiva do Pacto, obrigatória ao chegar no 3° nível de bruxo. */
+  pactBoon?: PactBoonId;
+  /** Ids das invocações novas (exatamente as que o nível libera). */
+  invocations?: string[];
 }
 
 export interface LevelUpOnceSuccess {
@@ -256,6 +336,8 @@ export interface LevelUpOnceSuccess {
   classLevel: number;
   newFeatures: { name: string; source: string; description: string }[];
   newSpellRows: Spell[];
+  /** Perícias que passam a ser proficientes (ex.: Influência Sedutora). */
+  newSkills: string[];
   summary: {
     newLevel: number;
     hpGain: number;
@@ -274,6 +356,9 @@ export interface LevelUpOnceSuccess {
     spellsKnownBefore: number;
     spellsKnownAfter: number;
     spellsLearned: string[];
+    featTaken?: string;
+    pactBoonTaken?: string;
+    invocationsLearned: string[];
   };
 }
 
@@ -286,7 +371,7 @@ export function levelUpCharacterOnce(sheet: SheetSnapshot, opts: LevelUpOnceOpti
   if (!cls) return { ok: false, error: "Classe do personagem não reconhecida.", status: 400 };
   if (sheet.level >= MAX_LEVEL) return { ok: false, error: "Nível máximo (20) já alcançado.", status: 400 };
 
-  const plan = buildLevelUpPlan(cls.id, sheet.race ?? "", sheet.classLevel, cls.hitDie, sheet.level);
+  const plan = buildLevelUpPlan(cls.id, sheet.race ?? "", sheet.classLevel, cls.hitDie, sheet.level, sheet.subclass);
   if (!plan) return { ok: false, error: "Nível máximo já alcançado.", status: 400 };
 
   const currentScores: Record<AbilityKey, number> = {
@@ -305,7 +390,13 @@ export function levelUpCharacterOnce(sheet: SheetSnapshot, opts: LevelUpOnceOpti
   }
 
   const asiIncreases: Partial<Record<AbilityKey, number>> = {};
-  if (plan.asi) {
+  const feat = plan.asi && opts.feat ? FEATS.find((x) => x.id === opts.feat) : undefined;
+  if (opts.feat && !plan.asi) return { ok: false, error: "Este nível não dá Melhoria de Valor de Atributo nem talento.", status: 400 };
+  if (opts.feat && !feat) return { ok: false, error: "Talento desconhecido.", status: 400 };
+  if (feat) {
+    const err = checkFeatPrereq(feat, currentScores, sheet.feats ?? []);
+    if (err) return { ok: false, error: err, status: 400 };
+  } else if (plan.asi) {
     const raw = opts.asi ?? {};
     for (const k of ABILITIES) {
       const v = Number(raw[k] ?? 0);
@@ -319,10 +410,18 @@ export function levelUpCharacterOnce(sheet: SheetSnapshot, opts: LevelUpOnceOpti
   for (const [k, v] of Object.entries(asiIncreases) as [AbilityKey, number][]) {
     newScores[k] += v;
   }
+  // Campeão Primitivo (bárbaro 20): +4 em Força e Constituição, máximo 24.
+  if (cls.id === "barbaro" && plan.newLevel === 20) {
+    newScores.str = Math.min(PRIMAL_CHAMPION_MAX, newScores.str + 4);
+    newScores.con = Math.min(PRIMAL_CHAMPION_MAX, newScores.con + 4);
+  }
 
   const conModBefore = mod(currentScores.con);
   const conModAfter  = mod(newScores.con);
-  const hpGain        = Math.max(1, hpDie + conModAfter);
+  const subclass      = resolveSubclass(cls, sheet.subclass);
+  const extraHp       = (sheet.race === `anao/${HILL_DWARF_ID}` ? 1 : 0)
+                      + (cls.id === "feiticeiro" && subclass?.id === DRACONIC_ID ? 1 : 0);
+  const hpGain        = Math.max(1, hpDie + conModAfter) + extraHp;
   const retroactiveHp = (conModAfter - conModBefore) * plan.fromLevel;
   const newHpMax = sheet.hpMax + hpGain + retroactiveHp;
 
@@ -362,9 +461,44 @@ export function levelUpCharacterOnce(sheet: SheetSnapshot, opts: LevelUpOnceOpti
     newSpellRows.push(sp);
   }
 
+  // ── Bruxo: Dádiva do Pacto e invocações ──
+  let pactBoon: PactBoonId | null = sheet.pactBoon ?? null;
+  const pactFeatures: { name: string; source: string; description: string }[] = [];
+  const newInvocationIds: string[] = [];
+  const newSkills: string[] = [];
+  if (cls.id === "bruxo") {
+    if (plan.newLevel === PACT_BOON_LEVEL && !pactBoon) {
+      const boon = PACT_BOONS.find((b) => b.id === opts.pactBoon);
+      if (!boon) return { ok: false, error: "Escolha a Dádiva do Pacto.", status: 400 };
+      pactBoon = boon.id;
+      pactFeatures.push({ name: boon.name, source: FEATURE_SOURCE.pact, description: boon.description });
+    }
+    const knownInv = new Set(sheet.invocations ?? []);
+    const toLearn = Math.max(0, invocationsKnownAt(plan.newLevel) - invocationsKnownAt(plan.fromLevel));
+    const requested = Array.from(new Set(opts.invocations ?? []));
+    if (requested.length !== toLearn) {
+      return { ok: false, error: toLearn > 0 ? `Escolha ${toLearn} invocação(ões) sobrenatural(is).` : "Este nível não dá invocações novas.", status: 400 };
+    }
+    const ctx = { warlockLevel: plan.newLevel, pactBoon, knowsEldritchBlast: knowsEldritchBlast(known) };
+    for (const invId of requested) {
+      const inv = INVOCATIONS.find((x) => x.id === invId);
+      if (!inv) return { ok: false, error: `Invocação desconhecida: ${invId}`, status: 400 };
+      if (knownInv.has(inv.id)) return { ok: false, error: `${inv.name} já é conhecida.`, status: 400 };
+      const err = checkInvocationPrereq(inv, ctx);
+      if (err) return { ok: false, error: err, status: 400 };
+      newInvocationIds.push(inv.id);
+      pactFeatures.push({ name: inv.name, source: FEATURE_SOURCE.invocation, description: inv.description });
+      newSkills.push(...(inv.grantsSkills ?? []));
+    }
+  } else if ((opts.invocations?.length ?? 0) > 0 || opts.pactBoon) {
+    return { ok: false, error: "Só o bruxo escolhe pacto e invocações.", status: 400 };
+  }
+
   const newFeatures = [
     ...plan.classFeatures.map((f) => ({ ...f, source: `${cls.name} ${plan.newLevel}°` })),
-    ...plan.raceFeatures.map((f)  => ({ ...f, source: `Raça · ${plan.newLevel}° nível` })),
+    ...plan.raceFeatures.map((f)  => ({ ...f, source: `Raça · ${plan.totalLevelAfter}° nível` })),
+    ...(feat ? [{ name: feat.name, source: FEATURE_SOURCE.feat, description: feat.benefits.join(" ") }] : []),
+    ...pactFeatures,
   ];
 
   const sheetUpdate = {
@@ -389,6 +523,10 @@ export function levelUpCharacterOnce(sheet: SheetSnapshot, opts: LevelUpOnceOpti
     classLevel: plan.newLevel,
     hitDie: sheet.hitDie,
     knownSpellNames: known,
+    subclass: sheet.subclass ?? null,
+    pactBoon,
+    invocations: [...(sheet.invocations ?? []), ...newInvocationIds],
+    feats: [...(sheet.feats ?? []), ...(feat ? [feat.name] : [])],
   };
 
   return {
@@ -398,6 +536,7 @@ export function levelUpCharacterOnce(sheet: SheetSnapshot, opts: LevelUpOnceOpti
     classLevel: plan.newLevel,
     newFeatures,
     newSpellRows,
+    newSkills,
     summary: {
       newLevel:          plan.totalLevelAfter,
       hpGain:            hpGain + retroactiveHp,
@@ -416,6 +555,9 @@ export function levelUpCharacterOnce(sheet: SheetSnapshot, opts: LevelUpOnceOpti
       spellsKnownBefore: plan.spellsKnownBefore,
       spellsKnownAfter:  plan.spellsKnownAfter,
       spellsLearned:     newSpellRows.map((sp) => sp.name),
+      featTaken:         feat?.name,
+      pactBoonTaken:     pactFeatures.find((f) => f.source === FEATURE_SOURCE.pact)?.name,
+      invocationsLearned: newInvocationIds.map((id) => INVOCATIONS.find((x) => x.id === id)?.name ?? id),
     },
   };
 }

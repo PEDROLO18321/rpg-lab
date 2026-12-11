@@ -1,6 +1,8 @@
 "use client";
 
 import { CampaignItemRolls, RollsEditor, rollsToSave } from "@/components/items/ItemRolls";
+import { MagicItemPicker } from "@/components/items/MagicItemPicker";
+import { magicItemText, type MagicItem } from "@/lib/dnd/magicItems";
 import type { ItemRoll } from "@/lib/items/custom";
 import { useState } from "react";
 import type { DndApi } from "@/lib/dnd/useDndCampaign";
@@ -32,6 +34,19 @@ const labelStyle: React.CSSProperties = { fontSize: "0.7rem", fontWeight: 700, c
 const inputStyle: React.CSSProperties = { width: "100%", padding: "9px 12px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.86rem", boxSizing: "border-box", fontFamily: "inherit" };
 const selectStyle: React.CSSProperties = { ...inputStyle, cursor: "pointer" };
 
+// Item do catálogo do SRD virando item da campanha. Artefato entra como
+// lendário; raridade que varia entra como a menor possível (o mestre ajusta).
+function catalogType(m: MagicItem): ItemType {
+  if (m.category === "Arma") return "arma";
+  if (m.category === "Armadura") return "armadura";
+  if (m.category === "Poção" || m.category === "Pergaminho") return "consumível";
+  return "magia";
+}
+function catalogRarity(m: MagicItem): ItemRarity {
+  const r = m.rarity === "varia" ? m.rarities?.[0] : m.rarity;
+  return r === "artefato" || !r ? "lendário" : r;
+}
+
 function blankItem() {
   return { name: "", description: "", type: "misc" as ItemType, rarity: "comum" as ItemRarity, sessionId: null as string | null, rolls: [{ id: "r1", label: "Dano", expr: "" }] as ItemRoll[] };
 }
@@ -43,6 +58,7 @@ export function CampaignItems({ api }: { api: DndApi }) {
   const [filterSession, setFilterSession] = useState<string>("todos");
   const [adding, setAdding] = useState(false);
   const [newItem, setNewItem] = useState(blankItem());
+  const [picking, setPicking] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const filtered = items.filter((item) => {
@@ -57,6 +73,13 @@ export function CampaignItems({ api }: { api: DndApi }) {
     await api.addChild("items", { ...newItem, rolls: rollsToSave(newItem.rolls) });
     setNewItem(blankItem());
     setAdding(false);
+  }
+  function fromCatalog(m: MagicItem) {
+    setNewItem({
+      ...newItem, name: m.name, description: magicItemText(m), type: catalogType(m), rarity: catalogRarity(m),
+      rolls: (m.rolls ?? []).map((r) => ({ ...r })),
+    });
+    setPicking(false);
   }
   function sessionName(sid: string | null) {
     if (!sid) return "Geral";
@@ -77,12 +100,16 @@ export function CampaignItems({ api }: { api: DndApi }) {
           {sessions.map((s) => <option key={s.id} value={s.id}>Sessão {s.number}{s.name ? ` · ${s.name}` : ""}</option>)}
         </select>
         <div style={{ flex: 1 }} />
-        <button onClick={() => { setAdding((v) => !v); setNewItem(blankItem()); }} style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 18px", background: `linear-gradient(135deg, ${ACCENT_LIGHT} 0%, ${ACCENT} 100%)`, color: "#06090f", border: "none", borderRadius: "var(--radius)", fontSize: "0.82rem", fontWeight: 700, cursor: "pointer" }}>{adding ? "Cancelar" : "+ Adicionar Item"}</button>
+        <button onClick={() => { setAdding((v) => !v); setNewItem(blankItem()); setPicking(false); }} style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 18px", background: `linear-gradient(135deg, ${ACCENT_LIGHT} 0%, ${ACCENT} 100%)`, color: "#06090f", border: "none", borderRadius: "var(--radius)", fontSize: "0.82rem", fontWeight: 700, cursor: "pointer" }}>{adding ? "Cancelar" : "+ Adicionar Item"}</button>
       </div>
 
       {adding && (
         <div style={{ background: "var(--surface)", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-xl)", padding: "20px 24px" }}>
-          <p style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "0.9rem", fontWeight: 700, color: "var(--text)", marginBottom: 16 }}>Novo Item</p>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
+            <p style={{ flex: 1, fontFamily: "var(--font-cinzel), serif", fontSize: "0.9rem", fontWeight: 700, color: "var(--text)" }}>Novo Item</p>
+            {!picking && <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" onClick={() => setPicking(true)}>Do catálogo</button>}
+          </div>
+          {picking && <MagicItemPicker onPick={fromCatalog} onClose={() => setPicking(false)} />}
           <div className="dnd-items-form-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 14 }}>
             <div style={{ gridColumn: "1 / -1" }}><Field label="Nome" style={labelStyle}><input style={inputStyle} value={newItem.name} onChange={(e) => setNewItem({ ...newItem, name: e.target.value })} placeholder="Nome do item" autoFocus /></Field></div>
             <div><Field label="Tipo" style={labelStyle}><select style={selectStyle} value={newItem.type} onChange={(e) => setNewItem({ ...newItem, type: e.target.value as ItemType })}>{TYPE_OPTIONS.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}</select></Field></div>

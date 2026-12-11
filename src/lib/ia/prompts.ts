@@ -17,8 +17,8 @@ export const IA_MODES: { id: IaMode; label: string; desc: string }[] = [
 /** O que a IA precisa saber de cada sistema para não misturar regras. */
 export const IA_SYSTEMS: Record<PlaySystem, { name: string; regras: string }> = {
   dnd: {
-    name: "Dungeons & Dragons 5ª edição (2014)",
-    regras: "Teste = d20 + modificador contra CD. Seis atributos (FOR, DES, CON, INT, SAB, CAR), classes e níveis 1–20, magias por espaço. Use só conteúdo do SRD 5.1.",
+    name: "5ª edição (regras do SRD 5.1)",
+    regras: "Teste = d20 + modificador contra CD. Seis atributos (FOR, DES, CON, INT, SAB, CAR), classes e níveis 1–20, magias por espaço. Use só conteúdo do SRD 5.1, sem nomes de marca, cenários oficiais ou personagens de livros publicados.",
   },
   cthulhu: {
     name: "Call of Cthulhu 7ª edição",

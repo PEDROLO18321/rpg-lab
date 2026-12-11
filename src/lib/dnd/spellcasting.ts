@@ -1,7 +1,7 @@
 // ─── D&D 5e — configuração de conjuração por classe ──────────────────────────
-// Separado de `spells.ts` de propósito: aquele arquivo tem ~75 KB, quase tudo em
+// Separado de `spells.ts` de propósito: aquele arquivo é grande, quase tudo em
 // `SPELLS`, e quem só precisa saber quantos truques um bardo começa sabendo não
-// tem por que carregar as 1300 linhas do grimório inteiro para o navegador.
+// tem por que carregar o grimório inteiro para o navegador.
 
 export interface SpellcastingConfig {
   cantripsKnown: number;
@@ -19,5 +19,5 @@ export const SPELLCASTING: Record<string, SpellcastingConfig> = {
   feiticeiro: { cantripsKnown: 4, spellsKnown: 2, spellSlots1st: 2, ability: "Carisma",      type: "known"   },
   mago:       { cantripsKnown: 3, spellsKnown: 6, spellSlots1st: 2, ability: "Inteligência", type: "known"   },
   bruxo:      { cantripsKnown: 2, spellsKnown: 2, spellSlots1st: 1, ability: "Carisma",      type: "known"   },
-  // Paladino: conjuração começa no nível 2, não no nível 1 (PHB p.84)
+  // Paladino: conjuração começa no nível 2, não no nível 1 (SRD 5.1)
 };

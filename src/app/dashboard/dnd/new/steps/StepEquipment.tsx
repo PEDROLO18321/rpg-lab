@@ -1,7 +1,8 @@
 "use client";
 
 import { CLASSES }     from "@/lib/dnd/classes";
-import { BACKGROUNDS } from "@/lib/dnd/backgrounds";
+import { resolveBackground } from "@/lib/dnd/backgrounds";
+import type { CustomBackgroundInput } from "@/lib/dnd/backgrounds";
 import { parseEquipmentLine, isCurrencyItem, parseCurrencyItem } from "@/lib/dnd/equipmentParser";
 import type { EquipmentChoice } from "@/lib/dnd/equipmentParser";
 import { getWeaponList, getCategoryLabel } from "@/lib/dnd/equipmentData";
@@ -18,13 +19,14 @@ const CURRENCY_COLOR: Record<string, string> = { gp: "#c9941f", sp: "#d1d5db", c
 interface Props {
   classId:          string | null;
   backgroundId:     string | null;
+  customBackground?: CustomBackgroundInput;
   equipmentChoices: Record<string, string>;
   onChange:         (p: Partial<WizardData>) => void;
 }
 
-export function StepEquipment({ classId, backgroundId, equipmentChoices, onChange }: Props) {
+export function StepEquipment({ classId, backgroundId, customBackground, equipmentChoices, onChange }: Props) {
   const cls = CLASSES.find((c) => c.id === classId);
-  const bg  = BACKGROUNDS.find((b) => b.id === backgroundId);
+  const bg  = resolveBackground(backgroundId, customBackground);
 
   function patch(key: string, value: string) {
     onChange({ equipmentChoices: { ...equipmentChoices, [key]: value } });

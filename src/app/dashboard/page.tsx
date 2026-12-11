@@ -15,10 +15,10 @@ import "@/components/dashboard/dashboard-ui.css";
 
 const SYSTEMS: Record<PlaySystem, { name: string; edition: string; description: string }> = {
   dnd: {
-    name: "Dungeons & Dragons",
-    edition: "5ª Edição",
+    name: "5ª Edição (SRD)",
+    edition: "Compatível com a 5ª edição",
     description:
-      "O RPG de fantasia mais icônico do mundo. Crie heróis, explore masmorras e enfrente dragões com o clássico sistema d20.",
+      "Fantasia heroica com as regras abertas do SRD 5.1. Crie heróis, explore masmorras e enfrente dragões com o clássico sistema d20.",
   },
   cthulhu: {
     name: "Call of Cthulhu",

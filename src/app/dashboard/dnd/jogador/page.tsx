@@ -35,14 +35,14 @@ export default async function DndJogadorPage() {
       system="dnd"
       userName={session.user.name ?? session.user.email ?? "Usuário"}
       systemName="Meus Personagens"
-      backLabel="D&D 5e"
-      eyebrow="Dungeons & Dragons · 5ª Edição"
+      backLabel="5ª Edição"
+      eyebrow="5ª Edição (SRD) · Compatível com a 5ª edição"
       titleLead="Meus"
       titleHighlight="Personagens"
       createLabel="Criar personagem"
       count={characters.length}
       emptyTitle="Nenhum personagem ainda"
-      emptyText="Crie seu primeiro herói e comece a preencher sua ficha de D&D 5e."
+      emptyText="Crie seu primeiro herói e comece a preencher sua ficha da 5ª Edição."
     >
       {characters.map((char) => {
         const sheet      = char.dndSheet;

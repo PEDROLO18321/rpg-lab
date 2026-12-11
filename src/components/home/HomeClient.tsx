@@ -33,10 +33,10 @@ const CHARACTERS = [
   { name: "Lyraniel Starblade", subtitle: "Mago · Nível 5 · Elfo",         ac: 13, hp: 28, hpMax: 28,  stats: [{ abbr:"INT", score:20, mod:"+5" },{ abbr:"DES", score:16, mod:"+3" },{ abbr:"SAB", score:14, mod:"+2" }], skills:[{ name:"Arcanismo",     mod:"+8", prof:true  },{ name:"História",    mod:"+8", prof:true  },{ name:"Percepção",   mod:"+4", prof:false }], badge:"Escola da Evocação",  hpColor:"#22c55e" },
   { name: "Katara da Luz",      subtitle: "Clérigo · Nível 3 · Humana",    ac: 16, hp: 21, hpMax: 24,  stats: [{ abbr:"SAB", score:18, mod:"+4" },{ abbr:"CON", score:14, mod:"+2" },{ abbr:"CAR", score:13, mod:"+1" }], skills:[{ name:"Medicina",      mod:"+6", prof:true  },{ name:"Religião",    mod:"+4", prof:true  },{ name:"Persuasão",   mod:"+3", prof:false }], badge:"Domínio da Vida",     hpColor:"#22c55e" },
   { name: "Vex Sombrático",     subtitle: "Ladino · Nível 6 · Meio-Elfo",  ac: 15, hp: 18, hpMax: 39,  stats: [{ abbr:"DES", score:20, mod:"+5" },{ abbr:"INT", score:15, mod:"+2" },{ abbr:"CAR", score:16, mod:"+3" }], skills:[{ name:"Furtividade",   mod:"+8", prof:true  },{ name:"Enganação",   mod:"+6", prof:true  },{ name:"Percepção",   mod:"+5", prof:true  }], badge:"Arquétipo Ladrão",    hpColor:"#f59e0b" },
-  { name: "Zara Sombrachama",   subtitle: "Bruxo · Nível 4 · Tiefling",    ac: 13, hp:  9, hpMax: 26,  stats: [{ abbr:"CAR", score:18, mod:"+4" },{ abbr:"CON", score:14, mod:"+2" },{ abbr:"DES", score:14, mod:"+2" }], skills:[{ name:"Arcanismo",     mod:"+6", prof:true  },{ name:"Enganação",   mod:"+6", prof:true  },{ name:"Intimidação", mod:"+6", prof:true  }], badge:"O Grande Antigo",     hpColor:"#ef4444" },
+  { name: "Zara Sombrachama",   subtitle: "Bruxo · Nível 4 · Tiefling",    ac: 13, hp:  9, hpMax: 26,  stats: [{ abbr:"CAR", score:18, mod:"+4" },{ abbr:"CON", score:14, mod:"+2" },{ abbr:"DES", score:14, mod:"+2" }], skills:[{ name:"Arcanismo",     mod:"+6", prof:true  },{ name:"Enganação",   mod:"+6", prof:true  },{ name:"Intimidação", mod:"+6", prof:true  }], badge:"O Corruptor",         hpColor:"#ef4444" },
   { name: "Bram Alegrote",      subtitle: "Bardo · Nível 7 · Humano",      ac: 15, hp: 50, hpMax: 52,  stats: [{ abbr:"CAR", score:20, mod:"+5" },{ abbr:"DES", score:16, mod:"+3" },{ abbr:"SAB", score:12, mod:"+1" }], skills:[{ name:"Atuação",       mod:"+8", prof:true  },{ name:"Persuasão",   mod:"+8", prof:true  },{ name:"Percepção",   mod:"+4", prof:true  }], badge:"Colégio do Saber",    hpColor:"#22c55e" },
   { name: "Hrunk Trovão",       subtitle: "Bárbaro · Nível 2 · Meio-Orc",  ac: 14, hp: 30, hpMax: 30,  stats: [{ abbr:"FOR", score:20, mod:"+5" },{ abbr:"CON", score:18, mod:"+4" },{ abbr:"DES", score:12, mod:"+1" }], skills:[{ name:"Atletismo",     mod:"+7", prof:true  },{ name:"Intimidação", mod:"+4", prof:true  },{ name:"Sobrevivência",mod:"+2",prof:false }], badge:"Caminho Berserker",   hpColor:"#22c55e" },
-  { name: "Sylva Verdeflor",    subtitle: "Druida · Nível 4 · Halfling",   ac: 14, hp: 15, hpMax: 28,  stats: [{ abbr:"SAB", score:18, mod:"+4" },{ abbr:"CON", score:14, mod:"+2" },{ abbr:"INT", score:13, mod:"+1" }], skills:[{ name:"Natureza",      mod:"+5", prof:true  },{ name:"Medicina",    mod:"+6", prof:true  },{ name:"Percepção",   mod:"+6", prof:true  }], badge:"Círculo da Lua",      hpColor:"#f59e0b" },
+  { name: "Sylva Verdeflor",    subtitle: "Druida · Nível 4 · Halfling",   ac: 14, hp: 15, hpMax: 28,  stats: [{ abbr:"SAB", score:18, mod:"+4" },{ abbr:"CON", score:14, mod:"+2" },{ abbr:"INT", score:13, mod:"+1" }], skills:[{ name:"Natureza",      mod:"+5", prof:true  },{ name:"Medicina",    mod:"+6", prof:true  },{ name:"Percepção",   mod:"+6", prof:true  }], badge:"Círculo da Terra",    hpColor:"#f59e0b" },
 ];
 
 const CLASS_CYCLE = ["Guerreiro","Mago","Ladino","Bardo","Druida","Paladino","Clérigo","Bárbaro","Bruxo","Monge"];
@@ -51,7 +51,7 @@ const FLAVOR_TEXTS = [
   "Que os dados te sejam sempre favoráveis.",
   "A taverna está cheia. Sua próxima aventura, não.",
   "Heróis não nascem. São criados rolo a rolo.",
-  "O Dungeon Master sorri. Tema-o.",
+  "O Mestre sorri. Tema-o.",
 ];
 
 const STATUS_POOL = [
@@ -73,11 +73,11 @@ const QUEST = { type:"Missão principal", title:"Escolher Campanha", desc:"Selec
 
 const FEATURES: { icon: IconName; title: string; desc: string }[] = [
   { icon:"calculator", title:"Mecânicas Automáticas",  desc:"Modificadores, proficiências e bônus calculados em tempo real. Zero cálculo manual — para qualquer sistema."  },
-  { icon:"scroll",     title:"Fichas Completas",       desc:"D&D 5e, Call of Cthulhu e mais. Cada sistema com suas mecânicas, atributos e regras próprias, fielmente implementadas." },
+  { icon:"scroll",     title:"Fichas Completas",       desc:"5ª Edição (SRD), Call of Cthulhu e mais. Cada sistema com suas mecânicas, atributos e regras próprias, fielmente implementadas." },
   { icon:"share",      title:"Compartilhamento",       desc:"Gere um link único para sua ficha e compartilhe com o mestre ou grupo na hora."                               },
   { icon:"cloud",      title:"Salvo na Nuvem",         desc:"Seus dados sincronizados e seguros. Acesse de qualquer dispositivo sem perder nada."                          },
   { icon:"dice",       title:"Modo de Jogo",           desc:"Fichas interativas com rolagem de dados, controle de recursos e rastreamento de status em tempo real."         },
-  { icon:"layers",     title:"Multi-sistema",          desc:"D&D 5e, Call of Cthulhu, Ordem Paranormal, Tormenta 20, Cyberpunk RED e Star Wars: Além da Fronteira — todos disponíveis agora."                     },
+  { icon:"layers",     title:"Multi-sistema",          desc:"5ª Edição (SRD), Call of Cthulhu, Ordem Paranormal, Tormenta 20, Cyberpunk RED e Star Wars: Além da Fronteira — todos disponíveis agora."                     },
   { icon:"sparkles",   title:"Crie Para Mim",          desc:"Escolha o nível e o gerador monta uma ficha completa e válida, já progredida, aplicando as regras do sistema etapa por etapa." },
   { icon:"users",      title:"Área do Mestre",         desc:"Campanhas, NPCs, bestiário, iniciativa, pistas e relógios de cada sistema, com as fichas dos jogadores vinculadas." },
   { icon:"download",   title:"Importar e Exportar",    desc:"Baixe a ficha em JSON para levar a outra conta ou imprima em PDF. Nada fica preso aqui." },
@@ -87,7 +87,7 @@ const IA_PROVIDER_NAMES = ["Claude", "ChatGPT", "Gemini"];
 const IA_USES = ["Ideia de campanha", "História de personagem", "Aventura rápida"];
 
 const SYSTEM_TAG: Record<(typeof SYSTEM_ORDER)[number], string> = {
-  dnd: "D&D 5e · 5ª Edição",
+  dnd: "Compatível com a 5ª edição",
   cthulhu: "7ª Edição",
   ordem: "Versão 1.3",
   tormenta: "Edição 2020",
@@ -97,7 +97,7 @@ const SYSTEM_TAG: Record<(typeof SYSTEM_ORDER)[number], string> = {
 
 const HOW_IT_WORKS: { icon: IconName; title: string; desc: string }[] = [
   { icon:"userPlus", title:"Crie sua conta",     desc:"Cadastro gratuito em segundos. Sem cartão de crédito." },
-  { icon:"book",     title:"Escolha o sistema",  desc:"6 sistemas disponíveis — D&D, Cthulhu, Ordem, Tormenta, Cyberpunk ou Star Wars." },
+  { icon:"book",     title:"Escolha o sistema",  desc:"6 sistemas disponíveis — 5ª Edição, Cthulhu, Ordem, Tormenta, Cyberpunk ou Star Wars." },
   { icon:"scroll",   title:"Monte sua ficha",    desc:"Preencha os dados do personagem. As mecânicas são calculadas sozinhas." },
   { icon:"share",    title:"Jogue e compartilhe", desc:"Role dados, acompanhe recursos e compartilhe a ficha com seu grupo." },
 ];
@@ -346,7 +346,7 @@ function PublicContent() {
 /** Ficha fixa do servidor no formato da vitrine com dado (HeroRoller). */
 function toHeroSheet(c: Char): HeroSheet {
   return {
-    system: "dnd", sysLabel: "D&D 5e", die: "d20",
+    system: "dnd", sysLabel: "5ª Edição (SRD)", die: "d20",
     name: c.name, subtitle: c.subtitle, defLabel: "CA", def: String(c.ac),
     bars: [{ label: "Pontos de vida", value: c.hp, max: c.hpMax, color: c.hpColor }],
     stats: c.stats.map((st) => ({ abbr: st.abbr, score: String(st.score), mod: st.mod })),

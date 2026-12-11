@@ -4,7 +4,7 @@ Laboratório digital de fichas de RPG de mesa — TCC que reúne, numa única pl
 
 Sistemas suportados atualmente:
 
-- **Dungeons & Dragons** (5ª Edição, revisão de 2014)
+- **5ª Edição (SRD)** — compatível com a 5ª edição, com as regras do SRD 5.1
 - **Tormenta 20**
 - **Ordem Paranormal**
 - **Call of Cthulhu** (7ª Edição)
@@ -34,8 +34,18 @@ descrição funcional de um efeito. Prosa literária dos livros (texto ambiental
 citações de personagem, narrativa de sabor) **não é distribuída**: os campos de
 sabor do bestiário de Tormenta 20 foram removidos justamente por isso.
 
-- **D&D 5e** — conteúdo derivado do *System Reference Document 5.1*, publicado pela
-  Wizards of the Coast sob licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **5ª Edição (SRD 5.1)** — compatível com a 5ª edição. Conteúdo derivado do
+  *System Reference Document 5.1*, sob licença
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Atribuição exigida:
+
+  > This work includes material taken from the System Reference Document 5.1
+  > ("SRD 5.1") by Wizards of the Coast LLC and available at
+  > https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is
+  > licensed under the Creative Commons Attribution 4.0 International License
+  > available at https://creativecommons.org/licenses/by/4.0/legalcode.
+
+  O conteúdo de regras da 5ª Edição foi traduzido e adaptado do original em
+  inglês pelo RPG Lab. A mesma atribuição aparece no app, em `/licencas`.
 - **Tormenta 20** — conteúdo aberto publicado pela Jambô Editora. O bestiário
   (`src/lib/tormenta/officialBestiary.json`) traz o bloco de estatísticas das
   criaturas — ND, atributos, CA, PV, ataques, habilidades especiais — sem o
@@ -76,7 +86,8 @@ larguras de tela.
 - [Three.js](https://threejs.org) / React Three Fiber (dados 3D e fundo imersivo)
 - [Vitest](https://vitest.dev) (regras e ponta a ponta) e
   [Playwright](https://playwright.dev) (layout em navegador real)
-- Produção: [Vercel](https://vercel.com) + [Neon](https://neon.tech) (Postgres serverless)
+- Produção: AWS — EC2 com Docker + Caddy, RDS PostgreSQL, deploy pelo GitHub Actions
+  ([guia](docs/DEPLOY-AWS.md)). A fase beta rodou em Vercel + Neon.
 
 ## Rodando localmente
 

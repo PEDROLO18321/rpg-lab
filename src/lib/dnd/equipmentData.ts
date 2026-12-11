@@ -3,7 +3,7 @@ export const SIMPLE_MELEE_WEAPONS = [
   "Lança", "Maça", "Machadinha", "Martelo Leve", "Porrete",
 ];
 
-export const SIMPLE_RANGED_WEAPONS = ["Arco Curto", "Beste Leve", "Dardo", "Funda"];
+export const SIMPLE_RANGED_WEAPONS = ["Arco Curto", "Besta Leve", "Dardo", "Funda"];
 export const SIMPLE_WEAPONS = [...SIMPLE_MELEE_WEAPONS, ...SIMPLE_RANGED_WEAPONS];
 
 export const MARTIAL_MELEE_WEAPONS = [

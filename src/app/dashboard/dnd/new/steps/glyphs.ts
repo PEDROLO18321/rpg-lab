@@ -32,6 +32,7 @@ export const CLASS_GLYPH: Record<string, IconName> = {
 
 export const BACKGROUND_GLYPH: Record<string, IconName> = {
   acolito: "temple",
+  personalizado: "feather",
   "artesao-de-guilda": "hammer",
   artista: "drama",
   charlatao: "potion",

@@ -148,7 +148,7 @@ model DndSheet {
 
   armorClass  Int     @default(10)
   initiative  Int     @default(0)
-  speed       Int     @default(30)
+  speed       Float   @default(9) // metros (5E usa múltiplos de 1,5 m: 7,5 para anão, halfling, gnomo)
   inspiration Boolean @default(false)
 
   cp Int @default(0)

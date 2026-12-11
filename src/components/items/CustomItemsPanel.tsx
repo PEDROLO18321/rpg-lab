@@ -8,7 +8,9 @@ import type { RollOutcome } from "@/lib/dice/expression";
 import { ITEM_KINDS, ITEM_LIMITS, cleanCustomItems, newId, type CustomItem, type ItemKind } from "@/lib/items/custom";
 import { PlayCard } from "@/components/play/PlayCard";
 import { Icon } from "@/components/ui/Icon";
+import { magicItemKind, magicItemText, type MagicItem } from "@/lib/dnd/magicItems";
 import { RollButtons, RollsEditor, rollsInvalid, rollsToSave } from "./ItemRolls";
+import { MagicItemPicker } from "./MagicItemPicker";
 import "@/components/ui/ui.css";
 import "./items.css";
 
@@ -24,14 +26,26 @@ function blank(): CustomItem {
   return { id: newId("i"), name: "", kind: "arma", description: "", quantity: 1, rolls: [{ id: newId("r"), label: "Dano", expr: "" }] };
 }
 
-export function CustomItemsPanel({ characterId, initial, onRoll }: {
+/** Item do catálogo virando rascunho de item personalizado (o jogador revisa e salva). */
+function fromCatalog(m: MagicItem): CustomItem {
+  return {
+    id: newId("i"), name: m.name.slice(0, ITEM_LIMITS.name), kind: magicItemKind(m),
+    description: magicItemText(m).slice(0, ITEM_LIMITS.description), quantity: 1,
+    rolls: (m.rolls ?? []).map((r) => ({ ...r, id: newId("r") })),
+  };
+}
+
+export function CustomItemsPanel({ characterId, initial, onRoll, catalog }: {
   characterId: string;
   initial: unknown;
   onRoll?: (outcome: RollOutcome, label: string) => void;
+  /** Liga o botão "Do catálogo" com os itens mágicos do SRD (só no 5E). */
+  catalog?: "dnd";
 }) {
   const [items, setItems] = useState<CustomItem[]>(() => saved.get(characterId) ?? cleanCustomItems(initial));
   const [draft, setDraft] = useState<CustomItem | null>(null);
   const [status, setStatus] = useState<"idle" | "saving" | "error">("idle");
+  const [picking, setPicking] = useState(false);
 
   async function persist(next: CustomItem[]) {
     const before = items;
@@ -75,12 +89,22 @@ export function CustomItemsPanel({ characterId, initial, onRoll }: {
     <PlayCard
       title="Itens personalizados"
       action={!draft && !full ? (
-        <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => setDraft(blank())}>
-          <Icon name="plus" size={16} />Novo item
-        </button>
+        <span className="citems__head-actions">
+          {catalog === "dnd" && !picking && (
+            <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" onClick={() => setPicking(true)}>
+              <Icon name="wand" size={16} />Do catálogo
+            </button>
+          )}
+          <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" onClick={() => { setPicking(false); setDraft(blank()); }}>
+            <Icon name="plus" size={16} />Novo item
+          </button>
+        </span>
       ) : undefined}
     >
       {status === "error" && <p className="citems__error" role="alert">Não deu para salvar os itens. Tente de novo.</p>}
+      {picking && !draft && !full && (
+        <MagicItemPicker onClose={() => setPicking(false)} onPick={(m) => { setPicking(false); setDraft(fromCatalog(m)); }} />
+      )}
       {draft && !editingId && <ItemForm draft={draft} setDraft={setDraft} onSave={save} onCancel={() => setDraft(null)} />}
       {items.length === 0 && !draft ? (
         <p className="citems__empty">Crie armas, poções e artefatos próprios, com a rolagem de dano ou efeito de cada um.</p>

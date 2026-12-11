@@ -20,7 +20,7 @@ export const SYSTEM_ART: Record<PlaySystem, StaticImageData> = {
 };
 
 export const SYSTEM_NAME: Record<PlaySystem, string> = {
-  dnd: "Dungeons & Dragons",
+  dnd: "5ª Edição (SRD)",
   cthulhu: "Call of Cthulhu",
   ordem: "Ordem Paranormal",
   tormenta: "Tormenta 20",

@@ -2,8 +2,8 @@ import { RACES } from "./races";
 import type { Race, Subrace, AbilityKey } from "./races";
 import { CLASSES } from "./classes";
 import type { DndClass } from "./classes";
-import { BACKGROUNDS } from "./backgrounds";
-import type { Background } from "./backgrounds";
+import { BACKGROUNDS, CUSTOM_BACKGROUND_ID, CUSTOM_BACKGROUND_TOOLS, buildCustomBackground } from "./backgrounds";
+import type { Background, CustomBackgroundInput } from "./backgrounds";
 import { parseEquipmentLine } from "./equipmentParser";
 import { getWeaponList } from "./equipmentData";
 import { getSpellsForClass } from "./spells";
@@ -12,7 +12,21 @@ import type { Spell } from "./spells";
 import { STANDARD_LANGUAGES, EXOTIC_LANGUAGES, ALIGNMENTS } from "./descOptions";
 import { ALL_SKILLS } from "./skillsData";
 import { randomPhysical, pick } from "./physicalTraits";
-import { buildLevelUpPlan, spellChoicesOnLevelUp, maxSpellLevelAt } from "./leveling";
+import {
+  buildLevelUpPlan,
+  spellChoicesOnLevelUp,
+  maxSpellLevelAt,
+  FEATS,
+  checkFeatPrereq,
+  PACT_BOONS,
+  PACT_BOON_LEVEL,
+  INVOCATIONS,
+  invocationsKnownAt,
+  checkInvocationPrereq,
+  knowsEldritchBlast,
+  type PactBoonId,
+} from "./leveling";
+import { SPELLS } from "./spells";
 import {
   levelUpCharacterOnce,
   type SheetSnapshot,
@@ -110,6 +124,31 @@ function pickDesc(raceId: string, bg: Background): DescData {
   };
 }
 
+/** Modelos próprios para sortear um antecedente personalizado. */
+const CUSTOM_BACKGROUND_SEEDS: { name: string; feature: string; featureDesc: string }[] = [
+  { name: "Guarda de Caravana", feature: "Estrada Conhecida",
+    featureDesc: "Você conhece as rotas de comércio da região e as estalagens que servem caravaneiros. Nelas consegue pouso barato e notícias frescas sobre a estrada." },
+  { name: "Aprendiz de Escriba", feature: "Arquivo Aberto",
+    featureDesc: "Você sabe como funcionam cartórios e bibliotecas e tem conhecidos neles. Com um dia de espera, consegue consultar registros públicos que outros não acessariam." },
+  { name: "Pescador do Litoral", feature: "Gente do Cais",
+    featureDesc: "Pescadores e barqueiros tratam você como um dos seus: dão abrigo simples, contam o que viram no mar e às vezes levam você até a costa vizinha." },
+  { name: "Mensageiro", feature: "Recado Entregue",
+    featureDesc: "Você conhece atalhos e postos de muda. Consegue mandar ou receber cartas entre cidades próximas pela metade do preço e sabe a quem pedir passagem." },
+];
+
+function pickCustomBackground(): CustomBackgroundInput {
+  const seed = pick(CUSTOM_BACKGROUND_SEEDS);
+  const toolCount = Math.floor(Math.random() * 3); // 0, 1 ou 2 ferramentas; o resto vira idioma
+  return {
+    name: seed.name,
+    skills: sampleDistinct(ALL_SKILLS, 2),
+    tools: sampleDistinct(CUSTOM_BACKGROUND_TOOLS, toolCount),
+    languages: 2 - toolCount,
+    feature: seed.feature,
+    featureDesc: seed.featureDesc,
+  };
+}
+
 export interface AutoGenerateOptions {
   level: number;
   charName?: string;
@@ -121,11 +160,13 @@ export function generateLevel1Build(opts: AutoGenerateOptions): Omit<CreateChara
   const cls = (opts.classId && CLASSES.find((c) => c.id === opts.classId)) || pick(CLASSES);
   const race = pick(RACES);
   const subrace = race.subraces.length > 0 ? pick(race.subraces) : undefined;
-  const bg = pick(BACKGROUNDS);
+  // Metade das vezes o Acólito, metade um antecedente personalizado.
+  const customBackground = Math.random() < 0.5 ? pickCustomBackground() : undefined;
+  const bg: Background = customBackground ? buildCustomBackground(customBackground) : pick(BACKGROUNDS);
   const subclassId = cls.subclasses.length > 0 ? pick(cls.subclasses).id : undefined;
 
   const abilityBases = distributeAbilities(cls);
-  const selectedSkills = sampleDistinct(cls.skillChoices, cls.skillCount);
+  const selectedSkills = sampleDistinct(cls.skillChoices.filter((s) => !bg.skills.includes(s)), cls.skillCount);
 
   let racialAbilityBonuses: Partial<Record<AbilityKey, number>> | undefined;
   let selectedRacialSkills: string[] | undefined;
@@ -138,7 +179,7 @@ export function generateLevel1Build(opts: AutoGenerateOptions): Omit<CreateChara
     }
   }
   if (race.racialSkills) {
-    const pool = ALL_SKILLS.filter((s) => !selectedSkills.includes(s));
+    const pool = ALL_SKILLS.filter((s) => !selectedSkills.includes(s) && !bg.skills.includes(s));
     selectedRacialSkills = sampleDistinct(pool, race.racialSkills.count);
   }
 
@@ -151,7 +192,8 @@ export function generateLevel1Build(opts: AutoGenerateOptions): Omit<CreateChara
     subraceId: subrace?.id,
     classId: cls.id,
     subclassId,
-    backgroundId: bg.id,
+    backgroundId: customBackground ? CUSTOM_BACKGROUND_ID : bg.id,
+    customBackground,
     abilityBases,
     selectedSkills,
     desc: pickDesc(race.id, bg),
@@ -167,7 +209,7 @@ export function generateLevel1Build(opts: AutoGenerateOptions): Omit<CreateChara
 // ── Progressão automática (nível > 1) ─────────────────────────────────────────
 
 /**
- * Escolhe onde aplicar a Melhoria de Valor de Habilidade: +2 na primeira
+ * Escolhe onde aplicar a Melhoria de Valor de Atributo: +2 na primeira
  * habilidade-chave da classe com espaço (≤18, pra caber o +2 sem passar de
  * 20), senão Constituição, senão +1/+1 nas duas primeiras com espaço (≤19).
  * Dado o teto de nível 20 e os valores iniciais modestos (array padrão),
@@ -217,6 +259,8 @@ export interface AutoLevelResult {
   classLevel: number;
   allNewFeatures: { name: string; source: string; description: string }[];
   allNewSpellRows: Spell[];
+  /** Perícias novas (ex.: Influência Sedutora). */
+  allNewSkills: string[];
 }
 
 /** Progride `start` até `targetLevel`, tudo em memória (nenhuma chamada ao banco). */
@@ -228,27 +272,53 @@ export function buildAutoLevelPlan(start: SheetSnapshot, targetLevel: number): A
   let lastUpdate: LevelUpOnceSuccess["sheetUpdate"] | null = null;
   const allNewFeatures: { name: string; source: string; description: string }[] = [];
   const allNewSpellRows: Spell[] = [];
+  const allNewSkills: string[] = [];
 
   while (snapshot.level < targetLevel) {
-    const plan = buildLevelUpPlan(cls.id, snapshot.race, snapshot.classLevel, cls.hitDie, snapshot.level);
+    const plan = buildLevelUpPlan(cls.id, snapshot.race, snapshot.classLevel, cls.hitDie, snapshot.level, snapshot.subclass);
     if (!plan) break;
 
     const currentScores: Record<AbilityKey, number> = {
       str: snapshot.str, dex: snapshot.dex, con: snapshot.con,
       int: snapshot.int, wis: snapshot.wis, cha: snapshot.cha,
     };
-    const asi = plan.asi ? pickAsiIncreases(cls, currentScores) : undefined;
+    let asi = plan.asi ? pickAsiIncreases(cls, currentScores) : undefined;
+    // Sem espaço para a melhoria, tenta um talento.
+    let feat: string | undefined;
+    if (asi && Object.keys(asi).length === 0) {
+      feat = FEATS.find((f) => !checkFeatPrereq(f, currentScores, snapshot.feats ?? []))?.id;
+      if (feat) asi = undefined;
+    }
     const choices = spellChoicesOnLevelUp(cls.id, plan.newLevel);
     const maxSpellLv = maxSpellLevelAt(cls.id, plan.newLevel);
     const newSpells = pickNewSpells(cls.id, choices, maxSpellLv, snapshot.knownSpellNames);
 
-    const result = levelUpCharacterOnce(snapshot, { hpMode: "average", asi, newSpells });
+    let pactBoon: PactBoonId | undefined;
+    let invocations: string[] | undefined;
+    if (cls.id === "bruxo") {
+      if (plan.newLevel === PACT_BOON_LEVEL && !snapshot.pactBoon) pactBoon = pick(PACT_BOONS).id;
+      const toLearn = invocationsKnownAt(plan.newLevel) - invocationsKnownAt(plan.fromLevel);
+      if (toLearn > 0) {
+        const names = [...snapshot.knownSpellNames, ...newSpells.map((id) => SPELLS.find((sp) => sp.id === id)?.name.toLowerCase() ?? "")];
+        const ctx = {
+          warlockLevel: plan.newLevel,
+          pactBoon: pactBoon ?? snapshot.pactBoon ?? null,
+          knowsEldritchBlast: knowsEldritchBlast(names),
+        };
+        const known = new Set(snapshot.invocations ?? []);
+        const pool = INVOCATIONS.filter((inv) => !known.has(inv.id) && !checkInvocationPrereq(inv, ctx));
+        invocations = sampleDistinct(pool, toLearn).map((inv) => inv.id);
+      }
+    }
+
+    const result = levelUpCharacterOnce(snapshot, { hpMode: "average", asi, feat, newSpells, pactBoon, invocations });
     if (!result.ok) break; // defensivo — não deve ocorrer com escolhas geradas automaticamente
 
     snapshot = result.newSheet;
     lastUpdate = result.sheetUpdate;
     allNewFeatures.push(...result.newFeatures);
     allNewSpellRows.push(...result.newSpellRows);
+    allNewSkills.push(...result.newSkills);
   }
 
   return {
@@ -261,5 +331,6 @@ export function buildAutoLevelPlan(start: SheetSnapshot, targetLevel: number): A
     classLevel: snapshot.classLevel,
     allNewFeatures,
     allNewSpellRows,
+    allNewSkills,
   };
 }

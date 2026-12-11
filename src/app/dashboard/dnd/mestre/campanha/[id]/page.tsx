@@ -92,7 +92,7 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
       />
 
       <main id="conteudo" style={{ maxWidth: 1100, margin: "0 auto", padding: "36px 24px 80px" }}>
-        <SystemHero system="dnd" eyebrow={<>Dungeons &amp; Dragons · Mestre</>} title={c.name}>
+        <SystemHero system="dnd" eyebrow={<>5ª Edição (SRD) · Mestre</>} title={c.name}>
           <CampaignTabs tabs={TABS} value={tab} onChange={setTab} />
         </SystemHero>
 

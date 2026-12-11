@@ -7,7 +7,7 @@ import { useEscapeKey } from "@/lib/useEscapeKey";
 import { useRouter } from "next/navigation";
 import { RACES, ABILITY_LABELS } from "@/lib/dnd/races";
 import { CLASSES } from "@/lib/dnd/classes";
-import { BACKGROUNDS } from "@/lib/dnd/backgrounds";
+import { BACKGROUNDS, backgroundLabel } from "@/lib/dnd/backgrounds";
 import { SPELLCASTING } from "@/lib/dnd/spellcasting";
 import type { SpellcastingConfig } from "@/lib/dnd/spellcasting";
 import { DashboardNav } from "@/components/dashboard/DashboardNav";
@@ -125,6 +125,9 @@ export function SheetClient({ characterId, characterName, sheet: initial, notes,
   const clsEntry = initial.classes[0];
   const cls = CLASSES.find((c) => c.id === clsEntry?.className);
   const bg  = BACKGROUNDS.find((b) => b.id === initial.background);
+  // Nome gravado pode ser id do catálogo, id de antecedente que saiu do catálogo ou o
+  // nome de um antecedente personalizado.
+  const bgName = backgroundLabel(initial.background);
   const raceName = race ? (subrace ? `${race.name} (${subrace.name})` : race.name) : (initial.race ?? "—");
 
   // Exibição de classe(s): "Guerreiro 3 / Mago 2" para multiclasse, "Guerreiro" para única
@@ -215,7 +218,7 @@ export function SheetClient({ characterId, characterName, sheet: initial, notes,
     <div style={{ minHeight: "100vh", background: "transparent" }}>
       <DashboardNav
         userName={userName}
-        systemName="D&D 5e"
+        systemName="5ª Edição (SRD)"
         systemHref="/dashboard/dnd/jogador"
         backLabel="Meus Personagens"
         accentColor="#c9941f"
@@ -226,10 +229,10 @@ export function SheetClient({ characterId, characterName, sheet: initial, notes,
         {/* Header */}
         <SheetHeader
           system="dnd"
-          initials={cls ? cls.id.slice(0, 3).toUpperCase() : "D&D"}
+          initials={cls ? cls.id.slice(0, 3).toUpperCase() : "5E"}
           portraitUrl={portraitUrl}
           name={characterName}
-          subtitle={`${[raceName, classDisplay, bg?.name].filter(Boolean).join(" · ")} · Nível ${initial.level}`}
+          subtitle={`${[raceName, classDisplay, bgName].filter(Boolean).join(" · ")} · Nível ${initial.level}`}
           mode={mode}
           onMode={(id) => setMode(id as "editar" | "ficha" | "jogar")}
           progression={initial.classes.length > 0 && (
@@ -274,6 +277,7 @@ export function SheetClient({ characterId, characterName, sheet: initial, notes,
             subrace={subrace}
             cls={cls}
             bg={bg}
+            bgName={bgName}
             desc={desc}
             portraitUrl={portraitUrl}
             proficientSaves={proficientSaves}
@@ -324,7 +328,7 @@ export function SheetClient({ characterId, characterName, sheet: initial, notes,
         raceName={raceName}
         classDisplay={classDisplay}
         level={initial.level}
-        backgroundName={bg?.name ?? initial.background ?? "—"}
+        backgroundName={bgName || "—"}
         alignmentLabel={ALIGNMENT_LABELS[initial.alignment ?? ""] ?? initial.alignment ?? "—"}
         xp={initial.xp}
         scores={scores}
@@ -382,6 +386,7 @@ interface ViewProps {
   subrace: ReturnType<typeof RACES.find> extends undefined ? undefined : unknown;
   cls: ReturnType<typeof CLASSES.find>;
   bg: ReturnType<typeof BACKGROUNDS.find>;
+  bgName: string;
   desc: DescData;
   portraitUrl: string | null;
   proficientSaves: string[];
@@ -392,7 +397,7 @@ interface ViewProps {
   equipment: SheetRow["equipment"];
 }
 
-function ViewMode({ characterName, sheet, scores, raceName, race, subrace, cls, bg, desc, portraitUrl, proficientSaves, proficientSkills, hpCurrent, hpTemp, gp, equipment }: ViewProps) {
+function ViewMode({ characterName, sheet, scores, raceName, race, subrace, cls, bg, bgName, desc, portraitUrl, proficientSaves, proficientSkills, hpCurrent, hpTemp, gp, equipment }: ViewProps) {
   const PROF_BONUS = proficiencyBonus(sheet.level);
   const passivePerception = 10 + mod(scores.wis) + (proficientSkills.has("Percepção") ? PROF_BONUS : 0);
   const cantrips = sheet.spells.filter((s) => s.level === 0);
@@ -422,7 +427,7 @@ function ViewMode({ characterName, sheet, scores, raceName, race, subrace, cls, 
           <SheetStat label="Pontos de Vida" value={`${hpCurrent}${hpTemp > 0 ? `+${hpTemp}` : ""} / ${sheet.hpMax}`} accent />
           <SheetStat label="Classe de Armadura" value={String(sheet.armorClass)} />
           <SheetStat label="Iniciativa" value={signed(sheet.initiative)} />
-          <SheetStat label="Velocidade" value={`${sheet.speed} m`} />
+          <SheetStat label="Velocidade" value={`${String(sheet.speed).replace(".", ",")} m`} />
           <SheetStat label="Perc. Passiva" value={String(passivePerception)} />
           <SheetStat label="Bônus Prof." value={`+${PROF_BONUS}`} accent />
         </SheetVitals>
@@ -494,7 +499,7 @@ function ViewMode({ characterName, sheet, scores, raceName, race, subrace, cls, 
                 <div>
                   <p style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1.05rem", fontWeight: 700, color: "var(--text)", lineHeight: 1.2 }}>{characterName}</p>
                   <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginTop: 2 }}>
-                    {[raceName, cls?.name, bg?.name].filter(Boolean).join(" · ")} · Nível {sheet.level}
+                    {[raceName, cls?.name, bgName].filter(Boolean).join(" · ")} · Nível {sheet.level}
                   </p>
                 </div>
                 {physical.length > 0 && (

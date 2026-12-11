@@ -59,7 +59,8 @@ export async function PATCH(
     const v = body[key];
     if (key in faixas) {
       const n = numIn(v, faixas[key][0], faixas[key][1], key);
-      if (n !== undefined) data[key] = n;
+      // Velocidade é em metros e aceita fração (7,5 m); o resto é inteiro.
+      if (n !== undefined) data[key] = key === "speed" ? v : n;
     } else if (key === "inspiration") {
       if (typeof v !== "boolean") throw new ImportError(`O campo "inspiration" precisa ser verdadeiro ou falso.`);
       data[key] = v;

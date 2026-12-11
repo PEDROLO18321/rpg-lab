@@ -25,7 +25,7 @@ const MODES = [
     id: "auto" as const,
     label: "Crie Para Mim",
     subtitle: "Geração Automática",
-    desc: "Escolha o nível e (opcionalmente) o nome e a classe — o sistema gera um personagem completo e válido, já progredido, seguindo as regras de D&D 5e.",
+    desc: "Escolha o nível e (opcionalmente) o nome e a classe — o sistema gera um personagem completo e válido, já progredido, seguindo as regras da 5ª edição.",
     cta: "Gerar Automaticamente",
     icon: (
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
@@ -39,7 +39,7 @@ const MODES = [
     id: "import" as const,
     label: "Importar JSON",
     subtitle: "Trazer de Fora",
-    desc: "Já tem uma ficha de D&D 5e exportada deste site em outro lugar? Envie o arquivo .json e importe o personagem completo.",
+    desc: "Já tem uma ficha da 5ª edição exportada deste site em outro lugar? Envie o arquivo .json e importe o personagem completo.",
     cta: "Escolher Arquivo",
     icon: (
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
@@ -57,7 +57,7 @@ export function NewCharacterEntry() {
   if (mode === "import")
     return (
       <ImportJsonForm
-        systemLabel="D&D 5e"
+        systemLabel="5ª Edição (SRD)"
         expectedFormat="rpglab.dnd.v1"
         importUrl="/api/dnd/characters/import"
         redirectBase="/dashboard/dnd"
@@ -69,7 +69,7 @@ export function NewCharacterEntry() {
   return (
     <CreationChoice
       system="dnd"
-      eyebrow="D&D 5e"
+      eyebrow="5ª Edição (SRD)"
       title={<>Como você quer <span className="cr-hl">criar</span> seu personagem?</>}
       modes={MODES}
       onPick={setMode}

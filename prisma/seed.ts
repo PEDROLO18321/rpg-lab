@@ -9,7 +9,7 @@ async function main() {
   await prisma.system.upsert({
     where:  { slug: "dnd" },
     update: {},
-    create: { slug: "dnd", name: "Dungeons & Dragons", version: "5ª Edição", active: true },
+    create: { slug: "dnd", name: "5ª Edição (SRD)", version: "SRD 5.1", active: true },
   });
 
   await prisma.system.upsert({

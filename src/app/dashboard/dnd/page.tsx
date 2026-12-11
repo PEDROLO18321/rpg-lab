@@ -13,8 +13,8 @@ export default async function DndRolePage() {
     <RoleHubPage
       system="dnd"
       userName={session.user.name ?? session.user.email ?? "Usuário"}
-      systemName="D&D 5e"
-      eyebrow="Dungeons & Dragons · 5ª Edição"
+      systemName="5ª Edição (SRD)"
+      eyebrow="5ª Edição (SRD) · Compatível com a 5ª edição"
       title={<>Como você vai <span className="ui-hl">jogar</span>?</>}
       subtitle="Selecione seu papel nesta aventura. Jogador ou Mestre — cada um tem seu próprio painel."
       roles={[
@@ -24,7 +24,7 @@ export default async function DndRolePage() {
           href: "/dashboard/dnd/jogador", cta: "Entrar como Jogador",
         },
         {
-          label: "Mestre", subtitle: "Dungeon Master", icon: "book",
+          label: "Mestre", subtitle: "Game Master", icon: "book",
           desc: "Comande a aventura. Gerencie campanhas, crie NPCs, organize encontros e conduza histórias épicas.",
           href: "/dashboard/dnd/mestre", cta: "Entrar como Mestre",
         },

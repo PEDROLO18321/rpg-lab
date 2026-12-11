@@ -983,7 +983,7 @@ preço declarado: quem usa o mesmo navegador consegue ver a chave.
 | Testes | Vitest 4 (regra e ponta a ponta) + Playwright 1.64 (layout) |
 | Ícones | lucide-react, por um wrapper `Icon` com nomes semânticos |
 | Acessibilidade | ESLint 9 + `eslint-plugin-jsx-a11y` (conjunto recomendado) |
-| Produção | Vercel + Neon Postgres |
+| Produção | AWS: EC2 (Docker + Caddy) + RDS PostgreSQL — ver [DEPLOY-AWS.md](DEPLOY-AWS.md). Beta em Vercel + Neon |
 | Licença do código | MIT ([LICENSE](../LICENSE)) |
 | Conteúdo de regra | atribuição por sistema em [ATTRIBUTION.md](../ATTRIBUTION.md) |
 
