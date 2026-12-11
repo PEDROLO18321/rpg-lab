@@ -60,28 +60,57 @@ o Mestre identificar a ameaça na tela —, não transcrição do texto do livro
 Ordem Paranormal RPG é obra de Rafael Lange (Cellbit) e da Jambô Editora. Este
 trabalho não é afiliado nem endossado por eles.
 
-## Call of Cthulhu 7e
+## Call of Cthulhu 7e — conteúdo de fã
 
-Apenas os elementos mecânicos necessários ao preenchimento da ficha: atributos e
-derivados, tabela de perícias, níveis de sucesso, dados de bônus e penalidade,
-sanidade e fase de desenvolvimento. Uso acadêmico, sem fins lucrativos.
+A área de Call of Cthulhu segue a [Fan Material Policy da Chaosium](https://www.chaosium.com/fan-material-policy)
+(revisão de 13/10/2023). Por isso ela é **gratuita para todos**, fica fora de
+qualquer plano pago e não pode ser vendida, posta atrás de assinatura nem
+distribuída em loja de aplicativos. Anúncio e doação (Ko-fi, Patreon) são
+permitidos pela política.
 
-Call of Cthulhu é marca registrada da Chaosium Inc. Este trabalho não é afiliado
-nem endossado pela Chaosium.
+Traz só o necessário para a ficha e a mesa: atributos e derivados, perícias,
+níveis de sucesso, dados de bônus e penalidade, Sanidade, Sorte e fase de
+desenvolvimento, com textos escritos com palavras próprias. Nomes de magias,
+criaturas e lugares são citados como referência, como a política permite.
+Nenhuma arte, logo ou diagramação da Chaosium é usada.
 
-## Cyberpunk RED
+Aviso exigido pela política, exibido em `/licencas` e no rodapé de toda página
+de Call of Cthulhu (`src/components/ui/FanNotices.tsx`):
 
-Apenas os elementos mecânicos necessários ao preenchimento da ficha e à mesa,
-tirados do livro básico e do suplemento *Black Chrome*: STATs e derivados,
-papéis e suas habilidades, perícias, tabelas de criação, caminho de vida,
-armas, armaduras, ciberware (custo e perda de Humanidade), equipamento,
-ferimentos críticos, programas e Black ICE de NET e fichas de NPC. Nomes,
-números e fórmulas; **nenhuma prosa do livro**. Cada descrição em
-`src/lib/cyberpunk/` é uma **paráfrase curta escrita com palavras próprias**.
-Uso acadêmico, sem fins lucrativos.
+> This website uses trademarks and/or copyrights owned by Chaosium Inc/Moon Design
+> Publications LLC, which are used under Chaosium Inc’s Fan Material Policy. We are
+> expressly prohibited from charging you to use or access this content. This website
+> is not published, endorsed, or specifically approved by Chaosium Inc. For more
+> information about Chaosium Inc’s products, please visit www.chaosium.com.
 
-Cyberpunk e Cyberpunk RED são marcas registradas da R. Talsorian Games. Este
-trabalho não é afiliado nem endossado pela editora.
+Call of Cthulhu e Chaosium são marcas da Chaosium Inc.
+
+## Cyberpunk RED — conteúdo de fã
+
+A área de Cyberpunk RED segue a [Homebrew Content Policy da R. Talsorian Games](https://rtalsoriangames.com/homebrew-content-policy/)
+(atualizada em 22/03/2021), na parte de "Virtual Tabletops and Apps". Por isso:
+
+- é **gratuita para todos**, fora de qualquer plano pago; anúncio, patrocínio e
+  doação são permitidos desde que não atrapalhem o acesso;
+- preenche a ficha com os valores de armas, armaduras, ciberware, programas e
+  equipamento, e sorteia caminho de vida e tabelas, como a política permite;
+- traz só **resumos curtos** das regras, escritos com palavras próprias, nunca
+  o texto descritivo do livro;
+- **não traz fichas completas de NPCs, criaturas ou defesas**: os modelos de
+  ameaça do Mestre (`src/lib/cyberpunk/bestiary.ts`) são criações próprias, e o
+  Black ICE (`src/lib/cyberpunk/netrunning.ts`) aparece sem PER/VEL/ATQ/DEF/REZ;
+- não usa logo, arte, cores nem fontes da R. Talsorian.
+
+Aviso exigido pela política, exibido em `/licencas` e no rodapé de toda página
+de Cyberpunk RED (`src/components/ui/FanNotices.tsx`):
+
+> The Cyberpunk RED area of RPG Lab is unofficial content provided under the
+> Homebrew Content Policy of R. Talsorian Games and is not approved or endorsed
+> by RTG. This content references materials that are the property of
+> R. Talsorian Games and its licensees.
+
+Cyberpunk RED é marca da R. Talsorian Games; Cyberpunk é marca registrada da
+CD PROJEKT S.A.
 
 ## Star Wars: Além da Fronteira — autoral
 

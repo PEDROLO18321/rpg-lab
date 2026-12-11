@@ -8,7 +8,7 @@ const prisma  = new PrismaClient({ adapter });
 async function main() {
   await prisma.system.upsert({
     where:  { slug: "dnd" },
-    update: {},
+    update: { name: "5ª Edição (SRD)", version: "SRD 5.1" },
     create: { slug: "dnd", name: "5ª Edição (SRD)", version: "SRD 5.1", active: true },
   });
 

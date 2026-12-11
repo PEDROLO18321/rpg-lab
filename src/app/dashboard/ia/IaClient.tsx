@@ -11,6 +11,7 @@ import type { PlaySystem } from "@/components/play/theme";
 import { IA_FOCOS, IA_MODES, montaPrimeiraMensagem, montaSistema, rolaDado, type IaMode } from "@/lib/ia/prompts";
 import { IA_PROVIDERS, chamaIa, type IaMensagem, type IaProvider } from "@/lib/ia/providers";
 import { Markdown } from "./Markdown";
+import { FanFooterFor } from "@/components/ui/FanNotices";
 import "./ia.css";
 import "./ia-v2.css";
 
@@ -384,6 +385,7 @@ export function IaClient() {
           )}
         </section>
       </div>
+      <FanFooterFor system={system} />
     </main>
   );
 }

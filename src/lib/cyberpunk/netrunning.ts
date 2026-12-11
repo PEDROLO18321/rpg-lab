@@ -39,35 +39,34 @@ export const PROGRAMS: ProgramDef[] = [
   P("vrizzbolt", "Vrizzbolt", "antiPersonnel", 1, 0, 0, 50, "1d6 de dano cerebral; -1 Ação de NET no turno seguinte (mínimo 2)."),
 ];
 
+// Black ICE: só nome, tipo, custo e um resumo do efeito. Os números de combate
+// (PER, VEL, ATQ, DEF, REZ) ficam de fora de propósito: a Homebrew Content
+// Policy da R. Talsorian proíbe, em apps, fichas completas de defesas e
+// ameaças "in any form". O jogador consulta o livro básico.
 export interface BlackIceDef {
   key: string;
   name: string;
   cls: "antiPersonnel" | "antiProgram";
-  per: number;
-  spd: number;
-  atk: number;
-  def: number;
-  rez: number;
   cost: number;
   effect: string;
 }
 
-const B = (key: string, name: string, cls: BlackIceDef["cls"], per: number, spd: number, atk: number, def: number, rez: number, cost: number, effect: string): BlackIceDef =>
-  ({ key, name, cls, per, spd, atk, def, rez, cost, effect });
+const B = (key: string, name: string, cls: BlackIceDef["cls"], cost: number, effect: string): BlackIceDef =>
+  ({ key, name, cls, cost, effect });
 
 export const BLACK_ICE: BlackIceDef[] = [
-  B("asp", "Asp", "antiPersonnel", 4, 6, 2, 2, 15, 100, "Destrói um programa aleatório do deck inimigo."),
-  B("giant", "Giant", "antiPersonnel", 2, 2, 8, 4, 25, 1000, "3d6 de dano cerebral e saída insegura forçada."),
-  B("hellhound", "Hellhound", "antiPersonnel", 6, 6, 6, 2, 20, 500, "2d6 de dano cerebral e fogo (2 HP por turno)."),
-  B("kraken", "Kraken", "antiPersonnel", 6, 2, 8, 4, 30, 1000, "3d6 cerebral; impede descer ou sair com segurança até o fim do turno seguinte."),
-  B("liche", "Liche", "antiPersonnel", 8, 2, 6, 2, 25, 500, "INT, REF e DES -1d6 por 1 hora."),
-  B("raven", "Raven", "antiPersonnel", 6, 4, 4, 2, 15, 50, "Desintegra um Defensor aleatório e causa 1d6 cerebral."),
-  B("scorpion", "Scorpion", "antiPersonnel", 2, 6, 2, 2, 15, 100, "MOVIMENTO -1d6 por 1 hora."),
-  B("skunk", "Skunk", "antiPersonnel", 2, 4, 4, 2, 10, 500, "-2 em testes de Slide até ser desintegrado; acumula."),
-  B("wisp", "Wisp", "antiPersonnel", 4, 4, 4, 2, 15, 50, "1d6 cerebral e -1 Ação de NET no turno seguinte (mínimo 2)."),
-  B("dragon", "Dragon", "antiProgram", 6, 4, 6, 6, 30, 1000, "6d6 em um programa; se desintegrar, destrói."),
-  B("killer", "Killer", "antiProgram", 4, 8, 6, 2, 20, 500, "4d6 em um programa; se desintegrar, destrói."),
-  B("sabertooth", "Sabertooth", "antiProgram", 8, 6, 6, 2, 25, 1000, "6d6 em um programa; se desintegrar, destrói."),
+  B("asp", "Asp", "antiPersonnel", 100, "Destrói um programa aleatório do deck inimigo."),
+  B("giant", "Giant", "antiPersonnel", 1000, "3d6 de dano cerebral e saída insegura forçada."),
+  B("hellhound", "Hellhound", "antiPersonnel", 500, "2d6 de dano cerebral e fogo (2 HP por turno)."),
+  B("kraken", "Kraken", "antiPersonnel", 1000, "3d6 cerebral; impede descer ou sair com segurança até o fim do turno seguinte."),
+  B("liche", "Liche", "antiPersonnel", 500, "INT, REF e DES -1d6 por 1 hora."),
+  B("raven", "Raven", "antiPersonnel", 50, "Desintegra um Defensor aleatório e causa 1d6 cerebral."),
+  B("scorpion", "Scorpion", "antiPersonnel", 100, "MOVIMENTO -1d6 por 1 hora."),
+  B("skunk", "Skunk", "antiPersonnel", 500, "-2 em testes de Slide até ser desintegrado; acumula."),
+  B("wisp", "Wisp", "antiPersonnel", 50, "1d6 cerebral e -1 Ação de NET no turno seguinte (mínimo 2)."),
+  B("dragon", "Dragon", "antiProgram", 1000, "6d6 em um programa; se desintegrar, destrói."),
+  B("killer", "Killer", "antiProgram", 500, "4d6 em um programa; se desintegrar, destrói."),
+  B("sabertooth", "Sabertooth", "antiProgram", 1000, "6d6 em um programa; se desintegrar, destrói."),
 ];
 
 export const CYBERDECK_HARDWARE = [

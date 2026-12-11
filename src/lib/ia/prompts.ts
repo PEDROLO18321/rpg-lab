@@ -22,7 +22,7 @@ export const IA_SYSTEMS: Record<PlaySystem, { name: string; regras: string }> = 
   },
   cthulhu: {
     name: "Call of Cthulhu 7ª edição",
-    regras: "Teste = d100 igual ou abaixo da perícia; sucesso normal, difícil (½) e extremo (⅕). Sanidade cai diante do Mito. Investigadores frágeis: horror e investigação, não combate.",
+    regras: "Teste = d100 igual ou abaixo da perícia; sucesso normal, difícil (½) e extremo (⅕). Sanidade cai diante do Mito. Investigadores frágeis: horror e investigação, não combate. Não copie texto dos livros da Chaosium nem as estatísticas oficiais de criaturas: descreva com palavras próprias e crie ameaças originais.",
   },
   ordem: {
     name: "Ordem Paranormal RPG",
@@ -34,7 +34,7 @@ export const IA_SYSTEMS: Record<PlaySystem, { name: string; regras: string }> = 
   },
   cyberpunk: {
     name: "Cyberpunk RED",
-    regras: "Night City, 2045. Teste = d10 + STAT + perícia contra DV (com 10 explodindo e 1 implodindo). Papéis como Solo, Netrunner, Techie, Fixer; ciberware custa Humanidade. Combate letal.",
+    regras: "Night City, 2045. Teste = d10 + STAT + perícia contra DV (com 10 explodindo e 1 implodindo). Papéis como Solo, Netrunner, Techie, Fixer; ciberware custa Humanidade. Combate letal. Não copie texto dos livros da R. Talsorian nem as fichas oficiais de NPCs, criaturas ou Black ICE: crie ameaças originais.",
   },
   starwars: {
     name: "Star Wars: Além da Fronteira (sistema autoral)",

@@ -89,10 +89,11 @@ export function NetrunningTab({ sh, patch, roll }: TabProps) {
 
   const right = (
     <SheetSection title="Black ICE (referência)">
+      <p style={{ fontSize: "0.72rem", color: CP.textMuted, lineHeight: 1.5 }}>PER, VEL, ATQ, DEF e REZ de cada Black ICE estão no livro básico.</p>
       {BLACK_ICE.map((b) => (
         <div key={b.key} style={{ padding: "9px 11px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)" }}>
           <p style={{ fontWeight: 700, color: CP.neon }}>{b.name} <span style={{ fontWeight: 400, fontSize: "0.68rem", color: CP.textSubtle }}>{b.cls === "antiPersonnel" ? "anti-pessoal" : "anti-programa"}</span></p>
-          <p style={{ fontSize: "0.7rem", color: CP.textMuted }}>PER {b.per} · VEL {b.spd} · ATQ {b.atk} · DEF {b.def} · REZ {b.rez}</p>
+          <p style={{ fontSize: "0.7rem", color: CP.textMuted }}>{b.cost} eb</p>
           <p style={{ fontSize: "0.74rem", color: "var(--text-muted)", lineHeight: 1.5, marginTop: 2 }}>{b.effect}</p>
         </div>
       ))}

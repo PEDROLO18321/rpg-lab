@@ -9,6 +9,11 @@ describe("Mestre IA — prompts", () => {
     for (const m of IA_MODES) expect(IA_FOCOS[m.id].length).toBeGreaterThan(0);
   });
 
+  it("Cthulhu e Cyberpunk (conteúdo de fã) mandam não copiar os livros", () => {
+    expect(IA_SYSTEMS.cthulhu.regras).toContain("Não copie texto dos livros da Chaosium");
+    expect(IA_SYSTEMS.cyberpunk.regras).toContain("fichas oficiais de NPCs");
+  });
+
   it("a instrução de sistema traz o sistema escolhido e as regras de conduta", () => {
     const s = montaSistema({ mode: "campanha", system: "cyberpunk" });
     expect(s).toContain("Cyberpunk RED");

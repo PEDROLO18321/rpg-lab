@@ -11,3 +11,4 @@
 .lic-list li:last-child { border-bottom: none; }
 .lic-list__name { color: var(--text); font-weight: 600; }
 .lic-list__lic { color: var(--text-muted); }
+.lic-card__title { scroll-margin-top: 96px; }

@@ -1859,7 +1859,7 @@ export const MONSTROS_PARTE_3: Monster[] = [
     ],
   },
   {
-    id: "inumano", name: "Inumano", srdName: "Wight", type: "Morto-vivo", size: "Médio", alignment: "Neutro e mau",
+    id: "inumano", name: "Wight", srdName: "Wight", type: "Morto-vivo", size: "Médio", alignment: "Neutro e mau",
     ac: 14, hp: 45, cr: "3", xp: 700, speed: "9 m",
     str: 15, dex: 14, con: 16, int: 10, wis: 13, cha: 15,
     skills: "Percepção +3, Furtividade +4",
@@ -1869,13 +1869,13 @@ export const MONSTROS_PARTE_3: Monster[] = [
     languages: "Os idiomas de quando era vivo",
     traits: [
       { name: "Sensibilidade à Luz do Sol",
-        description: "Sob a luz do sol, o inumano tem desvantagem nas jogadas de ataque e nos testes de Sabedoria (Percepção) que usam a visão." },
+        description: "Sob a luz do sol, o wight tem desvantagem nas jogadas de ataque e nos testes de Sabedoria (Percepção) que usam a visão." },
     ],
     actions: [
       { name: "Ataques Múltiplos",
-        description: "O inumano faz dois ataques de espada longa ou dois de arco longo. Pode trocar um dos ataques de espada longa por Drenar Vida." },
+        description: "O wight faz dois ataques de espada longa ou dois de arco longo. Pode trocar um dos ataques de espada longa por Drenar Vida." },
       { name: "Drenar Vida",
-        description: "Corpo a corpo: +4 para acertar, alcance 1,5 m, uma criatura. Dano: 5 (1d6 + 2) necrótico. O alvo faz um teste de resistência de Constituição CD 13; se falhar, seu máximo de pontos de vida cai em valor igual ao dano sofrido. A redução dura até ele terminar um descanso longo, e o alvo morre se o máximo chegar a 0. Um humanoide morto por esse ataque se levanta 24 horas depois como zumbi sob o controle do inumano, a menos que seja trazido de volta à vida ou que o corpo seja destruído. O inumano controla no máximo doze zumbis ao mesmo tempo." },
+        description: "Corpo a corpo: +4 para acertar, alcance 1,5 m, uma criatura. Dano: 5 (1d6 + 2) necrótico. O alvo faz um teste de resistência de Constituição CD 13; se falhar, seu máximo de pontos de vida cai em valor igual ao dano sofrido. A redução dura até ele terminar um descanso longo, e o alvo morre se o máximo chegar a 0. Um humanoide morto por esse ataque se levanta 24 horas depois como zumbi sob o controle do wight, a menos que seja trazido de volta à vida ou que o corpo seja destruído. O wight controla no máximo doze zumbis ao mesmo tempo." },
       { name: "Espada Longa",
         description: "Corpo a corpo: +4 para acertar, alcance 1,5 m, um alvo. Dano: 6 (1d8 + 2) cortante, ou 7 (1d10 + 2) cortante se empunhada com as duas mãos." },
       { name: "Arco Longo",

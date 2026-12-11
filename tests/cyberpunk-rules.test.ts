@@ -577,36 +577,40 @@ describe("Cyberpunk RED — netrunning", () => {
     expect(INTERFACE_ABILITIES).toHaveLength(9);
   });
 
-  it("valores do livro: Hellhound e Sword", () => {
-    expect(BLACK_ICE.find((b) => b.key === "hellhound")).toMatchObject({ per: 6, spd: 6, atk: 6, def: 2, rez: 20 });
+  it("Black ICE sem ficha de combate (política da RTG) e Sword com valores de programa", () => {
+    for (const b of BLACK_ICE) expect(Object.keys(b).sort(), b.key).toEqual(["cls", "cost", "effect", "key", "name"]);
     expect(PROGRAMS.find((p) => p.key === "sword")).toMatchObject({ atk: 1, rez: 0, cost: 50 });
   });
 });
 
-describe("Cyberpunk RED — bestiário", () => {
-  it("10 fichas com chaves únicas", () => {
-    expect(BESTIARY).toHaveLength(10);
-    expect(new Set(BESTIARY.map((b) => b.key)).size).toBe(10);
+describe("Cyberpunk RED — modelos de ameaça", () => {
+  it("8 modelos originais com chaves únicas, 2 por nível de ameaça", () => {
+    expect(BESTIARY).toHaveLength(8);
+    expect(new Set(BESTIARY.map((b) => b.key)).size).toBe(8);
+    for (const t of ["mook", "lieutenant", "miniboss", "boss"] as const) {
+      expect(BESTIARY.filter((b) => b.tier === t), t).toHaveLength(2);
+    }
   });
 
-  it("limiar de Gravemente Ferido = metade do HP impresso e salvaguarda = CORPO", () => {
+  it("PV pela fórmula de personagem; limiar = metade e salvaguarda = CORPO", () => {
     for (const b of BESTIARY) {
+      expect(b.hp, b.key).toBe(hpMax(b.stats.body, b.stats.will));
       expect(b.seriousThreshold, b.key).toBe(seriousThreshold(b.hp));
       expect(b.deathSave, b.key).toBe(b.stats.body);
     }
   });
 
-  it("perícias do bestiário existem em SKILLS e o netrunner só leva programas conhecidos", () => {
+  it("perícias existem em SKILLS e o netrunner só leva programas conhecidos", () => {
     for (const b of BESTIARY) {
       for (const k of Object.keys(b.skillBases)) expect(SKILLS_MAP[skillBaseKey(k)], `${b.key}: ${k}`).toBeDefined();
     }
-    const nr = BESTIARY.find((b) => b.key === "netrunnerNpc")!;
+    const nr = BESTIARY.find((b) => b.key === "netrunnerHostil")!;
     for (const p of nr.programs!) expect(PROGRAMS.some((x) => x.key === p), p).toBe(true);
   });
 
-  it("base de perícia impressa = atributo + nível plausível (Guarda-costas: Pistola 10 = REF 6 + 4)", () => {
-    const g = BESTIARY.find((b) => b.key === "bodyguard")!;
-    expect(g.skillBases.handgun - g.stats.ref).toBe(4);
+  it("base de perícia = atributo + nível (Segurança particular: Pistola 11 = REF 6 + 5)", () => {
+    const g = BESTIARY.find((b) => b.key === "segurancaParticular")!;
+    expect(g.skillBases.handgun).toBe(11);
   });
 });
 

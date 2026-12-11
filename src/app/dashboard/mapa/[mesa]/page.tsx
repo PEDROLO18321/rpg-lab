@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { DashboardNav } from "@/components/dashboard/DashboardNav";
 import { TableClient } from "@/components/map/TableClient";
+import { FanFooterFor } from "@/components/ui/FanNotices";
 import { PLAY_THEME } from "@/components/play/theme";
 import { getTable } from "@/lib/map/service";
 
@@ -21,6 +22,7 @@ export default async function MesaPage({ params }: { params: Promise<{ mesa: str
         accentColor={table.system ? PLAY_THEME[table.system].accent : undefined}
       />
       <TableClient key={table.id} table={table} />
+      <FanFooterFor system={table.system} compact />
     </div>
   );
 }

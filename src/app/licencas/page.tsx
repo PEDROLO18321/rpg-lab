@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PublicBar } from "@/components/ui/PublicBar";
 import { SiteFooter } from "@/components/ui/SiteFooter";
+import { ChaosiumFanNotice, RtgHomebrewNotice } from "@/components/ui/FanNotices";
 import "./licencas.css";
 
 export const metadata = {
@@ -38,6 +39,37 @@ const CONTEUDO: { id: string; title: string; body: ReactNode }[] = [
         <SrdAttribution />
         <p>O conteúdo de regras da 5ª Edição foi traduzido e adaptado do original em inglês pelo RPG Lab.</p>
         <p>Compatível com a 5ª edição.</p>
+      </>
+    ),
+  },
+  {
+    id: "call-of-cthulhu",
+    title: "Call of Cthulhu (conteúdo de fã)",
+    body: (
+      <>
+        <ChaosiumFanNotice className="lic-quote" />
+        <p>
+          A área de Call of Cthulhu é um projeto de fã, gratuito para todos e fora de qualquer plano pago. Ela
+          traz só o necessário para a ficha e a mesa — atributos, perícias, Sanidade, Sorte e afins —, com
+          textos escritos pelo RPG Lab. Para jogar, use os livros da Chaosium.
+        </p>
+        <p>Call of Cthulhu e Chaosium são marcas da Chaosium Inc.</p>
+      </>
+    ),
+  },
+  {
+    id: "cyberpunk-red",
+    title: "Cyberpunk RED (conteúdo de fã)",
+    body: (
+      <>
+        <RtgHomebrewNotice className="lic-quote" />
+        <p>
+          A área de Cyberpunk RED é conteúdo de fã, gratuita para todos e fora de qualquer plano pago, feita sob a
+          Homebrew Content Policy da R. Talsorian Games. Ela preenche a ficha com os valores de armas, armaduras,
+          ciberware e equipamento e traz só resumos curtos das regras, escritos pelo RPG Lab. Os modelos de
+          ameaça do Mestre são criações nossas; as fichas oficiais de NPCs e de Black ICE ficam no livro básico.
+        </p>
+        <p>Cyberpunk RED é marca da R. Talsorian Games; Cyberpunk é marca registrada da CD PROJEKT S.A.</p>
       </>
     ),
   },

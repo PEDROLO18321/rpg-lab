@@ -34,7 +34,7 @@ export function CyberpunkBestiary({ api }: { api: CyberpunkApi }) {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-      <SectionTitle eyebrow="Bestiário" title="Capangas e chefes" desc="Fichas rápidas: as perícias já mostram atributo + nível, é só somar 1d10." />
+      <SectionTitle eyebrow="Bestiário" title="Capangas e chefes" desc="Modelos de ameaça criados pelo RPG Lab: as perícias já mostram atributo + nível, é só somar 1d10. As fichas oficiais de NPCs estão no livro básico." />
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <input aria-label="Buscar" value={q} placeholder="Buscar…" onChange={(e) => setQ(e.target.value)} style={{ ...inputStyle, flex: "1 1 180px", width: "auto" }} />
         {(["todos", "mook", "lieutenant", "miniboss", "boss"] as const).map((t) => (

@@ -30,15 +30,15 @@ const SECTIONS: Section[] = [
       {
         heading: "Exemplos de Custo de SAN (perda normal/desastre)",
         rows: [
-          { term: "0/1d2", text: "Encontrar de surpresa a carcaça de um animal mutilado." },
-          { term: "0/1d3", text: "Encontrar de surpresa um cadáver ou parte de um corpo." },
-          { term: "0/1d4", text: "Ver um fluxo de sangue num riacho." },
-          { term: "1/1d4+1", text: "Encontrar um cadáver humano horrivelmente mutilado." },
-          { term: "0/1d6", text: "Acordar preso em um caixão · Testemunhar morte violenta de um amigo · Ver um carniçal." },
-          { term: "1/1d6+1", text: "Encontrar alguém que você sabe estar morto." },
-          { term: "0/1d10", text: "Ser submetido a tortura severa." },
-          { term: "1/1d10", text: "Ver um cadáver se erguer da cova." },
-          { term: "2/2d10+1", text: "Ver uma cabeça decapitada gigante cair do céu." },
+          { term: "0/1d2", text: "Dar de cara com um bicho morto e retalhado." },
+          { term: "0/1d3", text: "Topar sem aviso com um corpo, ou com pedaços de um." },
+          { term: "0/1d4", text: "Ver a água de um córrego correr vermelha." },
+          { term: "1/1d4+1", text: "Achar uma pessoa morta e brutalmente desfigurada." },
+          { term: "0/1d6", text: "Despertar trancado num caixão · Ver um amigo morrer de forma violenta · Ver um carniçal." },
+          { term: "1/1d6+1", text: "Cruzar com alguém que você tem certeza de que já morreu." },
+          { term: "0/1d10", text: "Passar por uma sessão de tortura brutal." },
+          { term: "1/1d10", text: "Ver um morto sair da própria sepultura." },
+          { term: "2/2d10+1", text: "Ver uma cabeça colossal, decepada, despencar do céu." },
           { term: "1d10/1d100", text: "Ver o Grande Cthulhu." },
         ],
       },
@@ -53,7 +53,7 @@ const SECTIONS: Section[] = [
       {
         rows: [
           { term: "Teste Forçado", text: "Jogador arrisca falhar de novo por um resultado melhor. Se falhar o teste forçado, o Guardião tem liberdade total sobre a consequência (dano, perda de SAN, item, isolamento…)." },
-          { term: "Ferimento Grave", text: "Dano de uma vez ≥ metade do PV máximo. Teste de Constituição (Sorte) ou cai; role recuperação." },
+          { term: "Ferimento Grave", text: "Dano de uma vez ≥ metade do PV máximo. Teste de CON ou cai inconsciente; a recuperação passa a exigir teste." },
           { term: "Morrendo", text: "PV chega a 0 após ferimento grave. Primeiros socorros estabilizam; senão, teste de CON por rodada." },
           { term: "Ação de Combate Involuntária", text: "Se um teste de Sanidade falha durante o combate, o Guardião pode decidir a ação da rodada (atacar aleatoriamente, apertar o gatilho, se esconder…)." },
         ],

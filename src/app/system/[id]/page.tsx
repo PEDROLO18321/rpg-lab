@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { PublicBar } from "@/components/ui/PublicBar";
 import { GuideBackdrop } from "@/components/three/GuideBackdrop";
 import { SiteFooter } from "@/components/ui/SiteFooter";
+import { FanFooterFor } from "@/components/ui/FanNotices";
 import { SYSTEM_ART } from "@/components/ui/systemArt";
 import { systemVars } from "@/components/ui/systemTheme";
 
@@ -139,6 +140,12 @@ const SYSTEMS: Record<string, SystemData> = {
             "Call of Cthulhu oferece algo raro em jogos: consequências reais. Personagens morrem. Personagens enlouquecem. Vitórias são parciais e têm custo. Isso cria tensão genuína que outros sistemas raramente alcançam.\n\nPara grupos que gostam de narrativa, investigação e roleplay — mais do que combate e progressão de poder — CoC é insubstituível. Não há nível 20. Não há poderes que transformem seu investigador em um semideus. Há apenas pessoas tentando entender um mundo que não foi feito para ser entendido.\n\nA 7ª Edição é considerada a mais acessível da história do sistema, com regras simplificadas e apoio visual extenso. E o catálogo de aventuras publicadas é imenso: desde mistérios em uma sessão até campanhas de um ano como Horror em Dunwich ou Masks of Nyarlathotep.\n\nNo RPG Lab, a ficha digital de Call of Cthulhu cuida das perícias percentuais, cálculos de Sanidade, Sorte e Pontos de Vida — para que você pense apenas em como seu investigador vai sobreviver à próxima sessão.",
           highlight:
             "Call of Cthulhu está entre os RPGs de mesa mais vendidos da história.",
+        },
+        {
+          title: "Conteúdo de fã e licença",
+          body:
+            "A área de Call of Cthulhu do RPG Lab é um projeto de fã, gratuito para todos e fora de qualquer plano pago, feito sob a Fan Material Policy da Chaosium. Ela não é publicada, endossada nem aprovada pela Chaosium Inc.\n\nA ficha e as ferramentas trazem só o necessário para jogar, com textos próprios. As regras completas estão nos livros da Chaosium. Call of Cthulhu e Chaosium são marcas da Chaosium Inc.",
+          link: { href: "/licencas#call-of-cthulhu", label: "Ver o aviso completo da Chaosium" },
         },
       ],
     },
@@ -318,6 +325,12 @@ const SYSTEMS: Record<string, SystemData> = {
           title: "Por que jogar Cyberpunk RED?",
           body:
             "O sistema é rápido e letal, com combates tensos em que quem acerta primeiro costuma vencer, e recompensa planejamento, estilo e trabalho em equipe. Ele serve bem tanto para quem curte ação e tiroteios quanto para quem prefere intriga, investigação e drama pessoal.\n\nO RPG Lab cuida das contas — HP, armadura por local, perda de Humanidade, rolagens com d10 que explode e implode — para você se concentrar na história.",
+        },
+        {
+          title: "Conteúdo de fã e licença",
+          body:
+            "A área de Cyberpunk RED do RPG Lab é conteúdo de fã, gratuita para todos e fora de qualquer plano pago, feita sob a Homebrew Content Policy da R. Talsorian Games. Ela não é aprovada nem endossada pela RTG.\n\nA ficha preenche os valores de armas, armaduras, ciberware e equipamento e traz só resumos curtos das regras. As regras completas, as fichas oficiais de NPCs e o Black ICE estão no livro básico. Cyberpunk RED é marca da R. Talsorian Games.",
+          link: { href: "/licencas#cyberpunk-red", label: "Ver o aviso completo da R. Talsorian" },
         },
       ],
     },
@@ -593,6 +606,7 @@ function WikiPage({ id, sys }: { id: PlaySystem; sys: SystemData }) {
             <Button href={sys.ctaHref} size="lg" iconRight="arrowRight">Criar personagem</Button>
           </div>
         </div>
+        <FanFooterFor system={id} />
       </main>
 
       <SiteFooter isAuthed={false} />

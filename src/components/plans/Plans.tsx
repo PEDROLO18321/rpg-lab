@@ -4,6 +4,9 @@ import { Icon } from "@/components/ui/Icon";
 import "./plans.css";
 
 // Só vitrine: nenhum limite é aplicado e nada é cobrado ainda.
+// Ao aplicar limites, NÃO contar fichas/campanhas de Call of Cthulhu nem de
+// Cyberpunk RED: são conteúdo de fã (Fan Material Policy da Chaosium, Homebrew
+// Content Policy da R. Talsorian) e não podem ser cobradas.
 
 type Face = [points: string, opacity: number];
 
@@ -104,7 +107,7 @@ export function Plans({ isAuthed, heading: Heading }: { isAuthed: boolean; headi
         <ul>{INCLUDED.map((t) => <li key={t}><Icon name="check" size={16} />{t}</li>)}</ul>
       </div>
       <p className="plans-note">
-        As quantidades valem para a conta toda, somando os seis sistemas. As assinaturas ainda não abriram: por enquanto, o uso é livre e sem limites.
+        As quantidades valem para a conta toda, somando os sistemas. Call of Cthulhu e Cyberpunk RED ficam de fora: são conteúdo de fã, gratuitos e sem limite em qualquer plano. As assinaturas ainda não abriram: por enquanto, o uso é livre e sem limites.
       </p>
     </>
   );
