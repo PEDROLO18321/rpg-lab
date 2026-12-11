@@ -1,0 +1,27 @@
+# Só o necessário para o build entra no contexto do Docker. Segredos (.env) e
+# livros de regra (basement/) nunca vão para a imagem.
+.git
+.github
+.next
+.vercel
+.claude
+.agents
+node_modules
+generated
+src/generated
+basement
+StarWars-Teste
+test-results
+playwright-report
+coverage
+tests
+tests-responsivo
+deploy
+docs
+*.tgz
+*.tsbuildinfo
+eslint-a11y.json
+explicacao.md
+.env
+.env.*
+npm-debug.log*

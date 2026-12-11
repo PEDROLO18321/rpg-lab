@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Gera .next/standalone: servidor mínimo + só os node_modules usados. É o que
+  // vai na imagem Docker da AWS; a Vercel ignora a opção.
+  output: "standalone",
   serverExternalPackages: ["@prisma/client", "@prisma/adapter-pg", "bcryptjs"],
   experimental: {
     optimizePackageImports: ["lucide-react", "@react-three/fiber", "@react-three/drei"],

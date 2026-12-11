@@ -1,0 +1,439 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  RPG Lab em produção na AWS: EC2 (Docker + Caddy com HTTPS) e RDS Postgres numa
+  VPC própria, imagens no ECR, logs no CloudWatch e deploy pelo GitHub Actions
+  via OIDC + SSM (sem chave de acesso e sem SSH). Ver docs/DEPLOY-AWS.md.
+
+Parameters:
+  GitHubRepo:
+    Type: String
+    Default: PEDROLO18321/rpg-lab
+    Description: Repositório (dono/nome) autorizado a fazer deploy.
+  GitHubBranch:
+    Type: String
+    Default: master
+  CreateGitHubOidcProvider:
+    Type: String
+    AllowedValues: ["true", "false"]
+    Default: "true"
+    Description: '"false" se a conta já tem o provedor token.actions.githubusercontent.com.'
+  DomainName:
+    Type: String
+    Default: ""
+    Description: >-
+      Domínio próprio já apontado (registro A) para o IP de saída "PublicIp".
+      Vazio = usa <ip>.sslip.io, que funciona sem comprar domínio.
+  InstanceType:
+    Type: String
+    Default: t3.micro
+    AllowedValues: [t3.micro, t3.small, t3.medium]
+    Description: t3.micro entra no free tier. x86, mesma arquitetura da imagem.
+  DBInstanceClass:
+    Type: String
+    Default: db.t4g.micro
+    AllowedValues: [db.t4g.micro, db.t4g.small, db.t3.micro]
+  PostgresVersion:
+    Type: String
+    Default: "18"
+    Description: Mesma versão principal do Neon, para o pg_dump/pg_restore.
+  DBAllocatedStorage:
+    Type: Number
+    Default: 20
+    MinValue: 20
+    MaxValue: 100
+  DBBackupRetentionDays:
+    Type: Number
+    Default: 1
+    MinValue: 1
+    MaxValue: 35
+    Description: Contas no free tier aceitam pouco; suba para 7 quando puder.
+  AppParamPrefix:
+    Type: String
+    Default: /rpg-lab/prod
+    AllowedPattern: "^/[A-Za-z0-9_./-]*[A-Za-z0-9_-]$"
+    Description: Caminho (sem barra no fim) no Parameter Store dos segredos do app (AUTH_SECRET etc.).
+  LatestAmiId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+
+Conditions:
+  CreateOidc: !Equals [!Ref CreateGitHubOidcProvider, "true"]
+  HasDomain: !Not [!Equals [!Ref DomainName, ""]]
+
+Resources:
+  # ─── Rede ──────────────────────────────────────────────────────────────────
+  # Subnet pública só para a EC2; o RDS fica em subnets privadas, sem rota para
+  # a internet. Sem NAT Gateway (custaria ~US$35/mês e o RDS não precisa).
+  Vpc:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.20.0.0/16
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags: [{ Key: Name, Value: rpg-lab }]
+
+  InternetGateway:
+    Type: AWS::EC2::InternetGateway
+    Properties:
+      Tags: [{ Key: Name, Value: rpg-lab }]
+
+  GatewayAttachment:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: !Ref Vpc
+      InternetGatewayId: !Ref InternetGateway
+
+  PublicSubnet:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.20.0.0/24
+      AvailabilityZone: !Select [0, !GetAZs ""]
+      # IP público já no boot (o user-data baixa pacotes); o EIP o substitui logo depois.
+      MapPublicIpOnLaunch: true
+      Tags: [{ Key: Name, Value: rpg-lab-public }]
+
+  PrivateSubnetA:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.20.10.0/24
+      AvailabilityZone: !Select [0, !GetAZs ""]
+      Tags: [{ Key: Name, Value: rpg-lab-db-a }]
+
+  PrivateSubnetB:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Vpc
+      CidrBlock: 10.20.11.0/24
+      AvailabilityZone: !Select [1, !GetAZs ""]
+      Tags: [{ Key: Name, Value: rpg-lab-db-b }]
+
+  PublicRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref Vpc
+      Tags: [{ Key: Name, Value: rpg-lab-public }]
+
+  PublicRoute:
+    Type: AWS::EC2::Route
+    DependsOn: GatewayAttachment
+    Properties:
+      RouteTableId: !Ref PublicRouteTable
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref InternetGateway
+
+  PublicSubnetRoute:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      SubnetId: !Ref PublicSubnet
+      RouteTableId: !Ref PublicRouteTable
+
+  AppSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: RPG Lab - HTTP/HTTPS publico (sem SSH; acesso por Session Manager)
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - { IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 0.0.0.0/0, Description: HTTP (redireciona para HTTPS e valida o certificado) }
+        - { IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0, Description: HTTPS }
+        - { IpProtocol: udp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0, Description: HTTP/3 }
+      Tags: [{ Key: Name, Value: rpg-lab-app }]
+
+  DbSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: RPG Lab - Postgres so a partir da EC2
+      VpcId: !Ref Vpc
+      SecurityGroupIngress:
+        - { IpProtocol: tcp, FromPort: 5432, ToPort: 5432, SourceSecurityGroupId: !Ref AppSecurityGroup, Description: App }
+      Tags: [{ Key: Name, Value: rpg-lab-db }]
+
+  # ─── Banco ─────────────────────────────────────────────────────────────────
+  DbSubnetGroup:
+    Type: AWS::RDS::DBSubnetGroup
+    Properties:
+      DBSubnetGroupDescription: RPG Lab - subnets privadas
+      SubnetIds: [!Ref PrivateSubnetA, !Ref PrivateSubnetB]
+
+  Database:
+    Type: AWS::RDS::DBInstance
+    # Apagar a stack não apaga os dados: fica um snapshot final.
+    DeletionPolicy: Snapshot
+    UpdateReplacePolicy: Snapshot
+    Properties:
+      DBInstanceIdentifier: rpg-lab
+      Engine: postgres
+      EngineVersion: !Ref PostgresVersion
+      DBInstanceClass: !Ref DBInstanceClass
+      AllocatedStorage: !Ref DBAllocatedStorage
+      StorageType: gp3
+      StorageEncrypted: true
+      DBName: rpglab
+      MasterUsername: rpglab
+      # Senha gerada e guardada pela AWS no Secrets Manager; ninguém digita.
+      ManageMasterUserPassword: true
+      DBSubnetGroupName: !Ref DbSubnetGroup
+      VPCSecurityGroups: [!Ref DbSecurityGroup]
+      PubliclyAccessible: false
+      MultiAZ: false
+      BackupRetentionPeriod: !Ref DBBackupRetentionDays
+      PreferredBackupWindow: "06:00-06:30"
+      PreferredMaintenanceWindow: "sun:07:00-sun:07:30"
+      AutoMinorVersionUpgrade: true
+      DeletionProtection: true
+      CopyTagsToSnapshot: true
+
+  # ─── Imagens, arquivos de deploy, logs ─────────────────────────────────────
+  Repository:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: rpg-lab
+      ImageScanningConfiguration: { ScanOnPush: true }
+      ImageTagMutability: MUTABLE
+      LifecyclePolicy:
+        LifecyclePolicyText: |
+          {"rules":[{"rulePriority":1,"description":"guarda as 20 imagens mais novas",
+            "selection":{"tagStatus":"any","countType":"imageCountMoreThan","countNumber":20},
+            "action":{"type":"expire"}}]}
+
+  DeployBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub rpg-lab-deploy-${AWS::AccountId}-${AWS::Region}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      OwnershipControls:
+        Rules: [{ ObjectOwnership: BucketOwnerEnforced }]
+
+  # Lido a cada deploy (o user-data só roda no primeiro boot): trocar o
+  # DomainName da stack e fazer novo deploy basta para mudar o endereço.
+  SiteAddressParam:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: /rpg-lab/config/site-address
+      Type: String
+      Value: !If [HasDomain, !Ref DomainName, auto]
+      Description: Dominio do site, ou "auto" para <ip>.sslip.io
+
+  LogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /rpg-lab/app
+      RetentionInDays: 30
+
+  # ─── EC2 ───────────────────────────────────────────────────────────────────
+  InstanceRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: ec2.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        # Session Manager (terminal pelo console) e Run Command (deploy).
+        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+        - arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly
+      Policies:
+        - PolicyName: rpg-lab-runtime
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: secretsmanager:GetSecretValue
+                Resource: !GetAtt Database.MasterUserSecret.SecretArn
+              - Effect: Allow
+                Action: [ssm:GetParametersByPath, ssm:GetParameters, ssm:GetParameter]
+                Resource:
+                  - !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${AppParamPrefix}
+                  - !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${AppParamPrefix}/*
+                  - !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${SiteAddressParam}
+              - Effect: Allow
+                Action: kms:Decrypt
+                Resource: "*"
+                Condition:
+                  StringEquals:
+                    kms:ViaService:
+                      - !Sub ssm.${AWS::Region}.amazonaws.com
+                      - !Sub secretsmanager.${AWS::Region}.amazonaws.com
+              - Effect: Allow
+                Action: [s3:GetObject, s3:ListBucket]
+                Resource: [!GetAtt DeployBucket.Arn, !Sub "${DeployBucket.Arn}/*"]
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents, logs:DescribeLogStreams]
+                Resource: !Sub "${LogGroup.Arn}"
+
+  InstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles: [!Ref InstanceRole]
+
+  PublicIp:
+    Type: AWS::EC2::EIP
+    DependsOn: GatewayAttachment
+    Properties:
+      Domain: vpc
+      Tags: [{ Key: Name, Value: rpg-lab }]
+
+  Instance:
+    Type: AWS::EC2::Instance
+    DependsOn: PublicRoute
+    Properties:
+      ImageId: !Ref LatestAmiId
+      InstanceType: !Ref InstanceType
+      IamInstanceProfile: !Ref InstanceProfile
+      SubnetId: !Ref PublicSubnet
+      SecurityGroupIds: [!Ref AppSecurityGroup]
+      MetadataOptions:
+        HttpTokens: required
+        HttpEndpoint: enabled
+        HttpPutResponseHopLimit: 1
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs: { VolumeSize: 20, VolumeType: gp3, Encrypted: true, DeleteOnTermination: true }
+      Tags: [{ Key: Name, Value: rpg-lab }]
+      UserData:
+        Fn::Base64: !Sub
+          - |
+            #!/bin/bash
+            # Preparação única da máquina. O app em si chega pelo deploy (GitHub Actions).
+            set -euxo pipefail
+            # Repete: a rede pode piscar quando o EIP é associado no meio do boot.
+            for i in $(seq 1 30); do dnf install -y docker jq && break; sleep 10; done
+            systemctl enable --now docker
+            mkdir -p /usr/local/lib/docker/cli-plugins
+            curl -fsSL --retry 10 --retry-all-errors -o /usr/local/lib/docker/cli-plugins/docker-compose \
+              https://github.com/docker/compose/releases/latest/download/docker-compose-linux-x86_64
+            chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
+
+            # 2 GB de swap: a t3.micro tem 1 GB de RAM.
+            if [ ! -f /swapfile ]; then
+              dd if=/dev/zero of=/swapfile bs=1M count=2048
+              chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+              echo '/swapfile swap swap defaults 0 0' >> /etc/fstab
+            fi
+
+            mkdir -p /opt/rpg-lab/certs
+            chmod 700 /opt/rpg-lab
+            curl -fsSL --retry 10 --retry-all-errors -o /opt/rpg-lab/certs/rds-global-bundle.pem \
+              https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem
+            # Nada secreto aqui: só onde achar cada coisa.
+            cat > /opt/rpg-lab/stack.env <<'EOF'
+            AWS_REGION=${AWS::Region}
+            ECR_URI=${RepoUri}
+            DEPLOY_BUCKET=${DeployBucket}
+            DB_SECRET_ARN=${DbSecretArn}
+            DB_HOST=${DbHost}
+            DB_PORT=${DbPort}
+            DB_NAME=rpglab
+            PARAM_PREFIX=${AppParamPrefix}/
+            SITE_PARAM=${SiteAddressParam}
+            PUBLIC_IP=${PublicIp}
+            LOG_GROUP=${LogGroup}
+            EOF
+          - RepoUri: !GetAtt Repository.RepositoryUri
+            DbSecretArn: !GetAtt Database.MasterUserSecret.SecretArn
+            DbHost: !GetAtt Database.Endpoint.Address
+            DbPort: !GetAtt Database.Endpoint.Port
+
+  PublicIpAssociation:
+    Type: AWS::EC2::EIPAssociation
+    Properties:
+      AllocationId: !GetAtt PublicIp.AllocationId
+      InstanceId: !Ref Instance
+
+  # ─── GitHub Actions (OIDC: sem chave de acesso guardada no GitHub) ─────────
+  GitHubOidcProvider:
+    Type: AWS::IAM::OIDCProvider
+    Condition: CreateOidc
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList: [sts.amazonaws.com]
+
+  GitHubDeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: rpg-lab-github-deploy
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !If
+                - CreateOidc
+                - !Ref GitHubOidcProvider
+                - !Sub arn:aws:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                # Só a branch de produção deste repositório assume o papel.
+                token.actions.githubusercontent.com:sub: !Sub repo:${GitHubRepo}:ref:refs/heads/${GitHubBranch}
+      Policies:
+        - PolicyName: rpg-lab-deploy
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: ecr:GetAuthorizationToken
+                Resource: "*"
+              - Effect: Allow
+                Action:
+                  - ecr:BatchCheckLayerAvailability
+                  - ecr:BatchGetImage
+                  - ecr:GetDownloadUrlForLayer
+                  - ecr:InitiateLayerUpload
+                  - ecr:UploadLayerPart
+                  - ecr:CompleteLayerUpload
+                  - ecr:PutImage
+                Resource: !GetAtt Repository.Arn
+              - Effect: Allow
+                Action: [s3:PutObject, s3:DeleteObject, s3:ListBucket]
+                Resource: [!GetAtt DeployBucket.Arn, !Sub "${DeployBucket.Arn}/*"]
+              - Effect: Allow
+                Action: ssm:SendCommand
+                Resource:
+                  - !Sub arn:aws:ec2:${AWS::Region}:${AWS::AccountId}:instance/${Instance}
+                  - !Sub arn:aws:ssm:${AWS::Region}::document/AWS-RunShellScript
+              - Effect: Allow
+                Action: [ssm:GetCommandInvocation, ssm:ListCommandInvocations]
+                Resource: "*"
+              # O workflow lê as saídas desta stack (ECR, bucket, instância).
+              - Effect: Allow
+                Action: cloudformation:DescribeStacks
+                Resource: !Ref AWS::StackId
+
+Outputs:
+  SiteUrl:
+    Value: !If
+      - HasDomain
+      - !Sub https://${DomainName}
+      - !Sub
+        - https://${Dashed}.sslip.io
+        - Dashed: !Join ["-", !Split [".", !Ref PublicIp]]
+  PublicIp:
+    Description: IP fixo da EC2 (aponte o domínio para cá, se tiver um).
+    Value: !Ref PublicIp
+  InstanceId:
+    Value: !Ref Instance
+  EcrRepositoryUri:
+    Value: !GetAtt Repository.RepositoryUri
+  DeployBucketName:
+    Value: !Ref DeployBucket
+  GitHubDeployRoleArn:
+    Description: Vai na variável AWS_DEPLOY_ROLE_ARN do repositório no GitHub.
+    Value: !GetAtt GitHubDeployRole.Arn
+  DatabaseEndpoint:
+    Value: !GetAtt Database.Endpoint.Address
+  DatabaseSecretArn:
+    Value: !GetAtt Database.MasterUserSecret.SecretArn
+  LogGroupName:
+    Value: !Ref LogGroup

@@ -1,0 +1,65 @@
+# ─── Produção na EC2 ─────────────────────────────────────────────────────────
+# Roda em /opt/rpg-lab, chamado pelo deploy.sh. As variáveis ${...} vêm do
+# compose.env que o deploy.sh escreve (imagem, endereço, região). Segredos ficam
+# só em app.env / migrate.env (chmod 600), nunca neste arquivo.
+
+services:
+  app:
+    image: ${APP_IMAGE}
+    restart: unless-stopped
+    env_file: ./app.env
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+      # O NextAuth fica atrás do Caddy; ele confia no Host repassado.
+      AUTH_TRUST_HOST: "true"
+      # Certificado da AWS para o TLS com o RDS (sslmode=verify-full).
+      NODE_EXTRA_CA_CERTS: /certs/rds-global-bundle.pem
+    volumes:
+      - ./certs:/certs:ro
+    expose:
+      - "3000"
+    logging:
+      driver: awslogs
+      options:
+        awslogs-region: ${AWS_REGION}
+        awslogs-group: ${LOG_GROUP}
+        awslogs-stream: app
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Certificados HTTPS emitidos; perder isto força nova emissão.
+      - caddy_data:/data
+      - caddy_config:/config
+    logging:
+      driver: awslogs
+      options:
+        awslogs-region: ${AWS_REGION}
+        awslogs-group: ${LOG_GROUP}
+        awslogs-stream: caddy
+
+  # Só roda sob demanda: `docker compose run --rm migrate` (o deploy.sh faz).
+  migrate:
+    image: ${MIGRATE_IMAGE}
+    profiles: ["tools"]
+    env_file: ./migrate.env
+    environment:
+      NODE_EXTRA_CA_CERTS: /certs/rds-global-bundle.pem
+    volumes:
+      - ./certs:/certs:ro
+
+volumes:
+  caddy_data:
+  caddy_config:

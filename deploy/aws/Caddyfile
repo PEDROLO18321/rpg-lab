@@ -1,0 +1,8 @@
+# Caddy: HTTPS automático (Let's Encrypt) na frente do Next.
+# SITE_ADDRESS é o domínio — próprio, ou <ip>.sslip.io quando não há domínio.
+# Sem trusted_proxies, o Caddy descarta X-Forwarded-For vindo do cliente e põe
+# o IP real; o limite de tentativas (src/lib/rateLimit.ts) depende disso.
+{$SITE_ADDRESS} {
+	encode zstd gzip
+	reverse_proxy app:3000
+}
