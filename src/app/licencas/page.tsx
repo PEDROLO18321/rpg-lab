@@ -5,7 +5,7 @@ import { Card } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PublicBar } from "@/components/ui/PublicBar";
 import { SiteFooter } from "@/components/ui/SiteFooter";
-import { ChaosiumFanNotice, RtgHomebrewNotice } from "@/components/ui/FanNotices";
+import { ChaosiumFanNotice, OrdemLicenseNotice, RtgHomebrewNotice } from "@/components/ui/FanNotices";
 import "./licencas.css";
 
 export const metadata = {
@@ -70,6 +70,20 @@ const CONTEUDO: { id: string; title: string; body: ReactNode }[] = [
           ameaça do Mestre são criações nossas; as fichas oficiais de NPCs e de Black ICE ficam no livro básico.
         </p>
         <p>Cyberpunk RED é marca da R. Talsorian Games; Cyberpunk é marca registrada da CD PROJEKT S.A.</p>
+      </>
+    ),
+  },
+  {
+    id: "ordem-paranormal",
+    title: "Ordem Paranormal",
+    body: (
+      <>
+        <OrdemLicenseNotice className="lic-quote" />
+        <p>
+          A área de Ordem Paranormal usa as regras do jogo sob a Licença da Comunidade de Ordem Paranormal, sem
+          reproduzir textos nem imagens dos livros e sem personagens, lugares ou eventos do cânone. Não é um
+          produto oficial nem tem parceria, aprovação ou endosso do licenciante.
+        </p>
       </>
     ),
   },

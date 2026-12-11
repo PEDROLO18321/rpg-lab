@@ -122,7 +122,6 @@ export interface OrdemClass {
   // Perícias fixas (treinadas garantidas pela classe).
   fixedSkills: string[]; // ids; "luta|pontaria" = escolher uma
   proficiencies: string[];
-  famous: string[];
 }
 
 export const CLASSES: OrdemClass[] = [
@@ -137,7 +136,6 @@ export const CLASSES: OrdemClass[] = [
     skillBase: 1,
     fixedSkills: ["luta|pontaria", "fortitude|reflexos"],
     proficiencies: ["Armas simples", "Armas táticas", "Proteções leves"],
-    famous: ["Senhor Veríssimo", "Joui Jouki", "Gal", "Tristan Monteiro"],
   },
   {
     id: "especialista",
@@ -150,7 +148,6 @@ export const CLASSES: OrdemClass[] = [
     skillBase: 7,
     fixedSkills: [],
     proficiencies: ["Armas simples", "Proteções leves"],
-    famous: ["Aaron", "Arthur Cervero", "Elizabeth Webber", "Chizue Akechi"],
   },
   {
     id: "ocultista",
@@ -163,7 +160,6 @@ export const CLASSES: OrdemClass[] = [
     skillBase: 3,
     fixedSkills: ["ocultismo", "vontade"],
     proficiencies: ["Armas simples"],
-    famous: ["Agatha Volkomenn", "Dante", "Arnaldo Fritz", "Kian"],
   },
 ];
 

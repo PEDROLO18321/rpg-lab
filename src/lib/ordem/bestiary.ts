@@ -40,14 +40,14 @@ export const ORDEM_ALLIES: OrdemAlly[] = [
   {
     id: "acolito", name: "Acólito",
     concept: "Pessoa envolvida com o paranormal, com conhecimento suficiente para auxiliar em rituais.",
-    bonus: "+2 em testes de Ocultismo e você não precisa manipular componentes ritualísticos para conjurar rituais (o aliado faz isso).",
-    ability: "Conjuração Conjunta: ao conjurar um ritual, gaste 1 PE para aumentar a DT contra esse ritual em +2.",
+    bonus: "+2 em Ocultismo; o aliado cuida dos componentes ritualísticos, então você conjura sem manipulá-los.",
+    ability: "Conjuração Conjunta: 1 PE ao conjurar um ritual soma +2 à DT dele.",
   },
   {
     id: "faz-tudo", name: "Faz-Tudo",
-    concept: "Pessoa treinada em uma ou mais perícias, com bastante prática.",
-    bonus: "Escolha duas perícias (exceto Luta e Pontaria). Você é considerado treinado nelas.",
-    ability: "Dica Valiosa: gaste 1 PE para receber +1d6 em um teste de uma das perícias escolhidas.",
+    concept: "Alguém que domina uma ou mais perícias de tanto praticar.",
+    bonus: "Fica treinado em duas perícias à escolha (não valem Luta nem Pontaria).",
+    ability: "Dica Valiosa: 1 PE dá +1d6 num teste de uma dessas perícias.",
   },
   {
     id: "guerrilheiro", name: "Guerrilheiro",
@@ -59,7 +59,7 @@ export const ORDEM_ALLIES: OrdemAlly[] = [
     id: "socorrista", name: "Socorrista",
     concept: "Médico, enfermeiro ou indivíduo treinado em primeiros socorros e remédios.",
     bonus: "Você é considerado treinado em Medicina.",
-    ability: "Bolsa de Remédios: gaste 1 PE para recuperar 1d8+1 PV de si mesmo ou de um aliado adjacente.",
+    ability: "Bolsa de Remédios: 1 PE cura 1d8+1 PV em você ou num aliado adjacente.",
   },
 ];
 
@@ -153,14 +153,6 @@ export const BESTIARY: OrdemCreature[] = [
     abilities: "Agarrão (até 4 alvos). Instinto Aniquilador: ataca quem se mover >3m perto. Bater as Asas: 8d6 mental + atordoa em alcance longo. NEX imune (PP DT 45).",
     description: "A maior criatura já registrada — um apocalipse paranormal de mais de 10m. Inúmeros braços que brotam uns dos outros, espinhos, tentáculos e uma bocarra com dentes do tamanho de adultos.",
   },
-  {
-    name: "O Diabo", element: "Sangue", vd: "400", size: "Médio",
-    pp: "45", sanLoss: "10d8", pv: 1666, defense: 66, agi: 6, forc: 6, int: 6, pre: 6, vig: 6,
-    displacement: "18m", resistances: "Balístico, impacto e perfuração 20 (Imune a dano e efeitos de Sangue, atordoamento e paralisia)", vulnerabilities: "Morte",
-    attacks: ["Arma Sangrenta (corpo a corpo x2 / distância médio, +45, crítico x3): 2d10+50 Sangue", "Chifre do Diabo (corpo a corpo, +45, crítico x3): 2d8+50 Sangue", "Explodir em Sangue (2x/turno): 10d6 Sangue"],
-    abilities: "Senhor do Sangue: invoca criaturas de Sangue de até 400 VD total. Pacto: 10d6 mental; quem enlouquece vira servo. Potência de Sangue: recupera 50 PV/turno. Ardiloso: pode esconder a PP.",
-    description: "O Príncipe do Ódio, o Sangue Encarnado. Manifestação que nunca foi derrotada, controla qualquer criatura irracional de Sangue. Pele vermelha, chifres e sorriso macabro. NÃO se envolva com o Diabo.",
-  },
 
   // ─────────────────────────────── MORTE ────────────────────────────────
   {
@@ -250,14 +242,6 @@ export const BESTIARY: OrdemCreature[] = [
     attacks: ["Foice da Morte (corpo a corpo x2, +40): 5d10+20 Morte", "Contemplar a Espiral: 10d10+30 mental em alcance médio (Vontade DT 43)", "Cinzas das Terras Desoladas: 10d10+20 Morte em alcance longo (Fortitude DT 43)"],
     abilities: "Decepar: acerto crítico reduz alvo a 25 PV e -1 atributo permanente; ao matar, +50 PV temp e +1d10 de dano. Transporte pelo Pó. NEX imune (PP DT 45).",
     description: "O rosto da Morte, visto por quem teve experiências de quase morte. Onde se manifesta, tudo é levado: ninguém sobrevive, restando apenas desertos de cinzas com dunas espiraladas.",
-  },
-  {
-    name: "O Deus da Morte", element: "Morte", vd: "400", size: "Grande",
-    pp: "45", sanLoss: "10d8", pv: 2000, defense: 60, agi: 6, forc: 6, int: 5, pre: 5, vig: 7,
-    displacement: "15m", resistances: "Corte, impacto e perfuração 20 (Imune a dano e efeitos de Morte, atordoamento e paralisia)", vulnerabilities: "Energia",
-    attacks: ["Soco Espiral (corpo a corpo x2, +45): 5d10+50 Morte", "Espiral Destrutiva: 10d10+50 Morte em raio 12m (Fortitude DT 45)", "Espiral Descendente: envelhece o agarrado 3d20 anos"],
-    abilities: "Ciclo Infinito: recupera 50 PV/turno; a 0 PV renasce no cadáver/maior NEX próximo. Senhor do Tempo: turno extra a cada rodada (1d20). Potência de Morte. Único capaz de resolver o Enigma do Diabo. PP DT 45.",
-    description: "O Parasita de Dimensões, manifestação primordial da Morte. Consome a entropia e o tempo de vida. Viaja pelo tempo, podendo existir em várias formas e pontos da Realidade ao mesmo tempo.",
   },
 
   // ──────────────────────────── CONHECIMENTO ────────────────────────────
@@ -349,14 +333,6 @@ export const BESTIARY: OrdemCreature[] = [
     abilities: "Julgamento: dano de Conhecimento causa metade em dano mental; SAN 0 = morte instantânea. Chamas Reveladoras (auréola). Enganável pela Justiça Perfeita (Enigma de Medo). PP DT 40.",
     description: "'O rosto da verdade impossível.' Criatura tão poderosa que desmantela a sanidade só de ser observada, derretendo os olhos em lágrimas douradas. Sem registros desde o século XIII.",
   },
-  {
-    name: "Máscara do Desespero", element: "Conhecimento", vd: "400", size: "Minúsculo (Relíquia)",
-    pp: "45", sanLoss: "10d8", pv: 1200, defense: 55, agi: 4, forc: 4, int: 6, pre: 6, vig: 5,
-    displacement: "Voo 12m", resistances: "Imune a dano e condições", vulnerabilities: "Sangue",
-    attacks: ["Reescrever Realidade: 10d6 Conhecimento + 10d6 mental + condição (Vontade DT 45)", "Conjuração Verdadeira: 1 ritual de Conhecimento de qualquer círculo por turno (DT 45)"],
-    abilities: "Onipresença: vai a qualquer sombra da Realidade e sabe tudo. Potência do Conhecimento. O portador vira a Magistrada, guardiã do Equilíbrio. Só neutralizável pelo Diabo ou abalando o Equilíbrio (Enigma de Medo). PP DT 45.",
-    description: "A Relíquia do Conhecimento, indestrutível e antiquíssima. Contém toda a verdade do Outro Lado. Quem a usa tem o ego inexistido e se torna a Magistrada, que altera a Realidade à vontade.",
-  },
 
   // ─────────────────────────────── ENERGIA ──────────────────────────────
   {
@@ -447,14 +423,6 @@ export const BESTIARY: OrdemCreature[] = [
     abilities: "Imaterial: imune a dano e condições, não faz testes. Existência Impossível: só existe dentro de objetos com porta aberta; só derrotável mergulhando nela (Enigma de Medo). PP DT 45.",
     description: "Manifestação do caos que a Realidade tenta esconder atrás da menor das possibilidades. Surge ao abrir uma porta errada e persegue quem a manifestou, levando à loucura. Indescritível.",
   },
-  {
-    name: "Anfitrião", element: "Energia", vd: "413", size: "Médio",
-    pp: "45", sanLoss: "10d8", pv: 1413, defense: 59, agi: 7, forc: 5, int: 6, pre: 6, vig: 5,
-    displacement: "12m", resistances: "Imune a dano e efeitos de Energia, paralisia", vulnerabilities: "Conhecimento",
-    attacks: ["Corte Caótico / Liber (corpo a corpo, +45): 3d12+20 Energia", "Corte de Água / Silenus (+45): 5d12+20 Energia + asfixia", "Queimar / Aeneas: 10d6+20 Energia em cone", "Teatro / Amphitruo: 10d6 mental"],
-    abilities: "Ato 1: divide-se em 5 facetas (250 PV cada). Ato 2: forma única, 3 ações padrão/turno, Trilha Sonora (2d10 mental) e Roleta Maluca. Potência de Energia. Só enfrentável sob proteção da Máscara do Desespero (Enigma de Medo). PP DT 45.",
-    description: "A personificação do caos e da irracionalidade, capaz de transformar tudo que toca de forma incompreensível. Manifesta-se como cinco facetas teatrais antes de assumir sua forma única.",
-  },
 
   // ──────────────────────────── MEDO / REALIDADE ────────────────────────
   {
@@ -473,7 +441,7 @@ export const BESTIARY: OrdemCreature[] = [
     displacement: "9m", resistances: "—", vulnerabilities: "—",
     attacks: ["Faca (corpo a corpo, +5): 1d4+2 perfuração"],
     abilities: "Ataque Furtivo: +1d6 contra alvos desprevenidos ou flanqueados.",
-    description: "Um criminoso típico, como um ladrão ou assaltante.",
+    description: "Ladrão ou assaltante comum.",
   },
   {
     name: "Capanga", element: "Realidade", vd: "20", size: "Médio",
@@ -489,7 +457,7 @@ export const BESTIARY: OrdemCreature[] = [
     displacement: "9m", resistances: "—", vulnerabilities: "—",
     attacks: ["Machete (corpo a corpo, +10, crít 19): 1d6+9 corte", "Fuzil de Assalto (distância médio, +10, crít 19/x3): 2d8+9 balístico"],
     abilities: "Ataque em Movimento: percorre o deslocamento e ataca em qualquer ponto.",
-    description: "Um combatente profissional que trabalha para quem pagar mais.",
+    description: "Mercenário de carreira, leal a quem paga melhor.",
   },
   {
     name: "Assassino", element: "Realidade", vd: "80", size: "Médio",
@@ -537,7 +505,7 @@ export const BESTIARY: OrdemCreature[] = [
     displacement: "9m", resistances: "—", vulnerabilities: "—",
     attacks: ["Bastão (corpo a corpo, +5): 1d8+7 impacto", "Pistola (distância curto, +5, crít 18): 1d12+5 balístico"],
     abilities: "Serve também para vigias, seguranças e pessoas com treinamento básico em armas.",
-    description: "O policial padrão, patrulhando as ruas. Provavelmente nunca teve um encontro com o paranormal.",
+    description: "Policial de patrulha comum, que quase certamente nunca viu nada paranormal.",
   },
   {
     name: "Policial de Elite", element: "Realidade", vd: "60", size: "Médio",
@@ -553,7 +521,7 @@ export const BESTIARY: OrdemCreature[] = [
     displacement: "9m", resistances: "—", vulnerabilities: "—",
     attacks: ["Bastão (corpo a corpo x2, +15): 1d8+8 impacto", "Espingarda (distância curto x2, +17, crít x3): 4d6+12 balístico"],
     abilities: "Teimoso (1x/cena): ignora um efeito com teste de resistência ou reduz um dano à metade.",
-    description: "Um delegado ou coronel que já passou por situações difíceis e não se intimida facilmente.",
+    description: "Autoridade policial experiente, difícil de intimidar.",
   },
   {
     name: "Cão de Guarda", element: "Realidade", vd: "10", size: "Médio",

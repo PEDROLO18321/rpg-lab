@@ -42,7 +42,7 @@ export const CONDITIONS: Condition[] = [
   { id: "ofuscado",      name: "Ofuscado",      category: "sentidos",  desc: "–1d20 em ataque e Percepção." },
   { id: "paralisado",    name: "Paralisado",    category: "paralisia", desc: "Imóvel e indefeso; só ações mentais." },
   { id: "pasmo",         name: "Pasmo",         category: "mental",    desc: "Não pode fazer ações." },
-  { id: "petrificado",   name: "Petrificado",   category: "geral",     desc: "Inconsciente e recebe resistência a dano 10." },
+  { id: "petrificado",   name: "Petrificado",   category: "geral",     desc: "Fica inconsciente, com resistência a dano 10." },
   { id: "sangrando",     name: "Sangrando",     category: "geral",     desc: "Início do turno: Vigor (DT 20) ou perde 1d6 PV e continua." },
   { id: "surdo",         name: "Surdo",         category: "sentidos",  desc: "Sem Percepção auditiva; –2d20 Iniciativa; condição ruim p/ rituais." },
   { id: "surpreendido",  name: "Surpreendido",  category: "geral",     desc: "Desprevenido e não pode fazer ações." },

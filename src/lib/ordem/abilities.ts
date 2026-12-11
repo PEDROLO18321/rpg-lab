@@ -130,9 +130,9 @@ export const TRAILS: Trail[] = [
     name: "Comandante de Campo",
     description: "Treinado para coordenar e auxiliar companheiros em combate, tomando decisões rápidas.",
     powers: [
-      { nex: 10, name: "Inspirar Confiança", description: "Gaste uma reação e 2 PE para fazer um aliado em alcance curto rolar novamente um teste recém realizado." },
+      { nex: 10, name: "Inspirar Confiança", description: "Reação e 2 PE: um aliado em alcance curto repete o teste que acabou de fazer." },
       { nex: 40, name: "Estrategista", description: "Gaste ação padrão e 1 PE por aliado (limite: INT) em alcance curto. No próximo turno deles, ganham uma ação de movimento adicional." },
-      { nex: 65, name: "Brecha na Guarda", description: "Uma vez/rodada, quando aliado causar dano, gaste reação e 2 PE para que você ou outro aliado em alcance curto faça um ataque adicional. Alcance de Inspirar e Estrategista aumenta para médio." },
+      { nex: 65, name: "Brecha na Guarda", description: "1×/rodada, quando um aliado causa dano: reação e 2 PE para você ou outro aliado em alcance curto atacar mais uma vez. Inspirar Confiança e Estrategista passam a alcance médio." },
       { nex: 99, name: "Oficial Comandante", description: "Ação padrão e 5 PE: cada aliado visível em alcance médio recebe ação padrão adicional no próximo turno." },
     ],
   },
@@ -140,12 +140,12 @@ export const TRAILS: Trail[] = [
     id: "guerreiro",
     classId: "combatente",
     name: "Guerreiro",
-    description: "Transformou o corpo em arma. Golpes corpo a corpo tão poderosos quanto uma bala.",
+    description: "Fez do próprio corpo uma arma: um soco seu machuca como um tiro.",
     powers: [
-      { nex: 10, name: "Técnica Letal", description: "+2 na margem de ameaça com todos os ataques corpo a corpo." },
-      { nex: 40, name: "Revidar", description: "Sempre que bloquear um ataque, gaste reação e 2 PE para fazer um ataque corpo a corpo no inimigo." },
+      { nex: 10, name: "Técnica Letal", description: "Margem de ameaça +2 em todo ataque corpo a corpo." },
+      { nex: 40, name: "Revidar", description: "Ao bloquear um ataque: reação e 2 PE para contra-atacar o inimigo corpo a corpo." },
       { nex: 65, name: "Força Opressora", description: "Ao acertar ataque corpo a corpo, gaste 1 PE para realizar manobra derrubar ou empurrar como ação livre. Se derrubar, gaste 1 PE adicional para ataque extra no alvo caído." },
-      { nex: 99, name: "Potência Máxima", description: "Com Ataque Especial corpo a corpo, todos os bônus numéricos são dobrados." },
+      { nex: 99, name: "Potência Máxima", description: "No Ataque Especial corpo a corpo, dobre todos os bônus numéricos." },
     ],
   },
   {
@@ -154,10 +154,10 @@ export const TRAILS: Trail[] = [
     name: "Operações Especiais",
     description: "Ações calculadas e otimizadas, antevendo movimentos inimigos e se posicionando de forma inteligente.",
     powers: [
-      { nex: 10, name: "Iniciativa Aprimorada", description: "+5 em Iniciativa e uma ação de movimento adicional na primeira rodada." },
+      { nex: 10, name: "Iniciativa Aprimorada", description: "Iniciativa +5; na primeira rodada, ganha mais uma ação de movimento." },
       { nex: 40, name: "Ataque Extra", description: "Uma vez/rodada, ao fazer um ataque, gaste 2 PE para fazer um ataque adicional." },
-      { nex: 65, name: "Surto de Adrenalina", description: "Uma vez/rodada, gaste 5 PE para realizar uma ação padrão ou de movimento adicional." },
-      { nex: 99, name: "Sempre Alerta", description: "Recebe ação padrão adicional no início de cada cena de combate." },
+      { nex: 65, name: "Surto de Adrenalina", description: "1×/rodada, 5 PE: mais uma ação padrão ou de movimento." },
+      { nex: 99, name: "Sempre Alerta", description: "No começo de toda cena de combate, ganha uma ação padrão extra." },
     ],
   },
   {
@@ -243,9 +243,9 @@ export const TRAILS: Trail[] = [
     description: "Domina aspectos fundamentais da conjuração — alcance, velocidade e interferência em rituais alheios.",
     powers: [
       { nex: 10, name: "Ampliar Ritual", description: "Ao lançar ritual, gaste +2 PE para aumentar alcance em um passo (curto→médio→longo→extremo) ou dobrar área de efeito." },
-      { nex: 40, name: "Acelerar Ritual", description: "Uma vez/rodada: aumente o custo de um ritual em 4 PE para lançá-lo como ação livre." },
+      { nex: 40, name: "Acelerar Ritual", description: "1×/rodada: pague 4 PE a mais num ritual e conjure-o como ação livre." },
       { nex: 65, name: "Anular Ritual", description: "Quando for alvo de ritual, gaste PE igual ao custo dele e faça teste oposto de Ocultismo. Se vencer, o ritual é anulado." },
-      { nex: 99, name: "Canalizar o Medo", description: "Você aprende o ritual Canalizar o Medo." },
+      { nex: 99, name: "Canalizar o Medo", description: "Ganha o ritual Canalizar o Medo." },
     ],
   },
   {
@@ -268,8 +268,8 @@ export const TRAILS: Trail[] = [
     powers: [
       { nex: 10, name: "Saber Ampliado", description: "Aprende ritual de 1º círculo extra. A cada novo círculo desbloqueado, aprende um ritual adicional daquele círculo (não contam no limite)." },
       { nex: 40, name: "Grimório Ritualístico", description: "Cria grimório que armazena rituais extras (1 espaço). Aprende INT rituais de 1º/2º círculo. Para conjurar, gaste ação completa o folheando." },
-      { nex: 65, name: "Rituais Eficientes", description: "A DT para resistir a todos os seus rituais aumenta em +5." },
-      { nex: 99, name: "Conhecendo o Medo", description: "Você aprende o ritual Conhecendo o Medo." },
+      { nex: 65, name: "Rituais Eficientes", description: "+5 na DT de resistência de todos os seus rituais." },
+      { nex: 99, name: "Conhecendo o Medo", description: "Ganha o ritual Conhecendo o Medo." },
     ],
   },
   {
@@ -279,9 +279,9 @@ export const TRAILS: Trail[] = [
     description: "Preparou a mente para resistir ao Outro Lado, expandindo limites paranormais.",
     powers: [
       { nex: 10, name: "Mente Sã", description: "Resistência paranormal +5 (bônus em testes de resistência contra efeitos paranormais)." },
-      { nex: 40, name: "Presença Poderosa", description: "Adicione Presença ao limite de PE por turno, mas apenas para conjurar rituais." },
+      { nex: 40, name: "Presença Poderosa", description: "Some sua Presença ao limite de PE por turno (só ao conjurar rituais)." },
       { nex: 65, name: "Inabalável", description: "Resistência a dano mental e paranormal 10. Se passar em teste de Vontade contra efeito paranormal que reduziria dano à metade, não sofre dano." },
-      { nex: 99, name: "Presença do Medo", description: "Você aprende o ritual Presença do Medo." },
+      { nex: 99, name: "Presença do Medo", description: "Ganha o ritual Presença do Medo." },
     ],
   },
   {
@@ -293,7 +293,7 @@ export const TRAILS: Trail[] = [
       { nex: 10, name: "Lâmina Maldita", description: "Aprende Amaldiçoar Arma (–1 PE se já conhece). Pode usar Ocultismo em vez de Luta/Pontaria com a arma amaldiçoada." },
       { nex: 40, name: "Gladiador Paranormal", description: "Ao acertar ataque corpo a corpo: receba 2 PE temporários (máximo por cena = limite de PE). PE temporários desaparecem no fim da cena." },
       { nex: 65, name: "Conjuração Marcial", description: "Uma vez/rodada: ao lançar ritual de ação padrão, gaste 2 PE para fazer ataque corpo a corpo como ação livre." },
-      { nex: 99, name: "Lâmina do Medo", description: "Você aprende o ritual Lâmina do Medo." },
+      { nex: 99, name: "Lâmina do Medo", description: "Ganha o ritual Lâmina do Medo." },
     ],
   },
 ];
@@ -357,7 +357,7 @@ export const CLASS_POWERS: ClassPower[] = [
   { id: "o_ferramentas",      classId: "ocultista", name: "Ferramentas Paranormais",  description: "Reduz categoria de item paranormal em I. Ativa itens paranormais sem custo em PE." },
   { id: "o_fluxo",            classId: "ocultista", name: "Fluxo de Poder",           description: "Mantenha dois efeitos sustentados simultaneamente com uma ação livre (pagando custo de cada).", prerequisite: "NEX 60%" },
   { id: "o_guiado",           classId: "ocultista", name: "Guiado pelo Paranormal",   description: "Uma vez/cena: gaste 2 PE para ação de investigação adicional." },
-  { id: "o_identificacao",    classId: "ocultista", name: "Identificação Paranormal", description: "+10 em Ocultismo para identificar criaturas, objetos ou rituais." },
+  { id: "o_identificacao",    classId: "ocultista", name: "Identificação Paranormal", description: "Ocultismo +10 ao identificar criaturas, objetos ou rituais." },
   { id: "o_improvisar_comp",  classId: "ocultista", name: "Improvisar Componentes",   description: "Uma vez/cena: ação completa, Investigação DT 15 para encontrar componentes de um elemento à escolha." },
   { id: "o_intuicao",         classId: "ocultista", name: "Intuição Paranormal",      description: "Ao facilitar investigação, some INT ou PRE (à escolha) no teste." },
   { id: "o_mestre_elemento",  classId: "ocultista", name: "Mestre em Elemento",       description: "Escolha um elemento. –1 PE no custo de rituais desse elemento.", prerequisite: "Especialista em Elemento, NEX 45%" },
@@ -395,18 +395,18 @@ export const PARANORMAL_POWERS: ParanormalPower[] = [
   // ── CONHECIMENTO ──
   {
     id: "expansao_conhecimento", name: "Expansão de Conhecimento", element: "conhecimento",
-    description: "Você aprende um poder de classe que não pertença à sua classe (se tiver pré-requisitos, precisa preenchê-los).",
+    description: "Ganha um poder de classe de outra classe, cumprindo os pré-requisitos dele.",
     prerequisite: "Conhecimento 1",
-    affinity: "Você aprende um segundo poder de classe que não pertença à sua classe.",
+    affinity: "Ganha mais um poder de outra classe.",
   },
   {
     id: "percepcao_paranormal", name: "Percepção Paranormal", element: "conhecimento",
     description: "Em cenas de investigação, ao procurar pistas você pode rolar novamente um dado com resultado menor que 10 (deve aceitar a segunda rolagem).",
-    affinity: "Você pode rolar novamente até dois dados com resultado menor que 10.",
+    affinity: "Repete até dois dados que tenham dado menos de 10.",
   },
   {
     id: "precognicao", name: "Precognição", element: "conhecimento",
-    description: "Um “sexto sentido” o avisa do perigo. Você recebe +2 em Defesa e em testes de resistência.",
+    description: "Pressente o perigo antes de ele chegar: +2 na Defesa e nos testes de resistência.",
     prerequisite: "Conhecimento 1",
     affinity: "Você fica imune à condição desprevenido.",
   },
@@ -423,8 +423,8 @@ export const PARANORMAL_POWERS: ParanormalPower[] = [
   // ── ENERGIA ──
   {
     id: "afortunado", name: "Afortunado", element: "energia",
-    description: "Uma vez por rolagem, você pode rolar novamente um resultado 1 em qualquer dado que não seja d20.",
-    affinity: "Além disso, uma vez por teste, pode rolar novamente um resultado 1 em d20.",
+    description: "1× por rolagem, repete um 1 em qualquer dado, menos o d20.",
+    affinity: "E também repete um 1 no d20, uma vez por teste.",
   },
   {
     id: "campo_protetor", name: "Campo Protetor", element: "energia",
@@ -434,30 +434,30 @@ export const PARANORMAL_POWERS: ParanormalPower[] = [
   },
   {
     id: "causalidade_fortuita", name: "Causalidade Fortuita", element: "energia",
-    description: "Em cenas de investigação, a DT para procurar pistas diminui em –5 até você encontrar uma pista.",
+    description: "Em investigação, procurar pistas tem DT –5 até achar a primeira.",
     affinity: "A DT para procurar pistas sempre diminui em –5 para você.",
   },
   {
     id: "golpe_sorte", name: "Golpe de Sorte", element: "energia",
-    description: "Seus ataques recebem +1 na margem de ameaça.",
+    description: "+1 na margem de ameaça de todos os seus ataques.",
     prerequisite: "Energia 1",
     affinity: "Seus ataques recebem +1 no multiplicador de crítico.",
   },
   {
     id: "manipular_entropia", name: "Manipular Entropia", element: "energia",
-    description: "Gaste 2 PE para fazer um alvo em alcance curto (exceto você) rolar novamente um dos dados em um teste de perícia.",
+    description: "2 PE: um alvo em alcance curto (não você) repete um dado de um teste de perícia.",
     prerequisite: "Energia 1",
-    affinity: "O alvo rola novamente todos os dados que você escolher.",
+    affinity: "O alvo repete quantos dados você quiser.",
   },
   // ── MORTE ──
   {
     id: "encarar_morte", name: "Encarar a Morte", element: "morte",
-    description: "Durante cenas de ação, seu limite de gasto de PE por turno aumenta em +1 (não afeta a DT dos seus efeitos).",
+    description: "Em cenas de ação, o limite de PE por turno sobe +1 (a DT dos seus efeitos não muda).",
     affinity: "O aumento passa a ser +2 (total +3).",
   },
   {
     id: "escapar_morte", name: "Escapar da Morte", element: "morte",
-    description: "Uma vez por cena, ao receber dano que o deixaria com 0 PV, você fica com 1 PV. Não funciona contra dano massivo.",
+    description: "1× por cena, um dano que o levaria a 0 PV o deixa com 1 PV. Não vale contra dano massivo.",
     prerequisite: "Morte 1",
     affinity: "Em vez disso, evita completamente o dano (no dano massivo, fica com 1 PV).",
   },
@@ -469,7 +469,7 @@ export const PARANORMAL_POWERS: ParanormalPower[] = [
   {
     id: "potencial_reaproveitado", name: "Potencial Reaproveitado", element: "morte",
     description: "Uma vez por rodada, ao passar num teste de resistência, ganha 2 PE temporários cumulativos (somem no fim da cena).",
-    affinity: "Ganha 3 PE temporários em vez de 2.",
+    affinity: "Recebe 3 PE temporários, não 2.",
   },
   {
     id: "surto_temporal", name: "Surto Temporal", element: "morte",
@@ -480,7 +480,7 @@ export const PARANORMAL_POWERS: ParanormalPower[] = [
   // ── SANGUE ──
   {
     id: "anatomia_insana", name: "Anatomia Insana", element: "sangue",
-    description: "50% de chance (resultado par em 1d4) de ignorar o dano adicional de um acerto crítico ou ataque furtivo.",
+    description: "Rola 1d4: em par, ignora o dano extra de um crítico ou de um ataque furtivo.",
     prerequisite: "Sangue 2",
     affinity: "Você fica imune aos efeitos de acertos críticos e ataques furtivos.",
   },
@@ -497,7 +497,7 @@ export const PARANORMAL_POWERS: ParanormalPower[] = [
   },
   {
     id: "sangue_fervente", name: "Sangue Fervente", element: "sangue",
-    description: "Enquanto estiver machucado, recebe +1 em Agilidade ou Força (à escolha, sempre que ativar).",
+    description: "Machucado, ganha +1 em Agilidade ou Força, escolhido cada vez que ativar.",
     prerequisite: "Sangue 2",
     affinity: "O bônus aumenta para +2.",
   },

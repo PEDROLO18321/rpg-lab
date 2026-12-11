@@ -47,18 +47,26 @@ endossado pela editora.
 
 ## Ordem Paranormal
 
-Apenas os elementos mecânicos necessários ao preenchimento da ficha: progressão
-por NEX, perícias, atributos, rituais (custo, círculo, elemento e efeito),
-condições e itens. Uso acadêmico, sem fins lucrativos e sem distribuição
-comercial.
+A área de Ordem Paranormal segue a [Licença da Comunidade de Ordem Paranormal](https://ordemparanormal.com.br/licenca)
+(v1.0, 28/06/2026). O que ela exige e como o RPG Lab cumpre:
 
-O bestiário (`src/lib/ordem/bestiary.ts`) traz, além do bloco de estatísticas,
-um campo `description` de uma ou duas frases por criatura. São **resumos
-escritos com palavras próprias** — aparência e origem em forma condensada, para
-o Mestre identificar a ameaça na tela —, não transcrição do texto do livro.
-
-Ordem Paranormal RPG é obra de Rafael Lange (Cellbit) e da Jambô Editora. Este
-trabalho não é afiliado nem endossado por eles.
+- **Regras sim, texto não.** Usa atributos, PV, PE, Sanidade, NEX, classes,
+  trilhas, origens, perícias, poderes, rituais, elementos, Membrana, Outro Lado
+  e Ordo Realitas, que a licença libera. Nenhum texto nem imagem dos livros:
+  descrições e resumos são reescritos (`scripts/check-copia-livros.py --livros
+  basement/OrdemParanormal`).
+- **Sem cânone.** Nada de nome próprio de personagem, organização (fora a Ordo
+  Realitas), entidade, lugar, evento ou obra do cânone. Por isso saíram os
+  "personagens famosos" das classes, as entidades únicas do bestiário e o nome
+  do "Relógio de Arnaldo" (o id `relogio-arnaldo` ficou por causa das fichas salvas).
+- **Aviso.** "Este é um conteúdo não oficial, publicado sob a Licença da
+  Comunidade de Ordem Paranormal." no rodapé de toda página do sistema, em
+  /licencas, em /system/ordem, no Mapa e no Mestre IA (`FanNotices.tsx`).
+  Falta incluir o selo oficial da licença.
+- **Marca e visual.** Sem a logo nem a identidade visual oficial, e sem sugerir
+  parceria ou endosso.
+- **LGPD.** App com conta: não vender nem compartilhar dados pessoais.
+- A licença é revogável e pode mudar; quem decide dúvidas é o licenciante.
 
 ## Call of Cthulhu 7e — conteúdo de fã
 

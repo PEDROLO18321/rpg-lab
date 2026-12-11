@@ -51,7 +51,7 @@ export const WEAPON_MODS: WeaponMod[] = [
   { id: "tatica",    name: "Tática",    scope: "todas", effect: "Pode sacar a arma como ação livre." },
   // Apenas armas de fogo
   { id: "alongada",       name: "Alongada",          scope: "fogo", effect: "+2 em testes de ataque." },
-  { id: "calibre-grosso", name: "Calibre Grosso",    scope: "fogo", effect: "Aumenta o dano em mais um dado do mesmo tipo. Exige munição de calibre grosso." },
+  { id: "calibre-grosso", name: "Calibre Grosso",    scope: "fogo", effect: "+1 dado de dano do mesmo tipo. Só funciona com munição de calibre grosso." },
   { id: "compensador",    name: "Compensador",       scope: "fogo", effect: "Apenas armas automáticas. Anula a penalidade por disparar rajadas." },
   { id: "ferrolho-automatico", name: "Ferrolho Automático", scope: "fogo", effect: "A arma se torna automática." },
   { id: "mira-laser",     name: "Mira Laser",        scope: "fogo", effect: "+2 na margem de ameaça." },

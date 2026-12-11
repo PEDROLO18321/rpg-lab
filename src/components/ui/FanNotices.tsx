@@ -24,6 +24,24 @@ const RTG_EN =
   "R. Talsorian Games and is not approved or endorsed by RTG. This content references materials that are " +
   "the property of R. Talsorian Games and its licensees.";
 
+/**
+ * Licença da Comunidade de Ordem Paranormal, v1.0 (28/06/2026), parte 4:
+ * https://ordemparanormal.com.br/licenca. Conteúdo só de texto troca o selo
+ * por esta frase logo após o título. O selo oficial (ordemparanormal.com.br/
+ * selo-licenca-ordem) ainda precisa entrar junto quando o arquivo for baixado.
+ */
+const ORDEM_PT = "Este é um conteúdo não oficial, publicado sob a Licença da Comunidade de Ordem Paranormal.";
+const ORDEM_URL = "https://ordemparanormal.com.br/licenca";
+
+/** Aviso da licença de Ordem Paranormal. Usado em /licencas. */
+export function OrdemLicenseNotice({ className }: { className?: string }) {
+  return (
+    <blockquote className={className}>
+      {ORDEM_PT} <a href={ORDEM_URL}>ordemparanormal.com.br/licenca</a>
+    </blockquote>
+  );
+}
+
 /** Aviso completo da Chaosium, com tradução. Usado em /licencas. */
 export function ChaosiumFanNotice({ className }: { className?: string }) {
   return (
@@ -82,12 +100,30 @@ export function RtgHomebrewFooter({ compact }: { compact?: boolean }) {
   return <FanFooter notice={RTG_EN} anchor="cyberpunk-red" compact={compact} />;
 }
 
+/** Rodapé das páginas de Ordem Paranormal. */
+export function OrdemLicenseFooter({ compact }: { compact?: boolean }) {
+  return (
+    <footer
+      style={{
+        position: "relative", zIndex: 1,
+        maxWidth: 960, margin: compact ? "0 auto" : "32px auto 0", padding: compact ? "6px 16px" : "16px 24px 32px",
+        fontSize: compact ? "0.66rem" : "0.74rem", lineHeight: 1.5, color: "var(--text-muted)", textAlign: "center",
+      }}
+    >
+      <p>
+        {ORDEM_PT} <a href={ORDEM_URL}>Ver a licença</a> · <Link href="/licencas#ordem-paranormal">Licenças</Link>
+      </p>
+    </footer>
+  );
+}
+
 /**
  * Rodapé de fã das páginas comuns a todos os sistemas (Mapa, Mestre IA,
- * /system): só aparece quando o sistema mostrado é Cthulhu ou Cyberpunk.
+ * /system): só aparece quando o sistema mostrado é Cthulhu, Cyberpunk ou Ordem.
  */
 export function FanFooterFor({ system, compact }: { system: string | null | undefined; compact?: boolean }) {
   if (system === "cthulhu") return <ChaosiumFanFooter compact={compact} />;
   if (system === "cyberpunk") return <RtgHomebrewFooter compact={compact} />;
+  if (system === "ordem") return <OrdemLicenseFooter compact={compact} />;
   return null;
 }

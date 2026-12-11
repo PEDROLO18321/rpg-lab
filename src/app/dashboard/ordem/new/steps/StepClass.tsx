@@ -114,11 +114,6 @@ export function StepClass({ data, onChange }: Props) {
                 </p>
               </CodexSection>
 
-              <CodexSection title="Personagens famosos">
-                <div className="wz-chips">
-                  {cls.famous.map((f) => <span key={f} className="wz-tag">{f}</span>)}
-                </div>
-              </CodexSection>
             </div>
           </article>
         ) : (
