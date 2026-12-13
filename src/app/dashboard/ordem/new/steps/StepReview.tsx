@@ -60,7 +60,7 @@ export function StepReview({ data, onEdit }: Props) {
       <Intro
         kicker="Dossiê do agente · Revisão"
         title={<>Revisão do <em>Agente</em></>}
-        text="Confira o agente antes de recrutá-lo. Os valores derivados foram calculados automaticamente."
+        text="Confira seu agente antes de recrutá-lo. PV (Pontos de Vida), PE (Pontos de Esforço), Sanidade e Defesa já foram calculados para você."
       />
 
       {/* Cabeçalho da ficha */}

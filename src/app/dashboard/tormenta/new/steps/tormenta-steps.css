@@ -45,7 +45,7 @@
 }
 .tat-budget__num { display: flex; flex-direction: column; gap: 2px; }
 .tat-budget__num b {
-  font-family: var(--font-cinzel), serif; font-size: 2.6rem; font-weight: 700; line-height: 1;
+  font-family: var(--font-title), serif; font-size: 2.6rem; font-weight: 700; line-height: 1;
   color: var(--accent-light); font-variant-numeric: tabular-nums; text-shadow: 0 0 22px var(--accent-glow);
 }
 .tat-budget__num span { font-size: var(--fs-12); font-weight: 600; color: var(--text-muted); }
@@ -83,7 +83,7 @@
 .tat-attr__name { font-size: var(--fs-14); font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
 .tat-attr__final { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0 2px; }
 .tat-attr__final b {
-  font-family: var(--font-cinzel), serif; font-size: 3rem; font-weight: 700; line-height: 1;
+  font-family: var(--font-title), serif; font-size: 3rem; font-weight: 700; line-height: 1;
   color: var(--text); font-variant-numeric: tabular-nums;
 }
 .tat-attr[data-high] .tat-attr__final b { color: var(--accent-light); text-shadow: 0 0 20px var(--accent-glow); }
@@ -133,7 +133,7 @@
 .tat-skill__name small { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-subtle); }
 .tat-skill__attr { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-subtle); }
 .tat-skill__tot {
-  min-width: 34px; text-align: right; font-family: var(--font-cinzel), serif; font-size: 1.2rem; font-weight: 700;
+  min-width: 34px; text-align: right; font-family: var(--font-title), serif; font-size: 1.2rem; font-weight: 700;
   color: var(--text-muted); font-variant-numeric: tabular-nums;
 }
 .tat-skill[aria-pressed="true"] .tat-skill__tot { color: var(--accent-light); }
@@ -148,13 +148,13 @@
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 50%), var(--surface);
   border: 1px solid var(--border-accent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
-.tat-sum__title { margin: 0; font-family: var(--font-cinzel), serif; font-size: 1rem; font-weight: 700; color: var(--text); }
+.tat-sum__title { margin: 0; font-family: var(--font-title), serif; font-size: 1rem; font-weight: 700; color: var(--text); }
 .tat-sum__big {
   display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: var(--r-md);
   background: var(--accent-dim); border: 1px solid var(--border-accent);
   font-size: var(--fs-13); font-weight: 600; color: var(--text-muted);
 }
-.tat-sum__big b { font-family: var(--font-cinzel), serif; font-size: 1.8rem; line-height: 1; color: var(--accent-light); font-variant-numeric: tabular-nums; }
+.tat-sum__big b { font-family: var(--font-title), serif; font-size: 1.8rem; line-height: 1; color: var(--accent-light); font-variant-numeric: tabular-nums; }
 .tat-sum__big[data-done] { background: var(--green-dim); border-color: var(--green-ring); }
 .tat-sum__big[data-done] b { color: var(--green); }
 .tat-sum__big[data-over] { background: var(--danger-dim); border-color: var(--danger-ring); }
@@ -217,7 +217,7 @@
 .tsp-card__main:focus-visible::after { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--r-lg); }
 .tsp-card__text { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 0; }
 .tsp-card__text > .wz-tag { align-self: flex-start; }
-.tsp-card__name { font-family: var(--font-cinzel), serif; font-size: 1rem; font-weight: 700; line-height: 1.25; color: var(--text); overflow-wrap: anywhere; }
+.tsp-card__name { font-family: var(--font-title), serif; font-size: 1rem; font-weight: 700; line-height: 1.25; color: var(--text); overflow-wrap: anywhere; }
 .tsp-card[data-selected] .tsp-card__name { color: var(--accent-light); }
 .tsp-card__meta { display: flex; flex-wrap: wrap; gap: 2px 8px; font-size: var(--fs-12); color: var(--text-muted); }
 .tsp-card__meta i { font-style: normal; color: var(--text-subtle); }
@@ -270,7 +270,7 @@
 .trv-hero__id { flex: 1 1 320px; min-width: 0; }
 .trv-hero__kicker { display: block; margin-bottom: 8px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent-light); }
 .trv-hero__name {
-  margin: 0; font-family: var(--font-cinzel), serif; font-size: clamp(1.7rem, 4vw, 2.6rem); font-weight: 700; line-height: 1.1;
+  margin: 0; font-family: var(--font-title), serif; font-size: clamp(1.7rem, 4vw, 2.6rem); font-weight: 700; line-height: 1.1;
   color: var(--text); overflow-wrap: anywhere;
 }
 .trv-hero__noname { font-style: italic; color: var(--text-subtle); }
@@ -280,7 +280,7 @@
 .trv-crest { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 104px; text-align: center; }
 .trv-crest .wz-glyph { margin-bottom: 6px; }
 .trv-crest__k { font-size: 0.6rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-subtle); }
-.trv-crest__v { font-family: var(--font-cinzel), serif; font-size: var(--fs-13); font-weight: 700; line-height: 1.25; color: var(--text); overflow-wrap: anywhere; }
+.trv-crest__v { font-family: var(--font-title), serif; font-size: var(--fs-13); font-weight: 700; line-height: 1.25; color: var(--text); overflow-wrap: anywhere; }
 
 .trv-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; }
 .trv-stat {
@@ -289,7 +289,7 @@
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent), rgba(0, 0, 0, 0.22);
 }
 .trv-stat dt { order: 2; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; line-height: 1.3; color: var(--text-subtle); }
-.trv-stat dd { order: 1; margin: 0; font-family: var(--font-cinzel), serif; font-size: 1.7rem; font-weight: 700; line-height: 1.1; color: var(--text); font-variant-numeric: tabular-nums; }
+.trv-stat dd { order: 1; margin: 0; font-family: var(--font-title), serif; font-size: 1.7rem; font-weight: 700; line-height: 1.1; color: var(--text); font-variant-numeric: tabular-nums; }
 .trv-stat[data-accent] { border-color: var(--border-accent); background: linear-gradient(180deg, var(--accent-dim), transparent), rgba(0, 0, 0, 0.22); }
 .trv-stat[data-accent] dd { color: var(--accent-light); text-shadow: 0 0 16px var(--accent-glow); }
 
@@ -301,7 +301,7 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 .trv-abil__k { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-light); }
-.trv-abil__v { font-family: var(--font-cinzel), serif; font-size: 2rem; font-weight: 700; line-height: 1.1; color: var(--text); font-variant-numeric: tabular-nums; }
+.trv-abil__v { font-family: var(--font-title), serif; font-size: 2rem; font-weight: 700; line-height: 1.1; color: var(--text); font-variant-numeric: tabular-nums; }
 .trv-abil__n { font-size: 0.68rem; color: var(--text-subtle); overflow-wrap: anywhere; }
 
 .trv-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 28px; align-items: start; }

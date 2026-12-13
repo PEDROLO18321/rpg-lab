@@ -20,7 +20,7 @@ export default async function OrdemRolePage() {
       roles={[
         {
           label: "Agente", subtitle: "Personagem do Jogador", icon: "user",
-          desc: "Crie e gerencie seus agentes da Ordem. Atributos, NEX, perícias, PE e Sanidade calculados automaticamente em uma ficha jogável.",
+          desc: "Crie e gerencie seus agentes da Ordem. Atributos, NEX (Nível de Exposição Paranormal), perícias, PE (Pontos de Esforço) e Sanidade calculados automaticamente na ficha.",
           href: "/dashboard/ordem/jogador", cta: "Entrar como Agente",
         },
         {

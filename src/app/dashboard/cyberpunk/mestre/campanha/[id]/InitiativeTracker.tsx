@@ -123,7 +123,7 @@ export function InitiativeTracker({ api }: { api: CyberpunkApi }) {
           return (
             <div key={c.id} style={{ background: CP.panel, border: `1px solid ${active ? CP.accent : CP.panelBorder}`, borderRadius: "var(--radius-xl)", padding: "12px 14px", display: "flex", flexDirection: "column", gap: 8, boxShadow: active ? `0 0 18px ${CP.glow}` : "none" }}>
               <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-                <span style={{ minWidth: 38, textAlign: "center", fontFamily: "var(--font-cinzel), serif", fontWeight: 800, fontSize: "1.2rem", color: CP.accentLight }}><InitiativeValue api={api} field="initiative" combatant={c} /></span>
+                <span style={{ minWidth: 38, textAlign: "center", fontFamily: "var(--font-title), serif", fontWeight: 800, fontSize: "1.2rem", color: CP.accentLight }}><InitiativeValue api={api} field="initiative" combatant={c} /></span>
                 <div style={{ flex: "1 1 140px", minWidth: 0 }}>
                   <p style={{ fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.name} {c.isPlayer && <span style={{ fontSize: "0.62rem", color: CP.neon }}>JOGADOR</span>}</p>
                   <p style={{ fontSize: "0.7rem", color: WOUND_COLOR[w.state], fontWeight: 700 }}>

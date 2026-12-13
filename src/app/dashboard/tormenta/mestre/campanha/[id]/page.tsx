@@ -8,6 +8,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useSession } from "next-auth/react";
 import { DashboardNav } from "@/components/dashboard/DashboardNav";
+import { systemVars } from "@/components/ui/systemTheme";
 import { PartyTab } from "@/components/party/PartyTab";
 import { useTormentaCampaign } from "@/lib/tormenta/useTormentaCampaign";
 import { MasterDiceRoller } from "../../MasterDiceRoller";
@@ -25,7 +26,7 @@ const CampaignGenerators = dynamic(() => import("./CampaignGenerators").then((m)
 const CampaignAgenda = dynamic(() => import("./CampaignAgenda").then((m) => m.CampaignAgenda));
 const TormentaGuide = dynamic(() => import("./TormentaGuide").then((m) => m.TormentaGuide));
 
-const ACCENT_LIGHT = "#d56c6c";
+const ACCENT_LIGHT = "var(--accent-light)";
 
 type Tab = "story" | "items" | "npc" | "initiative" | "clues" | "clocks" | "bestiary" | "generators" | "notes" | "agenda" | "guide" | "party";
 
@@ -83,14 +84,14 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
   const c = api.campaign;
 
   return (
-    <div style={{ minHeight: "100vh", background: "transparent" }}>
+    <div style={{ ...systemVars("tormenta"), minHeight: "100vh", background: "transparent" }}>
       <MasterDiceRoller />
       <DashboardNav
         userName={session?.user?.name ?? session?.user?.email ?? "Mestre"}
         systemName={c.name}
         systemHref="/dashboard/tormenta/mestre"
         backLabel="Campanhas"
-        accentColor="#a01818"
+        accentColor="#d92b34"
       />
 
       <main id="conteudo" style={{ maxWidth: 1100, margin: "0 auto", padding: "36px 24px 80px" }}>
@@ -109,7 +110,7 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
           {tab === "generators" && <CampaignGenerators api={api} />}
           {tab === "notes"      && <SessionNotes api={api} />}
           {tab === "agenda"     && <CampaignAgenda api={api} />}
-          {tab === "party"      && <PartyTab api={api} system="tormenta" campaignId={id} accentColor={"#a01818"} />}
+          {tab === "party"      && <PartyTab api={api} system="tormenta" campaignId={id} accentColor={"#d92b34"} />}
           {tab === "guide"      && <TormentaGuide />}
         </div>
       </main>

@@ -21,7 +21,7 @@ import { proficiencyBonus, getMaxSlots, getMulticlassSlots } from "@/lib/dnd/lev
 // o grimório, subir de nível, imprimir, ler o manual —, e cada um arrasta consigo
 // uma fatia grande de dados de regra. Estáticos, esse peso entrava no bundle
 // inicial da ficha mesmo para quem só queria conferir os PV. O padrão é o mesmo do
-// fundo 3D em components/three/ImmersiveBackground.tsx.
+// fundo em components/backdrop/ArcaneBackdrop.tsx.
 const LevelUpButton = dynamic(() => import("@/components/dashboard/LevelUpDialog").then((m) => m.LevelUpButton), { ssr: false, loading: () => null });
 const SpellbookPanel = dynamic(() => import("@/components/dashboard/SpellbookPanel").then((m) => m.SpellbookPanel), { ssr: false, loading: () => null });
 const DndPrintSheet = dynamic(() => import("./DndPrintSheet").then((m) => m.DndPrintSheet), { ssr: false, loading: () => null });
@@ -221,7 +221,7 @@ export function SheetClient({ characterId, characterName, sheet: initial, notes,
         systemName="5ª Edição (SRD)"
         systemHref="/dashboard/dnd/jogador"
         backLabel="Meus Personagens"
-        accentColor="#c9941f"
+        accentColor="#f5a524"
         shareCharacterId={characterId}
       />
 
@@ -443,7 +443,7 @@ function ViewMode({ characterName, sheet, scores, raceName, race, subrace, cls, 
                 return (
                   <div key={k} style={{ background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)", padding: "12px 8px", textAlign: "center" }}>
                     <p style={{ fontSize: "0.58rem", fontWeight: 700, color: "var(--text-subtle)", textTransform: "uppercase", letterSpacing: "0.06em" }}>{ABILITY_SHORT[k]}</p>
-                    <p style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1.5rem", fontWeight: 700, color: "var(--text)", lineHeight: 1 }}>{score}</p>
+                    <p style={{ fontFamily: "var(--font-title), serif", fontSize: "1.5rem", fontWeight: 700, color: "var(--text)", lineHeight: 1 }}>{score}</p>
                     <p style={{ fontSize: "0.78rem", fontWeight: 700, color: m >= 0 ? "var(--accent-light)" : "var(--text-muted)", marginTop: 2 }}>{signed(m)}</p>
                     <p style={{ fontSize: "0.62rem", color: "var(--text-subtle)", marginTop: 3 }}>{ABILITY_LABELS[k]}</p>
                   </div>
@@ -490,14 +490,14 @@ function ViewMode({ characterName, sheet, scores, raceName, race, subrace, cls, 
         <>
           {/* Retrato + aparência física */}
           {hasIdentity && (
-            <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", padding: "18px 20px", display: "flex", gap: 18, flexWrap: "wrap", alignItems: "center" }}>
+            <div style={{ background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", padding: "18px 20px", display: "flex", gap: 18, flexWrap: "wrap", alignItems: "center" }}>
               {portraitUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={portraitUrl} alt="Retrato" style={{ width: 110, height: 110, objectFit: "cover", borderRadius: "var(--radius-lg)", border: "1px solid var(--border-accent)", flexShrink: 0 }} />
               )}
               <div style={{ flex: 1, minWidth: 200, display: "flex", flexDirection: "column", justifyContent: "center", gap: 12, minHeight: portraitUrl ? 110 : undefined }}>
                 <div>
-                  <p style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1.05rem", fontWeight: 700, color: "var(--text)", lineHeight: 1.2 }}>{characterName}</p>
+                  <p style={{ fontFamily: "var(--font-title), serif", fontSize: "1.05rem", fontWeight: 700, color: "var(--text)", lineHeight: 1.2 }}>{characterName}</p>
                   <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginTop: 2 }}>
                     {[raceName, cls?.name, bgName].filter(Boolean).join(" · ")} · Nível {sheet.level}
                   </p>
@@ -542,7 +542,7 @@ function ViewMode({ characterName, sheet, scores, raceName, race, subrace, cls, 
                 {equipment.map((item) => (
                   <div key={item.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "7px 12px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)" }}>
                     <span style={{ fontSize: "0.82rem", color: "var(--text-muted)" }}>{item.itemName}</span>
-                    {item.quantity > 1 && <span style={{ fontSize: "0.72rem", color: "var(--text-subtle)", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-xs)", padding: "1px 6px" }}>×{item.quantity}</span>}
+                    {item.quantity > 1 && <span style={{ fontSize: "0.72rem", color: "var(--text-subtle)", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", borderRadius: "var(--radius-xs)", padding: "1px 6px" }}>×{item.quantity}</span>}
                   </div>
                 ))}
               </div>
@@ -577,7 +577,7 @@ function ViewMode({ characterName, sheet, scores, raceName, race, subrace, cls, 
                   <TraitGroup
                     key={ce.id}
                     label={sheet.classes.length > 1 ? `${cl.name} — Nível ${ce.level}` : cl.name}
-                    color="#c9941f"
+                    color="#ffc857"
                     items={cl.keyFeatures.filter((f: string) => {
                       const m = f.match(/\((\d+)°\)/);
                       return !m || parseInt(m[1]) <= ce.level;
@@ -820,7 +820,7 @@ function EditMode({
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-      <div style={{ background: "rgba(201,148,31,0.08)", border: "1px solid var(--border-accent)", borderRadius: "var(--radius-lg)", padding: "12px 16px" }}>
+      <div style={{ background: "rgba(255,200,87,0.08)", border: "1px solid var(--border-accent)", borderRadius: "var(--radius-lg)", padding: "12px 16px" }}>
         <p style={{ fontSize: "0.78rem", color: "var(--accent-light)", fontWeight: 700, marginBottom: 2 }}><Icon name="alert" size={16} className="sheet-ic" />Atenção: edição manual da ficha</p>
         <p style={{ fontSize: "0.74rem", color: "var(--text-muted)", lineHeight: 1.5 }}>
           Ao salvar, as informações antigas serão substituídas pelos valores atuais desta tela. Revise com cuidado antes de confirmar, especialmente ajustes manuais, itens, bônus e recursos do personagem.
@@ -1006,9 +1006,9 @@ function EditMode({
       {/* Item Picker Modal */}
       {showItemPicker && (
         <div role="presentation" style={{ position: "fixed", inset: 0, zIndex: 100, background: "rgba(0,0,0,0.65)", backdropFilter: "blur(4px)", display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }} onClick={(e) => { if (e.target === e.currentTarget) setShowItemPicker(false); }}>
-          <div style={{ background: "var(--surface)", border: "1px solid var(--border-accent)", borderRadius: "var(--radius-xl)", width: "100%", maxWidth: 680, maxHeight: "85vh", display: "flex", flexDirection: "column", boxShadow: "0 24px 80px rgba(0,0,0,0.6)" }}>
+          <div style={{ background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border-accent)", borderRadius: "var(--radius-xl)", width: "100%", maxWidth: 680, maxHeight: "85vh", display: "flex", flexDirection: "column", boxShadow: "0 24px 80px rgba(0,0,0,0.6)" }}>
             <div style={{ padding: "18px 20px", borderBottom: "1px solid var(--border)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <p style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)" }}>Adicionar Item</p>
+              <p style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)" }}>Adicionar Item</p>
               <button onClick={() => setShowItemPicker(false)} style={{ background: "none", border: "none", color: "var(--text-muted)", fontSize: "1.2rem", cursor: "pointer", lineHeight: 0 }} aria-label="Fechar"><Icon name="close" size={20} /></button>
             </div>
             <div style={{ padding: "12px 20px", borderBottom: "1px solid var(--border)" }}>
@@ -1070,7 +1070,7 @@ const miniBtn: React.CSSProperties = {
 
 function EditSection({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", padding: "18px 20px", display: "flex", flexDirection: "column", gap: 14 }}>
+    <div style={{ background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", padding: "18px 20px", display: "flex", flexDirection: "column", gap: 14 }}>
       <p style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.06em" }}>{label}</p>
       {children}
     </div>

@@ -7,6 +7,7 @@ import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { DashboardNav } from "@/components/dashboard/DashboardNav";
+import { systemVars } from "@/components/ui/systemTheme";
 import { StarWarsMasterDiceRoller } from "./StarWarsMasterDiceRoller";
 import { SW, Panel, PrimaryButton, GhostButton, gridAutoFill } from "../ui";
 import {
@@ -48,7 +49,7 @@ export default function StarWarsMestrePage() {
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: "transparent" }}>
+    <div style={{ ...systemVars("starwars"), minHeight: "100vh", background: "transparent" }}>
       <StarWarsMasterDiceRoller />
       <DashboardNav userName={userName} systemName="Star Wars: Além da Fronteira" systemHref="/dashboard/starwars" backLabel="Star Wars" accentColor={SW.accent} />
 
@@ -100,7 +101,7 @@ export default function StarWarsMestrePage() {
                 <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
               </svg>
             </div>
-            <h3 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)" }}>
+            <h3 style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)" }}>
               Nenhuma campanha ainda
             </h3>
             <p style={{ fontSize: "0.84rem", color: SW.textMuted, maxWidth: 340, lineHeight: 1.65 }}>
@@ -120,7 +121,7 @@ export default function StarWarsMestrePage() {
                 cursor: "pointer",
                 transition: "background 0.2s",
               }}
-              onMouseEnter={(e) => (e.currentTarget.style.background = "rgba(59,130,196,0.22)")}
+              onMouseEnter={(e) => (e.currentTarget.style.background = "color-mix(in srgb, var(--accent) 22%, transparent)")}
               onMouseLeave={(e) => (e.currentTarget.style.background = SW.accentDim)}
             >
               + Criar campanha
@@ -130,7 +131,7 @@ export default function StarWarsMestrePage() {
           <div style={gridAutoFill(240)}>
             {campaigns.map((c) => (
               <Panel key={c.id} style={{ padding: 18, display: "flex", flexDirection: "column", gap: 10 }}>
-                <h3 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700 }}>
+                <h3 style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 700 }}>
                   <Link href={`/dashboard/starwars/mestre/campanha/${c.id}`} style={{ color: "var(--text)", textDecoration: "none" }}>{c.name}</Link>
                 </h3>
                 <p style={{ fontSize: "0.76rem", color: SW.textMuted }}>

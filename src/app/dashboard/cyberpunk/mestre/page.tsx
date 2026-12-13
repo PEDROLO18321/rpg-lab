@@ -7,6 +7,7 @@ import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { DashboardNav } from "@/components/dashboard/DashboardNav";
+import { systemVars } from "@/components/ui/systemTheme";
 import { CyberpunkMasterDiceRoller } from "./CyberpunkMasterDiceRoller";
 import { CP, Panel, PrimaryButton, GhostButton, gridAutoFill, inputStyle } from "../ui";
 import {
@@ -49,7 +50,7 @@ export default function CyberpunkMestrePage() {
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: "transparent" }}>
+    <div style={{ ...systemVars("cyberpunk"), minHeight: "100vh", background: "transparent" }}>
       <CyberpunkMasterDiceRoller />
       <DashboardNav userName={userName} systemName="Cyberpunk RED" systemHref="/dashboard/cyberpunk" backLabel="Cyberpunk RED" accentColor={CP.accent} />
 
@@ -77,7 +78,7 @@ export default function CyberpunkMestrePage() {
 
         {campaigns.length === 0 ? (
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", padding: "60px 24px", background: CP.panel, border: `1px dashed ${CP.accentBord}`, borderRadius: "var(--radius-xl)", gap: 12 }}>
-            <h3 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)" }}>Nenhuma campanha ainda</h3>
+            <h3 style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)" }}>Nenhuma campanha ainda</h3>
             <p style={{ fontSize: "0.84rem", color: CP.textMuted, maxWidth: 360, lineHeight: 1.65 }}>
               Crie sua primeira campanha para acessar as ferramentas do Mestre: NPCs, bestiário, iniciativa, pistas, relógios e notas.
             </p>
@@ -87,7 +88,7 @@ export default function CyberpunkMestrePage() {
           <div style={gridAutoFill(240)}>
             {campaigns.map((c) => (
               <Panel key={c.id} style={{ padding: 18, display: "flex", flexDirection: "column", gap: 10 }}>
-                <h3 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700 }}>
+                <h3 style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 700 }}>
                   <Link href={`/dashboard/cyberpunk/mestre/campanha/${c.id}`} style={{ color: "var(--text)", textDecoration: "none" }}>{c.name}</Link>
                 </h3>
                 <p style={{ fontSize: "0.76rem", color: CP.textMuted }}>

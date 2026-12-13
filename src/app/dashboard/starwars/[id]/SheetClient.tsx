@@ -23,7 +23,7 @@ import { damageLevelMultiplier, baseDamageValue, scaledDamage } from "@/lib/star
 // o grimório, subir de nível, imprimir, ler o manual —, e cada um arrasta consigo
 // uma fatia grande de dados de regra. Estáticos, esse peso entrava no bundle
 // inicial da ficha mesmo para quem só queria conferir os PV. O padrão é o mesmo do
-// fundo 3D em components/three/ImmersiveBackground.tsx.
+// fundo em components/backdrop/ArcaneBackdrop.tsx.
 const LevelUpModal = dynamic(() => import("./LevelUpModal").then((m) => m.LevelUpModal), { ssr: false, loading: () => null });
 const RulesManual = dynamic(() => import("./RulesManual").then((m) => m.RulesManual), { ssr: false, loading: () => null });
 import { RollToast, type DiceFxRoll } from "@/components/three/DiceRollFx";
@@ -57,11 +57,11 @@ function rollD20(): number {
 
 
 // ─── SW accent (azul holo, tom único — igual ao padrão branco/mono da Ordem) ──
-const ACCENT       = "#5d9ed6";
-const ACCENT_LIGHT = "#8fc4f5";
-const ACCENT_DIM   = "rgba(93,158,214,0.14)";
-const ACCENT_BORD  = "rgba(93,158,214,0.35)";
-const GOLD = "#c9941f";
+const ACCENT       = "#4fb0ff";
+const ACCENT_LIGHT = "#9bd2ff";
+const ACCENT_DIM   = "rgba(79,176,255,0.14)";
+const ACCENT_BORD  = "rgba(79,176,255,0.35)";
+const GOLD = "#ffc857";
 const TEMP_BLUE = "#5ec8e8";
 
 const GRADE_LETTER: Record<SkillGrade, string> = {
@@ -278,7 +278,7 @@ function ItemCatalogBrowser({ onAdd }: { onAdd: (itemId: string) => void }) {
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 4, maxHeight: 220, overflowY: "auto" }}>
         {filtered.map((it) => (
-          <div key={it.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: "6px 9px", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 5 }}>
+          <div key={it.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: "6px 9px", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", borderRadius: 5 }}>
             <div style={{ minWidth: 0 }}>
               <p style={{ fontSize: "0.76rem", color: "var(--text)" }}>
                 {it.name} <span style={{ fontSize: "0.64rem", color: "var(--text-subtle)" }}>· {CATEGORY_LABEL[it.category]}</span>
@@ -304,7 +304,7 @@ function GradeDot({ grade, onClick }: { grade: SkillGrade; onClick?: () => void 
     border: `1.5px solid ${color}`, color,
     fontSize: "0.72rem", fontWeight: 800,
     display: "flex", alignItems: "center", justifyContent: "center",
-    fontFamily: "var(--font-cinzel), serif",
+    fontFamily: "var(--font-title), serif",
   };
   if (!onClick) return <span style={style}>{GRADE_LETTER[grade]}</span>;
   return <button onClick={onClick} title={SKILL_GRADE_LABEL[grade]} style={{ ...style, cursor: "pointer" }}>{GRADE_LETTER[grade]}</button>;
@@ -338,7 +338,7 @@ function AbilityStats({ a }: { a: ClassAbility | ClassMilestone }) {
         </span>
       )}
       {a.dt !== undefined && (
-        <span style={{ ...pill, color: GOLD, background: "rgba(201,148,31,0.1)", border: "1px solid rgba(201,148,31,0.3)" }}>
+        <span style={{ ...pill, color: GOLD, background: "rgba(255,200,87,0.1)", border: "1px solid rgba(255,200,87,0.3)" }}>
           {a.skillId ? `${SKILL_BY_ID[a.skillId]?.name} · ` : ""}DT {a.dt}
         </span>
       )}
@@ -594,7 +594,7 @@ function ViewMode({
                 return (
                   <div key={k} style={{ textAlign: "center", padding: "12px 6px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)" }}>
                     <p style={{ fontSize: "0.6rem", color: "var(--text-subtle)", fontWeight: 700, letterSpacing: "0.06em" }}>{ATTR_ABBR[k]}</p>
-                    <p style={{ fontSize: "1.5rem", fontWeight: 800, color: attrs[k] < 0 ? "#e0524c" : "var(--accent-light)", fontFamily: "var(--font-cinzel), serif" }}>{attrs[k]}</p>
+                    <p style={{ fontSize: "1.5rem", fontWeight: 800, color: attrs[k] < 0 ? "#e0524c" : "var(--accent-light)", fontFamily: "var(--font-title), serif" }}>{attrs[k]}</p>
                     <p style={{ fontSize: "0.56rem", color: "var(--text-subtle)", marginTop: 2 }}>{pool.dice}d20 {pool.take === "highest" ? "maior" : "menor"}</p>
                   </div>
                 );
@@ -642,7 +642,7 @@ function ViewMode({
                     </p>
                     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                       {abilities.map((a) => (
-                        <div key={a.name} style={{ padding: "9px 12px", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius)" }}>
+                        <div key={a.name} style={{ padding: "9px 12px", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", borderRadius: "var(--radius)" }}>
                           <p style={{ fontSize: "0.82rem", color: "var(--text)" }}>
                             <strong>{a.name}</strong>{a.combat ? <span style={{ color: "#e0524c" }}> (combate)</span> : null}
                             <span style={{ color: "var(--text-subtle)", fontWeight: 400, fontSize: "0.7rem" }}> · Nível de Classe {a.level}</span>
@@ -672,7 +672,7 @@ function ViewMode({
                   const p = GENERAL_POWER_BY_ID[id];
                   if (!p) return null;
                   return (
-                    <div key={id} style={{ padding: "8px 12px", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius)" }}>
+                    <div key={id} style={{ padding: "8px 12px", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", borderRadius: "var(--radius)" }}>
                       <p style={{ fontSize: "0.8rem", color: "var(--text)" }}><strong>{p.name}</strong> <span style={{ color: GOLD, fontSize: "0.72rem" }}>({p.cost} PP, {p.sustain})</span></p>
                       <p style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: 2 }}>{p.description}</p>
                     </div>
@@ -974,7 +974,7 @@ function PlayMode({
                 return (
                   <button key={k} onClick={() => rollAttribute(k)} style={{ textAlign: "center", padding: "12px 4px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", cursor: "pointer" }}>
                     <p style={{ fontSize: "0.58rem", color: "var(--text-subtle)", fontWeight: 700 }}>{ATTR_ABBR[k]}</p>
-                    <p style={{ fontSize: "1.3rem", fontWeight: 800, color: attrs[k] < 0 ? "#e0524c" : ACCENT_LIGHT, fontFamily: "var(--font-cinzel), serif" }}>{attrs[k]}</p>
+                    <p style={{ fontSize: "1.3rem", fontWeight: 800, color: attrs[k] < 0 ? "#e0524c" : ACCENT_LIGHT, fontFamily: "var(--font-title), serif" }}>{attrs[k]}</p>
                     <p style={{ fontSize: "0.52rem", color: "var(--text-subtle)" }}>{pool.dice}d20</p>
                   </button>
                 );
@@ -1018,7 +1018,7 @@ function PlayMode({
                         const usable = !!a.damageDice || a.weaponDamage === "sabre" || a.dt !== undefined;
                         return (
                           <button key={a.name} disabled={usable && !affordable} onClick={() => usable && activateAbility(a)} title={a.description}
-                            style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: "7px 10px", background: "var(--surface)", border: `1px solid ${usable && affordable ? "rgba(224,82,76,0.4)" : "var(--border)"}`, borderRadius: "var(--radius)", color: usable && !affordable ? "var(--text-subtle)" : "var(--text)", cursor: usable ? (affordable ? "pointer" : "not-allowed") : "default", textAlign: "left", opacity: usable && !affordable ? 0.5 : 1 }}>
+                            style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: "7px 10px", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: `1px solid ${usable && affordable ? "rgba(224,82,76,0.4)" : "var(--border)"}`, borderRadius: "var(--radius)", color: usable && !affordable ? "var(--text-subtle)" : "var(--text)", cursor: usable ? (affordable ? "pointer" : "not-allowed") : "default", textAlign: "left", opacity: usable && !affordable ? 0.5 : 1 }}>
                             <span style={{ fontSize: "0.78rem" }}>{a.name}</span>
                             <span style={{ display: "flex", gap: 5, flexShrink: 0 }}>
                               <span style={{ fontSize: "0.68rem", color: TEMP_BLUE, fontWeight: 700 }}>{a.peCost} PE</span>
@@ -1096,7 +1096,7 @@ function PlayMode({
                   const affordable = ppAvailable >= p.cost;
                   return (
                     <button key={id} disabled={!affordable} onClick={() => adjust("pp", -p.cost)} title={p.description}
-                      style={{ display: "flex", justifyContent: "space-between", gap: 8, padding: "7px 10px", background: "var(--surface)", border: `1px solid ${affordable ? "rgba(201,148,31,0.4)" : "var(--border)"}`, borderRadius: "var(--radius)", color: affordable ? "var(--text)" : "var(--text-subtle)", cursor: affordable ? "pointer" : "not-allowed", textAlign: "left", opacity: affordable ? 1 : 0.5 }}>
+                      style={{ display: "flex", justifyContent: "space-between", gap: 8, padding: "7px 10px", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: `1px solid ${affordable ? "rgba(255,200,87,0.4)" : "var(--border)"}`, borderRadius: "var(--radius)", color: affordable ? "var(--text)" : "var(--text-subtle)", cursor: affordable ? "pointer" : "not-allowed", textAlign: "left", opacity: affordable ? 1 : 0.5 }}>
                       <span style={{ fontSize: "0.78rem" }}>{p.name}</span>
                       <span style={{ fontSize: "0.7rem", color: GOLD, fontWeight: 700 }}>{p.cost} PP</span>
                     </button>
@@ -1169,7 +1169,7 @@ function PlayMode({
       {rollChoice && (
         <div role="presentation" style={{ position: "fixed", inset: 0, zIndex: 200, background: "rgba(5,7,13,0.75)", backdropFilter: "blur(6px)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}
           onClick={() => setRollChoice(null)}>
-          <div role="presentation" onClick={(e) => e.stopPropagation()} style={{ background: "var(--surface)", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-xl)", padding: 22, width: "100%", maxWidth: 340, display: "flex", flexDirection: "column", gap: 14 }}>
+          <div role="presentation" onClick={(e) => e.stopPropagation()} style={{ background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-xl)", padding: 22, width: "100%", maxWidth: 340, display: "flex", flexDirection: "column", gap: 14 }}>
             {rollChoice.chosenAttr ? (
               <>
                 <p style={{ fontSize: "0.86rem", fontWeight: 700, color: "var(--text)" }}>Gastar 1 Ponto de Energia da Força?</p>
@@ -1224,7 +1224,7 @@ const miniBtn: React.CSSProperties = {
 
 function EditSection({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", padding: "18px 20px", display: "flex", flexDirection: "column", gap: 14 }}>
+    <div style={{ background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", padding: "18px 20px", display: "flex", flexDirection: "column", gap: 14 }}>
       <p style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.06em" }}>{label}</p>
       {children}
     </div>
@@ -1463,7 +1463,7 @@ function EditMode({ characterId, characterName, portraitUrl: initialPortrait, sh
 function RegrasMode() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-      <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", padding: "18px 20px" }}>
+      <div style={{ background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", padding: "18px 20px" }}>
         <p style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 10 }}>Como usar esta ficha</p>
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <p style={{ fontSize: "0.84rem", color: "var(--text)", lineHeight: 1.6 }}>

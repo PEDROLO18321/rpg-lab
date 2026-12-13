@@ -52,7 +52,7 @@ export const ALIGNMENT_LABELS: Record<string, string> = {
 export const CP_VALUE: Record<string, number> = { cp: 1, sp: 10, ep: 50, gp: 100, pp: 1000 };
 export const CURRENCY_LABEL: Record<string, string> = { cp: "PC", sp: "PP", ep: "PE", gp: "PO", pp: "PL" };
 export const CURRENCY_COLOR: Record<string, string> = {
-  cp: "#b5651d", sp: "#aaaaaa", ep: "#7eb8b5", gp: "#c9941f", pp: "#8b5cf6",
+  cp: "#b5651d", sp: "#aaaaaa", ep: "#7eb8b5", gp: "#ffc857", pp: "#8b5cf6",
 };
 
 // ── Types ─────────────────────────────────────────────────────────────────────

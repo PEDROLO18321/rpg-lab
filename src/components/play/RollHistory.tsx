@@ -6,9 +6,9 @@
 import type { PlayRollEntry, RollTone } from "./types";
 
 const TONE_COLOR: Record<RollTone, string> = {
-  crit: "var(--accent-light)",
-  fumble: "#ff6b6b",
-  success: "#7dc864",
+  crit: "var(--gold, #ffc857)",
+  fumble: "#ff5470",
+  success: "#6ee7a0",
   fail: "var(--text-muted)",
 };
 
@@ -33,12 +33,14 @@ export function RollHistory({
             key={e.id}
             style={{
               display: "flex", alignItems: "center", gap: 8,
-              padding: "5px 9px", borderRadius: "var(--radius-xs)",
+              padding: "6px 10px", borderRadius: "var(--r-md)",
               background: latest ? "var(--accent-dim)" : "var(--surface-2)",
               border: `1px solid ${latest ? "var(--border-accent)" : "transparent"}`,
+              boxShadow: latest ? "0 0 18px -8px var(--accent-glow)" : undefined,
+              animation: latest ? "dice-pop-in 0.4s var(--ease-spring) backwards" : undefined,
             }}
           >
-            <span style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 800, color, minWidth: 28, textAlign: "center" }}>
+            <span style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 800, color, minWidth: 28, textAlign: "center" }}>
               {e.total}
             </span>
             <div style={{ flex: 1, minWidth: 0 }}>

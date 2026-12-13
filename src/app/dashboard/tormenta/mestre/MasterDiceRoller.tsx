@@ -4,11 +4,11 @@ import "../tormenta-responsive.css";
 import { useRef, useState } from "react";
 import { rollDie } from "@/components/dice/DieSvg";
 
-const ACCENT = "#a01818";
-const ACCENT_LIGHT = "#d56c6c";
-const ACCENT_DIM = "rgba(160,24,24,0.12)";
-const ACCENT_BORD = "rgba(160,24,24,0.28)";
-const ACCENT_GLOW = "rgba(160,24,24,0.22)";
+const ACCENT = "var(--accent)";
+const ACCENT_LIGHT = "var(--accent-light)";
+const ACCENT_DIM = "var(--accent-dim)";
+const ACCENT_BORD = "var(--border-accent)";
+const ACCENT_GLOW = "var(--accent-glow)";
 
 const DICE_TYPES = [4, 6, 8, 10, 12, 20, 100] as const;
 type DiceType = typeof DICE_TYPES[number];
@@ -121,7 +121,7 @@ export function MasterDiceRoller() {
                   cursor: "pointer",
                   fontSize: "0.66rem",
                   fontWeight: 800,
-                  fontFamily: "var(--font-cinzel), serif",
+                  fontFamily: "var(--font-title), serif",
                 }}
               >
                 {die === 100 ? "d%" : `d${die}`}
@@ -223,10 +223,10 @@ export function MasterDiceRoller() {
               padding: "10px",
               borderRadius: "var(--radius-lg)",
               background: `linear-gradient(135deg, ${ACCENT_LIGHT} 0%, ${ACCENT} 100%)`,
-              color: "#06090f",
+              color: "var(--on-accent)",
               border: "none",
               cursor: "pointer",
-              fontFamily: "var(--font-cinzel), serif",
+              fontFamily: "var(--font-title), serif",
               fontSize: "0.86rem",
               fontWeight: 900,
               letterSpacing: "0.05em",
@@ -242,7 +242,7 @@ export function MasterDiceRoller() {
                 <p style={{ fontSize: "0.62rem", color: "var(--text-subtle)", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 4 }}>
                   Resultado
                 </p>
-                <p key={lastRoll.id} style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "2.5rem", fontWeight: 900, color: lastRoll.isCrit ? ACCENT_LIGHT : lastRoll.isFumble ? "#ff6b6b" : "var(--text)", lineHeight: 1 }}>
+                <p key={lastRoll.id} style={{ fontFamily: "var(--font-title), serif", fontSize: "2.5rem", fontWeight: 900, color: lastRoll.isCrit ? ACCENT_LIGHT : lastRoll.isFumble ? "#ff6b6b" : "var(--text)", lineHeight: 1 }}>
                   {lastRoll.total}
                 </p>
               </>
@@ -264,12 +264,12 @@ export function MasterDiceRoller() {
           height: 96,
           borderRadius: "0 var(--radius-xl) var(--radius-xl) 0",
           background: open ? ACCENT : ACCENT_DIM,
-          color: open ? "#06090f" : ACCENT_LIGHT,
+          color: open ? "var(--on-accent)" : ACCENT_LIGHT,
           border: `1px solid ${ACCENT_BORD}`,
           borderLeft: "none",
           cursor: "pointer",
           boxShadow: `0 0 18px ${ACCENT_GLOW}`,
-          fontFamily: "var(--font-cinzel), serif",
+          fontFamily: "var(--font-title), serif",
           fontWeight: 900,
           writingMode: "vertical-rl",
           textOrientation: "mixed",

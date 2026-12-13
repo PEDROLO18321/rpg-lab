@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 
-const AL = "#e8e8ef";
-const AB = "rgba(255,255,255,0.28)";
+const AL = "var(--accent-light)";
+const AB = "var(--border-accent)";
 
 // ─── Conteúdo (Livro de Regras — Cap. 5, 6 e 7) ──────────────────────────────
 
@@ -16,7 +16,7 @@ const SECTIONS: Section[] = [
     id: "perigos",
     icon: "",
     title: "Perigos Ambientais",
-    note: "Cap. 7 — riscos que não são seres.",
+    note: "Cap. 7 — riscos do ambiente que não são criaturas. DT = dificuldade do teste.",
     blocks: [
       {
         heading: "Exposições",
@@ -91,7 +91,7 @@ const SECTIONS: Section[] = [
     id: "opcionais",
     icon: "",
     title: "Regras Opcionais",
-    note: "Cap. 6 — variantes para ajustar o tom do jogo.",
+    note: "Cap. 6 — regras extras para ajustar o clima do jogo.",
     blocks: [
       {
         rows: [
@@ -109,7 +109,7 @@ const SECTIONS: Section[] = [
     id: "sanidade",
     icon: "",
     title: "Sanidade & Exposição Paranormal",
-    note: "Cap. 5 — lembretes de dano mental e insanidade.",
+    note: "Cap. 5 — lembretes sobre dano mental e insanidade. SAN = Sanidade.",
     blocks: [
       {
         rows: [
@@ -155,15 +155,15 @@ const SECTIONS: Section[] = [
 export function OrdemGuide() {
   const [open, setOpen] = useState<string | null>("perigos");
 
-  const card: React.CSSProperties = { background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", overflow: "hidden" };
+  const card: React.CSSProperties = { background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", overflow: "hidden" };
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>
+      <h2 style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>
         Lembretes de Regras do Mestre
       </h2>
       <p style={{ fontSize: "0.8rem", color: "var(--text-subtle)", marginTop: -6 }}>
-        Referência rápida de perigos ambientais, regras opcionais e sanidade. Consulte o livro para o texto completo.
+        Consulta rápida durante a sessão: perigos do ambiente, regras opcionais e sanidade. Para o texto completo, veja o livro de regras.
       </p>
 
       {SECTIONS.map((s) => {

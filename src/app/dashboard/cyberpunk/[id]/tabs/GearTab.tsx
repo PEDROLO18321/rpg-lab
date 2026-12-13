@@ -67,7 +67,7 @@ export function GearTab({ sh, patch }: TabProps) {
   const right = (
     <>
       <SheetSection title="Eurobucks" accent>
-        <p style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1.8rem", fontWeight: 800, color: CP.accentLight }}>{sh.eurobucks.toLocaleString("pt-BR")} <span style={{ fontSize: "0.9rem", color: CP.textMuted }}>eb</span></p>
+        <p style={{ fontFamily: "var(--font-title), serif", fontSize: "1.8rem", fontWeight: 800, color: CP.accentLight }}>{sh.eurobucks.toLocaleString("pt-BR")} <span style={{ fontSize: "0.9rem", color: CP.textMuted }}>eb</span></p>
         <div style={{ display: "flex", gap: 8, alignItems: "flex-end", flexWrap: "wrap" }}>
           <div style={{ flex: "1 1 90px" }}>
             <Field label="Valor" style={labelStyle}>
@@ -82,7 +82,7 @@ export function GearTab({ sh, patch }: TabProps) {
       <SheetSection title="Reputação">
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <button type="button" onClick={() => patch({ reputation: clamp(sh.reputation - 1, 0, 10) })} aria-label="Menos reputação" style={{ ...pillBtn, width: 30, padding: 0 }}>−</button>
-          <b style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1.4rem", minWidth: 24, textAlign: "center" }}>{sh.reputation}</b>
+          <b style={{ fontFamily: "var(--font-title), serif", fontSize: "1.4rem", minWidth: 24, textAlign: "center" }}>{sh.reputation}</b>
           <button type="button" onClick={() => patch({ reputation: clamp(sh.reputation + 1, 0, 10) })} aria-label="Mais reputação" style={{ ...pillBtn, width: 30, padding: 0 }}>+</button>
           <span style={{ fontSize: "0.72rem", color: CP.textMuted }}>de 0 a 10</span>
         </div>

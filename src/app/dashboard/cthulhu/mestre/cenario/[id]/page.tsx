@@ -8,6 +8,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useSession } from "next-auth/react";
 import { DashboardNav } from "@/components/dashboard/DashboardNav";
+import { systemVars } from "@/components/ui/systemTheme";
 import { PartyTab } from "@/components/party/PartyTab";
 import { ERA_LABEL } from "@/lib/cthulhu/cthulhuCampaignClient";
 import { useCthulhuCampaign } from "@/lib/cthulhu/useCthulhuCampaign";
@@ -27,7 +28,7 @@ const CthulhuGenerators = dynamic(() => import("./CthulhuGenerators").then((m) =
 const CthulhuAgenda = dynamic(() => import("./CthulhuAgenda").then((m) => m.CthulhuAgenda));
 const CthulhuGuide = dynamic(() => import("./CthulhuGuide").then((m) => m.CthulhuGuide));
 
-const A = "#a3b86c";
+const A = "var(--accent)";
 
 type Tab = "scenario" | "npc" | "initiative" | "insanity" | "clues" | "clocks" | "items" | "bestiary" | "generators" | "notes" | "agenda" | "guide" | "party";
 
@@ -76,9 +77,9 @@ export default function CthulhuCenarioPage({ params }: { params: Promise<{ id: s
   const c = api.campaign;
 
   return (
-    <div style={{ minHeight: "100vh", background: "transparent" }}>
+    <div style={{ ...systemVars("cthulhu"), minHeight: "100vh", background: "transparent" }}>
       <GuardianDiceRoller />
-      <DashboardNav userName={session?.user?.name ?? session?.user?.email ?? "Guardião"} systemName={c.name} systemHref="/dashboard/cthulhu/mestre" backLabel="Cenários" accentColor="#6b7a3a" />
+      <DashboardNav userName={session?.user?.name ?? session?.user?.email ?? "Guardião"} systemName={c.name} systemHref="/dashboard/cthulhu/mestre" backLabel="Cenários" accentColor="#8fd14f" />
 
       <main id="conteudo" style={{ maxWidth: 1100, margin: "0 auto", padding: "36px 24px 80px" }}>
         <SystemHero system="cthulhu" eyebrow={<>Call of Cthulhu · Guardião<span className="sys-hero__tag">{ERA_LABEL[c.era] ?? c.era}</span></>} title={c.name}>
@@ -97,7 +98,7 @@ export default function CthulhuCenarioPage({ params }: { params: Promise<{ id: s
           {tab === "generators" && <CthulhuGenerators api={api} />}
           {tab === "notes"      && <CthulhuSessionNotes api={api} />}
           {tab === "agenda"     && <CthulhuAgenda api={api} />}
-  {tab === "party"      && <PartyTab api={api} system="cthulhu" campaignId={id} accentColor={"#6b7a3a"} />}
+  {tab === "party"      && <PartyTab api={api} system="cthulhu" campaignId={id} accentColor={"#8fd14f"} />}
   {tab === "guide"      && <CthulhuGuide />}
         </div>
       </main>

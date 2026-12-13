@@ -33,7 +33,7 @@ export function StepClass({ data, onChange }: Props) {
       <Intro
         kicker="Dossiê do agente · Classe"
         title={<>Escolha a <em>Classe</em> do agente</>}
-        text="A classe define seu papel: quantos PV, PE e Sanidade você tem, suas proficiências e as perícias que domina. Selecione para ver tudo que ela concede."
+        text="A classe é o papel do seu agente na equipe. Ela define PV (Pontos de Vida), PE (Pontos de Esforço) e Sanidade, além das proficiências e perícias iniciais. Selecione uma para ver tudo que ela concede."
       />
 
       <Codex
@@ -110,7 +110,7 @@ export function StepClass({ data, onChange }: Props) {
 
               <CodexSection title="Progressão">
                 <p className="cx-sec__note">
-                  Trilha em <strong>NEX 10%</strong> · poderes de classe a partir de <strong>NEX 15%</strong>.
+                  Trilha (a especialização da classe) em <strong>NEX 10%</strong> · poderes de classe a partir de <strong>NEX 15%</strong>.
                 </p>
               </CodexSection>
 

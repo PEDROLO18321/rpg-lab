@@ -8,6 +8,7 @@ import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { DashboardNav } from "@/components/dashboard/DashboardNav";
+import { systemVars } from "@/components/ui/systemTheme";
 import { MasterDiceRoller } from "./MasterDiceRoller";
 import {
   listCampaigns, lastCampaigns,
@@ -18,10 +19,10 @@ import {
 import { Field } from "@/components/ui/Field";
 import Carregando from "@/components/ui/Carregando";
 
-const ACCENT = "#a01818";
-const ACCENT_LIGHT = "#d56c6c";
-const ACCENT_DIM = "rgba(160,24,24,0.12)";
-const ACCENT_BORD = "rgba(160,24,24,0.28)";
+const ACCENT = "var(--accent)";
+const ACCENT_LIGHT = "var(--accent-light)";
+const ACCENT_DIM = "var(--accent-dim)";
+const ACCENT_BORD = "var(--border-accent)";
 
 export default function MestrePage() {
   const { data: session, status } = useSession();
@@ -72,14 +73,14 @@ export default function MestrePage() {
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: "transparent" }}>
+    <div style={{ ...systemVars("tormenta"), minHeight: "100vh", background: "transparent" }}>
       <MasterDiceRoller />
       <DashboardNav
         userName={userName}
         systemName="Tormenta 20"
         systemHref="/dashboard/tormenta"
         backLabel="Tormenta 20"
-        accentColor="#a01818"
+        accentColor="#d92b34"
       />
 
       <main id="conteudo" style={{ maxWidth: 900, margin: "0 auto", padding: "40px 24px 80px" }}>
@@ -133,7 +134,7 @@ export default function MestrePage() {
                 style={{
                   padding: "10px 20px",
                   background: newName.trim() ? `linear-gradient(135deg, ${ACCENT_LIGHT} 0%, ${ACCENT} 100%)` : "var(--surface-2)",
-                  color: newName.trim() ? "#06090f" : "var(--text-muted)",
+                  color: newName.trim() ? "var(--on-accent)" : "var(--text-muted)",
                   border: "none",
                   borderRadius: "var(--radius)",
                   fontSize: "0.86rem",
@@ -167,7 +168,7 @@ export default function MestrePage() {
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 20 }}>
             <h2
               style={{
-                fontFamily: "var(--font-cinzel), serif",
+                fontFamily: "var(--font-title), serif",
                 fontSize: "0.92rem",
                 fontWeight: 700,
                 color: "var(--text)",
@@ -222,7 +223,7 @@ export default function MestrePage() {
                   <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
                 </svg>
               </div>
-              <h3 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)" }}>
+              <h3 style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)" }}>
                 Nenhuma campanha ainda
               </h3>
               <p style={{ fontSize: "0.84rem", color: "var(--text-muted)", maxWidth: 340, lineHeight: 1.65 }}>
@@ -242,7 +243,7 @@ export default function MestrePage() {
                   cursor: "pointer",
                   transition: "background 0.2s",
                 }}
-                onMouseEnter={(e) => (e.currentTarget.style.background = "rgba(160,24,24,0.22)")}
+                onMouseEnter={(e) => (e.currentTarget.style.background = "var(--accent-glow)")}
                 onMouseLeave={(e) => (e.currentTarget.style.background = ACCENT_DIM)}
               >
                 + Criar campanha
@@ -307,7 +308,7 @@ export default function MestrePage() {
                         transition: "background 0.2s",
                         whiteSpace: "nowrap",
                       }}
-                      onMouseEnter={(e) => (e.currentTarget.style.background = "rgba(160,24,24,0.22)")}
+                      onMouseEnter={(e) => (e.currentTarget.style.background = "var(--accent-glow)")}
                       onMouseLeave={(e) => (e.currentTarget.style.background = ACCENT_DIM)}
                     >
                       Abrir →
@@ -316,7 +317,7 @@ export default function MestrePage() {
                       <div style={{ display: "flex", gap: 6 }}>
                         <button
                           onClick={() => handleDelete(c.id)}
-                          style={{ padding: "8px 12px", background: "rgba(239,68,68,0.15)", color: "#f87171", border: "1px solid rgba(239,68,68,0.3)", borderRadius: "var(--radius)", fontSize: "0.78rem", fontWeight: 700, cursor: "pointer" }}
+                          style={{ padding: "8px 12px", background: "rgba(239,68,68,0.15)", color: "var(--danger)", border: "1px solid rgba(239,68,68,0.3)", borderRadius: "var(--radius)", fontSize: "0.78rem", fontWeight: 700, cursor: "pointer" }}
                         >
                           Confirmar
                         </button>

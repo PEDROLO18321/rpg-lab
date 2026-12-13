@@ -73,7 +73,7 @@ type AnyChar = any;
 
 const DEGREES: TrainDegree[] = ["destreinado", "treinado", "veterano", "expert"];
 const DEGREE_LETTER: Record<TrainDegree, string> = { destreinado: "D", treinado: "T", veterano: "V", expert: "E" };
-const DEGREE_COLOR:  Record<TrainDegree, string> = { destreinado: "#6b7280", treinado: "#ffffff", veterano: "#c9941f", expert: "#5a9fd4" };
+const DEGREE_COLOR:  Record<TrainDegree, string> = { destreinado: "#6b7280", treinado: "#ffffff", veterano: "#ffc857", expert: "#5a9fd4" };
 
 // Condições de combate / estado (Livro de Regras, Cap. 3). Marcadores sem
 // efeito mecânico automático — apenas registram o estado atual do agente.
@@ -87,7 +87,7 @@ const ORDEM_CONDITIONS = [
 ];
 const ORDEM_CONDITION_COLOR: Record<string, string> = {
   "Inconsciente": "#1a0a2e", "Indefeso": "#6b0000", "Paralisado": "#8b0000",
-  "Petrificado": "#607d8b", "Apavorado": "#4a1464", "Atordoado": "#c9941f",
+  "Petrificado": "#607d8b", "Apavorado": "#4a1464", "Atordoado": "#ffc857",
   "Sangrando": "#a01818", "Em Chamas": "#d35400", "Envenenado": "#2d7d2d",
   "Caído": "#5d3a1a", "Surdo": "#546e7a", "Cego": "#4b5563", "Vulnerável": "#b5651d",
   "Confuso": "#7e57c2", "Doente": "#6d8c3a",
@@ -406,15 +406,15 @@ function ViewMode({ sheet, cls, origin, attrs, nex, patente, pv, pe, san, skills
         <>
           <SheetVitals>
             <VitalView label="Pontos de Vida" color="#c03030" cur={pv.cur} temp={pv.temp} max={pv.max} note={lifeStat === "morrendo" ? "Morrendo!" : lifeStat === "machucado" ? "Machucado" : ""} warn={lifeStat === "morrendo"} />
-            <VitalView label="Pontos de Esforço" color={ACCENT} cur={pe.cur} temp={pe.temp} max={pe.max} note={`Limite ${peLimit(nex)} PE/turno`} />
-            <VitalView label="Sanidade" color="#c9941f" cur={san.cur} temp={san.temp} max={san.max} note={SANITY_STATUS_LABEL[sanStatus]} warn={sanStatus !== "estavel"} />
+            <VitalView label="Pontos de Esforço" color={ACCENT} cur={pe.cur} temp={pe.temp} max={pe.max} note={`Limite de ${peLimit(nex)} PE por turno`} />
+            <VitalView label="Sanidade" color="#ffc857" cur={san.cur} temp={san.temp} max={san.max} note={SANITY_STATUS_LABEL[sanStatus]} warn={sanStatus !== "estavel"} />
           </SheetVitals>
 
           <SheetChips>
             <SheetChip label="NEX" value={`${nex}% · nível ${nexLevel(nex)}`} />
             <SheetChip label="Defesa" value={armorBonus > 0 ? `${effectiveDefense} (+${armorBonus})` : effectiveDefense} warn={load.overloaded} />
             <SheetChip label="Deslocamento" value={`${effectiveMove}m`} warn={load.overloaded} />
-            <SheetChip label="Carga" value={`${load.used}/${load.capacity} esp`} warn={load.overloaded} />
+            <SheetChip label="Carga" value={`${load.used}/${load.capacity} espaços`} warn={load.overloaded} />
             <SheetChip label="Prestígio" value={sheet.prestige ?? 0} />
             <SheetChip label="Patente" value={patente.name} />
           </SheetChips>
@@ -435,7 +435,7 @@ function ViewMode({ sheet, cls, origin, attrs, nex, patente, pv, pe, san, skills
               {ATTR_KEYS.map((k) => (
                 <div key={k} style={{ textAlign: "center", padding: "12px 6px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)" }}>
                   <p style={{ fontSize: "0.6rem", color: "var(--text-subtle)", fontWeight: 700, letterSpacing: "0.06em" }}>{ATTR_ABBR[k]}</p>
-                  <p style={{ fontSize: "1.5rem", fontWeight: 800, color: attrs[k] === 0 ? "var(--text-subtle)" : "var(--accent-light)", fontFamily: "var(--font-cinzel), serif" }}>{attrs[k]}</p>
+                  <p style={{ fontSize: "1.5rem", fontWeight: 800, color: attrs[k] === 0 ? "var(--text-subtle)" : "var(--accent-light)", fontFamily: "var(--font-title), serif" }}>{attrs[k]}</p>
                   <p style={{ fontSize: "0.58rem", color: "var(--text-subtle)", marginTop: 2 }}>{ATTR_LABEL[k]}</p>
                 </div>
               ))}
@@ -497,7 +497,7 @@ function ViewMode({ sheet, cls, origin, attrs, nex, patente, pv, pe, san, skills
           {sheet.className === "ocultista" && (
             <SheetSection title={`Rituais${maxCircle ? ` (até ${maxCircle}º círculo)` : ""}`}>
               {knownRituals.length === 0 ? (
-                <EmptyState compact icon="scroll" title="Nenhum ritual registrado" text="Use o modo Editar para adicionar rituais à ficha." />
+                <EmptyState compact icon="scroll" title="Nenhum ritual ainda" text="Abra o modo Editar e escolha os rituais que seu agente conhece." />
               ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                   {(["conhecimento", "energia", "morte", "sangue", "medo"] as Element[]).map((el) => {
@@ -523,9 +523,9 @@ function ViewMode({ sheet, cls, origin, attrs, nex, patente, pv, pe, san, skills
                                 </div>
                                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 4 }}>
                                   {[r.execution, r.range, r.duration].map((v, i) => (
-                                    <span key={i} style={{ fontSize: "0.64rem", color: "var(--text-subtle)", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-xs)", padding: "1px 7px" }}>{v}</span>
+                                    <span key={i} style={{ fontSize: "0.64rem", color: "var(--text-subtle)", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", borderRadius: "var(--radius-xs)", padding: "1px 7px" }}>{v}</span>
                                   ))}
-                                  {r.resistance && <span style={{ fontSize: "0.64rem", color: "#c9941f", background: "rgba(201,148,31,0.1)", border: "1px solid rgba(201,148,31,0.3)", borderRadius: "var(--radius-xs)", padding: "1px 7px" }}>{r.resistance}</span>}
+                                  {r.resistance && <span style={{ fontSize: "0.64rem", color: "var(--gold)", background: "rgba(255,200,87,0.1)", border: "1px solid rgba(255,200,87,0.3)", borderRadius: "var(--radius-xs)", padding: "1px 7px" }}>{r.resistance}</span>}
                                 </div>
                                 <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", lineHeight: 1.55 }}>{r.description}</p>
                                 {r.upgrade && <p style={{ fontSize: "0.72rem", color: "#5a9fd4", lineHeight: 1.5, marginTop: 4 }}><Icon name="arrowUp" size={16} className="sheet-ic" />{r.upgrade}</p>}
@@ -586,7 +586,7 @@ function ViewMode({ sheet, cls, origin, attrs, nex, patente, pv, pe, san, skills
           ) : classTrails.length > 0 && nex >= 10 ? (
             <SheetSection title="Trilha de Classe">
               <p style={{ fontSize: "0.78rem", color: "#e0843c", lineHeight: 1.5 }}>
-                Nenhuma trilha escolhida. Use <strong>Subir NEX</strong> (ou Editar) para definir sua trilha — ela concede poderes em NEX 10%, 40%, 65% e 99%.
+                Nenhuma trilha escolhida. Use <strong>Subir NEX</strong> para escolher a trilha do seu agente — ela dá poderes novos em NEX 10%, 40%, 65% e 99%.
               </p>
             </SheetSection>
           ) : null}
@@ -681,10 +681,10 @@ function PlayMode({ character, sheet, origin, attrs, nex, pv, pe, san, skills, s
                 onDelta={(d) => damage(pe, setPe, { cur: "peCurrent", temp: "peTemp" }, d)}
                 onTemp={(t) => { const n = { ...pe, temp: t }; setPe(n); save({ peTemp: t }); }}
                 onMaxChange={(m) => { const n = { ...pe, max: m }; setPe(n); save({ peMax: m }); }}
-                note={`Limite ${peLimit(nex)} PE/turno`}
+                note={`Limite de ${peLimit(nex)} PE por turno`}
               />
               <VitalBar
-                label="Sanidade" color="#c9941f" cur={san.cur} max={san.max} temp={san.temp}
+                label="Sanidade" color="#ffc857" cur={san.cur} max={san.max} temp={san.temp}
                 onDelta={(d) => damage(san, setSan, { cur: "sanCurrent", temp: "sanTemp" }, d)}
                 onTemp={(t) => { const n = { ...san, temp: t }; setSan(n); save({ sanTemp: t }); }}
                 onMaxChange={(m) => { const n = { ...san, max: m }; setSan(n); save({ sanMax: m }); }}
@@ -697,7 +697,7 @@ function PlayMode({ character, sheet, origin, attrs, nex, pv, pe, san, skills, s
               <StatChip label="NEX" value={`${nex}% · nível ${nexLevel(nex)}`} />
               <StatChip label="Defesa" value={armorBonus > 0 ? `${effectiveDefense} (+${armorBonus})` : effectiveDefense} warn={load.overloaded} />
               <StatChip label="Deslocamento" value={`${effectiveMove}m`} warn={load.overloaded} />
-              <StatChip label="Carga" value={`${load.used}/${load.capacity} esp`} warn={load.overloaded} />
+              <StatChip label="Carga" value={`${load.used}/${load.capacity} espaços`} warn={load.overloaded} />
               <StatChip label="Prestígio" value={sheet.prestige ?? 0} />
             </PlayChips>
 
@@ -705,7 +705,7 @@ function PlayMode({ character, sheet, origin, attrs, nex, pv, pe, san, skills, s
               <PlayAlert title={lifeStat === "morrendo" ? <><Icon name="skull" size={16} className="sheet-ic" />Morrendo</> : <><Icon name="brain" size={16} className="sheet-ic" />Sanidade esgotada</>}>
                 <p style={{ fontSize: "0.76rem", color: "var(--text-muted)" }}>
                   {lifeStat === "morrendo"
-                    ? "Com 0 PV o agente cai e precisa de estabilização."
+                    ? "Com 0 PV (Pontos de Vida), seu agente cai e precisa de ajuda para se estabilizar."
                     : SANITY_STATUS_LABEL[sanStatus]}
                 </p>
               </PlayAlert>
@@ -717,10 +717,10 @@ function PlayMode({ character, sheet, origin, attrs, nex, pv, pe, san, skills, s
           <PlayCard title="Atributos">
             <div className="op-attr-grid" style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 8 }}>
               {ATTR_KEYS.map((k) => (
-                <button key={k} onClick={() => rollAttribute(k)} title={`Rolar ${ATTR_LABEL[k]}`}
+                <button key={k} onClick={() => rollAttribute(k)} title={`Rolar ${ATTR_LABEL[k]}`} aria-label={`Rolar ${ATTR_LABEL[k]} (valor ${attrs[k]})`}
                   style={{ textAlign: "center", padding: "12px 6px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", cursor: "pointer", transition: "border-color 0.15s" }}>
                   <p style={{ fontSize: "0.6rem", color: "var(--text-subtle)", fontWeight: 700, letterSpacing: "0.06em" }}>{ATTR_ABBR[k]}</p>
-                  <p style={{ fontSize: "1.5rem", fontWeight: 800, color: attrs[k] === 0 ? "var(--text-subtle)" : ACCENT_LIGHT, fontFamily: "var(--font-cinzel), serif" }}>{attrs[k]}</p>
+                  <p style={{ fontSize: "1.5rem", fontWeight: 800, color: attrs[k] === 0 ? "var(--text-subtle)" : ACCENT_LIGHT, fontFamily: "var(--font-title), serif" }}>{attrs[k]}</p>
                 </button>
               ))}
             </div>
@@ -750,16 +750,17 @@ function PlayMode({ character, sheet, origin, attrs, nex, pv, pe, san, skills, s
                     <button onClick={() => rollSkillRow(s.id)} disabled={!canRoll}
                       style={{ flex: 1, minWidth: 0, textAlign: "left", background: "none", border: "none", cursor: canRoll ? "pointer" : "default", color: canRoll ? "var(--text)" : "var(--text-subtle)", fontSize: "0.82rem", fontWeight: degree !== "destreinado" ? 600 : 400, padding: 0, display: "flex", alignItems: "baseline", gap: 5, overflow: "hidden" }}>
                       <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.name}</span>
-                      {s.trainedOnly && <span title="Só pode usar se treinada" style={{ fontSize: "0.56rem", color: "#c9941f", flexShrink: 0 }}>•T</span>}
+                      {s.trainedOnly && <span title="Perícia exclusiva: só pode ser usada por quem é treinado nela" style={{ fontSize: "0.56rem", color: "var(--gold)", flexShrink: 0 }}>•T</span>}
                     </button>
                     <button
                       onClick={cycleAttr}
+                      aria-label={`Atributo-base de ${s.name}: ${ATTR_LABEL[chosenAttr]}. Clique para mudar.`}
                       title={isDefault ? `Atributo-base padrão (${ATTR_LABEL[chosenAttr]}). Clique para mudar.` : `Atributo-base: ${ATTR_LABEL[chosenAttr]} (padrão: ${ATTR_LABEL[s.attr]}). Clique para mudar.`}
                       style={{
                         flexShrink: 0, padding: "2px 7px", borderRadius: "var(--radius-xs)",
-                        background: isDefault ? "rgba(201,148,31,0.12)" : ACCENT_DIM,
-                        border: `1px solid ${isDefault ? "rgba(201,148,31,0.45)" : ACCENT_BORD}`,
-                        color: isDefault ? "#c9941f" : ACCENT_LIGHT,
+                        background: isDefault ? "rgba(255,200,87,0.12)" : ACCENT_DIM,
+                        border: `1px solid ${isDefault ? "rgba(255,200,87,0.45)" : ACCENT_BORD}`,
+                        color: isDefault ? "#ffc857" : ACCENT_LIGHT,
                         fontSize: "0.58rem", fontWeight: 800, letterSpacing: "0.04em", cursor: "pointer", fontFamily: "inherit",
                       }}>
                       {ATTR_ABBR[chosenAttr]}
@@ -769,7 +770,7 @@ function PlayMode({ character, sheet, origin, attrs, nex, pv, pe, san, skills, s
               })}
             </div>
             <p style={{ fontSize: "0.7rem", color: "var(--text-subtle)", marginTop: 10 }}>
-              <span style={{ color: "#c9941f", fontWeight: 700 }}>Dourado</span> = atributo-base padrão. Toque na sigla para escolher outro atributo para o teste.
+              <span style={{ color: "var(--gold)", fontWeight: 700 }}>Dourado</span> = atributo-base padrão. Toque na sigla para escolher outro atributo para o teste.
             </p>
           </PlayCard>
             {sheet.className === "ocultista" && <RituaisPanel sheet={sheet} nex={nex} pe={pe} rollDamage={rollDamage} />}
@@ -825,7 +826,7 @@ function PlayMode({ character, sheet, origin, attrs, nex, pv, pe, san, skills, s
             <StatusPanel sheet={sheet} save={save} sanStatus={sanStatus} />
 
             <PlayCard title="Anotações">
-              <textarea value={notes} onChange={(e) => { setNotes(e.target.value); save({ notes: e.target.value }); }} rows={5} placeholder="Notas da sessão, pistas, contatos…"
+              <textarea value={notes} onChange={(e) => { setNotes(e.target.value); save({ notes: e.target.value }); }} rows={5} aria-label="Anotações da sessão" placeholder="Notas da sessão, pistas, contatos…"
                 style={{ width: "100%", padding: "10px 12px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.84rem", fontFamily: "inherit", resize: "vertical", boxSizing: "border-box" }} />
             </PlayCard>
           </>
@@ -869,7 +870,7 @@ function ModTags({ mods, curses, modMap, curseMap }: {
 function CatBadge({ base, eff }: { base: number; eff: number }) {
   if (eff === base) return null;
   return (
-    <span style={{ fontSize: "0.58rem", fontWeight: 800, padding: "1px 6px", borderRadius: "var(--radius-full)", background: "rgba(224,132,60,0.18)", border: "1px solid rgba(224,132,60,0.5)", color: "#e0843c", whiteSpace: "nowrap" }}>
+    <span title="Categoria do item, alterada pelas modificações" style={{ fontSize: "0.58rem", fontWeight: 800, padding: "1px 6px", borderRadius: "var(--radius-full)", background: "rgba(224,132,60,0.18)", border: "1px solid rgba(224,132,60,0.5)", color: "#e0843c", whiteSpace: "nowrap" }}>
       Cat {ROMAN_SHEET[eff] ?? eff}
     </span>
   );
@@ -1016,10 +1017,10 @@ function RituaisPanel({ sheet, nex, pe }: { sheet: AnyChar; nex: number; pe: { c
                           <div style={{ padding: "0 12px 12px", borderTop: "1px solid var(--border)" }}>
                             <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8, marginBottom: 8 }}>
                               {[r.execution, r.range, r.duration].map((v, i) => (
-                                <span key={i} style={{ fontSize: "0.64rem", color: "var(--text-subtle)", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-xs)", padding: "1px 7px" }}>{v}</span>
+                                <span key={i} style={{ fontSize: "0.64rem", color: "var(--text-subtle)", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", borderRadius: "var(--radius-xs)", padding: "1px 7px" }}>{v}</span>
                               ))}
-                              {r.target && <span style={{ fontSize: "0.64rem", color: "var(--text-subtle)", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-xs)", padding: "1px 7px" }}>Alvo: {r.target}</span>}
-                              {r.resistance && <span style={{ fontSize: "0.64rem", color: "#c9941f", background: "rgba(201,148,31,0.1)", border: "1px solid rgba(201,148,31,0.3)", borderRadius: "var(--radius-xs)", padding: "1px 7px" }}>{r.resistance}</span>}
+                              {r.target && <span style={{ fontSize: "0.64rem", color: "var(--text-subtle)", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", borderRadius: "var(--radius-xs)", padding: "1px 7px" }}>Alvo: {r.target}</span>}
+                              {r.resistance && <span style={{ fontSize: "0.64rem", color: "var(--gold)", background: "rgba(255,200,87,0.1)", border: "1px solid rgba(255,200,87,0.3)", borderRadius: "var(--radius-xs)", padding: "1px 7px" }}>{r.resistance}</span>}
                             </div>
                             <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", lineHeight: 1.6 }}>{r.description}</p>
                             {r.upgrade && (
@@ -1028,7 +1029,7 @@ function RituaisPanel({ sheet, nex, pe }: { sheet: AnyChar; nex: number; pe: { c
                               </p>
                             )}
                             {!canAfford && (
-                              <p style={{ fontSize: "0.7rem", color: "#c03030", fontWeight: 700, marginTop: 6 }}>PE insuficiente ({pe.cur}/{cost})</p>
+                              <p style={{ fontSize: "0.7rem", color: "#c03030", fontWeight: 700, marginTop: 6 }}>PE insuficiente: você tem {pe.cur} e precisa de {cost}</p>
                             )}
                           </div>
                         )}
@@ -1144,7 +1145,7 @@ function EditMode({ character, sheet, onSaved }: EditModeProps) {
   function onPickPhoto(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 2 * 1024 * 1024) { setError("Imagem muito grande (máx. 2 MB)."); return; }
+    if (file.size > 2 * 1024 * 1024) { setError("A imagem é grande demais. Escolha uma de até 2 MB."); return; }
     setError(null);
     const reader = new FileReader();
     reader.onload = () => setPortraitUrl(typeof reader.result === "string" ? reader.result : null);
@@ -1179,12 +1180,12 @@ function EditMode({ character, sheet, onSaved }: EditModeProps) {
           background: { appearance, personality, history, objective },
         }),
       });
-      if (!res.ok) { const j = await res.json().catch(() => ({})); throw new Error(j.error ?? "Erro ao salvar."); }
+      if (!res.ok) { const j = await res.json().catch(() => ({})); throw new Error(j.error ?? "Não deu para salvar agora. Confira sua conexão e tente de novo."); }
       setSavedLocal(true);
       onSaved();
       setTimeout(() => setSavedLocal(false), 2000);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Erro ao salvar.");
+      setError(e instanceof Error ? e.message : "Não deu para salvar agora. Confira sua conexão e tente de novo.");
     } finally {
       setSaving(false);
     }
@@ -1195,7 +1196,7 @@ function EditMode({ character, sheet, onSaved }: EditModeProps) {
       <div style={{ background: `${ACCENT_DIM}`, border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-lg)", padding: "12px 16px" }}>
         <p style={{ fontSize: "0.78rem", color: ACCENT_LIGHT, fontWeight: 700, marginBottom: 2 }}><Icon name="alert" size={16} className="sheet-ic" />Modo de Edição completo</p>
         <p style={{ fontSize: "0.74rem", color: "var(--text-muted)", lineHeight: 1.5 }}>
-          Edite tudo: identidade, foto, atributos, vitais, perícias, poderes, rituais e itens. Modo sandbox — sem validação de regras.
+          Edite o que quiser: identidade, foto, atributos, vitais, perícias, poderes, rituais e itens. Aqui nada é conferido pelas regras do jogo, então os valores ficam por sua conta.
         </p>
       </div>
 
@@ -1207,10 +1208,10 @@ function EditMode({ character, sheet, onSaved }: EditModeProps) {
               {portraitUrl ? <img src={portraitUrl} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : "Sem foto"}
             </div>
             <label style={{ ...smallActionBtn, cursor: "pointer" }}>
-              <Icon name="camera" size={16} className="sheet-ic" />Enviar
-              <input type="file" accept="image/*" onChange={onPickPhoto} style={{ display: "none" }} />
+              <Icon name="camera" size={16} className="sheet-ic" />Enviar foto
+              <input type="file" accept="image/*" aria-label="Enviar foto do agente" onChange={onPickPhoto} style={{ display: "none" }} />
             </label>
-            {portraitUrl && <button onClick={() => setPortraitUrl(null)} style={{ ...smallActionBtn, color: "#ff8080" }}>Remover</button>}
+            {portraitUrl && <button onClick={() => setPortraitUrl(null)} style={{ ...smallActionBtn, color: "#ff8080" }}>Remover foto</button>}
           </div>
           <div style={{ flex: 1, minWidth: 240, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: 10 }}>
             <EditText label="Nome" value={name} onChange={setName} />
@@ -1240,10 +1241,10 @@ function EditMode({ character, sheet, onSaved }: EditModeProps) {
             <div key={k}>
               <p style={editLabelStyle}>{ATTR_ABBR[k]} · {ATTR_LABEL[k]}</p>
               <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                <button onClick={() => setAttr(k, attrs[k] - 1)} style={smallBtn}>−</button>
-                <input type="number" value={attrs[k]} onChange={(e) => setAttr(k, parseInt(e.target.value) || 0)}
+                <button onClick={() => setAttr(k, attrs[k] - 1)} style={smallBtn} aria-label={`Diminuir ${ATTR_LABEL[k]}`}>−</button>
+                <input type="number" aria-label={ATTR_LABEL[k]} value={attrs[k]} onChange={(e) => setAttr(k, parseInt(e.target.value) || 0)}
                   style={{ ...editInputStyle, textAlign: "center", padding: "8px 4px", fontWeight: 700 }} />
-                <button onClick={() => setAttr(k, attrs[k] + 1)} style={smallBtn}>+</button>
+                <button onClick={() => setAttr(k, attrs[k] + 1)} style={smallBtn} aria-label={`Aumentar ${ATTR_LABEL[k]}`}>+</button>
               </div>
             </div>
           ))}
@@ -1252,6 +1253,7 @@ function EditMode({ character, sheet, onSaved }: EditModeProps) {
 
       {/* Vitais */}
       <EditSection label="Vitais">
+        <p style={{ fontSize: "0.68rem", color: "var(--text-subtle)" }}>PV = Pontos de Vida, PE = Pontos de Esforço, SAN = Sanidade. Os pontos temporários (Temp.) são gastos antes dos atuais.</p>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: 10 }}>
           <EditNumber label="PV Atual"   value={pv.cur}   onChange={(v) => setPv({ ...pv,  cur: v })} />
           <EditNumber label="PV Máximo"  value={pv.max}   onChange={(v) => setPv({ ...pv,  max: v })} />
@@ -1263,23 +1265,24 @@ function EditMode({ character, sheet, onSaved }: EditModeProps) {
           <EditNumber label="SAN Máximo" value={san.max}  onChange={(v) => setSan({ ...san, max: v })} />
           <EditNumber label="SAN Temp."  value={san.temp} onChange={(v) => setSan({ ...san, temp: v })} min={0} />
         </div>
-        <button onClick={recalcVitals} disabled={!className} style={{ ...smallActionBtn, marginTop: 4, opacity: className ? 1 : 0.4 }}>
-          ↻ Recalcular vitais e defesa pelos atributos/NEX
+        <button onClick={recalcVitals} disabled={!className} title="Refaz os máximos e a defesa a partir dos atributos e do NEX. PV, PE e SAN atuais voltam ao máximo." style={{ ...smallActionBtn, marginTop: 4, opacity: className ? 1 : 0.4 }}>
+          ↻ Recalcular PV, PE, SAN e defesa
         </button>
       </EditSection>
 
       {/* Combate & Progressão */}
       <EditSection label="Combate & Progressão">
+        <p style={{ fontSize: "0.68rem", color: "var(--text-subtle)" }}>NEX (Nível de Exposição Paranormal) mostra o quanto seu agente já foi tocado pelo Outro Lado. PP (Pontos de Prestígio) definem a patente.</p>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 10 }}>
           <EditNumber label="Defesa"        value={defense}  onChange={setDefense} />
           <EditNumber label="Deslocamento"  value={movement} onChange={setMovement} />
-          <EditNumber label="Prestígio (PP)" value={prestige} onChange={setPrestige} min={0} />
+          <EditNumber label="Pontos de Prestígio (PP)" value={prestige} onChange={setPrestige} min={0} />
           <EditSelect label="NEX (%)" value={String(nex)} onChange={(v) => setNex(parseInt(v))} options={NEX_VALUES.map((n) => ({ v: String(n), t: `${n}% · nível ${nexLevel(n)}` }))} />
         </div>
       </EditSection>
 
       {/* Perícias */}
-      <EditSection label="Perícias (clique para alternar grau)">
+      <EditSection label="Perícias (clique no círculo para mudar o grau)">
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12, fontSize: "0.66rem", color: "var(--text-subtle)" }}>
           {DEGREES.map((d) => (<span key={d} style={{ display: "flex", alignItems: "center", gap: 5 }}><DegreeDot degree={d} small /> {TRAIN_LABEL[d]}</span>))}
         </div>
@@ -1310,7 +1313,7 @@ function EditMode({ character, sheet, onSaved }: EditModeProps) {
                 <button key={p.id} onClick={() => toggle(classPowers, setClassPowers, p.id)}
                   style={{ textAlign: "left", padding: "10px 12px", background: on ? ACCENT_DIM : "var(--surface-2)", border: `1px solid ${on ? ACCENT_BORD : "var(--border)"}`, borderRadius: "var(--radius-lg)", cursor: "pointer" }}>
                   <p style={{ fontSize: "0.82rem", fontWeight: 700, color: on ? ACCENT_LIGHT : "var(--text)" }}>{p.name}</p>
-                  {p.prerequisite && <p style={{ fontSize: "0.62rem", color: "#c9941f", marginTop: 2 }}>Pré-req: {p.prerequisite}</p>}
+                  {p.prerequisite && <p style={{ fontSize: "0.62rem", color: "var(--gold)", marginTop: 2 }}>Pré-requisito: {p.prerequisite}</p>}
                   <p style={{ fontSize: "0.7rem", color: "var(--text-subtle)", lineHeight: 1.45, marginTop: 3 }}>{p.description}</p>
                 </button>
               );
@@ -1328,7 +1331,7 @@ function EditMode({ character, sheet, onSaved }: EditModeProps) {
               <button key={p.id} onClick={() => toggle(paranormalPowers, setParanormalPowers, p.id)}
                 style={{ textAlign: "left", padding: "10px 12px", background: on ? "rgba(155,127,212,0.18)" : "var(--surface-2)", border: `1px solid ${on ? "rgba(155,127,212,0.5)" : "var(--border)"}`, borderRadius: "var(--radius-lg)", cursor: "pointer" }}>
                 <p style={{ fontSize: "0.82rem", fontWeight: 700, color: on ? "#b89cf0" : "var(--text)" }}>{p.name}</p>
-                <p style={{ fontSize: "0.6rem", fontWeight: 700, letterSpacing: "0.05em", textTransform: "uppercase", color: "#b89cf0", marginTop: 2 }}>{p.element}{p.prerequisite ? ` · req. ${p.prerequisite}` : ""}</p>
+                <p style={{ fontSize: "0.6rem", fontWeight: 700, letterSpacing: "0.05em", textTransform: "uppercase", color: "#b89cf0", marginTop: 2 }}>{p.element}{p.prerequisite ? ` · requisito: ${p.prerequisite}` : ""}</p>
                 <p style={{ fontSize: "0.7rem", color: "var(--text-subtle)", lineHeight: 1.45, marginTop: 3 }}>{p.description}</p>
                 <p style={{ fontSize: "0.66rem", color: "var(--text-muted)", lineHeight: 1.4, marginTop: 3 }}><strong style={{ color: "#9b7fd4" }}>Afinidade:</strong> {p.affinity}</p>
               </button>
@@ -1339,7 +1342,7 @@ function EditMode({ character, sheet, onSaved }: EditModeProps) {
 
       {/* Itens */}
       <EditSection label={`Armas (${weapons.length})`}>
-        <p style={{ fontSize: "0.68rem", color: "var(--text-subtle)", marginBottom: 8 }}>Modificações/maldições são preservadas; aplique-as no criador de agente.</p>
+        <p style={{ fontSize: "0.68rem", color: "var(--text-subtle)", marginBottom: 8 }}>As modificações e maldições das armas continuam como estão. Para mudá-las, use o criador de agente.</p>
         <PickerGrid items={WEAPONS.map((w) => ({ id: w.id, name: w.name, sub: `${w.damage} · ${DAMAGE_TYPE_LABEL[w.type]} · crít ${w.crit}${w.range ? ` · ${w.range}` : ""}` }))} selected={weapons.map((c) => c.id)} onToggle={(id) => toggleItem(weapons, setWeapons, id)} search />
       </EditSection>
       <EditSection label={`Proteções (${protections.length})`}>
@@ -1352,15 +1355,15 @@ function EditMode({ character, sheet, onSaved }: EditModeProps) {
       {/* Rituais */}
       <EditSection label={`Rituais Conhecidos (${selectedRituals.length})`}>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
-          <input value={ritualSearch} onChange={(e) => setRitualSearch(e.target.value)} placeholder="Buscar ritual…"
+          <input value={ritualSearch} onChange={(e) => setRitualSearch(e.target.value)} aria-label="Buscar ritual" placeholder="Buscar ritual…"
             style={{ flex: 1, minWidth: 160, padding: "7px 12px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.84rem", fontFamily: "inherit" }} />
-          <select value={ritualElement} onChange={(e) => setRitualElement(e.target.value as Element | "all")}
+          <select aria-label="Filtrar rituais por elemento" value={ritualElement} onChange={(e) => setRitualElement(e.target.value as Element | "all")}
             style={{ padding: "7px 10px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.82rem", fontFamily: "inherit", cursor: "pointer" }}>
             <option value="all">Todos os elementos</option>
             {ELEMENTS_ALL.map((el) => (<option key={el} value={el}>{ELEMENT_LABEL_PT[el]}</option>))}
           </select>
         </div>
-        <p style={{ fontSize: "0.7rem", color: "var(--text-subtle)", marginBottom: 8 }}>NEX {nex}% → até {maxCircle}º círculo (não restringe a edição).</p>
+        <p style={{ fontSize: "0.7rem", color: "var(--text-subtle)", marginBottom: 8 }}>Com NEX {nex}%, seu agente alcança até o {maxCircle}º círculo. Você ainda pode marcar rituais de círculos maiores.</p>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 8, maxHeight: 400, overflowY: "auto" }}>
           {filteredRituals.map((r) => {
             const selected = selectedRituals.includes(r.id);
@@ -1390,7 +1393,7 @@ function PickerGrid({ items, selected, onToggle, search }: { items: { id: string
   return (
     <>
       {search && (
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar…"
+        <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar pelo nome" placeholder="Buscar pelo nome…"
           style={{ width: "100%", marginBottom: 10, padding: "7px 12px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.84rem", fontFamily: "inherit", boxSizing: "border-box" }} />
       )}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 8, maxHeight: 320, overflowY: "auto" }}>
@@ -1440,10 +1443,10 @@ function DegreeDot({ degree, onClick, small }: { degree: TrainDegree; onClick?: 
     border: `1.5px solid ${color}`, color,
     fontSize: small ? "0.58rem" : "0.74rem", fontWeight: 800,
     display: "flex", alignItems: "center", justifyContent: "center",
-    fontFamily: "var(--font-cinzel), serif",
+    fontFamily: "var(--font-title), serif",
   };
   if (!onClick) return <span style={style}>{DEGREE_LETTER[degree]}</span>;
-  return <button onClick={onClick} title={TRAIN_LABEL[degree]} style={{ ...style, cursor: "pointer" }}>{DEGREE_LETTER[degree]}</button>;
+  return <button onClick={onClick} title={TRAIN_LABEL[degree]} aria-label={`Grau de treinamento: ${TRAIN_LABEL[degree]}. Clique para mudar.`} style={{ ...style, cursor: "pointer" }}>{DEGREE_LETTER[degree]}</button>;
 }
 
 // ─── CONDIÇÕES & INSANIDADE ──────────────────────────────────────────────────
@@ -1487,7 +1490,7 @@ function StatusPanel({
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
         <p style={{ fontSize: "0.68rem", color: "var(--text-subtle)", fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase" }}>Condições</p>
         {!readOnly && (
-          <button onClick={() => setShowPicker((v) => !v)} style={{ fontSize: "0.72rem", color: ACCENT_LIGHT, background: "none", border: "none", cursor: "pointer", fontFamily: "inherit" }}>+ Adicionar</button>
+          <button onClick={() => setShowPicker((v) => !v)} style={{ fontSize: "0.72rem", color: ACCENT_LIGHT, background: "none", border: "none", cursor: "pointer", fontFamily: "inherit" }}>+ Adicionar condição</button>
         )}
       </div>
       {showPicker && !readOnly && (
@@ -1511,7 +1514,7 @@ function StatusPanel({
               aria-label={readOnly ? undefined : `Remover condição ${c}`}
               onKeyDown={readOnly ? undefined : activateOnKey(() => persistCond(conditions.filter((x) => x !== c)))}
               onClick={readOnly ? undefined : () => persistCond(conditions.filter((x) => x !== c))}
-              title={readOnly ? c : "Clique para remover"}
+              title={readOnly ? c : "Clique para remover esta condição"}
               style={{ fontSize: "0.7rem", fontWeight: 700, padding: "2px 8px", borderRadius: "var(--radius-xs)", cursor: readOnly ? "default" : "pointer", background: `${ORDEM_CONDITION_COLOR[c] ?? "#555"}22`, border: `1px solid ${ORDEM_CONDITION_COLOR[c] ?? "#555"}`, color: "var(--text)", userSelect: "none" }}>
               {c}{readOnly ? "" : " ✕"}
             </span>
@@ -1523,7 +1526,7 @@ function StatusPanel({
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", margin: "16px 0 8px" }}>
         <p style={{ fontSize: "0.68rem", color: "var(--text-subtle)", fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase" }}>Efeitos de Insanidade</p>
         {!readOnly && (
-          <button onClick={() => addTrauma(rollInsanity().effect)} style={{ fontSize: "0.72rem", color: ACCENT_LIGHT, background: "none", border: "none", cursor: "pointer", fontFamily: "inherit" }}><Icon name="dice" size={16} className="sheet-ic" />Rolar (1d20)</button>
+          <button onClick={() => addTrauma(rollInsanity().effect)} title="Sorteia um efeito de insanidade e anota na ficha" style={{ fontSize: "0.72rem", color: ACCENT_LIGHT, background: "none", border: "none", cursor: "pointer", fontFamily: "inherit" }}><Icon name="dice" size={16} className="sheet-ic" />Rolar (1d20)</button>
         )}
       </div>
       {insanity.traumas.length === 0 ? (
@@ -1535,7 +1538,7 @@ function StatusPanel({
               <span style={{ flex: 1, fontSize: "0.78rem", color: "var(--text-muted)", lineHeight: 1.45 }}>{t}</span>
               {!readOnly && (
                 <button onClick={() => persistIns({ ...insanity, traumas: insanity.traumas.filter((_, j) => j !== i) })}
-                  style={{ flexShrink: 0, background: "none", border: "none", color: "var(--text-subtle)", cursor: "pointer", fontSize: "0.8rem" }} title="Remover" aria-label="Remover"><Icon name="close" size={16} /></button>
+                  style={{ flexShrink: 0, background: "none", border: "none", color: "var(--text-subtle)", cursor: "pointer", fontSize: "0.8rem" }} title="Remover este efeito" aria-label="Remover este efeito de insanidade"><Icon name="close" size={16} /></button>
               )}
             </div>
           ))}
@@ -1546,7 +1549,7 @@ function StatusPanel({
           value={insanity.notes}
           onChange={(e) => persistIns({ ...insanity, notes: e.target.value })}
           rows={2}
-          placeholder="Transtornos, gatilhos, manias persistentes…"
+          aria-label="Anotações sobre transtornos e gatilhos" placeholder="Transtornos, gatilhos, manias persistentes…"
           style={{ width: "100%", marginTop: 10, padding: "8px 10px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.8rem", fontFamily: "inherit", resize: "vertical" }}
         />
       )}
@@ -1568,7 +1571,7 @@ function BgRow({ label, value }: { label: string; value: string }) {
 
 function EditSection({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", padding: "18px 20px", display: "flex", flexDirection: "column", gap: 14 }}>
+    <div style={{ background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", padding: "18px 20px", display: "flex", flexDirection: "column", gap: 14 }}>
       <p style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.06em" }}>{label}</p>
       {children}
     </div>
@@ -1602,10 +1605,11 @@ function EditSelect({ label, value, onChange, options }: { label: string; value:
     <div>
       <p style={editLabelStyle}>{label}</p>
       <select
+        aria-label={label}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         disabled={locked}
-        title={locked ? "Este campo fica travado para preservar a progressao da ficha." : undefined}
+        title={locked ? "Este campo fica travado para não bagunçar a progressão da ficha." : undefined}
         style={{
           ...editInputStyle,
           cursor: locked ? "not-allowed" : "pointer",
@@ -1615,7 +1619,7 @@ function EditSelect({ label, value, onChange, options }: { label: string; value:
       >
         {options.map((o) => (<option key={o.v} value={o.v}>{o.t}</option>))}
       </select>
-      {locked && <p style={{ fontSize: "0.62rem", color: "var(--text-subtle)", marginTop: 4 }}>Campo travado na ediÃ§Ã£o.</p>}
+      {locked && <p style={{ fontSize: "0.62rem", color: "var(--text-subtle)", marginTop: 4 }}>Campo travado na edição.</p>}
     </div>
   );
 }
@@ -1624,7 +1628,7 @@ function EditArea({ label, value, onChange }: { label: string; value: string; on
   return (
     <div>
       <p style={editLabelStyle}>{label}</p>
-      <textarea value={value} onChange={(e) => onChange(e.target.value)} rows={3}
+      <textarea aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} rows={3}
         style={{ ...editInputStyle, resize: "vertical" }} />
     </div>
   );
@@ -1636,10 +1640,10 @@ function EditNumber({ label, value, onChange, min }: { label: string; value: num
     <div>
       <p style={editLabelStyle}>{label}</p>
       <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-        <button onClick={() => onChange(clamp(value - 1))} style={smallBtn}>−</button>
-        <input type="number" value={value} onChange={(e) => onChange(clamp(parseInt(e.target.value) || 0))}
+        <button onClick={() => onChange(clamp(value - 1))} style={smallBtn} aria-label={`Diminuir ${label}`}>−</button>
+        <input type="number" aria-label={label} value={value} onChange={(e) => onChange(clamp(parseInt(e.target.value) || 0))}
           style={{ ...editInputStyle, textAlign: "center", padding: "8px 4px", fontWeight: 700 }} />
-        <button onClick={() => onChange(clamp(value + 1))} style={smallBtn}>+</button>
+        <button onClick={() => onChange(clamp(value + 1))} style={smallBtn} aria-label={`Aumentar ${label}`}>+</button>
       </div>
     </div>
   );
@@ -1649,7 +1653,7 @@ function EditText({ label, value, onChange }: { label: string; value: string; on
   return (
     <div>
       <p style={editLabelStyle}>{label}</p>
-      <input type="text" value={value} onChange={(e) => onChange(e.target.value)} style={editInputStyle} />
+      <input type="text" aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} style={editInputStyle} />
     </div>
   );
 }

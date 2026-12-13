@@ -4,9 +4,9 @@ import { Icon } from "@/components/ui/Icon";
 import { useState } from "react";
 import type { CthulhuApi } from "@/lib/cthulhu/useCthulhuCampaign";
 
-const A = "#a3b86c";
-const ADIM = "rgba(125,156,62,0.14)";
-const ABORD = "rgba(125,156,62,0.32)";
+const A = "var(--accent)";
+const ADIM = "var(--accent-dim)";
+const ABORD = "var(--border-accent)";
 
 function rand<T>(arr: T[]): T { return arr[Math.floor(Math.random() * arr.length)]; }
 
@@ -34,13 +34,13 @@ export function CthulhuGenerators({ api }: { api: CthulhuApi }) {
     setSaveMsg("✓ NPC adicionado à aba NPCs."); setTimeout(() => setSaveMsg(null), 3000);
   }
 
-  const card: React.CSSProperties = { background: "var(--surface)", border: `1px solid ${ABORD}`, borderRadius: "var(--radius-xl)", padding: "18px 20px" };
+  const card: React.CSSProperties = { background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: `1px solid ${ABORD}`, borderRadius: "var(--radius-xl)", padding: "18px 20px" };
   const genBtn: React.CSSProperties = { padding: "8px 16px", background: ADIM, color: A, border: `1px solid ${ABORD}`, borderRadius: "var(--radius)", fontSize: "0.82rem", fontWeight: 700, cursor: "pointer" };
-  const title: React.CSSProperties = { fontFamily: "var(--font-cinzel), serif", fontSize: "0.92rem", fontWeight: 700, color: "var(--text)", marginBottom: 12 };
+  const title: React.CSSProperties = { fontFamily: "var(--font-title), serif", fontSize: "0.92rem", fontWeight: 700, color: "var(--text)", marginBottom: 12 };
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-      <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}><span style={{ color: A }}><Icon name="dice" size={16} /></span> Geradores Aleatórios</h2>
+      <h2 style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}><span style={{ color: A }}><Icon name="dice" size={16} /></span> Geradores Aleatórios</h2>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 14 }}>
         <div style={card}>
           <p style={title}>NPC Instantâneo</p>
@@ -49,14 +49,14 @@ export function CthulhuGenerators({ api }: { api: CthulhuApi }) {
               <p style={{ fontSize: "1rem", fontWeight: 700, color: "var(--text)" }}>{npc.name}</p>
               <p><strong style={{ color: A }}>Traço:</strong> {npc.trait}</p>
               <p><strong style={{ color: A }}>Motivação:</strong> {npc.motive}</p>
-              <p><strong style={{ color: "#f87171" }}>Segredo:</strong> {npc.secret}</p>
+              <p><strong style={{ color: "var(--danger)" }}>Segredo:</strong> {npc.secret}</p>
             </div>
           ) : <p style={{ fontSize: "0.82rem", color: "var(--text-subtle)", marginBottom: 12 }}>Gere um NPC de época com traço, motivação e segredo.</p>}
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <button onClick={genNpc} style={genBtn}>Gerar NPC</button>
-            {npc && <button onClick={saveNpc} style={{ ...genBtn, background: "linear-gradient(135deg, #a3b86c 0%, #7d9c3e 100%)", color: "#06090f", border: "none" }}>+ Salvar em NPCs</button>}
+            {npc && <button onClick={saveNpc} style={{ ...genBtn, background: "linear-gradient(135deg, var(--accent-light) 0%, var(--accent) 100%)", color: "var(--on-accent)", border: "none" }}>+ Salvar em NPCs</button>}
           </div>
-          {saveMsg && <p style={{ fontSize: "0.76rem", color: "#4ade80", marginTop: 8 }}>{saveMsg}</p>}
+          {saveMsg && <p style={{ fontSize: "0.76rem", color: "var(--green)", marginTop: 8 }}>{saveMsg}</p>}
         </div>
 
         <div style={card}>

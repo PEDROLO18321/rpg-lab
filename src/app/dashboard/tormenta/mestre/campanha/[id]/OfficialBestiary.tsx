@@ -5,10 +5,10 @@ import { createPortal } from "react-dom";
 import type { TormentaApi } from "@/lib/tormenta/useTormentaCampaign";
 import { BESTIARY, buscar, familias, type Criatura } from "@/lib/tormenta/bestiary";
 
-const ACCENT = "#a01818";
-const ACCENT_LIGHT = "#d56c6c";
-const ACCENT_DIM = "rgba(160,24,24,0.12)";
-const ACCENT_BORD = "rgba(160,24,24,0.28)";
+const ACCENT = "var(--accent)";
+const ACCENT_LIGHT = "var(--accent-light)";
+const ACCENT_DIM = "var(--accent-dim)";
+const ACCENT_BORD = "var(--border-accent)";
 const POR_PAGINA = 60;
 
 const ATTR_KEYS: { key: keyof Criatura["atributos"]; label: string }[] = [
@@ -31,10 +31,10 @@ function ndCor(nd: number) {
   if (nd <= 4) return "#fbbf24";
   if (nd <= 10) return "#fb923c";
   if (nd <= 20) return "#f87171";
-  return "#e8b84b";
+  return "#ffc857";
 }
 
-const campo: React.CSSProperties = { minWidth: 0, padding: "9px 12px", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.86rem", boxSizing: "border-box", width: "100%" };
+const campo: React.CSSProperties = { minWidth: 0, padding: "9px 12px", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.86rem", boxSizing: "border-box", width: "100%" };
 
 function Linha({ rotulo, children }: { rotulo: string; children: React.ReactNode }) {
   return (
@@ -88,11 +88,11 @@ function FichaCriatura({ c, api, onClose }: { c: Criatura; api: TormentaApi; onC
         style={{ width: "min(560px, 100%)", flexShrink: 0, height: "100dvh", overflowY: "auto", overflowX: "hidden", boxSizing: "border-box", padding: "18px 16px 28px", background: "var(--surface)", borderLeft: `1px solid ${ACCENT_BORD}`, boxShadow: "-8px 0 32px rgba(0,0,0,0.4)", overflowWrap: "anywhere" }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10 }}>
-          <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontVariant: "small-caps", letterSpacing: "0.04em", fontSize: "1.35rem", fontWeight: 700, color: ACCENT_LIGHT, lineHeight: 1.2, margin: 0, minWidth: 0 }}>
+          <h2 style={{ fontFamily: "var(--font-title), serif", fontVariant: "small-caps", letterSpacing: "0.04em", fontSize: "1.35rem", fontWeight: 700, color: ACCENT_LIGHT, lineHeight: 1.2, margin: 0, minWidth: 0 }}>
             {c.nome}
           </h2>
           <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
-            <span style={{ fontFamily: "var(--font-cinzel), serif", fontVariant: "small-caps", fontWeight: 700, fontSize: "1rem", color: ndCor(c.nd) }}>ND {c.ndTexto}</span>
+            <span style={{ fontFamily: "var(--font-title), serif", fontVariant: "small-caps", fontWeight: 700, fontSize: "1rem", color: ndCor(c.nd) }}>ND {c.ndTexto}</span>
             <button ref={fechar} onClick={onClose} aria-label="Fechar ficha" style={{ padding: "4px 8px", background: "transparent", color: "var(--text-muted)", border: "1px solid var(--border)", borderRadius: "var(--radius)", cursor: "pointer", fontSize: "0.9rem" }}>✕</button>
           </div>
         </div>
@@ -135,7 +135,7 @@ function FichaCriatura({ c, api, onClose }: { c: Criatura; api: TormentaApi; onC
 
         <button
           onClick={adicionar}
-          style={{ width: "100%", padding: "11px 16px", background: `linear-gradient(135deg, ${ACCENT_LIGHT} 0%, ${ACCENT} 100%)`, color: "#06090f", border: "none", borderRadius: "var(--radius)", fontSize: "0.86rem", fontWeight: 700, cursor: "pointer" }}
+          style={{ width: "100%", padding: "11px 16px", background: `linear-gradient(135deg, ${ACCENT_LIGHT} 0%, ${ACCENT} 100%)`, color: "var(--on-accent)", border: "none", borderRadius: "var(--radius)", fontSize: "0.86rem", fontWeight: 700, cursor: "pointer" }}
         >
           + Adicionar às Rodadas
         </button>
@@ -224,7 +224,7 @@ export function OfficialBestiary({ api }: { api: TormentaApi }) {
             <button
               key={c.id}
               onClick={() => setSelecionada(c)}
-              style={{ textAlign: "left", minWidth: 0, padding: "14px 16px", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", cursor: "pointer", overflowWrap: "anywhere" }}
+              style={{ textAlign: "left", minWidth: 0, padding: "14px 16px", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", cursor: "pointer", overflowWrap: "anywhere" }}
             >
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6, gap: 6 }}>
                 <span style={{ fontSize: "0.6rem", fontWeight: 700, color: ACCENT_LIGHT, background: ACCENT_DIM, border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-full)", padding: "2px 7px", letterSpacing: "0.06em", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>

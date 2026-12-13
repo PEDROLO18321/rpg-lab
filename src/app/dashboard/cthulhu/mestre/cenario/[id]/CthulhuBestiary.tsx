@@ -49,7 +49,7 @@ export function CthulhuBestiary({ api }: Props) {
     const match = san.match(/(\d+)/);
     if (!match) return "var(--text-muted)";
     const n = Number(match[1]);
-    return n >= 6 ? "#f87171" : n >= 3 ? "#fbbf24" : "#a3b86c";
+    return n >= 6 ? "#f87171" : n >= 3 ? "#fbbf24" : "var(--accent)";
   };
 
   return (
@@ -60,12 +60,12 @@ export function CthulhuBestiary({ api }: Props) {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Buscar criatura..."
-          style={{ flex: 1, minWidth: 180, padding: "9px 14px", background: "var(--surface)", border: "1px solid rgba(125,156,62,0.32)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.86rem" }}
+          style={{ flex: 1, minWidth: 180, padding: "9px 14px", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border-accent)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.86rem" }}
         />
         <select
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value)}
-          style={{ padding: "9px 12px", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.84rem", cursor: "pointer" }}
+          style={{ padding: "9px 12px", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.84rem", cursor: "pointer" }}
         >
           <option value="Todos">Todos os Tipos</option>
           {TYPES.map((t) => <option key={t}>{t}</option>)}
@@ -73,7 +73,7 @@ export function CthulhuBestiary({ api }: Props) {
         <select
           value={hpFilter}
           onChange={(e) => setHpFilter(e.target.value)}
-          style={{ padding: "9px 12px", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.84rem", cursor: "pointer" }}
+          style={{ padding: "9px 12px", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.84rem", cursor: "pointer" }}
         >
           {HP_OPTIONS.map((h) => <option key={h.id} value={h.id}>{h.id === "Todos" ? "Todos os PV" : `PV ${h.id}`}</option>)}
         </select>
@@ -88,7 +88,7 @@ export function CthulhuBestiary({ api }: Props) {
         {filtered.map((creature) => {
           const isOpen = expanded === creature.name;
           return (
-            <div key={creature.name} style={{ background: "var(--surface)", border: `1px solid ${isOpen ? "rgba(125,156,62,0.32)" : "var(--border)"}`, borderRadius: "var(--radius-xl)", overflow: "hidden", transition: "border-color 0.2s" }}>
+            <div key={creature.name} style={{ background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: `1px solid ${isOpen ? "var(--border-accent)" : "var(--border)"}`, borderRadius: "var(--radius-xl)", overflow: "hidden", transition: "border-color 0.2s" }}>
               {/* Header */}
               <div style={{ display: "flex", alignItems: "center" }}>
                 <button
@@ -116,7 +116,7 @@ export function CthulhuBestiary({ api }: Props) {
                 <button
                   onClick={(e) => { e.stopPropagation(); setAddTarget(addTarget === creature.name ? null : creature.name); setAddDex(""); }}
                   title="Adicionar à Ordem de Ação"
-                  style={{ margin: "0 12px", padding: "6px 12px", background: addTarget === creature.name ? "rgba(125,156,62,0.22)" : "rgba(125,156,62,0.14)", color: "#a3b86c", border: "1px solid rgba(125,156,62,0.32)", borderRadius: "var(--radius)", fontSize: "0.7rem", fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0 }}
+                  style={{ margin: "0 12px", padding: "6px 12px", background: addTarget === creature.name ? "color-mix(in srgb, var(--accent) 22%, transparent)" : "var(--accent-dim)", color: "var(--accent)", border: "1px solid var(--border-accent)", borderRadius: "var(--radius)", fontSize: "0.7rem", fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0 }}
                 >
                   Ordem
                 </button>
@@ -124,7 +124,7 @@ export function CthulhuBestiary({ api }: Props) {
 
               {/* Add to initiative popover */}
               {addTarget === creature.name && (
-                <div style={{ padding: "12px 20px", borderTop: "1px solid rgba(125,156,62,0.32)", background: "rgba(125,156,62,0.08)", display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                <div style={{ padding: "12px 20px", borderTop: "1px solid var(--border-accent)", background: "color-mix(in srgb, var(--accent) 8%, transparent)", display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
                   <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", flexShrink: 0 }}>
                     DEX para ordem <span style={{ color: "var(--text-subtle)" }}>(vazio = {creature.dex})</span>
                   </p>
@@ -137,7 +137,7 @@ export function CthulhuBestiary({ api }: Props) {
                     onKeyDown={(e) => e.key === "Enter" && addToInitiative(creature)}
                     style={{ width: 80, padding: "6px 10px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.84rem" }}
                   />
-                  <button onClick={() => addToInitiative(creature)} style={{ padding: "6px 14px", background: "rgba(125,156,62,0.14)", color: "#a3b86c", border: "1px solid rgba(125,156,62,0.32)", borderRadius: "var(--radius)", fontSize: "0.78rem", fontWeight: 700, cursor: "pointer" }}>
+                  <button onClick={() => addToInitiative(creature)} style={{ padding: "6px 14px", background: "var(--accent-dim)", color: "var(--accent)", border: "1px solid var(--border-accent)", borderRadius: "var(--radius)", fontSize: "0.78rem", fontWeight: 700, cursor: "pointer" }}>
                     + Adicionar
                   </button>
                   <button onClick={() => setAddTarget(null)} style={{ padding: "6px 10px", background: "transparent", color: "var(--text-subtle)", border: "1px solid var(--border)", borderRadius: "var(--radius)", fontSize: "0.78rem", cursor: "pointer" }}>
@@ -161,28 +161,28 @@ export function CthulhuBestiary({ api }: Props) {
 
                   <div className="cth-bestiary-detail-row" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 12 }}>
                     <div style={{ padding: "10px 14px", background: "var(--surface-2)", borderRadius: "var(--radius)", border: "1px solid var(--border)" }}>
-                      <p style={{ fontSize: "0.62rem", fontWeight: 700, color: "#7d9c3e", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 5 }}>Movimento</p>
+                      <p style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--accent)", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 5 }}>Movimento</p>
                       <p style={{ fontSize: "0.84rem", color: "var(--text-muted)" }}>{creature.mov}</p>
                     </div>
                     <div style={{ padding: "10px 14px", background: "rgba(248,113,113,0.06)", borderRadius: "var(--radius)", border: "1px solid rgba(248,113,113,0.2)" }}>
-                      <p style={{ fontSize: "0.62rem", fontWeight: 700, color: "#f87171", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 5 }}>Perda de Sanidade</p>
+                      <p style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--danger)", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 5 }}>Perda de Sanidade</p>
                       <p style={{ fontSize: "0.84rem", color: sanColor(creature.san), fontWeight: 700 }}>{creature.san}</p>
                     </div>
                   </div>
 
                   <div style={{ marginBottom: 12 }}>
-                    <p style={{ fontSize: "0.62rem", fontWeight: 700, color: "#7d9c3e", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 5 }}>Ataques</p>
+                    <p style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--accent)", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 5 }}>Ataques</p>
                     <p style={{ fontSize: "0.84rem", color: "var(--text-muted)", lineHeight: 1.6 }}>{creature.attacks}</p>
                   </div>
 
                   <div style={{ marginBottom: creature.special ? 12 : 0 }}>
-                    <p style={{ fontSize: "0.62rem", fontWeight: 700, color: "#7d9c3e", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 5 }}>Descrição</p>
+                    <p style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--accent)", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 5 }}>Descrição</p>
                     <p style={{ fontSize: "0.84rem", color: "var(--text-muted)", lineHeight: 1.7 }}>{creature.description}</p>
                   </div>
 
                   {creature.special && (
-                    <div style={{ padding: "10px 14px", background: "rgba(125,156,62,0.14)", borderRadius: "var(--radius)", border: "1px solid rgba(125,156,62,0.32)", marginTop: 12 }}>
-                      <p style={{ fontSize: "0.62rem", fontWeight: 700, color: "#a3b86c", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 5 }}>Habilidades Especiais</p>
+                    <div style={{ padding: "10px 14px", background: "var(--accent-dim)", borderRadius: "var(--radius)", border: "1px solid var(--border-accent)", marginTop: 12 }}>
+                      <p style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--accent)", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 5 }}>Habilidades Especiais</p>
                       <p style={{ fontSize: "0.84rem", color: "var(--text-muted)", lineHeight: 1.6 }}>{creature.special}</p>
                     </div>
                   )}

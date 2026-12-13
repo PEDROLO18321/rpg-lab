@@ -1,7 +1,7 @@
 /* Página pública de licenças e atribuições. */
 .lic { max-width: 820px; margin: 0 auto; padding: 56px 24px 96px; }
 .lic-sec { margin-top: var(--sp-12); display: flex; flex-direction: column; gap: var(--sp-4); }
-.lic-sec__title { font-family: var(--font-cinzel), serif; font-size: var(--fs-22); font-weight: 700; color: var(--text); }
+.lic-sec__title { font-family: var(--font-title), serif; font-size: var(--fs-22); font-weight: 700; color: var(--text); }
 .lic-card { display: flex; flex-direction: column; gap: var(--sp-4); font-size: var(--fs-16); line-height: var(--lh-body); color: var(--text-muted); }
 .lic-card__title { font-size: var(--fs-18); font-weight: 700; color: var(--text); }
 .lic-card a { color: var(--accent-light); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }

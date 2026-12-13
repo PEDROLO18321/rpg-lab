@@ -5,12 +5,12 @@ import type { CthulhuApi } from "@/lib/cthulhu/useCthulhuCampaign";
 import type { CthulhuClue } from "@/lib/cthulhu/cthulhuCampaignClient";
 import { Field } from "@/components/ui/Field";
 
-const A = "#a3b86c";
-const ADIM = "rgba(125,156,62,0.14)";
-const ABORD = "rgba(125,156,62,0.32)";
+const A = "var(--accent)";
+const ADIM = "var(--accent-dim)";
+const ABORD = "var(--border-accent)";
 
 const inputStyle: React.CSSProperties = { padding: "9px 12px", background: "var(--surface-2)", border: `1px solid ${ABORD}`, borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.86rem", width: "100%", boxSizing: "border-box" };
-const labelStyle: React.CSSProperties = { display: "block", fontSize: "0.68rem", fontWeight: 700, color: "#7d9c3e", letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 4 };
+const labelStyle: React.CSSProperties = { display: "block", fontSize: "0.68rem", fontWeight: 700, color: "var(--accent)", letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 4 };
 
 export function CthulhuClues({ api }: { api: CthulhuApi }) {
   const clues = api.campaign.clues;
@@ -27,17 +27,17 @@ export function CthulhuClues({ api }: { api: CthulhuApi }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
       <div>
-        <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>Pistas & Evidências</h2>
+        <h2 style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>Pistas & Evidências</h2>
         <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginTop: 4 }}>Marque uma pista como <strong>revelada</strong> para que apareça na tela dos investigadores.</p>
       </div>
 
-      <div style={{ padding: "18px 20px", background: "var(--surface)", border: `1px solid ${ABORD}`, borderRadius: "var(--radius-xl)" }}>
+      <div style={{ padding: "18px 20px", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: `1px solid ${ABORD}`, borderRadius: "var(--radius-xl)" }}>
         <div className="cth-clues-form-grid" style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: 12, marginBottom: 12 }}>
           <div><Field label="Título" style={labelStyle}><input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex: Diário rasgado" style={inputStyle} /></Field></div>
           <div><Field label="Onde/Como foi achada" style={labelStyle}><input value={source} onChange={(e) => setSource(e.target.value)} placeholder="Ex: Sótão, NPC X" style={inputStyle} /></Field></div>
         </div>
         <div style={{ marginBottom: 12 }}><Field label="Conteúdo" style={labelStyle}><textarea value={content} onChange={(e) => setContent(e.target.value)} placeholder="O que a pista revela?" style={{ ...inputStyle, resize: "vertical", minHeight: 70 }} /></Field></div>
-        <button onClick={add} disabled={!title.trim()} style={{ padding: "9px 20px", background: title.trim() ? "linear-gradient(135deg, #a3b86c 0%, #7d9c3e 100%)" : "var(--surface-2)", color: title.trim() ? "#06090f" : "var(--text-muted)", border: "none", borderRadius: "var(--radius)", fontSize: "0.84rem", fontWeight: 700, cursor: title.trim() ? "pointer" : "not-allowed" }}>+ Adicionar Pista</button>
+        <button onClick={add} disabled={!title.trim()} style={{ padding: "9px 20px", background: title.trim() ? "linear-gradient(135deg, var(--accent-light) 0%, var(--accent) 100%)" : "var(--surface-2)", color: title.trim() ? "var(--on-accent)" : "var(--text-muted)", border: "none", borderRadius: "var(--radius)", fontSize: "0.84rem", fontWeight: 700, cursor: title.trim() ? "pointer" : "not-allowed" }}>+ Adicionar Pista</button>
       </div>
 
       <div style={{ display: "flex", gap: 6 }}>
@@ -53,7 +53,7 @@ export function CthulhuClues({ api }: { api: CthulhuApi }) {
           {filtered.map((c: CthulhuClue) => {
             const isOpen = expandedId === c.id;
             return (
-              <div key={c.id} style={{ background: "var(--surface)", border: `1px solid ${c.discovered ? "rgba(125,211,168,0.35)" : "var(--border)"}`, borderRadius: "var(--radius-xl)", overflow: "hidden" }}>
+              <div key={c.id} style={{ background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: `1px solid ${c.discovered ? "rgba(125,211,168,0.35)" : "var(--border)"}`, borderRadius: "var(--radius-xl)", overflow: "hidden" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 16px" }}>
                   <button onClick={() => api.editChild("clues", c.id, { discovered: !c.discovered })} title={c.discovered ? "Revelada" : "Oculta"} style={{ width: 30, height: 30, borderRadius: "50%", flexShrink: 0, cursor: "pointer", background: c.discovered ? "rgba(125,211,168,0.16)" : "var(--surface-2)", border: `1px solid ${c.discovered ? "#7dd3a8" : "var(--border)"}`, color: c.discovered ? "#7dd3a8" : "var(--text-subtle)", fontSize: "0.8rem" }}>{c.discovered ? "" : "∅"}</button>
                   <button onClick={() => setExpandedId(isOpen ? null : c.id)} style={{ flex: 1, textAlign: "left", background: "transparent", border: "none", cursor: "pointer", minWidth: 0 }}>

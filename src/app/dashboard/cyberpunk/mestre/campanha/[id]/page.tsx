@@ -8,6 +8,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useSession } from "next-auth/react";
 import { DashboardNav } from "@/components/dashboard/DashboardNav";
+import { systemVars } from "@/components/ui/systemTheme";
 import { PartyTab } from "@/components/party/PartyTab";
 import { useCyberpunkCampaign } from "@/lib/cyberpunk/useCyberpunkCampaign";
 import { CyberpunkMasterDiceRoller } from "../../CyberpunkMasterDiceRoller";
@@ -79,7 +80,7 @@ export default function CyberpunkCampaignPage({ params }: { params: Promise<{ id
   const c = api.campaign;
 
   return (
-    <div style={{ minHeight: "100vh", background: "transparent" }}>
+    <div style={{ ...systemVars("cyberpunk"), minHeight: "100vh", background: "transparent" }}>
       <CyberpunkMasterDiceRoller />
       <DashboardNav userName={session?.user?.name ?? session?.user?.email ?? "Mestre"} systemName={c.name} systemHref="/dashboard/cyberpunk/mestre" backLabel="Campanhas" accentColor={CP.accent} />
 

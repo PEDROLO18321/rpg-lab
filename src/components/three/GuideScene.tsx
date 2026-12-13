@@ -15,7 +15,7 @@ import type { PerfTier } from "./usePerformanceTier";
 type Kind = "ico" | "oct" | "tet" | "box" | "dodeca" | "knot" | "ring" | "shard" | "planet" | "eye";
 
 const SPEC: Record<PlaySystem, { kinds: Kind[]; colors: string[] }> = {
-  dnd:       { kinds: ["ico", "ico", "oct", "tet", "box", "dodeca"], colors: ["#e8b84b", "#c9941f", "#f5d07a"] },
+  dnd:       { kinds: ["ico", "ico", "oct", "tet", "box", "dodeca"], colors: ["#ffcf6b", "#f5a524", "#ffe3a0"] },
   tormenta:  { kinds: ["shard", "shard", "shard", "oct", "tet"],      colors: ["#e03030", "#c0191a", "#ff6b5b"] },
   cthulhu:   { kinds: ["knot", "eye", "dodeca", "ico", "knot"],       colors: ["#a3b86c", "#7d9c3e", "#c6d89a"] },
   ordem:     { kinds: ["ring", "ring", "oct", "tet", "box"],          colors: ["#ffffff", "#dfe6f2", "#b9c4d8"] },

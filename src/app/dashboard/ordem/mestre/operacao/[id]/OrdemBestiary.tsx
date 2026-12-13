@@ -13,9 +13,9 @@ function rollD20(): number {
 }
 
 
-const AL = "#e8e8ef";
-const AD = "rgba(255,255,255,0.1)";
-const AB = "rgba(255,255,255,0.28)";
+const AL = "var(--accent-light)";
+const AD = "var(--accent-dim)";
+const AB = "var(--border-accent)";
 
 interface Props { api: OperacaoApi; }
 
@@ -79,36 +79,38 @@ export function OrdemBestiary({ api }: Props) {
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Buscar ameaça..."
-          style={{ flex: 1, minWidth: 180, padding: "9px 14px", background: "var(--surface)", border: `1px solid ${AB}`, borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.86rem" }}
+          placeholder="Buscar ameaça pelo nome ou descrição..." aria-label="Buscar ameaça"
+          style={{ flex: 1, minWidth: 180, padding: "9px 14px", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: `1px solid ${AB}`, borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.86rem" }}
         />
         <select
+          aria-label="Filtrar por elemento"
           value={elementFilter}
           onChange={(e) => setElementFilter(e.target.value as Element | "Todos")}
-          style={{ padding: "9px 12px", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.84rem", cursor: "pointer" }}
+          style={{ padding: "9px 12px", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.84rem", cursor: "pointer" }}
         >
           <option value="Todos">Todos os Elementos</option>
           {ELEMENTS.map((t) => <option key={t}>{t}</option>)}
         </select>
         <select
+          aria-label="Filtrar por PV (Pontos de Vida)"
           value={pvFilter}
           onChange={(e) => setPvFilter(e.target.value)}
-          style={{ padding: "9px 12px", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.84rem", cursor: "pointer" }}
+          style={{ padding: "9px 12px", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.84rem", cursor: "pointer" }}
         >
           {PV_OPTIONS.map((h) => <option key={h.id} value={h.id}>{h.id === "Todos" ? "Todos os PV" : `PV ${h.id}`}</option>)}
         </select>
       </div>
 
       <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginBottom: 16 }}>
-        {filtered.length} ameaça{filtered.length !== 1 ? "s" : ""} de {BESTIARY.length} no total
+        {filtered.length} ameaça{filtered.length !== 1 ? "s" : ""} de {BESTIARY.length}. VD (Valor de Desafio) mostra o quão perigosa é a criatura; toque numa para ver os detalhes.
       </p>
 
       {/* Aliados */}
-      <div style={{ marginBottom: 20, background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", overflow: "hidden" }}>
+      <div style={{ marginBottom: 20, background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", overflow: "hidden" }}>
         <button onClick={() => setShowAllies((v) => !v)} style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 20px", background: "transparent", border: "none", cursor: "pointer", textAlign: "left" }}>
           <div>
             <p style={{ fontWeight: 700, fontSize: "0.9rem", color: "var(--text)" }}>Aliados</p>
-            <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: 2 }}>NPCs auxiliares — só Bônus + Habilidade, sem PV/PE ou turno próprio</p>
+            <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: 2 }}>Ajudantes dos agentes: dão um Bônus e uma Habilidade, mas não têm PV, PE nem turno próprio</p>
           </div>
           <span style={{ color: "var(--text-subtle)", fontSize: "0.82rem", transform: showAllies ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.22s" }}>▾</span>
         </button>
@@ -132,7 +134,7 @@ export function OrdemBestiary({ api }: Props) {
           const isOpen = expanded === creature.name;
           const elColor = ELEMENT_COLOR[creature.element];
           return (
-            <div key={creature.name} style={{ background: "var(--surface)", border: `1px solid ${isOpen ? AB : "var(--border)"}`, borderRadius: "var(--radius-xl)", overflow: "hidden", transition: "border-color 0.2s" }}>
+            <div key={creature.name} style={{ background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: `1px solid ${isOpen ? AB : "var(--border)"}`, borderRadius: "var(--radius-xl)", overflow: "hidden", transition: "border-color 0.2s" }}>
               {/* Header */}
               <div style={{ display: "flex", alignItems: "center" }}>
                 <button
@@ -158,7 +160,7 @@ export function OrdemBestiary({ api }: Props) {
                 </button>
                 <button
                   onClick={(e) => { e.stopPropagation(); setAddTarget(addTarget === creature.name ? null : creature.name); setAddInit(""); }}
-                  title="Adicionar à Ordem de Ação"
+                  title="Adicionar à Ordem de Ação (iniciativa do combate)" aria-label={`Adicionar ${creature.name} à Ordem de Ação`}
                   style={{ margin: "0 12px", padding: "6px 12px", background: addTarget === creature.name ? "rgba(255,255,255,0.18)" : AD, color: AL, border: `1px solid ${AB}`, borderRadius: "var(--radius)", fontSize: "0.7rem", fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0 }}
                 >
                   Ordem
@@ -169,13 +171,13 @@ export function OrdemBestiary({ api }: Props) {
               {addTarget === creature.name && (
                 <div style={{ padding: "12px 20px", borderTop: `1px solid ${AB}`, background: "rgba(255,255,255,0.05)", display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
                   <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", flexShrink: 0 }}>
-                    Iniciativa <span style={{ color: "var(--text-subtle)" }}>(vazio = AGI {creature.agi} + d20)</span>
+                    Iniciativa <span style={{ color: "var(--text-subtle)" }}>(deixe vazio para rolar sozinho: AGI {creature.agi} + d20)</span>
                   </p>
                   <input
                     type="number"
                     value={addInit}
                     onChange={(e) => setAddInit(e.target.value)}
-                    placeholder="auto"
+                    placeholder="auto" aria-label="Iniciativa"
                     autoFocus
                     onKeyDown={(e) => e.key === "Enter" && addToInitiative(creature)}
                     style={{ width: 80, padding: "6px 10px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.84rem" }}
@@ -207,9 +209,9 @@ export function OrdemBestiary({ api }: Props) {
                       <p style={{ fontSize: "0.84rem", color: "var(--text-muted)" }}>{creature.displacement}</p>
                     </div>
                     <div style={{ padding: "10px 14px", background: "rgba(248,113,113,0.06)", borderRadius: "var(--radius)", border: "1px solid rgba(248,113,113,0.2)" }}>
-                      <p style={{ fontSize: "0.62rem", fontWeight: 700, color: "#f87171", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 5 }}>Presença Perturbadora</p>
-                      <p style={{ fontSize: "0.84rem", color: "#f87171", fontWeight: 700 }}>
-                        {creature.sanLoss === "—" ? "Mundana (sem PP)" : `DT ${creature.pp} · ${creature.sanLoss} mental`}
+                      <p style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--danger)", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 5 }}>Presença Perturbadora</p>
+                      <p style={{ fontSize: "0.84rem", color: "var(--danger)", fontWeight: 700 }}>
+                        {creature.sanLoss === "—" ? "Mundana (não abala a sanidade)" : `DT ${creature.pp} · ${creature.sanLoss} mental`}
                       </p>
                     </div>
                   </div>
@@ -256,7 +258,7 @@ export function OrdemBestiary({ api }: Props) {
 
       {filtered.length === 0 && (
         <p style={{ textAlign: "center", color: "var(--text-subtle)", fontSize: "0.9rem", padding: "48px 0" }}>
-          Nenhuma ameaça encontrada com esses filtros.
+          Nenhuma ameaça encontrada. Tente outro nome ou limpe os filtros.
         </p>
       )}
     </div>

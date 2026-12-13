@@ -21,11 +21,11 @@ import {
 import { damageLevelMultiplier } from "@/lib/starwars/damage";
 import "../starwars-responsive.css";
 
-const ACCENT = "#5d9ed6";
-const ACCENT_LIGHT = "#8fc4f5";
-const ACCENT_DIM = "rgba(93,158,214,0.14)";
-const ACCENT_BORD = "rgba(93,158,214,0.35)";
-const GOLD = "#c9941f";
+const ACCENT = "#4fb0ff";
+const ACCENT_LIGHT = "#9bd2ff";
+const ACCENT_DIM = "rgba(79,176,255,0.14)";
+const ACCENT_BORD = "rgba(79,176,255,0.35)";
+const GOLD = "#ffc857";
 
 const TOC = [
   { id: "visao-geral", label: "Visão Geral" },
@@ -47,9 +47,9 @@ function scrollTo(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-const panel: React.CSSProperties = { background: "var(--surface)", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-xl)", padding: "20px 22px" };
+const panel: React.CSSProperties = { background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-xl)", padding: "20px 22px" };
 const label: React.CSSProperties = { fontSize: "0.62rem", fontWeight: 700, color: ACCENT, textTransform: "uppercase", letterSpacing: "0.08em" };
-const sectionTitle: React.CSSProperties = { fontFamily: "var(--font-cinzel), serif", fontSize: "1.05rem", fontWeight: 700, color: "var(--text)", marginBottom: 4 };
+const sectionTitle: React.CSSProperties = { fontFamily: "var(--font-title), serif", fontSize: "1.05rem", fontWeight: 700, color: "var(--text)", marginBottom: 4 };
 const searchInput: React.CSSProperties = { padding: "9px 14px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.86rem", outline: "none", width: "100%", boxSizing: "border-box" };
 
 function Section({ id, title, note, children }: { id: string; title: string; note?: string; children: React.ReactNode }) {
@@ -399,7 +399,7 @@ function HabilidadesClasse() {
           <p style={{ ...label, color: GOLD, marginBottom: 8 }}>Marcos (25/30/35/40)</p>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))", gap: 8 }}>
             {milestones.map((m) => (
-              <div key={m.name} style={{ padding: "10px 12px", background: "rgba(201,148,31,0.08)", border: "1px solid rgba(201,148,31,0.25)", borderRadius: "var(--radius)" }}>
+              <div key={m.name} style={{ padding: "10px 12px", background: "rgba(255,200,87,0.08)", border: "1px solid rgba(255,200,87,0.25)", borderRadius: "var(--radius)" }}>
                 <p style={{ fontSize: "0.8rem", fontWeight: 700, color: GOLD, marginBottom: 2 }}>Nível {m.level} — {m.name}</p>
                 <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", lineHeight: 1.5, marginBottom: 4 }}>{m.description}</p>
                 <p style={{ fontSize: "0.66rem", color: ACCENT_LIGHT }}>
@@ -424,8 +424,8 @@ function Sabres() {
           <div key={f.id} style={{ padding: "12px 14px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)" }}>
             <p style={{ fontSize: "0.84rem", fontWeight: 700, color: "var(--text)", marginBottom: 2 }}>Forma {f.numeral} — {f.name}</p>
             <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", lineHeight: 1.5, marginBottom: 6 }}>{f.style}</p>
-            <p style={{ fontSize: "0.68rem", color: "#4ade80" }}>Vence: {f.beats.map((id) => SABRE_FORM_BY_ID[id]?.name).join(", ")}</p>
-            <p style={{ fontSize: "0.68rem", color: "#f87171" }}>Perde para: {f.losesTo.map((id) => SABRE_FORM_BY_ID[id]?.name).join(", ")}</p>
+            <p style={{ fontSize: "0.68rem", color: "var(--green)" }}>Vence: {f.beats.map((id) => SABRE_FORM_BY_ID[id]?.name).join(", ")}</p>
+            <p style={{ fontSize: "0.68rem", color: "var(--danger)" }}>Perde para: {f.losesTo.map((id) => SABRE_FORM_BY_ID[id]?.name).join(", ")}</p>
           </div>
         ))}
       </div>
@@ -493,11 +493,11 @@ function Progressao() {
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 10, marginBottom: 18 }}>
-        <div style={{ padding: "12px 14px", background: "rgba(201,148,31,0.08)", border: "1px solid rgba(201,148,31,0.25)", borderRadius: "var(--radius-lg)" }}>
+        <div style={{ padding: "12px 14px", background: "rgba(255,200,87,0.08)", border: "1px solid rgba(255,200,87,0.25)", borderRadius: "var(--radius-lg)" }}>
           <p style={{ fontSize: "0.8rem", fontWeight: 700, color: GOLD, marginBottom: 4 }}>Múltiplo de 5</p>
           <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", lineHeight: 1.5 }}>Bônus obrigatório extra: +1 Perícia (nova ou sobe grau) e +1 Poder Geral.</p>
         </div>
-        <div style={{ padding: "12px 14px", background: "rgba(201,148,31,0.08)", border: "1px solid rgba(201,148,31,0.25)", borderRadius: "var(--radius-lg)" }}>
+        <div style={{ padding: "12px 14px", background: "rgba(255,200,87,0.08)", border: "1px solid rgba(255,200,87,0.25)", borderRadius: "var(--radius-lg)" }}>
           <p style={{ fontSize: "0.8rem", fontWeight: 700, color: GOLD, marginBottom: 4 }}>Múltiplo de 10</p>
           <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", lineHeight: 1.5 }}>Acumula o bônus do múltiplo de 5, mais +1 Atributo obrigatório.</p>
         </div>

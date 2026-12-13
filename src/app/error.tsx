@@ -21,11 +21,12 @@ export default function Error({
     >
       <span className="section-label">Erro inesperado</span>
       <h1
+        className="grad-text"
         style={{
-          fontFamily: "var(--font-cinzel), serif",
-          fontSize: "clamp(2rem, 5vw, 3rem)",
-          fontWeight: 700,
-          color: "var(--text)",
+          fontFamily: "var(--font-title), serif",
+          fontSize: "clamp(1.6rem, 5vw, 2.6rem)",
+          fontWeight: 800,
+          overflowWrap: "anywhere",
           margin: 0,
         }}
       >
@@ -40,11 +41,12 @@ export default function Error({
           marginTop: 8,
           padding: "11px 28px",
           fontSize: "0.9rem",
-          fontWeight: 600,
-          color: "#06090f",
-          background: "linear-gradient(135deg, #c9941fee 0%, #c9941f 100%)",
+          fontWeight: 700,
+          color: "#0b0620",
+          background: "var(--grad-arcane)",
           border: "none",
           borderRadius: "var(--radius)",
+          boxShadow: "0 12px 32px -10px rgba(255,79,163,0.6), 0 0 32px -6px var(--accent-glow)",
           cursor: "pointer",
         }}
       >

@@ -3,9 +3,9 @@
 import { useId, useState } from "react";
 import type { TormentaApi } from "@/lib/tormenta/useTormentaCampaign";
 
-const ACCENT = "#a01818";
-const ACCENT_LIGHT = "#d56c6c";
-const ACCENT_BORD = "rgba(160,24,24,0.28)";
+const ACCENT = "var(--accent)";
+const ACCENT_LIGHT = "var(--accent-light)";
+const ACCENT_BORD = "var(--border-accent)";
 
 function toLocalInput(iso: string | null): string {
   if (!iso) return "";
@@ -23,18 +23,18 @@ export function CampaignAgenda({ api }: { api: TormentaApi }) {
   const next = api.campaign.nextSessionAt ? new Date(api.campaign.nextSessionAt) : null;
   const sessionsWithDate = api.campaign.sessions.filter((s) => s.sessionDate);
 
-  const card: React.CSSProperties = { background: "var(--surface)", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-xl)", padding: "20px 22px" };
+  const card: React.CSSProperties = { background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-xl)", padding: "20px 22px" };
   const lab: React.CSSProperties = { display: "block", fontSize: "0.68rem", fontWeight: 700, color: ACCENT_LIGHT, letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 6 };
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-      <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>Agenda da Campanha</h2>
+      <h2 style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>Agenda da Campanha</h2>
 
       <div style={card}>
         <label style={lab} htmlFor={dateId}>Próxima Sessão</label>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           <input id={dateId} type="datetime-local" value={value} onChange={(e) => setValue(e.target.value)} style={{ padding: "9px 12px", background: "var(--surface-2)", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.86rem" }} />
-          <button onClick={save} style={{ padding: "9px 18px", background: `linear-gradient(135deg, ${ACCENT_LIGHT} 0%, ${ACCENT} 100%)`, color: "#06090f", border: "none", borderRadius: "var(--radius)", fontSize: "0.84rem", fontWeight: 700, cursor: "pointer" }}>Salvar</button>
+          <button onClick={save} style={{ padding: "9px 18px", background: `linear-gradient(135deg, ${ACCENT_LIGHT} 0%, ${ACCENT} 100%)`, color: "var(--on-accent)", border: "none", borderRadius: "var(--radius)", fontSize: "0.84rem", fontWeight: 700, cursor: "pointer" }}>Salvar</button>
           {api.campaign.nextSessionAt && <button onClick={clear} style={{ padding: "9px 14px", background: "transparent", color: "var(--text-subtle)", border: "1px solid var(--border)", borderRadius: "var(--radius)", fontSize: "0.84rem", cursor: "pointer" }}>Limpar</button>}
         </div>
         {next && <p style={{ fontSize: "0.84rem", color: ACCENT_LIGHT, marginTop: 12 }}>{next.toLocaleString("pt-BR", { weekday: "long", day: "2-digit", month: "long", hour: "2-digit", minute: "2-digit" })}</p>}

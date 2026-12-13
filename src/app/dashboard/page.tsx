@@ -6,7 +6,9 @@ import { DashboardNav } from "@/components/dashboard/DashboardNav";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
-import { Icon } from "@/components/ui/Icon";
+import { Icon, type IconName } from "@/components/ui/Icon";
+import { Tilt3D } from "@/components/ui/Tilt3D";
+import { prisma } from "@/lib/prisma";
 import { SYSTEM_ART, SYSTEM_ORDER } from "@/components/ui/systemArt";
 import { systemVars } from "@/components/ui/systemTheme";
 import type { PlaySystem } from "@/components/play/theme";
@@ -52,6 +54,11 @@ const SYSTEMS: Record<PlaySystem, { name: string; edition: string; description: 
   },
 };
 
+// Ícone de cada sistema no selo do cartão: identidade sem depender só da arte.
+const SYSTEM_ICON: Record<PlaySystem, IconName> = {
+  dnd: "sword", cthulhu: "moon", ordem: "eye", tormenta: "flame", cyberpunk: "zap", starwars: "rocket",
+};
+
 // Menu sem dados do jogo: a aba guarda por 5 minutos e reabre na hora.
 export const unstable_dynamicStaleTime = 300;
 
@@ -60,6 +67,14 @@ export const unstable_dynamicStaleTime = 300;
 export default async function SystemSelectPage() {
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
+
+  // Contagem de fichas por sistema para o selo do cartão; só o slug é lido.
+  const owned = await prisma.character.findMany({
+    where: { userId: session.user.id },
+    select: { system: { select: { slug: true } } },
+  });
+  const counts: Partial<Record<string, number>> = {};
+  for (const c of owned) counts[c.system.slug] = (counts[c.system.slug] ?? 0) + 1;
 
   return (
     <div style={{ minHeight: "100vh", background: "transparent" }}>
@@ -79,38 +94,47 @@ export default async function SystemSelectPage() {
         />
 
         <div className="sys-grid">
-          {SYSTEM_ORDER.map((id) => {
+          {SYSTEM_ORDER.map((id, i) => {
             const sys = SYSTEMS[id];
+            const total = counts[id] ?? 0;
             return (
               // O accent do cartão é o do sistema: o wrapper só carrega as variáveis.
-              <div key={id} style={systemVars(id)} className="sys-cell">
-                <Card variant="interactive" padding="none" className="syscard">
-                  <div className="syscard__art">
-                    <Image
-                      src={SYSTEM_ART[id]}
-                      alt=""
-                      fill
-                      style={{ objectFit: "cover", objectPosition: "center top" }}
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 360px"
-                    />
-                    <div className="syscard__shade" aria-hidden />
-                  </div>
-                  <div className="syscard__body">
-                    <Badge tone="accent">{sys.edition}</Badge>
-                    <h2 className="syscard__name">
-                      {/* Link esticado: o ::after cobre o cartão todo, então o clique
-                          em qualquer ponto entra no sistema sem aninhar âncoras. */}
-                      <Link prefetch href={`/dashboard/${id}`} className="syscard__link">{sys.name}</Link>
-                    </h2>
-                    <p className="syscard__desc">{sys.description}</p>
-                    <div className="syscard__foot">
-                      <span className="syscard__enter">Entrar<Icon name="arrowRight" size={16} /></span>
-                      <Link href={`/system/${id}`} className="syscard__guide">
-                        <Icon name="book" size={16} />Guia
-                      </Link>
+              <div key={id} style={{ ...systemVars(id), animationDelay: `${i * 70}ms` }} className="sys-cell">
+                <Tilt3D max={6} style={{ width: "100%" }}>
+                  <Card variant="interactive" padding="none" className="syscard">
+                    <div className="syscard__art">
+                      <Image
+                        src={SYSTEM_ART[id]}
+                        alt=""
+                        fill
+                        style={{ objectFit: "cover", objectPosition: "center top" }}
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 360px"
+                      />
+                      <div className="syscard__shade" aria-hidden />
+                      <span className="syscard__seal" aria-hidden><Icon name={SYSTEM_ICON[id]} size={24} /></span>
+                      <span className="syscard__count">
+                        <Badge tone={total > 0 ? "accent" : "neutral"}>
+                          {total === 0 ? "Sem fichas" : `${total} ${total === 1 ? "ficha" : "fichas"}`}
+                        </Badge>
+                      </span>
                     </div>
-                  </div>
-                </Card>
+                    <div className="syscard__body">
+                      <p className="syscard__edition">{sys.edition}</p>
+                      <h2 className="syscard__name">
+                        {/* Link esticado: o ::after cobre o cartão todo, então o clique
+                            em qualquer ponto entra no sistema sem aninhar âncoras. */}
+                        <Link prefetch href={`/dashboard/${id}`} className="syscard__link">{sys.name}</Link>
+                      </h2>
+                      <p className="syscard__desc">{sys.description}</p>
+                      <div className="syscard__foot">
+                        <span className="syscard__enter">Entrar<Icon name="arrowRight" size={16} /></span>
+                        <Link href={`/system/${id}`} className="syscard__guide">
+                          <Icon name="book" size={16} />Guia
+                        </Link>
+                      </div>
+                    </div>
+                  </Card>
+                </Tilt3D>
               </div>
             );
           })}

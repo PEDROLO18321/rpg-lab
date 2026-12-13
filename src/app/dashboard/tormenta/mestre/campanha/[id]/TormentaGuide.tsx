@@ -4,8 +4,8 @@ import { useState } from "react";
 import { CATEGORY_COLOR, CONDITIONS, CONDITION_BY_ID, type Alvo, type ConditionCategory, type Restricao } from "@/lib/tormenta/conditions";
 import { EXEMPLOS_ACUMULO, REGRA_ACUMULO, resolveCondicoes } from "@/lib/tormenta/effects";
 
-const ACCENT_LIGHT = "#d56c6c";
-const ACCENT_BORD = "rgba(160,24,24,0.28)";
+const ACCENT_LIGHT = "var(--accent-light)";
+const ACCENT_BORD = "var(--border-accent)";
 
 interface Row { term: string; text: string; }
 interface Block { heading?: string; intro?: string; rows: Row[]; }
@@ -196,7 +196,7 @@ function SecaoAcumulo() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <p style={{ margin: 0, padding: "12px 14px", background: "rgba(160,24,24,0.12)", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-lg)", fontSize: "0.84rem", lineHeight: 1.6, color: "var(--text)" }}>
+      <p style={{ margin: 0, padding: "12px 14px", background: "var(--accent-dim)", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-lg)", fontSize: "0.84rem", lineHeight: 1.6, color: "var(--text)" }}>
         {REGRA_ACUMULO}
       </p>
 
@@ -232,7 +232,7 @@ function SecaoAcumulo() {
             const on = marcadas.includes(c.id);
             return (
               <button key={c.id} type="button" aria-pressed={on} title={c.desc} onClick={() => alternar(c.id)}
-                style={{ padding: "4px 10px", borderRadius: "var(--radius-xs)", fontSize: "0.74rem", fontWeight: 700, cursor: "pointer", background: on ? "rgba(160,24,24,0.25)" : "var(--surface)", border: `1px solid ${on ? ACCENT_LIGHT : "var(--border)"}`, color: on ? "var(--text)" : "var(--text-muted)" }}>
+                style={{ padding: "4px 10px", borderRadius: "var(--radius-xs)", fontSize: "0.74rem", fontWeight: 700, cursor: "pointer", background: on ? "color-mix(in srgb, var(--accent) 25%, transparent)" : "var(--surface)", border: `1px solid ${on ? ACCENT_LIGHT : "var(--border)"}`, color: on ? "var(--text)" : "var(--text-muted)" }}>
                 {c.name}
               </button>
             );
@@ -277,11 +277,11 @@ function SecaoCondicoes() {
 export function TormentaGuide() {
   const [open, setOpen] = useState<string | null>("acumulo");
 
-  const card: React.CSSProperties = { background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", overflow: "hidden" };
+  const card: React.CSSProperties = { background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", overflow: "hidden" };
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>
+      <h2 style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>
         Lembretes de Regras do Mestre
       </h2>
       <p style={{ fontSize: "0.8rem", color: "var(--text-subtle)", marginTop: -6 }}>

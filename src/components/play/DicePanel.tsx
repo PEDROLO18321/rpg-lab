@@ -164,7 +164,7 @@ export function DicePanel({
       {useAdv && advantage !== "normal" && (
         <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, marginBottom: 10 }}>
           <button onClick={() => setAdvExtra(Math.max(1, advExtra - 1))} style={stepStyle} aria-label="Menos um dado extra">−</button>
-          <span style={{ fontFamily: "var(--font-cinzel), serif", fontWeight: 700, fontSize: "0.86rem", color: theme.accentLight, minWidth: 18, textAlign: "center" }}>+{advExtra}</span>
+          <span style={{ fontFamily: "var(--font-title), serif", fontWeight: 700, fontSize: "0.86rem", color: theme.accentLight, minWidth: 18, textAlign: "center" }}>+{advExtra}</span>
           <button onClick={() => setAdvExtra(Math.min(5, advExtra + 1))} style={stepStyle} aria-label="Mais um dado extra">+</button>
           <span style={{ fontSize: "0.62rem", color: "var(--text-subtle)" }}>
             dado{advExtra !== 1 ? "s" : ""} de {advantage === "advantage" ? "vantagem" : "desvantagem"}
@@ -222,7 +222,7 @@ export function DicePanel({
         style={{
           width: "100%", padding: "10px", borderRadius: "var(--radius-lg)",
           background: "var(--accent-dim)", border: `1px solid ${theme.accent}`,
-          color: theme.accentLight, fontFamily: "var(--font-cinzel), serif",
+          color: theme.accentLight, fontFamily: "var(--font-title), serif",
           fontSize: "0.9rem", fontWeight: 700, cursor: "pointer", letterSpacing: "0.06em",
           boxShadow: `0 0 16px ${theme.glow}`,
         }}

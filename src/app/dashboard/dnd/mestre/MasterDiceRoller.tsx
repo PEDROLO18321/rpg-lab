@@ -115,7 +115,7 @@ export function MasterDiceRoller() {
                   cursor: "pointer",
                   fontSize: "0.66rem",
                   fontWeight: 800,
-                  fontFamily: "var(--font-cinzel), serif",
+                  fontFamily: "var(--font-title), serif",
                 }}
               >
                 {die === 100 ? "d%" : `d${die}`}
@@ -217,10 +217,10 @@ export function MasterDiceRoller() {
               padding: "10px",
               borderRadius: "var(--radius-lg)",
               background: "linear-gradient(135deg, var(--accent-light) 0%, var(--accent) 100%)",
-              color: "#06090f",
+              color: "var(--on-accent)",
               border: "none",
               cursor: "pointer",
-              fontFamily: "var(--font-cinzel), serif",
+              fontFamily: "var(--font-title), serif",
               fontSize: "0.86rem",
               fontWeight: 900,
               letterSpacing: "0.05em",
@@ -236,7 +236,7 @@ export function MasterDiceRoller() {
                 <p style={{ fontSize: "0.62rem", color: "var(--text-subtle)", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 4 }}>
                   Resultado
                 </p>
-                <p key={lastRoll.id} style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "2.5rem", fontWeight: 900, color: lastRoll.isCrit ? "var(--accent-light)" : lastRoll.isFumble ? "#ff6b6b" : "var(--text)", lineHeight: 1 }}>
+                <p key={lastRoll.id} style={{ fontFamily: "var(--font-title), serif", fontSize: "2.5rem", fontWeight: 900, color: lastRoll.isCrit ? "var(--accent-light)" : lastRoll.isFumble ? "#ff6b6b" : "var(--text)", lineHeight: 1 }}>
                   {lastRoll.total}
                 </p>
               </>
@@ -258,12 +258,12 @@ export function MasterDiceRoller() {
           height: 96,
           borderRadius: "0 var(--radius-xl) var(--radius-xl) 0",
           background: open ? "var(--accent)" : "var(--accent-dim)",
-          color: open ? "#06090f" : "var(--accent-light)",
+          color: open ? "var(--on-accent)" : "var(--accent-light)",
           border: "1px solid var(--border-accent)",
           borderLeft: "none",
           cursor: "pointer",
           boxShadow: "0 0 18px var(--accent-glow)",
-          fontFamily: "var(--font-cinzel), serif",
+          fontFamily: "var(--font-title), serif",
           fontWeight: 900,
           writingMode: "vertical-rl",
           textOrientation: "mixed",

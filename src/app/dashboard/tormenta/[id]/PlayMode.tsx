@@ -36,10 +36,10 @@ import type { RollOutcome } from "@/lib/dice/expression";
 import { summarizeOutcome } from "@/lib/items/custom";
 import { CustomItemsPanel } from "@/components/items/CustomItemsPanel";
 
-const ACCENT       = "#a01818";
-const ACCENT_LIGHT = "#d56c6c";
-const ACCENT_DIM   = "rgba(160,24,24,0.12)";
-const ACCENT_BORD  = "rgba(160,24,24,0.32)";
+const ACCENT       = "#d92b34";
+const ACCENT_LIGHT = "#ff7b80";
+const ACCENT_DIM   = "rgba(217,43,52,0.12)";
+const ACCENT_BORD  = "rgba(217,43,52,0.32)";
 const MANA         = "#5b7fd4";
 
 type DiceType = 4 | 6 | 8 | 10 | 12 | 20 | 100;
@@ -425,7 +425,7 @@ export function PlayMode({
                       title={`Rolar teste de ${ATTR_LABEL[k]} (1d20 ${signed(m)})${ev.origens.length ? ` — ${explicarOrigens(ev.origens)}` : ""}`}
                       style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 10px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", cursor: "pointer", textAlign: "left", fontFamily: "inherit" }}
                     >
-                      <span style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1.3rem", fontWeight: 900, color: "var(--text)", minWidth: 28, textAlign: "center" }}>{signed(attrs[k])}</span>
+                      <span style={{ fontFamily: "var(--font-title), serif", fontSize: "1.3rem", fontWeight: 900, color: "var(--text)", minWidth: 28, textAlign: "center" }}>{signed(attrs[k])}</span>
                       <div style={{ minWidth: 0 }}>
                         <p style={{ fontSize: "0.64rem", fontWeight: 700, color: "var(--text-subtle)", textTransform: "uppercase", letterSpacing: "0.05em" }}>{ATTR_ABBR[k]}</p>
                         {ev.efetivo !== ev.base && (
@@ -664,7 +664,7 @@ export function PlayMode({
             {/* Dinheiro */}
             <PlayCard>
               <p className="sheet-card__title" style={{ marginBottom: 10 }}>Tibares (T$)</p>
-              <p style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1.6rem", fontWeight: 900, color: ACCENT_LIGHT, textAlign: "center", marginBottom: 8 }}>
+              <p style={{ fontFamily: "var(--font-title), serif", fontSize: "1.6rem", fontWeight: 900, color: ACCENT_LIGHT, textAlign: "center", marginBottom: 8 }}>
                 T$ {money}
               </p>
               <div style={{ display: "flex", gap: 6 }}>
@@ -721,9 +721,9 @@ export function PlayMode({
           aria-label="Adicionar item ao inventário"
           style={{ position: "fixed", inset: 0, zIndex: 100, background: "rgba(0,0,0,0.65)", backdropFilter: "blur(3px)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}
         >
-          <div style={{ background: "var(--surface)", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-xl)", width: "100%", maxWidth: 560, maxHeight: "80vh", display: "flex", flexDirection: "column" }}>
+          <div style={{ background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-xl)", width: "100%", maxWidth: 560, maxHeight: "80vh", display: "flex", flexDirection: "column" }}>
             <div style={{ padding: "16px 20px", borderBottom: "1px solid var(--border)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)" }}>Equipamento</h2>
+              <h2 style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)" }}>Equipamento</h2>
               <button onClick={() => setShowItemPicker(false)} aria-label="Fechar"
                 style={{ background: "none", border: "none", color: "var(--text-muted)", lineHeight: 0, cursor: "pointer" }}><Icon name="close" size={20} /></button>
             </div>
@@ -784,7 +784,7 @@ const attackBtn: React.CSSProperties = {
 };
 
 const dmgBtn: React.CSSProperties = {
-  padding: "4px 10px", borderRadius: "var(--radius)", background: "var(--surface)",
+  padding: "4px 10px", borderRadius: "var(--radius)", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))",
   border: "1px solid var(--border)", color: "var(--text-muted)", fontSize: "0.72rem",
   fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
 };

@@ -8,6 +8,7 @@ import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { DashboardNav } from "@/components/dashboard/DashboardNav";
+import { systemVars } from "@/components/ui/systemTheme";
 import { OrdemMasterDiceRoller } from "./OrdemMasterDiceRoller";
 import {
   listCampaigns, lastCampaigns,
@@ -20,10 +21,10 @@ import {
 import { Field } from "@/components/ui/Field";
 import Carregando from "@/components/ui/Carregando";
 
-const A = "#ffffff";
-const AL = "#e8e8ef";
-const AD = "rgba(255,255,255,0.1)";
-const AB = "rgba(255,255,255,0.28)";
+const A = "var(--accent)";
+const AL = "var(--accent-light)";
+const AD = "var(--accent-dim)";
+const AB = "var(--border-accent)";
 
 const TIER_OPTIONS: { value: Tier; label: string }[] = [
   { value: "1", label: "1º Círculo (NEX 5-35%)" },
@@ -82,7 +83,7 @@ export default function OrdemMestrePage() {
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: "transparent" }}>
+    <div style={{ ...systemVars("ordem"), minHeight: "100vh", background: "transparent" }}>
       <OrdemMasterDiceRoller />
       <DashboardNav
         userName={userName}
@@ -103,7 +104,7 @@ export default function OrdemMestrePage() {
 
         {/* Create form */}
         {creating && (
-          <div style={{ marginBottom: 32, padding: "24px 28px", background: "var(--surface)", border: `1px solid ${AB}`, borderRadius: "var(--radius-xl)", display: "flex", alignItems: "flex-end", gap: 12, flexWrap: "wrap" }}>
+          <div style={{ marginBottom: 32, padding: "24px 28px", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: `1px solid ${AB}`, borderRadius: "var(--radius-xl)", display: "flex", alignItems: "flex-end", gap: 12, flexWrap: "wrap" }}>
             <div style={{ flex: 1, minWidth: 220 }}>
               <Field label="Nome da Operação" style={{ display: "block", fontSize: "0.72rem", fontWeight: 700, color: A, letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 8 }}><input
                 autoFocus
@@ -124,8 +125,8 @@ export default function OrdemMestrePage() {
               </select></Field>
             </div>
             <div style={{ display: "flex", gap: 8 }}>
-              <button onClick={handleCreate} disabled={!newName.trim()} style={{ padding: "10px 20px", background: newName.trim() ? `linear-gradient(135deg, ${A} 0%, #b9b9c6 100%)` : "var(--surface-2)", color: newName.trim() ? "#06090f" : "var(--text-muted)", border: "none", borderRadius: "var(--radius)", fontSize: "0.86rem", fontWeight: 700, cursor: newName.trim() ? "pointer" : "not-allowed" }}>
-                Criar
+              <button onClick={handleCreate} disabled={!newName.trim()} title={newName.trim() ? undefined : "Dê um nome à operação para criar"} style={{ padding: "10px 20px", background: newName.trim() ? `linear-gradient(135deg, ${A} 0%, #b9b9c6 100%)` : "var(--surface-2)", color: newName.trim() ? "var(--on-accent)" : "var(--text-muted)", border: "none", borderRadius: "var(--radius)", fontSize: "0.86rem", fontWeight: 700, cursor: newName.trim() ? "pointer" : "not-allowed" }}>
+                Criar operação
               </button>
               <button onClick={() => setCreating(false)} style={{ padding: "10px 16px", background: "transparent", color: "var(--text-muted)", border: "1px solid var(--border)", borderRadius: "var(--radius)", fontSize: "0.86rem", cursor: "pointer" }}>
                 Cancelar
@@ -137,7 +138,7 @@ export default function OrdemMestrePage() {
         {/* Campaign list */}
         <section>
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 20 }}>
-            <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "0.92rem", fontWeight: 700, color: "var(--text)", letterSpacing: "0.04em" }}>
+            <h2 style={{ fontFamily: "var(--font-title), serif", fontSize: "0.92rem", fontWeight: 700, color: "var(--text)", letterSpacing: "0.04em" }}>
               Minhas Operações
             </h2>
             {campaigns.length > 0 && (
@@ -148,17 +149,17 @@ export default function OrdemMestrePage() {
           </div>
 
           {campaigns.length === 0 ? (
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", padding: "60px 24px", background: "var(--surface)", border: `1px dashed ${AB}`, borderRadius: "var(--radius-xl)", gap: 12 }}>
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", padding: "60px 24px", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: `1px dashed ${AB}`, borderRadius: "var(--radius-xl)", gap: 12 }}>
               <div style={{ width: 52, height: 52, borderRadius: "var(--radius-lg)", background: AD, border: `1px solid ${AB}`, display: "flex", alignItems: "center", justifyContent: "center", color: AL, marginBottom: 4 }}>
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                 </svg>
               </div>
-              <h3 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)" }}>
+              <h3 style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)" }}>
                 Nenhuma operação ainda
               </h3>
               <p style={{ fontSize: "0.84rem", color: "var(--text-muted)", maxWidth: 360, lineHeight: 1.65 }}>
-                Crie sua primeira operação para acessar as ferramentas do Mestre — cena, NPCs, ordem de ação, notas, itens, sanidade e ameaças do Outro Lado.
+                Uma operação é a sua aventura em andamento. Crie a primeira para usar as ferramentas do Mestre: cena, NPCs, ordem de ação, notas, itens, sanidade e ameaças do Outro Lado.
               </p>
               <button onClick={() => setCreating(true)} style={{ marginTop: 8, padding: "9px 20px", background: AD, color: AL, border: `1px solid ${AB}`, borderRadius: "var(--radius)", fontSize: "0.84rem", fontWeight: 700, cursor: "pointer", transition: "background 0.2s" }} onMouseEnter={(e) => (e.currentTarget.style.background = "rgba(255,255,255,0.18)")} onMouseLeave={(e) => (e.currentTarget.style.background = AD)}>
                 + Criar operação
@@ -167,7 +168,7 @@ export default function OrdemMestrePage() {
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               {campaigns.map((c) => (
-                <div key={c.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, padding: "18px 24px", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", transition: "border-color 0.2s" }} onMouseEnter={(e) => (e.currentTarget.style.borderColor = AB)} onMouseLeave={(e) => (e.currentTarget.style.borderColor = "var(--border)")}>
+                <div key={c.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, padding: "18px 24px", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", transition: "border-color 0.2s" }} onMouseEnter={(e) => (e.currentTarget.style.borderColor = AB)} onMouseLeave={(e) => (e.currentTarget.style.borderColor = "var(--border)")}>
                   <div style={{ display: "flex", alignItems: "center", gap: 14, minWidth: 0 }}>
                     <div style={{ width: 40, height: 40, flexShrink: 0, borderRadius: "var(--radius)", background: AD, border: `1px solid ${AB}`, display: "flex", alignItems: "center", justifyContent: "center", color: AL }}>
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -182,7 +183,7 @@ export default function OrdemMestrePage() {
                         </span>
                       </div>
                       <p style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>
-                        {c.counts.npcs} NPC{c.counts.npcs !== 1 ? "s" : ""} · {c.counts.combatants} na ordem
+                        {c.counts.npcs} NPC{c.counts.npcs !== 1 ? "s" : ""} · {c.counts.combatants} na ordem de ação
                         {c.counts.sessions ? ` · ${c.counts.sessions} sessão${c.counts.sessions !== 1 ? "ões" : ""}` : ""}
                       </p>
                     </div>
@@ -193,11 +194,11 @@ export default function OrdemMestrePage() {
                     </Link>
                     {confirmDelete === c.id ? (
                       <div style={{ display: "flex", gap: 6 }}>
-                        <button onClick={() => handleDelete(c.id)} style={{ padding: "8px 12px", background: "rgba(239,68,68,0.15)", color: "#f87171", border: "1px solid rgba(239,68,68,0.3)", borderRadius: "var(--radius)", fontSize: "0.78rem", fontWeight: 700, cursor: "pointer" }}>Confirmar</button>
-                        <button onClick={() => setConfirmDelete(null)} style={{ padding: "8px 10px", background: "transparent", color: "var(--text-muted)", border: "1px solid var(--border)", borderRadius: "var(--radius)", fontSize: "0.78rem", cursor: "pointer" }}>✕</button>
+                        <button onClick={() => handleDelete(c.id)} style={{ padding: "8px 12px", background: "rgba(239,68,68,0.15)", color: "var(--danger)", border: "1px solid rgba(239,68,68,0.3)", borderRadius: "var(--radius)", fontSize: "0.78rem", fontWeight: 700, cursor: "pointer" }} title="Esta operação e tudo dentro dela serão apagados. Isso não pode ser desfeito." aria-label={`Excluir de vez a operação ${c.name}. Isso não pode ser desfeito.`}>Excluir de vez</button>
+                        <button onClick={() => setConfirmDelete(null)} style={{ padding: "8px 10px", background: "transparent", color: "var(--text-muted)", border: "1px solid var(--border)", borderRadius: "var(--radius)", fontSize: "0.78rem", cursor: "pointer" }} aria-label="Cancelar exclusão" title="Cancelar exclusão">✕</button>
                       </div>
                     ) : (
-                      <button onClick={() => setConfirmDelete(c.id)} title="Excluir operação" style={{ padding: "8px 10px", background: "transparent", color: "var(--text-subtle)", border: "1px solid var(--border)", borderRadius: "var(--radius)", fontSize: "0.78rem", cursor: "pointer", lineHeight: 1 }}><Icon name="trash" size={16} /></button>
+                      <button onClick={() => setConfirmDelete(c.id)} title="Excluir operação" aria-label={`Excluir operação ${c.name}`} style={{ padding: "8px 10px", background: "transparent", color: "var(--text-subtle)", border: "1px solid var(--border)", borderRadius: "var(--radius)", fontSize: "0.78rem", cursor: "pointer", lineHeight: 1 }}><Icon name="trash" size={16} /></button>
                     )}
                   </div>
                 </div>

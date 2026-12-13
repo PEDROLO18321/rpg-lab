@@ -28,9 +28,9 @@ const PlayMode = dynamic(() => import("./PlayMode").then((m) => m.PlayMode), { s
 import { ExportJsonButton } from "@/components/dashboard/ExportJsonButton";
 import { parseJsonField } from "@/lib/characterTransfer";
 
-const ACCENT_LIGHT = "#d56c6c";
-const ACCENT_DIM   = "rgba(160,24,24,0.12)";
-const ACCENT_BORD  = "rgba(160,24,24,0.32)";
+const ACCENT_LIGHT = "#ff7b80";
+const ACCENT_DIM   = "rgba(217,43,52,0.12)";
+const ACCENT_BORD  = "rgba(217,43,52,0.32)";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type AnyChar = any;
@@ -106,7 +106,7 @@ export function SheetClient({ character, labels }: { character: AnyChar; labels:
 
   return (
     <div style={{ minHeight: "100vh", background: "transparent" }}>
-      <DashboardNav userName={character.user?.name ?? "Jogador"} systemName="Tormenta 20" systemHref="/dashboard/tormenta/jogador" backLabel="Meus Heróis" accentColor="#a01818" shareCharacterId={character.id} />
+      <DashboardNav userName={character.user?.name ?? "Jogador"} systemName="Tormenta 20" systemHref="/dashboard/tormenta/jogador" backLabel="Meus Heróis" accentColor="#d92b34" shareCharacterId={character.id} />
 
       <main
         id="conteudo"
@@ -193,9 +193,9 @@ export function SheetClient({ character, labels }: { character: AnyChar; labels:
                 <p style={{ fontSize: "0.72rem", color: "var(--text-subtle)", marginBottom: 8 }}>O valor do atributo é somado direto aos testes.</p>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10 }}>
                   {ATTR_KEYS.map((k) => (
-                    <div key={k} style={{ textAlign: "center", padding: "10px 4px", minWidth: 0, overflow: "hidden", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)" }}>
+                    <div key={k} style={{ textAlign: "center", padding: "10px 4px", minWidth: 0, overflow: "hidden", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)" }}>
                       <p style={{ fontSize: "0.7rem", color: "var(--text-subtle)", fontWeight: 700, textTransform: "uppercase", overflowWrap: "anywhere" }}>{ATTR_LABEL[k]}</p>
-                      <p style={{ fontSize: "1.3rem", fontWeight: 800, color: "var(--accent-light)", fontFamily: "var(--font-cinzel), serif" }}>{attrs[k] > 0 ? "+" : ""}{attrs[k]}</p>
+                      <p style={{ fontSize: "1.3rem", fontWeight: 800, color: "var(--accent-light)", fontFamily: "var(--font-title), serif" }}>{attrs[k] > 0 ? "+" : ""}{attrs[k]}</p>
                     </div>
                   ))}
                 </div>
@@ -221,7 +221,7 @@ export function SheetClient({ character, labels }: { character: AnyChar; labels:
                 <SheetSection title="Poderes">
                   <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                     {powers.slice().sort((a, b) => a.level - b.level).map((p, i) => (
-                      <div key={`${p.id}-${i}`} style={{ padding: "8px 12px", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius)" }}>
+                      <div key={`${p.id}-${i}`} style={{ padding: "8px 12px", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", borderRadius: "var(--radius)" }}>
                         <p style={{ fontSize: "0.84rem", fontWeight: 700, color: "var(--text)" }}>
                           {p.name}
                           {p.attrKey ? ` (${ATTR_LABEL[p.attrKey]} +${p.attrAmount})` : ""}
@@ -239,7 +239,7 @@ export function SheetClient({ character, labels }: { character: AnyChar; labels:
                   <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                     {labels.spells.map((sp) => {
                       return (
-                        <div key={sp.id} style={{ padding: "8px 12px", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius)" }}>
+                        <div key={sp.id} style={{ padding: "8px 12px", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", borderRadius: "var(--radius)" }}>
                           <p style={{ fontSize: "0.84rem", fontWeight: 700, color: "var(--text)" }}>{sp.name}{sp.circle > 0 && <span style={{ fontSize: "0.7rem", color: "var(--text-subtle)", fontWeight: 400 }}> · {sp.school} · {sp.circle}º círculo</span>}</p>
                           <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginTop: 2 }}>{sp.description}</p>
                         </div>
@@ -275,7 +275,7 @@ export function SheetClient({ character, labels }: { character: AnyChar; labels:
                         onChange={(e) => setBackground((b) => ({ ...b, [f]: e.target.value }))}
                         onBlur={() => save({ background })}
                         rows={2}
-                        style={{ width: "100%", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)", padding: "10px 12px", color: "var(--text)", fontSize: "0.84rem", fontFamily: "inherit", resize: "vertical", boxSizing: "border-box" }}
+                        style={{ width: "100%", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)", padding: "10px 12px", color: "var(--text)", fontSize: "0.84rem", fontFamily: "inherit", resize: "vertical", boxSizing: "border-box" }}
                       />
                     </div>
                   ))}
@@ -289,7 +289,7 @@ export function SheetClient({ character, labels }: { character: AnyChar; labels:
                   onBlur={() => save({ notes })}
                   rows={4}
                   placeholder="Anotações livres de sessão..."
-                  style={{ width: "100%", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)", padding: "10px 12px", color: "var(--text)", fontSize: "0.84rem", fontFamily: "inherit", resize: "vertical", boxSizing: "border-box" }}
+                  style={{ width: "100%", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)", padding: "10px 12px", color: "var(--text)", fontSize: "0.84rem", fontFamily: "inherit", resize: "vertical", boxSizing: "border-box" }}
                 />
               </SheetSection>
             </>

@@ -5,9 +5,9 @@ import type { OperacaoApi } from "@/lib/ordem/useOperacao";
 import type { OrdemClock } from "@/lib/ordem/ordemCampaignClient";
 import { Field } from "@/components/ui/Field";
 
-const A = "#ffffff";
-const AL = "#e8e8ef";
-const AB = "rgba(255,255,255,0.28)";
+const A = "var(--accent)";
+const AL = "var(--accent-light)";
+const AB = "var(--border-accent)";
 
 const KIND_COLOR: Record<OrdemClock["kind"], string> = {
   ameaca: "#e0524c", missao: "#7dd3a8", neutro: "#9aa0a6",
@@ -57,21 +57,21 @@ export function OrdemClocks({ api }: { api: OperacaoApi }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
       <div>
-        <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>
+        <h2 style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>
           Relógios de Tensão
         </h2>
         <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginTop: 4 }}>
-          Marque o avanço de uma ameaça, ritual ou objetivo. Preencha segmentos conforme a tensão sobe.
+          Acompanhe o avanço de uma ameaça, ritual ou objetivo. Preencha um segmento a cada passo; quando o relógio completa, o desfecho acontece.
         </p>
       </div>
 
       {/* Add */}
-      <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "end", padding: "16px 20px", background: "var(--surface)", border: `1px solid ${AB}`, borderRadius: "var(--radius-xl)" }}>
+      <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "end", padding: "16px 20px", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: `1px solid ${AB}`, borderRadius: "var(--radius-xl)" }}>
         <div style={{ flex: "2 1 200px" }}>
           <Field label="Nome" style={{ display: "block", fontSize: "0.68rem", fontWeight: 700, color: A, letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 4 }}><input value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()} placeholder="Ex: Ritual de invocação" style={{ padding: "9px 12px", background: "var(--surface-2)", border: `1px solid ${AB}`, borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.86rem", width: "100%", boxSizing: "border-box" }} /></Field>
         </div>
         <div>
-          <Field label="Segmentos" style={{ display: "block", fontSize: "0.68rem", fontWeight: 700, color: A, letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 4 }}><select value={segments} onChange={(e) => setSegments(Number(e.target.value))} style={{ padding: "9px 12px", background: "var(--surface-2)", border: `1px solid ${AB}`, borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.86rem", cursor: "pointer" }}>
+          <Field label="Segmentos (quantas etapas)" style={{ display: "block", fontSize: "0.68rem", fontWeight: 700, color: A, letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 4 }}><select value={segments} onChange={(e) => setSegments(Number(e.target.value))} style={{ padding: "9px 12px", background: "var(--surface-2)", border: `1px solid ${AB}`, borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.86rem", cursor: "pointer" }}>
             {SEGMENT_OPTIONS.map((s) => <option key={s} value={s}>{s}</option>)}
           </select></Field>
         </div>
@@ -80,29 +80,29 @@ export function OrdemClocks({ api }: { api: OperacaoApi }) {
             {(["ameaca", "missao", "neutro"] as const).map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}
           </select></Field>
         </div>
-        <button onClick={add} disabled={!name.trim()} style={{ padding: "9px 20px", background: name.trim() ? `linear-gradient(135deg, ${A} 0%, #b9b9c6 100%)` : "var(--surface-2)", color: name.trim() ? "#06090f" : "var(--text-muted)", border: "none", borderRadius: "var(--radius)", fontSize: "0.84rem", fontWeight: 700, cursor: name.trim() ? "pointer" : "not-allowed" }}>+ Criar</button>
+        <button onClick={add} disabled={!name.trim()} style={{ padding: "9px 20px", background: name.trim() ? `linear-gradient(135deg, ${A} 0%, #b9b9c6 100%)` : "var(--surface-2)", color: name.trim() ? "var(--on-accent)" : "var(--text-muted)", border: "none", borderRadius: "var(--radius)", fontSize: "0.84rem", fontWeight: 700, cursor: name.trim() ? "pointer" : "not-allowed" }}>+ Criar relógio</button>
       </div>
 
       {/* Grid */}
       {clocks.length === 0 ? (
-        <p style={{ fontSize: "0.84rem", color: "var(--text-subtle)", textAlign: "center", padding: "32px 0" }}>Nenhum relógio. Crie um para acompanhar a tensão.</p>
+        <p style={{ fontSize: "0.84rem", color: "var(--text-subtle)", textAlign: "center", padding: "32px 0" }}>Nenhum relógio ainda. Crie o primeiro para acompanhar uma ameaça ou objetivo.</p>
       ) : (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 14 }}>
           {clocks.map((c: OrdemClock) => {
             const color = KIND_COLOR[c.kind];
             const done = c.filled >= c.segments;
             return (
-              <div key={c.id} style={{ padding: "18px 16px", background: "var(--surface)", border: `1px solid ${done ? color : "var(--border)"}`, borderRadius: "var(--radius-xl)", display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
+              <div key={c.id} style={{ padding: "18px 16px", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: `1px solid ${done ? color : "var(--border)"}`, borderRadius: "var(--radius-xl)", display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
                   <span style={{ fontSize: "0.66rem", fontWeight: 700, color, background: `${color}1a`, border: `1px solid ${color}55`, borderRadius: "var(--radius-xs)", padding: "2px 8px" }}>{KIND_LABEL[c.kind]}</span>
-                  <button onClick={() => api.removeChild("clocks", c.id)} style={{ padding: "2px 6px", background: "transparent", color: "var(--text-subtle)", border: "none", cursor: "pointer", fontSize: "0.8rem" }}>✕</button>
+                  <button onClick={() => api.removeChild("clocks", c.id)} aria-label={`Excluir relógio ${c.name}`} title="Excluir relógio" style={{ padding: "2px 6px", background: "transparent", color: "var(--text-subtle)", border: "none", cursor: "pointer", fontSize: "0.8rem" }}>✕</button>
                 </div>
                 <ClockDial segments={c.segments} filled={c.filled} color={color} />
                 <p style={{ fontSize: "0.86rem", fontWeight: 700, color: "var(--text)", textAlign: "center", lineHeight: 1.3 }}>{c.name}</p>
                 <p style={{ fontSize: "0.74rem", color: done ? color : "var(--text-muted)", fontWeight: 700 }}>{c.filled}/{c.segments}{done ? " — completo!" : ""}</p>
                 <div style={{ display: "flex", gap: 8 }}>
-                  <button onClick={() => tick(c, -1)} style={{ width: 34, height: 30, borderRadius: "var(--radius)", background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text-muted)", cursor: "pointer", fontSize: "1rem", fontWeight: 700 }}>−</button>
-                  <button onClick={() => tick(c, 1)} style={{ width: 34, height: 30, borderRadius: "var(--radius)", background: `${color}1a`, border: `1px solid ${color}55`, color, cursor: "pointer", fontSize: "1rem", fontWeight: 700 }}>+</button>
+                  <button onClick={() => tick(c, -1)} aria-label={`Tirar um segmento de ${c.name}`} title="Tirar um segmento" style={{ width: 34, height: 30, borderRadius: "var(--radius)", background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text-muted)", cursor: "pointer", fontSize: "1rem", fontWeight: 700 }}>−</button>
+                  <button onClick={() => tick(c, 1)} aria-label={`Preencher um segmento de ${c.name}`} title="Preencher um segmento" style={{ width: 34, height: 30, borderRadius: "var(--radius)", background: `${color}1a`, border: `1px solid ${color}55`, color, cursor: "pointer", fontSize: "1rem", fontWeight: 700 }}>+</button>
                 </div>
               </div>
             );

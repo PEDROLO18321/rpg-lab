@@ -44,7 +44,7 @@ export function CampaignGenerators({ api }: { api: CyberpunkApi }) {
       <SectionTitle eyebrow="Geradores" title="Geradores aleatórios" />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))", gap: 14 }}>
         <div style={card}>
-          <p style={{ fontFamily: "var(--font-cinzel), serif", fontWeight: 700, marginBottom: 12 }}>NPC passo a passo</p>
+          <p style={{ fontFamily: "var(--font-title), serif", fontWeight: 700, marginBottom: 12 }}>NPC passo a passo</p>
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 14 }}>
             {steps.map((s) => (
               <div key={s.key} style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 10px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", flexWrap: "wrap" }}>
@@ -62,7 +62,7 @@ export function CampaignGenerators({ api }: { api: CyberpunkApi }) {
         </div>
 
         <div style={card}>
-          <p style={{ fontFamily: "var(--font-cinzel), serif", fontWeight: 700, marginBottom: 12 }}>Tabelas rápidas</p>
+          <p style={{ fontFamily: "var(--font-title), serif", fontWeight: 700, marginBottom: 12 }}>Tabelas rápidas</p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
             <button type="button" style={{ ...pillBtn, minHeight: 34 }} onClick={() => push("Nome", randomCyberpunkName())}>Nome</button>
             <button type="button" style={{ ...pillBtn, minHeight: 34 }} onClick={() => push("Apelido", randomHandle())}>Apelido</button>

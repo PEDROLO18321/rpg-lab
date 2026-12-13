@@ -81,7 +81,7 @@ export function InitiativeTracker({ api }: { api: DndApi }) {
     <div>
       {/* Add combatant */}
       <div style={{ display: "flex", gap: 16, marginBottom: 24, flexWrap: "wrap" }}>
-        <div style={{ flex: "1 1 420px", padding: "16px 20px", background: "var(--surface)", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-xl)" }}>
+        <div style={{ flex: "1 1 420px", padding: "16px 20px", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-xl)" }}>
           <p style={{ fontSize: "0.72rem", fontWeight: 700, color: ACCENT, letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 10 }}>Adicionar Combatente</p>
           <div className="dnd-initiative-form-grid" style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr", gap: 8, marginBottom: 10 }}>
             <input value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()} placeholder="Ex: Goblin Arqueiro" style={inputStyle} />
@@ -93,7 +93,7 @@ export function InitiativeTracker({ api }: { api: DndApi }) {
             <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.82rem", color: "var(--text-muted)", cursor: "pointer" }}>
               <input type="checkbox" checked={isPlayer} onChange={(e) => setIsPlayer(e.target.checked)} /> Jogador (PC)
             </label>
-            <button onClick={add} disabled={!name.trim()} style={{ padding: "9px 20px", background: name.trim() ? `linear-gradient(135deg, ${ACCENT_LIGHT} 0%, ${ACCENT} 100%)` : "var(--surface-2)", color: name.trim() ? "#06090f" : "var(--text-muted)", border: "none", borderRadius: "var(--radius)", fontSize: "0.86rem", fontWeight: 700, cursor: name.trim() ? "pointer" : "not-allowed" }}>+ Adicionar</button>
+            <button onClick={add} disabled={!name.trim()} style={{ padding: "9px 20px", background: name.trim() ? `linear-gradient(135deg, ${ACCENT_LIGHT} 0%, ${ACCENT} 100%)` : "var(--surface-2)", color: name.trim() ? "var(--on-accent)" : "var(--text-muted)", border: "none", borderRadius: "var(--radius)", fontSize: "0.86rem", fontWeight: 700, cursor: name.trim() ? "pointer" : "not-allowed" }}>+ Adicionar</button>
           </div>
         </div>
       </div>
@@ -128,14 +128,14 @@ export function InitiativeTracker({ api }: { api: DndApi }) {
 
                   {c.hp !== null && c.maxHp !== null && (
                     <div style={{ display: "flex", alignItems: "center", gap: 4, flexShrink: 0 }}>
-                      <button onClick={() => damage(c, 5)} title="−5 PV" style={{ ...btnBase, color: "#f87171", borderColor: "rgba(239,68,68,0.2)", width: 24 }}>{"<"}</button>
-                      <button onClick={() => damage(c, 1)} title="−1 PV" style={{ ...btnBase, color: "#f87171", borderColor: "rgba(239,68,68,0.25)", background: "rgba(239,68,68,0.08)", width: 24 }}>−</button>
+                      <button onClick={() => damage(c, 5)} title="−5 PV" style={{ ...btnBase, color: "var(--danger)", borderColor: "rgba(239,68,68,0.2)", width: 24 }}>{"<"}</button>
+                      <button onClick={() => damage(c, 1)} title="−1 PV" style={{ ...btnBase, color: "var(--danger)", borderColor: "rgba(239,68,68,0.25)", background: "rgba(239,68,68,0.08)", width: 24 }}>−</button>
                       <div style={{ minWidth: 56, textAlign: "center" }}>
                         <p style={{ fontSize: "0.82rem", fontWeight: 700, color: hpColor }}>{c.hp}/{c.maxHp}</p>
                         <div style={{ height: 3, background: "var(--surface-2)", borderRadius: 2, marginTop: 2 }}><div style={{ height: "100%", width: `${(hpPct ?? 1) * 100}%`, background: hpColor, borderRadius: 2, transition: "width 0.3s" }} /></div>
                       </div>
-                      <button onClick={() => heal(c, 1)} title="+1 PV" style={{ ...btnBase, color: "#4ade80", borderColor: "rgba(74,222,128,0.25)", background: "rgba(74,222,128,0.08)", width: 24 }}>+</button>
-                      <button onClick={() => heal(c, 5)} title="+5 PV" style={{ ...btnBase, color: "#4ade80", borderColor: "rgba(74,222,128,0.2)", width: 24 }}>{">"}</button>
+                      <button onClick={() => heal(c, 1)} title="+1 PV" style={{ ...btnBase, color: "var(--green)", borderColor: "rgba(74,222,128,0.25)", background: "rgba(74,222,128,0.08)", width: 24 }}>+</button>
+                      <button onClick={() => heal(c, 5)} title="+5 PV" style={{ ...btnBase, color: "var(--green)", borderColor: "var(--green-ring)", width: 24 }}>{">"}</button>
                       <DamageBox onApply={(n) => damage(c, n)} />
                     </div>
                   )}
@@ -177,12 +177,12 @@ export function InitiativeTracker({ api }: { api: DndApi }) {
 function DamageBox({ onApply }: { onApply: (n: number) => void }) {
   const [open, setOpen] = useState(false);
   const [val, setVal] = useState("");
-  if (!open) return <button onClick={() => setOpen(true)} title="Aplicar dano" style={{ ...btnBase, height: 28, padding: "0 8px", color: "#f87171", borderColor: "#f8717144" }}></button>;
+  if (!open) return <button onClick={() => setOpen(true)} title="Aplicar dano" style={{ ...btnBase, height: 28, padding: "0 8px", color: "var(--danger)", borderColor: "#f8717144" }}></button>;
   const apply = () => { const n = Number(val); if (Number.isFinite(n) && n > 0) onApply(n); setVal(""); setOpen(false); };
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 3 }}>
       <input type="number" autoFocus value={val} onChange={(e) => setVal(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") apply(); if (e.key === "Escape") setOpen(false); }} placeholder="dano" style={{ width: 54, padding: "5px 6px", background: "var(--surface-2)", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.78rem" }} />
-      <button onClick={apply} style={{ ...btnBase, height: 28, color: "#f87171", borderColor: "#f8717144" }}>ok</button>
+      <button onClick={apply} style={{ ...btnBase, height: 28, color: "var(--danger)", borderColor: "#f8717144" }}>ok</button>
       <button onClick={() => setOpen(false)} style={{ ...btnBase, height: 28, width: 22 }}>×</button>
     </div>
   );

@@ -36,7 +36,7 @@ export function StepAttrs({ data, onChange }: Props) {
       <Intro
         kicker="Dossiê do agente · Identidade"
         title={<>Identidade & <em>Atributos</em></>}
-        text="Dê um nome ao seu agente e distribua os atributos. Cada um começa em 1; você tem 4 pontos. Pode reduzir um atributo a 0 para ganhar +1 ponto. Máximo inicial: 3."
+        text="Dê um nome ao seu agente e distribua os atributos, que mostram no que ele é bom. Cada um começa em 1 e você tem 4 pontos para gastar. Se baixar um atributo a 0, ganha +1 ponto. O máximo inicial é 3."
       />
 
       <CodexSection

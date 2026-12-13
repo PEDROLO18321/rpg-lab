@@ -8,6 +8,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useSession } from "next-auth/react";
 import { DashboardNav } from "@/components/dashboard/DashboardNav";
+import { systemVars } from "@/components/ui/systemTheme";
 import { PartyTab } from "@/components/party/PartyTab";
 import { useStarWarsCampaign } from "@/lib/starwars/useStarWarsCampaign";
 import { StarWarsMasterDiceRoller } from "../../StarWarsMasterDiceRoller";
@@ -80,7 +81,7 @@ export default function StarWarsCampaignPage({ params }: { params: Promise<{ id:
   const c = api.campaign;
 
   return (
-    <div style={{ minHeight: "100vh", background: "transparent" }}>
+    <div style={{ ...systemVars("starwars"), minHeight: "100vh", background: "transparent" }}>
       <StarWarsMasterDiceRoller />
       <DashboardNav
         userName={session?.user?.name ?? session?.user?.email ?? "Mestre"}

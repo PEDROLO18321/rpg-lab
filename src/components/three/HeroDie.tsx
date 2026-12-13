@@ -70,7 +70,7 @@ function Die({ kind, value, rollId, system, tilt, at, scale = 1 }: DieProps) {
 
   const model = useMemo(() => makeDie(kind), [kind]);
   const texture = useMemo(
-    () => makeNumberTexture(kind, getComputedStyle(document.documentElement).getPropertyValue("--font-cinzel") || "serif"),
+    () => makeNumberTexture(kind, getComputedStyle(document.documentElement).getPropertyValue("--font-title") || "serif"),
     [kind],
   );
   useEffect(() => () => {

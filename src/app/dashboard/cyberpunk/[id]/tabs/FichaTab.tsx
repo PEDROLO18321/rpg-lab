@@ -148,7 +148,7 @@ export function FichaTab({ sh, patch, roll, push, log, onClearLog, onDice }: Pro
             style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2, padding: "10px 6px", minHeight: 64, background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", cursor: "pointer", fontFamily: "inherit", color: "var(--text)" }}
           >
             <span style={{ fontSize: "0.75rem", fontWeight: 800, color: CP.accentLight, letterSpacing: "0.05em" }}>{s.short}</span>
-            <span style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1.35rem", fontWeight: 800, lineHeight: 1 }}>{v}</span>
+            <span style={{ fontFamily: "var(--font-title), serif", fontSize: "1.35rem", fontWeight: 800, lineHeight: 1 }}>{v}</span>
             <span style={{ fontSize: "0.75rem", color: CP.textSubtle }}>{s.name}</span>
           </button>
         );
@@ -191,7 +191,7 @@ export function FichaTab({ sh, patch, roll, push, log, onClearLog, onDice }: Pro
       <SheetSection title="Habilidade de Papel">
         <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "flex-start", flexWrap: "wrap" }}>
           <div style={{ minWidth: 0, flex: "1 1 220px" }}>
-            <p style={{ fontFamily: "var(--font-cinzel), serif", fontWeight: 700, color: CP.accentLight }}>{role?.abilityName ?? "—"}</p>
+            <p style={{ fontFamily: "var(--font-title), serif", fontWeight: 700, color: CP.accentLight }}>{role?.abilityName ?? "—"}</p>
             <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", lineHeight: 1.6, marginTop: 4 }}>{role?.abilityShort}</p>
             {sh.role === "netrunner" && <p style={{ fontSize: "0.78rem", color: CP.neon, marginTop: 6 }}>Ações de NET por turno: <b>{netActionsForRank(sh.roleRank)}</b></p>}
           </div>
@@ -199,7 +199,7 @@ export function FichaTab({ sh, patch, roll, push, log, onClearLog, onDice }: Pro
             <button type="button" onClick={() => patch({ roleRank: clamp(sh.roleRank - 1, 1, 10) })} aria-label="Diminuir Grau" style={{ ...pillBtn, width: 30, padding: 0 }}>−</button>
             <div style={{ textAlign: "center" }}>
               <div style={{ fontSize: "0.58rem", color: CP.textSubtle, fontWeight: 700, letterSpacing: "0.06em" }}>GRAU</div>
-              <div style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1.6rem", fontWeight: 800, lineHeight: 1 }}>{sh.roleRank}</div>
+              <div style={{ fontFamily: "var(--font-title), serif", fontSize: "1.6rem", fontWeight: 800, lineHeight: 1 }}>{sh.roleRank}</div>
             </div>
             <button type="button" onClick={() => patch({ roleRank: clamp(sh.roleRank + 1, 1, 10) })} aria-label="Aumentar Grau" style={{ ...pillBtn, width: 30, padding: 0 }}>+</button>
           </div>

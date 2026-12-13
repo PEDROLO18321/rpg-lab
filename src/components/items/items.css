@@ -18,7 +18,7 @@
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
   animation: irolls-pop 0.25s ease-out;
 }
-.irolls__result strong { font-family: var(--font-cinzel), serif; font-size: 1.2rem; color: var(--text); }
+.irolls__result strong { font-family: var(--font-title), serif; font-size: 1.2rem; color: var(--text); }
 .irolls__label { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
 .irolls__detail { font-size: 0.72rem; color: var(--text-subtle); overflow-wrap: anywhere; }
 @keyframes irolls-pop { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }

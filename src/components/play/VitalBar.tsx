@@ -71,7 +71,7 @@ export function VitalBar({
 
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: "flex", alignItems: "baseline", justifyContent: "center", gap: 4 }}>
-            <span className="vital-card__num" style={{ color }}>{cur}</span>
+            <span key={cur} className="vital-card__num" style={{ color }}>{cur}</span>
             {temp > 0 && <span style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--play-temp)" }}>(+{temp})</span>}
             <span style={{ fontSize: "0.86rem", color: "var(--text-subtle)" }}>/</span>
             {onMaxChange ? (
@@ -98,7 +98,7 @@ export function VitalBar({
         <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 10 }}>
           <span style={{ fontSize: "0.6rem", fontWeight: 700, color: "var(--play-temp)", letterSpacing: "0.05em", textTransform: "uppercase" }}>Temp</span>
           <button onClick={() => onTemp(Math.max(0, temp - 1))} style={tempBtn} aria-label={`${label} temporário menos 1`}>−</button>
-          <span style={{ minWidth: 20, textAlign: "center", fontSize: "0.86rem", fontWeight: 800, color: temp > 0 ? "var(--play-temp)" : "var(--text-subtle)", fontFamily: "var(--font-cinzel), serif" }}>
+          <span style={{ minWidth: 20, textAlign: "center", fontSize: "0.86rem", fontWeight: 800, color: temp > 0 ? "var(--play-temp)" : "var(--text-subtle)", fontFamily: "var(--font-title), serif" }}>
             {temp}
           </span>
           <button onClick={() => onTemp(temp + 1)} style={tempBtn} aria-label={`${label} temporário mais 1`}>+</button>

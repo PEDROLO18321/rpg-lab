@@ -2,7 +2,7 @@
    que só este sistema usa: tabelas de atributo, contadores +/−, loja e carrinho.
    Toda cor do sistema vem das variáveis aplicadas pela moldura (WizardShell). */
 
-.cps { --cps-warn: #f0b429; }
+.cps { --cps-warn: var(--gold); }
 
 .cps-hint { margin: 0; font-size: var(--fs-13); line-height: 1.55; color: var(--text-muted); }
 .cps-hint--sub { font-size: var(--fs-12); color: var(--text-subtle); }
@@ -43,7 +43,7 @@
 .cps-attr__short { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.14em; color: var(--accent-light); }
 .cps-attr__name { font-size: var(--fs-12); font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
 .cps-attr__v {
-  align-self: center; font-family: var(--font-cinzel), serif; font-size: 2.4rem; font-weight: 700; line-height: 1.1;
+  align-self: center; font-family: var(--font-title), serif; font-size: 2.4rem; font-weight: 700; line-height: 1.1;
   color: var(--text); font-variant-numeric: tabular-nums;
 }
 .cps-attr[data-high] .cps-attr__v { color: var(--accent-light); text-shadow: 0 0 20px var(--accent-glow); }
@@ -85,7 +85,7 @@
 
 .cps-derived { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); }
 .cps-derived small { font-size: var(--fs-12); color: var(--text-subtle); }
-.cps-derived .wz-stat__v { font-family: var(--font-cinzel), serif; font-size: 1.25rem; }
+.cps-derived .wz-stat__v { font-family: var(--font-title), serif; font-size: 1.25rem; }
 
 /* Contador +/−: botões redondos de 32px, área de toque confortável. */
 .cps-stepper {
@@ -97,7 +97,7 @@
 .cps-stepper[data-on] { border-color: var(--border-accent); background: linear-gradient(90deg, var(--accent-dim), transparent 90%), var(--surface-2); }
 .cps-stepper__name { flex: 1; min-width: 0; font-size: var(--fs-13); color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cps-stepper__name small { display: block; font-size: 0.68rem; color: var(--text-subtle); overflow: hidden; text-overflow: ellipsis; }
-.cps-stepper__v { min-width: 22px; text-align: center; font-family: var(--font-cinzel), serif; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cps-stepper__v { min-width: 22px; text-align: center; font-family: var(--font-title), serif; font-weight: 700; font-variant-numeric: tabular-nums; }
 .cps-stepper__cost { min-width: 22px; text-align: right; font-size: 0.66rem; color: var(--text-subtle); }
 .cps-round {
   flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border-radius: 50%;
@@ -120,7 +120,7 @@
 }
 .cps-skill[data-high] { border-color: var(--border-accent); background: linear-gradient(90deg, var(--accent-dim), transparent 85%), var(--surface-2); }
 .cps-skill__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
-.cps-skill__lvl { font-family: var(--font-cinzel), serif; font-size: 1.3rem; font-weight: 700; line-height: 1; color: var(--accent-light); font-variant-numeric: tabular-nums; }
+.cps-skill__lvl { font-family: var(--font-title), serif; font-size: 1.3rem; font-weight: 700; line-height: 1; color: var(--accent-light); font-variant-numeric: tabular-nums; }
 .cps-skill__base { font-size: 0.7rem; color: var(--text-subtle); }
 .cps-steppers { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); }
 .cps-stepper--sm { padding: 6px 10px; gap: 6px; }
@@ -184,7 +184,7 @@
 }
 .cps-item__warn { margin: 3px 0 0; font-size: 0.7rem; color: var(--cps-warn); }
 .cps-item__side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
-.cps-price { font-family: var(--font-cinzel), serif; font-size: var(--fs-13); font-weight: 700; white-space: nowrap; color: var(--text); font-variant-numeric: tabular-nums; }
+.cps-price { font-family: var(--font-title), serif; font-size: var(--fs-13); font-weight: 700; white-space: nowrap; color: var(--text); font-variant-numeric: tabular-nums; }
 .cps-add {
   min-height: 32px; padding: 0 16px; border-radius: var(--radius-full); font: inherit; font-size: 0.76rem; font-weight: 700; cursor: pointer;
   color: var(--accent-light); background: var(--accent-dim); border: 1px solid var(--border-accent);
@@ -204,7 +204,7 @@
 .cps-slot { gap: 10px; padding: 16px; min-width: 0; }
 .cps-slotstats { display: flex; gap: 10px; flex-wrap: wrap; }
 .cps-slotstats .wz-stat { flex: 1 1 70px; padding: 8px 10px; }
-.cps-slotstats .wz-stat__v { font-family: var(--font-cinzel), serif; font-size: 0.95rem; }
+.cps-slotstats .wz-stat__v { font-family: var(--font-title), serif; font-size: 0.95rem; }
 .cps-slotstats .wz-stat[data-warn] .wz-stat__v { color: var(--cps-warn); }
 
 .cps-cart {
@@ -258,14 +258,14 @@
 .cps-rv__top { display: flex; align-items: center; justify-content: space-between; gap: 24px 32px; flex-wrap: wrap; }
 .cps-rv__id { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
 .cps-rv__kicker { display: block; margin-bottom: 4px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent-light); }
-.cps-rv__name { margin: 0; font-family: var(--font-cinzel), serif; font-size: clamp(1.7rem, 4vw, 2.6rem); font-weight: 700; line-height: 1.1; color: var(--text); overflow-wrap: anywhere; }
+.cps-rv__name { margin: 0; font-family: var(--font-title), serif; font-size: clamp(1.7rem, 4vw, 2.6rem); font-weight: 700; line-height: 1.1; color: var(--text); overflow-wrap: anywhere; }
 .cps-rv__noname { font-style: italic; color: var(--text-subtle); }
 .cps-rv__sub { margin: 6px 0 8px; font-size: var(--fs-14); line-height: 1.6; color: var(--text-muted); }
 .cps-crests { list-style: none; margin: 0; padding: 0; display: flex; gap: 20px; flex-wrap: wrap; }
 .cps-crest { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 112px; text-align: center; }
 .cps-crest .wz-glyph { margin-bottom: 6px; }
 .cps-crest__k { font-size: 0.6rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-subtle); }
-.cps-crest__v { font-family: var(--font-cinzel), serif; font-size: var(--fs-13); font-weight: 700; line-height: 1.25; color: var(--text); overflow-wrap: anywhere; }
+.cps-crest__v { font-family: var(--font-title), serif; font-size: var(--fs-13); font-weight: 700; line-height: 1.25; color: var(--text); overflow-wrap: anywhere; }
 .cps-rv__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; }
 .cps-rv__stat {
   display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 14px 12px; text-align: center;
@@ -273,7 +273,7 @@
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent), rgba(0, 0, 0, 0.22);
 }
 .cps-rv__stat dt { order: 2; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-subtle); }
-.cps-rv__stat dd { order: 1; margin: 0; font-family: var(--font-cinzel), serif; font-size: 1.7rem; font-weight: 700; line-height: 1.1; color: var(--text); font-variant-numeric: tabular-nums; }
+.cps-rv__stat dd { order: 1; margin: 0; font-family: var(--font-title), serif; font-size: 1.7rem; font-weight: 700; line-height: 1.1; color: var(--text); font-variant-numeric: tabular-nums; }
 .cps-rv__stat[data-accent] { border-color: var(--border-accent); background: linear-gradient(180deg, var(--accent-dim), transparent), rgba(0, 0, 0, 0.22); }
 .cps-rv__stat[data-accent] dd { color: var(--accent-light); text-shadow: 0 0 16px var(--accent-glow); }
 @media (max-width: 640px) {

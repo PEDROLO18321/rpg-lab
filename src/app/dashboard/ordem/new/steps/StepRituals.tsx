@@ -49,7 +49,7 @@ export function StepRituals({ data, onChange }: Props) {
       <Intro
         kicker="Dossiê do agente · Rituais"
         title={<>Rituais <em>Iniciais</em></>}
-        text="Escolhido pelo Outro Lado: você começa conhecendo 3 rituais de 1º círculo, de qualquer elemento. Escolha com cuidado — eles definem seu estilo de conjuração."
+        text="Rituais são os poderes sobrenaturais do Ocultista. Você começa conhecendo 3 rituais de 1º círculo (os mais simples), de qualquer elemento. Eles definem seu estilo de jogo."
       />
 
       <CodexSection
@@ -125,7 +125,7 @@ export function StepRituals({ data, onChange }: Props) {
                     className="os-expand"
                     onClick={() => setExpanded(isOpen ? null : r.id)}
                     aria-expanded={isOpen}
-                    aria-label={`Detalhes de ${r.name}`}
+                    aria-label={`Ver detalhes de ${r.name}`}
                   >
                     <Icon name="chevronDown" size={16} />
                   </button>

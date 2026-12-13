@@ -11,7 +11,7 @@
 .deq-id { display: flex; align-items: center; gap: 14px; flex: 1 1 260px; min-width: 0; }
 .deq-id__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .deq-id__kicker { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-subtle); }
-.deq-id__name { margin: 0; font-family: var(--font-cinzel), serif; font-size: 1.25rem; font-weight: 700; line-height: 1.2; color: var(--text); overflow-wrap: anywhere; }
+.deq-id__name { margin: 0; font-family: var(--font-title), serif; font-size: 1.25rem; font-weight: 700; line-height: 1.2; color: var(--text); overflow-wrap: anywhere; }
 .deq-block[data-accent] .deq-id__name { color: var(--accent-light); }
 .deq-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
 
@@ -54,7 +54,7 @@
 .deq-opt { flex-direction: row; align-items: center; gap: 14px; padding: 14px 16px; }
 .deq-opt__letter {
   display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%;
-  font-family: var(--font-cinzel), serif; font-size: 1rem; font-weight: 700; color: var(--text-muted);
+  font-family: var(--font-title), serif; font-size: 1rem; font-weight: 700; color: var(--text-muted);
   background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-hover);
   transition: color var(--dur-fast), background var(--dur-fast), border-color var(--dur-fast), box-shadow var(--dur-base);
 }

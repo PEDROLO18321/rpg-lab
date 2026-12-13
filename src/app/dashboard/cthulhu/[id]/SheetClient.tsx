@@ -32,10 +32,10 @@ import "../cthulhu-responsive.css";
 import { summarizeOutcome } from "@/lib/items/custom";
 import { CustomItemsPanel } from "@/components/items/CustomItemsPanel";
 
-const ACCENT       = "#7d9c3e";
-const ACCENT_LIGHT  = "#a3b86c";
-const ACCENT_DIM   = "rgba(125,156,62,0.12)";
-const ACCENT_BORD  = "rgba(125,156,62,0.28)";
+const ACCENT       = "#8fd14f";
+const ACCENT_LIGHT  = "#b6e37e";
+const ACCENT_DIM   = "rgba(143,209,79,0.12)";
+const ACCENT_BORD  = "rgba(143,209,79,0.28)";
 
 const ATTR_KEYS: AttrKey[] = ["for", "con", "tam", "des", "apa", "int", "pod", "edu"];
 
@@ -64,8 +64,8 @@ type DevResult = { id: string; name: string; from: number; roll: number; improve
 
 const LEVEL_COLOR: Record<string, string> = {
   critico:  "#d4af37",
-  extremo:  "#7d9c3e",
-  dificil:  "#a3b86c",
+  extremo:  "#8fd14f",
+  dificil:  "#b6e37e",
   normal:   "#6f8f4f",
   falha:    "#9aa0a6",
   desastre: "#c03030",
@@ -443,8 +443,8 @@ export function SheetClient({ character }: Props) {
   const sanPct = Math.max(0, Math.min(100, (sanCurrent / sanMax) * 100));
   const pvPct  = Math.max(0, Math.min(100, (pvCurrent  / pvMax)  * 100));
 
-  const sanColor = sanPct > 60 ? ACCENT : sanPct > 30 ? "#c9941f" : "#c03030";
-  const pvColor  = pvPct  > 60 ? ACCENT : pvPct  > 30 ? "#c9941f" : "#c03030";
+  const sanColor = sanPct > 60 ? ACCENT : sanPct > 30 ? "#ffc857" : "#c03030";
+  const pvColor  = pvPct  > 60 ? ACCENT : pvPct  > 30 ? "#ffc857" : "#c03030";
 
   // Blocos que a Ficha e o Jogar mostram iguais. São constantes e não
   // componentes: um componente declarado aqui remontaria a cada render e os
@@ -465,7 +465,7 @@ export function SheetClient({ character }: Props) {
                       <div style={{ fontSize: "0.86rem", fontWeight: 700, color: ACCENT_LIGHT }}>{sp.name}</div>
                       <div style={{ fontSize: "0.68rem", color: "var(--text-muted)", marginTop: 2 }}>
                         <span style={{ marginRight: 10 }}>PM: <b style={{ color: "var(--text)" }}>{sp.mpCost}</b></span>
-                        <span style={{ marginRight: 10 }}>SAN: <b style={{ color: "#f87171" }}>−{sp.sanCost}</b></span>
+                        <span style={{ marginRight: 10 }}>SAN: <b style={{ color: "var(--danger)" }}>−{sp.sanCost}</b></span>
                         <span>Tempo: <b style={{ color: "var(--text)" }}>{sp.castingTime}</b></span>
                       </div>
                       {sp.notes && <div style={{ fontSize: "0.72rem", color: "var(--text-subtle)", marginTop: 3 }}>{sp.notes}</div>}
@@ -496,7 +496,7 @@ export function SheetClient({ character }: Props) {
           {spellOpen === "grimoire" && (
             <div style={{ padding: "14px", background: "var(--surface-2)", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius)", display: "flex", flexDirection: "column", gap: 10 }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 4 }}>
-                <span style={{ fontSize: "0.78rem", fontWeight: 700, color: ACCENT_LIGHT, fontFamily: "var(--font-cinzel), serif" }}>Grimório — Feitiços Canônicos</span>
+                <span style={{ fontSize: "0.78rem", fontWeight: 700, color: ACCENT_LIGHT, fontFamily: "var(--font-title), serif" }}>Grimório — Feitiços Canônicos</span>
                 <button onClick={() => setSpellOpen("closed")} style={{ ...pillBtn, fontSize: "0.72rem" }}>Fechar</button>
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: 340, overflowY: "auto" }}>
@@ -507,7 +507,7 @@ export function SheetClient({ character }: Props) {
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontSize: "0.82rem", fontWeight: 700, color: already ? ACCENT_LIGHT : "var(--text)" }}>{entry.name}</div>
                         <div style={{ fontSize: "0.65rem", color: "var(--text-muted)", marginTop: 1 }}>
-                          PM: <b>{entry.mpCost}</b> · SAN: <b style={{ color: "#f87171" }}>−{entry.sanCost}</b> · {entry.castingTime}
+                          PM: <b>{entry.mpCost}</b> · SAN: <b style={{ color: "var(--danger)" }}>−{entry.sanCost}</b> · {entry.castingTime}
                         </div>
                         {entry.notes && <div style={{ fontSize: "0.65rem", color: "var(--text-subtle)", marginTop: 1, lineHeight: 1.4 }}>{entry.notes}</div>}
                       </div>
@@ -550,7 +550,7 @@ export function SheetClient({ character }: Props) {
               </label>
               <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
                 <button onClick={() => setSpellOpen("closed")} style={{ ...pillBtn }}>Cancelar</button>
-                <button onClick={addSpell} style={{ ...pillBtn, background: ACCENT, color: "#06090f", border: "none" }}>Adicionar Feitiço</button>
+                <button onClick={addSpell} style={{ ...pillBtn, background: ACCENT, color: "var(--on-accent)", border: "none" }}>Adicionar Feitiço</button>
               </div>
             </div>
           )}
@@ -580,7 +580,7 @@ export function SheetClient({ character }: Props) {
                     <span style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>Perda sessão:</span>
                     <span style={{ fontSize: "0.9rem", fontWeight: 700, color: insanity.sessionLoss >= threshold ? "#f87171" : "var(--text)" }}>{insanity.sessionLoss}</span>
                     <span style={{ fontSize: "0.68rem", color: "var(--text-subtle)" }}>/ {threshold} (SAN/5)</span>
-                    {insanity.sessionLoss >= threshold && <span style={{ fontSize: "0.68rem", color: "#f87171" }}>— LIMITE</span>}
+                    {insanity.sessionLoss >= threshold && <span style={{ fontSize: "0.68rem", color: "var(--danger)" }}>— LIMITE</span>}
                   </div>
                   <button onClick={() => setInsanity({ sessionLoss: 0, status: "normal" })} title="Resetar para nova sessão" style={{ ...pillBtn, fontSize: "0.7rem" }}><Icon name="reset" size={16} className="sheet-ic" />Nova Sessão</button>
                 </div>
@@ -610,7 +610,7 @@ export function SheetClient({ character }: Props) {
                     {insanity.phobias.map((p) => (
                       <span key={p} style={{ display: "flex", alignItems: "center", gap: 4, padding: "3px 10px", background: "rgba(248,113,113,0.1)", border: "1px solid rgba(248,113,113,0.28)", borderRadius: "var(--radius-xs)", fontSize: "0.75rem", color: "#fca5a5" }}>
                         {p}
-                        <button onClick={() => removeTag("phobias", p)} style={{ background: "transparent", border: "none", color: "#f87171", cursor: "pointer", fontSize: "0.8rem", padding: 0 }}>×</button>
+                        <button onClick={() => removeTag("phobias", p)} style={{ background: "transparent", border: "none", color: "var(--danger)", cursor: "pointer", fontSize: "0.8rem", padding: 0 }}>×</button>
                       </span>
                     ))}
                   </div>
@@ -724,7 +724,7 @@ export function SheetClient({ character }: Props) {
                                 <button
                                   key={w.id}
                                   onClick={() => toggleSheetWeapon(w.id)}
-                                  style={{ textAlign: "left", padding: "7px 10px", background: "var(--surface)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: "var(--radius)", cursor: "pointer" }}
+                                  style={{ textAlign: "left", padding: "7px 10px", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid rgba(255,255,255,0.07)", borderRadius: "var(--radius)", cursor: "pointer" }}
                                 >
                                   <div style={{ fontSize: "0.8rem", fontWeight: 500, color: "var(--text)" }}>{w.name}</div>
                                   <div style={{ fontSize: "0.66rem", color: "var(--text-subtle)", marginTop: 1 }}>
@@ -773,7 +773,7 @@ export function SheetClient({ character }: Props) {
                   style={{
                     display: "flex", alignItems: "center", gap: 6, padding: "6px 8px",
                     background: sk.added > 0 ? ACCENT_DIM : "transparent",
-                    border: `1px solid ${isMarked ? ACCENT_BORD : sk.added > 0 ? "rgba(125,156,62,0.15)" : "transparent"}`,
+                    border: `1px solid ${isMarked ? ACCENT_BORD : sk.added > 0 ? "rgba(143,209,79,0.15)" : "transparent"}`,
                     borderRadius: "var(--radius-xs)",
                   }}
                 >
@@ -832,7 +832,7 @@ export function SheetClient({ character }: Props) {
                 >
                   <span style={{ width: 40, fontSize: "0.8125rem", fontWeight: 700, color: ACCENT_LIGHT }}>{ATTR_ABBR[k]}</span>
                   <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: "0.85rem", color: "var(--text-muted)" }}>{ATTR_LABELS[k]}</span>
-                  <span style={{ fontSize: "1.1rem", fontWeight: 800, fontFamily: "var(--font-cinzel), serif", color: "var(--text)", minWidth: 32, textAlign: "right" }}>{v}</span>
+                  <span style={{ fontSize: "1.1rem", fontWeight: 800, fontFamily: "var(--font-title), serif", color: "var(--text)", minWidth: 32, textAlign: "right" }}>{v}</span>
                   <span style={{ fontSize: "0.8125rem", color: "var(--text-muted)", minWidth: 36, textAlign: "right" }}>½ {half(v)}</span>
                   <span style={{ fontSize: "0.8125rem", color: "var(--text-muted)", minWidth: 36, textAlign: "right" }}>⅕ {fifth(v)}</span>
                   <span aria-hidden style={{ color: "var(--text-subtle)", flexShrink: 0, lineHeight: 0 }}><Icon name="dice" size={16} /></span>
@@ -1433,8 +1433,8 @@ function RollPanel({ log, onClear }: { log: RollEntry[]; onClear: () => void }) 
 function RollRow({ entry, latest }: { entry: RollEntry; latest: boolean }) {
   const base: React.CSSProperties = {
     padding: "8px 10px", borderRadius: "var(--radius)",
-    background: latest ? "rgba(125,156,62,0.08)" : "var(--surface)",
-    border: `1px solid ${latest ? "rgba(125,156,62,0.25)" : "rgba(255,255,255,0.05)"}`,
+    background: latest ? "rgba(143,209,79,0.08)" : "var(--surface)",
+    border: `1px solid ${latest ? "rgba(143,209,79,0.25)" : "rgba(255,255,255,0.05)"}`,
   };
   if (entry.kind === "check") {
     const c = entry.check;
@@ -1443,7 +1443,7 @@ function RollRow({ entry, latest }: { entry: RollEntry; latest: boolean }) {
       <div style={base}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
           <span style={{ fontSize: "0.76rem", color: "var(--text)", flex: 1 }}>{entry.label}</span>
-          <span style={{ fontSize: "1.15rem", fontWeight: 800, fontFamily: "var(--font-cinzel), serif", color }}>{c.roll}</span>
+          <span style={{ fontSize: "1.15rem", fontWeight: 800, fontFamily: "var(--font-title), serif", color }}>{c.roll}</span>
         </div>
         <div style={{ fontSize: "0.7rem", fontWeight: 700, color, marginTop: 2 }}>
           {CHECK_LABELS[c.level]} {c.success ? "✓" : "✗"}
@@ -1459,8 +1459,8 @@ function RollRow({ entry, latest }: { entry: RollEntry; latest: boolean }) {
                   key={i}
                   style={{
                     fontSize: "0.68rem", padding: "1px 7px", borderRadius: "var(--radius-xs)",
-                    background: usado ? "rgba(125,156,62,0.18)" : "var(--surface-2)",
-                    border: `1px solid ${usado ? "rgba(125,156,62,0.45)" : "var(--border)"}`,
+                    background: usado ? "rgba(143,209,79,0.18)" : "var(--surface-2)",
+                    border: `1px solid ${usado ? "rgba(143,209,79,0.45)" : "var(--border)"}`,
                     color: usado ? ACCENT_LIGHT : "var(--text-subtle)",
                     fontWeight: usado ? 700 : 400,
                   }}

@@ -20,8 +20,8 @@ export const CP = {
   danger: "#ef6b6b",
   warn: "#f0b429",
   success: "#4ade80",
-  panel: "linear-gradient(180deg, rgba(26,16,44,0.92) 0%, rgba(14,10,24,0.96) 100%)",
-  panelBorder: "rgba(168,85,247,0.22)",
+  panel: "var(--glass)",
+  panelBorder: "var(--border)",
   textMuted: "var(--text-muted)",
   textSubtle: "var(--text-subtle)",
 } as const;
@@ -58,7 +58,7 @@ export function Panel({ children, style }: { children: ReactNode; style?: CSSPro
   return (
     <div
       style={{
-        background: CP.panel, border: `1px solid ${CP.panelBorder}`, borderRadius: 8,
+        background: CP.panel, backdropFilter: "blur(var(--glass-blur))", border: `1px solid ${CP.panelBorder}`, borderRadius: 8,
         padding: "22px 24px", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.03)",
         position: "relative", minWidth: 0, ...style,
       }}
@@ -77,7 +77,7 @@ export function SectionTitle({ eyebrow, title, desc }: { eyebrow?: string; title
           {eyebrow}
         </p>
       )}
-      <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1.35rem", fontWeight: 700, color: "var(--text)", marginBottom: desc ? 8 : 0 }}>
+      <h2 style={{ fontFamily: "var(--font-title), serif", fontSize: "1.35rem", fontWeight: 700, color: "var(--text)", marginBottom: desc ? 8 : 0 }}>
         {title}
       </h2>
       {desc && <p style={{ fontSize: "0.86rem", color: CP.textMuted, lineHeight: 1.7, maxWidth: 640 }}>{desc}</p>}
@@ -143,7 +143,7 @@ export function SelectCard({ label, sublabel, selected, onClick, children }: {
         borderRadius: 6, cursor: "pointer", position: "relative", minWidth: 0,
       }}
     >
-      <span style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "0.86rem", fontWeight: 700, color: selected ? CP.accentLight : "var(--text)" }}>{label}</span>
+      <span style={{ fontFamily: "var(--font-title), serif", fontSize: "0.86rem", fontWeight: 700, color: selected ? CP.accentLight : "var(--text)" }}>{label}</span>
       {sublabel && <span style={{ fontSize: "0.64rem", color: CP.textSubtle, letterSpacing: "0.06em", textTransform: "uppercase", fontWeight: 700 }}>{sublabel}</span>}
       {children}
     </button>

@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   output: "standalone",
   serverExternalPackages: ["@prisma/client", "@prisma/adapter-pg", "bcryptjs"],
   experimental: {
+    // Transição "portal" entre páginas: ver components/transition/PortalTransition.
+    viewTransition: true,
     optimizePackageImports: ["lucide-react", "@react-three/fiber", "@react-three/drei"],
   },
   images: {

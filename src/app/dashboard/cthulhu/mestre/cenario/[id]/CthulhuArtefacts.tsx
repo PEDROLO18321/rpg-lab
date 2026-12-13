@@ -7,9 +7,9 @@ import type { CthulhuApi } from "@/lib/cthulhu/useCthulhuCampaign";
 import type { CthulhuCampaignItem } from "@/lib/cthulhu/cthulhuCampaignClient";
 import { Field } from "@/components/ui/Field";
 
-const A = "#a3b86c";
-const ABORD = "rgba(125,156,62,0.32)";
-const ADIM = "rgba(125,156,62,0.14)";
+const A = "var(--accent)";
+const ABORD = "var(--border-accent)";
+const ADIM = "var(--accent-dim)";
 
 type ItemType = CthulhuCampaignItem["type"];
 
@@ -17,7 +17,7 @@ const TYPE_OPTIONS: { value: ItemType; label: string }[] = [
   { value: "tomo", label: "Tomo Proibido" }, { value: "artefato", label: "Artefato do Mythos" },
   { value: "arma", label: "Arma" }, { value: "equipamento", label: "Equipamento" }, { value: "misc", label: "Misc" },
 ];
-const TYPE_COLOR: Record<ItemType, string> = { tomo: "#a78bfa", artefato: "#f87171", arma: "#fbbf24", equipamento: "#a3b86c", misc: "var(--text-muted)" };
+const TYPE_COLOR: Record<ItemType, string> = { tomo: "#a78bfa", artefato: "#f87171", arma: "#fbbf24", equipamento: "var(--accent)", misc: "var(--text-muted)" };
 
 const inputStyle: React.CSSProperties = { width: "100%", padding: "9px 12px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.86rem", boxSizing: "border-box", fontFamily: "inherit" };
 const selectStyle: React.CSSProperties = { ...inputStyle, cursor: "pointer" };
@@ -61,12 +61,12 @@ export function CthulhuArtefacts({ api }: { api: CthulhuApi }) {
           {sessions.map((s) => <option key={s.id} value={s.id}>Sessão {s.number}{s.name ? ` · ${s.name}` : ""}</option>)}
         </select>
         <div style={{ flex: 1 }} />
-        <button onClick={() => { setAdding((v) => !v); setNewItem(blankItem()); }} style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 18px", background: "linear-gradient(135deg, #a3b86c 0%, #7d9c3e 100%)", color: "#06090f", border: "none", borderRadius: "var(--radius)", fontSize: "0.82rem", fontWeight: 700, cursor: "pointer" }}>{adding ? "Cancelar" : "+ Adicionar Item"}</button>
+        <button onClick={() => { setAdding((v) => !v); setNewItem(blankItem()); }} style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 18px", background: "linear-gradient(135deg, var(--accent-light) 0%, var(--accent) 100%)", color: "var(--on-accent)", border: "none", borderRadius: "var(--radius)", fontSize: "0.82rem", fontWeight: 700, cursor: "pointer" }}>{adding ? "Cancelar" : "+ Adicionar Item"}</button>
       </div>
 
       {adding && (
-        <div style={{ background: "var(--surface)", border: `1px solid ${ABORD}`, borderRadius: "var(--radius-xl)", padding: "20px 24px" }}>
-          <p style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "0.9rem", fontWeight: 700, color: "var(--text)", marginBottom: 16 }}>Novo Item / Artefato</p>
+        <div style={{ background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: `1px solid ${ABORD}`, borderRadius: "var(--radius-xl)", padding: "20px 24px" }}>
+          <p style={{ fontFamily: "var(--font-title), serif", fontSize: "0.9rem", fontWeight: 700, color: "var(--text)", marginBottom: 16 }}>Novo Item / Artefato</p>
           <div className="cth-artefacts-form-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 14 }}>
             <div style={{ gridColumn: "1 / -1" }}><Field label="Nome" style={labelStyle}><input style={inputStyle} value={newItem.name} onChange={(e) => setNewItem({ ...newItem, name: e.target.value })} placeholder="Ex: Necronomicon, Amuleto de Cthulhu" autoFocus /></Field></div>
             <div><Field label="Tipo" style={labelStyle}><select style={selectStyle} value={newItem.type} onChange={(e) => setNewItem({ ...newItem, type: e.target.value as ItemType })}>{TYPE_OPTIONS.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}</select></Field></div>
@@ -77,13 +77,13 @@ export function CthulhuArtefacts({ api }: { api: CthulhuApi }) {
           <div style={{ marginBottom: 14 }}><span style={labelStyle}>Rolagens</span><RollsEditor value={newItem.rolls} onChange={(rolls) => setNewItem({ ...newItem, rolls })} idPrefix="novo-item" /></div>
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
             <button onClick={() => setAdding(false)} style={{ padding: "8px 18px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text-muted)", fontSize: "0.82rem", cursor: "pointer" }}>Cancelar</button>
-            <button onClick={addItem} disabled={!newItem.name.trim()} style={{ padding: "8px 20px", background: newItem.name.trim() ? "linear-gradient(135deg, #a3b86c 0%, #7d9c3e 100%)" : "var(--surface-2)", color: newItem.name.trim() ? "#06090f" : "var(--text-subtle)", border: "none", borderRadius: "var(--radius)", fontSize: "0.82rem", fontWeight: 700, cursor: newItem.name.trim() ? "pointer" : "default" }}>Salvar Item</button>
+            <button onClick={addItem} disabled={!newItem.name.trim()} style={{ padding: "8px 20px", background: newItem.name.trim() ? "linear-gradient(135deg, var(--accent-light) 0%, var(--accent) 100%)" : "var(--surface-2)", color: newItem.name.trim() ? "var(--on-accent)" : "var(--text-subtle)", border: "none", borderRadius: "var(--radius)", fontSize: "0.82rem", fontWeight: 700, cursor: newItem.name.trim() ? "pointer" : "default" }}>Salvar Item</button>
           </div>
         </div>
       )}
 
       {filtered.length === 0 ? (
-        <div style={{ padding: "48px 24px", textAlign: "center", background: "var(--surface)", border: "1px dashed var(--border)", borderRadius: "var(--radius-xl)" }}>
+        <div style={{ padding: "48px 24px", textAlign: "center", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px dashed var(--border)", borderRadius: "var(--radius-xl)" }}>
           <p style={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>{items.length === 0 ? "Nenhum item ainda. Clique em + Adicionar Item." : "Nenhum item com esse filtro."}</p>
         </div>
       ) : (
@@ -92,11 +92,11 @@ export function CthulhuArtefacts({ api }: { api: CthulhuApi }) {
             const isOpen = expandedId === item.id;
             const typeColor = TYPE_COLOR[item.type];
             return (
-              <div key={item.id} style={{ background: "var(--surface)", border: `1px solid ${isOpen ? ABORD : "var(--border)"}`, borderRadius: "var(--radius-xl)", overflow: "hidden", transition: "border-color 0.2s" }}>
+              <div key={item.id} style={{ background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: `1px solid ${isOpen ? ABORD : "var(--border)"}`, borderRadius: "var(--radius-xl)", overflow: "hidden", transition: "border-color 0.2s" }}>
                 <button onClick={() => setExpandedId(isOpen ? null : item.id)} style={{ width: "100%", display: "flex", alignItems: "center", gap: 12, padding: "13px 20px", background: "transparent", border: "none", cursor: "pointer", textAlign: "left" }}>
                   <span style={{ width: 8, height: 8, borderRadius: "50%", background: typeColor, flexShrink: 0, boxShadow: `0 0 5px ${typeColor}88` }} />
                   <span style={{ fontWeight: 700, fontSize: "0.88rem", color: "var(--text)", flex: 1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{item.name}</span>
-                  {item.mythos && <span style={{ fontSize: "0.63rem", fontWeight: 700, color: "#f87171", background: "rgba(248,113,113,0.1)", border: "1px solid rgba(248,113,113,0.25)", borderRadius: "var(--radius-xs)", padding: "2px 7px", flexShrink: 0 }}>Mythos</span>}
+                  {item.mythos && <span style={{ fontSize: "0.63rem", fontWeight: 700, color: "var(--danger)", background: "rgba(248,113,113,0.1)", border: "1px solid rgba(248,113,113,0.25)", borderRadius: "var(--radius-xs)", padding: "2px 7px", flexShrink: 0 }}>Mythos</span>}
                   <span style={{ fontSize: "0.65rem", fontWeight: 700, color: typeColor, background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius-xs)", padding: "2px 7px", flexShrink: 0 }}>{TYPE_OPTIONS.find((t) => t.value === item.type)?.label ?? item.type}</span>
                   <span style={{ fontSize: "0.65rem", fontWeight: 700, color: A, background: ADIM, border: `1px solid ${ABORD}`, borderRadius: "var(--radius-xs)", padding: "2px 7px", flexShrink: 0 }}>{sessionName(item.sessionId)}</span>
                   <span style={{ color: "var(--text-subtle)", fontSize: "0.82rem", flexShrink: 0, transform: isOpen ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.22s" }}>▾</span>

@@ -4,7 +4,7 @@ import { PLAY_THEME, type PlaySystem } from "@/components/play/theme";
 // Mesmas custom properties que o PlayShell projeta, mais --on-accent. Aqui a
 // subárvore das telas públicas/listas ganha a cor do sistema sem prop nem contexto.
 // Tormenta é a única cujo accent escuro pede texto branco; nas demais o escuro
-// #06090f passa de 4,5:1 sobre o accent.
+// #0b0620 passa de 4,5:1 sobre o accent.
 const ON_ACCENT: Partial<Record<PlaySystem, string>> = { tormenta: "#ffffff" };
 
 export function systemVars(system: PlaySystem): CSSProperties {
@@ -15,6 +15,6 @@ export function systemVars(system: PlaySystem): CSSProperties {
     "--accent-dim": t.accentDim,
     "--border-accent": t.accentBorder,
     "--accent-glow": t.glow,
-    "--on-accent": ON_ACCENT[system] ?? "#06090f",
+    "--on-accent": ON_ACCENT[system] ?? "#0b0620",
   } as CSSProperties;
 }

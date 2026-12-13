@@ -17,10 +17,10 @@ export function SessionNotes({ api }: { api: StarWarsApi }) {
     <div>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
         <div>
-          <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "0.92rem", fontWeight: 700, color: "var(--text)", marginBottom: 4 }}>Notas da Sessão</h2>
+          <h2 style={{ fontFamily: "var(--font-title), serif", fontSize: "0.92rem", fontWeight: 700, color: "var(--text)", marginBottom: 4 }}>Notas da Sessão</h2>
           <p style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>Segredos, ganchos, acontecimentos. Salvo ao sair do campo.</p>
         </div>
-        <span style={{ fontSize: "0.68rem", fontWeight: 700, color: saved ? "#4ade80" : "#fbbf24", background: saved ? "rgba(74,222,128,0.1)" : "rgba(251,191,36,0.1)", border: `1px solid ${saved ? "rgba(74,222,128,0.2)" : "rgba(251,191,36,0.2)"}`, borderRadius: "var(--radius-full)", padding: "3px 10px", letterSpacing: "0.06em" }}>{saved ? "Salvo" : "Não salvo"}</span>
+        <span style={{ fontSize: "0.68rem", fontWeight: 700, color: saved ? "#4ade80" : "#fbbf24", background: saved ? "var(--green-dim)" : "rgba(251,191,36,0.1)", border: `1px solid ${saved ? "var(--green-ring)" : "rgba(251,191,36,0.2)"}`, borderRadius: "var(--radius-full)", padding: "3px 10px", letterSpacing: "0.06em" }}>{saved ? "Salvo" : "Não salvo"}</span>
       </div>
       <textarea
         value={value}

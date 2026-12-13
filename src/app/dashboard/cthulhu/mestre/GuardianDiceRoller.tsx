@@ -83,7 +83,7 @@ export function GuardianDiceRoller() {
             width: 280,
             padding: "16px",
             background: "var(--surface)",
-            border: "1px solid rgba(125,156,62,0.32)",
+            border: "1px solid var(--border-accent)",
             borderLeft: "none",
             borderRadius: "0 var(--radius-xl) var(--radius-xl) 0",
             boxShadow: "0 12px 36px rgba(0,0,0,0.35)",
@@ -95,7 +95,7 @@ export function GuardianDiceRoller() {
           }}
         >
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-            <p style={{ fontSize: "0.72rem", fontWeight: 800, color: "#7d9c3e", letterSpacing: "0.08em", textTransform: "uppercase" }}>
+            <p style={{ fontSize: "0.72rem", fontWeight: 800, color: "var(--accent)", letterSpacing: "0.08em", textTransform: "uppercase" }}>
               Dados do Guardião
             </p>
             <button
@@ -117,13 +117,13 @@ export function GuardianDiceRoller() {
                 style={{
                   height: 34,
                   borderRadius: "var(--radius)",
-                  background: selectedDie === die ? "rgba(125,156,62,0.14)" : "var(--surface-2)",
-                  border: `1px solid ${selectedDie === die ? "#7d9c3e" : "var(--border)"}`,
-                  color: selectedDie === die ? "#a3b86c" : "var(--text-muted)",
+                  background: selectedDie === die ? "var(--accent-dim)" : "var(--surface-2)",
+                  border: `1px solid ${selectedDie === die ? "var(--accent)" : "var(--border)"}`,
+                  color: selectedDie === die ? "var(--accent)" : "var(--text-muted)",
                   cursor: "pointer",
                   fontSize: "0.64rem",
                   fontWeight: 800,
-                  fontFamily: "var(--font-cinzel), serif",
+                  fontFamily: "var(--font-title), serif",
                 }}
               >
                 {die === 100 ? "d%" : `d${die}`}
@@ -182,15 +182,15 @@ export function GuardianDiceRoller() {
               width: "100%",
               padding: "10px",
               borderRadius: "var(--radius-lg)",
-              background: "linear-gradient(135deg, #a3b86c 0%, #7d9c3e 100%)",
-              color: "#06090f",
+              background: "linear-gradient(135deg, var(--accent-light) 0%, var(--accent) 100%)",
+              color: "var(--on-accent)",
               border: "none",
               cursor: "pointer",
-              fontFamily: "var(--font-cinzel), serif",
+              fontFamily: "var(--font-title), serif",
               fontSize: "0.86rem",
               fontWeight: 900,
               letterSpacing: "0.05em",
-              boxShadow: "0 0 16px rgba(125,156,62,0.22)",
+              boxShadow: "0 0 16px color-mix(in srgb, var(--accent) 22%, transparent)",
               marginBottom: 12,
             }}
           >
@@ -201,7 +201,7 @@ export function GuardianDiceRoller() {
           <div style={{ minHeight: 96, padding: "14px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)", textAlign: "center" }}>
             {lastRoll ? (
               <>
-                <p key={lastRoll.id} style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "2.6rem", fontWeight: 900, color: resultColor, lineHeight: 1 }}>
+                <p key={lastRoll.id} style={{ fontFamily: "var(--font-title), serif", fontSize: "2.6rem", fontWeight: 900, color: resultColor, lineHeight: 1 }}>
                   {lastRoll.total}
                 </p>
                 {lastRoll.skillTarget !== null && (
@@ -217,7 +217,7 @@ export function GuardianDiceRoller() {
                     fontWeight: 800,
                     letterSpacing: "0.08em",
                     color: resultColor,
-                    background: lastRoll.isSuccess ? "rgba(74,222,128,0.1)" : "rgba(248,113,113,0.1)",
+                    background: lastRoll.isSuccess ? "var(--green-dim)" : "rgba(248,113,113,0.1)",
                     border: `1px solid ${lastRoll.isSuccess ? "rgba(74,222,128,0.25)" : "rgba(248,113,113,0.25)"}`,
                     borderRadius: "var(--radius-xs)",
                     padding: "2px 8px",
@@ -242,13 +242,13 @@ export function GuardianDiceRoller() {
           width: 44,
           height: 96,
           borderRadius: "0 var(--radius-xl) var(--radius-xl) 0",
-          background: open ? "#7d9c3e" : "rgba(125,156,62,0.14)",
-          color: open ? "#06090f" : "#a3b86c",
-          border: "1px solid rgba(125,156,62,0.32)",
+          background: open ? "var(--accent)" : "var(--accent-dim)",
+          color: open ? "var(--on-accent)" : "var(--accent)",
+          border: "1px solid var(--border-accent)",
           borderLeft: "none",
           cursor: "pointer",
-          boxShadow: "0 0 18px rgba(125,156,62,0.22)",
-          fontFamily: "var(--font-cinzel), serif",
+          boxShadow: "0 0 18px color-mix(in srgb, var(--accent) 22%, transparent)",
+          fontFamily: "var(--font-title), serif",
           fontWeight: 900,
           writingMode: "vertical-rl",
           textOrientation: "mixed",

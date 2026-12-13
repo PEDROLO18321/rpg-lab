@@ -7,10 +7,10 @@ import { CONDITIONS, CONDITION_BY_ID, CATEGORY_COLOR } from "@/lib/ordem/conditi
 import { InitiativeValue } from "@/components/party/InitiativeValue";
 import { parseJsonField } from "@/lib/characterTransfer";
 
-const A = "#ffffff";
-const AL = "#e8e8ef";
-const AD = "rgba(255,255,255,0.1)";
-const AB = "rgba(255,255,255,0.28)";
+const A = "var(--accent)";
+const AL = "var(--accent-light)";
+const AD = "var(--accent-dim)";
+const AB = "var(--border-accent)";
 
 const btnBase: React.CSSProperties = {
   height: 26, background: "transparent", border: "1px solid var(--border)", borderRadius: "var(--radius)",
@@ -101,37 +101,38 @@ export function OrdemInitiative({ api }: { api: OperacaoApi }) {
     return (
       <div style={{ display: "flex", alignItems: "center", gap: 3, flexShrink: 0 }}>
         <span style={{ fontSize: "0.6rem", color: "var(--text-subtle)", marginRight: 2 }}>{label}</span>
-        <button onClick={() => adjust(c, field, -1)} style={{ ...btnBase, color: barColor, borderColor: `${barColor}44`, background: `${barColor}14`, width: 24 }}>−</button>
+        <button onClick={() => adjust(c, field, -1)} aria-label={`Diminuir 1 de ${label} de ${c.name}`} style={{ ...btnBase, color: barColor, borderColor: `${barColor}44`, background: `${barColor}14`, width: 24 }}>−</button>
         <div style={{ minWidth: 46, textAlign: "center" }}>
           <p style={{ fontSize: "0.8rem", fontWeight: 700, color: barColor }}>{cur}/{max}</p>
           <div style={{ height: 3, background: "var(--surface-2)", borderRadius: 2, marginTop: 2 }}>
             <div style={{ height: "100%", width: `${pct * 100}%`, background: barColor, borderRadius: 2, transition: "width 0.3s" }} />
           </div>
         </div>
-        <button onClick={() => adjust(c, field, 1)} style={{ ...btnBase, color: barColor, borderColor: `${barColor}44`, background: `${barColor}14`, width: 24 }}>+</button>
+        <button onClick={() => adjust(c, field, 1)} aria-label={`Aumentar 1 de ${label} de ${c.name}`} style={{ ...btnBase, color: barColor, borderColor: `${barColor}44`, background: `${barColor}14`, width: 24 }}>+</button>
       </div>
     );
   }
 
   return (
     <div>
+      <p style={{ fontSize: "0.8rem", color: "var(--text-subtle)", marginBottom: 14 }}>Iniciativa: a ordem em que cada um age no combate. Adicione agentes e ameaças, ordene e avance a ação de cada um.</p>
       {/* Add form */}
       <div style={{ display: "flex", gap: 16, marginBottom: 24, flexWrap: "wrap" }}>
-        <div style={{ flex: "1 1 420px", padding: "16px 20px", background: "var(--surface)", border: `1px solid ${AB}`, borderRadius: "var(--radius-xl)" }}>
-          <p style={{ fontSize: "0.72rem", fontWeight: 700, color: A, letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 10 }}>Adicionar à Ordem de Ação</p>
+        <div style={{ flex: "1 1 420px", padding: "16px 20px", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: `1px solid ${AB}`, borderRadius: "var(--radius-xl)" }}>
+          <p style={{ fontSize: "0.72rem", fontWeight: 700, color: A, letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 10 }}>Adicionar à Ordem de Ação (Iniciativa)</p>
           <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr 1fr 1fr", gap: 8, marginBottom: 10 }}>
-            <input value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()} placeholder="Nome" style={inputStyle} />
-            <input type="number" value={initVal} onChange={(e) => setInitVal(e.target.value)} placeholder="Inic" title="Iniciativa (vazio = d20)" style={inputStyle} />
-            <input type="number" value={pv} onChange={(e) => setPv(e.target.value)} placeholder="PV" style={inputStyle} />
-            <input type="number" value={pe} onChange={(e) => setPe(e.target.value)} placeholder="PE" style={inputStyle} />
-            <input type="number" value={san} onChange={(e) => setSan(e.target.value)} placeholder="SAN" style={inputStyle} />
-            <input type="number" value={rd} onChange={(e) => setRd(e.target.value)} placeholder="RD" title="Redução de Dano" style={inputStyle} />
+            <input value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()} placeholder="Nome (ex: Cultista 1)" aria-label="Nome do agente, criatura ou NPC" style={inputStyle} />
+            <input type="number" value={initVal} onChange={(e) => setInitVal(e.target.value)} placeholder="Inic" aria-label="Iniciativa" title="Iniciativa: quem age primeiro. Deixe vazio para sortear um d20." style={inputStyle} />
+            <input type="number" value={pv} onChange={(e) => setPv(e.target.value)} placeholder="PV" aria-label="PV (Pontos de Vida)" title="PV: Pontos de Vida" style={inputStyle} />
+            <input type="number" value={pe} onChange={(e) => setPe(e.target.value)} placeholder="PE" aria-label="PE (Pontos de Esforço)" title="PE: Pontos de Esforço" style={inputStyle} />
+            <input type="number" value={san} onChange={(e) => setSan(e.target.value)} placeholder="SAN" aria-label="SAN (Sanidade)" title="SAN: Sanidade" style={inputStyle} />
+            <input type="number" value={rd} onChange={(e) => setRd(e.target.value)} placeholder="RD" aria-label="RD (Redução de Dano)" title="RD: Redução de Dano. Quanto de cada dano é absorvido." style={inputStyle} />
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.82rem", color: "var(--text-muted)", cursor: "pointer" }}>
-              <input type="checkbox" checked={isPlayer} onChange={(e) => setIsPlayer(e.target.checked)} /> Agente (PC)
+              <input type="checkbox" checked={isPlayer} onChange={(e) => setIsPlayer(e.target.checked)} /> Agente (personagem de jogador)
             </label>
-            <button onClick={add} disabled={!name.trim()} style={{ padding: "9px 20px", background: name.trim() ? `linear-gradient(135deg, ${A} 0%, #b9b9c6 100%)` : "var(--surface-2)", color: name.trim() ? "#06090f" : "var(--text-muted)", border: "none", borderRadius: "var(--radius)", fontSize: "0.86rem", fontWeight: 700, cursor: name.trim() ? "pointer" : "not-allowed" }}>+ Adicionar</button>
+            <button onClick={add} disabled={!name.trim()} style={{ padding: "9px 20px", background: name.trim() ? `linear-gradient(135deg, ${A} 0%, #b9b9c6 100%)` : "var(--surface-2)", color: name.trim() ? "var(--on-accent)" : "var(--text-muted)", border: "none", borderRadius: "var(--radius)", fontSize: "0.86rem", fontWeight: 700, cursor: name.trim() ? "pointer" : "not-allowed" }}>+ Adicionar</button>
           </div>
         </div>
       </div>
@@ -148,7 +149,7 @@ export function OrdemInitiative({ api }: { api: OperacaoApi }) {
 
       {/* List */}
       {combatants.length === 0 ? (
-        <p style={{ fontSize: "0.86rem", color: "var(--text-subtle)", textAlign: "center", padding: "40px 0" }}>Ninguém na ordem de ação. Adicione agentes, criaturas ou NPCs acima.</p>
+        <p style={{ fontSize: "0.86rem", color: "var(--text-subtle)", textAlign: "center", padding: "40px 0" }}>Ninguém na iniciativa ainda. Adicione os agentes e as ameaças acima para começar o combate.</p>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
           {combatants.map((c) => {
@@ -168,9 +169,9 @@ export function OrdemInitiative({ api }: { api: OperacaoApi }) {
                   {vital(c, "pv", "PV", "#4ade80")}
                   {vital(c, "pe", "PE", "#60a5fa")}
                   {vital(c, "san", "SAN", "#a78bfa")}
-                  <button onClick={() => setCondFor(condFor === c.id ? null : c.id)} title="Condições" style={{ ...btnBase, height: 30, padding: "0 10px", color: conds.length ? "#fbbf24" : "var(--text-muted)", borderColor: conds.length ? "#fbbf2444" : "var(--border)" }}>{conds.length || ""}</button>
+                  <button onClick={() => setCondFor(condFor === c.id ? null : c.id)} title="Condições" aria-label={`Condições de ${c.name}`} aria-expanded={condFor === c.id} style={{ ...btnBase, height: 30, padding: "0 10px", color: conds.length ? "#fbbf24" : "var(--text-muted)", borderColor: conds.length ? "#fbbf2444" : "var(--border)" }}>{conds.length || ""}</button>
                   <DamageBox onApply={(raw, ig) => applyDamage(c, raw, ig)} hasRd={c.rd > 0} />
-                  <button onClick={() => api.removeChild("combatants", c.id)} style={{ padding: "4px 8px", background: "transparent", color: "var(--text-subtle)", border: "none", cursor: "pointer", fontSize: "0.8rem", flexShrink: 0 }}>✕</button>
+                  <button onClick={() => api.removeChild("combatants", c.id)} aria-label={`Remover ${c.name} da iniciativa`} title="Remover da iniciativa" style={{ padding: "4px 8px", background: "transparent", color: "var(--text-subtle)", border: "none", cursor: "pointer", fontSize: "0.8rem", flexShrink: 0 }}>✕</button>
                 </div>
 
                 {/* Conditions chips */}
@@ -182,7 +183,7 @@ export function OrdemInitiative({ api }: { api: OperacaoApi }) {
                       const col = CATEGORY_COLOR[cd.category];
                       return (
                         <span key={id} title={cd.desc} style={{ display: "flex", alignItems: "center", gap: 4, padding: "2px 8px", background: `${col}1a`, border: `1px solid ${col}55`, borderRadius: "var(--radius-xs)", fontSize: "0.7rem", color: col, fontWeight: 700 }}>
-                          {cd.name}<button onClick={() => toggleCondition(c, id)} style={{ background: "transparent", border: "none", color: col, cursor: "pointer", fontSize: "0.75rem", lineHeight: 1, padding: 0 }}>×</button>
+                          {cd.name}<button onClick={() => toggleCondition(c, id)} aria-label={`Remover condição ${cd.name} de ${c.name}`} style={{ background: "transparent", border: "none", color: col, cursor: "pointer", fontSize: "0.75rem", lineHeight: 1, padding: 0 }}>×</button>
                         </span>
                       );
                     })}
@@ -192,7 +193,7 @@ export function OrdemInitiative({ api }: { api: OperacaoApi }) {
                 {/* Condition picker */}
                 {condFor === c.id && (
                   <div style={{ padding: "10px 14px 14px 30px", borderTop: "1px solid var(--border)" }}>
-                    <p style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)", marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.06em" }}>Aplicar / remover condição</p>
+                    <p style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)", marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.06em" }}>Toque numa condição para aplicar ou remover</p>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
                       {CONDITIONS.map((cd) => {
                         const on = conds.includes(cd.id);
@@ -220,15 +221,15 @@ function DamageBox({ onApply, hasRd }: { onApply: (raw: number, ignoreRd: boolea
   const [open, setOpen] = useState(false);
   const [val, setVal] = useState("");
   if (!open) {
-    return <button onClick={() => setOpen(true)} title="Aplicar dano" style={{ ...btnBase, height: 30, padding: "0 10px", color: "#f87171", borderColor: "#f8717144" }}>Dano</button>;
+    return <button onClick={() => setOpen(true)} title="Aplicar dano" aria-label="Aplicar dano" style={{ ...btnBase, height: 30, padding: "0 10px", color: "var(--danger)", borderColor: "#f8717144" }}>Dano</button>;
   }
   const apply = (ignoreRd: boolean) => { const n = Number(val); if (Number.isFinite(n) && n > 0) onApply(n, ignoreRd); setVal(""); setOpen(false); };
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 4, flexShrink: 0 }}>
-      <input type="number" autoFocus value={val} onChange={(e) => setVal(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") apply(false); if (e.key === "Escape") setOpen(false); }} placeholder="dano" style={{ width: 56, padding: "5px 6px", background: "var(--surface-2)", border: `1px solid ${AB}`, borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.78rem" }} />
-      <button onClick={() => apply(false)} title={hasRd ? "Aplicar (subtrai RD)" : "Aplicar"} style={{ ...btnBase, height: 28, color: "#f87171", borderColor: "#f8717144" }}>−RD</button>
-      <button onClick={() => apply(true)} title="Ignorar RD (dano que ignora resistência)" style={{ ...btnBase, height: 28, color: "var(--text-muted)" }}>cru</button>
-      <button onClick={() => setOpen(false)} style={{ ...btnBase, height: 28, width: 22 }}>×</button>
+      <input type="number" autoFocus value={val} onChange={(e) => setVal(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") apply(false); if (e.key === "Escape") setOpen(false); }} placeholder="dano" aria-label="Valor do dano" style={{ width: 56, padding: "5px 6px", background: "var(--surface-2)", border: `1px solid ${AB}`, borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.78rem" }} />
+      <button onClick={() => apply(false)} title={hasRd ? "Aplicar o dano descontando a RD (Redução de Dano)" : "Aplicar o dano"} aria-label={hasRd ? "Aplicar dano descontando a RD" : "Aplicar dano"} style={{ ...btnBase, height: 28, color: "var(--danger)", borderColor: "#f8717144" }}>−RD</button>
+      <button onClick={() => apply(true)} title="Aplicar o dano cheio, sem descontar a RD (Redução de Dano)" aria-label="Aplicar dano ignorando a RD" style={{ ...btnBase, height: 28, color: "var(--text-muted)" }}>cru</button>
+      <button onClick={() => setOpen(false)} aria-label="Cancelar dano" style={{ ...btnBase, height: 28, width: 22 }}>×</button>
     </div>
   );
 }

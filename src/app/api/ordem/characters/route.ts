@@ -17,9 +17,9 @@ export async function POST(req: NextRequest) {
     } = body;
 
     if (!name?.trim())
-      return NextResponse.json({ error: "Dados incompletos." }, { status: 400 });
+      return NextResponse.json({ error: "Faltam informações do agente. Volte às etapas e confira os campos." }, { status: 400 });
     if (!className)
-      return NextResponse.json({ error: "Classe obrigatória." }, { status: 400 });
+      return NextResponse.json({ error: "Escolha uma classe para o seu agente antes de salvar." }, { status: 400 });
 
     const a = attrs ?? {};
     const agi   = a.agi ?? 1;
@@ -67,6 +67,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ id: character.id }, { status: 201 });
   } catch (err) {
     console.error("[POST /api/ordem/characters]", err);
-    return NextResponse.json({ error: "Erro interno." }, { status: 500 });
+    return NextResponse.json({ error: "Algo deu errado do nosso lado. Tente de novo em instantes." }, { status: 500 });
   }
 }

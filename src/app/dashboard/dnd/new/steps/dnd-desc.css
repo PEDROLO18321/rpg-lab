@@ -13,7 +13,7 @@
   min-height: 96px; padding: 12px 8px; gap: 4px; justify-content: center;
 }
 .dds-cell__abbr {
-  font-family: var(--font-cinzel), serif; font-size: 1.7rem; font-weight: 700; line-height: 1; letter-spacing: 0.02em; color: var(--text);
+  font-family: var(--font-title), serif; font-size: 1.7rem; font-weight: 700; line-height: 1; letter-spacing: 0.02em; color: var(--text);
   transition: color var(--dur-fast);
 }
 .dds-cell[aria-pressed="true"] .dds-cell__abbr { color: var(--accent-light); text-shadow: 0 0 18px var(--accent-glow); }

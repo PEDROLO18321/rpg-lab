@@ -24,7 +24,7 @@
 .ia-mode {
   display: flex; flex-direction: column; gap: 6px; padding: 16px; text-align: left; cursor: pointer;
   border-radius: var(--r-lg, 16px); border: 1px solid var(--border, rgba(255,255,255,.07));
-  background: var(--surface-2, #151c28); color: var(--text-muted); font: inherit;
+  background: var(--surface-2); color: var(--text-muted); font: inherit;
   transition: border-color .15s, box-shadow .15s, transform .15s;
 }
 .ia-mode strong { color: var(--text); font-size: var(--fs-16, 1rem); }
@@ -48,7 +48,7 @@
 .ia-chat__acts { display: flex; gap: 8px; }
 .ia-log { display: flex; flex-direction: column; gap: 14px; max-height: 62vh; overflow-y: auto; padding-right: 4px; }
 .ia-msg { padding: 14px 16px; border-radius: var(--r-lg, 16px); line-height: 1.6; overflow-wrap: anywhere; }
-.ia-msg--assistant { background: var(--surface-2, #151c28); border: 1px solid var(--border, rgba(255,255,255,.07)); color: var(--text); }
+.ia-msg--assistant { background: var(--surface-2); border: 1px solid var(--border, rgba(255,255,255,.07)); color: var(--text); }
 .ia-msg--user { align-self: flex-end; max-width: 85%; background: var(--accent-dim); border: 1px solid var(--border-accent); color: var(--text); }
 .ia-msg p { margin: 0 0 8px; white-space: pre-wrap; }
 .ia-msg p:last-child { margin-bottom: 0; }
@@ -73,7 +73,7 @@
 /* "Pensando": dado girando, frase que troca, pontinhos e borda que corre. */
 .ia-thinking {
   position: relative; display: flex; align-items: center; gap: 16px; padding: 16px 18px;
-  border-radius: var(--r-lg, 16px); background: var(--surface-2, #151c28); overflow: hidden; isolation: isolate;
+  border-radius: var(--r-lg, 16px); background: var(--surface-2); overflow: hidden; isolation: isolate;
 }
 .ia-thinking::before {
   content: ""; position: absolute; inset: -150%; z-index: -2;
@@ -82,7 +82,7 @@
 }
 .ia-thinking::after {
   content: ""; position: absolute; inset: 1px; z-index: -1; border-radius: calc(var(--r-lg, 16px) - 1px);
-  background: radial-gradient(120% 140% at 0% 50%, var(--accent-dim), transparent 60%), var(--surface-2, #151c28);
+  background: radial-gradient(120% 140% at 0% 50%, var(--accent-dim), transparent 60%), var(--surface-2);
 }
 .ia-thinking__die {
   display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 14px;

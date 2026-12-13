@@ -14,7 +14,7 @@ import { CLASS_GLYPH, BACKGROUND_GLYPH } from "./glyphs";
 import "./dnd-equipment.css";
 
 const CURRENCY_LABEL: Record<string, string> = { gp: "PO", sp: "PP", cp: "PC", ep: "PE", pp: "PL" };
-const CURRENCY_COLOR: Record<string, string> = { gp: "#c9941f", sp: "#d1d5db", cp: "#b45309", ep: "#7dd3fc", pp: "#b0c4de" };
+const CURRENCY_COLOR: Record<string, string> = { gp: "#ffc857", sp: "#d1d5db", cp: "#b45309", ep: "#7dd3fc", pp: "#b0c4de" };
 
 interface Props {
   classId:          string | null;

@@ -21,7 +21,7 @@
 .npc-editor__cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-6); }
 .npc-editor__cols > div { display: flex; flex-direction: column; gap: var(--sp-6); min-width: 0; }
 .npc-editor fieldset { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; margin: 0; padding: 0; border: 0; }
-.npc-editor legend { margin-bottom: var(--sp-3); padding: 0; font-family: var(--font-cinzel), serif; font-size: var(--fs-16); font-weight: 700; color: var(--accent-light); }
+.npc-editor legend { margin-bottom: var(--sp-3); padding: 0; font-family: var(--font-title), serif; font-size: var(--fs-16); font-weight: 700; color: var(--accent-light); }
 .npc-editor label { display: block; margin-bottom: 4px; font-size: var(--fs-13); font-weight: 600; color: var(--text-muted); }
 .npc-editor .ui-input { min-height: 40px; padding: 0 var(--sp-3); }
 .npc-editor select.ui-input { padding-right: 32px; text-overflow: ellipsis; }

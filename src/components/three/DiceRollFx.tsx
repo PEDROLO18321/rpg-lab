@@ -19,7 +19,7 @@ export type DiceFxRoll = {
   isFumble?: boolean;
 };
 
-const cinzel = "var(--font-cinzel), serif";
+const cinzel = "var(--font-title), serif";
 
 /**
  * Dado central do painel de rolagem: 3D giratório que dá tumble ao rolar
@@ -80,7 +80,7 @@ export function RollResultDie({
             className="dice-result-pop"
             style={{
               fontFamily: cinzel, fontWeight: 900, fontSize: size * 0.3,
-              color: resultColor ?? (roll.isCrit ? "var(--accent-light)" : roll.isFumble ? "#ff6b6b" : "#fff"),
+              color: resultColor ?? (roll.isCrit ? "var(--gold, #ffc857)" : roll.isFumble ? "#ff5470" : "#fff"),
               textShadow: resultColor ? "0 1px 4px rgba(255,255,255,0.3)" : "0 2px 12px rgba(0,0,0,0.85), 0 0 24px rgba(0,0,0,0.6)",
             }}
           >
@@ -131,9 +131,9 @@ export function RollToast({ roll, color, edgeColor, emissive }: { roll: DiceFxRo
 
   const show3d = tier === "high" || tier === "low";
   const resultColor = visible.isCrit
-    ? "var(--accent-light)"
+    ? "var(--gold, #ffc857)"
     : visible.isFumble
-    ? "#ff6b6b"
+    ? "#ff5470"
     : "var(--text)";
 
   return (
@@ -145,13 +145,15 @@ export function RollToast({ roll, color, edgeColor, emissive }: { roll: DiceFxRo
         transform: "translateX(-50%)",
         display: "flex", alignItems: "center", gap: 14,
         padding: "10px 20px 10px 12px",
-        background: "rgba(13, 17, 26, 0.92)",
-        border: `1px solid ${visible.isCrit ? "var(--accent)" : visible.isFumble ? "rgba(255,107,107,0.5)" : "var(--border-accent)"}`,
+        background: "var(--glass-strong)",
+        border: `1px solid ${visible.isCrit ? "var(--gold, #ffc857)" : visible.isFumble ? "rgba(255,84,112,0.6)" : "var(--border-accent)"}`,
         borderRadius: "var(--radius-lg)",
         boxShadow: visible.isCrit && phase === "result"
-          ? "0 8px 32px rgba(0,0,0,0.55), 0 0 32px var(--accent-glow-lg)"
-          : "0 8px 32px rgba(0,0,0,0.55)",
-        backdropFilter: "blur(8px)",
+          ? "0 8px 32px rgba(0,0,0,0.55), 0 0 44px var(--gold, #ffc857)"
+          : visible.isFumble && phase === "result"
+          ? "0 8px 32px rgba(0,0,0,0.55), 0 0 34px rgba(255,84,112,0.55)"
+          : "0 8px 32px rgba(0,0,0,0.55), 0 0 28px -6px var(--accent-glow)",
+        backdropFilter: "blur(16px) saturate(1.3)",
         pointerEvents: "none",
         maxWidth: "calc(100vw - 32px)",
       }}

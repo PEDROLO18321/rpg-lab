@@ -34,7 +34,7 @@ export function CampaignClues({ api }: { api: StarWarsApi }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
       <div>
-        <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>Pistas & Segredos</h2>
+        <h2 style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>Pistas & Segredos</h2>
         <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginTop: 4 }}>Marque uma pista como <strong>revelada</strong> para que apareça na tela dos jogadores.</p>
       </div>
 
@@ -44,7 +44,7 @@ export function CampaignClues({ api }: { api: StarWarsApi }) {
           <div><Field label="Onde/Como foi achada" style={labelStyle}><input value={source} onChange={(e) => setSource(e.target.value)} placeholder="Ex: Terminal, NPC X" style={inputStyle} /></Field></div>
         </div>
         <div style={{ marginBottom: 12 }}><Field label="Conteúdo" style={labelStyle}><textarea value={content} onChange={(e) => setContent(e.target.value)} placeholder="O que a pista revela?" style={{ ...inputStyle, resize: "vertical", minHeight: 70 }} /></Field></div>
-        <button onClick={add} disabled={!title.trim()} style={{ padding: "9px 20px", background: title.trim() ? `linear-gradient(135deg, ${ACCENT_LIGHT} 0%, ${ACCENT} 100%)` : "var(--surface-2)", color: title.trim() ? "#06090f" : "var(--text-muted)", border: "none", borderRadius: "var(--radius)", fontSize: "0.84rem", fontWeight: 700, cursor: title.trim() ? "pointer" : "not-allowed" }}>+ Adicionar Pista</button>
+        <button onClick={add} disabled={!title.trim()} style={{ padding: "9px 20px", background: title.trim() ? `linear-gradient(135deg, ${ACCENT_LIGHT} 0%, ${ACCENT} 100%)` : "var(--surface-2)", color: title.trim() ? "var(--on-accent)" : "var(--text-muted)", border: "none", borderRadius: "var(--radius)", fontSize: "0.84rem", fontWeight: 700, cursor: title.trim() ? "pointer" : "not-allowed" }}>+ Adicionar Pista</button>
       </div>
 
       <div style={{ display: "flex", gap: 6 }}>

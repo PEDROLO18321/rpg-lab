@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans:    var(--font-inter);
-  --font-display: var(--font-cinzel);
+  --font-sans:    var(--font-body);
+  --font-display: var(--font-title);
 }
 
 /* ── Reset ─────────────────────────────────────────────────────────────── */
@@ -11,32 +11,48 @@ html { scroll-behavior: smooth; }
 
 /* ── Tokens ─────────────────────────────────────────────────────────────── */
 :root {
+  /* ── Paleta "Nexus Arcano" ──────────────────────────────────────────────
+     Base índigo-noite, acento violeta arcano e três cores de energia
+     (magenta, ciano, ouro) que aparecem em gradientes, halos e destaques.
+     Neutra de gênero: serve fantasia, horror, ficção científica e cyberpunk. */
+
   /* Backgrounds */
-  --bg:          #07090f;
-  --bg-alt:      #0b0f19;
-  --surface:     #10151f;
-  --surface-2:   #151c28;
-  --surface-3:   #1b2435;
+  --bg:          #080517;
+  --bg-alt:      #0c0822;
+  --surface:     #120d2b;
+  --surface-2:   #181236;
+  --surface-3:   #201844;
+
+  /* Vidro: superfícies translúcidas sobre o fundo animado. */
+  --glass:        rgba(20, 14, 48, 0.58);
+  --glass-strong: rgba(16, 11, 40, 0.82);
+  --glass-blur:   18px;
 
   /* Borders */
-  --border:        rgba(255, 255, 255, 0.07);
-  --border-hover:  rgba(255, 255, 255, 0.15);
-  --border-accent: rgba(201, 148, 31, 0.28);
+  --border:        rgba(190, 170, 255, 0.10);
+  --border-hover:  rgba(190, 170, 255, 0.24);
+  --border-accent: rgba(179, 136, 255, 0.38);
 
   /* Text */
-  --text:         #eef2f7;
-  --text-muted:   #8896aa;
-  /* Clareado de #404d5e: o valor antigo dava 1.8–2.3:1 de contraste, muito
-     abaixo dos 4.5:1 da WCAG 2.1 AA para texto pequeno. #798ca4 dá 4.52:1
-     no pior fundo (--surface-3) e mantém a mesma matiz. Ver tests/contraste.test.ts. */
-  --text-subtle:  #798ca4;
+  --text:         #f4f1ff;
+  --text-muted:   #b3abd6;
+  /* ≥ 4.5:1 no pior fundo (--surface-3). Ver tests/contraste.test.ts. */
+  --text-subtle:  #9188bd;
 
-  /* Accent – gold */
-  --accent:            #c9941f;
-  --accent-light:      #e8b84b;
-  --accent-dim:        rgba(201, 148, 31, 0.1);
-  --accent-glow:       rgba(201, 148, 31, 0.22);
-  --accent-glow-lg:    rgba(201, 148, 31, 0.38);
+  /* Accent – violeta arcano */
+  --accent:            #b388ff;
+  --accent-light:      #dcc8ff;
+  --accent-dim:        rgba(179, 136, 255, 0.12);
+  --accent-glow:       rgba(179, 136, 255, 0.30);
+  --accent-glow-lg:    rgba(179, 136, 255, 0.48);
+
+  /* Energias: cores de destaque fixas, independentes do sistema. */
+  --magenta:   #ff4fa3;
+  --cyan:      #3ee6ff;
+  --gold:      #ffc857;
+  --grad-arcane: linear-gradient(120deg, #ff4fa3 0%, #b388ff 45%, #3ee6ff 100%);
+  --grad-ember:  linear-gradient(120deg, #ffc857 0%, #ff4fa3 100%);
+  --grad-border: linear-gradient(135deg, rgba(255, 79, 163, 0.7), rgba(179, 136, 255, 0.5) 45%, rgba(62, 230, 255, 0.7));
 
   /* Status */
   --green:      #4ade80;
@@ -45,9 +61,9 @@ html { scroll-behavior: smooth; }
 
   /* Radii */
   --radius-xs: 4px;
-  --radius-sm: 6px;
-  --radius:    10px;
-  --radius-lg: 16px;
+  --radius-sm: 8px;
+  --radius:    12px;
+  --radius-lg: 18px;
   --radius-xl: 24px;
   --radius-2xl: 32px;
   --radius-full: 9999px;
@@ -78,24 +94,25 @@ html { scroll-behavior: smooth; }
   --sp-18: 72px;
 
   /* Raios semânticos (apontam para os tokens acima, que continuam valendo). */
-  --r-sm: 6px;
-  --r-md: 10px;
-  --r-lg: 16px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 18px;
   --r-xl: 24px;
 
   /* Elevação: base = só borda; elevado = sombra suave; destaque = halo do accent. */
-  --elev-1: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --elev-2: 0 8px 24px rgba(0, 0, 0, 0.35);
-  --elev-3: 0 16px 48px rgba(0, 0, 0, 0.45), 0 0 32px var(--accent-glow);
+  --elev-1: 0 1px 2px rgba(4, 2, 16, 0.4);
+  --elev-2: 0 10px 30px rgba(4, 2, 16, 0.5);
+  --elev-3: 0 18px 50px rgba(4, 2, 16, 0.6), 0 0 40px var(--accent-glow);
 
   /* Movimento. */
   --dur-fast: 150ms;
   --dur-base: 250ms;
   --dur-slow: 500ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   /* Texto sobre fundo --accent. O sistema pode trocar (Tormenta usa branco). */
-  --on-accent: #06090f;
+  --on-accent: #0b0620;
 
   /* Destrutivo: vermelho semântico fixo, independente do accent do sistema
      (Tormenta é vermelha e "excluir" não pode parecer a ação principal). */
@@ -135,7 +152,7 @@ html { scroll-behavior: smooth; }
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-inter), system-ui, sans-serif;
+  font-family: var(--font-body), system-ui, sans-serif;
   font-size: 16px;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
@@ -145,28 +162,23 @@ body {
 ::-webkit-scrollbar       { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: var(--bg); }
 ::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 8px; border: 2px solid var(--bg); }
-::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, var(--magenta), var(--accent), var(--cyan)); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 /* Controles nativos no tema escuro e na cor do sistema. Os campos com estilo
    inline (`outline: none`) ganham o anel de foco pelo box-shadow, que o inline
    não define. */
 :root { color-scheme: dark; }
-::selection { background: var(--accent-glow-lg, rgba(201, 148, 31, 0.38)); color: #fff; }
+::selection { background: var(--accent-glow-lg, rgba(179, 136, 255, 0.48)); color: #fff; }
 input[type="checkbox"], input[type="radio"], input[type="range"], progress { accent-color: var(--accent); }
 :where(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus-visible {
   box-shadow: 0 0 0 3px var(--accent-dim), 0 0 18px -6px var(--accent-glow);
 }
 select option { background: var(--surface-2); color: var(--text); }
 
-/* Fundo da página: halos discretos nos cantos, atrás das partículas. */
-body {
-  background:
-    radial-gradient(60vw 50vh at 100% 0%, rgba(201, 148, 31, 0.045), transparent 70%),
-    radial-gradient(50vw 50vh at 0% 100%, rgba(93, 158, 214, 0.03), transparent 70%),
-    var(--bg);
-  background-attachment: fixed;
-}
+/* Fundo da página: base sólida. O espetáculo (aurora, estrelas, círculo
+   arcano) fica no <ArcaneBackdrop />, fixo atrás de tudo. */
+body { background: var(--bg); }
 @media print { body { background: #fff; } }
 
 /* ── Acessibilidade: pular para o conteúdo ─────────────────────────────── */
@@ -178,7 +190,7 @@ body {
   z-index: 1000;
   padding: 10px 18px;
   background: var(--accent);
-  color: #06090f;
+  color: var(--on-accent);
   font-size: 0.86rem;
   font-weight: 700;
   border-radius: 0 0 8px 8px;
@@ -257,7 +269,7 @@ body {
 
 /* ── Gradient text ─────────────────────────────────────────────────────── */
 .text-gold {
-  background: linear-gradient(135deg, var(--accent-light) 0%, var(--accent) 100%);
+  background: var(--grad-arcane);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -306,7 +318,7 @@ body {
 .anim-fade-up  { animation: fade-in-up 0.7s cubic-bezier(0.16,1,0.3,1) both; }
 .anim-scale-in { animation: scale-in  0.5s cubic-bezier(0.16,1,0.3,1) both; }
 .text-shimmer  {
-  background: linear-gradient(90deg, var(--accent-light) 0%, #fff8e1 40%, var(--accent) 60%, var(--accent-light) 100%);
+  background: linear-gradient(90deg, #ff4fa3 0%, #b388ff 25%, #3ee6ff 50%, #b388ff 75%, #ff4fa3 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -339,17 +351,6 @@ body {
   text-transform: uppercase;
   color: var(--accent);
 }
-
-/* ── Page transitions (template.tsx) ───────────────────────────────────── */
-@keyframes page-enter {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-/* 160ms de atraso: as partículas do fundo aparecem primeiro. `both` mantém
-   opacity:0 durante esse tempo — ou seja, são 160ms de tela vazia antes do fade
-   começar, e isso só acontece ao entrar no dashboard vindo de fora. */
-/* Sem transform: não cria containing block — fixed/sticky não se deslocam. */
-.page-enter { animation: page-enter 0.6s cubic-bezier(0.16, 1, 0.3, 1) 160ms both; }
 
 /* ── Feedback global de botões ─────────────────────────────────────────── */
 /* Press: afunda levemente. Só atinge botões sem transform inline próprio. */
@@ -511,3 +512,74 @@ button:disabled { cursor: not-allowed; }
   max-width: 420px !important;
 }
 
+
+/* ══ Nexus Arcano: utilitários globais ═════════════════════════════════════ */
+
+/* Vidro: cartão translúcido que deixa a aurora do fundo respirar por trás. */
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+}
+
+/* Borda em gradiente arcano (magenta → violeta → ciano) via máscara. */
+.grad-ring { position: relative; }
+.grad-ring::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px;
+  background: var(--grad-border);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  pointer-events: none;
+}
+
+.grad-text {
+  background: var(--grad-arcane);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ══ Transição entre páginas (View Transitions API) ════════════════════════
+   O layout envolve o conteúdo em <ViewTransition default="portal">. A página
+   que sai se dissolve para trás (escala + desfoque); a que entra emerge de um
+   brilho, como atravessar um portal. O fundo animado fica fora da transição
+   (view-transition-name próprio), então ele nunca pisca. */
+@keyframes portal-out {
+  to { opacity: 0; transform: scale(0.965); filter: blur(10px) brightness(1.4); }
+}
+@keyframes portal-in {
+  from { opacity: 0; transform: scale(1.035) translateY(10px); filter: blur(14px) brightness(1.8) saturate(1.6); }
+  60%  { filter: blur(0) brightness(1.1) saturate(1.1); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+::view-transition-old(.portal) { animation: portal-out 260ms cubic-bezier(0.4, 0, 1, 1) both; }
+::view-transition-new(.portal) { animation: portal-in 560ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+.arcane-backdrop { view-transition-name: arcane-backdrop; }
+::view-transition-group(arcane-backdrop) { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(.portal), ::view-transition-new(.portal) { animation: none; }
+}
+
+/* ══ Microinterações comuns ════════════════════════════════════════════════ */
+@keyframes arcane-pop {
+  0%   { transform: scale(0.92); opacity: 0; }
+  60%  { transform: scale(1.03); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.anim-pop { animation: arcane-pop 0.5s var(--ease-spring) both; }
+
+@keyframes sheen {
+  from { transform: translateX(-120%) skewX(-20deg); }
+  to   { transform: translateX(220%) skewX(-20deg); }
+}
+/* Faixa de luz que atravessa o elemento ao passar o mouse. */
+.sheen { position: relative; overflow: hidden; isolation: isolate; }
+.sheen::after {
+  content: ""; position: absolute; inset: 0; width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  transform: translateX(-120%) skewX(-20deg);
+  pointer-events: none;
+}
+.sheen:hover::after { animation: sheen 0.9s var(--ease-out); }

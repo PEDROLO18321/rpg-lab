@@ -3,8 +3,8 @@
 import { useId, useState } from "react";
 import type { CthulhuApi } from "@/lib/cthulhu/useCthulhuCampaign";
 
-const A = "#a3b86c";
-const ABORD = "rgba(125,156,62,0.32)";
+const A = "var(--accent)";
+const ABORD = "var(--border-accent)";
 
 function toLocalInput(iso: string | null): string {
   if (!iso) return "";
@@ -22,18 +22,18 @@ export function CthulhuAgenda({ api }: { api: CthulhuApi }) {
   const next = api.campaign.nextSessionAt ? new Date(api.campaign.nextSessionAt) : null;
   const sessionsWithDate = api.campaign.sessions.filter((s) => s.sessionDate);
 
-  const card: React.CSSProperties = { background: "var(--surface)", border: `1px solid ${ABORD}`, borderRadius: "var(--radius-xl)", padding: "20px 22px" };
-  const lab: React.CSSProperties = { display: "block", fontSize: "0.68rem", fontWeight: 700, color: "#7d9c3e", letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 6 };
+  const card: React.CSSProperties = { background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: `1px solid ${ABORD}`, borderRadius: "var(--radius-xl)", padding: "20px 22px" };
+  const lab: React.CSSProperties = { display: "block", fontSize: "0.68rem", fontWeight: 700, color: "var(--accent)", letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 6 };
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-      <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>Agenda do Cenário</h2>
+      <h2 style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>Agenda do Cenário</h2>
 
       <div style={card}>
         <label style={lab} htmlFor={dateId}>Próxima Sessão</label>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           <input id={dateId} type="datetime-local" value={value} onChange={(e) => setValue(e.target.value)} style={{ padding: "9px 12px", background: "var(--surface-2)", border: `1px solid ${ABORD}`, borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.86rem" }} />
-          <button onClick={save} style={{ padding: "9px 18px", background: "linear-gradient(135deg, #a3b86c 0%, #7d9c3e 100%)", color: "#06090f", border: "none", borderRadius: "var(--radius)", fontSize: "0.84rem", fontWeight: 700, cursor: "pointer" }}>Salvar</button>
+          <button onClick={save} style={{ padding: "9px 18px", background: "linear-gradient(135deg, var(--accent-light) 0%, var(--accent) 100%)", color: "var(--on-accent)", border: "none", borderRadius: "var(--radius)", fontSize: "0.84rem", fontWeight: 700, cursor: "pointer" }}>Salvar</button>
           {api.campaign.nextSessionAt && <button onClick={clear} style={{ padding: "9px 14px", background: "transparent", color: "var(--text-subtle)", border: "1px solid var(--border)", borderRadius: "var(--radius)", fontSize: "0.84rem", cursor: "pointer" }}>Limpar</button>}
         </div>
         {next && <p style={{ fontSize: "0.84rem", color: A, marginTop: 12 }}>{next.toLocaleString("pt-BR", { weekday: "long", day: "2-digit", month: "long", hour: "2-digit", minute: "2-digit" })}</p>}

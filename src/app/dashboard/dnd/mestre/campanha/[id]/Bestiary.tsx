@@ -8,7 +8,7 @@ import "../../../dnd-responsive.css";
 interface Props { api: DndApi; }
 
 const TYPE_COLORS: Record<MonsterType, string> = {
-  "Aberração": "#e8b84b",
+  "Aberração": "#ffc857",
   "Besta": "#6ee7b7",
   "Celestial": "#fde68a",
   "Constructo": "#94a3b8",
@@ -31,7 +31,7 @@ function crBadgeColor(cr: string) {
   if (v <= 4) return "#fbbf24";
   if (v <= 10) return "#fb923c";
   if (v <= 20) return "#f87171";
-  return "#e8b84b";
+  return "#ffc857";
 }
 
 function mod(s: number) {
@@ -107,7 +107,7 @@ export function Bestiary({ api }: Props) {
     setInitValue("");
   }
 
-  const accent = selected ? (TYPE_COLORS[selected.type] ?? "#e8b84b") : "#e8b84b";
+  const accent = selected ? (TYPE_COLORS[selected.type] ?? "#ffc857") : "#ffc857";
 
   return (
     <div className="dnd-bestiary-layout" style={{ display: "grid", gridTemplateColumns: selected ? "1fr 360px" : "1fr", gap: 20, alignItems: "start" }}>
@@ -133,7 +133,7 @@ export function Bestiary({ api }: Props) {
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value as MonsterType | "")}
-            style={{ flex: "1 1 160px", padding: "9px 12px", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.86rem" }}
+            style={{ flex: "1 1 160px", padding: "9px 12px", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.86rem" }}
           >
             <option value="">Todos os tipos</option>
             {MONSTER_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
@@ -141,7 +141,7 @@ export function Bestiary({ api }: Props) {
           <select
             value={crFilter}
             onChange={(e) => setCrFilter(e.target.value)}
-            style={{ flex: "0 1 140px", padding: "9px 12px", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.86rem" }}
+            style={{ flex: "0 1 140px", padding: "9px 12px", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.86rem" }}
           >
             {CR_OPTIONS.map((o) => (
               <option key={o} value={o}>{o === "Todos" ? "Qualquer ND" : `ND ${o}`}</option>
@@ -150,7 +150,7 @@ export function Bestiary({ api }: Props) {
           <select
             value={hpFilter}
             onChange={(e) => setHpFilter(e.target.value)}
-            style={{ flex: "0 1 140px", padding: "9px 12px", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.86rem" }}
+            style={{ flex: "0 1 140px", padding: "9px 12px", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.86rem" }}
           >
             {HP_OPTIONS.map((o) => (
               <option key={o.id} value={o.id}>{o.label}</option>
@@ -165,7 +165,7 @@ export function Bestiary({ api }: Props) {
         {/* Grid */}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(210px, 1fr))", gap: 10 }}>
           {filtered.map((m) => {
-            const ac = TYPE_COLORS[m.type] ?? "#e8b84b";
+            const ac = TYPE_COLORS[m.type] ?? "#ffc857";
             const isActive = selected?.id === m.id;
             return (
               <button
@@ -226,7 +226,7 @@ export function Bestiary({ api }: Props) {
               <span style={{ display: "inline-block", fontSize: "0.6rem", fontWeight: 700, color: accent, background: `${accent}18`, border: `1px solid ${accent}30`, borderRadius: "var(--radius-full)", padding: "2px 8px", letterSpacing: "0.06em", marginBottom: 6 }}>
                 {selected.type.toUpperCase()}
               </span>
-              <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1.1rem", fontWeight: 700, color: "var(--text)", lineHeight: 1.2, marginBottom: 3 }}>
+              <h2 style={{ fontFamily: "var(--font-title), serif", fontSize: "1.1rem", fontWeight: 700, color: "var(--text)", lineHeight: 1.2, marginBottom: 3 }}>
                 {selected.name}
               </h2>
               <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", fontStyle: "italic" }}>
@@ -301,13 +301,13 @@ export function Bestiary({ api }: Props) {
           )}
           {("damageImmunities" in selected && (selected as Monster).damageImmunities) && (
             <div style={{ marginBottom: 8 }}>
-              <p style={{ fontSize: "0.62rem", fontWeight: 700, color: "#f87171", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 3 }}>Imunidades a Dano</p>
+              <p style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--danger)", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 3 }}>Imunidades a Dano</p>
               <p style={{ fontSize: "0.78rem", color: "var(--text)" }}>{(selected as Monster).damageImmunities}</p>
             </div>
           )}
           {("conditionImmunities" in selected && (selected as Monster).conditionImmunities) && (
             <div style={{ marginBottom: 8 }}>
-              <p style={{ fontSize: "0.62rem", fontWeight: 700, color: "#f87171", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 3 }}>Imunidades a Condição</p>
+              <p style={{ fontSize: "0.62rem", fontWeight: 700, color: "var(--danger)", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 3 }}>Imunidades a Condição</p>
               <p style={{ fontSize: "0.78rem", color: "var(--text)" }}>{(selected as Monster).conditionImmunities}</p>
             </div>
           )}

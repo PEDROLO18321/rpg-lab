@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 
-const A = "#a3b86c";
-const ABORD = "rgba(125,156,62,0.32)";
+const A = "var(--accent)";
+const ABORD = "var(--border-accent)";
 
 interface Row { term: string; text: string; }
 interface Block { heading?: string; intro?: string; rows: Row[]; }
@@ -81,11 +81,11 @@ const SECTIONS: Section[] = [
 export function CthulhuGuide() {
   const [open, setOpen] = useState<string | null>("sanidade");
 
-  const card: React.CSSProperties = { background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", overflow: "hidden" };
+  const card: React.CSSProperties = { background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", overflow: "hidden" };
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>
+      <h2 style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>
         Guia do Guardião — Lembretes de Regras
       </h2>
       <p style={{ fontSize: "0.8rem", color: "var(--text-subtle)", marginTop: -6 }}>

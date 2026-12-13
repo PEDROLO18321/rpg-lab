@@ -159,7 +159,7 @@ export function DndPrintSheet(props: Props) {
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 16, borderBottom: "2px solid var(--accent)", paddingBottom: 12 }}>
         <div>
           <div style={label}>RPG Lab · 5ª Edição (SRD)</div>
-          <h1 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1.8rem", fontWeight: 700, color: "var(--text)" }}>
+          <h1 style={{ fontFamily: "var(--font-title), serif", fontSize: "1.8rem", fontWeight: 700, color: "var(--text)" }}>
             {characterName}
           </h1>
         </div>

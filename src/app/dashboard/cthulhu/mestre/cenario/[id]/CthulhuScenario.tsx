@@ -5,8 +5,8 @@ import type { CthulhuApi } from "@/lib/cthulhu/useCthulhuCampaign";
 import type { CthulhuStory, CthulhuGameSession } from "@/lib/cthulhu/cthulhuCampaignClient";
 import { Field } from "@/components/ui/Field";
 
-const A = "#a3b86c";
-const ABORD = "rgba(125,156,62,0.32)";
+const A = "var(--accent)";
+const ABORD = "var(--border-accent)";
 
 const EMPTY_STORY: CthulhuStory = { objective: "", hook: "", generalHistory: "", currentArc: "", mainCult: "" };
 
@@ -31,8 +31,8 @@ export function CthulhuScenario({ api }: { api: CthulhuApi }) {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 32 }}>
-      <section style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", padding: "24px 28px" }}>
-        <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", marginBottom: 20, display: "flex", alignItems: "center", gap: 10 }}>Cenário</h2>
+      <section style={{ background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", padding: "24px 28px" }}>
+        <h2 style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", marginBottom: 20, display: "flex", alignItems: "center", gap: 10 }}>Cenário</h2>
         <div className="cth-scenario-form-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 18 }}>
           <div><Field label="Objetivo dos Investigadores" style={labelStyle}><textarea style={{ ...areaStyle, minHeight: 72 }} value={draft.objective} onChange={(e) => setField({ objective: e.target.value })} onBlur={(e) => commit({ objective: e.target.value })} placeholder="O que precisam descobrir ou impedir?" /></Field></div>
           <div><Field label="Gancho Inicial" style={labelStyle}><textarea style={{ ...areaStyle, minHeight: 72 }} value={draft.hook} onChange={(e) => setField({ hook: e.target.value })} onBlur={(e) => commit({ hook: e.target.value })} placeholder="Como são envolvidos? Contrato, desaparecimento..." /></Field></div>
@@ -44,15 +44,15 @@ export function CthulhuScenario({ api }: { api: CthulhuApi }) {
 
       <section>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
-          <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>
+          <h2 style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>
             Sessões
-            {sessions.length > 0 && <span style={{ fontSize: "0.72rem", fontWeight: 700, color: A, background: "rgba(125,156,62,0.14)", border: `1px solid ${ABORD}`, borderRadius: "var(--radius-xs)", padding: "2px 8px" }}>{sessions.length}</span>}
+            {sessions.length > 0 && <span style={{ fontSize: "0.72rem", fontWeight: 700, color: A, background: "var(--accent-dim)", border: `1px solid ${ABORD}`, borderRadius: "var(--radius-xs)", padding: "2px 8px" }}>{sessions.length}</span>}
           </h2>
-          <button onClick={addSession} style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 18px", background: "linear-gradient(135deg, #a3b86c 0%, #7d9c3e 100%)", color: "#06090f", border: "none", borderRadius: "var(--radius)", fontSize: "0.82rem", fontWeight: 700, cursor: "pointer" }}>+ Nova Sessão</button>
+          <button onClick={addSession} style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 18px", background: "linear-gradient(135deg, var(--accent-light) 0%, var(--accent) 100%)", color: "var(--on-accent)", border: "none", borderRadius: "var(--radius)", fontSize: "0.82rem", fontWeight: 700, cursor: "pointer" }}>+ Nova Sessão</button>
         </div>
 
         {sessions.length === 0 ? (
-          <div style={{ padding: "48px 24px", textAlign: "center", background: "var(--surface)", border: "1px dashed var(--border)", borderRadius: "var(--radius-xl)" }}>
+          <div style={{ padding: "48px 24px", textAlign: "center", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px dashed var(--border)", borderRadius: "var(--radius-xl)" }}>
             <p style={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>Nenhuma sessão ainda. Clique em <strong>+ Nova Sessão</strong>.</p>
           </div>
         ) : (
@@ -60,9 +60,9 @@ export function CthulhuScenario({ api }: { api: CthulhuApi }) {
             {sessions.map((s) => {
               const isOpen = expandedId === s.id;
               return (
-                <div key={s.id} style={{ background: "var(--surface)", border: `1px solid ${isOpen ? ABORD : "var(--border)"}`, borderRadius: "var(--radius-xl)", overflow: "hidden", transition: "border-color 0.2s" }}>
+                <div key={s.id} style={{ background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: `1px solid ${isOpen ? ABORD : "var(--border)"}`, borderRadius: "var(--radius-xl)", overflow: "hidden", transition: "border-color 0.2s" }}>
                   <button onClick={() => setExpandedId(isOpen ? null : s.id)} style={{ width: "100%", display: "flex", alignItems: "center", gap: 14, padding: "14px 20px", background: "transparent", border: "none", cursor: "pointer", textAlign: "left" }}>
-                    <span style={{ width: 32, height: 32, borderRadius: "var(--radius)", background: "rgba(125,156,62,0.14)", border: `1px solid ${ABORD}`, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "var(--font-cinzel), serif", fontSize: "0.72rem", fontWeight: 900, color: A, flexShrink: 0 }}>{s.number}</span>
+                    <span style={{ width: 32, height: 32, borderRadius: "var(--radius)", background: "var(--accent-dim)", border: `1px solid ${ABORD}`, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "var(--font-title), serif", fontSize: "0.72rem", fontWeight: 900, color: A, flexShrink: 0 }}>{s.number}</span>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <p style={{ fontWeight: 700, fontSize: "0.9rem", color: "var(--text)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{s.name || `Sessão ${s.number}`}</p>
                       {s.objective && <p style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{s.objective}</p>}

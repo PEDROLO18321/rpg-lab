@@ -9,7 +9,7 @@ export default function Loading() {
       id="conteudo"
       style={{
         minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center",
-        animation: "page-enter 0.3s 150ms both",
+        animation: "fade-in-up 0.3s 150ms both",
       }}
     >
       <Carregando />

@@ -85,7 +85,7 @@ export function LinkSheetClient({ token }: { token: string }) {
   if (loadError) {
     return shell(
       <>
-        <h1 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1.1rem", color: "var(--text)", marginBottom: 10 }}>
+        <h1 style={{ fontFamily: "var(--font-title), serif", fontSize: "1.1rem", color: "var(--text)", marginBottom: 10 }}>
           Link indisponível
         </h1>
         <p role="alert" style={{ fontSize: "0.86rem", color: "var(--text-muted)", lineHeight: 1.6, marginBottom: 20 }}>
@@ -107,7 +107,7 @@ export function LinkSheetClient({ token }: { token: string }) {
       <span className="section-label" style={{ display: "block", marginBottom: 8 }}>
         {target.systemLabel}
       </span>
-      <h1 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1.2rem", fontWeight: 700, color: "var(--text)", marginBottom: 6 }}>
+      <h1 style={{ fontFamily: "var(--font-title), serif", fontSize: "1.2rem", fontWeight: 700, color: "var(--text)", marginBottom: 6 }}>
         {target.character.name}
       </h1>
       <p style={{ fontSize: "0.84rem", color: "var(--text-muted)", marginBottom: 22 }}>
@@ -170,7 +170,7 @@ export function LinkSheetClient({ token }: { token: string }) {
           </fieldset>
 
           {error && (
-            <p role="alert" style={{ fontSize: "0.82rem", color: "#f87171", marginBottom: 14 }}>{error}</p>
+            <p role="alert" style={{ fontSize: "0.82rem", color: "var(--danger)", marginBottom: 14 }}>{error}</p>
           )}
 
           <button

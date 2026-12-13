@@ -36,7 +36,7 @@
   border: 1px solid var(--border-accent); border-left: 3px solid var(--accent);
 }
 .dcx-feature__k { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-light); }
-.dcx-feature__name { font-family: var(--font-cinzel), serif; font-size: 1.1rem; font-weight: 700; color: var(--text); }
+.dcx-feature__name { font-family: var(--font-title), serif; font-size: 1.1rem; font-weight: 700; color: var(--text); }
 .dcx-feature__text { margin: 2px 0 0; font-size: var(--fs-14); line-height: 1.65; color: var(--text-muted); }
 
 /* Traços / ideais / vínculos / fraquezas em quatro cartões. */

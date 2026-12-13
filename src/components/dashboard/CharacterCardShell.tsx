@@ -95,6 +95,10 @@ export function CharacterCardShell({
     }
   }
 
+  // Nível vira selo no retrato (hierarquia: é a primeira coisa que se procura);
+  // os demais rodapés (Humanidade, "Ver ficha") continuam no pé do cartão.
+  const levelSeal = footerLabel === "Nível" && footerValue !== undefined;
+
   const color = vital ? hpColor(vital.current, vital.max) : undefined;
   const pct = vital ? Math.max(0, Math.min(100, (vital.current / Math.max(1, vital.max)) * 100)) : 0;
 
@@ -133,8 +137,15 @@ export function CharacterCardShell({
       </div>
 
       <div className="cc__head">
-        <div className="cc__avatar" aria-hidden>
-          {portraitUrl ? <img src={portraitUrl} alt="" /> : initials}
+        <div className="cc__portrait">
+          <div className="cc__avatar" aria-hidden>
+            {portraitUrl ? <img src={portraitUrl} alt="" /> : initials}
+          </div>
+          {levelSeal && (
+            <span className="cc__seal" title={`Nível ${footerValue}`}>
+              <small>Nv</small>{footerValue}
+            </span>
+          )}
         </div>
         <div className="cc__body">
           {/* title: o nome completo continua acessível mesmo quando o recorte de 2 linhas corta. */}
@@ -156,8 +167,8 @@ export function CharacterCardShell({
 
       <div className="cc__foot">
         <span className="cc__foot-left">
-          <span className="cc__label">{footerLabel}</span>
-          {footerValue !== undefined && (
+          <span className="cc__label">{levelSeal ? "Ver ficha" : footerLabel}</span>
+          {footerValue !== undefined && !levelSeal && (
             <Badge tone="accent"><span className={footerWarn ? "cc__foot-value--warn" : "cc__foot-value"}>{footerValue}</span></Badge>
           )}
         </span>

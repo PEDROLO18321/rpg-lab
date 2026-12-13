@@ -26,7 +26,7 @@ const RARITY_OPTIONS: { value: ItemRarity; label: string; color: string }[] = [
   { value: "incomum", label: "Incomum", color: "#4a9e4a" },
   { value: "raro", label: "Raro", color: "#4a6adb" },
   { value: "muito raro", label: "Muito Raro", color: "#9b4ac8" },
-  { value: "lendário", label: "Lendário", color: "#c9941f" },
+  { value: "lendário", label: "Lendário", color: "var(--gold)" },
 ];
 function rarityColor(r: ItemRarity) { return RARITY_OPTIONS.find((x) => x.value === r)?.color ?? "#8a8a8a"; }
 
@@ -100,13 +100,13 @@ export function CampaignItems({ api }: { api: DndApi }) {
           {sessions.map((s) => <option key={s.id} value={s.id}>Sessão {s.number}{s.name ? ` · ${s.name}` : ""}</option>)}
         </select>
         <div style={{ flex: 1 }} />
-        <button onClick={() => { setAdding((v) => !v); setNewItem(blankItem()); setPicking(false); }} style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 18px", background: `linear-gradient(135deg, ${ACCENT_LIGHT} 0%, ${ACCENT} 100%)`, color: "#06090f", border: "none", borderRadius: "var(--radius)", fontSize: "0.82rem", fontWeight: 700, cursor: "pointer" }}>{adding ? "Cancelar" : "+ Adicionar Item"}</button>
+        <button onClick={() => { setAdding((v) => !v); setNewItem(blankItem()); setPicking(false); }} style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 18px", background: `linear-gradient(135deg, ${ACCENT_LIGHT} 0%, ${ACCENT} 100%)`, color: "var(--on-accent)", border: "none", borderRadius: "var(--radius)", fontSize: "0.82rem", fontWeight: 700, cursor: "pointer" }}>{adding ? "Cancelar" : "+ Adicionar Item"}</button>
       </div>
 
       {adding && (
-        <div style={{ background: "var(--surface)", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-xl)", padding: "20px 24px" }}>
+        <div style={{ background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-xl)", padding: "20px 24px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
-            <p style={{ flex: 1, fontFamily: "var(--font-cinzel), serif", fontSize: "0.9rem", fontWeight: 700, color: "var(--text)" }}>Novo Item</p>
+            <p style={{ flex: 1, fontFamily: "var(--font-title), serif", fontSize: "0.9rem", fontWeight: 700, color: "var(--text)" }}>Novo Item</p>
             {!picking && <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" onClick={() => setPicking(true)}>Do catálogo</button>}
           </div>
           {picking && <MagicItemPicker onPick={fromCatalog} onClose={() => setPicking(false)} />}
@@ -120,13 +120,13 @@ export function CampaignItems({ api }: { api: DndApi }) {
           <div style={{ marginBottom: 14 }}><span style={labelStyle}>Rolagens</span><RollsEditor value={newItem.rolls} onChange={(rolls) => setNewItem({ ...newItem, rolls })} idPrefix="novo-item" /></div>
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
             <button onClick={() => setAdding(false)} style={{ padding: "8px 18px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text-muted)", fontSize: "0.82rem", cursor: "pointer" }}>Cancelar</button>
-            <button onClick={addItem} disabled={!newItem.name.trim()} style={{ padding: "8px 20px", background: newItem.name.trim() ? `linear-gradient(135deg, ${ACCENT_LIGHT} 0%, ${ACCENT} 100%)` : "var(--surface-2)", color: newItem.name.trim() ? "#06090f" : "var(--text-subtle)", border: "none", borderRadius: "var(--radius)", fontSize: "0.82rem", fontWeight: 700, cursor: newItem.name.trim() ? "pointer" : "default" }}>Salvar Item</button>
+            <button onClick={addItem} disabled={!newItem.name.trim()} style={{ padding: "8px 20px", background: newItem.name.trim() ? `linear-gradient(135deg, ${ACCENT_LIGHT} 0%, ${ACCENT} 100%)` : "var(--surface-2)", color: newItem.name.trim() ? "var(--on-accent)" : "var(--text-subtle)", border: "none", borderRadius: "var(--radius)", fontSize: "0.82rem", fontWeight: 700, cursor: newItem.name.trim() ? "pointer" : "default" }}>Salvar Item</button>
           </div>
         </div>
       )}
 
       {filtered.length === 0 ? (
-        <div style={{ padding: "48px 24px", textAlign: "center", background: "var(--surface)", border: "1px dashed var(--border)", borderRadius: "var(--radius-xl)" }}>
+        <div style={{ padding: "48px 24px", textAlign: "center", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px dashed var(--border)", borderRadius: "var(--radius-xl)" }}>
           <p style={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>{items.length === 0 ? "Nenhum item ainda. Clique em + Adicionar Item." : "Nenhum item com esse filtro."}</p>
         </div>
       ) : (
@@ -135,7 +135,7 @@ export function CampaignItems({ api }: { api: DndApi }) {
             const isOpen = expandedId === item.id;
             const rc = rarityColor(item.rarity);
             return (
-              <div key={item.id} style={{ background: "var(--surface)", border: `1px solid ${isOpen ? ACCENT_BORD : "var(--border)"}`, borderRadius: "var(--radius-xl)", overflow: "hidden", transition: "border-color 0.2s" }}>
+              <div key={item.id} style={{ background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: `1px solid ${isOpen ? ACCENT_BORD : "var(--border)"}`, borderRadius: "var(--radius-xl)", overflow: "hidden", transition: "border-color 0.2s" }}>
                 <button onClick={() => setExpandedId(isOpen ? null : item.id)} style={{ width: "100%", display: "flex", alignItems: "center", gap: 12, padding: "13px 20px", background: "transparent", border: "none", cursor: "pointer", textAlign: "left" }}>
                   <span style={{ width: 10, height: 10, borderRadius: "50%", background: rc, flexShrink: 0, boxShadow: `0 0 6px ${rc}88` }} />
                   <span style={{ fontWeight: 700, fontSize: "0.88rem", color: "var(--text)", flex: 1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{item.name}</span>

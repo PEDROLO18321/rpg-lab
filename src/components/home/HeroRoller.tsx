@@ -89,10 +89,10 @@ export function HeroRoller({ initial }: { initial: HeroSheet }) {
   return (
     <div className="hv" style={systemVars(sheet.system)}>
       <div className={`hv__card${spin ? " hv__card--spin" : ""}`}>
-        <Card variant="elevated" className="anim-scale-in" style={{ animationDelay: "0.3s", padding: 24, boxShadow: "0 32px 80px rgba(0,0,0,0.55), 0 0 50px var(--accent-glow)" }}>
+        <Card variant="elevated" className="anim-scale-in grad-ring" style={{ animationDelay: "0.3s", padding: 24, boxShadow: "0 32px 80px rgba(0,0,0,0.55), 0 0 50px var(--accent-glow)" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 18, gap: 12 }}>
             <div style={{ minWidth: 0 }}>
-              <div style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "var(--fs-18)", fontWeight: 700, color: "var(--text)" }}>{reel("name", sheet.name)}</div>
+              <div style={{ fontFamily: "var(--font-title), serif", fontSize: "var(--fs-18)", fontWeight: 700, color: "var(--text)" }}>{reel("name", sheet.name)}</div>
               <div style={{ fontSize: "var(--fs-13)", color: "var(--text-muted)", marginTop: 2 }}>{reel("subtitle", sheet.subtitle)}</div>
             </div>
             <div style={{ textAlign: "center", flexShrink: 0 }}>
@@ -120,7 +120,7 @@ export function HeroRoller({ initial }: { initial: HeroSheet }) {
             {sheet.stats.map((s, i) => (
               <div key={`${sheet.system}-${s.abbr}`} style={{ background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--r-md)", padding: "10px 0", textAlign: "center" }}>
                 <div style={{ fontSize: "var(--fs-12)", color: "var(--text-subtle)", letterSpacing: "0.08em", marginBottom: 3 }}>{s.abbr}</div>
-                <div style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "var(--fs-22)", fontWeight: 700, color: "var(--text)", lineHeight: 1 }}>{reel(`st${i}`, s.score)}</div>
+                <div style={{ fontFamily: "var(--font-title), serif", fontSize: "var(--fs-22)", fontWeight: 700, color: "var(--text)", lineHeight: 1 }}>{reel(`st${i}`, s.score)}</div>
                 {s.mod && <div style={{ fontSize: "var(--fs-13)", color: "var(--accent-light)", fontWeight: 600, marginTop: 3 }}>{reel(`sm${i}`, s.mod)}</div>}
               </div>
             ))}

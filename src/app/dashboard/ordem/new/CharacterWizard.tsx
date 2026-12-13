@@ -163,10 +163,10 @@ export function CharacterWizard() {
       });
 
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error ?? "Erro ao salvar.");
+      if (!res.ok) throw new Error(json.error ?? "Não deu para salvar o agente agora. Confira sua conexão e tente de novo.");
       router.push(`/dashboard/ordem/${json.id}`);
     } catch (e) {
-      setSaveError(e instanceof Error ? e.message : "Erro ao salvar.");
+      setSaveError(e instanceof Error ? e.message : "Não deu para salvar o agente agora. Confira sua conexão e tente de novo.");
       setSaving(false);
     }
   }

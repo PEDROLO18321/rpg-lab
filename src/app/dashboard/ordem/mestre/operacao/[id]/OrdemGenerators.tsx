@@ -6,10 +6,10 @@ import type { OperacaoApi } from "@/lib/ordem/useOperacao";
 import { randomOrdemName } from "@/lib/ordem/names";
 import { ELEMENT_LABEL, type Element } from "@/lib/ordem/data";
 
-const A = "#ffffff";
-const AL = "#e8e8ef";
-const AD = "rgba(255,255,255,0.1)";
-const AB = "rgba(255,255,255,0.28)";
+const A = "var(--accent)";
+const AL = "var(--accent-light)";
+const AD = "var(--accent-dim)";
+const AB = "var(--border-accent)";
 
 function rand<T>(arr: T[]): T { return arr[Math.floor(Math.random() * arr.length)]; }
 
@@ -76,15 +76,16 @@ export function OrdemGenerators({ api }: { api: OperacaoApi }) {
     setTimeout(() => setSaveMsg(null), 3000);
   }
 
-  const card: React.CSSProperties = { background: "var(--surface)", border: `1px solid ${AB}`, borderRadius: "var(--radius-xl)", padding: "18px 20px" };
+  const card: React.CSSProperties = { background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: `1px solid ${AB}`, borderRadius: "var(--radius-xl)", padding: "18px 20px" };
   const genBtn: React.CSSProperties = { padding: "8px 16px", background: AD, color: AL, border: `1px solid ${AB}`, borderRadius: "var(--radius)", fontSize: "0.82rem", fontWeight: 700, cursor: "pointer" };
-  const title: React.CSSProperties = { fontFamily: "var(--font-cinzel), serif", fontSize: "0.92rem", fontWeight: 700, color: "var(--text)", marginBottom: 12 };
+  const title: React.CSSProperties = { fontFamily: "var(--font-title), serif", fontSize: "0.92rem", fontWeight: 700, color: "var(--text)", marginBottom: 12 };
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-      <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>
+      <h2 style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>
         <span style={{ color: AL }}><Icon name="dice" size={16} /></span> Geradores Aleatórios
       </h2>
+      <p style={{ fontSize: "0.8rem", color: "var(--text-subtle)", marginTop: -8 }}>Sorteie NPCs, nomes, complicações e fenômenos quando precisar improvisar na mesa.</p>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 14 }}>
         {/* NPC generator */}
@@ -95,17 +96,17 @@ export function OrdemGenerators({ api }: { api: OperacaoApi }) {
               <p style={{ fontSize: "1rem", fontWeight: 700, color: "var(--text)" }}>{npc.name}</p>
               <p><strong style={{ color: AL }}>Traço:</strong> {npc.trait}</p>
               <p><strong style={{ color: AL }}>Motivação:</strong> {npc.motive}</p>
-              <p><strong style={{ color: "#f87171" }}>Segredo:</strong> {npc.secret}</p>
+              <p><strong style={{ color: "var(--danger)" }}>Segredo:</strong> {npc.secret}</p>
               <p><strong style={{ color: "#9b7ce0" }}>Elemento:</strong> {ELEMENT_LABEL[npc.element]}</p>
             </div>
           ) : (
-            <p style={{ fontSize: "0.82rem", color: "var(--text-subtle)", marginBottom: 12 }}>Gere um NPC com traço, motivação e segredo.</p>
+            <p style={{ fontSize: "0.82rem", color: "var(--text-subtle)", marginBottom: 12 }}>Clique em Gerar NPC para sortear traço, motivação e segredo.</p>
           )}
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <button onClick={genNpc} style={genBtn}>Gerar NPC</button>
-            {npc && <button onClick={saveNpc} style={{ ...genBtn, background: `linear-gradient(135deg, ${A} 0%, #b9b9c6 100%)`, color: "#06090f", border: "none" }}>+ Salvar em NPCs</button>}
+            {npc && <button onClick={saveNpc} style={{ ...genBtn, background: `linear-gradient(135deg, ${A} 0%, #b9b9c6 100%)`, color: "var(--on-accent)", border: "none" }}>+ Salvar em NPCs</button>}
           </div>
-          {saveMsg && <p style={{ fontSize: "0.76rem", color: "#4ade80", marginTop: 8 }}>{saveMsg}</p>}
+          {saveMsg && <p style={{ fontSize: "0.76rem", color: "var(--green)", marginTop: 8 }}>{saveMsg}</p>}
         </div>
 
         {/* Quick tables */}
@@ -115,10 +116,10 @@ export function OrdemGenerators({ api }: { api: OperacaoApi }) {
             <button onClick={() => push("Nome", randomOrdemName())} style={genBtn}>Nome</button>
             <button onClick={() => push("Complicação", rand(COMPLICATIONS))} style={genBtn}>Complicação</button>
             <button onClick={() => push("Fenômeno", rand(PHENOMENA))} style={genBtn}>Fenômeno</button>
-            <button onClick={() => push("Loot", rand(LOOT))} style={genBtn}>Loot</button>
+            <button onClick={() => push("Saque", rand(LOOT))} style={genBtn}>Saque</button>
           </div>
           {rolls.length === 0 ? (
-            <p style={{ fontSize: "0.8rem", color: "var(--text-subtle)" }}>Clique para gerar resultados.</p>
+            <p style={{ fontSize: "0.8rem", color: "var(--text-subtle)" }}>Clique em um botão acima para sortear um resultado.</p>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
               {rolls.map((r, i) => (

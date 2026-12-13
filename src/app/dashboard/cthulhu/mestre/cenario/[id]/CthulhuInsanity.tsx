@@ -7,10 +7,10 @@ import "../../../cthulhu-responsive.css";
 import { parseJsonField } from "@/lib/characterTransfer";
 import { Field } from "@/components/ui/Field";
 
-const G = "#7d9c3e";
-const GL = "#a3b86c";
-const GD = "rgba(125,156,62,0.14)";
-const GB = "rgba(125,156,62,0.32)";
+const G = "var(--accent)";
+const GL = "var(--accent-light)";
+const GD = "var(--accent-dim)";
+const GB = "var(--border-accent)";
 
 const PHOBIAS = [
   "Acrofobia (alturas)", "Agorafobia (espaços abertos)", "Aracnofobia (aranhas)",
@@ -79,17 +79,17 @@ export function CthulhuInsanity({ api }: { api: CthulhuApi }) {
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <div>
-          <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>
+          <h2 style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>
             Rastreador de Insanidade
             {records.length > 0 && <span style={{ fontSize: "0.72rem", fontWeight: 700, color: GL, background: GD, border: `1px solid ${GB}`, borderRadius: "var(--radius-xs)", padding: "2px 8px" }}>{records.length}</span>}
           </h2>
           <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginTop: 4 }}>Temp. insano: perde 5+ SAN numa rolagem · Indef.: perde SAN/5 numa sessão. Importe investigadores pela aba Ordem de Ação.</p>
         </div>
-        <button onClick={addRecord} style={{ padding: "8px 18px", background: `linear-gradient(135deg, ${GL} 0%, ${G} 100%)`, color: "#06090f", border: "none", borderRadius: "var(--radius)", fontSize: "0.82rem", fontWeight: 700, cursor: "pointer" }}>+ Investigador</button>
+        <button onClick={addRecord} style={{ padding: "8px 18px", background: `linear-gradient(135deg, ${GL} 0%, ${G} 100%)`, color: "var(--on-accent)", border: "none", borderRadius: "var(--radius)", fontSize: "0.82rem", fontWeight: 700, cursor: "pointer" }}>+ Investigador</button>
       </div>
 
       {records.length === 0 ? (
-        <div style={{ padding: "48px 24px", textAlign: "center", background: "var(--surface)", border: "1px dashed var(--border)", borderRadius: "var(--radius-xl)" }}>
+        <div style={{ padding: "48px 24px", textAlign: "center", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px dashed var(--border)", borderRadius: "var(--radius-xl)" }}>
           <p style={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>Nenhum investigador rastreado. Clique em <strong>+ Investigador</strong>.</p>
         </div>
       ) : (
@@ -100,7 +100,7 @@ export function CthulhuInsanity({ api }: { api: CthulhuApi }) {
             const statusColor = STATUS_COLORS[r.status];
             const phobias = parseTags(r.phobias), manias = parseTags(r.manias);
             return (
-              <div key={r.id} style={{ background: "var(--surface)", border: `1px solid ${isOpen ? GB : "var(--border)"}`, borderRadius: "var(--radius-xl)", overflow: "hidden", transition: "border-color 0.2s" }}>
+              <div key={r.id} style={{ background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: `1px solid ${isOpen ? GB : "var(--border)"}`, borderRadius: "var(--radius-xl)", overflow: "hidden", transition: "border-color 0.2s" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 20px" }}>
                   <button onClick={() => setExpandedId(isOpen ? null : r.id)} style={{ background: "transparent", border: "none", cursor: "pointer", color: "var(--text-subtle)", fontSize: "0.82rem", flexShrink: 0, transform: isOpen ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>▾</button>
                   <div style={{ flex: 1, minWidth: 0 }}>
@@ -109,7 +109,7 @@ export function CthulhuInsanity({ api }: { api: CthulhuApi }) {
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4, flexShrink: 0 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                      <button onClick={() => adjustSan(r, -1)} style={{ width: 22, height: 22, borderRadius: "50%", background: "rgba(248,113,113,0.15)", border: "1px solid rgba(248,113,113,0.3)", color: "#f87171", cursor: "pointer", fontSize: "0.9rem", lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>−</button>
+                      <button onClick={() => adjustSan(r, -1)} style={{ width: 22, height: 22, borderRadius: "50%", background: "rgba(248,113,113,0.15)", border: "1px solid rgba(248,113,113,0.3)", color: "var(--danger)", cursor: "pointer", fontSize: "0.9rem", lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>−</button>
                       <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "var(--text)", minWidth: 60, textAlign: "center" }}>{r.currentSan}/{r.maxSan} SAN</span>
                       <button onClick={() => adjustSan(r, 1)} style={{ width: 22, height: 22, borderRadius: "50%", background: GD, border: `1px solid ${GB}`, color: GL, cursor: "pointer", fontSize: "0.9rem", lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>+</button>
                     </div>
@@ -129,8 +129,8 @@ export function CthulhuInsanity({ api }: { api: CthulhuApi }) {
         </div>
       )}
 
-      <section style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", padding: "20px 24px" }}>
-        <h3 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "0.85rem", fontWeight: 700, color: GL, marginBottom: 14 }}>Referência Rápida — Sanidade CoC 7e</h3>
+      <section style={{ background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", padding: "20px 24px" }}>
+        <h3 style={{ fontFamily: "var(--font-title), serif", fontSize: "0.85rem", fontWeight: 700, color: GL, marginBottom: 14 }}>Referência Rápida — Sanidade CoC 7e</h3>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, fontSize: "0.8rem", color: "var(--text-muted)", lineHeight: 1.7 }}>
           <div><p style={{ fontWeight: 700, color: "var(--text)", marginBottom: 6 }}>Insanidade Temporária</p><p>Perde 5+ SAN numa rolagem. Dura 1d10 rodadas/horas. Reação à escolha do Guardião.</p></div>
           <div><p style={{ fontWeight: 700, color: "var(--text)", marginBottom: 6 }}>Insanidade Indefinida</p><p>Perde SAN/5 numa sessão. Adquire fobia ou mania. Recuperação por psicoterapia.</p></div>
@@ -161,7 +161,7 @@ function InsanityEditor({ r, phobias, manias, onPatch, onAddTag, onRemoveTag, on
       </div>
 
       <div style={{ padding: "10px 14px", background: "rgba(167,139,250,0.08)", border: "1px solid rgba(167,139,250,0.2)", borderRadius: "var(--radius)", fontSize: "0.78rem", color: "var(--text-muted)" }}>
-        Limiar de insanidade indefinida: <strong style={{ color: r.sessionLoss >= indefiniteThreshold ? "#f87171" : "var(--text)" }}>{indefiniteThreshold} pontos por sessão</strong>{r.sessionLoss >= indefiniteThreshold && <span style={{ color: "#f87171", marginLeft: 8 }}>— LIMITE ATINGIDO</span>}
+        Limiar de insanidade indefinida: <strong style={{ color: r.sessionLoss >= indefiniteThreshold ? "#f87171" : "var(--text)" }}>{indefiniteThreshold} pontos por sessão</strong>{r.sessionLoss >= indefiniteThreshold && <span style={{ color: "var(--danger)", marginLeft: 8 }}>— LIMITE ATINGIDO</span>}
       </div>
 
       <div>

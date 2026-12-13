@@ -81,7 +81,7 @@ interface Dice3DProps {
 
 export default function Dice3D({
   sides, size, rollToken = 0, className,
-  color = "#c9941f", edgeColor = "#e8b84b", emissive = "#2a1d06",
+  color = "#f5a524", edgeColor = "#ffcf6b", emissive = "#3a2506",
 }: Dice3DProps) {
   return (
     <div

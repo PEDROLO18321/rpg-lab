@@ -475,7 +475,7 @@ export function PlayMode({
                       }}
                       title={`Rolar teste de ${ABILITY_LABELS[k]}`}
                     >
-                      <span style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1.3rem", fontWeight: 900, color: "var(--text)", minWidth: 28, textAlign: "center" }}>{score}</span>
+                      <span style={{ fontFamily: "var(--font-title), serif", fontSize: "1.3rem", fontWeight: 900, color: "var(--text)", minWidth: 28, textAlign: "center" }}>{score}</span>
                       <div>
                         <p style={{ fontSize: "0.64rem", fontWeight: 700, color: "var(--text-subtle)", textTransform: "uppercase", letterSpacing: "0.05em" }}>{ABILITY_SHORT[k]}</p>
                         <p style={{ fontSize: "0.82rem", fontWeight: 700, color: m >= 0 ? "var(--accent-light)" : "var(--text-muted)" }}>{signed(m)}</p>
@@ -505,7 +505,7 @@ export function PlayMode({
                       <button
                         key={skill}
                         onClick={() => quickRoll(skill, bonus)}
-                        style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "4px 8px", background: prof ? "rgba(201,148,31,0.06)" : "transparent", border: "none", borderRadius: "var(--radius-xs)", cursor: "pointer", fontFamily: "inherit" }}
+                        style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "4px 8px", background: prof ? "rgba(255,200,87,0.06)" : "transparent", border: "none", borderRadius: "var(--radius-xs)", cursor: "pointer", fontFamily: "inherit" }}
                       >
                         <span style={{ fontSize: "0.7rem", color: prof ? "var(--accent-light)" : "var(--text-muted)", fontWeight: prof ? 700 : 400, textAlign: "left" }}>
                           {expert ? "◆◆" : prof ? "◆" : "○"} {skill}
@@ -746,7 +746,7 @@ export function PlayMode({
                               )}
                             </div>
                             {item.quantity > 1 && (
-                              <span style={{ fontSize: "0.68rem", color: "var(--text-subtle)", background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-xs)", padding: "1px 5px", flexShrink: 0 }}>
+                              <span style={{ fontSize: "0.68rem", color: "var(--text-subtle)", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", borderRadius: "var(--radius-xs)", padding: "1px 5px", flexShrink: 0 }}>
                                 ×{item.quantity}
                               </span>
                             )}
@@ -770,32 +770,32 @@ export function PlayMode({
                               {/* Stats chips */}
                               <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                                 {catalogItem?.group && (
-                                  <span style={{ fontSize: "0.62rem", padding: "2px 8px", borderRadius: "var(--radius-xs)", background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text-muted)" }}>
+                                  <span style={{ fontSize: "0.62rem", padding: "2px 8px", borderRadius: "var(--radius-xs)", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", color: "var(--text-muted)" }}>
                                     <strong>Tipo:</strong> {catalogItem.group}
                                   </span>
                                 )}
                                 {w && (
                                   <>
-                                    <span style={{ fontSize: "0.62rem", padding: "2px 8px", borderRadius: "var(--radius-xs)", background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text-muted)" }}>
+                                    <span style={{ fontSize: "0.62rem", padding: "2px 8px", borderRadius: "var(--radius-xs)", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", color: "var(--text-muted)" }}>
                                       <strong>Dano:</strong> {w.damage} {w.damageType}
                                     </span>
-                                    <span style={{ fontSize: "0.62rem", padding: "2px 8px", borderRadius: "var(--radius-xs)", background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text-muted)" }}>
+                                    <span style={{ fontSize: "0.62rem", padding: "2px 8px", borderRadius: "var(--radius-xs)", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", color: "var(--text-muted)" }}>
                                       <strong>Categoria:</strong> {w.category}
                                     </span>
                                     {w.range && (
-                                      <span style={{ fontSize: "0.62rem", padding: "2px 8px", borderRadius: "var(--radius-xs)", background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text-muted)" }}>
+                                      <span style={{ fontSize: "0.62rem", padding: "2px 8px", borderRadius: "var(--radius-xs)", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", color: "var(--text-muted)" }}>
                                         <strong>Alcance:</strong> {w.range}m
                                       </span>
                                     )}
                                     {w.finesse && (
-                                      <span style={{ fontSize: "0.62rem", padding: "2px 8px", borderRadius: "var(--radius-xs)", background: "var(--surface)", border: "1px solid var(--border)", color: "var(--accent-light)" }}>
+                                      <span style={{ fontSize: "0.62rem", padding: "2px 8px", borderRadius: "var(--radius-xs)", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", color: "var(--accent-light)" }}>
                                         Acuidade
                                       </span>
                                     )}
                                   </>
                                 )}
                                 {catalogItem?.cost && (
-                                  <span style={{ fontSize: "0.62rem", padding: "2px 8px", borderRadius: "var(--radius-xs)", background: "var(--surface)", border: "1px solid var(--border)", color: "var(--accent-light)" }}>
+                                  <span style={{ fontSize: "0.62rem", padding: "2px 8px", borderRadius: "var(--radius-xs)", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", color: "var(--accent-light)" }}>
                                     {catalogItem.cost}
                                   </span>
                                 )}
@@ -970,7 +970,7 @@ export function PlayMode({
 
               {restMode === "confirm-long" && (
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                  <div style={{ background: "rgba(201,148,31,0.08)", border: "1px solid var(--border-accent)", borderRadius: "var(--radius)", padding: "10px 12px" }}>
+                  <div style={{ background: "rgba(255,200,87,0.08)", border: "1px solid var(--border-accent)", borderRadius: "var(--radius)", padding: "10px 12px" }}>
                     <p style={{ fontSize: "0.76rem", color: "var(--accent-light)", fontWeight: 700, marginBottom: 4 }}>Descanso Longo recupera:</p>
                     <ul style={{ fontSize: "0.72rem", color: "var(--text-muted)", margin: 0, paddingLeft: 16 }}>
                       <li>Todos os Pontos de Vida</li>
@@ -979,7 +979,7 @@ export function PlayMode({
                     </ul>
                   </div>
                   <div style={{ display: "flex", gap: 6 }}>
-                    <button onClick={doLongRest} style={{ flex: 1, padding: "7px", borderRadius: "var(--radius)", background: "rgba(201,148,31,0.2)", border: "1px solid var(--accent)", color: "var(--accent-light)", fontWeight: 700, fontSize: "0.78rem", cursor: "pointer", fontFamily: "inherit" }}><Icon name="moon" size={16} className="sheet-ic" />Confirmar</button>
+                    <button onClick={doLongRest} style={{ flex: 1, padding: "7px", borderRadius: "var(--radius)", background: "rgba(255,200,87,0.2)", border: "1px solid var(--accent)", color: "var(--accent-light)", fontWeight: 700, fontSize: "0.78rem", cursor: "pointer", fontFamily: "inherit" }}><Icon name="moon" size={16} className="sheet-ic" />Confirmar</button>
                     <button onClick={() => setRestMode("none")} style={{ flex: 1, padding: "7px", borderRadius: "var(--radius)", background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text-muted)", fontSize: "0.78rem", cursor: "pointer", fontFamily: "inherit" }}>Cancelar</button>
                   </div>
                 </div>
@@ -1053,12 +1053,12 @@ export function PlayMode({
                       min={1}
                       value={convertAmt}
                       onChange={(e) => setConvertAmt(Math.max(1, parseInt(e.target.value) || 1))}
-                      style={{ width: 48, padding: "4px 6px", borderRadius: "var(--radius)", background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text)", fontSize: "0.8rem", fontFamily: "inherit" }}
+                      style={{ width: 48, padding: "4px 6px", borderRadius: "var(--radius)", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", color: "var(--text)", fontSize: "0.8rem", fontFamily: "inherit" }}
                     />
                     <select
                       value={convertFrom}
                       onChange={(e) => setConvertFrom(e.target.value as "gp")}
-                      style={{ padding: "4px", borderRadius: "var(--radius)", background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text)", fontSize: "0.78rem", fontFamily: "inherit" }}
+                      style={{ padding: "4px", borderRadius: "var(--radius)", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", color: "var(--text)", fontSize: "0.78rem", fontFamily: "inherit" }}
                     >
                       {(["cp","sp","ep","gp","pp"] as const).map((c) => (
                         <option key={c} value={c}>{CURRENCY_LABEL[c]}</option>
@@ -1068,7 +1068,7 @@ export function PlayMode({
                     <select
                       value={convertTo}
                       onChange={(e) => setConvertTo(e.target.value as "cp")}
-                      style={{ padding: "4px", borderRadius: "var(--radius)", background: "var(--surface)", border: "1px solid var(--border)", color: "var(--text)", fontSize: "0.78rem", fontFamily: "inherit" }}
+                      style={{ padding: "4px", borderRadius: "var(--radius)", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", color: "var(--text)", fontSize: "0.78rem", fontFamily: "inherit" }}
                     >
                       {(["cp","sp","ep","gp","pp"] as const).map((c) => (
                         <option key={c} value={c}>{CURRENCY_LABEL[c]}</option>
@@ -1106,12 +1106,12 @@ export function PlayMode({
               {showRates && (
                 <div style={{ display: "flex", flexDirection: "column", gap: 3, padding: "10px 12px", background: "var(--surface-2)", borderRadius: "var(--radius)", border: "1px solid var(--border)" }}>
                   {([
-                    { from: "PL", to: "PO", rate: 10, fromColor: "#b0c4de", toColor: "#c9941f" },
-                    { from: "PO", to: "PE", rate: 2,  fromColor: "#c9941f", toColor: "#7dd3fc" },
+                    { from: "PL", to: "PO", rate: 10, fromColor: "#b0c4de", toColor: "var(--gold)" },
+                    { from: "PO", to: "PE", rate: 2,  fromColor: "var(--gold)", toColor: "#7dd3fc" },
                     { from: "PE", to: "PP", rate: 5,  fromColor: "#7dd3fc", toColor: "#d1d5db" },
                     { from: "PP", to: "PC", rate: 10, fromColor: "#d1d5db", toColor: "#b45309" },
                   ] as const).map(({ from, to, rate, fromColor, toColor }) => (
-                    <div key={from} style={{ display: "flex", alignItems: "center", gap: 8, padding: "4px 6px", borderRadius: "var(--radius-xs)", background: "var(--surface)" }}>
+                    <div key={from} style={{ display: "flex", alignItems: "center", gap: 8, padding: "4px 6px", borderRadius: "var(--radius-xs)", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))" }}>
                       <span style={{ fontSize: "0.72rem", fontWeight: 700, color: fromColor, minWidth: 24 }}>1 {from}</span>
                       <span style={{ fontSize: "0.62rem", color: "var(--text-subtle)" }}>→</span>
                       <span style={{ fontSize: "0.72rem", fontWeight: 700, color: toColor }}>{rate} {to}</span>
@@ -1159,7 +1159,7 @@ export function PlayMode({
           >
             {/* Modal header */}
             <div style={{ padding: "18px 20px", borderBottom: "1px solid var(--border)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <p style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)" }}>
+              <p style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)" }}>
                 Adicionar Item
               </p>
               <button onClick={() => setShowItemPicker(false)} style={{ background: "none", border: "none", color: "var(--text-muted)", fontSize: "1.2rem", cursor: "pointer", lineHeight: 0 }} aria-label="Fechar"><Icon name="close" size={20} /></button>

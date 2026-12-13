@@ -81,7 +81,7 @@ export function Plans({ isAuthed, heading: Heading }: { isAuthed: boolean; headi
     <>
       <div className="plans">
         {PLANS.map((p) => (
-          <Card key={p.name} variant={p.name === "Prata" ? "highlight" : "default"} padding="lg" className="plan">
+          <Card key={p.name} variant={p.name === "Prata" ? "highlight" : "default"} padding="lg" className={p.name === "Prata" ? "plan plan--featured grad-ring" : "plan"}>
             <PlanDie faces={p.die} />
             <div>
               <Heading className="plan__name">{p.name}</Heading>

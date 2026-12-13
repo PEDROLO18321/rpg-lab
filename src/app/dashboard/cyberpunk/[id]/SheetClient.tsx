@@ -218,7 +218,7 @@ export function SheetClient({ character }: Props) {
             style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", padding: "8px 14px", marginBottom: 4, background: CP.accentDim, border: `1px solid ${CP.accentBord}`, borderRadius: "var(--radius-lg)", fontSize: "0.8rem" }}
           >
             <span style={{ color: "var(--text-muted)", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}>{last.label}</span>
-            <b style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1.2rem", color: last.tone === "fumble" ? CP.danger : CP.accentLight }}>{last.total}</b>
+            <b style={{ fontFamily: "var(--font-title), serif", fontSize: "1.2rem", color: last.tone === "fumble" ? CP.danger : CP.accentLight }}>{last.total}</b>
             {last.badge && <span style={{ fontSize: "0.7rem", fontWeight: 700, color: last.tone === "fail" || last.tone === "fumble" ? CP.danger : CP.success }}>{last.badge}</span>}
             {last.detail && <span style={{ fontSize: "0.72rem", color: "var(--text-subtle)" }}>{last.detail}</span>}
           </div>

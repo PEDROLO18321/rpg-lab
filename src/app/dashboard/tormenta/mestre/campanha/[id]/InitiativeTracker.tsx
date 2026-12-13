@@ -9,10 +9,10 @@ import { parseJsonField } from "@/lib/characterTransfer";
 import { CONDITIONS, CONDITION_BY_ID } from "@/lib/tormenta/conditions";
 import { aplicar, expirar, lerCondicao, remover, situacao } from "@/lib/tormenta/rodadas";
 
-const ACCENT = "#a01818";
-const ACCENT_LIGHT = "#d56c6c";
-const ACCENT_DIM = "rgba(160,24,24,0.12)";
-const ACCENT_BORD = "rgba(160,24,24,0.28)";
+const ACCENT = "var(--accent)";
+const ACCENT_LIGHT = "var(--accent-light)";
+const ACCENT_DIM = "var(--accent-dim)";
+const ACCENT_BORD = "var(--border-accent)";
 
 function rollD20() { return Math.floor(Math.random() * 20) + 1; }
 
@@ -124,7 +124,7 @@ export function InitiativeTracker({ api }: { api: TormentaApi }) {
     <div>
       {/* Add combatant */}
       <div style={{ display: "flex", gap: 16, marginBottom: 24, flexWrap: "wrap" }}>
-        <div style={{ flex: "1 1 420px", padding: "16px 20px", background: "var(--surface)", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-xl)" }}>
+        <div style={{ flex: "1 1 420px", padding: "16px 20px", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-xl)" }}>
           <p style={{ fontSize: "0.72rem", fontWeight: 700, color: ACCENT_LIGHT, letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 10 }}>Adicionar Combatente</p>
           <div className="tm-initiative-add-grid" style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr 1fr", gap: 8, marginBottom: 10 }}>
             <input value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()} placeholder="Ex: Goblin Arqueiro" style={inputStyle} />
@@ -137,7 +137,7 @@ export function InitiativeTracker({ api }: { api: TormentaApi }) {
             <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.82rem", color: "var(--text-muted)", cursor: "pointer" }}>
               <input type="checkbox" checked={isPlayer} onChange={(e) => setIsPlayer(e.target.checked)} /> Jogador (PC)
             </label>
-            <button onClick={add} disabled={!name.trim()} style={{ padding: "9px 20px", background: name.trim() ? `linear-gradient(135deg, ${ACCENT_LIGHT} 0%, ${ACCENT} 100%)` : "var(--surface-2)", color: name.trim() ? "#06090f" : "var(--text-muted)", border: "none", borderRadius: "var(--radius)", fontSize: "0.86rem", fontWeight: 700, cursor: name.trim() ? "pointer" : "not-allowed" }}>+ Adicionar</button>
+            <button onClick={add} disabled={!name.trim()} style={{ padding: "9px 20px", background: name.trim() ? `linear-gradient(135deg, ${ACCENT_LIGHT} 0%, ${ACCENT} 100%)` : "var(--surface-2)", color: name.trim() ? "var(--on-accent)" : "var(--text-muted)", border: "none", borderRadius: "var(--radius)", fontSize: "0.86rem", fontWeight: 700, cursor: name.trim() ? "pointer" : "not-allowed" }}>+ Adicionar</button>
           </div>
         </div>
       </div>
@@ -199,7 +199,7 @@ export function InitiativeTracker({ api }: { api: TormentaApi }) {
                       ))}
                     </div>
                     {sit.avisos.map((a) => (
-                      <p key={a} role="status" style={{ fontSize: "0.72rem", color: "#f87171", fontWeight: 700 }}>{a}</p>
+                      <p key={a} role="status" style={{ fontSize: "0.72rem", color: "var(--danger)", fontWeight: 700 }}>{a}</p>
                     ))}
                   </div>
                 )}

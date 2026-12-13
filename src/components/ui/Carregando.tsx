@@ -16,7 +16,7 @@ export default function Carregando({ texto = "Carregando…", compacto = false }
     <span
       aria-hidden
       className="skeleton-bar"
-      style={{ display: "block", width: largura, height: compacto ? 8 : 10, borderRadius: "var(--radius-full)", background: "rgba(255,255,255,0.14)" }}
+      style={{ display: "block", width: largura, height: compacto ? 8 : 10, borderRadius: "var(--radius-full)", background: "linear-gradient(90deg, var(--accent-dim), var(--accent-glow))" }}
     />
   );
 

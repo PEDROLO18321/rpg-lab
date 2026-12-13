@@ -8,6 +8,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useSession } from "next-auth/react";
 import { DashboardNav } from "@/components/dashboard/DashboardNav";
+import { systemVars } from "@/components/ui/systemTheme";
 import { PartyTab } from "@/components/party/PartyTab";
 import { useDndCampaign } from "@/lib/dnd/useDndCampaign";
 import { MasterDiceRoller } from "../../MasterDiceRoller";
@@ -81,14 +82,14 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
   const c = api.campaign;
 
   return (
-    <div style={{ minHeight: "100vh", background: "transparent" }}>
+    <div style={{ ...systemVars("dnd"), minHeight: "100vh", background: "transparent" }}>
       <MasterDiceRoller />
       <DashboardNav
         userName={session?.user?.name ?? session?.user?.email ?? "Mestre"}
         systemName={c.name}
         systemHref="/dashboard/dnd/mestre"
         backLabel="Campanhas"
-        accentColor="#c9941f"
+        accentColor="#f5a524"
       />
 
       <main id="conteudo" style={{ maxWidth: 1100, margin: "0 auto", padding: "36px 24px 80px" }}>
@@ -107,7 +108,7 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
           {tab === "generators" && <CampaignGenerators api={api} />}
           {tab === "notes"      && <SessionNotes api={api} />}
           {tab === "agenda"     && <CampaignAgenda api={api} />}
-          {tab === "party"      && <PartyTab api={api} system="dnd" campaignId={id} accentColor={"#c9941f"} />}
+          {tab === "party"      && <PartyTab api={api} system="dnd" campaignId={id} accentColor={"#f5a524"} />}
           {tab === "guide"      && <CampaignGuide />}
         </div>
       </main>

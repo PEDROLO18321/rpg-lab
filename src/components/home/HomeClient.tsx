@@ -59,7 +59,7 @@ const STATUS_POOL = [
   { label:"Em Combate",   color:"#ef4444", bg:"rgba(239,68,68,0.12)"   },
   { label:"Aura Arcana",  color:"#a855f7", bg:"rgba(168,85,247,0.12)"  },
   { label:"Em Guarda",    color:"#22c55e", bg:"rgba(34,197,94,0.12)"   },
-  { label:"Concentrado",  color:"#e8b84b", bg:"rgba(232,184,75,0.12)"  },
+  { label:"Concentrado",  color:"#ffc857", bg:"rgba(255,200,87,0.12)"  },
   { label:"Ardente",      color:"#f97316", bg:"rgba(249,115,22,0.12)"  },
   { label:"Amaldiçoado",  color:"#c084fc", bg:"rgba(192,132,252,0.12)" },
   { label:"Resistente",   color:"#94a3b8", bg:"rgba(148,163,184,0.12)" },
@@ -193,7 +193,7 @@ export function HomeClient({ session }: Props) {
 
       <main id="conteudo">
         <section className="home-hero">
-          <Background isAuthed={isAuthed} />
+          <Background />
 
           <div className="home-wrap home-hero__grid" style={{ width:"100%", position:"relative" }}>
             <div className="home-hero__text">
@@ -242,16 +242,15 @@ export function HomeClient({ session }: Props) {
 
 // ── Background ────────────────────────────────────────────────────────────────
 
-function Background({ isAuthed }: { isAuthed?: boolean }) {
+function Background() {
+  // O fundo animado global já pinta aurora, estrelas e grade; aqui só um
+  // holofote atrás do título, nas três cores de energia da marca.
   return (
-    <>
-      <div aria-hidden style={{ position:"absolute", inset:0, pointerEvents:"none", overflow:"hidden" }}>
-        <div style={{ position:"absolute", width:"70%", height:"70%", top:"10%", left:"-10%", borderRadius:"50%", background:`radial-gradient(ellipse, ${isAuthed ? "rgba(168,85,247,0.07)" : "rgba(201,148,31,0.07)"} 0%, transparent 70%)`, animation:"orb-a 22s ease-in-out infinite" }} />
-        <div style={{ position:"absolute", width:"60%", height:"60%", top:"20%", right:"-15%", borderRadius:"50%", background:`radial-gradient(ellipse, ${isAuthed ? "rgba(201,148,31,0.06)" : "rgba(59,130,246,0.045)"} 0%, transparent 65%)`, animation:"orb-b 28s ease-in-out infinite" }} />
-        <div style={{ position:"absolute", width:"50%", height:"50%", bottom:"5%", left:"30%", borderRadius:"50%", background:`radial-gradient(ellipse, ${isAuthed ? "rgba(59,130,246,0.05)" : "rgba(139,92,246,0.035)"} 0%, transparent 60%)`, animation:"orb-c 19s ease-in-out infinite" }} />
-      </div>
-      <div aria-hidden style={{ position:"absolute", inset:0, pointerEvents:"none", opacity:0.016, backgroundImage:"linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,1) 1px, transparent 1px)", backgroundSize:"72px 72px" }} />
-    </>
+    <div aria-hidden style={{ position:"absolute", inset:0, pointerEvents:"none", overflow:"hidden" }}>
+      <div style={{ position:"absolute", width:"70%", height:"80%", top:"0%", left:"-12%", borderRadius:"50%", background:"radial-gradient(ellipse, color-mix(in srgb, var(--magenta) 16%, transparent) 0%, transparent 70%)", animation:"orb-a 22s ease-in-out infinite" }} />
+      <div style={{ position:"absolute", width:"60%", height:"70%", top:"10%", right:"-14%", borderRadius:"50%", background:"radial-gradient(ellipse, color-mix(in srgb, var(--cyan) 12%, transparent) 0%, transparent 65%)", animation:"orb-b 28s ease-in-out infinite" }} />
+      <div style={{ position:"absolute", width:"50%", height:"50%", bottom:"0%", left:"30%", borderRadius:"50%", background:"radial-gradient(ellipse, var(--accent-dim) 0%, transparent 60%)", animation:"orb-c 19s ease-in-out infinite" }} />
+    </div>
   );
 }
 
@@ -268,11 +267,11 @@ function AuthedHero({ name, classText, classVisible, statuses, flavor, timeData 
 
   return (
     <>
-      <div className="anim-fade-up" style={{ animationDelay:"0s", display:"inline-flex", alignItems:"center", gap:8, padding:"6px 14px", background:"rgba(168,85,247,0.1)", border:"1px solid rgba(168,85,247,0.28)", borderRadius:"var(--radius-full)", alignSelf:"flex-start", marginBottom:22 }}>
-        <span style={{ fontSize:"var(--fs-12)", fontWeight:700, color:"#c084fc", letterSpacing:"0.06em" }}>{timeData.period} · {timeData.greeting}</span>
+      <div className="anim-fade-up" style={{ animationDelay:"0s", display:"inline-flex", alignItems:"center", gap:8, padding:"6px 14px", background:"var(--glass)", border:"1px solid var(--border-accent)", borderRadius:"var(--radius-full)", alignSelf:"flex-start", marginBottom:22 }}>
+        <span style={{ fontSize:"var(--fs-12)", fontWeight:700, color:"var(--accent-light)", letterSpacing:"0.06em" }}>{timeData.period} · {timeData.greeting}</span>
       </div>
 
-      <h1 style={{ fontFamily:"var(--font-cinzel), serif", fontSize:"clamp(2rem,4vw,3.4rem)", fontWeight:700, lineHeight:1.1, letterSpacing:"-0.01em", color:"var(--text)", marginBottom:6, minHeight:"3.8rem" }}>
+      <h1 className="home-title" style={{ fontSize:"clamp(1.6rem,4.2vw,3.2rem)", marginBottom:6, minHeight:"3.8rem" }}>
         {displayed}
         {!done && (
           <span style={{ display:"inline-block", width:3, height:"1em", background:"var(--accent)", marginLeft:2, verticalAlign:"text-bottom", animation:"cursor-blink 0.8s step-end infinite" }} />
@@ -281,7 +280,7 @@ function AuthedHero({ name, classText, classVisible, statuses, flavor, timeData 
 
       <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:20, height:34, overflow:"hidden" }}>
         <span style={{ fontSize:"var(--fs-16)", color:"var(--text-muted)" }}>Hoje você é um</span>
-        <span style={{ fontFamily:"var(--font-cinzel), serif", fontSize:"var(--fs-18)", fontWeight:700, color:"var(--accent-light)", transition:"opacity 0.26s, transform 0.26s", opacity:classVisible?1:0, transform:classVisible?"translateY(0)":"translateY(-8px)", display:"inline-block" }}>
+        <span style={{ fontFamily:"var(--font-title), serif", fontSize:"var(--fs-18)", fontWeight:700, color:"var(--accent-light)", textShadow:"0 0 24px var(--accent-glow)", transition:"opacity 0.26s, transform 0.26s", opacity:classVisible?1:0, transform:classVisible?"translateY(0)":"translateY(-8px)", display:"inline-block" }}>
           {classText}
         </span>
       </div>
@@ -313,16 +312,16 @@ function AuthedHero({ name, classText, classVisible, statuses, flavor, timeData 
 function PublicContent() {
   return (
     <>
-      <span className="ui-badge ui-badge--accent anim-fade-up" style={{ animationDelay:"0.05s", marginBottom:24 }}>
+      <span className="home-pill anim-fade-up" style={{ animationDelay:"0.05s" }}>
         <Icon name="sparkles" size={16} />Fichas de RPG para vários sistemas
       </span>
 
-      <h1 className="anim-fade-up" style={{ animationDelay:"0.12s", fontFamily:"var(--font-cinzel), serif", fontSize:"clamp(2.4rem,4.8vw,4rem)", fontWeight:700, lineHeight:1.08, letterSpacing:"-0.01em", color:"var(--text)", marginBottom:20 }}>
+      <h1 className="home-title anim-fade-up" style={{ animationDelay:"0.12s" }}>
         Forje o seu<br />
         <span className="text-shimmer">Personagem.</span>
       </h1>
 
-      <p className="anim-fade-up" style={{ animationDelay:"0.2s", fontSize:"var(--fs-18)", color:"var(--text-muted)", lineHeight:1.7, maxWidth:500, marginBottom:32 }}>
+      <p className="home-lead anim-fade-up" style={{ animationDelay:"0.2s" }}>
         Crie e gerencie fichas de personagem para os principais sistemas de RPG.
         Mecânicas calculadas automaticamente, modo interativo de jogo e tudo salvo na nuvem.
       </p>
@@ -558,7 +557,7 @@ function DemoSection() {
 
   const isCrit   = !!roll && !roll.rolling && roll.dice === 20;
   const isFumble = !!roll && !roll.rolling && roll.dice === 1;
-  const resultColor = isCrit ? "var(--accent-light)" : isFumble ? "var(--danger)" : "var(--text)";
+  const resultColor = isCrit ? "var(--gold)" : isFumble ? "var(--danger)" : "var(--text)";
 
   return (
     <section id="demo" className="home-sec" style={{ paddingTop: "var(--sp-8)" }}>
@@ -581,10 +580,10 @@ function DemoSection() {
         </div>
 
         <div className="demo-grid">
-          <Card variant="elevated" padding="lg">
+          <Card variant="elevated" padding="lg" className="grad-ring">
             <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:12, marginBottom:20 }}>
               <div style={{ minWidth:0 }}>
-                <p style={{ fontFamily:"var(--font-cinzel), serif", fontSize:"var(--fs-22)", fontWeight:700, color:"var(--text)" }}>{char.name}</p>
+                <p style={{ fontFamily:"var(--font-title), serif", fontSize:"var(--fs-22)", fontWeight:700, color:"var(--text)" }}>{char.name}</p>
                 <p style={{ fontSize:"var(--fs-14)", color:"var(--text-muted)", marginTop:2 }}>{char.subtitle}</p>
               </div>
               <span className="ui-badge ui-badge--accent">{char.badge}</span>
@@ -594,7 +593,7 @@ function DemoSection() {
               {char.stats.map((s) => (
                 <div key={s.abbr} style={{ background:"var(--surface-2)", border:"1px solid var(--border)", borderRadius:"var(--r-md)", padding:"12px 0", textAlign:"center" }}>
                   <div style={{ fontSize:"var(--fs-12)", color:"var(--text-subtle)", letterSpacing:"0.08em", marginBottom:4 }}>{s.abbr}</div>
-                  <div style={{ fontFamily:"var(--font-cinzel), serif", fontSize:"var(--fs-28)", fontWeight:700, color:"var(--text)", lineHeight:1 }}>{s.score}</div>
+                  <div style={{ fontFamily:"var(--font-title), serif", fontSize:"var(--fs-28)", fontWeight:700, color:"var(--text)", lineHeight:1 }}>{s.score}</div>
                   <div style={{ fontSize:"var(--fs-14)", color:"var(--accent-light)", fontWeight:600, marginTop:4 }}>{s.mod}</div>
                 </div>
               ))}
@@ -622,7 +621,7 @@ function DemoSection() {
             {roll ? (
               <>
                 <p style={{ fontSize:"var(--fs-14)", color:"var(--text-muted)", marginBottom:8 }}>{roll.skillName}</p>
-                <p style={{ fontFamily:"var(--font-cinzel), serif", fontSize:"var(--fs-64)", fontWeight:700, color:resultColor, lineHeight:1, marginBottom:8 }}>
+                <p style={{ fontFamily:"var(--font-title), serif", fontSize:"var(--fs-48)", fontWeight:700, color:resultColor, lineHeight:1, marginBottom:8, textShadow:isCrit ? "0 0 32px var(--gold)" : "0 0 28px var(--accent-glow)" }}>
                   {roll.rolling ? roll.dice || "—" : roll.total}
                 </p>
                 <p style={{ fontSize:"var(--fs-13)", color:"var(--text-muted)" }}>
@@ -670,7 +669,7 @@ function CtaSection() {
   return (
     <section className="home-sec home-sec--tight" style={{ paddingBottom: "var(--sp-18)" }}>
       <div className="home-wrap">
-        <Card variant="highlight" padding="none" className="home-final">
+        <Card variant="highlight" padding="none" className="home-final grad-ring">
           <h2 className="home-sec__title" style={{ lineHeight:1.15 }}>
             Sua próxima aventura<br />começa aqui.
           </h2>
@@ -711,16 +710,14 @@ function TopNav({ isAuthed, userName }: { isAuthed: boolean; userName: string })
   const initial = userName.charAt(0).toUpperCase();
 
   return (
-    <header style={{ position:"fixed", top:0, left:0, right:0, zIndex:100, transition:"background 0.3s, backdrop-filter 0.3s, border-color 0.3s", background:scrolled?"rgba(7,9,15,0.9)":"transparent", backdropFilter:scrolled?"blur(20px)":"none", WebkitBackdropFilter:scrolled?"blur(20px)":"none", borderBottom:`1px solid ${scrolled?"var(--border)":"transparent"}` }}>
+    <header className="home-header" data-scrolled={scrolled || undefined} style={{ position:"fixed", top:0, left:0, right:0, zIndex:100, borderBottom:"1px solid transparent" }}>
       <div className="home-nav-bar" style={{ maxWidth:1160, margin:"0 auto", padding:"0 28px", height:66, display:"flex", alignItems:"center", justifyContent:"space-between", gap:24 }}>
         <BrandLink />
 
         {!isAuthed && (
           <nav aria-label="Seções" className="hidden lg:flex" style={{ gap:2, flex:1, justifyContent:"center" }}>
             {[["Demonstração","#demo"],["Sistemas","#systems"],["Recursos","#features"],["Sobre","#sobre"],["Planos","#planos"]].map(([label, href]) => (
-              <a key={label} href={href} style={{ display:"inline-flex", alignItems:"center", minHeight:36, padding:"0 15px", fontSize:"var(--fs-14)", color:"var(--text-muted)", textDecoration:"none", borderRadius:"var(--r-md)", transition:"color 0.15s, background 0.15s" }}
-                onMouseEnter={(e) => { e.currentTarget.style.color="var(--text)"; e.currentTarget.style.background="rgba(255,255,255,0.05)"; }}
-                onMouseLeave={(e) => { e.currentTarget.style.color="var(--text-muted)"; e.currentTarget.style.background="transparent"; }}>
+              <a key={label} href={href} className="home-navlink">
                 {label}
               </a>
             ))}
@@ -745,7 +742,7 @@ function TopNav({ isAuthed, userName }: { isAuthed: boolean; userName: string })
                   <span style={{ color:"var(--text-muted)", display:"inline-flex", transform:menuOpen?"rotate(180deg)":"none", transition:"transform 0.2s" }}><Icon name="chevronDown" size={16} /></span>
                 </button>
                 {menuOpen && (
-                  <div role="menu" style={{ position:"absolute", top:"calc(100% + 8px)", right:0, minWidth:200, background:"var(--surface)", border:"1px solid var(--border)", borderRadius:"var(--r-lg)", boxShadow:"var(--elev-2)", overflow:"hidden", zIndex:200 }}>
+                  <div role="menu" style={{ position:"absolute", top:"calc(100% + 8px)", right:0, minWidth:200, background:"var(--glass-strong)", backdropFilter:"blur(var(--glass-blur))", WebkitBackdropFilter:"blur(var(--glass-blur))", border:"1px solid var(--border-hover)", borderRadius:"var(--r-lg)", boxShadow:"var(--elev-2)", overflow:"hidden", zIndex:200 }}>
                     <div style={{ padding:"12px 14px 10px", borderBottom:"1px solid var(--border)" }}>
                       <p style={{ fontSize:"var(--fs-12)", color:"var(--text-muted)", marginBottom:2 }}>Aventureiro</p>
                       <p style={{ fontSize:"var(--fs-14)", fontWeight:700, color:"var(--text)" }}>{userName}</p>

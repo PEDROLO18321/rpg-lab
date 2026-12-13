@@ -189,5 +189,5 @@ const inputStyle: CSSProperties = {
   background: "radial-gradient(100% 120% at 50% 0%, var(--accent-dim), transparent 70%), var(--surface)",
   border: "1px solid var(--border-accent, var(--border))", boxShadow: "inset 0 1px 2px rgba(0,0,0,0.35)",
   borderRadius: "var(--radius)", color: "var(--accent-light, var(--text))",
-  fontFamily: "var(--font-cinzel), serif", fontSize: "1.05rem", fontWeight: 800,
+  fontFamily: "var(--font-title), serif", fontSize: "1.05rem", fontWeight: 800,
 };

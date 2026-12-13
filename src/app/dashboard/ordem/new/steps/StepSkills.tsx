@@ -44,7 +44,7 @@ export function StepSkills({ data, onChange }: Props) {
       <Intro
         kicker="Dossiê do agente · Perícias"
         title={<>Treine as <em>Perícias</em></>}
-        text="Escolha as perícias treinadas da sua classe. Perícias garantidas pela origem e pela classe já estão marcadas e não contam no limite."
+        text="Perícias são as coisas em que seu agente é bom, como lutar, investigar ou persuadir. Escolha as que ele vai treinar. As garantidas pela origem e pela classe já vêm marcadas e não contam no limite."
       />
 
       {lockedSkills.length > 0 && (

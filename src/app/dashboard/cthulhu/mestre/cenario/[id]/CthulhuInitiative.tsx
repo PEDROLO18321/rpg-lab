@@ -8,9 +8,9 @@ import "../../../cthulhu-responsive.css";
 import { InitiativeValue } from "@/components/party/InitiativeValue";
 import { parseJsonField } from "@/lib/characterTransfer";
 
-const A = "#a3b86c";
-const ADIM = "rgba(125,156,62,0.14)";
-const ABORD = "rgba(125,156,62,0.32)";
+const A = "var(--accent)";
+const ADIM = "var(--accent-dim)";
+const ABORD = "var(--border-accent)";
 
 const btnBase: React.CSSProperties = { height: 26, background: "transparent", border: "1px solid var(--border)", borderRadius: "var(--radius)", cursor: "pointer", fontSize: "0.72rem", fontWeight: 700, lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 5px", color: "var(--text-muted)", transition: "all 0.15s" };
 const inputStyle: React.CSSProperties = { padding: "9px 12px", background: "var(--surface-2)", border: `1px solid ${ABORD}`, borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.86rem", width: "100%", boxSizing: "border-box" };
@@ -93,8 +93,8 @@ export function CthulhuInitiative({ api }: { api: CthulhuApi }) {
   return (
     <div>
       <div style={{ display: "flex", gap: 16, marginBottom: 24, flexWrap: "wrap" }}>
-        <div style={{ flex: "1 1 420px", padding: "16px 20px", background: "var(--surface)", border: `1px solid ${ABORD}`, borderRadius: "var(--radius-xl)" }}>
-          <p style={{ fontSize: "0.72rem", fontWeight: 700, color: "#7d9c3e", letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 10 }}>Adicionar à Ordem de Ação</p>
+        <div style={{ flex: "1 1 420px", padding: "16px 20px", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: `1px solid ${ABORD}`, borderRadius: "var(--radius-xl)" }}>
+          <p style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--accent)", letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 10 }}>Adicionar à Ordem de Ação</p>
           <div className="cth-initiative-add-grid" style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr 1fr", gap: 8, marginBottom: 10 }}>
             <input value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()} placeholder="Ex: Cultista, Ghoul" style={inputStyle} />
             <input type="number" value={dexVal} onChange={(e) => setDexVal(e.target.value)} placeholder="DEX" title="DEX (vazio = aleatório)" style={inputStyle} />
@@ -106,7 +106,7 @@ export function CthulhuInitiative({ api }: { api: CthulhuApi }) {
             <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.82rem", color: "var(--text-muted)", cursor: "pointer" }}>
               <input type="checkbox" checked={isPlayer} onChange={(e) => setIsPlayer(e.target.checked)} /> Investigador (PC)
             </label>
-            <button onClick={add} disabled={!name.trim()} style={{ padding: "9px 20px", background: name.trim() ? "linear-gradient(135deg, #a3b86c 0%, #7d9c3e 100%)" : "var(--surface-2)", color: name.trim() ? "#06090f" : "var(--text-muted)", border: "none", borderRadius: "var(--radius)", fontSize: "0.86rem", fontWeight: 700, cursor: name.trim() ? "pointer" : "not-allowed" }}>+ Adicionar</button>
+            <button onClick={add} disabled={!name.trim()} style={{ padding: "9px 20px", background: name.trim() ? "linear-gradient(135deg, var(--accent-light) 0%, var(--accent) 100%)" : "var(--surface-2)", color: name.trim() ? "var(--on-accent)" : "var(--text-muted)", border: "none", borderRadius: "var(--radius)", fontSize: "0.86rem", fontWeight: 700, cursor: name.trim() ? "pointer" : "not-allowed" }}>+ Adicionar</button>
           </div>
         </div>
       </div>
@@ -130,7 +130,7 @@ export function CthulhuInitiative({ api }: { api: CthulhuApi }) {
             return (
               <div key={c.id} style={{ background: isActive ? ADIM : "var(--surface)", border: `1px solid ${isActive ? ABORD : "var(--border)"}`, borderRadius: "var(--radius-xl)", transition: "all 0.2s", overflow: "hidden" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "12px 14px", flexWrap: "wrap" }}>
-                  <div style={{ width: 8, height: 8, borderRadius: "50%", background: isActive ? "#7d9c3e" : "transparent", border: `2px solid ${isActive ? "#7d9c3e" : "var(--border)"}`, flexShrink: 0 }} />
+                  <div style={{ width: 8, height: 8, borderRadius: "50%", background: isActive ? "var(--accent)" : "transparent", border: `2px solid ${isActive ? "var(--accent)" : "var(--border)"}`, flexShrink: 0 }} />
                   <div style={{ minWidth: 36, height: 36, borderRadius: "var(--radius)", background: isActive ? ADIM : c.isPlayer ? "rgba(99,179,237,0.1)" : "var(--surface-2)", border: `1px solid ${isActive ? ABORD : c.isPlayer ? "rgba(99,179,237,0.25)" : "var(--border)"}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", fontSize: "0.66rem", fontWeight: 700, color: isActive ? A : c.isPlayer ? "#63b3ed" : "var(--text-muted)", flexShrink: 0 }}>
                     <span style={{ fontSize: "0.5rem", letterSpacing: "0.04em", opacity: 0.7 }}>DEX</span><InitiativeValue api={api} field="dex" combatant={c} />
                   </div>

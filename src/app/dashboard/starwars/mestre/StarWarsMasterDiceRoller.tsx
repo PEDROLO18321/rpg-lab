@@ -122,7 +122,7 @@ export function StarWarsMasterDiceRoller() {
                   cursor: "pointer",
                   fontSize: "0.66rem",
                   fontWeight: 800,
-                  fontFamily: "var(--font-cinzel), serif",
+                  fontFamily: "var(--font-title), serif",
                 }}
               >
                 {die === 100 ? "d%" : `d${die}`}
@@ -224,10 +224,10 @@ export function StarWarsMasterDiceRoller() {
               padding: "10px",
               borderRadius: "var(--radius-lg)",
               background: `linear-gradient(135deg, ${ACCENT_LIGHT} 0%, ${ACCENT} 100%)`,
-              color: "#06090f",
+              color: "var(--on-accent)",
               border: "none",
               cursor: "pointer",
-              fontFamily: "var(--font-cinzel), serif",
+              fontFamily: "var(--font-title), serif",
               fontSize: "0.86rem",
               fontWeight: 900,
               letterSpacing: "0.05em",
@@ -243,7 +243,7 @@ export function StarWarsMasterDiceRoller() {
                 <p style={{ fontSize: "0.62rem", color: "var(--text-subtle)", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 4 }}>
                   Resultado
                 </p>
-                <p key={lastRoll.id} style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "2.5rem", fontWeight: 900, color: lastRoll.isCrit ? ACCENT_LIGHT : lastRoll.isFumble ? "#ff6b6b" : "var(--text)", lineHeight: 1 }}>
+                <p key={lastRoll.id} style={{ fontFamily: "var(--font-title), serif", fontSize: "2.5rem", fontWeight: 900, color: lastRoll.isCrit ? ACCENT_LIGHT : lastRoll.isFumble ? "#ff6b6b" : "var(--text)", lineHeight: 1 }}>
                   {lastRoll.total}
                 </p>
               </>
@@ -265,12 +265,12 @@ export function StarWarsMasterDiceRoller() {
           height: 96,
           borderRadius: "0 var(--radius-xl) var(--radius-xl) 0",
           background: open ? ACCENT : ACCENT_DIM,
-          color: open ? "#06090f" : ACCENT_LIGHT,
+          color: open ? "var(--on-accent)" : ACCENT_LIGHT,
           border: `1px solid ${ACCENT_BORD}`,
           borderLeft: "none",
           cursor: "pointer",
           boxShadow: `0 0 18px ${ACCENT_GLOW}`,
-          fontFamily: "var(--font-cinzel), serif",
+          fontFamily: "var(--font-title), serif",
           fontWeight: 900,
           writingMode: "vertical-rl",
           textOrientation: "mixed",

@@ -124,7 +124,7 @@ export function LevelUpModal({ character, current, onClose }: Props) {
 
   const pending =
     plan.needsTrail && !trailId ? "escolher a trilha"
-    : attrPicks.length < needAttr ? "o atributo que sobe"
+    : attrPicks.length < needAttr ? "escolher o atributo que sobe"
     : powerCount < needPower ? (powerMode === "transcender" ? "escolher o poder paranormal" : "escolher o poder")
     : trainPicks.length < needTrain ? "escolher as perícias"
     : null;
@@ -182,11 +182,11 @@ export function LevelUpModal({ character, current, onClose }: Props) {
       });
       if (!res.ok) {
         const j = await res.json().catch(() => ({}));
-        throw new Error(j.error ?? "Erro ao salvar.");
+        throw new Error(j.error ?? "Não deu para subir o NEX agora. Confira sua conexão e tente de novo.");
       }
       setDone(true);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Erro ao salvar.");
+      setError(e instanceof Error ? e.message : "Não deu para subir o NEX agora. Confira sua conexão e tente de novo.");
       setSaving(false);
     }
   }

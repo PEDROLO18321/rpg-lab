@@ -189,7 +189,7 @@ export function StepEquipment({ data, onChange }: Props) {
       <Intro
         kicker="Dossiê do agente · Equipamento"
         title={<>Equipamento & <em>Identidade</em></>}
-        text="Como recruta (nível 1), você libera itens de categoria 0 à vontade e até 2 de categoria I. Cada modificação sobe a categoria do item em I; maldições sobem +II (a primeira) e +I (demais). Respeite a capacidade de carga."
+        text="Você começa como recruta: pode levar itens de categoria 0 à vontade e até 2 de categoria I (a categoria mostra o quanto o item é raro e poderoso). Cada modificação sobe a categoria em I; maldições sobem +II (a primeira) e +I (as demais). Respeite a capacidade de carga."
       />
 
       {/* Resumo de carga + categorias (sticky) */}
@@ -197,7 +197,7 @@ export function StepEquipment({ data, onChange }: Props) {
         <div className="os-load__main">
           <div className="os-load__top">
             <span className="os-load__k">Carga</span>
-            <span className="os-load__v" data-warn={load.overCap ? "" : undefined}>
+            <span className="os-load__v" data-warn={load.overCap ? "" : undefined} title="esp = espaços de carga">
               {load.used} / {load.capacity} esp{load.overloaded && !load.overCap ? " · sobrecarregado" : ""}
             </span>
           </div>
@@ -221,7 +221,7 @@ export function StepEquipment({ data, onChange }: Props) {
       )}
 
       {/* Armas */}
-      <Section title="Armas" caption={<><span className="os-penalty">−5</span> = arma fora da proficiência da classe. Clique em <b>Modificar</b> para aplicar modificações e maldições.</>}>
+      <Section title="Armas" caption={<><span className="os-penalty">−5</span> = sua classe não treina esta arma (penalidade). Clique em <b>Modificar</b> para aplicar modificações e maldições.</>}>
         {profs.map((prof) => (
           <div key={prof} className="os-group">
             <GroupLabel>{PROF_LABEL[prof]}</GroupLabel>

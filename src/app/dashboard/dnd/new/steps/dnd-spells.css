@@ -5,7 +5,7 @@
   padding: 48px 24px; border-radius: var(--r-xl); border: 1px dashed var(--border-hover);
   background: radial-gradient(70% 90% at 50% 0%, var(--accent-dim), transparent 70%), var(--surface);
 }
-.dsp-empty__title { margin: 0; font-family: var(--font-cinzel), serif; font-size: 1.2rem; font-weight: 700; line-height: 1.25; color: var(--text); }
+.dsp-empty__title { margin: 0; font-family: var(--font-title), serif; font-size: 1.2rem; font-weight: 700; line-height: 1.25; color: var(--text); }
 .dsp-empty__text { margin: 0; max-width: 46ch; font-size: var(--fs-14); line-height: 1.65; color: var(--text-muted); }
 
 .dsp-summary .cx-facts { margin: 0; }
@@ -47,7 +47,7 @@
 
 .dsp-card__text { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 0; }
 .dsp-card__name {
-  font-family: var(--font-cinzel), serif; font-size: 1rem; font-weight: 700; line-height: 1.25; color: var(--text);
+  font-family: var(--font-title), serif; font-size: 1rem; font-weight: 700; line-height: 1.25; color: var(--text);
   overflow-wrap: anywhere;
 }
 .dsp-card[data-selected] .dsp-card__name { color: var(--accent-light); }

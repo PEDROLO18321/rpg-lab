@@ -29,7 +29,7 @@ export function AuthShell({ title, subtitle, footer, children }: Props) {
 
       <section className="auth__panel">
         <div className="auth__mobile-brand"><BrandLink /></div>
-        <Card variant="elevated" padding="lg" className="auth__card">
+        <Card variant="elevated" padding="lg" className="auth__card grad-ring">
           <h1 className="auth__title">{title}</h1>
           <p className="auth__sub">{subtitle}</p>
           {children}

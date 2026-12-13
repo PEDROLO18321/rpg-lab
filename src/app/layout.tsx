@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
-import { Inter, Cinzel } from "next/font/google";
+import { Manrope, Unbounded } from "next/font/google";
 import { Providers } from "@/components/Providers";
-import { ImmersiveBackground } from "@/components/three/ImmersiveBackground";
+import { ArcaneBackdrop } from "@/components/backdrop/ArcaneBackdrop";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
+// Manrope no texto corrido (legível em ficha densa); Unbounded em títulos e
+// números de destaque: geométrica e larga, não puxa para nenhum gênero.
+const body = Manrope({
+  variable: "--font-body",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
-const cinzel = Cinzel({
-  variable: "--font-cinzel",
+const title = Unbounded({
+  variable: "--font-title",
   subsets: ["latin"],
-  weight: ["400", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
 export const metadata: Metadata = {
@@ -26,13 +28,13 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="pt-BR" className={`${inter.variable} ${cinzel.variable}`}>
+    <html lang="pt-BR" className={`${body.variable} ${title.variable}`}>
       <body suppressHydrationWarning>
         {/* Primeiro elemento focável: leva direto ao conteúdo, pulando a
             navegação repetida em toda página (WCAG 2.4.1). Só aparece ao
             receber foco pelo teclado. */}
         <a href="#conteudo" className="skip-link">Pular para o conteúdo</a>
-        <ImmersiveBackground />
+        <ArcaneBackdrop />
         <Providers>{children}</Providers>
       </body>
     </html>

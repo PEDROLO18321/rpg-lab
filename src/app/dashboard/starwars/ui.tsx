@@ -3,21 +3,24 @@
 // Star Wars: Além da Fronteira — kit visual compartilhado (holo-terminal / HUD galáctico)
 // Usado no wizard, na ficha e nas ferramentas de mestre pra manter tudo consistente.
 
+import { PLAY_THEME } from "@/components/play/theme";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+
+const T = PLAY_THEME.starwars;
 
 export const SW = {
   bg: "#05070d",
-  panel: "linear-gradient(180deg, rgba(18,26,40,0.92) 0%, rgba(10,14,22,0.96) 100%)",
-  panelBorder: "rgba(93,158,214,0.22)",
-  panelBorderHover: "rgba(93,158,214,0.5)",
-  accent: "#3b82c4",
-  accentLight: "#69a8e0",
-  accentBright: "#8fc4f5",
-  accentDim: "rgba(59,130,196,0.12)",
-  accentBord: "rgba(59,130,196,0.35)",
-  glow: "rgba(59,130,196,0.28)",
-  gold: "#c9941f",
-  goldDim: "rgba(201,148,31,0.12)",
+  panel: "var(--glass)",
+  panelBorder: "var(--border)",
+  panelBorderHover: "var(--border-accent)",
+  accent: T.accent,
+  accentLight: T.accentLight,
+  accentBright: T.accentLight,
+  accentDim: T.accentDim,
+  accentBord: T.accentBorder,
+  glow: T.glow,
+  gold: "#ffc857",
+  goldDim: "rgba(255,200,87,0.12)",
   danger: "#e0524c",
   success: "#4ade80",
   textMuted: "var(--text-muted)",
@@ -29,6 +32,7 @@ export function Panel({ children, active, style, glow }: { children: ReactNode; 
     <div
       style={{
         background: SW.panel,
+        backdropFilter: "blur(var(--glass-blur))",
         border: `1px solid ${active ? SW.panelBorderHover : SW.panelBorder}`,
         borderRadius: 8,
         padding: "22px 24px",
@@ -52,7 +56,7 @@ export function SectionTitle({ eyebrow, title, desc }: { eyebrow?: string; title
           {eyebrow}
         </p>
       )}
-      <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1.35rem", fontWeight: 700, color: "var(--text)", marginBottom: desc ? 8 : 0, letterSpacing: "0.01em" }}>
+      <h2 style={{ fontFamily: "var(--font-title), serif", fontSize: "1.35rem", fontWeight: 700, color: "var(--text)", marginBottom: desc ? 8 : 0, letterSpacing: "0.01em" }}>
         {title}
       </h2>
       {desc && <p style={{ fontSize: "0.86rem", color: SW.textMuted, lineHeight: 1.7, maxWidth: 640 }}>{desc}</p>}
@@ -63,9 +67,9 @@ export function SectionTitle({ eyebrow, title, desc }: { eyebrow?: string; title
 export function Badge({ children, tone = "accent" }: { children: ReactNode; tone?: "accent" | "gold" | "muted" | "success" | "danger" }) {
   const map = {
     accent: { c: SW.accentLight, b: SW.accentBord, bg: SW.accentDim },
-    gold: { c: SW.gold, b: "rgba(201,148,31,0.4)", bg: SW.goldDim },
+    gold: { c: SW.gold, b: "rgba(255,200,87,0.4)", bg: SW.goldDim },
     muted: { c: SW.textMuted, b: "var(--border)", bg: "var(--surface-2)" },
-    success: { c: SW.success, b: "rgba(74,222,128,0.35)", bg: "rgba(74,222,128,0.1)" },
+    success: { c: SW.success, b: "rgba(74,222,128,0.35)", bg: "var(--green-dim)" },
     danger: { c: SW.danger, b: "rgba(224,82,76,0.4)", bg: "rgba(224,82,76,0.1)" },
   }[tone];
   return (
@@ -101,7 +105,7 @@ export function SelectCard({ label, sublabel, selected, onClick, disabled, badge
         position: "relative",
       }}
     >
-      <span style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "0.82rem", fontWeight: 700, color: selected ? SW.accentBright : "var(--text)" }}>
+      <span style={{ fontFamily: "var(--font-title), serif", fontSize: "0.82rem", fontWeight: 700, color: selected ? SW.accentBright : "var(--text)" }}>
         {badge && <span style={{ marginRight: 5 }}>{badge}</span>}
         {label}
       </span>
@@ -117,7 +121,7 @@ export function Gauge({ label, current, max, color, compact }: { label: string; 
     <div style={{ display: "flex", flexDirection: "column", gap: 5, minWidth: compact ? 100 : 150 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
         <span style={{ fontSize: "0.64rem", fontWeight: 800, color: SW.textMuted, letterSpacing: "0.09em", textTransform: "uppercase" }}>{label}</span>
-        <span style={{ fontSize: "0.86rem", fontWeight: 800, color, fontFamily: "var(--font-cinzel), serif" }}>
+        <span style={{ fontSize: "0.86rem", fontWeight: 800, color, fontFamily: "var(--font-title), serif" }}>
           {current}<span style={{ color: SW.textSubtle, fontWeight: 400, fontSize: "0.7rem" }}>/{max}</span>
         </span>
       </div>

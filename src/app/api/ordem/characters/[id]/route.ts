@@ -10,13 +10,13 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const session = await auth();
-  if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session?.user?.id) return NextResponse.json({ error: "Sua sessão expirou. Entre de novo para continuar." }, { status: 401 });
 
   const { id } = await params;
   const character = await prisma.character.findUnique({ where: { id } });
-  if (!character) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (!character) return NextResponse.json({ error: "Não encontramos esse agente. Ele pode ter sido excluído." }, { status: 404 });
   if (character.userId !== session.user.id)
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    return NextResponse.json({ error: "Esse agente pertence a outra pessoa." }, { status: 403 });
 
   await prisma.character.delete({ where: { id } });
   return NextResponse.json({ ok: true });
@@ -27,13 +27,13 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const session = await auth();
-  if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session?.user?.id) return NextResponse.json({ error: "Sua sessão expirou. Entre de novo para continuar." }, { status: 401 });
 
   const { id } = await params;
   const character = await prisma.character.findUnique({ where: { id } });
-  if (!character) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (!character) return NextResponse.json({ error: "Não encontramos esse agente. Ele pode ter sido excluído." }, { status: 404 });
   if (!(await canEditSheet(id, character.userId, session.user.id)))
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    return NextResponse.json({ error: "Esse agente pertence a outra pessoa." }, { status: 403 });
 
   return comGuardas(async () => {
   const body = await req.json();

@@ -18,7 +18,7 @@
 }
 .dat-budget__num { display: flex; flex-direction: column; gap: 2px; }
 .dat-budget__num b {
-  font-family: var(--font-cinzel), serif; font-size: 2.6rem; font-weight: 700; line-height: 1;
+  font-family: var(--font-title), serif; font-size: 2.6rem; font-weight: 700; line-height: 1;
   color: var(--accent-light); font-variant-numeric: tabular-nums; text-shadow: 0 0 22px var(--accent-glow);
 }
 .dat-budget__num span { font-size: var(--fs-12); font-weight: 600; color: var(--text-muted); }
@@ -48,7 +48,7 @@
 }
 .dat-slot[data-on] { border-color: var(--border-accent); background: linear-gradient(180deg, var(--accent-dim), transparent), var(--surface-2); }
 .dat-slot__n {
-  align-self: center; font-family: var(--font-cinzel), serif; font-size: 2rem; font-weight: 700; line-height: 1;
+  align-self: center; font-family: var(--font-title), serif; font-size: 2rem; font-weight: 700; line-height: 1;
   color: var(--text-muted); font-variant-numeric: tabular-nums;
 }
 .dat-slot[data-on] .dat-slot__n { color: var(--accent-light); text-shadow: 0 0 16px var(--accent-glow); }
@@ -82,7 +82,7 @@
 
 .dat-attr__final { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 0 2px; }
 .dat-attr__final b {
-  font-family: var(--font-cinzel), serif; font-size: 3rem; font-weight: 700; line-height: 1;
+  font-family: var(--font-title), serif; font-size: 3rem; font-weight: 700; line-height: 1;
   color: var(--text); font-variant-numeric: tabular-nums;
 }
 .dat-attr[data-high] .dat-attr__final b { color: var(--accent-light); text-shadow: 0 0 20px var(--accent-glow); }
@@ -146,7 +146,7 @@ button.dat-skill:disabled:not([aria-pressed="true"]) { opacity: 0.45; cursor: no
 .dat-skill__name small { font-size: 0.64rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-subtle); }
 .dat-skill__attr { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.1em; color: var(--text-subtle); }
 .dat-skill__tot {
-  min-width: 36px; text-align: right; font-family: var(--font-cinzel), serif; font-size: 1.3rem; font-weight: 700;
+  min-width: 36px; text-align: right; font-family: var(--font-title), serif; font-size: 1.3rem; font-weight: 700;
   color: var(--text-muted); font-variant-numeric: tabular-nums;
 }
 .dat-skill[aria-pressed="true"] .dat-skill__tot, .dat-skill[data-locked] .dat-skill__tot { color: var(--accent-light); }
@@ -161,13 +161,13 @@ button.dat-skill:disabled:not([aria-pressed="true"]) { opacity: 0.45; cursor: no
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 50%), var(--surface);
   border: 1px solid var(--border-accent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
-.dat-sum__title { margin: 0; font-family: var(--font-cinzel), serif; font-size: 1rem; font-weight: 700; color: var(--text); }
+.dat-sum__title { margin: 0; font-family: var(--font-title), serif; font-size: 1rem; font-weight: 700; color: var(--text); }
 .dat-sum__points {
   display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: var(--r-md);
   background: var(--accent-dim); border: 1px solid var(--border-accent);
   font-size: var(--fs-13); font-weight: 600; color: var(--text-muted);
 }
-.dat-sum__points b { font-family: var(--font-cinzel), serif; font-size: 1.8rem; line-height: 1; color: var(--accent-light); font-variant-numeric: tabular-nums; }
+.dat-sum__points b { font-family: var(--font-title), serif; font-size: 1.8rem; line-height: 1; color: var(--accent-light); font-variant-numeric: tabular-nums; }
 .dat-sum__points[data-done] { background: var(--green-dim); border-color: var(--green-ring); }
 .dat-sum__points[data-done] b { color: var(--green); }
 .dat-sum__points[data-over] { background: var(--danger-dim); border-color: var(--danger-ring); }
@@ -180,7 +180,7 @@ button.dat-skill:disabled:not([aria-pressed="true"]) { opacity: 0.45; cursor: no
 .dat-sum__passive div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .dat-sum__passive strong { font-size: var(--fs-13); color: var(--text); }
 .dat-sum__passive small { font-size: var(--fs-12); color: var(--text-subtle); }
-.dat-sum__passive > span { font-family: var(--font-cinzel), serif; font-size: 1.7rem; font-weight: 700; color: var(--accent-light); font-variant-numeric: tabular-nums; }
+.dat-sum__passive > span { font-family: var(--font-title), serif; font-size: 1.7rem; font-weight: 700; color: var(--accent-light); font-variant-numeric: tabular-nums; }
 
 .dat-saves { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .dat-save {

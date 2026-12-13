@@ -8,6 +8,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useSession } from "next-auth/react";
 import { DashboardNav } from "@/components/dashboard/DashboardNav";
+import { systemVars } from "@/components/ui/systemTheme";
 import { PartyTab } from "@/components/party/PartyTab";
 import { TIER_LABEL } from "@/lib/ordem/ordemCampaignClient";
 import { useOperacao } from "@/lib/ordem/useOperacao";
@@ -28,7 +29,7 @@ const OrdemAgenda = dynamic(() => import("./OrdemAgenda").then((m) => m.OrdemAge
 const OrdemBestiary = dynamic(() => import("./OrdemBestiary").then((m) => m.OrdemBestiary));
 const OrdemGuide = dynamic(() => import("./OrdemGuide").then((m) => m.OrdemGuide));
 
-const AL = "#e8e8ef";
+const AL = "var(--accent-light)";
 
 type Tab =
   | "scenario" | "npc" | "initiative" | "sanity" | "economy"
@@ -79,7 +80,7 @@ export default function OrdemOperacaoPage({ params }: { params: Promise<{ id: st
   if (opStatus === "notfound" || !api) {
     return (
       <div style={{ minHeight: "100vh", background: "transparent", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 16 }}>
-        <p style={{ color: "var(--text-muted)", fontSize: "1rem" }}>Operação não encontrada.</p>
+        <p style={{ color: "var(--text-muted)", fontSize: "1rem" }}>Não encontramos esta operação. Ela pode ter sido excluída.</p>
         <Link href="/dashboard/ordem/mestre" style={{ color: AL, fontSize: "0.86rem", textDecoration: "none" }}>
           ← Voltar ao Painel do Mestre
         </Link>
@@ -90,7 +91,7 @@ export default function OrdemOperacaoPage({ params }: { params: Promise<{ id: st
   const c = api.campaign;
 
   return (
-    <div style={{ minHeight: "100vh", background: "transparent" }}>
+    <div style={{ ...systemVars("ordem"), minHeight: "100vh", background: "transparent" }}>
       <OrdemMasterDiceRoller />
       <DashboardNav
         userName={session?.user?.name ?? session?.user?.email ?? "Mestre"}

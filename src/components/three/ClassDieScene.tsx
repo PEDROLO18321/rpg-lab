@@ -14,7 +14,7 @@ import { makeDiceGeometry } from "./diceGeometry";
  * Importe apenas via ClassDie.tsx (dynamic, ssr off, tier-gated).
  */
 
-const GOLD = { color: "#e8b84b", emissive: "#4a3408", metalness: 0.5, roughness: 0.34 } as const;
+const GOLD = { color: "#ffcf6b", emissive: "#5a3a08", metalness: 0.5, roughness: 0.34 } as const;
 
 function OrbToDie({ sides, replay }: { sides: number; replay: string }) {
   const sphere = useRef<THREE.Mesh>(null);
@@ -76,7 +76,7 @@ export default function ClassDieScene({ sides, replay, size }: { sides: number; 
       >
         <ambientLight intensity={0.65} />
         <directionalLight position={[2.5, 4, 3]} intensity={1.3} />
-        <pointLight position={[-2, 1, 2]} intensity={0.45} color="#e8b84b" />
+        <pointLight position={[-2, 1, 2]} intensity={0.45} color="#ffcf6b" />
         <OrbToDie sides={sides} replay={replay} />
       </Canvas>
     </div>

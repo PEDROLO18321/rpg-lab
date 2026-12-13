@@ -39,7 +39,7 @@ export function AutoGenerateForm({ onBack }: Props) {
         body: JSON.stringify(build),
       });
       const createJson = await createRes.json();
-      if (!createRes.ok) throw new Error(createJson.error ?? "Erro ao gerar agente");
+      if (!createRes.ok) throw new Error(createJson.error ?? "Não deu para gerar o agente agora. Confira sua conexão e tente de novo.");
       const id: string = createJson.id;
 
       if (nex > 5) {
@@ -69,7 +69,7 @@ export function AutoGenerateForm({ onBack }: Props) {
           });
           if (!patchRes.ok) {
             const j = await patchRes.json().catch(() => ({}));
-            throw new Error(j.error ?? `Erro ao subir para NEX ${result.next.nex}%`);
+            throw new Error(j.error ?? `Não deu para subir o agente até NEX ${result.next.nex}%. Tente de novo.`);
           }
           snapshot = result.next;
         }
@@ -78,7 +78,7 @@ export function AutoGenerateForm({ onBack }: Props) {
       await shown;
       router.push(`/dashboard/ordem/${id}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Erro ao gerar agente");
+      setError(err instanceof Error ? err.message : "Não deu para gerar o agente agora. Confira sua conexão e tente de novo.");
       setLoading(false);
     }
   }
@@ -98,7 +98,7 @@ export function AutoGenerateForm({ onBack }: Props) {
       onGenerate={generate}
     >
       <div className="gen__field">
-        <Field label="NEX" className="gen__label"><select
+        <Field label={<>NEX <small>· Nível de Exposição Paranormal</small></>} className="gen__label"><select
           className="ui-input"
           value={nex}
           onChange={(e) => setNex(Number(e.target.value))}

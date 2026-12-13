@@ -106,7 +106,7 @@ export function CyberpunkMasterDiceRoller() {
                 {DICE.map((d) => (
                   <button
                     key={d} onClick={() => setDie(d)} aria-pressed={die === d}
-                    style={{ minWidth: 36, minHeight: 32, borderRadius: "var(--radius)", background: die === d ? CP.accentDim : "var(--surface-2)", border: `1px solid ${die === d ? CP.accent : "var(--border)"}`, color: die === d ? CP.accentLight : "var(--text-muted)", cursor: "pointer", fontSize: "0.68rem", fontWeight: 800, fontFamily: "var(--font-cinzel), serif" }}
+                    style={{ minWidth: 36, minHeight: 32, borderRadius: "var(--radius)", background: die === d ? CP.accentDim : "var(--surface-2)", border: `1px solid ${die === d ? CP.accent : "var(--border)"}`, color: die === d ? CP.accentLight : "var(--text-muted)", cursor: "pointer", fontSize: "0.68rem", fontWeight: 800, fontFamily: "var(--font-title), serif" }}
                   >
                     {d === 100 ? "d%" : `d${d}`}
                   </button>
@@ -129,7 +129,7 @@ export function CyberpunkMasterDiceRoller() {
 
           <button
             onClick={doRoll}
-            style={{ width: "100%", padding: 10, minHeight: 40, borderRadius: "var(--radius-lg)", background: `linear-gradient(135deg, ${CP.accentLight} 0%, ${CP.accent} 100%)`, color: "#0b0614", border: "none", cursor: "pointer", fontFamily: "var(--font-cinzel), serif", fontSize: "0.86rem", fontWeight: 900, letterSpacing: "0.05em", boxShadow: `0 0 16px ${CP.glow}`, marginBottom: 12 }}
+            style={{ width: "100%", padding: 10, minHeight: 40, borderRadius: "var(--radius-lg)", background: `linear-gradient(135deg, ${CP.accentLight} 0%, ${CP.accent} 100%)`, color: "#0b0614", border: "none", cursor: "pointer", fontFamily: "var(--font-title), serif", fontSize: "0.86rem", fontWeight: 900, letterSpacing: "0.05em", boxShadow: `0 0 16px ${CP.glow}`, marginBottom: 12 }}
           >
             {mode === "test" ? "Rolar teste" : `Rolar ${count}d${die === 100 ? "%" : die}`}
           </button>
@@ -137,7 +137,7 @@ export function CyberpunkMasterDiceRoller() {
           <div style={{ minHeight: 96, padding: 14, background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)", textAlign: "center" }}>
             {last ? (
               <>
-                <p key={last.id} style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "2.6rem", fontWeight: 900, color, lineHeight: 1 }}>{last.total}</p>
+                <p key={last.id} style={{ fontFamily: "var(--font-title), serif", fontSize: "2.6rem", fontWeight: 900, color, lineHeight: 1 }}>{last.total}</p>
                 <p style={{ fontSize: "0.7rem", color: "var(--text-muted)", marginTop: 4 }}>{last.line}</p>
                 {last.badge && <span style={{ display: "inline-block", marginTop: 6, fontSize: "0.64rem", fontWeight: 800, letterSpacing: "0.08em", color, border: `1px solid ${color}`, borderRadius: "var(--radius-xs)", padding: "2px 8px" }}>{last.badge}</span>}
               </>
@@ -151,7 +151,7 @@ export function CyberpunkMasterDiceRoller() {
       <button
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? "Fechar dados" : "Abrir dados"} aria-expanded={open} title="Dados do Mestre"
-        style={{ width: 44, height: 96, borderRadius: "0 var(--radius-xl) var(--radius-xl) 0", background: open ? CP.accent : CP.accentDim, color: open ? "#0b0614" : CP.accentLight, border: `1px solid ${CP.accentBord}`, borderLeft: "none", cursor: "pointer", boxShadow: `0 0 18px ${CP.glow}`, fontFamily: "var(--font-cinzel), serif", fontWeight: 900, writingMode: "vertical-rl", textOrientation: "mixed", letterSpacing: "0.08em", fontSize: "0.68rem" }}
+        style={{ width: 44, height: 96, borderRadius: "0 var(--radius-xl) var(--radius-xl) 0", background: open ? CP.accent : CP.accentDim, color: open ? "#0b0614" : CP.accentLight, border: `1px solid ${CP.accentBord}`, borderLeft: "none", cursor: "pointer", boxShadow: `0 0 18px ${CP.glow}`, fontFamily: "var(--font-title), serif", fontWeight: 900, writingMode: "vertical-rl", textOrientation: "mixed", letterSpacing: "0.08em", fontSize: "0.68rem" }}
       >
         Dados
       </button>

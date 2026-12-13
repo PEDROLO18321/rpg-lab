@@ -28,7 +28,7 @@ export function CyberpunkGuide() {
         const isOpen = open === r.title;
         return (
           <div key={r.title} style={{ background: CP.panel, border: `1px solid ${isOpen ? CP.accentBord : CP.panelBorder}`, borderRadius: "var(--radius-xl)" }}>
-            <button type="button" onClick={() => setOpen(isOpen ? null : r.title)} aria-expanded={isOpen} style={{ width: "100%", minHeight: 44, display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 18px", background: "none", border: "none", cursor: "pointer", color: "var(--text)", fontFamily: "var(--font-cinzel), serif", fontWeight: 700, fontSize: "0.92rem", textAlign: "left" }}>
+            <button type="button" onClick={() => setOpen(isOpen ? null : r.title)} aria-expanded={isOpen} style={{ width: "100%", minHeight: 44, display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 18px", background: "none", border: "none", cursor: "pointer", color: "var(--text)", fontFamily: "var(--font-title), serif", fontWeight: 700, fontSize: "0.92rem", textAlign: "left" }}>
               {r.title}<span aria-hidden style={{ transform: isOpen ? "rotate(180deg)" : "none" }}>▾</span>
             </button>
             {isOpen && <ul style={{ margin: 0, padding: "0 18px 16px 34px", fontSize: "0.82rem", color: "var(--text-muted)", lineHeight: 1.7 }}>{r.lines.map((l) => <li key={l}>{l}</li>)}</ul>}
@@ -37,14 +37,14 @@ export function CyberpunkGuide() {
       })}
 
       <div style={{ background: CP.panel, border: `1px solid ${CP.panelBorder}`, borderRadius: "var(--radius-xl)", padding: "14px 18px" }}>
-        <p style={{ fontFamily: "var(--font-cinzel), serif", fontWeight: 700, marginBottom: 8 }}>Dificuldades (DV)</p>
+        <p style={{ fontFamily: "var(--font-title), serif", fontWeight: 700, marginBottom: 8 }}>Dificuldades (DV)</p>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
           {DV_TABLE.map(([n, v]) => <span key={n} style={{ padding: "4px 10px", background: CP.accentDim, border: `1px solid ${CP.accentBord}`, borderRadius: "var(--radius-full)", fontSize: "0.78rem" }}>{n} <b style={{ color: CP.accentLight }}>{v}</b></span>)}
         </div>
       </div>
 
       <div style={{ background: CP.panel, border: `1px solid ${CP.panelBorder}`, borderRadius: "var(--radius-xl)", padding: "14px 18px" }}>
-        <p style={{ fontFamily: "var(--font-cinzel), serif", fontWeight: 700, marginBottom: 8 }}>DV de tiro por distância (m)</p>
+        <p style={{ fontFamily: "var(--font-title), serif", fontWeight: 700, marginBottom: 8 }}>DV de tiro por distância (m)</p>
         <div style={{ overflowX: "auto" }}>
           <table style={{ borderCollapse: "collapse", fontSize: "0.76rem", width: "100%" }}>
             <thead>

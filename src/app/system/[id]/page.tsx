@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import type { PlaySystem } from "@/components/play/theme";
+import { PLAY_THEME, type PlaySystem } from "@/components/play/theme";
 import { Button } from "@/components/ui/Button";
 import { PublicBar } from "@/components/ui/PublicBar";
 import { GuideBackdrop } from "@/components/three/GuideBackdrop";
@@ -39,8 +39,8 @@ const SYSTEMS: Record<string, SystemData> = {
   dnd: {
     name: "5ª Edição (SRD)",
     tagline: "Fantasia heroica com as regras abertas do SRD 5.1, compatível com a 5ª edição",
-    orbColor: "rgba(201,148,31,0.22)",
-    accentColor: "#c9941f",
+    orbColor: "rgba(245,165,36,0.22)",
+    accentColor: "#f5a524",
     ctaHref: "/dashboard/dnd",
     lore: "Em terras onde dragões voam sobre montanhas nevadas e magos travam batalhas cósmicas, heróis comuns forjam lendas com aço, magia e coragem.",
     wiki: {
@@ -417,33 +417,18 @@ export default async function SystemPage({
 
 function WikiPage({ id, sys }: { id: PlaySystem; sys: SystemData }) {
   const w = sys.wiki!;
-  const accent = sys.accentColor;
+  // Fonte única de cor do sistema: o tema muda e o guia acompanha.
+  const accent = PLAY_THEME[id].accent;
+  const orb = PLAY_THEME[id].glow;
 
   return (
-    <div style={{ ...systemVars(id), minHeight: "100vh", background: "var(--bg)", position: "relative", overflow: "hidden" }}>
+    <div style={{ ...systemVars(id), minHeight: "100vh", position: "relative", overflow: "hidden" }}>
 
-      {/* Orbs */}
+      {/* Holofote na cor do sistema; aurora, estrelas e grade vêm do fundo global. */}
       <div aria-hidden style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 0 }}>
-        <div style={{
-          position: "absolute", width: "55%", height: "55%", top: "-5%", left: "-8%",
-          borderRadius: "50%",
-          background: `radial-gradient(ellipse, ${sys.orbColor} 0%, transparent 70%)`,
-          animation: "orb-a 22s ease-in-out infinite",
-        }} />
-        <div style={{
-          position: "absolute", width: "45%", height: "45%", top: "30%", right: "-10%",
-          borderRadius: "50%",
-          background: `radial-gradient(ellipse, ${sys.orbColor} 0%, transparent 65%)`,
-          animation: "orb-b 28s ease-in-out infinite",
-        }} />
+        <div style={{ position: "absolute", width: "60%", height: "60%", top: "-10%", left: "-10%", borderRadius: "50%", background: `radial-gradient(ellipse, ${orb} 0%, transparent 70%)`, animation: "orb-a 22s ease-in-out infinite" }} />
+        <div style={{ position: "absolute", width: "45%", height: "45%", top: "35%", right: "-12%", borderRadius: "50%", background: `radial-gradient(ellipse, ${orb} 0%, transparent 65%)`, opacity: 0.7, animation: "orb-b 28s ease-in-out infinite" }} />
       </div>
-
-      {/* Grid overlay */}
-      <div aria-hidden style={{
-        position: "fixed", inset: 0, pointerEvents: "none", zIndex: 0, opacity: 0.014,
-        backgroundImage: "linear-gradient(rgba(255,255,255,1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,1) 1px,transparent 1px)",
-        backgroundSize: "72px 72px",
-      }} />
 
       <GuideBackdrop system={id} />
 
@@ -456,22 +441,23 @@ function WikiPage({ id, sys }: { id: PlaySystem; sys: SystemData }) {
       <header style={{
         position: "relative", zIndex: 1,
         padding: "72px 28px",
-        borderBottom: `1px solid ${accent}22`,
+        borderBottom: `1px solid ${accent}33`,
       }}>
         <div className="syshero">
           <div className="syshero__text">
             <span className="ui-badge ui-badge--accent">Guia do sistema</span>
 
             <h1 style={{
-              fontFamily: "var(--font-cinzel), serif",
-              fontSize: "clamp(2.2rem, 6vw, 3.8rem)",
-              fontWeight: 700, color: "var(--text)", lineHeight: 1.08, margin: 0,
-              overflowWrap: "anywhere",
+              fontFamily: "var(--font-title), serif",
+              fontSize: "clamp(1.7rem, 5vw, 3.2rem)",
+              fontWeight: 800, color: "var(--text)", lineHeight: 1.1, margin: 0,
+              overflowWrap: "anywhere", letterSpacing: "-0.01em",
+              textShadow: `0 4px 40px ${orb}`,
             }}>
               {sys.name}
             </h1>
 
-            <p style={{ fontSize: "var(--fs-18)", color: "var(--accent-light)", margin: 0 }}>
+            <p style={{ fontSize: "var(--fs-18)", color: "var(--accent-light)", fontWeight: 600, margin: 0 }}>
               {sys.tagline}
             </p>
 
@@ -485,7 +471,7 @@ function WikiPage({ id, sys }: { id: PlaySystem; sys: SystemData }) {
             </div>
           </div>
 
-          <div className="syshero__art" style={{ boxShadow: `0 24px 80px ${sys.orbColor}` }}>
+          <div className="syshero__art" style={{ boxShadow: `0 24px 80px ${orb}, 0 0 0 1px ${accent}55` }}>
             <Image src={SYSTEM_ART[id]} alt={`Arte do sistema ${sys.name}`} fill priority sizes="(max-width: 900px) 280px, 400px" style={{ objectFit: "cover" }} />
           </div>
         </div>
@@ -498,10 +484,10 @@ function WikiPage({ id, sys }: { id: PlaySystem; sys: SystemData }) {
         <div className="sys-sidebar-grid" style={{ display: "grid", gridTemplateColumns: "1fr 260px", gap: 48, alignItems: "start", marginBottom: 56 }}>
           <article>
             <h2 style={{
-              fontFamily: "var(--font-cinzel), serif",
-              fontSize: "var(--fs-22)", fontWeight: 700, color: "var(--text)",
+              fontFamily: "var(--font-title), serif",
+              fontSize: "var(--fs-18)", fontWeight: 700, color: "var(--text)",
               marginBottom: 20, paddingBottom: 12,
-              borderBottom: `1px solid ${accent}33`,
+              borderBottom: `1px solid ${accent}55`,
             }}>
               {w.sections[0].title}
             </h2>
@@ -513,7 +499,7 @@ function WikiPage({ id, sys }: { id: PlaySystem; sys: SystemData }) {
             {w.sections[0].highlight && (
               <blockquote style={{
                 margin: "24px 0 0", padding: "14px 20px",
-                borderLeft: `3px solid ${accent}`, background: `${accent}0d`,
+                borderLeft: `3px solid ${accent}`, background: `${accent}14`,
                 borderRadius: "0 var(--radius) var(--radius) 0",
                 fontSize: "0.88rem", color: "var(--text-muted)", fontStyle: "italic", lineHeight: 1.75,
               }}>
@@ -524,7 +510,7 @@ function WikiPage({ id, sys }: { id: PlaySystem; sys: SystemData }) {
 
           {/* Sidebar */}
           <aside className="sys-sidebar-aside" style={{ position: "sticky", top: 100 }}>
-            <div style={{ background: "var(--surface)", border: `1px solid ${accent}33`, borderRadius: "var(--radius-lg)", overflow: "hidden" }}>
+            <div style={{ background: "var(--glass-strong)", backdropFilter: "blur(var(--glass-blur))", WebkitBackdropFilter: "blur(var(--glass-blur))", border: `1px solid ${accent}55`, borderRadius: "var(--radius-lg)", overflow: "hidden", boxShadow: `0 20px 50px -24px ${orb}` }}>
               <div style={{ padding: "12px 18px", background: `${accent}18`, borderBottom: `1px solid ${accent}22` }}>
                 <span style={{ fontSize: "0.72rem", fontWeight: 700, color: accent, letterSpacing: "0.08em", textTransform: "uppercase" }}>
                   Ficha rápida
@@ -548,7 +534,7 @@ function WikiPage({ id, sys }: { id: PlaySystem; sys: SystemData }) {
               marginTop: 16, padding: "10px 18px",
               fontSize: "0.82rem", fontWeight: 600, color: "var(--text-muted)",
               textDecoration: "none",
-              border: "1px solid var(--border)", borderRadius: "var(--radius)", background: "var(--surface)",
+              border: "1px solid var(--border-hover)", borderRadius: "var(--radius)", background: "var(--glass)",
             }}>
               Ver todos os sistemas
             </Link>
@@ -560,10 +546,10 @@ function WikiPage({ id, sys }: { id: PlaySystem; sys: SystemData }) {
           {w.sections.slice(1).map((sec) => (
             <article key={sec.title}>
               <h2 style={{
-                fontFamily: "var(--font-cinzel), serif",
-                fontSize: "var(--fs-22)", fontWeight: 700, color: "var(--text)",
+                fontFamily: "var(--font-title), serif",
+                fontSize: "var(--fs-18)", fontWeight: 700, color: "var(--text)",
                 marginBottom: 20, paddingBottom: 12,
-                borderBottom: `1px solid ${accent}33`,
+                borderBottom: `1px solid ${accent}55`,
               }}>
                 {sec.title}
               </h2>
@@ -575,7 +561,7 @@ function WikiPage({ id, sys }: { id: PlaySystem; sys: SystemData }) {
               {sec.highlight && (
                 <blockquote style={{
                   margin: "24px 0 0", padding: "14px 20px",
-                  borderLeft: `3px solid ${accent}`, background: `${accent}0d`,
+                  borderLeft: `3px solid ${accent}`, background: `${accent}14`,
                   borderRadius: "0 var(--radius) var(--radius) 0",
                   fontSize: "0.88rem", color: "var(--text-muted)", fontStyle: "italic", lineHeight: 1.75,
                 }}>
@@ -593,7 +579,8 @@ function WikiPage({ id, sys }: { id: PlaySystem; sys: SystemData }) {
           {/* CTA */}
           <div style={{
             marginTop: 8, padding: "32px 28px",
-            background: `${accent}0d`, border: `1px solid ${accent}33`,
+            background: `radial-gradient(ellipse 80% 120% at 50% 0%, ${orb}, transparent 70%), var(--glass-strong)`, border: `1px solid ${accent}55`,
+            boxShadow: `0 30px 80px -30px ${orb}`,
             borderRadius: "var(--radius-xl)", textAlign: "center",
             display: "flex", flexDirection: "column", alignItems: "center", gap: 16,
           }}>
@@ -620,7 +607,7 @@ function PlaceholderPage({ sys }: { sys: SystemData }) {
   const accent = sys.accentColor;
   return (
     <div style={{
-      minHeight: "100vh", background: "var(--bg)", position: "relative",
+      minHeight: "100vh", position: "relative",
       overflow: "hidden", display: "flex", flexDirection: "column",
       alignItems: "center", justifyContent: "center", padding: "80px 28px",
     }}>
@@ -647,7 +634,7 @@ function PlaceholderPage({ sys }: { sys: SystemData }) {
           <span style={{ fontSize:"0.7rem", fontWeight:700, color:accent, letterSpacing:"0.1em", textTransform:"uppercase" }}>Em breve</span>
         </div>
 
-        <h1 style={{ fontFamily:"var(--font-cinzel), serif", fontSize:"clamp(2rem, 5vw, 3.2rem)", fontWeight:700, color:"var(--text)", lineHeight:1.1, margin:0 }}>
+        <h1 style={{ fontFamily:"var(--font-title), serif", fontSize:"clamp(2rem, 5vw, 3.2rem)", fontWeight:700, color:"var(--text)", lineHeight:1.1, margin:0 }}>
           {sys.name}
         </h1>
 
@@ -661,7 +648,7 @@ function PlaceholderPage({ sys }: { sys: SystemData }) {
           Suporte completo chegando em breve. Fique de olho nas atualizações.
         </p>
 
-        <Link href="/dashboard" style={{ marginTop:8, padding:"11px 28px", fontSize:"0.9rem", fontWeight:600, color:"#06090f", background:`linear-gradient(135deg, ${accent}ee 0%, ${accent} 100%)`, textDecoration:"none", borderRadius:"var(--radius)", display:"inline-block" }}>
+        <Link href="/dashboard" style={{ marginTop:8, padding:"11px 28px", fontSize:"0.9rem", fontWeight:600, color:"#0b0620", background:`linear-gradient(135deg, ${accent}ee 0%, ${accent} 100%)`, textDecoration:"none", borderRadius:"var(--radius)", display:"inline-block" }}>
           Ver sistemas disponíveis
         </Link>
       </div>

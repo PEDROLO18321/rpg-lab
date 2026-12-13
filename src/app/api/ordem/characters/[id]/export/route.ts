@@ -7,14 +7,14 @@ export const FORMAT = "rpglab.ordem.v1";
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const session = await auth();
-  if (!session?.user?.id) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!session?.user?.id) return NextResponse.json({ error: "Sua sessão expirou. Entre de novo para continuar." }, { status: 401 });
 
   const { id } = await params;
   const character = await prisma.character.findFirst({
     where: { id, userId: session.user.id },
     include: { ordemSheet: true },
   });
-  if (!character || !character.ordemSheet) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (!character || !character.ordemSheet) return NextResponse.json({ error: "Não encontramos esse agente. Ele pode ter sido excluído." }, { status: 404 });
 
   const s = character.ordemSheet;
   const envelope = makeEnvelope(

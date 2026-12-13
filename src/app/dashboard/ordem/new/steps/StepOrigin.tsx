@@ -152,7 +152,7 @@ export function StepOrigin({ data, onChange }: Props) {
                           <span className="wz-choice__title">{pp.name}</span>
                           <span className="os-pp__el">
                             {pp.element}
-                            {pp.prerequisite ? ` · req. ${pp.prerequisite}` : ""}
+                            {pp.prerequisite ? ` · requer ${pp.prerequisite}` : ""}
                           </span>
                           <span className="wz-choice__desc">{pp.description}</span>
                           <span className="os-pp__aff"><strong>Afinidade:</strong> {pp.affinity}</span>

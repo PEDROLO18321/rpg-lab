@@ -9,7 +9,7 @@
 .mapas__art--free svg { z-index: 1; width: 56px; height: 56px; padding: 12px; background: var(--surface); border: 1px solid var(--border-accent); border-radius: var(--r-md); }
 .mapas__text { display: flex; flex-direction: column; gap: 2px; padding: 0 var(--sp-4) var(--sp-4); font-size: var(--fs-14); color: var(--text-muted); }
 .mapas__text small { font-size: var(--fs-13); color: var(--accent-light); }
-.mapas__text b { font-family: var(--font-cinzel), serif; font-size: var(--fs-22); line-height: var(--lh-title); overflow-wrap: anywhere; color: var(--text); }
+.mapas__text b { font-family: var(--font-title), serif; font-size: var(--fs-22); line-height: var(--lh-title); overflow-wrap: anywhere; color: var(--text); }
 .mapas__hint { margin-top: var(--sp-6); font-size: var(--fs-14); color: var(--text-muted); }
 .mapas__hint a { color: var(--accent-light); }
 

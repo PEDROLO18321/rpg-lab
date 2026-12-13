@@ -144,7 +144,7 @@ export function SpellbookPanel({
       {/* Aviso do Mestre */}
       {addStage === "warn" && (
         <div style={{
-          background: "rgba(201,148,31,0.08)", border: "1px solid var(--border-accent)",
+          background: "var(--accent-dim)", border: "1px solid var(--border-accent)",
           borderRadius: "var(--radius-lg)", padding: "12px 14px", marginBottom: 10,
           display: "flex", flexDirection: "column", gap: 10,
         }}>

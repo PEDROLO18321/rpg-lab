@@ -57,7 +57,7 @@ export function StepBackground({ data, onChange }: Props) {
       <Intro
         kicker="Dossiê do agente · Conceito"
         title={<>Conceito do <em>Agente</em></>}
-        text="Campos opcionais — quanto mais detalhes, mais vivo o personagem. Podem ser editados depois na ficha."
+        text="Conte quem é o seu agente. Todos os campos são opcionais e dá para editar depois na ficha."
       />
 
       <CodexSection

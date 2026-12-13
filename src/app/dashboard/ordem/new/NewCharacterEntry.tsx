@@ -11,8 +11,8 @@ const MODES = [
   {
     id: "manual" as const,
     label: "Deixe-me Criar",
-    subtitle: "Fluxo Completo",
-    desc: "Construa seu agente do zero, com acesso total a todas as etapas: atributos, origem, classe, perícias, equipamento e conceito.",
+    subtitle: "Passo a Passo",
+    desc: "Monte seu agente do zero, etapa por etapa: atributos, origem, classe, perícias, equipamento e conceito.",
     cta: "Começar do Zero",
     icon: (
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
@@ -25,7 +25,7 @@ const MODES = [
     id: "auto" as const,
     label: "Crie Para Mim",
     subtitle: "Geração Automática",
-    desc: "Escolha o NEX e (opcionalmente) o nome e a classe — o sistema gera um agente completo e válido, já progredido, seguindo as regras de Ordem Paranormal.",
+    desc: "Escolha o NEX (Nível de Exposição Paranormal) e, se quiser, o nome e a classe. Montamos um agente completo, pronto para jogar, seguindo as regras de Ordem Paranormal.",
     cta: "Gerar Automaticamente",
     icon: (
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
@@ -37,9 +37,9 @@ const MODES = [
   },
   {
     id: "import" as const,
-    label: "Importar JSON",
-    subtitle: "Trazer de Fora",
-    desc: "Já tem uma ficha de Ordem Paranormal exportada deste site em outro lugar? Envie o arquivo .json e importe o agente completo.",
+    label: "Importar Ficha",
+    subtitle: "Trazer Ficha Salva",
+    desc: "Já exportou uma ficha de Ordem Paranormal daqui? Escolha o arquivo .json que você salvou e o agente volta completo.",
     cta: "Escolher Arquivo",
     icon: (
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">

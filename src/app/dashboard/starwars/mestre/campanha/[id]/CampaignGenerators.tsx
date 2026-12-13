@@ -69,14 +69,14 @@ export function CampaignGenerators({ api }: { api: StarWarsApi }) {
 
   const card: React.CSSProperties = { background: SW.panel, border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-xl)", padding: "18px 20px", boxShadow: `0 0 24px ${SW.glow}, inset 0 1px 0 rgba(255,255,255,0.03)` };
   const genBtn: React.CSSProperties = { padding: "8px 16px", background: ACCENT_DIM, color: ACCENT_LIGHT, border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius)", fontSize: "0.82rem", fontWeight: 700, cursor: "pointer" };
-  const title: React.CSSProperties = { fontFamily: "var(--font-cinzel), serif", fontSize: "0.92rem", fontWeight: 700, color: "var(--text)", marginBottom: 12 };
+  const title: React.CSSProperties = { fontFamily: "var(--font-title), serif", fontSize: "0.92rem", fontWeight: 700, color: "var(--text)", marginBottom: 12 };
   const rerollBtn: React.CSSProperties = { padding: "5px 10px", background: "var(--surface-2)", color: ACCENT_LIGHT, border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius)", fontSize: "0.72rem", fontWeight: 700, cursor: "pointer", flexShrink: 0 };
 
   const hasAny = STEPS.some((s) => !!npc[s.key]);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-      <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}><span style={{ color: ACCENT_LIGHT }}><Icon name="dice" size={16} /></span> Geradores Aleatórios</h2>
+      <h2 style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}><span style={{ color: ACCENT_LIGHT }}><Icon name="dice" size={16} /></span> Geradores Aleatórios</h2>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 14 }}>
         <div style={card}>
           <p style={title}>NPC Passo a Passo</p>
@@ -91,10 +91,10 @@ export function CampaignGenerators({ api }: { api: StarWarsApi }) {
             ))}
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <button onClick={saveNpc} disabled={!npc.name?.trim()} style={{ ...genBtn, background: npc.name?.trim() ? `linear-gradient(135deg, ${ACCENT_LIGHT} 0%, ${ACCENT} 100%)` : "var(--surface-2)", color: npc.name?.trim() ? "#06090f" : "var(--text-subtle)", border: npc.name?.trim() ? "none" : `1px solid ${ACCENT_BORD}`, cursor: npc.name?.trim() ? "pointer" : "not-allowed" }}>+ Concluir e Salvar em NPCs</button>
+            <button onClick={saveNpc} disabled={!npc.name?.trim()} style={{ ...genBtn, background: npc.name?.trim() ? `linear-gradient(135deg, ${ACCENT_LIGHT} 0%, ${ACCENT} 100%)` : "var(--surface-2)", color: npc.name?.trim() ? "var(--on-accent)" : "var(--text-subtle)", border: npc.name?.trim() ? "none" : `1px solid ${ACCENT_BORD}`, cursor: npc.name?.trim() ? "pointer" : "not-allowed" }}>+ Concluir e Salvar em NPCs</button>
             {hasAny && <button onClick={resetNpc} style={{ ...genBtn, background: "transparent", color: "var(--text-muted)", border: "1px solid var(--border)" }}>Reiniciar</button>}
           </div>
-          {saveMsg && <p style={{ fontSize: "0.76rem", color: "#4ade80", marginTop: 8 }}>{saveMsg}</p>}
+          {saveMsg && <p style={{ fontSize: "0.76rem", color: "var(--green)", marginTop: 8 }}>{saveMsg}</p>}
         </div>
 
         <div style={card}>

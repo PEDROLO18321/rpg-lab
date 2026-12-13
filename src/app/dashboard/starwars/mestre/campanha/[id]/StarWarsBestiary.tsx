@@ -159,13 +159,13 @@ export function StarWarsBestiary({ api }: Props) {
                 </button>
                 <button onClick={(e) => { e.stopPropagation(); setAddTarget(addTarget === c.id ? null : c.id); setAddInit(""); }}
                   title="Adicionar à Iniciativa"
-                  style={{ margin: "0 12px", padding: "6px 12px", background: addTarget === c.id ? "rgba(59,130,196,0.22)" : ACCENT_DIM, color: ACCENT_LIGHT, border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius)", fontSize: "0.7rem", fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0 }}>
+                  style={{ margin: "0 12px", padding: "6px 12px", background: addTarget === c.id ? "color-mix(in srgb, var(--accent) 22%, transparent)" : ACCENT_DIM, color: ACCENT_LIGHT, border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius)", fontSize: "0.7rem", fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0 }}>
                   Iniciativa
                 </button>
               </div>
 
               {addTarget === c.id && (
-                <div style={{ padding: "12px 20px", borderTop: `1px solid ${ACCENT_BORD}`, background: "rgba(59,130,196,0.06)", display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                <div style={{ padding: "12px 20px", borderTop: `1px solid ${ACCENT_BORD}`, background: "color-mix(in srgb, var(--accent) 6%, transparent)", display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
                   <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", flexShrink: 0 }}>
                     Iniciativa <span style={{ color: "var(--text-subtle)" }}>(vazio = {attrMod(c.initiative)} + d20)</span>
                   </p>

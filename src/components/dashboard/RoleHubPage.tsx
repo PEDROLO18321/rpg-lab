@@ -40,12 +40,13 @@ export function RoleHubPage({ system, userName, systemName, eyebrow, title, subt
         <PageHeader align="center" eyebrow={eyebrow} title={title} subtitle={subtitle} />
 
         <div className="role-grid">
-          {roles.map((role) => (
-            <Card key={role.href} variant="interactive" padding="none">
+          {roles.map((role, i) => (
+            <Card key={role.href} variant="interactive" padding="none" className="role-portal" style={{ animationDelay: `${i * 90}ms` }}>
               <Link href={role.href} className="role-card">
                 <span className="role-card__art" aria-hidden>
                   <Image src={SYSTEM_ART[system]} alt="" fill sizes="380px" className="role-card__img" />
                 </span>
+                <span className="role-card__num" aria-hidden>{String(i + 1).padStart(2, "0")}</span>
                 <span className="role-card__icon"><Icon name={role.icon} size={28} /></span>
                 <p className="ui-eyebrow" style={{ marginBottom: 6 }}>{role.subtitle}</p>
                 <h2 className="role-card__title">{role.label}</h2>

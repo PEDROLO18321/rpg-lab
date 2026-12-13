@@ -4,10 +4,10 @@ import { useRef, useState } from "react";
 import "../ordem-responsive.css";
 import { rollDie } from "@/components/dice/DieSvg";
 
-const A = "#ffffff";
-const AL = "#e8e8ef";
-const AD = "rgba(255,255,255,0.1)";
-const AB = "rgba(255,255,255,0.28)";
+const A = "var(--accent)";
+const AL = "var(--accent-light)";
+const AD = "var(--accent-dim)";
+const AB = "var(--border-accent)";
 
 const DICE_TYPES = [4, 6, 8, 10, 12, 20, 100] as const;
 type DiceType = typeof DICE_TYPES[number];
@@ -111,7 +111,7 @@ export function OrdemMasterDiceRoller() {
             </p>
             <button
               onClick={() => setOpen(false)}
-              aria-label="Fechar"
+              aria-label="Fechar painel de dados"
               style={{ background: "transparent", border: "none", color: "var(--text-subtle)", cursor: "pointer", fontSize: "1rem", lineHeight: 1 }}
             >
               ×
@@ -124,7 +124,7 @@ export function OrdemMasterDiceRoller() {
               <button
                 key={die}
                 onClick={() => setSelectedDie(die)}
-                title={`d${die}`}
+                title={die === 100 ? "Escolher d100 (percentual)" : `Escolher d${die}`}
                 style={{
                   height: 32,
                   borderRadius: "var(--radius)",
@@ -134,7 +134,7 @@ export function OrdemMasterDiceRoller() {
                   cursor: "pointer",
                   fontSize: "0.56rem",
                   fontWeight: 800,
-                  fontFamily: "var(--font-cinzel), serif",
+                  fontFamily: "var(--font-title), serif",
                   padding: 0,
                 }}
               >
@@ -146,7 +146,7 @@ export function OrdemMasterDiceRoller() {
           {/* Quantity + modifier */}
           <div className="op-dice-mod-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 10 }}>
             <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: "0.68rem", color: "var(--text-muted)" }}>
-              {selectedDie === 20 ? "Qtd (pega maior)" : "Qtd"}
+              {selectedDie === 20 ? "Quantidade de dados (vale o maior)" : "Quantidade de dados"}
               <select
                 value={diceCount}
                 onChange={(e) => setDiceCount(Number(e.target.value))}
@@ -156,7 +156,7 @@ export function OrdemMasterDiceRoller() {
               </select>
             </label>
             <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: "0.68rem", color: "var(--text-muted)" }}>
-              Bônus
+              Bônus (soma ao resultado)
               <input
                 type="number"
                 value={diceModifier}
@@ -169,7 +169,7 @@ export function OrdemMasterDiceRoller() {
           {/* DT (success check for d20) */}
           {selectedDie === 20 && (
             <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: "0.68rem", color: "var(--text-muted)", marginBottom: 12 }}>
-              DT do Teste (opcional)
+              DT: dificuldade do teste (opcional)
               <input
                 type="number"
                 min={1}
@@ -194,10 +194,10 @@ export function OrdemMasterDiceRoller() {
               padding: "10px",
               borderRadius: "var(--radius-lg)",
               background: `linear-gradient(135deg, ${A} 0%, #b9b9c6 100%)`,
-              color: "#06090f",
+              color: "var(--on-accent)",
               border: "none",
               cursor: "pointer",
-              fontFamily: "var(--font-cinzel), serif",
+              fontFamily: "var(--font-title), serif",
               fontSize: "0.86rem",
               fontWeight: 900,
               letterSpacing: "0.05em",
@@ -212,7 +212,7 @@ export function OrdemMasterDiceRoller() {
           <div style={{ minHeight: 96, padding: "14px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)", textAlign: "center" }}>
             {lastRoll ? (
               <>
-                <p key={lastRoll.id} style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "2.6rem", fontWeight: 900, color: resultColor, lineHeight: 1 }}>
+                <p key={lastRoll.id} style={{ fontFamily: "var(--font-title), serif", fontSize: "2.6rem", fontWeight: 900, color: resultColor, lineHeight: 1 }}>
                   {lastRoll.total}
                 </p>
                 {lastRoll.count > 1 && (
@@ -233,7 +233,7 @@ export function OrdemMasterDiceRoller() {
                     fontWeight: 800,
                     letterSpacing: "0.08em",
                     color: resultColor,
-                    background: lastRoll.isSuccess ? "rgba(74,222,128,0.1)" : "rgba(248,113,113,0.1)",
+                    background: lastRoll.isSuccess ? "var(--green-dim)" : "rgba(248,113,113,0.1)",
                     border: `1px solid ${lastRoll.isSuccess ? "rgba(74,222,128,0.25)" : "rgba(248,113,113,0.25)"}`,
                     borderRadius: "var(--radius-xs)",
                     padding: "2px 8px",
@@ -243,7 +243,7 @@ export function OrdemMasterDiceRoller() {
                 )}
               </>
             ) : (
-              <p style={{ fontSize: "0.78rem", color: "var(--text-subtle)", paddingTop: 22 }}>Sem rolagem</p>
+              <p style={{ fontSize: "0.78rem", color: "var(--text-subtle)", paddingTop: 22 }}>Escolha o dado e clique em Rolar</p>
             )}
           </div>
         </div>
@@ -252,19 +252,19 @@ export function OrdemMasterDiceRoller() {
       {/* Toggle button */}
       <button
         onClick={() => setOpen((v) => !v)}
-        aria-label={open ? "Fechar dados" : "Abrir dados"}
+        aria-label={open ? "Fechar dados do Mestre" : "Abrir dados do Mestre"}
         title="Dados do Mestre"
         style={{
           width: 44,
           height: 96,
           borderRadius: "0 var(--radius-xl) var(--radius-xl) 0",
           background: open ? A : AD,
-          color: open ? "#06090f" : AL,
+          color: open ? "var(--on-accent)" : AL,
           border: `1px solid ${AB}`,
           borderLeft: "none",
           cursor: "pointer",
           boxShadow: "0 0 18px rgba(255,255,255,0.18)",
-          fontFamily: "var(--font-cinzel), serif",
+          fontFamily: "var(--font-title), serif",
           fontWeight: 900,
           writingMode: "vertical-rl",
           textOrientation: "mixed",

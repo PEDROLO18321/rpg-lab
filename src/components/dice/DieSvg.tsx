@@ -57,7 +57,7 @@ export function DieSvg({
         fontSize={fontSize}
         fontWeight="900"
         fill={textFill}
-        fontFamily="var(--font-cinzel), serif"
+        fontFamily="var(--font-title), serif"
         style={{ userSelect: "none" }}
       >
         {text}

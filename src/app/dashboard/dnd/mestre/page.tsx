@@ -8,6 +8,7 @@ import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { DashboardNav } from "@/components/dashboard/DashboardNav";
+import { systemVars } from "@/components/ui/systemTheme";
 import { MasterDiceRoller } from "./MasterDiceRoller";
 import {
   listCampaigns, lastCampaigns,
@@ -67,14 +68,14 @@ export default function MestrePage() {
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: "transparent" }}>
+    <div style={{ ...systemVars("dnd"), minHeight: "100vh", background: "transparent" }}>
       <MasterDiceRoller />
       <DashboardNav
         userName={userName}
         systemName="5ª Edição (SRD)"
         systemHref="/dashboard/dnd"
         backLabel="5ª Edição"
-        accentColor="#c9941f"
+        accentColor="#f5a524"
       />
 
       <main id="conteudo" style={{ maxWidth: 900, margin: "0 auto", padding: "40px 24px 80px" }}>
@@ -128,7 +129,7 @@ export default function MestrePage() {
                 style={{
                   padding: "10px 20px",
                   background: newName.trim() ? "linear-gradient(135deg, var(--accent-light) 0%, var(--accent) 100%)" : "var(--surface-2)",
-                  color: newName.trim() ? "#06090f" : "var(--text-muted)",
+                  color: newName.trim() ? "var(--on-accent)" : "var(--text-muted)",
                   border: "none",
                   borderRadius: "var(--radius)",
                   fontSize: "0.86rem",
@@ -162,7 +163,7 @@ export default function MestrePage() {
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 20 }}>
             <h2
               style={{
-                fontFamily: "var(--font-cinzel), serif",
+                fontFamily: "var(--font-title), serif",
                 fontSize: "0.92rem",
                 fontWeight: 700,
                 color: "var(--text)",
@@ -217,7 +218,7 @@ export default function MestrePage() {
                   <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
                 </svg>
               </div>
-              <h3 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)" }}>
+              <h3 style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)" }}>
                 Nenhuma campanha ainda
               </h3>
               <p style={{ fontSize: "0.84rem", color: "var(--text-muted)", maxWidth: 340, lineHeight: 1.65 }}>
@@ -311,7 +312,7 @@ export default function MestrePage() {
                       <div style={{ display: "flex", gap: 6 }}>
                         <button
                           onClick={() => handleDelete(c.id)}
-                          style={{ padding: "8px 12px", background: "rgba(239,68,68,0.15)", color: "#f87171", border: "1px solid rgba(239,68,68,0.3)", borderRadius: "var(--radius)", fontSize: "0.78rem", fontWeight: 700, cursor: "pointer" }}
+                          style={{ padding: "8px 12px", background: "rgba(239,68,68,0.15)", color: "var(--danger)", border: "1px solid rgba(239,68,68,0.3)", borderRadius: "var(--radius)", fontSize: "0.78rem", fontWeight: 700, cursor: "pointer" }}
                         >
                           Confirmar
                         </button>

@@ -7,10 +7,10 @@ import "../../../ordem-responsive.css";
 import { parseJsonField } from "@/lib/characterTransfer";
 import { Field } from "@/components/ui/Field";
 
-const A = "#ffffff";
-const AL = "#e8e8ef";
-const AD = "rgba(255,255,255,0.1)";
-const AB = "rgba(255,255,255,0.28)";
+const A = "var(--accent)";
+const AL = "var(--accent-light)";
+const AD = "var(--accent-dim)";
+const AB = "var(--border-accent)";
 
 const TRAUMAS = [
   "Flashbacks do evento traumático", "Paranoia constante", "Insônia severa",
@@ -68,20 +68,20 @@ export function OrdemSanity({ api }: { api: OperacaoApi }) {
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <div>
-          <h2 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>
+          <h2 style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>
             Rastreador de Sanidade
             {records.length > 0 && <span style={{ fontSize: "0.72rem", fontWeight: 700, color: AL, background: AD, border: `1px solid ${AB}`, borderRadius: "var(--radius-xs)", padding: "2px 8px" }}>{records.length}</span>}
           </h2>
           <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginTop: 4 }}>
-            SAN baixa: agente perturbado · SAN 0: enlouquece e vira NPC do Mestre.
+            Acompanhe a SAN (Sanidade) de cada agente. Com SAN baixa ele fica perturbado; com SAN 0, enlouquece e vira NPC do Mestre.
           </p>
         </div>
-        <button onClick={addRecord} style={{ padding: "8px 18px", background: `linear-gradient(135deg, ${A} 0%, #b9b9c6 100%)`, color: "#06090f", border: "none", borderRadius: "var(--radius)", fontSize: "0.82rem", fontWeight: 700, cursor: "pointer" }}>+ Agente</button>
+        <button onClick={addRecord} style={{ padding: "8px 18px", background: `linear-gradient(135deg, ${A} 0%, #b9b9c6 100%)`, color: "var(--on-accent)", border: "none", borderRadius: "var(--radius)", fontSize: "0.82rem", fontWeight: 700, cursor: "pointer" }}>+ Adicionar Agente</button>
       </div>
 
       {records.length === 0 ? (
-        <div style={{ padding: "48px 24px", textAlign: "center", background: "var(--surface)", border: "1px dashed var(--border)", borderRadius: "var(--radius-xl)" }}>
-          <p style={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>Nenhum agente rastreado. Clique em <strong>+ Agente</strong>.</p>
+        <div style={{ padding: "48px 24px", textAlign: "center", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px dashed var(--border)", borderRadius: "var(--radius-xl)" }}>
+          <p style={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>Nenhum agente rastreado ainda. Clique em <strong>+ Adicionar Agente</strong> para acompanhar a sanidade de alguém.</p>
         </div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -91,18 +91,18 @@ export function OrdemSanity({ api }: { api: OperacaoApi }) {
             const statusColor = STATUS_COLORS[r.status];
             const traumas = parseTraumas(r.traumas);
             return (
-              <div key={r.id} style={{ background: "var(--surface)", border: `1px solid ${isOpen ? AB : "var(--border)"}`, borderRadius: "var(--radius-xl)", overflow: "hidden", transition: "border-color 0.2s" }}>
+              <div key={r.id} style={{ background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: `1px solid ${isOpen ? AB : "var(--border)"}`, borderRadius: "var(--radius-xl)", overflow: "hidden", transition: "border-color 0.2s" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 20px" }}>
-                  <button onClick={() => setExpandedId(isOpen ? null : r.id)} style={{ background: "transparent", border: "none", cursor: "pointer", color: "var(--text-subtle)", fontSize: "0.82rem", flexShrink: 0, transform: isOpen ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>▾</button>
+                  <button onClick={() => setExpandedId(isOpen ? null : r.id)} aria-label={`${isOpen ? "Recolher" : "Expandir"} detalhes de ${r.agentName || "agente sem nome"}`} aria-expanded={isOpen} style={{ background: "transparent", border: "none", cursor: "pointer", color: "var(--text-subtle)", fontSize: "0.82rem", flexShrink: 0, transform: isOpen ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s" }}>▾</button>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <p style={{ fontWeight: 700, fontSize: "0.9rem", color: "var(--text)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{r.agentName || "Agente sem nome"}</p>
                     <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: 2 }}>{traumas.length > 0 ? `${traumas.length} trauma(s)` : "Sem traumas"}</p>
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4, flexShrink: 0 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                      <button onClick={() => adjustSan(r, -1)} style={{ width: 22, height: 22, borderRadius: "50%", background: "rgba(248,113,113,0.15)", border: "1px solid rgba(248,113,113,0.3)", color: "#f87171", cursor: "pointer", fontSize: "0.9rem", lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>−</button>
+                      <button onClick={() => adjustSan(r, -1)} aria-label={`Perder 1 de SAN: ${r.agentName || "agente sem nome"}`} style={{ width: 22, height: 22, borderRadius: "50%", background: "rgba(248,113,113,0.15)", border: "1px solid rgba(248,113,113,0.3)", color: "var(--danger)", cursor: "pointer", fontSize: "0.9rem", lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>−</button>
                       <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "var(--text)", minWidth: 60, textAlign: "center" }}>{r.currentSan}/{r.maxSan} SAN</span>
-                      <button onClick={() => adjustSan(r, 1)} style={{ width: 22, height: 22, borderRadius: "50%", background: AD, border: `1px solid ${AB}`, color: AL, cursor: "pointer", fontSize: "0.9rem", lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>+</button>
+                      <button onClick={() => adjustSan(r, 1)} aria-label={`Recuperar 1 de SAN: ${r.agentName || "agente sem nome"}`} style={{ width: 22, height: 22, borderRadius: "50%", background: AD, border: `1px solid ${AB}`, color: AL, cursor: "pointer", fontSize: "0.9rem", lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>+</button>
                     </div>
                     <div style={{ width: 120, height: 5, background: "var(--surface-2)", borderRadius: 3, overflow: "hidden" }}>
                       <div style={{ width: `${sanPct}%`, height: "100%", background: sanPct > 50 ? "#4ade80" : sanPct > 25 ? "#fbbf24" : "#f87171", borderRadius: 3, transition: "width 0.3s" }} />
@@ -124,8 +124,8 @@ export function OrdemSanity({ api }: { api: OperacaoApi }) {
         </div>
       )}
 
-      <section style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", padding: "20px 24px" }}>
-        <h3 style={{ fontFamily: "var(--font-cinzel), serif", fontSize: "0.85rem", fontWeight: 700, color: AL, marginBottom: 14 }}>Referência Rápida — Sanidade</h3>
+      <section style={{ background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", padding: "20px 24px" }}>
+        <h3 style={{ fontFamily: "var(--font-title), serif", fontSize: "0.85rem", fontWeight: 700, color: AL, marginBottom: 14 }}>Referência Rápida — Sanidade</h3>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, fontSize: "0.8rem", color: "var(--text-muted)", lineHeight: 1.7 }}>
           <div><p style={{ fontWeight: 700, color: "var(--text)", marginBottom: 6 }}>Perda de Sanidade</p><p>Encontros com o Paranormal, rituais e horrores do Outro Lado custam SAN.</p></div>
           <div><p style={{ fontWeight: 700, color: "var(--text)", marginBottom: 6 }}>Agente Perturbado</p><p>Com SAN baixa, o agente sofre surtos e desenvolve traumas (Tabela 5.1).</p></div>
@@ -149,7 +149,7 @@ function SanityEditor({ r, traumas, onPatch, onAddTrauma, onRemoveTrauma, onRemo
     <div style={{ padding: "0 20px 20px", borderTop: "1px solid var(--border)", paddingTop: 16, display: "flex", flexDirection: "column", gap: 16 }}>
       <div className="op-sanity-editor-grid" style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr", gap: 12 }}>
         <div>
-          <Field label="Nome do Agente" style={labelStyle}><input style={inputStyle} value={name} onChange={(e) => setName(e.target.value)} onBlur={(e) => onPatch({ agentName: e.target.value })} placeholder="Nome..." /></Field>
+          <Field label="Nome do Agente" style={labelStyle}><input style={inputStyle} value={name} onChange={(e) => setName(e.target.value)} onBlur={(e) => onPatch({ agentName: e.target.value })} placeholder="Ex: Marina Duarte" /></Field>
         </div>
         <div>
           <Field label="SAN Atual" style={labelStyle}><input type="number" style={numStyle} value={r.currentSan} min={0} max={r.maxSan}
@@ -163,7 +163,7 @@ function SanityEditor({ r, traumas, onPatch, onAddTrauma, onRemoveTrauma, onRemo
           <span style={labelStyle}>Perda na Sessão</span>
           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
             <span style={{ ...numStyle, width: 50 }}>{r.sessionLoss}</span>
-            <button onClick={() => onPatch({ sessionLoss: 0 })} title="Resetar" style={{ padding: "6px 8px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text-muted)", cursor: "pointer", fontSize: "0.7rem" }}>↺</button>
+            <button onClick={() => onPatch({ sessionLoss: 0 })} title="Zerar a perda de SAN desta sessão" aria-label="Zerar a perda de SAN desta sessão" style={{ padding: "6px 8px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text-muted)", cursor: "pointer", fontSize: "0.7rem" }}>↺</button>
           </div>
         </div>
       </div>
@@ -185,26 +185,26 @@ function SanityEditor({ r, traumas, onPatch, onAddTrauma, onRemoveTrauma, onRemo
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 8 }}>
           {traumas.map((t) => (
             <span key={t} style={{ display: "flex", alignItems: "center", gap: 4, padding: "3px 10px", background: "rgba(248,113,113,0.1)", border: "1px solid rgba(248,113,113,0.28)", borderRadius: "var(--radius-xs)", fontSize: "0.75rem", color: "#fca5a5" }}>
-              {t}<button onClick={() => onRemoveTrauma(t)} style={{ background: "transparent", border: "none", color: "#f87171", cursor: "pointer", fontSize: "0.8rem", lineHeight: 1, padding: 0 }}>×</button>
+              {t}<button onClick={() => onRemoveTrauma(t)} aria-label={`Remover trauma ${t}`} style={{ background: "transparent", border: "none", color: "var(--danger)", cursor: "pointer", fontSize: "0.8rem", lineHeight: 1, padding: 0 }}>×</button>
             </span>
           ))}
         </div>
         <div style={{ display: "flex", gap: 8 }}>
           <select aria-label="Adicionar trauma" value="" onChange={(e) => onAddTrauma(e.target.value)} style={{ flex: 1, padding: "7px 10px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text-muted)", fontSize: "0.82rem" }}>
-            <option value="">Escolher trauma...</option>
+            <option value="">Escolher um trauma</option>
             {TRAUMAS.filter((t) => !traumas.includes(t)).map((t) => <option key={t} value={t}>{t}</option>)}
           </select>
-          <input value={traumaInput} onChange={(e) => setTraumaInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { onAddTrauma(traumaInput); setTraumaInput(""); } }} placeholder="Trauma personalizado..." style={{ ...inputStyle, width: 180 }} />
-          <button onClick={() => { onAddTrauma(traumaInput); setTraumaInput(""); }} style={{ padding: "7px 14px", background: AD, border: `1px solid ${AB}`, borderRadius: "var(--radius)", color: AL, cursor: "pointer", fontSize: "0.8rem", fontWeight: 700 }}>+</button>
+          <input value={traumaInput} onChange={(e) => setTraumaInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { onAddTrauma(traumaInput); setTraumaInput(""); } }} placeholder="Ou escreva um trauma próprio" aria-label="Trauma personalizado" style={{ ...inputStyle, width: 180 }} />
+          <button onClick={() => { onAddTrauma(traumaInput); setTraumaInput(""); }} aria-label="Adicionar trauma personalizado" style={{ padding: "7px 14px", background: AD, border: `1px solid ${AB}`, borderRadius: "var(--radius)", color: AL, cursor: "pointer", fontSize: "0.8rem", fontWeight: 700 }}>+</button>
         </div>
       </div>
 
       <div>
-        <Field label="Notas de Sanidade" style={labelStyle}><textarea value={notes} onChange={(e) => setNotes(e.target.value)} onBlur={(e) => onPatch({ notes: e.target.value })} placeholder="Episódios, gatilhos, observações..." style={{ width: "100%", padding: "10px 12px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.86rem", lineHeight: 1.6, resize: "vertical", minHeight: 80, boxSizing: "border-box", fontFamily: "inherit" }} /></Field>
+        <Field label="Notas de Sanidade" style={labelStyle}><textarea value={notes} onChange={(e) => setNotes(e.target.value)} onBlur={(e) => onPatch({ notes: e.target.value })} placeholder="Episódios, gatilhos, observações sobre o agente..." style={{ width: "100%", padding: "10px 12px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.86rem", lineHeight: 1.6, resize: "vertical", minHeight: 80, boxSizing: "border-box", fontFamily: "inherit" }} /></Field>
       </div>
 
       <div style={{ display: "flex", justifyContent: "flex-end" }}>
-        <button onClick={onRemove} style={{ padding: "7px 16px", background: "rgba(220,60,60,0.1)", border: "1px solid rgba(220,60,60,0.3)", borderRadius: "var(--radius)", color: "#e06c6c", fontSize: "0.78rem", fontWeight: 700, cursor: "pointer" }}>Remover Agente</button>
+        <button onClick={onRemove} title="Remove este agente do rastreador" style={{ padding: "7px 16px", background: "rgba(220,60,60,0.1)", border: "1px solid rgba(220,60,60,0.3)", borderRadius: "var(--radius)", color: "#e06c6c", fontSize: "0.78rem", fontWeight: 700, cursor: "pointer" }}>Remover Agente</button>
       </div>
     </div>
   );
