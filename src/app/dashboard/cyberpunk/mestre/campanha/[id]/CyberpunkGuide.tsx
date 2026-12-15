@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
+import { BookMarked, Search } from "lucide-react";
+import { Badge, Empty, Field, Input, Panel } from "@/components/kit";
 import { RANGE_BANDS, RANGED_DV } from "@/lib/cyberpunk/rules";
-import { CP, SectionTitle } from "../../../ui";
-import "../../../cyberpunk-responsive.css";
+import { Fold, ToolHead } from "./mesa-parts";
 
 const RANGE_LABEL: Record<string, string> = { pistol: "Pistola", smg: "Submetralhadora", shotgun: "Escopeta", assaultRifle: "Fuzil de assalto", sniperRifle: "Fuzil de precisão", bow: "Arco", grenadeLauncher: "Lança-granadas", rocketLauncher: "Lança-foguetes" };
 
@@ -19,51 +20,66 @@ const RULES: { title: string; lines: string[] }[] = [
 ];
 
 export function CyberpunkGuide() {
+  const searchId = useId();
   const [open, setOpen] = useState<string | null>(RULES[0].title);
+  const [q, setQ] = useState("");
+
+  const needle = q.trim().toLowerCase();
+  // Com busca ativa, só ficam as linhas que casam e as seções abrem sozinhas.
+  const view = RULES.map((r) => ({ ...r, lines: needle ? r.lines.filter((l) => l.toLowerCase().includes(needle) || r.title.toLowerCase().includes(needle)) : r.lines })).filter((r) => r.lines.length > 0);
+
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <SectionTitle eyebrow="Guia" title="Resumo de regras do Mestre" desc="Consulta rápida com números e fórmulas; as regras completas estão no livro." />
+    <div className="cpm-tool">
+      <ToolHead icon={<BookMarked />} title="Guia de regras" lead="Números e fórmulas à mão durante a sessão. As regras completas estão no livro." />
 
-      {RULES.map((r) => {
-        const isOpen = open === r.title;
-        return (
-          <div key={r.title} style={{ background: CP.panel, border: `1px solid ${isOpen ? CP.accentBord : CP.panelBorder}`, borderRadius: "var(--radius-xl)" }}>
-            <button type="button" onClick={() => setOpen(isOpen ? null : r.title)} aria-expanded={isOpen} style={{ width: "100%", minHeight: 44, display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 18px", background: "none", border: "none", cursor: "pointer", color: "var(--text)", fontFamily: "var(--font-title), serif", fontWeight: 700, fontSize: "0.92rem", textAlign: "left" }}>
-              {r.title}<span aria-hidden style={{ transform: isOpen ? "rotate(180deg)" : "none" }}>▾</span>
-            </button>
-            {isOpen && <ul style={{ margin: 0, padding: "0 18px 16px 34px", fontSize: "0.82rem", color: "var(--text-muted)", lineHeight: 1.7 }}>{r.lines.map((l) => <li key={l}>{l}</li>)}</ul>}
-          </div>
-        );
-      })}
+      <Panel pad="tight">
+        <Field label="Procurar uma regra" htmlFor={searchId}>
+          <Input id={searchId} type="search" value={q} placeholder="Ex: salvaguarda, humanidade, armadura" onChange={(e) => setQ(e.target.value)} />
+        </Field>
+      </Panel>
 
-      <div style={{ background: CP.panel, border: `1px solid ${CP.panelBorder}`, borderRadius: "var(--radius-xl)", padding: "14px 18px" }}>
-        <p style={{ fontFamily: "var(--font-title), serif", fontWeight: 700, marginBottom: 8 }}>Dificuldades (DV)</p>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-          {DV_TABLE.map(([n, v]) => <span key={n} style={{ padding: "4px 10px", background: CP.accentDim, border: `1px solid ${CP.accentBord}`, borderRadius: "var(--radius-full)", fontSize: "0.78rem" }}>{n} <b style={{ color: CP.accentLight }}>{v}</b></span>)}
+      {view.length === 0 ? (
+        <Panel><Empty icon={<Search />} title="Nenhuma regra com essa busca">Tente uma palavra mais curta, como “HP” ou “dano”.</Empty></Panel>
+      ) : (
+        <div className="cpm-stack">
+          {view.map((r) => (
+            <Fold key={r.title} open={needle ? true : open === r.title} onToggle={() => setOpen(open === r.title ? null : r.title)} title={r.title}>
+              <ul className="cpm-bullets">{r.lines.map((l) => <li key={l}>{l}</li>)}</ul>
+            </Fold>
+          ))}
         </div>
-      </div>
+      )}
 
-      <div style={{ background: CP.panel, border: `1px solid ${CP.panelBorder}`, borderRadius: "var(--radius-xl)", padding: "14px 18px" }}>
-        <p style={{ fontFamily: "var(--font-title), serif", fontWeight: 700, marginBottom: 8 }}>DV de tiro por distância (m)</p>
-        <div style={{ overflowX: "auto" }}>
-          <table style={{ borderCollapse: "collapse", fontSize: "0.76rem", width: "100%" }}>
-            <thead>
-              <tr>
-                <th style={{ textAlign: "left", padding: 6, color: CP.textSubtle }}>Arma</th>
-                {RANGE_BANDS.map((b) => <th key={b} style={{ padding: 6, color: CP.accentLight }}>≤{b}</th>)}
-              </tr>
-            </thead>
-            <tbody>
-              {Object.entries(RANGED_DV).map(([k, row]) => (
-                <tr key={k} style={{ borderTop: "1px solid var(--border)" }}>
-                  <td style={{ padding: 6, whiteSpace: "nowrap" }}>{RANGE_LABEL[k] ?? k}</td>
-                  {row.map((v, i) => <td key={i} style={{ padding: 6, textAlign: "center", color: v === null ? CP.textSubtle : "var(--text)" }}>{v ?? "—"}</td>)}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      {!needle && (
+        <>
+          <Panel title="Dificuldades (DV)">
+            <div className="k-row">
+              {DV_TABLE.map(([n, v]) => <Badge key={n} tone="accent">{n} · {v}</Badge>)}
+            </div>
+          </Panel>
+
+          <Panel title="DV de tiro por distância" eyebrow="Em metros">
+            <div className="cpm-scroll">
+              <table className="cpm-dv">
+                <thead>
+                  <tr>
+                    <th scope="col">Arma</th>
+                    {RANGE_BANDS.map((b) => <th scope="col" key={b}>≤{b}</th>)}
+                  </tr>
+                </thead>
+                <tbody>
+                  {Object.entries(RANGED_DV).map(([k, row]) => (
+                    <tr key={k}>
+                      <th scope="row">{RANGE_LABEL[k] ?? k}</th>
+                      {row.map((v, i) => <td key={i}>{v ?? "—"}</td>)}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Panel>
+        </>
+      )}
     </div>
   );
 }

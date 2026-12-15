@@ -1,16 +1,15 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import { Check, Minus, Plus } from "lucide-react";
 import { RACES } from "@/lib/dnd/races";
 import { CLASSES } from "@/lib/dnd/classes";
 import { resolveBackground } from "@/lib/dnd/backgrounds";
 import type { CustomBackgroundInput } from "@/lib/dnd/backgrounds";
 import type { AbilityKey } from "@/lib/dnd/races";
+import { Badge, Field, IconButton, Meter, Orb, Panel, Segmented, Select, Stat } from "@/components/kit";
 import type { WizardData } from "../CharacterWizard";
-import { StepHeading } from "@/components/creation/WizardShell";
-import { Glyph, CodexSection } from "@/components/creation/Codex";
-import { Icon, type IconName } from "@/components/ui/Icon";
-import "./dnd-attrs.css";
+import { Block, Counter, StepIntro } from "../forge-ui";
 
 /* ── constants ──────────────────────────────────────────────────────── */
 
@@ -22,10 +21,6 @@ const ABILITY_SHORT: Record<AbilityKey, string> = {
 
 const ABILITY_NAME: Record<AbilityKey, string> = {
   str: "Força", dex: "Destreza", con: "Constituição", int: "Inteligência", wis: "Sabedoria", cha: "Carisma",
-};
-
-const ABILITY_ICON: Record<AbilityKey, IconName> = {
-  str: "biceps", dex: "feather", con: "heartPulse", int: "brain", wis: "eye", cha: "crown",
 };
 
 // Descrição de cada atributo conforme o livro base
@@ -207,7 +202,7 @@ export function StepAttrs({ raceId, subraceId, classId, backgroundId, customBack
 
   // Mesma grade nos dois métodos; só a compra de pontos recebe os controles.
   const attrCards = (
-    <div className="dat-attrs">
+    <div className="dfg-attrs">
       {ABILITIES.map((key) => {
         const racial = racialBonus[key] ?? 0;
         if (method === "standard") {
@@ -236,135 +231,93 @@ export function StepAttrs({ raceId, subraceId, classId, backgroundId, customBack
   );
 
   return (
-    <div className="wz-stack">
-
-      <StepHeading
-        kicker="Passo 4 · Atributos & Perícias"
-        title={<>Distribua os <em>Atributos</em></>}
+    <div className="dfg-step">
+      <StepIntro
+        title={<>Dê <span className="k-hl">forma</span> aos atributos</>}
         lead={<>
-          Os seis atributos definem as capacidades físicas e mentais do personagem. Cada um possui um
-          modificador calculado como <strong>⌊(valor − 10) ÷ 2⌋</strong>, que é o número
-          efetivamente usado nas jogadas.
+          Os seis atributos medem corpo e mente. O modificador, <strong>⌊(valor − 10) ÷ 2⌋</strong>, é o número que
+          entra nas jogadas. Distribua os valores e depois escolha as perícias da classe.
         </>}
       />
 
-      <div className="dat-layout">
-        <div className="dat-main">
+      <div className="k-split" style={{ "--k-aside": "330px" } as React.CSSProperties}>
+        <div className="k-stack" style={{ "--k-gap": "var(--sp-4)" } as React.CSSProperties}>
+          <Block
+            title="Como distribuir"
+            aside={
+              <Segmented<Method>
+                label="Método de distribuição"
+                value={method}
+                onChange={changeMethod}
+                options={[{ id: "pointbuy", label: "Compra de pontos" }, { id: "standard", label: "Valores fixos" }]}
+              />
+            }
+            note={method === "pointbuy"
+              ? `Você tem ${TOTAL_POINTS} pontos para gastar. Cada valor vai de 8 a 15, antes dos bônus raciais. Os mais altos custam mais: 14 custa 7 pontos e 15 custa 9.`
+              : "Atribua 15, 14, 13, 12, 10 e 8, um para cada atributo, sem repetir."}
+          >
+            {method === "pointbuy" && (
+              <Meter
+                label="Pontos gastos"
+                value={Math.min(spent, TOTAL_POINTS)}
+                max={TOTAL_POINTS}
+                tone={remaining < 0 ? "bad" : remaining === 0 ? "good" : "accent"}
+                display={`${spent} de ${TOTAL_POINTS} · restam ${remaining}`}
+              />
+            )}
 
-          {/* Método */}
-          <CodexSection title="Método de distribuição">
-            <div className="wz-seg" role="group" aria-label="Método de distribuição">
-              {(["pointbuy", "standard"] as Method[]).map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  className="wz-seg__btn"
-                  aria-pressed={method === m}
-                  onClick={() => changeMethod(m)}
-                >
-                  {m === "pointbuy" ? "Compra de pontos" : "Array padrão"}
-                </button>
-              ))}
-            </div>
-            <p className="cx-sec__note">
-              {method === "pointbuy"
-                ? `Você tem ${TOTAL_POINTS} pontos. Valores de 8 a 15 (antes dos bônus raciais). Valores altos custam mais: 14 custa 7 pts, 15 custa 9 pts.`
-                : "Atribua os valores 15, 14, 13, 12, 10 e 8 — um para cada atributo. Nenhum valor pode ser repetido."}
-            </p>
-          </CodexSection>
-
-          {method === "pointbuy" && (
-            <div className="dat-budget" data-done={remaining === 0 || undefined} data-over={remaining < 0 || undefined}>
-              <div className="dat-budget__num">
-                <b>{remaining}</b>
-                <span>de {TOTAL_POINTS} pontos restantes</span>
-              </div>
-              <div className="dat-budget__bar" role="img" aria-label={`${spent} de ${TOTAL_POINTS} pontos gastos`}>
-                {Array.from({ length: TOTAL_POINTS }, (_, i) => (
-                  <i key={i} data-on={i < spent || undefined} />
-                ))}
-              </div>
-              <p className="dat-budget__state">
-                {remaining < 0 ? "Orçamento estourado" : remaining === 0 ? "Todos os pontos gastos" : "Bônus racial é aplicado depois"}
-              </p>
-            </div>
-          )}
-
-          {method === "standard" && (
-            <div className="dat-slots">
-              {STANDARD_ARRAY.map((val, idx) => {
-                const assigned = stdAssign[idx];
-                const id = `dat-slot-${idx}`;
-                return (
-                  <div key={idx} className="dat-slot" data-on={assigned || undefined}>
-                    <span className="dat-slot__n">{val}</span>
-                    <label className="dat-slot__l" htmlFor={id}>Atribuir o valor {val}</label>
-                    <select
-                      id={id}
-                      className="ui-input"
-                      value={assigned}
-                      onChange={(e) => assignStdSlot(idx, e.target.value as AbilityKey | "")}
-                    >
-                      <option value="">— atribuir —</option>
-                      {ABILITIES.map((k) => (
-                        <option key={k} value={k}>
-                          {ABILITY_SHORT[k]} — {ABILITY_NAME[k]}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-
-          {attrCards}
-
-          {/* Perícias do Antecedente (travadas) */}
-          {bgSkills.length > 0 && (
-            <CodexSection
-              title="Do antecedente"
-              badge={bg?.name}
-              note="Concedidas automaticamente pelo antecedente. Não podem ser removidas."
-            >
-              <div className="dat-skills">
-                {bgSkills.map((skill) => {
-                  const abilityKey = SKILL_MAP[skill] ?? "str";
-                  const totalBonus = mod(finalScores[abilityKey]) + PROF_BONUS;
+            {method === "standard" && (
+              <div className="dfg-slots">
+                {STANDARD_ARRAY.map((val, idx) => {
+                  const assigned = stdAssign[idx];
+                  const id = `fg-slot-${idx}`;
                   return (
-                    <div key={skill} className="dat-skill" data-locked>
-                      <span className="dat-skill__box" aria-hidden><Icon name="check" size={16} /></span>
-                      <span className="dat-skill__name">
-                        {skill}
-                        <small>antecedente</small>
-                      </span>
-                      <span className="dat-skill__attr">{ABILITY_SHORT[abilityKey]}</span>
-                      <span className="wz-tag wz-tag--accent">+{PROF_BONUS} prof.</span>
-                      <span className="dat-skill__tot">{signed(totalBonus)}</span>
+                    <div key={idx} className="dfg-slot" data-on={assigned || undefined}>
+                      <span className="dfg-slot__n k-num">{val}</span>
+                      <Field label={`Valor ${val} vai para`} htmlFor={id}>
+                        <Select id={id} value={assigned} onChange={(e) => assignStdSlot(idx, e.target.value as AbilityKey | "")}>
+                          <option value="">Escolher atributo</option>
+                          {ABILITIES.map((k) => (
+                            <option key={k} value={k}>{ABILITY_SHORT[k]} · {ABILITY_NAME[k]}</option>
+                          ))}
+                        </Select>
+                      </Field>
                     </div>
                   );
                 })}
               </div>
-            </CodexSection>
+            )}
+          </Block>
+
+          {attrCards}
+
+          {bgSkills.length > 0 && (
+            <Block title="Perícias do antecedente" badge={bg?.name} note="Vêm de graça com o antecedente e não podem ser trocadas.">
+              <div className="dfg-skills">
+                {bgSkills.map((skill) => {
+                  const abilityKey = SKILL_MAP[skill] ?? "str";
+                  const totalBonus = mod(finalScores[abilityKey]) + PROF_BONUS;
+                  return (
+                    <div key={skill} className="dfg-skill" data-on data-locked>
+                      <span className="dfg-skill__box" aria-hidden><Check /></span>
+                      <span className="dfg-skill__name">{skill}<small>antecedente</small></span>
+                      <span className="dfg-skill__attr">{ABILITY_SHORT[abilityKey]}</span>
+                      <span className="dfg-skill__tot k-num">{signed(totalBonus)}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </Block>
           )}
 
-          {/* Seleção de perícias */}
           {cls && (
-            <CodexSection
-              title={`Da classe — escolha ${cls.skillCount}`}
+            <Block
+              title={`Perícias da classe: escolha ${cls.skillCount}`}
               badge={cls.name}
-              act
-              aside={
-                <span className="wz-counter" data-done={selectedSkills.length === cls.skillCount || undefined}>
-                  {selectedSkills.length}/{cls.skillCount} escolhidas
-                </span>
-              }
-              note={<>
-                Com proficiência você soma o bônus de proficiência (+{PROF_BONUS}) ao modificador do atributo nos testes
-                dessa perícia. Constituição não possui perícias associadas.
-              </>}
+              aside={<Counter n={selectedSkills.length} of={cls.skillCount} />}
+              note={`Com proficiência, o bônus de +${PROF_BONUS} soma ao modificador do atributo. Constituição não tem perícias.`}
             >
-              <div className="dat-skills">
+              <div className="dfg-skills">
                 {cls.skillChoices.map((skill) => {
                   const abilityKey = SKILL_MAP[skill] ?? "str";
                   const score      = finalScores[abilityKey];
@@ -376,83 +329,52 @@ export function StepAttrs({ raceId, subraceId, classId, backgroundId, customBack
                     <button
                       key={skill}
                       type="button"
-                      className="dat-skill"
+                      className="dfg-skill"
+                      data-on={isSelected || undefined}
                       aria-pressed={isSelected}
                       onClick={() => !isFromBg && toggleSkill(skill)}
                       disabled={isDisabled}
                     >
-                      <span className="dat-skill__box" aria-hidden>
-                        {isSelected && <Icon name="check" size={16} />}
-                      </span>
-                      <span className="dat-skill__name">
-                        {skill}
-                        {isFromBg && <small>antecedente</small>}
-                      </span>
-                      <span className="dat-skill__attr">{ABILITY_SHORT[abilityKey]}</span>
-                      {isSelected ? <span className="wz-tag wz-tag--accent">+{PROF_BONUS} prof.</span> : <span />}
-                      <span className="dat-skill__tot">{signed(totalBonus)}</span>
+                      <span className="dfg-skill__box" aria-hidden>{isSelected && <Check />}</span>
+                      <span className="dfg-skill__name">{skill}{isFromBg && <small>antecedente</small>}</span>
+                      <span className="dfg-skill__attr">{ABILITY_SHORT[abilityKey]}</span>
+                      <span className="dfg-skill__tot k-num">{signed(totalBonus)}</span>
                     </button>
                   );
                 })}
               </div>
-            </CodexSection>
+            </Block>
           )}
         </div>
 
         {/* Resumo: fica à vista enquanto o jogador ajusta os atributos */}
-        <aside className="dat-side" aria-label="Resumo">
-          <div className="dat-sum">
-            <h4 className="dat-sum__title">Resumo</h4>
-
-            {method === "pointbuy" && (
-              <div className="dat-sum__points" data-done={remaining === 0 || undefined} data-over={remaining < 0 || undefined}>
-                <span>Pontos restantes</span>
-                <b>{remaining}</b>
+        <aside aria-label="Resumo do personagem" className="dfg-sticky">
+          <Panel title="Ao vivo" eyebrow="Nível 1" tone="ring" pad="tight">
+            <div className="k-stack">
+              <div className="dfg-pair">
+                <Stat label="Proficiência" value={`+${PROF_BONUS}`} />
+                <Stat label="PV" value={hp ?? "—"} accent />
               </div>
-            )}
+              <Stat label="Percepção passiva" value={passivePerception} sub={`10 + SAB${hasPerc ? ` + ${PROF_BONUS}` : ""}`} />
 
-            <div className="dat-sum__pair">
-              <div className="wz-stat">
-                <span className="wz-stat__k">Proficiência</span>
-                <span className="wz-stat__v">+{PROF_BONUS}</span>
-              </div>
-              <div className="wz-stat wz-stat--accent">
-                <span className="wz-stat__k">PV no nível 1</span>
-                <span className="wz-stat__v">{hp ?? "—"}</span>
-              </div>
-            </div>
-
-            <div className="dat-sum__passive">
-              <div>
-                <strong>Percepção Passiva</strong>
-                <small>10 + mod. SAB{hasPerc ? ` + ${PROF_BONUS}` : ""}</small>
-              </div>
-              <span>{passivePerception}</span>
-            </div>
-
-            <div>
-              <p className="wz-label">Testes de resistência</p>
+              <p className="k-eyebrow">Testes de resistência</p>
               {cls ? (
-                <ul className="dat-saves">
+                <ul className="dfg-saves">
                   {SAVE_NAMES.map((saveName) => {
                     const isProficient = cls.savingThrows.includes(saveName);
                     return (
-                      <li key={saveName} className="dat-save" data-prof={isProficient || undefined}>
-                        <i className="dat-save__mark" aria-hidden />
-                        <span>
-                          {saveName}
-                          {isProficient && <small>proficiente</small>}
-                        </span>
-                        <b>{signed(saveBonus(saveName))}</b>
+                      <li key={saveName} data-prof={isProficient || undefined}>
+                        <span>{saveName}{isProficient && <small>proficiente</small>}</span>
+                        <b className="k-num">{signed(saveBonus(saveName))}</b>
                       </li>
                     );
                   })}
                 </ul>
               ) : (
-                <p className="cx-sec__note">Escolha uma classe para ver os testes de resistência.</p>
+                <p className="k-small">Escolha uma classe para ver os testes de resistência.</p>
               )}
             </div>
-          </div>
+          </Panel>
         </aside>
       </div>
     </div>
@@ -472,49 +394,25 @@ function AbilityCard({
   onInc?:     () => void;
   onDec?:     () => void;
 }) {
-  const showControls = onInc !== undefined || onDec !== undefined;
-  const m = mod(final);
+  const showControls = onInc !== undefined || onDec !== undefined || nextCost !== undefined;
   const label = ABILITY_NAME[abilityKey];
-  const isHigh = base >= 14 && showControls;
 
   return (
-    <div className="dat-attr" data-high={isHigh || undefined}>
-      <div className="dat-attr__top">
-        <Glyph name={ABILITY_ICON[abilityKey]} size={32} on={isHigh} />
-        <div className="dat-attr__id">
-          <span className="dat-attr__short">{ABILITY_SHORT[abilityKey]}</span>
-          <span className="dat-attr__name">{label}</span>
-        </div>
-      </div>
-      <p className="dat-attr__desc">{ABILITY_DESC[abilityKey]}</p>
-
-      <div className="dat-attr__final">
-        <b>{final}</b>
-        <span className="dat-attr__mod" data-neg={m < 0 || undefined}>{signed(m)}</span>
-      </div>
-
-      <div className="dat-attr__ctl">
+    <div className="dfg-attr">
+      <Orb label={`${ABILITY_SHORT[abilityKey]} · ${label}`} value={final} mod={signed(mod(final))} title={ABILITY_DESC[abilityKey]} />
+      <p className="dfg-attr__desc">{ABILITY_DESC[abilityKey]}</p>
+      <div className="dfg-attr__ctl">
         {showControls && (
-          <button type="button" className="dat-attr__btn" onClick={onDec} disabled={!onDec} aria-label={`Diminuir ${label}`}>
-            <span aria-hidden>−</span>
-          </button>
+          <IconButton label={`Diminuir ${label}`} size="sm" onClick={onDec} disabled={!onDec}><Minus /></IconButton>
         )}
-        <span className="dat-attr__base">
-          <small>base</small>
-          {base}
-        </span>
+        <span className="dfg-attr__base"><small>base</small><b className="k-num">{base}</b></span>
         {showControls && (
-          <button type="button" className="dat-attr__btn" onClick={onInc} disabled={!onInc} aria-label={`Aumentar ${label}`}>
-            <span aria-hidden>+</span>
-          </button>
+          <IconButton label={`Aumentar ${label}`} size="sm" onClick={onInc} disabled={!onInc}><Plus /></IconButton>
         )}
       </div>
-
-      <div className="dat-attr__foot">
-        {racial > 0 && <span className="wz-tag wz-tag--accent">+{racial} racial</span>}
-        {nextCost !== undefined && (
-          <span className="dat-attr__cost">próximo ponto: {nextCost} pt{nextCost > 1 ? "s" : ""}</span>
-        )}
+      <div className="dfg-attr__foot">
+        {racial > 0 && <Badge tone="accent">+{racial} racial</Badge>}
+        {nextCost !== undefined && <span className="k-small">próximo: {nextCost} pt{nextCost > 1 ? "s" : ""}</span>}
       </div>
     </div>
   );

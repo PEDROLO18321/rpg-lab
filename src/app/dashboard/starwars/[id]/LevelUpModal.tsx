@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Plus, KeyRound } from "lucide-react";
 import { CLASSES, CLASS_BY_ID, ARCHETYPE_LABEL } from "@/lib/starwars/classes";
 import {
   canCombineClasses, canUnlockPathClass, PATH_CLASS_UNLOCK_LEVEL, CLASS_LEVEL_CAP, BONUS_LEVEL_ID, MAX_LEVEL,
@@ -9,17 +10,13 @@ import {
   levelUpGain, ppLevelUpGain, type MandatoryChoiceKind, POOL_CLASS_IDS, getRemainingPoolAbilities,
 } from "@/lib/starwars/leveling";
 import { parseJsonField } from "@/lib/characterTransfer";
-import {
-  LevelUpDone, LevelUpShell, LvAttr, LvChip, LvFeature, LvOption, LvSection, type LevelGain,
-} from "@/components/levelup/LevelUpShell";
-import { Button } from "@/components/ui/Button";
-import { Icon } from "@/components/ui/Icon";
-import { TextField } from "@/components/ui/TextField";
+import { Badge, Button, Chip, Dialog, Field, Input, Note, Panel, Pick, Stat } from "@/components/kit";
 import { getAvailableAbilities } from "@/lib/starwars/powers/registry";
 import { GENERAL_POWERS, GENERAL_POWER_BY_ID } from "@/lib/starwars/powers/generalPowers";
 import type { ChosenPower } from "@/lib/starwars/powers/types";
 import { ATTR_ABBR, ATTR_KEYS, ATTR_LABEL, SKILL_GRADE_LABEL, nextSkillGrade, type AttrKey, type SkillGrade } from "@/lib/starwars/data";
 import { SKILLS } from "@/lib/starwars/skills";
+import "./ficha.css";
 
 interface Props {
   characterId: string;
@@ -58,13 +55,26 @@ function abilityNote(a: Ability): string | undefined {
   ].filter(Boolean).join(" · ") || undefined;
 }
 
+function Block({ title, hint, done, children }: { title: string; hint?: string; done?: boolean | null; children: React.ReactNode }) {
+  return (
+    <Panel pad="tight" title={title} actions={done == null ? undefined : <Badge tone={done ? "good" : "accent"}>{done ? "Escolhido" : "Escolha"}</Badge>}>
+      <div className="sws-lv-block">
+        {hint && <p className="k-small">{hint}</p>}
+        {children}
+      </div>
+    </Panel>
+  );
+}
+
 function AbilityGrid({ abilities, selected, onPick }: { abilities: Ability[]; selected: string | null; onPick: (name: string) => void }) {
   return (
-    <div className={abilities.length > 6 ? "lv-grid lv-grid--scroll" : "lv-grid"}>
+    <div className={abilities.length > 6 ? "sws-lv-opts sws-lv-opts--scroll" : "sws-lv-opts"}>
       {abilities.map((a) => (
-        <LvOption key={a.name} on={selected === a.name} onClick={() => onPick(a.name)} name={a.name} tag={`${a.peCost} PE`} note={abilityNote(a)}>
-          {a.description}
-        </LvOption>
+        <Pick key={a.name} selected={selected === a.name} onClick={() => onPick(a.name)}>
+          <span className="sws-lv-name">{a.name}</span>
+          <span className="sws-lv-sub">{a.peCost} PE{abilityNote(a) ? ` · ${abilityNote(a)}` : ""}</span>
+          <span className="sws-lv-sub">{a.description}</span>
+        </Pick>
       ))}
     </div>
   );
@@ -72,9 +82,12 @@ function AbilityGrid({ abilities, selected, onPick }: { abilities: Ability[]; se
 
 function AttrGrid({ attrs, value, onPick }: { attrs: Record<AttrKey, number>; value: AttrKey | null; onPick: (k: AttrKey) => void }) {
   return (
-    <div className="lv-attrs">
+    <div className="sws-lv-opts">
       {ATTR_KEYS.map((k) => (
-        <LvAttr key={k} on={value === k} onClick={() => onPick(k)} abbr={ATTR_ABBR[k]} name={ATTR_LABEL[k]} value={attrs[k]} next={attrs[k] + 1} />
+        <Pick key={k} selected={value === k} onClick={() => onPick(k)}>
+          <span className="sws-lv-name">{ATTR_LABEL[k]} ({ATTR_ABBR[k]})</span>
+          <span className="sws-lv-sub">{attrs[k]} → {attrs[k] + 1}</span>
+        </Pick>
       ))}
     </div>
   );
@@ -82,13 +95,13 @@ function AttrGrid({ attrs, value, onPick }: { attrs: Record<AttrKey, number>; va
 
 function SkillChips({ gradeOf, selected, onPick }: { gradeOf: (id: string) => SkillGrade; selected: string | null; onPick: (id: string) => void }) {
   return (
-    <div className="lv-chips">
+    <div className="swf-chips">
       {SKILLS.map((s) => {
         const next = nextSkillGrade(gradeOf(s.id));
         return next && (
-          <LvChip key={s.id} on={selected === s.id} onClick={() => onPick(s.id)} tooltip={`${SKILL_GRADE_LABEL[gradeOf(s.id)]} → ${SKILL_GRADE_LABEL[next]}`}>
-            {s.name} <small>{SKILL_GRADE_LABEL[next]}</small>
-          </LvChip>
+          <Chip key={s.id} on={selected === s.id} onClick={() => onPick(s.id)} title={`${SKILL_GRADE_LABEL[gradeOf(s.id)]} → ${SKILL_GRADE_LABEL[next]}`}>
+            {s.name} · {SKILL_GRADE_LABEL[next]}
+          </Chip>
         );
       })}
     </div>
@@ -177,7 +190,7 @@ export function LevelUpModal({ characterId, sheet, onClose, onDone }: Props) {
   async function tryUnlockProphecy(prophecyClassId: string) {
     const typed = normalizeWord(passwordInputs[prophecyClassId] ?? "");
     if (PROPHECY_PASSWORDS[typed] !== prophecyClassId) {
-      setPasswordError((e) => ({ ...e, [prophecyClassId]: "Senha incorreta." }));
+      setPasswordError((e) => ({ ...e, [prophecyClassId]: "Senha errada. Confira e tente de novo." }));
       return;
     }
     setPasswordError((e) => ({ ...e, [prophecyClassId]: null }));
@@ -232,10 +245,10 @@ export function LevelUpModal({ characterId, sheet, onClose, onDone }: Props) {
         body: JSON.stringify(body),
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error ?? "Erro ao subir de nível");
+      if (!res.ok) throw new Error(json.error ?? "Não foi possível evoluir. Tente de novo.");
       setSummary(json.summary);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Erro ao subir de nível");
+      setError(err instanceof Error ? err.message : "Não foi possível evoluir. Tente de novo.");
     } finally {
       setSaving(false);
     }
@@ -252,195 +265,184 @@ export function LevelUpModal({ characterId, sheet, onClose, onDone }: Props) {
     const power = milestone5 && !isNewClass && milestonePowerId ? GENERAL_POWER_BY_ID[milestonePowerId] : undefined;
     const raised = isNewClass ? [] : [mandatoryKind === "grau_pericia" ? mandatorySkillId : null, milestone5 ? milestoneSkillId : null].filter(Boolean);
     return (
-      <LevelUpDone
-        system="starwars"
-        kicker={isNewClass ? "Nova classe" : "Nível alcançado"}
-        value={String(summary.newLevel)}
-        title={isNewClass ? className : `Nível ${summary.newLevel}`}
-        gains={[
-          { label: "Vida", value: signed(summary.pvGain), tone: "hp" },
-          { label: "Energia da Força", value: signed(summary.peGain), tone: "energy" },
-          { label: "Pontos de Poder", value: signed(summary.ppGain), tone: "mind" },
-        ]}
-        onClose={onDone}
-      >
-        <ul className="lv-feats">
-          {ability && <LvFeature name={ability.name}>{ability.description}</LvFeature>}
-          {raised.length > 0 && <LvFeature name="Perícias que subiram">{raised.map((id) => SKILLS.find((s) => s.id === id)?.name).join(", ")}</LvFeature>}
-          {power && <LvFeature name={power.name}>{power.description}</LvFeature>}
-          {ATTR_KEYS.filter((k) => attrAfter(k) > sheet[k]).map((k) => <LvFeature key={k} name={ATTR_LABEL[k]}>{sheet[k]} → {attrAfter(k)}</LvFeature>)}
-        </ul>
-      </LevelUpDone>
+      <Dialog open onClose={onDone} title={isNewClass ? `Nova classe: ${className}` : "Evolução concluída"} footer={<Button variant="primary" onClick={onDone}>Voltar à ficha</Button>}>
+        <div className="k-stack">
+          <div className="sws-lv-done">
+            <span className="k-eyebrow">Agora no nível</span>
+            <span className="sws-lv-done__n k-num k-hl">{summary.newLevel}</span>
+          </div>
+          <div className="sws-lv-gains">
+            <Stat label="Vida" value={signed(summary.pvGain)} accent />
+            <Stat label="Energia" value={signed(summary.peGain)} accent />
+            <Stat label="Poder" value={signed(summary.ppGain)} accent />
+          </div>
+          <ul className="k-list">
+            {ability && <li className="k-list__item"><span><strong>{ability.name}</strong><br /><span className="k-small">{ability.description}</span></span></li>}
+            {raised.length > 0 && <li className="k-list__item"><span><strong>Perícias que subiram</strong><br /><span className="k-small">{raised.map((id) => SKILLS.find((s) => s.id === id)?.name).join(", ")}</span></span></li>}
+            {power && <li className="k-list__item"><span><strong>{power.name}</strong><br /><span className="k-small">{power.description}</span></span></li>}
+            {ATTR_KEYS.filter((k) => attrAfter(k) > sheet[k]).map((k) => <li key={k} className="k-list__item"><span><strong>{ATTR_LABEL[k]}</strong> {sheet[k]} → {attrAfter(k)}</span></li>)}
+          </ul>
+        </div>
+      </Dialog>
     );
   }
 
   const vitals = cls ? levelUpGain(classId, attrAfter("vig"), attrAfter("sen"), toLevelInClass) : { pv: 0, pe: 0 };
   const choosing = isNewClass && !cls;
-  const gains: LevelGain[] = [
-    { label: "Vida", value: choosing ? "—" : signed(vitals.pv), tone: "hp" },
-    { label: "Energia da Força", value: choosing ? "—" : signed(vitals.pe), tone: "energy" },
-    { label: "Pontos de Poder", value: choosing ? "—" : signed(isNewClass ? cls?.ppModifier ?? 0 : ppLevelUpGain(attrAfter("pre"))), tone: "mind" },
-  ];
+  const ppGain = choosing ? "—" : signed(isNewClass ? cls?.ppModifier ?? 0 : ppLevelUpGain(attrAfter("pre")));
 
   return (
-    <LevelUpShell
-      system="starwars"
-      kicker={`Subir de nível · ${className}`}
-      from={`Nível ${fromLevel}`}
-      to={String(toLevel)}
-      gains={gains}
-      pending={pending}
-      confirmLabel={isNewClass ? "Adicionar classe" : `Subir para o nível ${toLevel}`}
-      canConfirm={pending === null && !saving}
-      saving={saving}
-      error={error}
-      onConfirm={submit}
+    <Dialog
+      open
+      size="lg"
       onClose={onClose}
-    >
-      <LvSection title="Classe que recebe o nível">
-        <div className="lv-chips">
-          {existingClassIds.map((cid) => {
-            const atCap = (classLevels[cid] ?? 0) >= CLASS_LEVEL_CAP;
-            return (
-              <LvChip
-                key={cid}
-                on={classId === cid}
-                disabled={atCap}
-                onClick={() => { setAddingClass(false); pickClass(cid); }}
-                tooltip={atCap ? `Esta classe já está no nível ${CLASS_LEVEL_CAP}, o máximo` : undefined}
-              >
-                {CLASS_BY_ID[cid]?.name} <small>nível {classLevels[cid]}</small>
-              </LvChip>
-            );
-          })}
-          <LvChip on={isBonus} onClick={() => { setAddingClass(false); pickClass(BONUS_LEVEL_ID); }}>Nível bônus</LvChip>
-          <LvChip on={addingClass} onClick={() => { setAddingClass(true); pickClass(""); }}><Icon name="plus" size={16} />Outra classe</LvChip>
-        </div>
-        {isBonus && <p className="lv-note">Conta no nível total (até {MAX_LEVEL}), mas não é de nenhuma classe: sem Vida, Energia da Força nem habilidade de classe.</p>}
-      </LvSection>
-
-      {addingClass && (
+      title={`Evoluir: ${className}, nível ${fromLevel} → ${toLevel}`}
+      footer={
         <>
-          <LvSection
-            title="Nova classe"
-            hint={freeWindow
-              ? "Neste nível a nova classe é livre."
-              : expertRequired > 0 ? `Pede ${expertRequired} perícias em grau Expert. Você tem ${expertCount}.` : undefined}
-          >
-            <div className="lv-grid lv-grid--scroll">
-              {newClassOptions.map((c) => (
-                <LvOption
-                  key={c.id}
-                  on={classId === c.id}
-                  disabled={c.disabled}
-                  onClick={() => pickClass(c.id)}
-                  name={c.name}
-                  tag={ARCHETYPE_LABEL[CLASS_BY_ID[c.id].archetype]}
-                  locked={c.disabled ? c.hint : undefined}
-                />
-              ))}
-            </div>
-          </LvSection>
+          {error && <span className="k-field__error" role="alert" style={{ marginRight: "auto" }}>{error}</span>}
+          {pending && !error && <span className="k-small" style={{ marginRight: "auto" }}>Falta escolher: {pending}</span>}
+          <Button variant="ghost" onClick={onClose}>Agora não</Button>
+          <Button variant="primary" onClick={submit} disabled={pending !== null || saving}>
+            {saving ? "Evoluindo…" : isNewClass ? "Adicionar classe" : `Evoluir para o nível ${toLevel}`}
+          </Button>
+        </>
+      }
+    >
+      <div className="k-stack">
+        <div className="sws-lv-gains" aria-label="Ganhos deste nível">
+          <Stat label="Vida" value={choosing ? "—" : signed(vitals.pv)} />
+          <Stat label="Energia" value={choosing ? "—" : signed(vitals.pe)} />
+          <Stat label="Poder" value={ppGain} />
+        </div>
 
-          <LvSection
-            title="Caminho e profecia"
-            hint={pathReady ? undefined : `O Lado da Luz, O Equilíbrio e O Lado Negro abrem com nível ${PATH_CLASS_UNLOCK_LEVEL} em Padawan Jedi, Acólito Sith ou Andarilho da Força.`}
-          >
-            {specialOptions.length > 0 && (
-              <div className="lv-grid">
-                {specialOptions.map((c) => (
-                  <LvOption
-                    key={c.id}
-                    on={classId === c.id}
-                    disabled={c.disabled}
-                    onClick={() => pickClass(c.id)}
-                    name={c.name}
-                    tag="Especial"
-                    locked={c.disabled ? c.hint : undefined}
-                  />
+        <Block title="Quem recebe o nível?">
+          <div className="swf-chips">
+            {existingClassIds.map((cid) => {
+              const atCap = (classLevels[cid] ?? 0) >= CLASS_LEVEL_CAP;
+              return (
+                <Chip
+                  key={cid}
+                  on={classId === cid}
+                  disabled={atCap}
+                  title={atCap ? `Esta classe já está no nível ${CLASS_LEVEL_CAP}, o máximo` : undefined}
+                  onClick={() => { setAddingClass(false); pickClass(cid); }}
+                >
+                  {CLASS_BY_ID[cid]?.name} · nível {classLevels[cid]}
+                </Chip>
+              );
+            })}
+            <Chip on={isBonus} onClick={() => { setAddingClass(false); pickClass(BONUS_LEVEL_ID); }}>Nível bônus</Chip>
+            <Chip on={addingClass} onClick={() => { setAddingClass(true); pickClass(""); }}><Plus aria-hidden /> Outra classe</Chip>
+          </div>
+          {isBonus && <Note>O nível bônus conta no total (até {MAX_LEVEL}), mas não pertence a classe nenhuma: sem Vida, Energia nem habilidade de classe.</Note>}
+        </Block>
+
+        {addingClass && (
+          <>
+            <Block
+              title="Nova classe"
+              hint={freeWindow
+                ? "Neste nível a nova classe é livre."
+                : expertRequired > 0 ? `Exige ${expertRequired} perícias no grau Expert. Você tem ${expertCount}.` : undefined}
+            >
+              <div className="sws-lv-opts sws-lv-opts--scroll">
+                {newClassOptions.map((c) => (
+                  <Pick key={c.id} selected={classId === c.id} disabled={c.disabled} onClick={() => pickClass(c.id)}>
+                    <span className="sws-lv-name">{c.name}</span>
+                    <span className="sws-lv-sub">{ARCHETYPE_LABEL[CLASS_BY_ID[c.id].archetype]}{c.disabled ? ` · ${c.hint}` : ""}</span>
+                  </Pick>
                 ))}
               </div>
-            )}
-            {lockedProphecyIds.map((id) => (
-              <form key={id} className="lv-secret" onSubmit={(e) => { e.preventDefault(); tryUnlockProphecy(id); }}>
-                <TextField
-                  label={`Senha de ${CLASS_BY_ID[id]?.name ?? id}`}
-                  value={passwordInputs[id] ?? ""}
-                  onChange={(e) => setPasswordInputs((p) => ({ ...p, [id]: e.target.value }))}
-                  error={passwordError[id] ?? undefined}
-                  autoComplete="off"
-                />
-                <Button type="submit" variant="secondary" icon="key">Revelar</Button>
-              </form>
-            ))}
-          </LvSection>
-        </>
-      )}
+            </Block>
 
-      {isNewClass && cls && (
-        <>
-          <LvSection title={`Habilidade inicial de ${cls.name}`} count={[classPowerName ? 1 : 0, 1]}>
-            <AbilityGrid abilities={newClassFirstAbilities} selected={classPowerName} onPick={setClassPowerName} />
-          </LvSection>
-          <LvSection title="Atributo que sobe" count={[multiclassAttrKey ? 1 : 0, 1]}>
-            <AttrGrid attrs={sheet} value={multiclassAttrKey} onPick={setMulticlassAttrKey} />
-          </LvSection>
-        </>
-      )}
+            <Block
+              title="Caminho e profecia"
+              hint={pathReady ? undefined : `O Lado da Luz, O Equilíbrio e O Lado Negro abrem com nível ${PATH_CLASS_UNLOCK_LEVEL} em Padawan Jedi, Acólito Sith ou Andarilho da Força.`}
+            >
+              {specialOptions.length > 0 && (
+                <div className="sws-lv-opts">
+                  {specialOptions.map((c) => (
+                    <Pick key={c.id} selected={classId === c.id} disabled={c.disabled} onClick={() => pickClass(c.id)}>
+                      <span className="sws-lv-name">{c.name}</span>
+                      <span className="sws-lv-sub">Especial{c.disabled ? ` · ${c.hint}` : ""}</span>
+                    </Pick>
+                  ))}
+                </div>
+              )}
+              {lockedProphecyIds.map((id) => (
+                <form key={id} className="sws-lv-secret" onSubmit={(e) => { e.preventDefault(); tryUnlockProphecy(id); }}>
+                  <div style={{ flex: "1 1 200px" }}>
+                    <Field label={`Senha de ${CLASS_BY_ID[id]?.name ?? id}`} error={passwordError[id] ?? undefined} htmlFor={`sw-pw-${id}`}>
+                      <Input
+                        id={`sw-pw-${id}`}
+                        value={passwordInputs[id] ?? ""}
+                        onChange={(e) => setPasswordInputs((p) => ({ ...p, [id]: e.target.value }))}
+                        autoComplete="off"
+                      />
+                    </Field>
+                  </div>
+                  <Button type="submit" icon={<KeyRound />}>Revelar</Button>
+                </form>
+              ))}
+            </Block>
+          </>
+        )}
 
-      {!isNewClass && mandatoryKind === "habilidade_classe" && (
-        <LvSection title="Habilidade de classe" count={[classPowerName ? 1 : 0, 1]} picked={classPowerName ?? undefined}>
-          <AbilityGrid abilities={nextAbilities} selected={classPowerName} onPick={setClassPowerName} />
-        </LvSection>
-      )}
-      {!isNewClass && mandatoryKind === "grau_pericia" && (
-        <LvSection title="Perícia que sobe de grau" count={[mandatorySkillId ? 1 : 0, 1]}>
-          <SkillChips
-            gradeOf={gradeNow}
-            selected={mandatorySkillId}
-            onPick={(id) => { setMandatorySkillId(id); if (id === milestoneSkillId) setMilestoneSkillId(null); }}
-          />
-        </LvSection>
-      )}
-      {!isNewClass && mandatoryKind === "atributo" && (
-        <LvSection title="Atributo que sobe" hint="Todas as perícias já estão no grau máximo, então sobe um atributo." count={[mandatoryAttrKey ? 1 : 0, 1]}>
-          <AttrGrid attrs={sheet} value={mandatoryAttrKey} onPick={setMandatoryAttrKey} />
-        </LvSection>
-      )}
+        {isNewClass && cls && (
+          <>
+            <Block title={`Habilidade inicial de ${cls.name}`} done={!!classPowerName}>
+              <AbilityGrid abilities={newClassFirstAbilities} selected={classPowerName} onPick={setClassPowerName} />
+            </Block>
+            <Block title="Qual atributo sobe?" done={!!multiclassAttrKey}>
+              <AttrGrid attrs={sheet} value={multiclassAttrKey} onPick={setMulticlassAttrKey} />
+            </Block>
+          </>
+        )}
 
-      {!isNewClass && milestone5 && hasMilestoneSkill && (
-        <LvSection title="Mais uma perícia" hint="Bônus dos níveis múltiplos de 5." count={[milestoneSkillId ? 1 : 0, 1]}>
-          <SkillChips gradeOf={gradeAfter} selected={milestoneSkillId} onPick={setMilestoneSkillId} />
-        </LvSection>
-      )}
-      {!isNewClass && milestone5 && hasPoderGeral && (
-        <LvSection
-          title="Poder geral"
-          hint="Bônus dos níveis múltiplos de 5."
-          count={[milestonePowerId ? 1 : 0, 1]}
-          picked={milestonePowerId ? GENERAL_POWER_BY_ID[milestonePowerId]?.name : undefined}
-        >
-          <div className="lv-grid lv-grid--scroll">
-            {GENERAL_POWERS.filter((p) => !existingGeneralPowers.includes(p.id)).map((p) => (
-              <LvOption
-                key={p.id}
-                on={milestonePowerId === p.id}
-                onClick={() => setMilestonePowerId(p.id)}
-                name={p.name}
-                tag={`${p.tier === "basico" ? "Básico" : "Avançado"} · ${p.cost} PP`}
-                note={p.prerequisite ? `Pré-requisito: ${p.prerequisite}` : undefined}
-              >
-                {p.description}
-              </LvOption>
-            ))}
-          </div>
-        </LvSection>
-      )}
-      {!isNewClass && milestone10 && (
-        <LvSection title="Mais um atributo" hint="Bônus dos níveis múltiplos de 10." count={[milestoneAttrKey ? 1 : 0, 1]}>
-          <AttrGrid attrs={sheet} value={milestoneAttrKey} onPick={setMilestoneAttrKey} />
-        </LvSection>
-      )}
-    </LevelUpShell>
+        {!isNewClass && mandatoryKind === "habilidade_classe" && (
+          <Block title="Nova habilidade de classe" done={!!classPowerName}>
+            <AbilityGrid abilities={nextAbilities} selected={classPowerName} onPick={setClassPowerName} />
+          </Block>
+        )}
+        {!isNewClass && mandatoryKind === "grau_pericia" && (
+          <Block title="Qual perícia sobe de grau?" done={!!mandatorySkillId}>
+            <SkillChips
+              gradeOf={gradeNow}
+              selected={mandatorySkillId}
+              onPick={(id) => { setMandatorySkillId(id); if (id === milestoneSkillId) setMilestoneSkillId(null); }}
+            />
+          </Block>
+        )}
+        {!isNewClass && mandatoryKind === "atributo" && (
+          <Block title="Qual atributo sobe?" hint="Todas as perícias já estão no grau máximo, então o ganho vai para um atributo." done={!!mandatoryAttrKey}>
+            <AttrGrid attrs={sheet} value={mandatoryAttrKey} onPick={setMandatoryAttrKey} />
+          </Block>
+        )}
+
+        {!isNewClass && milestone5 && hasMilestoneSkill && (
+          <Block title="Perícia extra" hint="Bônus dos níveis múltiplos de 5." done={!!milestoneSkillId}>
+            <SkillChips gradeOf={gradeAfter} selected={milestoneSkillId} onPick={setMilestoneSkillId} />
+          </Block>
+        )}
+        {!isNewClass && milestone5 && hasPoderGeral && (
+          <Block title="Poder geral" hint="Bônus dos níveis múltiplos de 5." done={!!milestonePowerId}>
+            <div className="sws-lv-opts sws-lv-opts--scroll">
+              {GENERAL_POWERS.filter((p) => !existingGeneralPowers.includes(p.id)).map((p) => (
+                <Pick key={p.id} selected={milestonePowerId === p.id} onClick={() => setMilestonePowerId(p.id)}>
+                  <span className="sws-lv-name">{p.name}</span>
+                  <span className="sws-lv-sub">{p.tier === "basico" ? "Básico" : "Avançado"} · {p.cost} PP{p.prerequisite ? ` · Requer: ${p.prerequisite}` : ""}</span>
+                  <span className="sws-lv-sub">{p.description}</span>
+                </Pick>
+              ))}
+            </div>
+          </Block>
+        )}
+        {!isNewClass && milestone10 && (
+          <Block title="Atributo extra" hint="Bônus dos níveis múltiplos de 10." done={!!milestoneAttrKey}>
+            <AttrGrid attrs={sheet} value={milestoneAttrKey} onPick={setMilestoneAttrKey} />
+          </Block>
+        )}
+      </div>
+    </Dialog>
   );
 }

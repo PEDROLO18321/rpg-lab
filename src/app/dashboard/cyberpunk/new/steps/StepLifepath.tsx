@@ -1,20 +1,16 @@
 "use client";
 
-import { Icon } from "@/components/ui/Icon";
 import { useState } from "react";
+import { Dices, Plus, X } from "lucide-react";
 import {
   AFFECTATIONS, CHILDHOOD_ENVIRONMENTS, CLOTHING_STYLES, CULTURAL_ORIGINS, FAMILY_BACKGROUNDS, FAMILY_CRISES,
   FEELINGS_ABOUT_PEOPLE, HAIRSTYLES, LIFE_GOALS, PERSONALITIES, VALUED_PERSON, VALUED_POSSESSION, VALUES,
   customRelation, describeEnemy, rollEnemy, rollFriend, rollLifepath, rollLove, type Lifepath, type LifepathEnemy,
 } from "@/lib/cyberpunk/lifepath";
 import { rollD } from "@/lib/cyberpunk/rules";
-import { Field } from "@/components/ui/Field";
-import { Button } from "@/components/ui/Button";
-import { StepHeading } from "@/components/creation/WizardShell";
-import { CodexSection } from "@/components/creation/Codex";
-import { labelStyle } from "../../ui";
+import { Button, Chip, Field, IconButton, Input, Panel, Select, Textarea } from "@/components/kit";
+import { StepHead } from "../ForgeFrame";
 import type { WizardData } from "../wizardModel";
-import "./cyberpunk-steps.css";
 
 interface Props {
   data: WizardData;
@@ -72,107 +68,110 @@ export function StepLifepath({ data, onChange }: Props) {
     />
   );
 
+  const cols = { "--k-min": "260px", "--k-gap": "var(--sp-5, 20px)" } as React.CSSProperties;
+
   return (
-    <div className="wz-stack cps">
-      <StepHeading
-        kicker="Passo 4 · Caminho de vida" title={<>Caminho de <em>vida</em></>}
-        lead="Em cada item você pode rolar, escolher uma opção da tabela ou escrever o seu. A origem cultural só aceita rolar ou escolher, porque o idioma dela dá nível 4 grátis. Nada aqui altera números além disso."
-        aside={<Button icon="dice" onClick={() => onChange({ lifepath: rollLifepath() })}>Rolar tudo</Button>}
+    <>
+      <StepHead
+        n={4} title="De onde você vem"
+        lead="Em cada item você pode sortear, escolher na tabela ou escrever o seu. A origem cultural só aceita sorteio ou escolha, porque o idioma dela vale nível 4 de graça. Fora isso, nada aqui mexe nos números."
+        aside={<Button icon={<Dices />} onClick={() => onChange({ lifepath: rollLifepath() })}>Sortear tudo</Button>}
       />
 
-      <CodexSection title="Origem e identidade" note="Nada aqui altera números além do idioma da origem.">
-        <div className="cps-fields">
-          <div className="cps-field">
-            <span style={labelStyle}>Origem cultural</span>
-            <div className="cps-field__row">
-              <select className="ui-input" aria-label="Origem cultural" value={lp.origin ?? ""} onChange={(e) => {
-                const o = CULTURAL_ORIGINS.find((x) => x.region === e.target.value);
-                set({ origin: e.target.value, language: o?.languages[0] });
-              }}>
-                <option value="">—</option>
-                {CULTURAL_ORIGINS.map((o) => <option key={o.region} value={o.region}>{o.region}</option>)}
-              </select>
-              <button type="button" className="cps-dice" onClick={rollOrigin} aria-label="Sortear origem"><Icon name="dice" size={16} /></button>
-            </div>
-          </div>
-          <div className="cps-field">
-            <Field label="Idioma da origem (+4 grátis)" style={labelStyle}>
-              <select className="ui-input" value={lp.language ?? ""} disabled={!origin} onChange={(e) => set({ language: e.target.value })}>
-                <option value="">—</option>
-                {origin?.languages.map((l) => <option key={l} value={l}>{l}</option>)}
-              </select>
+      <Panel title="Origem e aparência">
+        <div className="k-grid" style={cols}>
+          <div className="cpf-lp">
+            <Field label="Origem cultural" htmlFor="cp-lp-origin">
+              <div className="cpf-lp__row">
+                <Select
+                  id="cp-lp-origin" value={lp.origin ?? ""}
+                  onChange={(e) => {
+                    const o = CULTURAL_ORIGINS.find((x) => x.region === e.target.value);
+                    set({ origin: e.target.value, language: o?.languages[0] });
+                  }}
+                >
+                  <option value="">—</option>
+                  {CULTURAL_ORIGINS.map((o) => <option key={o.region} value={o.region}>{o.region}</option>)}
+                </Select>
+                <IconButton label="Sortear origem" onClick={rollOrigin}><Dices /></IconButton>
+              </div>
             </Field>
           </div>
-
+          <Field label="Idioma da origem" hint="Vale nível 4 grátis." htmlFor="cp-lp-lang">
+            <Select id="cp-lp-lang" value={lp.language ?? ""} disabled={!origin} onChange={(e) => set({ language: e.target.value })}>
+              <option value="">—</option>
+              {origin?.languages.map((l) => <option key={l} value={l}>{l}</option>)}
+            </Select>
+          </Field>
           {FIELDS.slice(0, 4).map(lifeField)}
         </div>
-      </CodexSection>
+      </Panel>
 
-      <CodexSection title="O que importa">
-        <div className="cps-fields">{FIELDS.slice(4, 8).map(lifeField)}</div>
-      </CodexSection>
+      <Panel title="O que importa pra você">
+        <div className="k-grid" style={cols}>{FIELDS.slice(4, 8).map(lifeField)}</div>
+      </Panel>
 
-      <CodexSection title="Família e objetivo">
-        <div className="cps-fields">{FIELDS.slice(8).map(lifeField)}</div>
-      </CodexSection>
+      <Panel title="Família e rumo">
+        <div className="k-grid" style={cols}>{FIELDS.slice(8).map(lifeField)}</div>
+      </Panel>
 
-      <CodexSection title="Relações" note="Sorteie a lista inteira, mais um de cada vez, ou escreva o seu.">
-      <div className="cps-relations">
-        <Relations
-          title="Amigos" items={friends}
-          onRollList={() => rollList("friends")}
-          onRollOne={() => set({ friends: [...friends, rollFriend()] })}
-          onAddCustom={(n, d) => set({ friends: [...friends, customRelation(n, d)] })}
-          onRemove={(i) => set({ friends: friends.filter((_, j) => j !== i) })}
-        />
-        <Relations
-          title="Inimigos" items={enemies.map(describeEnemy)}
-          onRollList={() => rollList("enemies")}
-          onRollOne={() => set({ enemies: [...enemies, rollEnemy()] })}
-          onAddCustom={(n, d) => set({ enemies: [...enemies, { who: n.trim() || "Sem nome", cause: d.trim(), threat: "", revenge: "", custom: true } satisfies LifepathEnemy] })}
-          onRemove={(i) => set({ enemies: enemies.filter((_, j) => j !== i) })}
-        />
-        <Relations
-          title="Amores trágicos" items={loves}
-          onRollList={() => rollList("loves")}
-          onRollOne={() => set({ loves: [...loves, rollLove()] })}
-          onAddCustom={(n, d) => set({ loves: [...loves, customRelation(n, d)] })}
-          onRemove={(i) => set({ loves: loves.filter((_, j) => j !== i) })}
-        />
-      </div>
-      </CodexSection>
+      <Panel title="Gente que marcou" eyebrow="Relações" actions={<span className="k-small">Sorteie a lista, some um por vez ou escreva o seu.</span>}>
+        <div className="k-grid" style={{ "--k-min": "260px", "--k-gap": "var(--sp-5, 20px)" } as React.CSSProperties}>
+          <Relations
+            title="Amigos" items={friends}
+            onRollList={() => rollList("friends")}
+            onRollOne={() => set({ friends: [...friends, rollFriend()] })}
+            onAddCustom={(n, d) => set({ friends: [...friends, customRelation(n, d)] })}
+            onRemove={(i) => set({ friends: friends.filter((_, j) => j !== i) })}
+          />
+          <Relations
+            title="Inimigos" items={enemies.map(describeEnemy)}
+            onRollList={() => rollList("enemies")}
+            onRollOne={() => set({ enemies: [...enemies, rollEnemy()] })}
+            onAddCustom={(n, d) => set({ enemies: [...enemies, { who: n.trim() || "Sem nome", cause: d.trim(), threat: "", revenge: "", custom: true } satisfies LifepathEnemy] })}
+            onRemove={(i) => set({ enemies: enemies.filter((_, j) => j !== i) })}
+          />
+          <Relations
+            title="Amores trágicos" items={loves}
+            onRollList={() => rollList("loves")}
+            onRollOne={() => set({ loves: [...loves, rollLove()] })}
+            onAddCustom={(n, d) => set({ loves: [...loves, customRelation(n, d)] })}
+            onRemove={(i) => set({ loves: loves.filter((_, j) => j !== i) })}
+          />
+        </div>
+      </Panel>
 
-      <CodexSection title="Aparência">
-        <Field label="Aparência (texto livre)" style={labelStyle}>
-          <textarea
-            className="ui-input cps-textarea" value={data.appearance} onChange={(e) => onChange({ appearance: e.target.value })}
-            placeholder="Altura, cicatrizes, estilo, o que as pessoas notam primeiro…"
+      <Panel title="O que as pessoas notam">
+        <Field label="Aparência" hint="Texto livre." htmlFor="cp-lp-look">
+          <Textarea
+            id="cp-lp-look" value={data.appearance} onChange={(e) => onChange({ appearance: e.target.value })}
+            placeholder="Altura, cicatrizes, estilo, o que salta aos olhos primeiro…"
           />
         </Field>
-      </CodexSection>
-    </div>
+      </Panel>
+    </>
   );
 }
 
-/** Um campo do caminho de vida: escolher na tabela, rolar ou escrever o próprio texto. */
+/** Um campo do passado: escolher na tabela, sortear ou escrever o próprio texto. */
 function LifeField({ label, table, value, onChange, onRoll }: {
   label: string; table: readonly string[]; value: string; onChange: (v: string) => void; onRoll: () => void;
 }) {
   const options = Array.from(new Set(table));
   const inTable = options.includes(value);
+  const id = `lp-${label.replace(/\s+/g, "-")}`;
   return (
-    <div className="cps-field">
-      <span style={labelStyle}>{label}</span>
-      <div className="cps-field__row">
-        <select className="ui-input" aria-label={label} value={inTable ? value : ""} onChange={(e) => onChange(e.target.value)}>
+    <div className="cpf-lp">
+      <span className="k-field__label" id={id}>{label}</span>
+      <div className="cpf-lp__row">
+        <Select aria-labelledby={id} value={inTable ? value : ""} onChange={(e) => onChange(e.target.value)}>
           <option value="">{value && !inTable ? "— texto próprio —" : "—"}</option>
           {options.map((o) => <option key={o} value={o}>{o}</option>)}
-        </select>
-        <button type="button" className="cps-dice" onClick={onRoll} aria-label={`Sortear ${label}`}><Icon name="dice" size={16} /></button>
+        </Select>
+        <IconButton label={`Sortear ${label}`} onClick={onRoll}><Dices /></IconButton>
       </div>
-      <input
-        className="ui-input"
-        aria-label={`${label}: escrever o meu`} placeholder="Escrever o meu…" maxLength={120}
+      <Input
+        aria-label={`${label}: escrever o meu`} placeholder="Ou escreva o seu…" maxLength={120}
         value={inTable ? "" : value} onChange={(e) => onChange(e.target.value)}
       />
     </div>
@@ -191,37 +190,34 @@ function Relations({ title, items, onRollList, onRollOne, onAddCustom, onRemove 
   const canAdd = name.trim().length > 0 || desc.trim().length > 0;
 
   return (
-    <div className="wz-card cps-rel">
-      <p className="cps-cap">{title}</p>
-      <div className="wz-chips">
-        <button type="button" className="wz-chip wz-chip--sm" onClick={onRollList} aria-label={`Sortear lista de ${title}`} title="d10 − 7 define quantos; sorteia cada um">Lista</button>
-        <button type="button" className="wz-chip wz-chip--sm" onClick={onRollOne} aria-label={`Sortear mais um em ${title}`}>+1</button>
-        <button type="button" className="wz-chip wz-chip--sm" onClick={() => setOpen((v) => !v)} aria-expanded={open}>Escrever o meu</button>
+    <div className="cpf-rel">
+      <h3 className="k-h3">{title}</h3>
+      <div className="cpf-chips">
+        <Chip on={false} onClick={onRollList} aria-label={`Sortear lista de ${title}`} title="d10 − 7 define quantos; cada um é sorteado">Sortear lista</Chip>
+        <Chip on={false} onClick={onRollOne} aria-label={`Sortear mais um em ${title}`}>+1 sorteado</Chip>
+        <Chip on={open} onClick={() => setOpen((v) => !v)} aria-expanded={open}>Escrever</Chip>
       </div>
 
       {open && (
-        <div className="cps-col cps-col--tight">
-          <input className="ui-input" aria-label={`${title}: nome`} placeholder="Nome" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
-          <input className="ui-input" aria-label={`${title}: descrição`} placeholder="Descrição" maxLength={200} value={desc} onChange={(e) => setDesc(e.target.value)} />
+        <div className="k-stack" style={{ "--k-gap": "var(--sp-2)" } as React.CSSProperties}>
+          <Input aria-label={`${title}: nome`} placeholder="Nome" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
+          <Input aria-label={`${title}: descrição`} placeholder="Descrição" maxLength={200} value={desc} onChange={(e) => setDesc(e.target.value)} />
           <div>
-            <Button
-              size="sm" disabled={!canAdd}
-              onClick={() => { onAddCustom(name, desc); setName(""); setDesc(""); }}
-            >
-              Adicionar
+            <Button size="sm" icon={<Plus />} disabled={!canAdd} onClick={() => { onAddCustom(name, desc); setName(""); setDesc(""); }}>
+              Incluir
             </Button>
           </div>
         </div>
       )}
 
       {items.length === 0
-        ? <p className="cps-hint cps-hint--sub">Nenhum por enquanto.</p>
+        ? <p className="k-small">Ninguém por enquanto.</p>
         : (
-          <ul className="cps-list">
+          <ul>
             {items.map((t, i) => (
               <li key={i}>
                 <span>{t}</span>
-                <button type="button" className="cps-round cps-round--sm cps-round--danger" onClick={() => onRemove(i)} aria-label={`Remover ${t}`}>×</button>
+                <IconButton size="sm" label={`Remover ${t}`} onClick={() => onRemove(i)}><X /></IconButton>
               </li>
             ))}
           </ul>

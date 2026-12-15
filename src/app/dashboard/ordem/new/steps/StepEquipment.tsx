@@ -1,8 +1,9 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useCallback, useState, type CSSProperties, type ReactNode } from "react";
+import { Backpack, ShieldHalf, Swords } from "lucide-react";
+import { Badge, Button, Dialog, Meter, Note, Panel, Stat, Tabs } from "@/components/kit";
 import type { OrdemWizardData } from "../CharacterWizard";
-import { Intro } from "./StepAttrs";
 import {
   WEAPONS, PROTECTIONS, GENERAL_ITEMS, GENERAL_GROUP_LABEL,
   WEAPON_BY_ID, PROTECTION_BY_ID, GENERAL_BY_ID,
@@ -15,18 +16,18 @@ import {
   configuredCategory, effectiveCategory, weaponSpaceDelta, protectionSpaceDelta, accessorySpaceDelta,
   type ConfiguredItem,
 } from "@/lib/ordem/modifications";
-
-import { CodexSection } from "@/components/creation/Codex";
-import "./ordem-steps.css";
+import { ELEMENT_COLOR_UI } from "@/lib/ordem/rituals";
+import type { Element } from "@/lib/ordem/data";
+import { StepIntro } from "./parts";
 
 const ROMAN = ["0", "I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 const PATENTE = "recruta"; // nível 1
 const roman = (n: number) => ROMAN[n] ?? String(n);
 
 const PROF_LABEL: Record<WeaponProf, string> = {
-  simples: "Armas Simples",
-  tatica: "Armas Táticas",
-  pesada: "Armas Pesadas",
+  simples: "Armas simples",
+  tatica: "Armas táticas",
+  pesada: "Armas pesadas",
 };
 
 const CLASS_WEAPON_PROFS: Record<string, WeaponProf[]> = {
@@ -36,15 +37,21 @@ const CLASS_WEAPON_PROFS: Record<string, WeaponProf[]> = {
 };
 
 type ItemKind = "weapons" | "protections" | "generalItems";
+type Bench = "weapons" | "protections" | "general";
 
 interface Props {
   data: OrdemWizardData;
   onChange: (p: Partial<OrdemWizardData>) => void;
 }
 
+interface ModOption { id: string; name: string; effect: string; element?: string }
+
 export function StepEquipment({ data, onChange }: Props) {
   const profSet = data.classId ? CLASS_WEAPON_PROFS[data.classId] ?? [] : [];
   const [editing, setEditing] = useState<{ kind: ItemKind; id: string } | null>(null);
+  const [bench, setBench] = useState<Bench>("weapons");
+  // O Dialog reabre seus efeitos quando onClose muda; estável evita roubar o foco a cada clique.
+  const closeEditor = useCallback(() => setEditing(null), []);
 
   // ── Espaços e categoria efetiva de cada item configurado ──
   function weaponSpaces(c: ConfiguredItem): number {
@@ -113,13 +120,13 @@ export function StepEquipment({ data, onChange }: Props) {
   }
   // Verifica se colocar este item na categoria `newCat` respeita a patente.
   function changeValid(kind: ItemKind, id: string, newCat: number): string | null {
-    if (newCat > maxAllowedCat()) return `Categoria ${roman(newCat)} exige patente maior`;
+    if (newCat > maxAllowedCat()) return `A categoria ${roman(newCat)} pede uma patente maior`;
     const cats = catsExcept(kind, id);
     cats.push(newCat);
     for (let c = 1; c <= 4; c++) {
       const lim = categoryLimit(PATENTE, c);
       if (lim === Infinity) continue;
-      if (cats.filter((x) => x === c).length > lim) return `Limite de categoria ${roman(c)} (${lim})`;
+      if (cats.filter((x) => x === c).length > lim) return `O limite da categoria ${roman(c)} é ${lim}`;
     }
     return null;
   }
@@ -131,9 +138,9 @@ export function StepEquipment({ data, onChange }: Props) {
 
   // Motivo de bloqueio para SELECIONAR um item novo (categoria base).
   function blockReason(category: number, spaces: number): string | null {
-    if (category >= 2 && categoryLimit(PATENTE, category) <= 0) return `Categoria ${roman(category)} exige patente maior`;
-    if (category === 1 && catCount(1) >= catILimit) return `Limite de categoria I (${catILimit})`;
-    if (load.used + spaces > load.hardCap) return "Excede o limite máximo de carga";
+    if (category >= 2 && categoryLimit(PATENTE, category) <= 0) return `A categoria ${roman(category)} pede uma patente maior`;
+    if (category === 1 && catCount(1) >= catILimit) return `O limite da categoria I é ${catILimit}`;
+    if (load.used + spaces > load.hardCap) return "Passaria do teto de carga";
     return null;
   }
 
@@ -184,363 +191,280 @@ export function StepEquipment({ data, onChange }: Props) {
   const profs: WeaponProf[] = ["simples", "tatica", "pesada"];
   const groups: GeneralGroup[] = ["acessorio", "explosivo", "operacional", "paranormal", "artefato"];
 
+  // O editor de modificações é um diálogo; este bloco monta o que ele mostra
+  // para o item aberto, seja arma, proteção ou acessório.
+  let editor: ReactNode = null;
+  let editorTitle = "";
+  if (editing) {
+    const conf = find(editing.kind, editing.id);
+    const { kind, id } = editing;
+    let mods: ModOption[] = [];
+    let curses: ModOption[] = [];
+    if (kind === "weapons" && WEAPON_BY_ID[id]) {
+      editorTitle = WEAPON_BY_ID[id].name;
+      mods = applicableWeaponMods(WEAPON_BY_ID[id]).map((m) => ({ id: m.id, name: m.name, effect: m.effect }));
+      curses = WEAPON_CURSES.map((c) => ({ id: c.id, name: c.name, effect: c.effect, element: c.element }));
+    } else if (kind === "protections" && PROTECTION_BY_ID[id]) {
+      editorTitle = PROTECTION_BY_ID[id].name;
+      mods = applicableProtectionMods(PROTECTION_BY_ID[id]).map((m) => ({ id: m.id, name: m.name, effect: m.effect }));
+      curses = PROTECTION_CURSES.map((c) => ({ id: c.id, name: c.name, effect: c.effect, element: c.element }));
+    } else if (kind === "generalItems" && GENERAL_BY_ID[id]) {
+      editorTitle = GENERAL_BY_ID[id].name;
+      mods = ACCESSORY_MODS.map((m) => ({ id: m.id, name: m.name, effect: m.effect }));
+      curses = ACCESSORY_CURSES.map((c) => ({ id: c.id, name: c.name, effect: c.effect, element: c.element }));
+    }
+    if (conf && editorTitle) {
+      editor = (
+        <ModEditor
+          mods={mods}
+          curses={curses}
+          selMods={conf.mods}
+          selCurses={conf.curses}
+          onToggleMod={(m) => toggleMod(kind, id, m)}
+          onToggleCurse={(c) => toggleCurse(kind, id, c)}
+          baseCat={baseCatFor(kind, id)}
+          effCat={effCatOf(kind, conf)}
+          addModBlocked={addModReason(kind, conf)}
+          addCurseBlocked={addCurseReason(kind, conf)}
+        />
+      );
+    }
+  }
+
+  const loadTone = load.overCap ? "bad" : load.overloaded ? "warn" : "accent";
+
   return (
-    <div className="wz-stack">
-      <Intro
-        kicker="Dossiê do agente · Equipamento"
-        title={<>Equipamento & <em>Identidade</em></>}
-        text="Você começa como recruta: pode levar itens de categoria 0 à vontade e até 2 de categoria I (a categoria mostra o quanto o item é raro e poderoso). Cada modificação sobe a categoria em I; maldições sobem +II (a primeira) e +I (as demais). Respeite a capacidade de carga."
+    <div className="k-stack of-step">
+      <StepIntro
+        eyebrow="Etapa · Equipamento"
+        title="O que ele carrega?"
+        lead="Como recruta, o agente leva itens de categoria 0 à vontade e até 2 de categoria I. Cada modificação sobe a categoria em I; a primeira maldição sobe II e as seguintes, I. E tudo precisa caber na carga."
       />
 
-      {/* Resumo de carga + categorias (sticky) */}
-      <div className="os-load" data-state={load.overCap ? "over" : load.overloaded ? "heavy" : undefined}>
-        <div className="os-load__main">
-          <div className="os-load__top">
-            <span className="os-load__k">Carga</span>
-            <span className="os-load__v" data-warn={load.overCap ? "" : undefined} title="esp = espaços de carga">
-              {load.used} / {load.capacity} esp{load.overloaded && !load.overCap ? " · sobrecarregado" : ""}
-            </span>
-          </div>
-          <div className="os-load__bar">
-            <div className="os-load__fill" data-warn={load.overloaded ? "" : undefined} style={{ width: `${Math.min(100, (load.used / Math.max(1, load.capacity)) * 100)}%` }} />
-          </div>
-          <p className="os-load__hint">
-            Capacidade 5×Força{bonusSpaces ? ` +${bonusSpaces}` : ""} · teto {load.hardCap}. Sobrecarga: −5 Defesa, −3m, −5 perícias de carga.
-          </p>
-        </div>
-        <div className="wz-stat wz-stat--accent os-load__cat">
-          <span className="wz-stat__k">Categoria I</span>
-          <span className="wz-stat__v" data-warn={catCount(1) >= catILimit ? "" : undefined}>{catCount(1)}/{catILimit}</span>
-        </div>
+      <div className="of-load">
+        <Panel pad="tight" className="of-load__meter">
+          <Meter
+            label="Carga"
+            value={load.used}
+            max={Math.max(1, load.capacity)}
+            tone={loadTone}
+            display={`${load.used} / ${load.capacity} espaços`}
+          />
+          <p className="k-small">Capacidade: 5 × Força{bonusSpaces ? ` +${bonusSpaces}` : ""}; teto de {load.hardCap}. Sobrecarga custa −5 de Defesa, −3 m de deslocamento e −5 nas perícias de carga.</p>
+        </Panel>
+        <Stat label="Categoria I" value={`${catCount(1)}/${catILimit}`} accent={catCount(1) >= catILimit} />
       </div>
 
       {load.overloaded && (
-        <p className="os-warn">
-          {load.overCap ? "Acima do teto de carga — remova itens para continuar." : "Sobrecarregado: aplicará −5 em Defesa, −3m de deslocamento e −5 em perícias de carga."}
-        </p>
+        <Note tone="bad">
+          {load.overCap ? "Você passou do teto de carga. Devolva itens para poder avançar." : "Agente sobrecarregado: −5 de Defesa, −3 m de deslocamento e −5 nas perícias de carga."}
+        </Note>
       )}
 
-      {/* Armas */}
-      <Section title="Armas" caption={<><span className="os-penalty">−5</span> = sua classe não treina esta arma (penalidade). Clique em <b>Modificar</b> para aplicar modificações e maldições.</>}>
-        {profs.map((prof) => (
-          <div key={prof} className="os-group">
-            <GroupLabel>{PROF_LABEL[prof]}</GroupLabel>
-            <Grid>
-              {WEAPONS.filter((w) => w.prof === prof).map((w) => {
-                const conf = find("weapons", w.id);
+      <Tabs<Bench>
+        label="Tipo de equipamento"
+        value={bench}
+        onChange={setBench}
+        items={[
+          { id: "weapons", label: "Armas", icon: <Swords />, count: data.weapons.length },
+          { id: "protections", label: "Proteções", icon: <ShieldHalf />, count: data.protections.length },
+          { id: "general", label: "Itens gerais", icon: <Backpack />, count: data.generalItems.length },
+        ]}
+      />
+
+      <div role="tabpanel" className="k-stack">
+        {bench === "weapons" && (
+          <>
+            <Note>Quem não tem treino com a arma sofre <b>−5</b> nos ataques. Com a arma marcada, use <b>Modificar</b> para aplicar modificações e maldições.</Note>
+            {profs.map((prof) => (
+              <Panel key={prof} title={PROF_LABEL[prof]}>
+                <div className="of-items">
+                  {WEAPONS.filter((w) => w.prof === prof).map((w) => {
+                    const conf = find("weapons", w.id);
+                    const sel = !!conf;
+                    return (
+                      <ItemCard
+                        key={w.id}
+                        selected={sel}
+                        blocked={sel ? null : blockReason(w.category, w.spaces)}
+                        onClick={() => toggle("weapons", w.id, w.category, w.spaces)}
+                        title={w.name}
+                        flag={!profSet.includes(w.prof) ? "sem treino −5" : undefined}
+                        sub={`${w.damage} · ${DAMAGE_TYPE_LABEL[w.type]} · crít ${w.crit}${w.range ? ` · ${w.range}` : ""}`}
+                        category={conf ? weaponCat(conf) : w.category}
+                        baseCategory={w.category}
+                        spaces={conf ? weaponSpaces(conf) : w.spaces}
+                        modCount={conf ? conf.mods.length + conf.curses.length : 0}
+                        onModify={sel ? () => setEditing({ kind: "weapons", id: w.id }) : undefined}
+                      />
+                    );
+                  })}
+                </div>
+              </Panel>
+            ))}
+          </>
+        )}
+
+        {bench === "protections" && (
+          <Panel title="Proteções">
+            <div className="of-items">
+              {PROTECTIONS.map((p) => {
+                const conf = find("protections", p.id);
                 const sel = !!conf;
-                const effCat = conf ? weaponCat(conf) : w.category;
-                const effSpaces = conf ? weaponSpaces(conf) : w.spaces;
-                const block = sel ? null : blockReason(w.category, w.spaces);
-                const proficient = profSet.includes(w.prof);
                 return (
-                  <ItemBtn
-                    key={w.id}
+                  <ItemCard
+                    key={p.id}
                     selected={sel}
-                    blocked={block}
-                    onClick={() => toggle("weapons", w.id, w.category, w.spaces)}
-                    title={w.name}
-                    titleExtra={!proficient ? <span className="os-item__penalty">−5</span> : null}
-                    sub={`${w.damage} · ${DAMAGE_TYPE_LABEL[w.type]} · crít ${w.crit}${w.range ? ` · ${w.range}` : ""}`}
-                    category={effCat}
-                    baseCategory={w.category}
-                    spaces={effSpaces}
+                    blocked={sel ? null : blockReason(p.category, p.spaces)}
+                    onClick={() => toggle("protections", p.id, p.category, p.spaces)}
+                    title={p.name}
+                    sub={`Defesa +${p.defense}${p.note ? ` · ${p.note}` : ""}`}
+                    category={conf ? protectionCat(conf) : p.category}
+                    baseCategory={p.category}
+                    spaces={conf ? protectionSpaces(conf) : p.spaces}
                     modCount={conf ? conf.mods.length + conf.curses.length : 0}
-                    onModify={sel ? () => setEditing(editing?.id === w.id && editing.kind === "weapons" ? null : { kind: "weapons", id: w.id }) : undefined}
-                    editing={editing?.kind === "weapons" && editing.id === w.id}
+                    onModify={sel ? () => setEditing({ kind: "protections", id: p.id }) : undefined}
                   />
                 );
               })}
-            </Grid>
-            {/* Painel de modificação de arma */}
-            {editing?.kind === "weapons" && WEAPONS.some((w) => w.prof === prof && w.id === editing.id) && (() => {
-              const w = WEAPON_BY_ID[editing.id]; const conf = find("weapons", editing.id);
-              if (!w || !conf) return null;
-              return (
-                <ModPanel
-                  title={w.name}
-                  mods={applicableWeaponMods(w).map((m) => ({ id: m.id, name: m.name, effect: m.effect }))}
-                  curses={WEAPON_CURSES.map((c) => ({ id: c.id, name: c.name, effect: c.effect, element: c.element }))}
-                  selMods={conf.mods}
-                  selCurses={conf.curses}
-                  onToggleMod={(id) => toggleMod("weapons", editing!.id, id)}
-                  onToggleCurse={(id) => toggleCurse("weapons", editing!.id, id)}
-                  baseCat={w.category}
-                  effCat={weaponCat(conf)}
-                  addModBlocked={addModReason("weapons", conf)}
-                  addCurseBlocked={addCurseReason("weapons", conf)}
-                />
-              );
-            })()}
-          </div>
-        ))}
-      </Section>
+            </div>
+          </Panel>
+        )}
 
-      {/* Proteções */}
-      <Section title="Proteções">
-        <Grid>
-          {PROTECTIONS.map((p) => {
-            const conf = find("protections", p.id);
-            const sel = !!conf;
-            const effCat = conf ? protectionCat(conf) : p.category;
-            const effSpaces = conf ? protectionSpaces(conf) : p.spaces;
-            const block = sel ? null : blockReason(p.category, p.spaces);
-            return (
-              <ItemBtn
-                key={p.id}
-                selected={sel}
-                blocked={block}
-                onClick={() => toggle("protections", p.id, p.category, p.spaces)}
-                title={p.name}
-                sub={`Defesa +${p.defense}${p.note ? ` · ${p.note}` : ""}`}
-                category={effCat}
-                baseCategory={p.category}
-                spaces={effSpaces}
-                modCount={conf ? conf.mods.length + conf.curses.length : 0}
-                onModify={sel ? () => setEditing(editing?.id === p.id && editing.kind === "protections" ? null : { kind: "protections", id: p.id }) : undefined}
-                editing={editing?.kind === "protections" && editing.id === p.id}
-              />
-            );
-          })}
-        </Grid>
-        {editing?.kind === "protections" && (() => {
-          const p = PROTECTION_BY_ID[editing.id]; const conf = find("protections", editing.id);
-          if (!p || !conf) return null;
-          return (
-            <ModPanel
-              title={p.name}
-              mods={applicableProtectionMods(p).map((m) => ({ id: m.id, name: m.name, effect: m.effect }))}
-              curses={PROTECTION_CURSES.map((c) => ({ id: c.id, name: c.name, effect: c.effect, element: c.element }))}
-              selMods={conf.mods}
-              selCurses={conf.curses}
-              onToggleMod={(id) => toggleMod("protections", editing!.id, id)}
-              onToggleCurse={(id) => toggleCurse("protections", editing!.id, id)}
-              baseCat={p.category}
-              effCat={protectionCat(conf)}
-              addModBlocked={addModReason("protections", conf)}
-              addCurseBlocked={addCurseReason("protections", conf)}
-            />
-          );
-        })()}
-      </Section>
+        {bench === "general" && (
+          <>
+            <Note>Só os <b>acessórios</b> (utensílios, vestimentas…) aceitam modificações e maldições.</Note>
+            {groups.map((g) => (
+              <Panel key={g} title={GENERAL_GROUP_LABEL[g]}>
+                <div className="of-items">
+                  {GENERAL_ITEMS.filter((it) => it.group === g).map((it) => {
+                    const conf = find("generalItems", it.id);
+                    const sel = !!conf;
+                    return (
+                      <ItemCard
+                        key={it.id}
+                        selected={sel}
+                        blocked={sel ? null : blockReason(it.category, it.spaces)}
+                        onClick={() => toggle("generalItems", it.id, it.category, it.spaces)}
+                        title={it.name}
+                        sub={it.desc}
+                        category={conf ? generalCat(conf) : it.category}
+                        baseCategory={it.category}
+                        spaces={conf ? generalSpaces(conf) : it.spaces}
+                        modCount={conf ? conf.mods.length + conf.curses.length : 0}
+                        onModify={sel && isAccessory(it) ? () => setEditing({ kind: "generalItems", id: it.id }) : undefined}
+                      />
+                    );
+                  })}
+                </div>
+              </Panel>
+            ))}
+          </>
+        )}
+      </div>
 
-      {/* Itens Gerais */}
-      <Section title="Itens Gerais" caption={<>Apenas <b>acessórios</b> (utensílio, vestimenta…) aceitam modificações e maldições.</>}>
-        {groups.map((g) => (
-          <div key={g} className="os-group">
-            <GroupLabel>{GENERAL_GROUP_LABEL[g]}</GroupLabel>
-            <Grid>
-              {GENERAL_ITEMS.filter((it) => it.group === g).map((it) => {
-                const conf = find("generalItems", it.id);
-                const sel = !!conf;
-                const acc = isAccessory(it);
-                const effCat = conf ? generalCat(conf) : it.category;
-                const effSpaces = conf ? generalSpaces(conf) : it.spaces;
-                const block = sel ? null : blockReason(it.category, it.spaces);
-                return (
-                  <ItemBtn
-                    key={it.id}
-                    selected={sel}
-                    blocked={block}
-                    onClick={() => toggle("generalItems", it.id, it.category, it.spaces)}
-                    title={it.name}
-                    sub={it.desc}
-                    category={effCat}
-                    baseCategory={it.category}
-                    spaces={effSpaces}
-                    modCount={conf ? conf.mods.length + conf.curses.length : 0}
-                    onModify={sel && acc ? () => setEditing(editing?.id === it.id && editing.kind === "generalItems" ? null : { kind: "generalItems", id: it.id }) : undefined}
-                    editing={editing?.kind === "generalItems" && editing.id === it.id}
-                  />
-                );
-              })}
-            </Grid>
-            {editing?.kind === "generalItems" && GENERAL_ITEMS.some((it) => it.group === g && it.id === editing.id) && (() => {
-              const it = GENERAL_BY_ID[editing.id]; const conf = find("generalItems", editing.id);
-              if (!it || !conf) return null;
-              return (
-                <ModPanel
-                  title={it.name}
-                  mods={ACCESSORY_MODS.map((m) => ({ id: m.id, name: m.name, effect: m.effect }))}
-                  curses={ACCESSORY_CURSES.map((c) => ({ id: c.id, name: c.name, effect: c.effect, element: c.element }))}
-                  selMods={conf.mods}
-                  selCurses={conf.curses}
-                  onToggleMod={(id) => toggleMod("generalItems", editing!.id, id)}
-                  onToggleCurse={(id) => toggleCurse("generalItems", editing!.id, id)}
-                  baseCat={it.category}
-                  effCat={generalCat(conf)}
-                  addModBlocked={addModReason("generalItems", conf)}
-                  addCurseBlocked={addCurseReason("generalItems", conf)}
-                />
-              );
-            })()}
-          </div>
-        ))}
-      </Section>
-
-      {/* Identidade */}
-      <Section title="Identidade (opcional)">
-        <div className="wz-card os-fields">
-          <Field label="Aparência" value={data.background.appearance} onChange={(v) => onChange({ background: { ...data.background, appearance: v } })} placeholder="Como o agente se parece?" />
-          <Field label="Personalidade" value={data.background.personality} onChange={(v) => onChange({ background: { ...data.background, personality: v } })} placeholder="Traços marcantes, manias, valores…" />
-          <Field label="História" value={data.background.history} onChange={(v) => onChange({ background: { ...data.background, history: v } })} placeholder="O que aconteceu antes da Ordem?" textarea />
-          <Field label="Objetivo" value={data.background.objective} onChange={(v) => onChange({ background: { ...data.background, objective: v } })} placeholder="O que move o agente?" />
-        </div>
-      </Section>
+      <Dialog
+        open={!!editor}
+        onClose={closeEditor}
+        title={`Modificar · ${editorTitle}`}
+        size="lg"
+        footer={<Button variant="primary" onClick={closeEditor}>Concluir</Button>}
+      >
+        {editor}
+      </Dialog>
     </div>
   );
 }
 
-/* ── Subcomponentes ── */
+/* ── Peças do passo ── */
 
-function Section({ title, caption, children }: { title: string; caption?: React.ReactNode; children: React.ReactNode }) {
-  return <CodexSection title={title} note={caption}>{children}</CodexSection>;
-}
-
-function GroupLabel({ children }: { children: React.ReactNode }) {
-  return <p className="wz-label">{children}</p>;
-}
-
-function Grid({ children }: { children: React.ReactNode }) {
-  return <div className="os-items">{children}</div>;
-}
-
-function ItemBtn({
-  selected, blocked, onClick, title, titleExtra, sub, category, baseCategory, spaces, modCount, onModify, editing,
+function ItemCard({
+  selected, blocked, onClick, title, flag, sub, category, baseCategory, spaces, modCount, onModify,
 }: {
   selected: boolean;
   blocked: string | null;
   onClick: () => void;
   title: string;
-  titleExtra?: React.ReactNode;
+  flag?: string;
   sub: string;
   category: number;
   baseCategory: number;
   spaces: number;
   modCount: number;
   onModify?: () => void;
-  editing?: boolean;
 }) {
   const disabled = !!blocked && !selected;
-  const bumped = category !== baseCategory;
   return (
-    <div className="os-item" data-selected={selected ? "" : undefined} data-disabled={disabled ? "" : undefined}>
-      <button
-        type="button"
-        className="os-item__main"
-        onClick={onClick}
-        disabled={disabled}
-        aria-pressed={selected}
-        title={blocked ?? undefined}
-      >
-        <span className="os-item__top">
-          <span className="os-item__name">
-            {title}{titleExtra}
-          </span>
-          <span className="os-item__tags">
-            <Tag highlight={bumped}>Cat {roman(category)}</Tag>
-            <Tag>{spaces} esp</Tag>
+    <div className="of-item" data-on={selected ? "" : undefined} data-off={disabled ? "" : undefined}>
+      <button type="button" className="of-item__main" aria-pressed={selected} disabled={disabled} title={blocked ?? undefined} onClick={onClick}>
+        <span className="of-item__head">
+          <span className="of-item__name">{title}</span>
+          <span className="k-row of-item__tags">
+            {flag && <Badge tone="bad">{flag}</Badge>}
+            <Badge tone={category !== baseCategory ? "gold" : "neutral"}>Cat. {roman(category)}</Badge>
+            <Badge>{spaces} esp.</Badge>
           </span>
         </span>
-        <span className="os-item__sub">
-          {blocked && !selected ? blocked : sub}
-        </span>
+        <span className="k-small">{disabled ? blocked : sub}</span>
       </button>
       {selected && onModify && (
-        <button type="button" className="os-item__mod" onClick={onModify} aria-expanded={!!editing}>
-          {editing ? "Fechar" : modCount > 0 ? `Modificações (${modCount})` : "Modificar"}
-        </button>
+        <Button variant="ghost" size="sm" onClick={onModify}>
+          {modCount > 0 ? `Modificações (${modCount})` : "Modificar"}
+        </Button>
       )}
     </div>
   );
 }
 
-const ELEM_COLOR: Record<string, string> = {
-  Sangue: "#e0524c", Morte: "#9aa0a8", Conhecimento: "#f5c451", Energia: "#9b7ce0", Medo: "#7dd3a8",
-};
-
-function ModPanel({
-  title, mods, curses, selMods, selCurses, onToggleMod, onToggleCurse, baseCat, effCat,
-  addModBlocked, addCurseBlocked,
+function ModEditor({
+  mods, curses, selMods, selCurses, onToggleMod, onToggleCurse, baseCat, effCat, addModBlocked, addCurseBlocked,
 }: {
-  title: string;
-  mods: { id: string; name: string; effect: string }[];
-  curses: { id: string; name: string; effect: string; element: string }[];
+  mods: ModOption[];
+  curses: ModOption[];
   selMods: string[];
   selCurses: string[];
   onToggleMod: (id: string) => void;
   onToggleCurse: (id: string) => void;
   baseCat: number;
   effCat: number;
-  addModBlocked: string | null;   // motivo p/ não poder adicionar mais 1 modificação
-  addCurseBlocked: string | null; // motivo p/ não poder adicionar mais 1 maldição
+  addModBlocked: string | null;   // motivo para não poder somar mais 1 modificação
+  addCurseBlocked: string | null; // motivo para não poder somar mais 1 maldição
 }) {
   return (
-    <div className="os-modpanel">
-      <div className="os-modpanel__head">
-        <span className="os-modpanel__title">Modificar · {title}</span>
-        <span className="os-modpanel__cat">
-          Categoria {roman(baseCat)} → <b data-bump={effCat !== baseCat ? "" : undefined}>{roman(effCat)}</b>
-        </span>
-      </div>
-
+    <div className="k-stack">
+      <p className="k-text">Categoria do item: {roman(baseCat)} → <b className={effCat !== baseCat ? "of-bump" : undefined}>{roman(effCat)}</b></p>
       {(addModBlocked || addCurseBlocked) && (
-        <p className="os-modpanel__warn">
-          {addModBlocked ?? addCurseBlocked} — remova uma modificação ou suba de patente para aplicar mais.
-        </p>
+        <Note>{addModBlocked ?? addCurseBlocked}. Tire uma modificação ou espere subir de patente para aplicar mais.</Note>
       )}
 
-      <p className="os-subtle-label">Modificações (+I cada)</p>
-      <div className="os-modgrid">
+      <h3 className="k-h3">Modificações <span className="k-small">(+I cada)</span></h3>
+      <div className="of-mods">
         {mods.map((m) => {
           const on = selMods.includes(m.id);
-          const disabled = !on && !!addModBlocked;
+          const off = !on && !!addModBlocked;
           return (
-            <button key={m.id} type="button" className="os-mod" aria-pressed={on} onClick={() => onToggleMod(m.id)} disabled={disabled} title={disabled ? addModBlocked! : m.effect}>
-              <span className="os-mod__name">{m.name}</span>
-              <span className="os-mod__fx">{m.effect}</span>
+            <button key={m.id} type="button" className="of-mod" aria-pressed={on} disabled={off} title={off ? addModBlocked! : undefined} onClick={() => onToggleMod(m.id)}>
+              <span className="of-mod__name">{m.name}</span>
+              <span className="k-small">{m.effect}</span>
             </button>
           );
         })}
       </div>
 
-      <p className="os-subtle-label">Maldições (1ª +II, demais +I)</p>
-      <div className="os-modgrid">
+      <h3 className="k-h3">Maldições <span className="k-small">(a 1ª +II, as demais +I)</span></h3>
+      <div className="of-mods">
         {curses.map((c) => {
           const on = selCurses.includes(c.id);
-          const col = ELEM_COLOR[c.element] ?? "#ffffff";
-          const disabled = !on && !!addCurseBlocked;
+          const off = !on && !!addCurseBlocked;
+          const color = ELEMENT_COLOR_UI[(c.element ?? "").toLowerCase() as Element] ?? "var(--text-muted)";
           return (
-            <button key={c.id} type="button" className="os-mod" aria-pressed={on} onClick={() => onToggleCurse(c.id)} disabled={disabled} title={disabled ? addCurseBlocked! : c.effect}
-              style={{ "--os-mod": col } as React.CSSProperties}>
-              <span className="os-mod__name" style={{ color: on ? "var(--text)" : col }}>{c.name} <span className="os-mod__el">· {c.element}</span></span>
-              <span className="os-mod__fx">{c.effect}</span>
+            <button key={c.id} type="button" className="of-mod" aria-pressed={on} disabled={off} title={off ? addCurseBlocked! : undefined} style={{ "--of-el": color } as CSSProperties} onClick={() => onToggleCurse(c.id)}>
+              <span className="of-mod__name">{c.name} <span className="k-small">· {c.element}</span></span>
+              <span className="k-small">{c.effect}</span>
             </button>
           );
         })}
       </div>
-    </div>
-  );
-}
-
-function Tag({ children, highlight }: { children: React.ReactNode; highlight?: boolean }) {
-  return <span className={`wz-tag${highlight ? " wz-tag--bump" : ""}`}>{children}</span>;
-}
-
-function Field({
-  label, value, onChange, placeholder, textarea,
-}: {
-  label: string; value: string; onChange: (v: string) => void; placeholder?: string; textarea?: boolean;
-}) {
-  const id = useId();
-  return (
-    <div className="os-field">
-      <label htmlFor={id} className="os-field__k">{label}</label>
-      {textarea ? (
-        <textarea id={id} className="ui-input os-textarea" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} rows={3} />
-      ) : (
-        <input id={id} className="ui-input" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} />
-      )}
     </div>
   );
 }

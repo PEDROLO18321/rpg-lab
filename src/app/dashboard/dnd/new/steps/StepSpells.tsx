@@ -2,16 +2,14 @@
 
 import { useState } from "react";
 import type { CSSProperties } from "react";
+import { Check, ChevronDown, Wand2 } from "lucide-react";
 import { getSpellsForClass, SCHOOL_COLORS } from "@/lib/dnd/spells";
 import { SPELLCASTING } from "@/lib/dnd/spellcasting";
 import type { Spell } from "@/lib/dnd/spells";
 import { CLASSES } from "@/lib/dnd/classes";
-import { StepHeading } from "@/components/creation/WizardShell";
-import { CodexSection, Glyph } from "@/components/creation/Codex";
-import { Icon } from "@/components/ui/Icon";
+import { Empty, Stat } from "@/components/kit";
 import type { WizardData } from "../CharacterWizard";
-import { CLASS_GLYPH } from "./glyphs";
-import "./dnd-spells.css";
+import { Block, Counter, StepIntro } from "../forge-ui";
 
 interface Props {
   classId:          string | null;
@@ -19,6 +17,13 @@ interface Props {
   selectedSpells:   string[];
   onChange:         (p: Partial<WizardData>) => void;
 }
+
+const intro = (
+  <StepIntro
+    title={<>Abra o <span className="k-hl">grimório</span></>}
+    lead="Escolha os truques e as magias que o personagem já domina ao começar a aventura."
+  />
+);
 
 export function StepSpells({ classId, selectedCantrips, selectedSpells, onChange }: Props) {
   const config  = classId ? SPELLCASTING[classId] : null;
@@ -28,16 +33,11 @@ export function StepSpells({ classId, selectedCantrips, selectedSpells, onChange
 
   if (!config) {
     return (
-      <div className="wz-stack">
-        <StepHeader />
-        <div className="dsp-empty">
-          <Glyph name={(classId && CLASS_GLYPH[classId]) || "sword"} size={72} />
-          <p className="dsp-empty__title">{cls?.name ?? "Esta classe"} não conjura magias no nível 1</p>
-          <p className="dsp-empty__text">
-            Seu personagem usa força, habilidade e técnica para vencer batalhas.
-            Magias podem ser desbloqueadas com itens ou multiclasse em níveis futuros.
-          </p>
-        </div>
+      <div className="dfg-step">
+        {intro}
+        <Empty icon={<Wand2 />} title={`${cls?.name ?? "Esta classe"} não conjura no 1º nível`}>
+          Aqui a força vem de treino e técnica, então não há magias a escolher. Você pode seguir para a revisão.
+        </Empty>
       </div>
     );
   }
@@ -60,48 +60,41 @@ export function StepSpells({ classId, selectedCantrips, selectedSpells, onChange
     }
   }
 
-  const cantripsDone = selectedCantrips.length >= config.cantripsKnown;
-  const spellsDone   = selectedSpells.length   >= config.spellsKnown;
-
   return (
-    <div className="wz-stack">
-      <StepHeader />
+    <div className="dfg-step">
+      {intro}
 
-      <div className="dsp-summary">
-        <dl className="cx-facts">
-          <Fact k="Habilidade" v={config.ability} accent />
-          <Fact k="Espaços (1°)" v={String(config.spellSlots1st)} />
-          {config.cantripsKnown > 0 && <Fact k="Truques" v={String(config.cantripsKnown)} />}
-          <Fact
-            k={config.type === "known" ? "Magias Conhecidas" : "Magias Preparadas"}
-            v={String(config.spellsKnown)}
-          />
-          {config.type === "prepare" && <Fact k="Tipo" v="Preparação diária" />}
-        </dl>
+      <div className="k-grid" style={{ "--k-min": "150px" } as CSSProperties}>
+        <Stat label="Habilidade" value={config.ability} accent />
+        <Stat label="Espaços de 1º nível" value={config.spellSlots1st} />
+        {config.cantripsKnown > 0 && <Stat label="Truques" value={config.cantripsKnown} />}
+        <Stat
+          label={config.type === "known" ? "Magias conhecidas" : "Magias preparadas"}
+          value={config.spellsKnown}
+          sub={config.type === "prepare" ? "preparação diária" : undefined}
+        />
       </div>
 
       {config.cantripsKnown > 0 && (
         <SpellSection
           title="Truques"
-          note={`Escolha ${config.cantripsKnown} truque${config.cantripsKnown > 1 ? "s" : ""}.`}
+          note={`Escolha ${config.cantripsKnown} truque${config.cantripsKnown > 1 ? "s" : ""}. Truques podem ser lançados à vontade.`}
           selected={selectedCantrips}
           count={config.cantripsKnown}
-          done={cantripsDone}
           spells={cantrips}
           onToggle={toggleCantrip}
         />
       )}
 
       <SpellSection
-        title="Magias de 1° Nível"
+        title="Magias de 1º nível"
         note={
           config.type === "known"
             ? `Escolha ${config.spellsKnown} magia${config.spellsKnown > 1 ? "s" : ""} conhecida${config.spellsKnown > 1 ? "s" : ""}.`
-            : `Escolha ${config.spellsKnown} magia${config.spellsKnown > 1 ? "s" : ""} para preparar hoje (varia com modificador).`
+            : `Escolha ${config.spellsKnown} magia${config.spellsKnown > 1 ? "s" : ""} para preparar hoje (o número varia com o modificador).`
         }
         selected={selectedSpells}
         count={config.spellsKnown}
-        done={spellsDone}
         spells={spells1}
         onToggle={toggleSpell}
       />
@@ -109,50 +102,22 @@ export function StepSpells({ classId, selectedCantrips, selectedSpells, onChange
   );
 }
 
-function StepHeader() {
-  return (
-    <StepHeading
-      kicker="Passo 7 · Magias"
-      title={<>Escolha suas <em>Magias</em></>}
-      lead="Selecione os truques e magias que seu personagem conhece ao iniciar sua aventura."
-    />
-  );
-}
-
-function Fact({ k, v, accent }: { k: string; v: string; accent?: boolean }) {
-  return (
-    <div className="cx-fact" data-accent={accent || undefined}>
-      <dt>{k}</dt>
-      <dd>{v}</dd>
-    </div>
-  );
-}
-
 function SpellSection({
-  title, note, selected, count, done, spells, onToggle,
+  title, note, selected, count, spells, onToggle,
 }: {
   title:    string;
   note:     string;
   selected: string[];
   count:    number;
-  done:     boolean;
   spells:   Spell[];
   onToggle: (id: string) => void;
 }) {
   return (
-    <CodexSection
-      title={title}
-      note={note}
-      aside={
-        <span className="wz-counter" data-done={done ? "" : undefined}>
-          {selected.length}/{count} selecionadas
-        </span>
-      }
-    >
+    <Block title={title} note={note} aside={<Counter n={selected.length} of={count} label="escolhidas" />}>
       {spells.length === 0 ? (
-        <div className="dsp-none">Nenhuma magia disponível para esta classe neste nível.</div>
+        <p className="k-small">Nenhuma magia disponível para esta classe neste nível.</p>
       ) : (
-        <div className="dsp-grid">
+        <div className="k-grid" style={{ "--k-min": "260px" } as CSSProperties}>
           {spells.map((spell) => (
             <SpellCard
               key={spell.id}
@@ -164,7 +129,7 @@ function SpellSection({
           ))}
         </div>
       )}
-    </CodexSection>
+    </Block>
   );
 }
 
@@ -180,45 +145,23 @@ function SpellCard({
   const color = SCHOOL_COLORS[spell.school] ?? "#888";
 
   return (
-    <div
-      className="dsp-card"
-      style={{ "--school": color } as CSSProperties}
-      data-selected={selected ? "" : undefined}
-      data-disabled={disabled ? "" : undefined}
-    >
-      <button
-        type="button"
-        className="dsp-card__main"
-        aria-pressed={selected}
-        onClick={onToggle}
-        disabled={disabled}
-      >
-        <span className="dsp-card__text">
-          <span className="dsp-card__name">{spell.name}</span>
-          <span className="dsp-card__school">{spell.school}</span>
-          <span className="dsp-card__meta">
-            <span>{spell.castingTime}</span>
-            <i aria-hidden>·</i>
-            <span>{spell.range}</span>
-          </span>
+    <div className="dfg-spell" style={{ "--school": color } as CSSProperties} data-selected={selected || undefined}>
+      <button type="button" className="dfg-spell__main" aria-pressed={selected} onClick={onToggle} disabled={disabled}>
+        <span className="dfg-spell__text">
+          <span className="dfg-spell__name">{spell.name}</span>
+          <span className="dfg-spell__school">{spell.school}</span>
+          <span className="k-small">{spell.castingTime} · {spell.range}</span>
         </span>
-        <span className="dsp-card__mark" aria-hidden><Icon name="check" size={16} /></span>
+        <span className="dfg-spell__mark" aria-hidden><Check /></span>
       </button>
-
-      <button
-        type="button"
-        className="dsp-card__more"
-        aria-expanded={expanded}
-        onClick={() => setExpanded((v) => !v)}
-      >
-        <Icon name="chevronDown" size={16} />
-        Detalhes
+      <button type="button" className="dfg-spell__more" aria-expanded={expanded} onClick={() => setExpanded((v) => !v)}>
+        <ChevronDown aria-hidden />
+        {expanded ? "Ocultar texto" : "Ler a magia"}
       </button>
-
       {expanded && (
-        <div className="dsp-card__body">
-          <p>{spell.description}</p>
-          <p><strong>Duração:</strong> {spell.duration}</p>
+        <div className="dfg-spell__body">
+          <p className="k-text">{spell.description}</p>
+          <p className="k-small"><strong>Duração:</strong> {spell.duration}</p>
         </div>
       )}
     </div>

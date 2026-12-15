@@ -1,18 +1,17 @@
-import Link from "next/link";
+import type { CSSProperties } from "react";
 import Image from "next/image";
+import { Map as MapIcon } from "lucide-react";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
-import { DashboardNav } from "@/components/dashboard/DashboardNav";
-import { Icon } from "@/components/ui/Icon";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { Note, Page, PageHead, PanelLink } from "@/components/kit";
 import { SYSTEM_ART, SYSTEM_NAME } from "@/components/ui/systemArt";
 import { systemVars } from "@/components/ui/systemTheme";
 import { FREE_TABLE, listTables } from "@/lib/map/service";
 import "@/components/map/map.css";
 
-export const metadata = { title: "Mapa · RPG Lab" };
+export const metadata = { title: "Mapa tático · RPG Lab" };
 
-const scenes = (n: number) => (n === 0 ? "Nenhuma cena ainda" : n === 1 ? "1 cena" : `${n} cenas`);
+const scenes = (n: number) => (n === 0 ? "Nenhuma cena criada" : n === 1 ? "1 cena" : `${n} cenas`);
 
 export default async function MapasPage() {
   const session = await auth();
@@ -20,35 +19,37 @@ export default async function MapasPage() {
   const { campaigns, free } = await listTables(session.user.id);
 
   return (
-    <div style={{ minHeight: "100vh" }}>
-      <DashboardNav userName={session.user.name ?? session.user.email ?? "Usuário"} systemName="Mapa" systemHref="/" backLabel="Início" />
-      <main id="conteudo" className="mapas">
-        <PageHeader
-          eyebrow="Mesa 2D" title={<>Abra uma <span className="ui-hl">campanha</span></>}
-          subtitle="Os personagens, NPCs, itens e pistas dela ficam prontos para arrastar no mapa."
-        />
-        <div className="mapas__grid">
-          {campaigns.map((c) => (
-            <Link key={c.id} href={`/dashboard/mapa/${c.id}`} className="ui-card ui-card--pad-none ui-card--interactive mapas__card" style={systemVars(c.system)}>
-              <span className="mapas__art"><Image src={SYSTEM_ART[c.system]} alt="" fill sizes="(max-width: 640px) 100vw, 340px" /></span>
-              <span className="mapas__text">
-                <small>{SYSTEM_NAME[c.system]}</small>
-                <b>{c.name}</b>
-                <span>{scenes(c.scenes)}</span>
-              </span>
-            </Link>
-          ))}
-          <Link href={`/dashboard/mapa/${FREE_TABLE}`} className="ui-card ui-card--pad-none ui-card--interactive mapas__card">
-            <span className="mapas__art mapas__art--free"><Icon name="map" size={32} /></span>
-            <span className="mapas__text">
-              <small>Sem campanha</small>
-              <b>Mesa livre</b>
-              <span>{free ? scenes(free) : "Use as suas fichas e peças avulsas"}</span>
+    <Page>
+      <PageHead
+        eyebrow="Mapa tático"
+        title={<>Onde a cena <span className="k-hl">acontece</span></>}
+        lead="Escolha uma campanha para levar personagens, NPCs, itens e pistas dela direto ao tabuleiro, ou abra uma mesa livre."
+      />
+      <div className="k-grid k-stagger" style={{ "--k-min": "280px" } as CSSProperties}>
+        {campaigns.map((c, i) => (
+          <PanelLink key={c.id} href={`/dashboard/mapa/${c.id}`} className="mt-pick" style={{ ...systemVars(c.system), "--i": i } as CSSProperties}>
+            <span className="mt-pick__art"><Image src={SYSTEM_ART[c.system]} alt="" fill sizes="(max-width: 640px) 100vw, 340px" /></span>
+            <span className="mt-pick__body">
+              <span className="k-eyebrow">{SYSTEM_NAME[c.system]}</span>
+              <span className="mt-pick__name">{c.name}</span>
+              <span className="k-small">{scenes(c.scenes)}</span>
             </span>
-          </Link>
+          </PanelLink>
+        ))}
+        <PanelLink href={`/dashboard/mapa/${FREE_TABLE}`} className="mt-pick" style={{ "--i": campaigns.length } as CSSProperties}>
+          <span className="mt-pick__art mt-pick__art--free"><MapIcon aria-hidden /></span>
+          <span className="mt-pick__body">
+            <span className="k-eyebrow">Sem campanha</span>
+            <span className="mt-pick__name">Mesa livre</span>
+            <span className="k-small">{free ? scenes(free) : "Só com as suas fichas e marcadores avulsos"}</span>
+          </span>
+        </PanelLink>
+      </div>
+      {campaigns.length === 0 && (
+        <div style={{ marginTop: "var(--sp-6)" }}>
+          <Note>Você ainda não tem campanhas. Crie uma na área de Mesas de qualquer sistema e ela aparece aqui.</Note>
         </div>
-        {campaigns.length === 0 && <p className="mapas__hint">Você ainda não tem campanha. Crie uma na área do Mestre de qualquer sistema, no <Link href="/dashboard">Laboratório</Link>.</p>}
-      </main>
-    </div>
+      )}
+    </Page>
   );
 }

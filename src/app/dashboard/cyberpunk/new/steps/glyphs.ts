@@ -1,47 +1,53 @@
-import type { IconName } from "@/components/ui/Icon";
+import {
+  Backpack, Bomb, Brain, Briefcase, Camera, Car, Cpu, Crosshair, Dices, Dumbbell, Flame, Footprints, Guitar,
+  Hand, HeartHandshake, Handshake, Layers, Radiation, Rat, Siren, Skull, Snowflake, Sparkles, Stethoscope,
+  Swords, Terminal, Wrench, Zap, Cog, User, type LucideIcon,
+} from "lucide-react";
 
-// Brasão de cada papel, método e atributo do assistente de Cyberpunk RED: um
-// ícone de linha que diz o que a opção é à primeira vista.
+// Ícone de linha para cada papel, método, atributo e grupo de item da Forja.
+// Referência por chave de regra: o texto nunca depende do ícone.
 
-export const ROLE_GLYPH: Record<string, IconName> = {
-  rockerboy: "guitar",
-  solo: "target",
-  netrunner: "terminal",
-  tech: "wrench",
-  medtech: "stethoscope",
-  media: "camera",
-  exec: "briefcase",
-  lawman: "siren",
-  fixer: "handshake",
-  nomad: "car",
+export const ROLE_ICON: Record<string, LucideIcon> = {
+  rockerboy: Guitar,
+  solo: Crosshair,
+  netrunner: Terminal,
+  tech: Wrench,
+  medtech: Stethoscope,
+  media: Camera,
+  exec: Briefcase,
+  lawman: Siren,
+  fixer: Handshake,
+  nomad: Car,
 };
 
-export const METHOD_GLYPH: Record<string, IconName> = {
-  streetrat: "rat",
-  edgerunner: "dice",
-  complete: "layers",
+export const METHOD_ICON: Record<string, LucideIcon> = {
+  streetrat: Rat,
+  edgerunner: Dices,
+  complete: Layers,
 };
 
-export const STAT_GLYPH: Record<string, IconName> = {
-  int: "brain",
-  ref: "zap",
-  dex: "hand",
-  tech: "cog",
-  cool: "snowflake",
-  will: "flame",
-  luck: "sparkles",
-  move: "footprints",
-  body: "biceps",
-  emp: "handHeart",
+export const STAT_ICON: Record<string, LucideIcon> = {
+  int: Brain,
+  ref: Zap,
+  dex: Hand,
+  tech: Cog,
+  cool: Snowflake,
+  will: Flame,
+  luck: Sparkles,
+  move: Footprints,
+  body: Dumbbell,
+  emp: HeartHandshake,
 };
 
-// Equipamento: por grupo do catálogo, para o item não ser só texto.
-export const ITEM_GLYPH: Record<string, IconName> = {
-  "Corpo a corpo": "blade",
-  "Longo alcance": "target",
-  "Exóticas": "bomb",
-  "Black Chrome": "skull",
-  "Equipamento": "briefcase",
-  "Munição": "layers",
-  "Granadas": "radiation",
+export const ITEM_ICON: Record<string, LucideIcon> = {
+  "Corpo a corpo": Swords,
+  "Longo alcance": Crosshair,
+  "Exóticas": Bomb,
+  "Black Chrome": Skull,
+  "Equipamento": Backpack,
+  "Munição": Layers,
+  "Granadas": Radiation,
 };
+
+export const FALLBACK_ICON: LucideIcon = Cpu;
+export const FALLBACK_ROLE_ICON: LucideIcon = User;

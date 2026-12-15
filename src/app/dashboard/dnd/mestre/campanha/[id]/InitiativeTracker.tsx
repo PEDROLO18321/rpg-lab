@@ -1,22 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import { ArrowDownUp, Focus, Play, Plus, RotateCcw, ShieldAlert, Swords, Trash2 } from "lucide-react";
+import { Badge, Button, Chip, Empty, IconButton, Input, Meter, Panel } from "@/components/kit";
 import type { DndApi } from "@/lib/dnd/useDndCampaign";
 import type { DndCombatant } from "@/lib/dnd/dndCampaignClient";
 import { DND_CONDITIONS, DND_CONDITION_BY_ID } from "@/lib/dnd/conditions";
-import "../../../dnd-responsive.css";
 import { InitiativeValue } from "@/components/party/InitiativeValue";
 import { parseJsonField } from "@/lib/characterTransfer";
-
-const ACCENT = "var(--accent)";
-const ACCENT_LIGHT = "var(--accent-light)";
-const ACCENT_DIM = "var(--accent-dim)";
-const ACCENT_BORD = "var(--border-accent)";
+import { TextField, ToolHead } from "../../mesa-ui";
 
 function rollD20() { return Math.floor(Math.random() * 20) + 1; }
-
-const btnBase: React.CSSProperties = { height: 26, background: "transparent", border: "1px solid var(--border)", borderRadius: "var(--radius)", cursor: "pointer", fontSize: "0.72rem", fontWeight: 700, lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 5px", color: "var(--text-muted)", transition: "all 0.15s" };
-const inputStyle: React.CSSProperties = { padding: "9px 12px", background: "var(--surface-2)", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.86rem", width: "100%", boxSizing: "border-box" };
 
 function parseConditions(json: unknown): string[] {
   const v = parseJsonField<unknown>(json, []);
@@ -65,6 +59,7 @@ export function InitiativeTracker({ api }: { api: DndApi }) {
     const max = c.maxHp ?? c.hp + amount;
     api.editChild("combatants", c.id, { hp: Math.min(max, c.hp + amount) });
   }
+  // Dano consome primeiro os PV temporários, depois os PV normais.
   function damage(c: DndCombatant, raw: number) {
     if (c.hp === null) return;
     let dmg = raw, temp = c.tempHp;
@@ -77,91 +72,111 @@ export function InitiativeTracker({ api }: { api: DndApi }) {
     api.editChild("combatants", c.id, { conditions: next });
   }
 
+  const active = combatants.find((c) => c.id === activeId);
+
   return (
-    <div>
-      {/* Add combatant */}
-      <div style={{ display: "flex", gap: 16, marginBottom: 24, flexWrap: "wrap" }}>
-        <div style={{ flex: "1 1 420px", padding: "16px 20px", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-xl)" }}>
-          <p style={{ fontSize: "0.72rem", fontWeight: 700, color: ACCENT, letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 10 }}>Adicionar Combatente</p>
-          <div className="dnd-initiative-form-grid" style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr", gap: 8, marginBottom: 10 }}>
-            <input value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()} placeholder="Ex: Goblin Arqueiro" style={inputStyle} />
-            <input type="number" value={initVal} onChange={(e) => setInitVal(e.target.value)} placeholder="Inic" title="Iniciativa (vazio = d20)" style={inputStyle} />
-            <input type="number" value={hp} onChange={(e) => setHp(e.target.value)} placeholder="PV" style={inputStyle} />
-            <input type="number" value={ac} onChange={(e) => setAc(e.target.value)} placeholder="CA" title="Classe de Armadura" style={inputStyle} />
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.82rem", color: "var(--text-muted)", cursor: "pointer" }}>
-              <input type="checkbox" checked={isPlayer} onChange={(e) => setIsPlayer(e.target.checked)} /> Jogador (PC)
-            </label>
-            <button onClick={add} disabled={!name.trim()} style={{ padding: "9px 20px", background: name.trim() ? `linear-gradient(135deg, ${ACCENT_LIGHT} 0%, ${ACCENT} 100%)` : "var(--surface-2)", color: name.trim() ? "var(--on-accent)" : "var(--text-muted)", border: "none", borderRadius: "var(--radius)", fontSize: "0.86rem", fontWeight: 700, cursor: name.trim() ? "pointer" : "not-allowed" }}>+ Adicionar</button>
-          </div>
-        </div>
-      </div>
+    <div className="mz-tool">
+      <ToolHead icon={<Swords />} title="Combate" lead="Monte a ordem de iniciativa, passe os turnos e mantenha os PV de todo mundo à vista." />
 
       {combatants.length > 0 && (
-        <div style={{ display: "flex", gap: 8, marginBottom: 16, flexWrap: "wrap", alignItems: "center" }}>
-          <button onClick={sortByInit} style={{ padding: "8px 16px", background: ACCENT_DIM, color: ACCENT_LIGHT, border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius)", fontSize: "0.82rem", fontWeight: 700, cursor: "pointer" }}>↕ Ordenar por Iniciativa</button>
-          <button onClick={nextTurn} style={{ padding: "8px 16px", background: ACCENT_DIM, color: ACCENT_LIGHT, border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius)", fontSize: "0.82rem", fontWeight: 700, cursor: "pointer" }}>▶ Próximo Turno</button>
-          <span style={{ fontSize: "0.78rem", color: "var(--text-muted)", fontWeight: 700 }}>Rodada {round}</span>
-          <button onClick={() => { setActiveId(null); setRound(1); }} style={{ padding: "8px 14px", background: "transparent", color: "var(--text-subtle)", border: "1px solid var(--border)", borderRadius: "var(--radius)", fontSize: "0.82rem", cursor: "pointer", marginLeft: "auto" }}>Reiniciar rodadas</button>
-        </div>
+        <Panel pad="tight" tone="ring" className="mz-turnbar">
+          <div className="mz-round">
+            <span className="k-eyebrow">Rodada</span>
+            <span className="k-num mz-round__n">{round}</span>
+          </div>
+          <div className="mz-now" aria-live="polite">
+            <span className="k-small">Agindo agora</span>
+            <strong>{active ? active.name : "Ninguém ainda"}</strong>
+          </div>
+          <div className="k-row mz-turnbar__acts">
+            <Button variant="primary" icon={<Play />} onClick={nextTurn}>{activeId === null ? "Começar" : "Próximo turno"}</Button>
+            <Button icon={<ArrowDownUp />} onClick={sortByInit}>Ordenar</Button>
+            <Button variant="ghost" icon={<RotateCcw />} onClick={() => { setActiveId(null); setRound(1); }}>Zerar rodadas</Button>
+          </div>
+        </Panel>
       )}
 
+      <Panel title="Entrar no combate">
+        <form className="k-stack" onSubmit={(e) => { e.preventDefault(); add(); }}>
+          <div className="mz-addgrid">
+            <TextField label="Nome" value={name} onChange={setName} placeholder="Ex.: goblin arqueiro" className="mz-addgrid__name" />
+            <TextField label="Iniciativa" type="number" value={initVal} onChange={setInitVal} placeholder="d20 auto" />
+            <TextField label="PV" type="number" value={hp} onChange={setHp} />
+            <TextField label="CA" type="number" value={ac} onChange={setAc} />
+          </div>
+          <div className="k-row">
+            <Chip on={isPlayer} onClick={() => setIsPlayer((v) => !v)}>Personagem de jogador</Chip>
+            <Button type="submit" variant="primary" icon={<Plus />} disabled={!name.trim()}>Adicionar</Button>
+          </div>
+        </form>
+      </Panel>
+
       {combatants.length === 0 ? (
-        <p style={{ fontSize: "0.86rem", color: "var(--text-subtle)", textAlign: "center", padding: "40px 0" }}>Nenhum combatente. Adicione personagens, monstros ou NPCs acima.</p>
+        <Empty icon={<Swords />} title="Ninguém no combate">Adicione monstros, NPCs e jogadores acima. Sem valor de iniciativa, o sistema rola 1d20.</Empty>
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+        <div className="mz-units">
           {combatants.map((c) => {
             const isActive = c.id === activeId;
             const conds = parseConditions(c.conditions);
-            const hpPct = c.hp !== null && c.maxHp ? Math.max(0, c.hp / c.maxHp) : null;
-            const hpColor = hpPct !== null && hpPct < 0.3 ? "#f87171" : hpPct !== null && hpPct < 0.6 ? "#fbbf24" : "#4ade80";
             return (
-              <div key={c.id} style={{ background: isActive ? ACCENT_DIM : "var(--surface)", border: `1px solid ${isActive ? ACCENT_BORD : "var(--border)"}`, borderRadius: "var(--radius-xl)", transition: "all 0.2s", overflow: "hidden" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "12px 14px", flexWrap: "wrap" }}>
-                  <div style={{ width: 8, height: 8, borderRadius: "50%", background: isActive ? ACCENT : "transparent", border: `2px solid ${isActive ? ACCENT : "var(--border)"}`, flexShrink: 0 }} />
-                  <div style={{ minWidth: 36, height: 36, borderRadius: "var(--radius)", background: isActive ? ACCENT_DIM : c.isPlayer ? "rgba(99,179,237,0.1)" : "var(--surface-2)", border: `1px solid ${isActive ? ACCENT_BORD : c.isPlayer ? "rgba(99,179,237,0.25)" : "var(--border)"}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "0.82rem", fontWeight: 700, color: isActive ? ACCENT_LIGHT : c.isPlayer ? "#63b3ed" : "var(--text-muted)", flexShrink: 0 }}><InitiativeValue api={api} field="initiative" combatant={c} /></div>
-                  <div style={{ flex: 1, minWidth: 90 }}>
-                    <p style={{ fontSize: "0.88rem", fontWeight: 700, color: isActive ? ACCENT_LIGHT : "var(--text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.name}{c.concentration && <span title="Concentrando" style={{ color: "#a78bfa", marginLeft: 6, fontSize: "0.72rem" }}>◈ conc.</span>}</p>
-                    <p style={{ fontSize: "0.68rem", color: "var(--text-subtle)" }}>{c.isPlayer ? "Jogador" : "Monstro/NPC"}{c.ac !== null ? ` · CA ${c.ac}` : ""}{c.tempHp > 0 ? ` · PV temp ${c.tempHp}` : ""}</p>
+              <div key={c.id} className="mz-unit" data-active={isActive || undefined} data-player={c.isPlayer || undefined}>
+                <div className="mz-unit__row">
+                  <div className="mz-unit__init">
+                    <InitiativeValue api={api} field="initiative" combatant={c} />
+                  </div>
+                  <div className="mz-unit__id">
+                    <strong className="mz-unit__name">{c.name}</strong>
+                    <span className="k-small">
+                      {c.isPlayer ? "Jogador" : "Monstro ou NPC"}{c.ac !== null ? ` · CA ${c.ac}` : ""}
+                    </span>
+                    <span className="mz-unit__tags">
+                      {isActive && <Badge tone="accent">No turno</Badge>}
+                      {c.concentration && <Badge tone="brand">Concentrando</Badge>}
+                      {c.tempHp > 0 && <Badge tone="gold">PV temp. {c.tempHp}</Badge>}
+                    </span>
                   </div>
 
                   {c.hp !== null && c.maxHp !== null && (
-                    <div style={{ display: "flex", alignItems: "center", gap: 4, flexShrink: 0 }}>
-                      <button onClick={() => damage(c, 5)} title="−5 PV" style={{ ...btnBase, color: "var(--danger)", borderColor: "rgba(239,68,68,0.2)", width: 24 }}>{"<"}</button>
-                      <button onClick={() => damage(c, 1)} title="−1 PV" style={{ ...btnBase, color: "var(--danger)", borderColor: "rgba(239,68,68,0.25)", background: "rgba(239,68,68,0.08)", width: 24 }}>−</button>
-                      <div style={{ minWidth: 56, textAlign: "center" }}>
-                        <p style={{ fontSize: "0.82rem", fontWeight: 700, color: hpColor }}>{c.hp}/{c.maxHp}</p>
-                        <div style={{ height: 3, background: "var(--surface-2)", borderRadius: 2, marginTop: 2 }}><div style={{ height: "100%", width: `${(hpPct ?? 1) * 100}%`, background: hpColor, borderRadius: 2, transition: "width 0.3s" }} /></div>
+                    <div className="mz-unit__hp">
+                      <Meter label="PV" value={c.hp} max={c.maxHp} tone="auto" />
+                      <div className="mz-hpctl">
+                        <Button size="sm" variant="danger" aria-label={`Tirar 5 PV de ${c.name}`} onClick={() => damage(c, 5)}>−5</Button>
+                        <Button size="sm" variant="danger" aria-label={`Tirar 1 PV de ${c.name}`} onClick={() => damage(c, 1)}>−1</Button>
+                        <Button size="sm" aria-label={`Curar 1 PV de ${c.name}`} onClick={() => heal(c, 1)}>+1</Button>
+                        <Button size="sm" aria-label={`Curar 5 PV de ${c.name}`} onClick={() => heal(c, 5)}>+5</Button>
+                        <DamageBox name={c.name} onApply={(n) => damage(c, n)} />
                       </div>
-                      <button onClick={() => heal(c, 1)} title="+1 PV" style={{ ...btnBase, color: "var(--green)", borderColor: "rgba(74,222,128,0.25)", background: "rgba(74,222,128,0.08)", width: 24 }}>+</button>
-                      <button onClick={() => heal(c, 5)} title="+5 PV" style={{ ...btnBase, color: "var(--green)", borderColor: "var(--green-ring)", width: 24 }}>{">"}</button>
-                      <DamageBox onApply={(n) => damage(c, n)} />
                     </div>
                   )}
 
-                  <button onClick={() => api.editChild("combatants", c.id, { concentration: !c.concentration })} title="Concentração" style={{ ...btnBase, height: 30, padding: "0 8px", color: c.concentration ? "#a78bfa" : "var(--text-muted)", borderColor: c.concentration ? "#a78bfa55" : "var(--border)" }}>◈</button>
-                  <button onClick={() => setCondFor(condFor === c.id ? null : c.id)} title="Condições" style={{ ...btnBase, height: 30, padding: "0 10px", color: conds.length ? "#fbbf24" : "var(--text-muted)", borderColor: conds.length ? "#fbbf2444" : "var(--border)" }}>{conds.length || ""}</button>
-                  <button onClick={() => api.removeChild("combatants", c.id)} style={{ padding: "4px 8px", background: "transparent", color: "var(--text-subtle)", border: "none", cursor: "pointer", fontSize: "0.8rem", flexShrink: 0 }}>✕</button>
+                  <div className="mz-unit__acts">
+                    <IconButton label="Concentração" aria-pressed={c.concentration} className={c.concentration ? "mz-on" : undefined} onClick={() => api.editChild("combatants", c.id, { concentration: !c.concentration })}><Focus /></IconButton>
+                    <IconButton label={`Condições de ${c.name}`} aria-expanded={condFor === c.id} className={conds.length ? "mz-on" : undefined} onClick={() => setCondFor(condFor === c.id ? null : c.id)}><ShieldAlert /></IconButton>
+                    <IconButton label={`Remover ${c.name} do combate`} onClick={() => api.removeChild("combatants", c.id)}><Trash2 /></IconButton>
+                  </div>
                 </div>
 
                 {conds.length > 0 && (
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 5, padding: "0 14px 10px 30px" }}>
+                  <div className="mz-conds">
                     {conds.map((id) => {
                       const cd = DND_CONDITION_BY_ID[id]; if (!cd) return null;
-                      return <span key={id} title={cd.desc} style={{ display: "flex", alignItems: "center", gap: 4, padding: "2px 8px", background: "#fbbf241a", border: "1px solid #fbbf2455", borderRadius: "var(--radius-xs)", fontSize: "0.7rem", color: "#fbbf24", fontWeight: 700 }}>{cd.name}<button onClick={() => toggleCondition(c, id)} style={{ background: "transparent", border: "none", color: "#fbbf24", cursor: "pointer", fontSize: "0.75rem", lineHeight: 1, padding: 0 }}>×</button></span>;
+                      return (
+                        <span key={id} className="mz-cond" title={cd.desc}>
+                          {cd.name}
+                          <button type="button" aria-label={`Remover ${cd.name} de ${c.name}`} onClick={() => toggleCondition(c, id)}>×</button>
+                        </span>
+                      );
                     })}
                   </div>
                 )}
 
                 {condFor === c.id && (
-                  <div style={{ padding: "10px 14px 14px 30px", borderTop: "1px solid var(--border)" }}>
-                    <p style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)", marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.06em" }}>Aplicar / remover condição</p>
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
-                      {DND_CONDITIONS.map((cd) => {
-                        const on = conds.includes(cd.id);
-                        return <button key={cd.id} title={cd.desc} onClick={() => toggleCondition(c, cd.id)} style={{ padding: "3px 9px", borderRadius: "var(--radius-xs)", fontSize: "0.7rem", fontWeight: 700, cursor: "pointer", background: on ? "#fbbf242a" : "var(--surface-2)", border: `1px solid ${on ? "#fbbf24" : "var(--border)"}`, color: on ? "#fbbf24" : "var(--text-muted)" }}>{cd.name}</button>;
-                      })}
+                  <div className="mz-picker">
+                    <span className="k-eyebrow">Marcar ou desmarcar condição</span>
+                    <div className="k-row">
+                      {DND_CONDITIONS.map((cd) => (
+                        <Chip key={cd.id} on={conds.includes(cd.id)} title={cd.desc} onClick={() => toggleCondition(c, cd.id)}>{cd.name}</Chip>
+                      ))}
                     </div>
                   </div>
                 )}
@@ -174,16 +189,14 @@ export function InitiativeTracker({ api }: { api: DndApi }) {
   );
 }
 
-function DamageBox({ onApply }: { onApply: (n: number) => void }) {
-  const [open, setOpen] = useState(false);
+/** Dano de valor livre: o campo fica sempre à vista porque é o gesto mais repetido da mesa. */
+function DamageBox({ name, onApply }: { name: string; onApply: (n: number) => void }) {
   const [val, setVal] = useState("");
-  if (!open) return <button onClick={() => setOpen(true)} title="Aplicar dano" style={{ ...btnBase, height: 28, padding: "0 8px", color: "var(--danger)", borderColor: "#f8717144" }}></button>;
-  const apply = () => { const n = Number(val); if (Number.isFinite(n) && n > 0) onApply(n); setVal(""); setOpen(false); };
+  const apply = () => { const n = Number(val); if (Number.isFinite(n) && n > 0) onApply(n); setVal(""); };
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 3 }}>
-      <input type="number" autoFocus value={val} onChange={(e) => setVal(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") apply(); if (e.key === "Escape") setOpen(false); }} placeholder="dano" style={{ width: 54, padding: "5px 6px", background: "var(--surface-2)", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.78rem" }} />
-      <button onClick={apply} style={{ ...btnBase, height: 28, color: "var(--danger)", borderColor: "#f8717144" }}>ok</button>
-      <button onClick={() => setOpen(false)} style={{ ...btnBase, height: 28, width: 22 }}>×</button>
-    </div>
+    <span className="mz-dmg">
+      <Input numeric type="number" min={1} aria-label={`Dano em ${name}`} placeholder="Dano" value={val} onChange={(e) => setVal(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") apply(); }} />
+      <Button size="sm" variant="danger" disabled={!val} onClick={apply}>Aplicar</Button>
+    </span>
   );
 }

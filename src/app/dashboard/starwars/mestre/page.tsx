@@ -1,153 +1,136 @@
 "use client";
 
-import { SystemHero } from "@/components/ui/SystemHero";
-import { Button } from "@/components/ui/Button";
-import { useState, useEffect } from "react";
+import { useEffect, useId, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
-import { DashboardNav } from "@/components/dashboard/DashboardNav";
-import { systemVars } from "@/components/ui/systemTheme";
-import { StarWarsMasterDiceRoller } from "./StarWarsMasterDiceRoller";
-import { SW, Panel, PrimaryButton, GhostButton, gridAutoFill } from "../ui";
+import { CalendarClock, DoorOpen, Plus, Trash2 } from "lucide-react";
+import { Badge, Button, ButtonLink, Dialog, Empty, Field, IconButton, Input, Monogram, Note, Page, PageHead, Panel, Skeleton } from "@/components/kit";
 import {
   listCampaigns, lastCampaigns, createCampaign, deleteCampaign,
   type StarWarsCampaignSummary,
 } from "@/lib/starwars/starwarsCampaignClient";
+import "./mesa.css";
 
-export default function StarWarsMestrePage() {
-  const { data: session, status } = useSession();
+const BASE = "/dashboard/starwars/mestre/campanha";
+
+function nextLabel(iso: string | null) {
+  if (!iso) return null;
+  return new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+
+export default function StarWarsMesasPage() {
+  const { status } = useSession();
   const router = useRouter();
+  const nameId = useId();
 
-  const [campaigns, setCampaigns] = useState<StarWarsCampaignSummary[]>(lastCampaigns);
+  const [mesas, setMesas] = useState<StarWarsCampaignSummary[]>(lastCampaigns);
+  const [loaded, setLoaded] = useState(lastCampaigns.length > 0);
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState("");
-  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [toDelete, setToDelete] = useState<StarWarsCampaignSummary | null>(null);
 
   useEffect(() => { if (status === "unauthenticated") router.push("/login"); }, [status, router]);
-  useEffect(() => { if (status === "authenticated") listCampaigns().then(setCampaigns).catch(() => setCampaigns([])); }, [status]);
-
-  const userName = session?.user?.name ?? session?.user?.email ?? "Mestre";
+  useEffect(() => {
+    if (status !== "authenticated") return;
+    listCampaigns().then(setMesas).catch(() => setMesas([])).finally(() => setLoaded(true));
+  }, [status]);
 
   async function handleCreate() {
     const name = newName.trim();
     if (!name || busy) return;
     setBusy(true);
+    setError(null);
     try {
       const id = await createCampaign(name);
       setNewName("");
       setCreating(false);
-      router.push(`/dashboard/starwars/mestre/campanha/${id}`);
+      router.push(`${BASE}/${id}`);
+    } catch {
+      setError("Não deu para criar a mesa. Confira sua conexão e tente de novo.");
     } finally { setBusy(false); }
   }
 
-  async function handleDelete(id: string) {
-    await deleteCampaign(id);
-    setCampaigns(await listCampaigns());
-    setConfirmDelete(null);
+  async function handleDelete() {
+    if (!toDelete) return;
+    setBusy(true);
+    try {
+      await deleteCampaign(toDelete.id);
+      setMesas(await listCampaigns());
+      setToDelete(null);
+    } finally { setBusy(false); }
   }
 
   return (
-    <div style={{ ...systemVars("starwars"), minHeight: "100vh", background: "transparent" }}>
-      <StarWarsMasterDiceRoller />
-      <DashboardNav userName={userName} systemName="Star Wars: Além da Fronteira" systemHref="/dashboard/starwars" backLabel="Star Wars" accentColor={SW.accent} />
+    <Page>
+      <PageHead
+        eyebrow="Mesas · Star Wars"
+        title="Suas mesas"
+        lead="Cada mesa guarda a história, as ameaças e o combate de um grupo. Abra uma para mestrar ou comece uma nova."
+        actions={<Button variant="primary" icon={<Plus />} onClick={() => { setError(null); setCreating(true); }}>Criar mesa</Button>}
+      />
 
-      <main id="conteudo" style={{ maxWidth: 900, margin: "0 auto", padding: "40px 24px 80px" }}>
-        <SystemHero
-          system="starwars"
-          eyebrow={<>Star Wars · Mestre</>}
-          title={<>Painel do <span className="ui-hl">Mestre</span></>}
-          subtitle="Campanhas, NPCs, iniciativa e as fichas da tripulação num lugar só."
-          actions={<Button icon="plus" size="lg" onClick={() => setCreating(true)}>Nova campanha</Button>}
-        />
-
-        {creating && (
-          <Panel style={{ display: "flex", gap: 10, marginBottom: 24, flexWrap: "wrap", padding: 16 }}>
-            <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Nome da campanha" autoFocus
-              style={{ flex: 1, minWidth: 0, padding: "10px 14px", background: "rgba(255,255,255,0.03)", border: "1px solid var(--border)", borderRadius: 6, color: "var(--text)", fontSize: "0.86rem" }} />
-            <PrimaryButton onClick={handleCreate} disabled={busy}>Criar</PrimaryButton>
-            <GhostButton onClick={() => setCreating(false)}>Cancelar</GhostButton>
-          </Panel>
-        )}
-
-        {campaigns.length === 0 ? (
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              textAlign: "center",
-              padding: "60px 24px",
-              background: SW.panel,
-              border: `1px dashed ${SW.accentBord}`,
-              borderRadius: "var(--radius-xl)",
-              boxShadow: `0 0 24px ${SW.glow}, inset 0 1px 0 rgba(255,255,255,0.03)`,
-              gap: 12,
-            }}
+      {!loaded ? (
+        <div className="k-grid" style={{ "--k-min": "280px" } as React.CSSProperties}>
+          <Skeleton h={190} /><Skeleton h={190} />
+        </div>
+      ) : mesas.length === 0 ? (
+        <Panel tone="ring">
+          <Empty
+            icon={<DoorOpen />}
+            title="Nenhuma mesa aberta"
+            action={<Button variant="primary" icon={<Plus />} onClick={() => setCreating(true)}>Criar a primeira mesa</Button>}
           >
-            <div
-              style={{
-                width: 52, height: 52,
-                borderRadius: "var(--radius-lg)",
-                background: SW.accentDim,
-                border: `1px solid ${SW.accentBord}`,
-                display: "flex", alignItems: "center", justifyContent: "center",
-                color: SW.accentLight, marginBottom: 4,
-              }}
-            >
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
-                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
-              </svg>
-            </div>
-            <h3 style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)" }}>
-              Nenhuma campanha ainda
-            </h3>
-            <p style={{ fontSize: "0.84rem", color: SW.textMuted, maxWidth: 340, lineHeight: 1.65 }}>
-              Crie sua primeira campanha para acessar as ferramentas do Mestre — NPCs, bestiário, iniciativa, pistas, relógios e notas.
-            </p>
-            <button
-              onClick={() => setCreating(true)}
-              style={{
-                marginTop: 8,
-                padding: "9px 20px",
-                background: SW.accentDim,
-                color: SW.accentLight,
-                border: `1px solid ${SW.accentBord}`,
-                borderRadius: "var(--radius)",
-                fontSize: "0.84rem",
-                fontWeight: 700,
-                cursor: "pointer",
-                transition: "background 0.2s",
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.background = "color-mix(in srgb, var(--accent) 22%, transparent)")}
-              onMouseLeave={(e) => (e.currentTarget.style.background = SW.accentDim)}
-            >
-              + Criar campanha
-            </button>
-          </div>
-        ) : (
-          <div style={gridAutoFill(240)}>
-            {campaigns.map((c) => (
-              <Panel key={c.id} style={{ padding: 18, display: "flex", flexDirection: "column", gap: 10 }}>
-                <h3 style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 700 }}>
-                  <Link href={`/dashboard/starwars/mestre/campanha/${c.id}`} style={{ color: "var(--text)", textDecoration: "none" }}>{c.name}</Link>
-                </h3>
-                <p style={{ fontSize: "0.76rem", color: SW.textMuted }}>
-                  {c.counts.npcs} NPCs · {c.counts.combatants} combatentes · {c.counts.sessions} sessões
-                </p>
-                <div style={{ display: "flex", gap: 8 }}>
-                  <button onClick={() => router.push(`/dashboard/starwars/mestre/campanha/${c.id}`)} style={{ flex: 1, padding: "8px 12px", background: SW.accentDim, border: `1px solid ${SW.accentBord}`, borderRadius: 6, color: SW.accentLight, fontSize: "0.78rem", fontWeight: 700, cursor: "pointer" }}>Abrir</button>
-                  <button onClick={() => confirmDelete === c.id ? handleDelete(c.id) : setConfirmDelete(c.id)} style={{ padding: "8px 12px", background: "rgba(255,255,255,0.02)", border: "1px solid var(--border)", borderRadius: 6, color: confirmDelete === c.id ? SW.danger : SW.textMuted, fontSize: "0.78rem", cursor: "pointer" }}>
-                    {confirmDelete === c.id ? "Confirmar?" : "Excluir"}
-                  </button>
+            Dê um nome à sua primeira mesa e você ganha iniciativa, bestiário, relógios, pistas e um diário de sessões, tudo no mesmo lugar.
+          </Empty>
+        </Panel>
+      ) : (
+        <div className="k-grid k-stagger" style={{ "--k-min": "280px" } as React.CSSProperties}>
+          {mesas.map((m, i) => {
+            const when = nextLabel(m.nextSessionAt);
+            return (
+              <Panel key={m.id} as="article" tone="glow" className="swm-card" style={{ "--i": i } as React.CSSProperties}>
+                <div className="swm-card__top">
+                  <Monogram name={m.name} size={44} />
+                  <h2 className="swm-card__name">{m.name}</h2>
+                </div>
+                <div className="swm-card__meta">
+                  <div><b>{m.counts.npcs}</b><span>NPCs</span></div>
+                  <div><b>{m.counts.combatants}</b><span>Em cena</span></div>
+                  <div><b>{m.counts.sessions}</b><span>Sessões</span></div>
+                </div>
+                {when && <Badge tone="gold" icon={<CalendarClock />}>Próxima sessão: {when}</Badge>}
+                <div className="swm-card__foot">
+                  <ButtonLink href={`${BASE}/${m.id}`} variant="primary">Abrir mesa</ButtonLink>
+                  <IconButton label={`Excluir a mesa ${m.name}`} onClick={() => setToDelete(m)}><Trash2 /></IconButton>
                 </div>
               </Panel>
-            ))}
-          </div>
-        )}
-      </main>
-    </div>
+            );
+          })}
+        </div>
+      )}
+
+      <Dialog
+        open={creating} onClose={() => setCreating(false)} title="Criar mesa"
+        footer={<><Button variant="ghost" onClick={() => setCreating(false)}>Cancelar</Button><Button variant="primary" disabled={busy || !newName.trim()} onClick={handleCreate}>Criar mesa</Button></>}
+      >
+        <div className="k-stack">
+          <Field label="Nome da mesa" htmlFor={nameId} hint="É o nome que aparece na lista de mesas.">
+            <Input id={nameId} value={newName} maxLength={80} autoFocus placeholder="Ex: Os desertores de Kessa" onChange={(e) => setNewName(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") handleCreate(); }} />
+          </Field>
+          {error && <Note tone="bad">{error}</Note>}
+        </div>
+      </Dialog>
+
+      <Dialog
+        open={!!toDelete} onClose={() => setToDelete(null)} title="Excluir esta mesa?"
+        footer={<><Button variant="ghost" onClick={() => setToDelete(null)}>Manter mesa</Button><Button variant="danger" disabled={busy} onClick={handleDelete}>Excluir para sempre</Button></>}
+      >
+        <p className="k-text">
+          Tudo de <strong>{toDelete?.name}</strong> some junto: NPCs, iniciativa, pistas, relógios, itens e o diário de sessões. Não há como desfazer.
+        </p>
+      </Dialog>
+    </Page>
   );
 }

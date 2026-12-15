@@ -23,10 +23,10 @@ export function InitiativeValue({ api, field, combatant }: Props) {
 
   return (
     <input
-      className="init-value"
+      className="pt-initval"
       type="number"
       aria-label={`Iniciativa de ${combatant.name}`}
-      title="Mudar o valor reorganiza a ordem"
+      title="Alterar o valor reordena quem age primeiro"
       value={draft ?? current}
       onFocus={(e) => e.currentTarget.select()}
       onChange={(e) => setDraft(e.target.value)}

@@ -1,8 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { BookOpen, ChevronDown, Search, Sparkles } from "lucide-react";
+import { Badge, Button, Dialog, Input, Note } from "@/components/kit";
 import { SPELLS, SCHOOL_COLORS, spellClassKey } from "@/lib/dnd/spells";
 import type { Spell } from "@/lib/dnd/spells";
+import "./spellbook.css";
 
 export interface SpellRow {
   id: string;
@@ -17,7 +20,7 @@ export interface SpellRow {
 }
 
 function levelLabel(level: number): string {
-  return level === 0 ? "Truques" : `Magias de ${level}° Nível`;
+  return level === 0 ? "Truques" : `Magias de ${level}° nível`;
 }
 
 /** Detalhes completos: catálogo por nome; fallback nos campos salvos. */
@@ -47,10 +50,10 @@ function resolveDetails(row: SpellRow): {
 }
 
 /**
- * Grimório: magias e truques agrupados por nível. Grupo expande → lista de
- * magias; magia expande → detalhes completos (escola, conjuração, alcance,
- * duração, componentes, ritual, concentração, descrição e efeito em nível
- * superior). Botão de adicionar com aviso para falar com o Mestre.
+ * Grimório: magias e truques agrupados por nível. O grupo abre a lista; a magia
+ * abre a ficha completa (escola, conjuração, alcance, duração, componentes,
+ * ritual, concentração, descrição e efeito em nível superior). Aprender magia
+ * passa por um aviso para falar com o Mestre antes do catálogo.
  */
 export function SpellbookPanel({
   characterId,
@@ -110,249 +113,153 @@ export function SpellbookPanel({
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? "Erro ao adicionar magia.");
+        setError(data.error ?? "Não foi possível aprender essa magia. Tente de novo.");
         return;
       }
       onSpellAdded({ ...data.spell, description: spell.description });
       setAddStage("idle");
       setSearch("");
     } catch {
-      setError("Falha de conexão.");
+      setError("Sem conexão com o servidor. Confira a internet e tente de novo.");
     } finally {
       setAdding(false);
     }
   }
 
+  function closeDialog() {
+    setAddStage("idle");
+    setError(null);
+  }
+
+  function toggleGroup(level: number) {
+    const next = new Set(openGroups);
+    if (next.has(level)) next.delete(level); else next.add(level);
+    setOpenGroups(next);
+  }
+
   return (
-    <>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-        <p style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.08em" }}>
-          Grimório ({spells.length})
-        </p>
-        <button
-          onClick={() => setAddStage("warn")}
-          style={{
-            padding: "4px 12px", borderRadius: "var(--radius)", background: "var(--accent-dim)",
-            border: "1px solid var(--accent)", color: "var(--accent-light)", fontWeight: 700,
-            fontSize: "0.72rem", cursor: "pointer", fontFamily: "inherit",
-          }}
-        >
-          + Adicionar magia
-        </button>
+    <div className="spb">
+      <div className="spb-head">
+        <span className="spb-count"><BookOpen size={16} aria-hidden />{spells.length} {spells.length === 1 ? "magia" : "magias"} no grimório</span>
+        <Button size="sm" variant="secondary" icon={<Sparkles aria-hidden />} onClick={() => setAddStage("warn")}>
+          Aprender magia
+        </Button>
       </div>
 
-      {/* Aviso do Mestre */}
-      {addStage === "warn" && (
-        <div style={{
-          background: "var(--accent-dim)", border: "1px solid var(--border-accent)",
-          borderRadius: "var(--radius-lg)", padding: "12px 14px", marginBottom: 10,
-          display: "flex", flexDirection: "column", gap: 10,
-        }}>
-          <p style={{ fontSize: "0.78rem", color: "var(--accent-light)", fontWeight: 700, lineHeight: 1.5 }}>
-            Converse com o Mestre da sua campanha sobre essa área!
-          </p>
-          <p style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>Continuar?</p>
-          <div style={{ display: "flex", gap: 8 }}>
-            <button
-              onClick={() => setAddStage("pick")}
-              style={{ flex: 1, padding: "7px", borderRadius: "var(--radius)", background: "var(--accent-dim)", border: "1px solid var(--accent)", color: "var(--accent-light)", fontWeight: 700, fontSize: "0.76rem", cursor: "pointer", fontFamily: "inherit" }}
-            >
-              Sim
-            </button>
-            <button
-              onClick={() => setAddStage("idle")}
-              style={{ flex: 1, padding: "7px", borderRadius: "var(--radius)", background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text-muted)", fontSize: "0.76rem", cursor: "pointer", fontFamily: "inherit" }}
-            >
-              Não
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Picker */}
-      {addStage === "pick" && (
-        <div style={{
-          background: "var(--surface-2)", border: "1px solid var(--border)",
-          borderRadius: "var(--radius-lg)", padding: "12px", marginBottom: 10,
-          display: "flex", flexDirection: "column", gap: 8,
-        }}>
-          <div style={{ display: "flex", gap: 6 }}>
-            <input
-              autoFocus
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar magia…"
-              style={{
-                flex: 1, padding: "6px 10px", borderRadius: "var(--radius)",
-                background: "var(--surface)", border: "1px solid var(--border)",
-                color: "var(--text)", fontSize: "0.8rem", fontFamily: "inherit",
-              }}
-            />
-            <button
-              onClick={() => setAddStage("idle")}
-              style={{ background: "none", border: "none", color: "var(--text-muted)", fontSize: "1rem", cursor: "pointer", padding: "0 6px" }}
-            >
-              ✕
-            </button>
-          </div>
-          {classKey && (
-            <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.7rem", color: "var(--text-muted)", cursor: "pointer" }}>
-              <input type="checkbox" checked={onlyClass} onChange={(e) => setOnlyClass(e.target.checked)} />
-              Somente magias da minha classe
-            </label>
-          )}
-          {error && <p style={{ fontSize: "0.72rem", color: "#e06c6c", fontWeight: 600 }}>{error}</p>}
-          <div style={{ maxHeight: 240, overflowY: "auto", display: "flex", flexDirection: "column", gap: 4 }}>
-            {pickList.length === 0 ? (
-              <p style={{ fontSize: "0.74rem", color: "var(--text-subtle)", fontStyle: "italic", padding: "8px 2px" }}>
-                Nenhuma magia encontrada.
-              </p>
-            ) : (
-              pickList.map((s) => (
-                <button
-                  key={s.id}
-                  onClick={() => addSpell(s)}
-                  disabled={adding}
-                  style={{
-                    display: "flex", alignItems: "center", gap: 8, padding: "7px 10px",
-                    background: "var(--surface)", border: "1px solid var(--border)",
-                    borderRadius: "var(--radius)", cursor: "pointer", fontFamily: "inherit",
-                    textAlign: "left", opacity: adding ? 0.6 : 1,
-                  }}
-                >
-                  <span style={{
-                    fontSize: "0.6rem", fontWeight: 700, padding: "1px 6px", borderRadius: "var(--radius-xs)",
-                    background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text-muted)", flexShrink: 0,
-                  }}>
-                    {s.level === 0 ? "T" : `${s.level}°`}
-                  </span>
-                  <span style={{ flex: 1, fontSize: "0.78rem", color: "var(--text)", fontWeight: 600 }}>{s.name}</span>
-                  <span style={{ fontSize: "0.64rem", color: SCHOOL_COLORS[s.school] ?? "var(--text-subtle)", flexShrink: 0 }}>
-                    {s.school}
-                  </span>
-                </button>
-              ))
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* Grupos por nível */}
       {groups.length === 0 ? (
-        <p style={{ fontSize: "0.76rem", color: "var(--text-subtle)", fontStyle: "italic" }}>
-          Nenhuma magia conhecida.
-        </p>
+        <p className="k-small">O grimório está em branco. Aprenda a primeira magia para vê-la aqui.</p>
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+        <div className="spb-groups">
           {groups.map(([level, list]) => {
             const isOpen = openGroups.has(level);
             return (
-              <div key={level}>
-                <button
-                  onClick={() => {
-                    const next = new Set(openGroups);
-                    if (isOpen) next.delete(level); else next.add(level);
-                    setOpenGroups(next);
-                  }}
-                  style={{
-                    width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between",
-                    padding: "8px 12px", borderRadius: "var(--radius)",
-                    background: isOpen ? "var(--accent-dim)" : "var(--surface-2)",
-                    border: `1px solid ${isOpen ? "var(--border-accent)" : "var(--border)"}`,
-                    cursor: "pointer", fontFamily: "inherit", transition: "all 0.15s",
-                  }}
-                >
-                  <span style={{ fontSize: "0.76rem", fontWeight: 700, color: isOpen ? "var(--accent-light)" : "var(--text)" }}>
-                    {levelLabel(level)}
-                  </span>
-                  <span style={{ fontSize: "0.68rem", color: "var(--text-muted)" }}>
-                    {list.length} {isOpen ? "▲" : "▼"}
-                  </span>
+              <div key={level} className="spb-group" data-open={isOpen || undefined}>
+                <button type="button" className="spb-group__btn" aria-expanded={isOpen} onClick={() => toggleGroup(level)}>
+                  <span className="spb-group__name">{levelLabel(level)}</span>
+                  <Badge tone={isOpen ? "accent" : "neutral"}>{list.length}</Badge>
+                  <ChevronDown className="spb-chev" size={16} aria-hidden />
                 </button>
 
                 {isOpen && (
-                  <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 4, paddingLeft: 6 }}>
+                  <ul className="spb-list">
                     {list.map((row) => {
                       const expanded = openSpellId === row.id;
                       const d = resolveDetails(row);
+                      const tint = SCHOOL_COLORS[d.school ?? ""] ?? "var(--accent)";
                       return (
-                        <div key={row.id}>
-                          <button
-                            onClick={() => setOpenSpellId(expanded ? null : row.id)}
-                            style={{
-                              width: "100%", display: "flex", alignItems: "center", gap: 8,
-                              padding: "6px 10px", borderRadius: "var(--radius)",
-                              background: expanded ? "var(--surface-2)" : "transparent",
-                              border: `1px solid ${expanded ? "var(--border)" : "transparent"}`,
-                              cursor: "pointer", fontFamily: "inherit", textAlign: "left",
-                              transition: "all 0.12s",
-                            }}
-                          >
-                            <span style={{
-                              width: 7, height: 7, borderRadius: "50%", flexShrink: 0,
-                              background: SCHOOL_COLORS[d.school ?? ""] ?? "var(--text-subtle)",
-                            }} />
-                            <span style={{ flex: 1, fontSize: "0.78rem", color: expanded ? "var(--accent-light)" : "var(--text)", fontWeight: expanded ? 700 : 500 }}>
-                              {row.spellName}
-                            </span>
-                            <span style={{ fontSize: "0.64rem", color: "var(--text-subtle)" }}>{expanded ? "▲" : "▼"}</span>
+                        <li key={row.id}>
+                          <button type="button" className="spb-spell" aria-expanded={expanded} onClick={() => setOpenSpellId(expanded ? null : row.id)}>
+                            <span className="spb-dot" style={{ background: tint }} aria-hidden />
+                            <span className="spb-spell__name">{row.spellName}</span>
+                            {d.school && <span className="spb-spell__school">{d.school}</span>}
+                            <ChevronDown className="spb-chev" size={14} aria-hidden />
                           </button>
 
                           {expanded && (
-                            <div style={{
-                              margin: "4px 0 6px 15px",
-                              background: "var(--surface-2)", border: "1px solid var(--border)",
-                              borderLeft: `3px solid ${SCHOOL_COLORS[d.school ?? ""] ?? "var(--accent)"}`,
-                              borderRadius: "var(--radius)", padding: "10px 12px",
-                              display: "flex", flexDirection: "column", gap: 6,
-                            }}>
-                              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                                {d.school && <DetailChip label="Escola" value={d.school} color={SCHOOL_COLORS[d.school]} />}
-                                {d.castingTime && <DetailChip label="Conjuração" value={d.castingTime} />}
-                                {d.range && <DetailChip label="Alcance" value={d.range} />}
-                                {d.duration && <DetailChip label="Duração" value={d.duration} />}
-                                {d.components && <DetailChip label="Componentes" value={d.components} />}
-                                {d.ritual && <DetailChip label="Ritual" value="sim" />}
-                                {d.concentration && <DetailChip label="Concentração" value="sim" />}
-                              </div>
-                              {d.description ? (
-                                <p style={{ fontSize: "0.74rem", color: "var(--text-muted)", lineHeight: 1.55 }}>
-                                  {d.description}
-                                </p>
-                              ) : (
-                                <p style={{ fontSize: "0.72rem", color: "var(--text-subtle)", fontStyle: "italic" }}>
-                                  Sem descrição.
-                                </p>
+                            <div className="spb-card" style={{ borderLeftColor: tint }}>
+                              <dl className="spb-facts">
+                                {d.castingTime && <Fact k="Conjuração" v={d.castingTime} />}
+                                {d.range && <Fact k="Alcance" v={d.range} />}
+                                {d.duration && <Fact k="Duração" v={d.duration} />}
+                                {d.components && <Fact k="Componentes" v={d.components} />}
+                              </dl>
+                              {(d.ritual || d.concentration) && (
+                                <div className="spb-flags">
+                                  {d.ritual && <Badge tone="gold">Ritual</Badge>}
+                                  {d.concentration && <Badge tone="accent">Concentração</Badge>}
+                                </div>
                               )}
+                              <p className="spb-desc">{d.description ?? "Esta magia ainda não tem descrição registrada."}</p>
                               {d.higherLevels && (
-                                <p style={{ fontSize: "0.7rem", color: "var(--text-subtle)", lineHeight: 1.5 }}>
-                                  <strong style={{ fontWeight: 700 }}>Em níveis superiores:</strong> {d.higherLevels}
-                                </p>
+                                <p className="spb-desc spb-desc--hl"><b>Em níveis superiores:</b> {d.higherLevels}</p>
                               )}
                             </div>
                           )}
-                        </div>
+                        </li>
                       );
                     })}
-                  </div>
+                  </ul>
                 )}
               </div>
             );
           })}
         </div>
       )}
-    </>
+
+      <Dialog
+        open={addStage !== "idle"}
+        onClose={closeDialog}
+        title={addStage === "warn" ? "Antes de aprender uma magia" : "Escolha a magia"}
+        footer={addStage === "warn" ? (
+          <>
+            <Button variant="ghost" onClick={closeDialog}>Voltar</Button>
+            <Button variant="primary" onClick={() => setAddStage("pick")}>Já combinei com o Mestre</Button>
+          </>
+        ) : undefined}
+      >
+        {addStage === "warn" ? (
+          <Note>Magia nova muda o seu personagem. Combine com o Mestre da campanha antes de acrescentá-la ao grimório.</Note>
+        ) : (
+          <div className="k-stack" style={{ "--k-gap": "var(--sp-3)" } as React.CSSProperties}>
+            <div className="spb-search">
+              <Search size={16} aria-hidden />
+              <Input autoFocus value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar pelo nome" aria-label="Buscar magia pelo nome" />
+            </div>
+            {classKey && (
+              <label className="spb-check">
+                <input type="checkbox" checked={onlyClass} onChange={(e) => setOnlyClass(e.target.checked)} />
+                Mostrar só as magias da minha classe
+              </label>
+            )}
+            {error && <Note tone="bad">{error}</Note>}
+            <ul className="spb-pick">
+              {pickList.length === 0 ? (
+                <li className="k-small">Nenhuma magia combina com essa busca. Tente outro nome ou desmarque o filtro de classe.</li>
+              ) : (
+                pickList.map((s) => (
+                  <li key={s.id}>
+                    <button type="button" className="spb-pick__item" onClick={() => addSpell(s)} disabled={adding}>
+                      <span className="spb-pick__lvl">{s.level === 0 ? "T" : `${s.level}°`}</span>
+                      <span className="spb-pick__name">{s.name}</span>
+                      <span className="spb-pick__school" style={{ color: SCHOOL_COLORS[s.school] ?? undefined }}>{s.school}</span>
+                    </button>
+                  </li>
+                ))
+              )}
+            </ul>
+          </div>
+        )}
+      </Dialog>
+    </div>
   );
 }
 
-function DetailChip({ label, value, color }: { label: string; value: string; color?: string }) {
+/** Par rótulo/valor da ficha da magia. Fora do painel para não remontar a cada render. */
+function Fact({ k, v }: { k: string; v: string }) {
   return (
-    <span style={{
-      fontSize: "0.64rem", padding: "2px 8px", borderRadius: "var(--radius-xs)",
-      background: "var(--surface)", border: "1px solid var(--border)",
-      color: color ?? "var(--text-muted)",
-    }}>
-      <strong style={{ color: "var(--text-subtle)", fontWeight: 700 }}>{label}:</strong> {value}
-    </span>
+    <div>
+      <dt>{k}</dt>
+      <dd>{v}</dd>
+    </div>
   );
 }

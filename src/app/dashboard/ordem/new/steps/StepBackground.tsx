@@ -1,9 +1,8 @@
 "use client";
 
+import { Badge, Field, Panel, Textarea } from "@/components/kit";
 import type { OrdemWizardData } from "../CharacterWizard";
-import { Intro } from "./StepAttrs";
-import { CodexSection } from "@/components/creation/Codex";
-import "./ordem-steps.css";
+import { StepIntro } from "./parts";
 
 interface Props {
   data: OrdemWizardData;
@@ -17,32 +16,10 @@ const FIELDS: {
   rows: number;
   wide?: boolean;
 }[] = [
-  {
-    key: "appearance",
-    label: "Aparência",
-    placeholder: "Como seu agente se veste, aparência física, traços marcantes…",
-    rows: 3,
-  },
-  {
-    key: "personality",
-    label: "Personalidade",
-    placeholder: "Como age sob pressão, relação com aliados, medos e virtudes…",
-    rows: 3,
-  },
-  {
-    key: "history",
-    label: "História",
-    placeholder: "Passado, como entrou para a Ordem, experiências que moldaram o agente…",
-    rows: 4,
-    wide: true,
-  },
-  {
-    key: "objective",
-    label: "Objetivo",
-    placeholder: "O que o agente busca? Vingança, proteção, conhecimento, redenção…",
-    rows: 2,
-    wide: true,
-  },
+  { key: "appearance", label: "Aparência", placeholder: "Roupas, cicatrizes, o que se nota primeiro…", rows: 3 },
+  { key: "personality", label: "Personalidade", placeholder: "Como reage sob pressão, o que teme, o que o faz rir…", rows: 3 },
+  { key: "history", label: "História", placeholder: "O que ele fazia antes e como a Ordem o encontrou…", rows: 5, wide: true },
+  { key: "objective", label: "Objetivo", placeholder: "Vingança, proteção, respostas, redenção…", rows: 3, wide: true },
 ];
 
 export function StepBackground({ data, onChange }: Props) {
@@ -53,40 +30,22 @@ export function StepBackground({ data, onChange }: Props) {
   const filled = Object.values(data.background).filter((v) => v.trim()).length;
 
   return (
-    <div className="wz-stack">
-      <Intro
-        kicker="Dossiê do agente · Conceito"
-        title={<>Conceito do <em>Agente</em></>}
-        text="Conte quem é o seu agente. Todos os campos são opcionais e dá para editar depois na ficha."
+    <div className="k-stack of-step">
+      <StepIntro
+        eyebrow="Etapa · Conceito"
+        title="Dê vida ao agente"
+        lead="Tudo aqui é opcional e pode ser mudado depois, na própria ficha. Escreva só o que ajudar você a interpretá-lo."
       />
 
-      <CodexSection
-        title="Conceito"
-        badge="Opcional"
-        aside={
-          <span className="wz-counter" data-done={filled === FIELDS.length ? "" : undefined}>
-            {filled} de {FIELDS.length} campos preenchidos
-          </span>
-        }
-      >
-        <div className="os-concept">
+      <Panel title="Conceito" actions={<Badge tone={filled === FIELDS.length ? "good" : "neutral"}>{filled} de {FIELDS.length} preenchidos</Badge>}>
+        <div className="of-concept">
           {FIELDS.map(({ key, label, placeholder, rows, wide }) => (
-            <div key={key} className="os-field" data-wide={wide ? "" : undefined}>
-              <label htmlFor={`ordem-bg-${key}`} className="os-field__k">
-                {label}
-              </label>
-              <textarea
-                id={`ordem-bg-${key}`}
-                className="ui-input os-textarea"
-                value={data.background[key]}
-                onChange={(e) => set(key, e.target.value)}
-                placeholder={placeholder}
-                rows={rows}
-              />
-            </div>
+            <Field key={key} label={label} htmlFor={`ordem-bg-${key}`} className={wide ? "of-concept__wide" : undefined}>
+              <Textarea id={`ordem-bg-${key}`} value={data.background[key]} rows={rows} placeholder={placeholder} onChange={(e) => set(key, e.target.value)} />
+            </Field>
           ))}
         </div>
-      </CodexSection>
+      </Panel>
     </div>
   );
 }

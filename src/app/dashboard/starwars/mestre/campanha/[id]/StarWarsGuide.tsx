@@ -1,20 +1,17 @@
 "use client";
 
-import { useState } from "react";
-import { SW } from "../../../ui";
-import "../../../starwars-responsive.css";
-
-const ACCENT_LIGHT = SW.accentLight;
-const ACCENT_BORD = SW.accentBord;
+import { useId, useState } from "react";
+import { BookMarked, Search } from "lucide-react";
+import { Empty, Field, Input, Panel } from "@/components/kit";
+import { Fold, ToolHead } from "./mesa-parts";
 
 interface Row { term: string; text: string }
 interface Block { heading?: string; intro?: string; rows: Row[] }
-interface Section { id: string; icon: string; title: string; note?: string; blocks: Block[] }
+interface Section { id: string; title: string; note?: string; blocks: Block[] }
 
 const SECTIONS: Section[] = [
   {
     id: "atributos",
-    icon: "",
     title: "Atributos e Criação",
     note: "6 atributos, 7 pontos de criação, modificador de espécie.",
     blocks: [{
@@ -28,7 +25,6 @@ const SECTIONS: Section[] = [
   },
   {
     id: "dados",
-    icon: "",
     title: "Rolagem de Dados por Atributo",
     note: "Mesma regra de Ordem Paranormal — o valor do atributo define o pool de d20.",
     blocks: [{
@@ -42,7 +38,6 @@ const SECTIONS: Section[] = [
   },
   {
     id: "pericias",
-    icon: "",
     title: "Perícias e Graus de Treinamento",
     note: "25 perícias, graus de Inexperiente a Mestre.",
     blocks: [{
@@ -55,7 +50,6 @@ const SECTIONS: Section[] = [
   },
   {
     id: "classes",
-    icon: "",
     title: "Classes e Arquétipos",
     note: "18 classes: 13 comuns + 3 de Caminho + 2 de Profecia.",
     blocks: [
@@ -85,7 +79,6 @@ const SECTIONS: Section[] = [
   },
   {
     id: "sabre",
-    icon: "",
     title: "Formas de Sabre de Luz",
     note: "Só Padawan Jedi, Acólito Sith e Andarilho da Força.",
     blocks: [{
@@ -103,7 +96,6 @@ const SECTIONS: Section[] = [
   },
   {
     id: "poderes",
-    icon: "",
     title: "Pontos de Poder e Poderes Gerais",
     note: "50 Poderes Gerais (18 básicos + 32 avançados), usáveis por qualquer classe/espécie.",
     blocks: [{
@@ -117,7 +109,6 @@ const SECTIONS: Section[] = [
   },
   {
     id: "nivel",
-    icon: "",
     title: "Subida de Nível",
     note: "PV/PE/PP sempre sobem; o resto é escolha.",
     blocks: [{
@@ -131,7 +122,6 @@ const SECTIONS: Section[] = [
   },
   {
     id: "escala-dano",
-    icon: "",
     title: "Escala de Dano por Nível",
     note: "Dano de habilidades de classe e itens equipados sobe com o nível do personagem.",
     blocks: [
@@ -176,7 +166,6 @@ const SECTIONS: Section[] = [
   },
   {
     id: "multiclasse",
-    icon: "",
     title: "Multiclasse",
     note: "Janela grátis no nível 2; depois exige perícias Expert.",
     blocks: [{
@@ -191,60 +180,49 @@ const SECTIONS: Section[] = [
 ];
 
 export function StarWarsGuide() {
+  const searchId = useId();
   const [open, setOpen] = useState<string | null>("atributos");
+  const [q, setQ] = useState("");
 
-  const card: React.CSSProperties = { background: SW.panel, border: `1px solid ${SW.panelBorder}`, borderRadius: "var(--radius-xl)", overflow: "hidden" };
+  const needle = q.trim().toLowerCase();
+  const hit = (r: Row) => r.term.toLowerCase().includes(needle) || r.text.toLowerCase().includes(needle);
+  // Com busca ativa, só ficam os trechos que casam e as seções abrem sozinhas.
+  const view = SECTIONS.map((s) => ({
+    ...s,
+    blocks: needle ? s.blocks.map((b) => ({ ...b, rows: b.rows.filter(hit) })).filter((b) => b.rows.length > 0) : s.blocks,
+  })).filter((s) => s.blocks.length > 0);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <h2 style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>
-        Lembretes do Mestre — Star Wars: Além da Fronteira
-      </h2>
-      <p style={{ fontSize: "0.8rem", color: "var(--text-subtle)", marginTop: -6 }}>
-        Referência rápida do sistema autoral — atributos, perícias, classes, formas de sabre, poderes e progressão.
-      </p>
+    <div className="swm-tool">
+      <ToolHead icon={<BookMarked />} title="Guia de regras" lead="Consulta rápida do sistema: atributos, perícias, classes, formas de sabre, poderes e progressão." />
 
-      {SECTIONS.map((s) => {
-        const active = open === s.id;
-        return (
-          <div key={s.id} style={card}>
-            <button
-              onClick={() => setOpen(active ? null : s.id)}
-              style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 20px", background: "transparent", border: "none", cursor: "pointer", textAlign: "left" }}
-            >
-              <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <span style={{ fontSize: "1rem" }}>{s.icon}</span>
-                <span>
-                  <span style={{ display: "block", fontWeight: 700, fontSize: "0.9rem", color: "var(--text)" }}>{s.title}</span>
-                  {s.note && <span style={{ display: "block", fontSize: "0.74rem", color: "var(--text-subtle)" }}>{s.note}</span>}
-                </span>
-              </span>
-              <span style={{ color: "var(--text-subtle)", fontSize: "0.82rem", transform: active ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.22s" }}>▾</span>
-            </button>
+      <Panel pad="tight">
+        <Field label="Procurar uma regra" htmlFor={searchId}>
+          <Input id={searchId} type="search" value={q} placeholder="Ex: sabre, multiclasse, PP, dano" onChange={(e) => setQ(e.target.value)} />
+        </Field>
+      </Panel>
 
-            {active && (
-              <div style={{ padding: "0 20px 18px", display: "flex", flexDirection: "column", gap: 16 }}>
-                {s.blocks.map((b, bi) => (
-                  <div key={bi}>
-                    {b.heading && (
-                      <p style={{ fontSize: "0.72rem", fontWeight: 700, color: ACCENT_LIGHT, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 8, paddingTop: 4, borderTop: `1px solid ${ACCENT_BORD}` }}>{b.heading}</p>
-                    )}
-                    {b.intro && <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginBottom: 10, fontStyle: "italic" }}>{b.intro}</p>}
-                    <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
-                      {b.rows.map((r, ri) => (
-                        <div key={ri} className="sw-guide-row" style={{ display: "flex", gap: 10, alignItems: "baseline", fontSize: "0.82rem", lineHeight: 1.5 }}>
-                          <span className="sw-guide-row-term" style={{ fontWeight: 700, color: "var(--text)", minWidth: 156, flexShrink: 0 }}>{r.term}</span>
-                          <span style={{ color: "var(--text-muted)", flex: 1 }}>{r.text}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        );
-      })}
+      {view.length === 0 ? (
+        <Panel><Empty icon={<Search />} title="Nenhuma regra com essa busca">Tente uma palavra mais curta, como “dano” ou “nível”.</Empty></Panel>
+      ) : (
+        <div className="swm-stack">
+          {view.map((s) => (
+            <Fold key={s.id} open={needle ? true : open === s.id} onToggle={() => setOpen(open === s.id ? null : s.id)} title={s.title} sub={s.note}>
+              {s.blocks.map((b, bi) => (
+                <div key={bi} className="swm-block">
+                  {b.heading && <p className="swm-guide-h">{b.heading}</p>}
+                  {b.intro && <p className="k-text"><em>{b.intro}</em></p>}
+                  <dl className="swm-dl">
+                    {b.rows.map((r, ri) => (
+                      <div key={ri} style={{ display: "contents" }}><dt>{r.term}</dt><dd>{r.text}</dd></div>
+                    ))}
+                  </dl>
+                </div>
+              ))}
+            </Fold>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

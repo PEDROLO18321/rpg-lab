@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/kit";
 import "./party.css";
 
 /** Preenchido só quando quem abriu a ficha é o mestre editor, não o dono. */
@@ -50,16 +50,16 @@ export function SheetAccess({ characterId, seen, shared, editor, children }: {
     <Context value={{ editor, watch: () => setWatching(true) }}>
       {children}
       {notice && (
-        <div role="alert" className="sheet-notice no-print">
+        <div role="alert" className="pt-notice no-print">
           {notice === "revoked" ? (
             <>
-              <span>Você não pode mais editar esta ficha.</span>
-              <Button href={editor?.campaignHref ?? "/dashboard"} size="sm">Sair</Button>
+              <span>Seu acesso de edição a esta ficha foi encerrado.</span>
+              <ButtonLink href={editor?.campaignHref ?? "/dashboard"} size="sm" variant="primary">Voltar à mesa</ButtonLink>
             </>
           ) : (
             <>
-              <span>{editor ? editor.ownerName : "O mestre"} alterou esta ficha.</span>
-              <Button size="sm" onClick={() => window.location.reload()}>Atualizar</Button>
+              <span>{editor ? editor.ownerName : "O mestre"} mexeu nesta ficha enquanto ela estava aberta.</span>
+              <Button size="sm" variant="primary" onClick={() => window.location.reload()}>Recarregar ficha</Button>
             </>
           )}
         </div>

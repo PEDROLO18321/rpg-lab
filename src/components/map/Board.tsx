@@ -3,7 +3,7 @@
 // O tabuleiro: câmera (arrastar, roda e pinça), peças, desenhos e régua. Só
 // desenha e traduz gestos; quem guarda e salva é a TableClient.
 import { useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type DragEvent, type KeyboardEvent, type PointerEvent, type Ref } from "react";
-import { Icon } from "@/components/ui/Icon";
+import { Maximize, Minus, Plus } from "lucide-react";
 import { clamp, distanceLabel, inside, MAX_POINTS, type MapBoard, type MapToken, type Point } from "@/lib/map/board";
 import type { Entry } from "./content";
 import { Face } from "./Face";
@@ -48,12 +48,11 @@ const zoomAt = (c: Camera, at: Point, zoom: number): Camera => {
 };
 
 function fitCamera(el: HTMLElement, cols: number, rows: number): Camera {
-  // A faixa da esquerda fica para as ferramentas.
-  const left = 60;
-  const w = el.clientWidth - left;
-  const h = el.clientHeight;
+  // A barra de ferramentas flutua embaixo: o mapa se enquadra acima dela.
+  const w = el.clientWidth;
+  const h = el.clientHeight - 64;
   const zoom = clamp(Math.min((w - 16) / (cols * CELL), (h - 24) / (rows * CELL)), 0.15, 1.5);
-  return { zoom, x: left + (w - cols * CELL * zoom) / 2, y: (h - rows * CELL * zoom) / 2 };
+  return { zoom, x: (w - cols * CELL * zoom) / 2, y: (h - rows * CELL * zoom) / 2 };
 }
 
 /** Sala: retângulo preso às linhas da grade. Sem altura ou largura, vira uma parede. */
@@ -228,14 +227,14 @@ export function Board({ ref, board, image, entries, meters, tool, color, selecte
   const ruler = tool === "measure" || live.token ? live.ruler : undefined;
 
   return (
-    <div className="mapa-board">
+    <div className="mt-board">
       <div
-        ref={view} className="mapa-view" data-tool={tool}
+        ref={view} className="mt-view" data-tool={tool}
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}
         onDragOver={(e) => { if (e.dataTransfer.types.includes(DRAG_TYPE)) e.preventDefault(); }} onDrop={onDrop}
       >
         <div
-          className="mapa-world" hidden={!camera}
+          className="mt-world" hidden={!camera}
           style={{
             width: cols * CELL, height: rows * CELL,
             transform: `translate(${camera?.x ?? 0}px, ${camera?.y ?? 0}px) scale(${zoom})`,
@@ -245,10 +244,10 @@ export function Board({ ref, board, image, entries, meters, tool, color, selecte
           } as CSSProperties}
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- mapa enviado, em data-URL */}
-          {image && <img className="mapa-world__image" src={image} alt="" draggable={false} />}
-          {board.grid && <div className="mapa-world__grid" aria-hidden />}
+          {image && <img className="mt-world__image" src={image} alt="" draggable={false} />}
+          {board.grid && <div className="mt-world__grid" aria-hidden />}
 
-          <svg className="mapa-strokes" viewBox={`0 0 ${cols} ${rows}`} aria-hidden>
+          <svg className="mt-strokes" viewBox={`0 0 ${cols} ${rows}`} aria-hidden>
             {board.strokes.map((s) => (
               <polyline key={s.id} data-stroke={s.id} points={s.points.join(" ")} stroke={s.color} />
             ))}
@@ -265,22 +264,22 @@ export function Board({ ref, board, image, entries, meters, tool, color, selecte
               <div
                 key={t.id} role="button" tabIndex={0} data-token={t.id} data-kind={t.kind} data-down={down || undefined}
                 aria-pressed={selected === t.id} aria-label={`${t.name}${hpMax ? `, ${hp} de ${hpMax} de vida` : ""}`}
-                className="mapa-token" onKeyDown={(e) => onTokenKey(e, t)}
+                className="mt-token" onKeyDown={(e) => onTokenKey(e, t)}
                 style={{ left: at.x * CELL, top: at.y * CELL, width: t.size * CELL, height: t.size * CELL, "--token": t.color, "--size": t.size } as CSSProperties}
               >
-                <span className="mapa-token__face"><Face name={t.name} portrait={entry?.portrait} icon={entry?.icon} /></span>
-                {!!hpMax && <span className="mapa-token__life"><i style={{ width: `${clamp(((hp ?? 0) / hpMax) * 100, 0, 100)}%` }} /></span>}
-                <span className="mapa-token__name">{t.name}</span>
+                <span className="mt-token__face"><Face name={t.name} portrait={entry?.portrait} icon={entry?.icon} /></span>
+                {!!hpMax && <span className="mt-token__life"><i style={{ width: `${clamp(((hp ?? 0) / hpMax) * 100, 0, 100)}%` }} /></span>}
+                <span className="mt-token__name">{t.name}</span>
               </div>
             );
           })}
 
           {ruler && (
             <>
-              <svg className="mapa-strokes mapa-ruler" viewBox={`0 0 ${cols} ${rows}`} aria-hidden>
+              <svg className="mt-strokes mt-ruler" viewBox={`0 0 ${cols} ${rows}`} aria-hidden>
                 <line x1={ruler[0].x} y1={ruler[0].y} x2={ruler[1].x} y2={ruler[1].y} />
               </svg>
-              <output className="mapa-ruler__label" style={{ left: ruler[1].x * CELL, top: ruler[1].y * CELL }}>
+              <output className="mt-ruler__label" style={{ left: ruler[1].x * CELL, top: ruler[1].y * CELL }}>
                 {distanceLabel(ruler[0], ruler[1], meters)}
               </output>
             </>
@@ -288,11 +287,11 @@ export function Board({ ref, board, image, entries, meters, tool, color, selecte
         </div>
       </div>
 
-      <div className="mapa-zoom" role="group" aria-label="Zoom">
-        <button type="button" className="mapa-icon" aria-label="Afastar" title="Afastar" onClick={() => zoomBy(1 / 1.25)}><Icon name="minus" size={16} /></button>
-        <span>{Math.round(zoom * 100)}%</span>
-        <button type="button" className="mapa-icon" aria-label="Aproximar" title="Aproximar" onClick={() => zoomBy(1.25)}><Icon name="plus" size={16} /></button>
-        <button type="button" className="mapa-icon" aria-label="Enquadrar o mapa" title="Enquadrar" onClick={() => setCamera(fitCamera(view.current!, cols, rows))}><Icon name="fit" size={16} /></button>
+      <div className="mt-float mt-zoom" role="group" aria-label="Zoom">
+        <button type="button" className="mt-tool mt-tool--sm" aria-label="Afastar" title="Afastar" onClick={() => zoomBy(1 / 1.25)}><Minus aria-hidden /></button>
+        <output aria-label="Zoom atual">{Math.round(zoom * 100)}%</output>
+        <button type="button" className="mt-tool mt-tool--sm" aria-label="Aproximar" title="Aproximar" onClick={() => zoomBy(1.25)}><Plus aria-hidden /></button>
+        <button type="button" className="mt-tool mt-tool--sm" aria-label="Enquadrar o mapa" title="Enquadrar o mapa" onClick={() => setCamera(fitCamera(view.current!, cols, rows))}><Maximize aria-hidden /></button>
       </div>
     </div>
   );

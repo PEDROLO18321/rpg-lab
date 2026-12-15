@@ -1,15 +1,11 @@
 "use client";
 
-import { Icon } from "@/components/ui/Icon";
+import { Dices } from "lucide-react";
 import "@/components/sheet/sheet.css";
 
-// ─── Cartão de recurso ───────────────────────────────────────────────────────
-// PV, PM, PE, Sanidade, Pontos de Poder, Sorte. União das três variantes que
-// existiam (Ordem, Star Wars, Cthulhu): cada slot opcional aqui tem pelo menos
-// um chamador real, nada é especulativo.
-//
-// Regra comum a todos os sistemas: o botão de dano desconta os pontos
-// temporários antes dos atuais.
+// Recurso de jogo (PV, PM, PE, Sanidade, Pontos de Poder, Sorte) com controles
+// rápidos embaixo: dano à esquerda, cura à direita. Regra comum a todos os
+// sistemas: o dano consome os pontos temporários antes dos atuais.
 
 interface Props {
   label: string;
@@ -18,15 +14,15 @@ interface Props {
   cur: number;
   max: number;
   temp?: number;
-  /** Dano e cura. Recebe o delta já com sinal. */
+  /** Dano e cura. Recebe a VARIAÇÃO já com sinal (−3, +1). */
   onDelta: (delta: number) => void;
-  /** Linha de pontos temporários. Sem isto, a linha não aparece. */
+  /** Linha de temporários. Recebe o VALOR ABSOLUTO novo, não a variação. */
   onTemp?: (value: number) => void;
   /** Máximo editável no próprio cartão (Ordem). */
   onMaxChange?: (value: number) => void;
-  /** Botões extras de passo largo, ±5 (Star Wars, Sorte do Cthulhu). */
+  /** Passo largo extra, ±N (Star Wars, Sorte do Cthulhu). */
   bigStep?: number;
-  /** Ícone de dado no canto: o recurso é testável (Sanidade e Sorte). */
+  /** Mostra o dado: o recurso é testável (Sanidade e Sorte). */
   onRoll?: () => void;
   /** Aviso contextual: "Morrendo!", "Limite 3 PE/turno". */
   note?: string;
@@ -43,83 +39,57 @@ export function VitalBar({
   const canLower = cur > min || temp > 0;
 
   return (
-    <div className="vital-card">
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8, marginBottom: 8 }}>
-        <span className="vital-card__label">
-          {label}
-        </span>
-        <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          {note && (
-            <span style={{ fontSize: "0.68rem", fontWeight: 700, color: warn ? "#e0843c" : "var(--text-subtle)" }}>{note}</span>
-          )}
+    <div className="vital" data-warn={warn || undefined}>
+      <div className="vital__top">
+        <span className="vital-card__label">{label}</span>
+        <span className="k-row" style={{ "--k-gap": "var(--sp-2)" } as React.CSSProperties}>
+          {note && <span className="vital__note" data-warn={warn || undefined}>{note}</span>}
           {onRoll && (
-            <button
-              onClick={onRoll}
-              aria-label={`Rolar teste de ${label}`}
-              title={`Rolar teste de ${label}`}
-              style={{ background: "none", border: "none", cursor: "pointer", padding: 4, lineHeight: 0, color: "var(--text-muted)" }}
-            >
-              <Icon name="dice" size={16} />
+            <button type="button" className="k-iconbtn k-iconbtn--sm" onClick={onRoll} aria-label={`Rolar teste de ${label}`} title={`Rolar teste de ${label}`}>
+              <Dices />
             </button>
           )}
         </span>
       </div>
 
-      <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-        {bigStep && <button onClick={() => onDelta(-bigStep)} disabled={!canLower} style={stepBtnSmall} aria-label={`${label} menos ${bigStep}`}>−{bigStep}</button>}
-        <button onClick={() => onDelta(-1)} disabled={!canLower} style={stepBtn} aria-label={`${label} menos 1`}>−</button>
+      <div className="vital__read">
+        <span key={cur} className="vital-card__num" style={{ color }}>{cur}</span>
+        {temp > 0 && <span className="vital__temp">+{temp} temp.</span>}
+        <span className="vital__sep" aria-hidden>/</span>
+        {onMaxChange ? (
+          <input
+            className="vital__maxin"
+            inputMode="numeric"
+            value={max}
+            onChange={(e) => { const v = parseInt(e.target.value, 10); onMaxChange(Number.isFinite(v) ? v : 0); }}
+            aria-label={`${label} máximo`}
+          />
+        ) : (
+          <span className="vital-card__max">{max}</span>
+        )}
+      </div>
 
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ display: "flex", alignItems: "baseline", justifyContent: "center", gap: 4 }}>
-            <span key={cur} className="vital-card__num" style={{ color }}>{cur}</span>
-            {temp > 0 && <span style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--play-temp)" }}>(+{temp})</span>}
-            <span style={{ fontSize: "0.86rem", color: "var(--text-subtle)" }}>/</span>
-            {onMaxChange ? (
-              <input
-                value={max}
-                onChange={(e) => { const v = parseInt(e.target.value, 10); onMaxChange(Number.isFinite(v) ? v : 0); }}
-                aria-label={`${label} máximo`}
-                style={{ width: 38, background: "none", border: "none", color: "var(--text-muted)", fontSize: "0.95rem", fontWeight: 700, textAlign: "center", fontFamily: "inherit" }}
-              />
-            ) : (
-              <span className="vital-card__max">{max}</span>
-            )}
-          </div>
-          <div className="vital-card__bar" style={{ marginTop: 8 }}>
-            <div style={{ width: `${pct}%`, background: color }} />
-          </div>
-        </div>
+      <div className="vital-card__bar" aria-hidden>
+        <div style={{ width: `${pct}%`, background: color, color }} />
+      </div>
 
-        <button onClick={() => onDelta(1)} style={stepBtn} aria-label={`${label} mais 1`}>+</button>
-        {bigStep && <button onClick={() => onDelta(bigStep)} style={stepBtnSmall} aria-label={`${label} mais ${bigStep}`}>+{bigStep}</button>}
+      <div className="vital__controls">
+        {bigStep && <button type="button" className="vital__btn" data-kind="down" onClick={() => onDelta(-bigStep)} disabled={!canLower} aria-label={`${label}: tirar ${bigStep}`}>−{bigStep}</button>}
+        <button type="button" className="vital__btn" data-kind="down" onClick={() => onDelta(-1)} disabled={!canLower} aria-label={`${label}: tirar 1`}>−1</button>
+        <button type="button" className="vital__btn" data-kind="up" onClick={() => onDelta(1)} aria-label={`${label}: recuperar 1`}>+1</button>
+        {bigStep && <button type="button" className="vital__btn" data-kind="up" onClick={() => onDelta(bigStep)} aria-label={`${label}: recuperar ${bigStep}`}>+{bigStep}</button>}
       </div>
 
       {onTemp && (
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 10 }}>
-          <span style={{ fontSize: "0.6rem", fontWeight: 700, color: "var(--play-temp)", letterSpacing: "0.05em", textTransform: "uppercase" }}>Temp</span>
-          <button onClick={() => onTemp(Math.max(0, temp - 1))} style={tempBtn} aria-label={`${label} temporário menos 1`}>−</button>
-          <span style={{ minWidth: 20, textAlign: "center", fontSize: "0.86rem", fontWeight: 800, color: temp > 0 ? "var(--play-temp)" : "var(--text-subtle)", fontFamily: "var(--font-title), serif" }}>
-            {temp}
+        <div className="vital__tempbar">
+          <span className="vital__templabel">Temporário</span>
+          <span className="vital__tempctl">
+            <button type="button" className="vital__tempbtn" onClick={() => onTemp(Math.max(0, temp - 1))} aria-label={`${label} temporário: tirar 1`}>−</button>
+            <output className="vital__tempval" aria-label={`${label} temporário`}>{temp}</output>
+            <button type="button" className="vital__tempbtn" onClick={() => onTemp(temp + 1)} aria-label={`${label} temporário: somar 1`}>+</button>
           </span>
-          <button onClick={() => onTemp(temp + 1)} style={tempBtn} aria-label={`${label} temporário mais 1`}>+</button>
         </div>
       )}
     </div>
   );
 }
-
-const stepBtn: React.CSSProperties = {
-  width: 30, height: 30, borderRadius: "50%",
-  background: "var(--surface-2)", border: "1px solid var(--border)",
-  color: "var(--text)", fontSize: "1.05rem", fontWeight: 700, cursor: "pointer",
-  display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
-  fontFamily: "inherit",
-};
-
-const stepBtnSmall: React.CSSProperties = {
-  ...stepBtn, width: 30, height: 24, borderRadius: "var(--radius)", fontSize: "0.68rem",
-};
-
-const tempBtn: React.CSSProperties = {
-  ...stepBtn, width: 22, height: 22, fontSize: "0.78rem",
-};

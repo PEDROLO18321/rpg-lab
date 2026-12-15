@@ -1,15 +1,11 @@
 "use client";
 
-import { Icon } from "@/components/ui/Icon";
 import { useState } from "react";
-import {
-  SKILLS, SKILL_CATEGORIES, STATS, getSkillDef, type SkillCategory,
-} from "@/lib/cyberpunk/data";
+import { ArrowUp, Plus, X } from "lucide-react";
+import { SKILLS, SKILL_CATEGORIES, STATS, getSkillDef, type SkillCategory } from "@/lib/cyberpunk/data";
 import { ipCost } from "@/lib/cyberpunk/rules";
-import { SheetShell } from "@/components/sheet/SheetShell";
-import { SheetSection } from "@/components/sheet/SheetSection";
-import { Field } from "@/components/ui/Field";
-import { CP, PrimaryButton, inputStyle, labelStyle, pillBtn } from "../../ui";
+import { Button, Chip, Field, IconButton, Input, Note, Panel, Select } from "@/components/kit";
+import { vars } from "../parts";
 import { autoModifier, clamp, skillLabel, type TabProps } from "../sheetModel";
 
 const STAT_SHORT = Object.fromEntries(STATS.map((s) => [s.key, s.short]));
@@ -54,98 +50,79 @@ export function SkillsTab({ sh, patch, roll }: TabProps) {
     return { cat, keys };
   }).filter((g) => g.keys.length > 0);
 
-  const left = (
-    <>
-      <SheetSection
-        title="Perícias" accent
-        action={<button type="button" onClick={() => setShowAll((v) => !v)} aria-pressed={showAll} style={pillBtn}>{showAll ? "Só as treinadas" : "Mostrar todas"}</button>}
-      >
-        <p style={{ fontSize: "0.74rem", color: CP.textMuted, lineHeight: 1.5 }}>
-          Teste = ATRIBUTO + nível + 1d10 (um 10 soma outro d10; um 1 subtrai). Toque numa perícia para rolar. ▲ gasta IP para subir um nível.
-        </p>
-        {groups.length === 0 && <p style={{ fontSize: "0.82rem", color: CP.textSubtle }}>Nenhuma perícia treinada. Use “Mostrar todas”.</p>}
-        {groups.map((g) => (
-          <div key={g.cat}>
-            <p style={{ fontSize: "0.66rem", fontWeight: 800, color: CP.accentLight, textTransform: "uppercase", letterSpacing: "0.08em", margin: "6px 0" }}>{SKILL_CATEGORIES[g.cat]}</p>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(280px, 100%), 1fr))", gap: 5 }}>
-              {g.keys.map((key) => {
-                const def = getSkillDef(key)!;
-                const level = sh.skills[key] ?? 0;
-                const statVal = sh[def.stat];
-                const cost = level < 10 ? ipCost(level + 1, def.x2) : 0;
-                const auto = autoModifier(sh, def.stat);
-                return (
-                  <div key={key} style={{ display: "flex", alignItems: "center", gap: 4, padding: "2px 4px 2px 2px", background: level > 0 ? CP.accentDim : "transparent", border: `1px solid ${level > 0 ? CP.accentBord : "var(--border)"}`, borderRadius: "var(--radius-xs)", minWidth: 0 }}>
-                    <button
-                      type="button"
-                      onClick={() => roll(skillLabel(key), statVal, level, { modifier: auto + manual, dv: dvNum })}
-                      title={`Rolar ${skillLabel(key)}`}
-                      style={{ flex: 1, minWidth: 0, minHeight: 30, display: "flex", alignItems: "center", gap: 8, background: "none", border: "none", cursor: "pointer", color: "var(--text)", fontFamily: "inherit", textAlign: "left", padding: "2px 6px" }}
-                    >
-                      <span style={{ flex: 1, minWidth: 0, fontSize: "0.78rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                        {skillLabel(key)}{def.x2 && <b style={{ color: CP.warn }}> ×2</b>}
-                      </span>
-                      <span style={{ fontSize: "0.62rem", color: CP.textSubtle }}>{STAT_SHORT[def.stat]}</span>
-                      <b style={{ fontSize: "0.8rem", color: level > 0 ? CP.accentLight : CP.textSubtle }}>{level}</b>
-                      <span style={{ fontSize: "0.7rem", color: CP.textMuted, minWidth: 24, textAlign: "right" }}>={statVal + level}</span>
-                    </button>
-                    {level < 10 && (
-                      <button
-                        type="button" onClick={() => improve(key)} disabled={sh.improvementPoints < cost}
-                        title={`Subir para ${level + 1}: ${cost} IP`} aria-label={`Subir ${skillLabel(key)} por ${cost} IP`}
-                        style={{ ...pillBtn, padding: "0 8px", opacity: sh.improvementPoints < cost ? 0.4 : 1 }}
-                      >
-                        <Icon name="arrowUp" size={16} />
+  return (
+    <div className="k-split" style={vars({ "--k-aside": "340px" })}>
+      <div className="k-stack" style={vars({ "--k-gap": "var(--sp-6)" })}>
+        <Panel
+          title="Perícias" eyebrow="Toque para testar"
+          actions={<Chip on={showAll} onClick={() => setShowAll((v) => !v)}>{showAll ? "Mostrando todas" : "Só as treinadas"}</Chip>}
+        >
+          <p className="k-text" style={{ marginBottom: "var(--sp-3)" }}>
+            Teste = ATRIBUTO + nível + 1d10 (um 10 soma outro d10; um 1 subtrai). A seta sobe um nível gastando IP.
+          </p>
+          {groups.length === 0 && <Note>Nenhuma perícia treinada ainda. Ative “Mostrando todas” para ver a lista inteira.</Note>}
+          {groups.map((g) => (
+            <div key={g.cat}>
+              <p className="cpx-group">{SKILL_CATEGORIES[g.cat]}</p>
+              <div className="k-grid" style={vars({ "--k-min": "270px", "--k-gap": "var(--sp-2)" })}>
+                {g.keys.map((key) => {
+                  const def = getSkillDef(key)!;
+                  const level = sh.skills[key] ?? 0;
+                  const statVal = sh[def.stat];
+                  const cost = level < 10 ? ipCost(level + 1, def.x2) : 0;
+                  const auto = autoModifier(sh, def.stat);
+                  return (
+                    <div key={key} className="cpx-skill" data-on={level > 0 ? "true" : undefined}>
+                      <button type="button" className="cpx-skill__roll" title={`Rolar ${skillLabel(key)}`}
+                        onClick={() => roll(skillLabel(key), statVal, level, { modifier: auto + manual, dv: dvNum })}>
+                        <span className="cpx-skill__name">{skillLabel(key)}{def.x2 && <b className="cpx-x2"> ×2</b>}</span>
+                        <span className="cpx-skill__stat">{STAT_SHORT[def.stat]}</span>
+                        <b className="cpx-skill__lvl">{level}</b>
+                        <span className="cpx-skill__tot">={statVal + level}</span>
                       </button>
-                    )}
-                    {key.includes(":") && (
-                      <button type="button" onClick={() => setLevel(key, 0)} aria-label={`Remover ${skillLabel(key)}`} style={{ ...pillBtn, padding: "0 8px" }}>×</button>
-                    )}
-                  </div>
-                );
-              })}
+                      {level < 10 && (
+                        <IconButton size="sm" label={`Subir ${skillLabel(key)} por ${cost} IP`} title={`Subir para ${level + 1}: ${cost} IP`}
+                          onClick={() => improve(key)} disabled={sh.improvementPoints < cost}><ArrowUp /></IconButton>
+                      )}
+                      {key.includes(":") && <IconButton size="sm" label={`Remover ${skillLabel(key)}`} onClick={() => setLevel(key, 0)}><X /></IconButton>}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
-          </div>
-        ))}
-      </SheetSection>
-    </>
-  );
+          ))}
+        </Panel>
+      </div>
 
-  const right = (
-    <>
-      <SheetSection title="Modificadores do teste">
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-          <div>
-            <Field label="Modificador" style={labelStyle}>
-              <input type="number" value={manual} onChange={(e) => setManual(parseInt(e.target.value) || 0)} style={inputStyle} />
+      <div className="k-stack" style={vars({ "--k-gap": "var(--sp-6)" })}>
+        <Panel title="Ajustes do teste" tone="glow">
+          <div className="k-stack">
+            <div className="k-grid" style={vars({ "--k-min": "120px" })}>
+              <Field label="Modificador" htmlFor="cp-mod">
+                <Input id="cp-mod" type="number" numeric value={manual} onChange={(e) => setManual(parseInt(e.target.value) || 0)} />
+              </Field>
+              <Field label="DV do alvo" htmlFor="cp-dv">
+                <Input id="cp-dv" type="number" numeric value={dv} placeholder="opcional" onChange={(e) => setDv(e.target.value)} />
+              </Field>
+            </div>
+            <p className="k-small">Com a DV preenchida, o histórico diz se o total superou a dificuldade (empate fica com a DV). Ferimento e armadura já entram sozinhos.</p>
+          </div>
+        </Panel>
+
+        <Panel title="Nova especialidade" eyebrow="Idiomas, instrumentos, ciências">
+          <div className="k-stack">
+            <Field label="Perícia" htmlFor="cp-sp-base">
+              <Select id="cp-sp-base" value={spBase} onChange={(e) => setSpBase(e.target.value)}>
+                {SPECIALISED.map((s) => <option key={s.key} value={s.key}>{s.name.replace(/ \(especificar\)/, "")}</option>)}
+              </Select>
             </Field>
-          </div>
-          <div>
-            <Field label="DV do alvo" style={labelStyle}>
-              <input type="number" value={dv} placeholder="opcional" onChange={(e) => setDv(e.target.value)} style={inputStyle} />
+            <Field label="Especialidade" htmlFor="cp-sp-name">
+              <Input id="cp-sp-name" value={spName} maxLength={30} placeholder="Ex.: japonês, violino" onChange={(e) => setSpName(e.target.value)} />
             </Field>
+            <div><Button variant="primary" icon={<Plus />} onClick={addSpecialised} disabled={!spName.trim()}>Incluir no nível 2</Button></div>
           </div>
-        </div>
-        <p style={{ fontSize: "0.72rem", color: CP.textMuted, lineHeight: 1.5 }}>
-          Com DV preenchida, o histórico diz se o total superou a dificuldade (empate é da DV). Ferimento e armadura já são somados sozinhos.
-        </p>
-      </SheetSection>
-
-      <SheetSection title="Perícia com especialidade">
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          <Field label="Perícia" style={labelStyle}>
-            <select value={spBase} onChange={(e) => setSpBase(e.target.value)} style={inputStyle}>
-              {SPECIALISED.map((s) => <option key={s.key} value={s.key}>{s.name.replace(/ \(especificar\)/, "")}</option>)}
-            </select>
-          </Field>
-          <Field label="Especialidade" style={labelStyle}>
-            <input value={spName} maxLength={30} placeholder="Ex.: japonês, violino" onChange={(e) => setSpName(e.target.value)} style={inputStyle} />
-          </Field>
-          <div><PrimaryButton onClick={addSpecialised} disabled={!spName.trim()}>Adicionar no nível 2</PrimaryButton></div>
-        </div>
-      </SheetSection>
-    </>
+        </Panel>
+      </div>
+    </div>
   );
-
-  return <SheetShell system="cyberpunk" left={left} right={right} />;
 }

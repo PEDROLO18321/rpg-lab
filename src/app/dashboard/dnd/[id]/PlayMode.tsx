@@ -1,38 +1,38 @@
 "use client";
 
-// ─── D&D 5e — Modo Jogar ─────────────────────────────────────────────────────
-// Mesa do jogador: rolagens, PV, espaços de magia, inventário, moedas e
-// descanso. Saiu de SheetClient.tsx, que passava de 2.900 linhas com os três
-// modos no mesmo arquivo.
+// ─── 5ª Edição — modo Jogar ──────────────────────────────────────────────────
+// Mesa do jogador: vitais e condições no alto, o que o personagem faz numa
+// coluna de abas (combate, perícias, magias, mochila) e a mesa (dados,
+// histórico, descanso, moedas) sempre à vista ao lado.
 
 import React, { useState, useRef } from "react";
-import { useEscapeKey } from "@/lib/useEscapeKey";
+import { Backpack, Bed, Check, Coffee, Dices, Moon, Minus, Plus, RotateCcw, Skull, Sparkles, Swords, Target, Trash2, Zap } from "lucide-react";
 import { ABILITY_LABELS } from "@/lib/dnd/races";
 import { CLASSES } from "@/lib/dnd/classes";
 import { BACKGROUNDS } from "@/lib/dnd/backgrounds";
-import { ALL_PHB_ITEMS, PICKER_GROUPS, WEAPONS, type PickerGroup } from "@/lib/dnd/items";
+import { ALL_PHB_ITEMS, WEAPONS } from "@/lib/dnd/items";
 import { proficiencyBonus } from "@/lib/dnd/leveling";
 import { activateOnKey } from "@/lib/a11y";
 import type { AbilityKey } from "@/lib/dnd/races";
 import type { SpellcastingConfig } from "@/lib/dnd/spellcasting";
 import { SpellbookPanel } from "@/components/dashboard/SpellbookPanel";
 import { RollToast } from "@/components/three/DiceRollFx";
-import { PlayShell, PlayVitals, PlayChips, PlayAlert } from "@/components/play/PlayShell";
-import { PlayCard } from "@/components/play/PlayCard";
 import { VitalBar } from "@/components/play/VitalBar";
-import { StatChip } from "@/components/play/StatChip";
 import { RollHistory } from "@/components/play/RollHistory";
 import { DicePanel, type DiceResult } from "@/components/play/DicePanel";
-import { Icon, type IconName } from "@/components/ui/Icon";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { ActiveConditionChips } from "@/components/play/ConditionPicker";
 import { PLAY_THEME, hpColor } from "@/components/play/theme";
 import type { PlayRollEntry } from "@/components/play/types";
 import { rollDie } from "@/components/dice/DieSvg";
-import { ABILITIES, ABILITY_SHORT, CONDITIONS, CONDITION_COLOR, CP_VALUE, CURRENCY_COLOR, CURRENCY_LABEL, DiceType, RollEntry, SKILL_MAP, SheetRow, SlotState, mod, signed, smallBtn } from "./sheetShared";
+import { Badge, Button, Chip, Dialog, Empty, Field, IconButton, Note, Orb, Panel, Stat, Tabs } from "@/components/kit";
 import type { RollOutcome } from "@/lib/dice/expression";
 import { summarizeOutcome } from "@/lib/items/custom";
 import { CustomItemsPanel } from "@/components/items/CustomItemsPanel";
+import { CurrencyBox } from "./CurrencyBox";
+import { ItemPicker } from "./ItemPicker";
+import { ABILITIES, ABILITY_SHORT, CONDITIONS, DiceType, RollEntry, SKILL_MAP, SheetRow, SlotState, mod, signed } from "./sheetShared";
+
+type Coin = "cp" | "sp" | "ep" | "gp" | "pp";
+type Aba = "combate" | "pericias" | "magias" | "mochila";
 
 interface PlayProps {
   characterId: string;
@@ -83,7 +83,6 @@ export function PlayMode({
   const [fxRoll, setFxRoll] = useState<RollEntry | null>(null);
   const rollId = useRef(0);
 
-  // HP panel state
   const [confirmRestore, setConfirmRestore] = useState(false);
 
   // Restaura a ficha por completo: PV no máximo, dados de vida, espaços de
@@ -107,26 +106,9 @@ export function PlayMode({
   // Rest state
   const [restMode, setRestMode] = useState<"none" | "short" | "confirm-long">("none");
   const [restHitDice, setRestHitDice] = useState(1);
-  const [skillsOpen, setSkillsOpen] = useState(false);
 
-  // Conditions panel
-  const [showConditionPicker, setShowConditionPicker] = useState(false);
-
-  // Currency
-  const [goldInput, setGoldInput] = useState("");
-  const [goldCurrency, setGoldCurrency] = useState<"gp"|"cp"|"sp"|"ep"|"pp">("gp");
-  const [showConvert, setShowConvert] = useState(false);
-  const [showRates, setShowRates] = useState(false);
-  const [convertFrom, setConvertFrom] = useState<"cp"|"sp"|"ep"|"gp"|"pp">("gp");
-  const [convertTo, setConvertTo]     = useState<"cp"|"sp"|"ep"|"gp"|"pp">("cp");
-  const [convertAmt, setConvertAmt]   = useState(1);
-
-  // Item picker state
+  const [aba, setAba] = useState<Aba>("combate");
   const [showItemPicker, setShowItemPicker] = useState(false);
-  useEscapeKey(showItemPicker, () => setShowItemPicker(false));
-  const [itemSearch, setItemSearch] = useState("");
-  const [itemPickerGroup, setItemPickerGroup] = useState<PickerGroup>("Tudo");
-  const [itemQty, setItemQty] = useState(1);
   const [addingItem, setAddingItem] = useState(false);
 
   // Inventory expansion + per-item attack attribute + quick actions
@@ -329,39 +311,18 @@ export function PlayMode({
     setEquipment(equipment.map((e) => e.id === item.id ? updated : e));
   }
 
-  // ── Currency ──────────────────────────────────────────────────────────────
-  function adjustCurrency() {
-    const amount = parseInt(goldInput) || 0;
-    if (amount === 0) return;
-    const [current, setter] = currencySetters[goldCurrency];
-    const newVal = Math.max(0, current + amount);
-    setter(newVal);
-    patchSheet({ [goldCurrency]: newVal });
-    setGoldInput("");
+  function applyCoins(updates: Partial<Record<Coin, number>>) {
+    for (const [k, v] of Object.entries(updates) as [Coin, number][]) currencySetters[k][1](v);
+    patchSheet(updates);
   }
 
-  function convertCurrency() {
-    const [fromCurrent, fromSetter] = currencySetters[convertFrom];
-    if (fromCurrent < convertAmt) return;
-    const cpTotal = convertAmt * CP_VALUE[convertFrom];
-    const toAmt = Math.floor(cpTotal / CP_VALUE[convertTo]);
-    if (toAmt === 0) return;
-    const [toCurrent, toSetter] = currencySetters[convertTo];
-    const newFrom = fromCurrent - convertAmt;
-    const newTo = toCurrent + toAmt;
-    fromSetter(newFrom);
-    toSetter(newTo);
-    patchSheet({ [convertFrom]: newFrom, [convertTo]: newTo });
+  function toggleCondition(c: string) {
+    const v = conditions.includes(c) ? conditions.filter((x) => x !== c) : [...conditions, c];
+    setConditions(v);
+    patchSheet({ conditions: v });
   }
 
   const hpBarColor = hpColor(hpCurrent, sheet.hpMax);
-
-  // Filtered item picker list
-  const filteredItems = ALL_PHB_ITEMS.filter((item) => {
-    const matchGroup = itemPickerGroup === "Tudo" || item.group === itemPickerGroup;
-    const matchSearch = itemSearch === "" || item.name.toLowerCase().includes(itemSearch.toLowerCase());
-    return matchGroup && matchSearch;
-  });
 
   const historico: PlayRollEntry[] = rollHistory.map((r) => ({
     id: r.id,
@@ -385,478 +346,258 @@ export function PlayMode({
     setFxRoll(entry);
   }
 
+  const proficientList = Object.entries(SKILL_MAP).filter(([skill]) => proficientSkills.has(skill));
+
+  const abas = [
+    { id: "combate" as const, label: "Combate", icon: <Swords /> },
+    { id: "pericias" as const, label: "Perícias", icon: <Target /> },
+    ...(isCaster && spellConfig ? [{ id: "magias" as const, label: "Magias", icon: <Sparkles /> }] : []),
+    { id: "mochila" as const, label: "Mochila", icon: <Backpack />, count: equipment.length },
+  ];
+
   return (
-    <>
-      <PlayShell
-        system="dnd"
-        band={
-          <>
-            <PlayVitals>
-              <VitalBar
-                label="Pontos de Vida" color={hpBarColor} cur={hpCurrent} max={sheet.hpMax} temp={hpTemp} bigStep={5}
-                onDelta={(d) => (d < 0 ? applyDamage(-d) : applyHeal(d))}
-                onTemp={(t) => { setHpTemp(t); patchSheet({ hpTemp: t }); }}
-                note={isDying ? "Inconsciente" : undefined}
-                warn={isDying}
-              />
-            </PlayVitals>
-
-            <PlayChips>
-              <StatChip label="CA" value={sheet.armorClass} />
-              <StatChip label="Init" value={signed(sheet.initiative)} />
-              <StatChip label="Vel" value={`${String(sheet.speed).replace(".", ",")}m`} />
-              <StatChip
-                label="Inspiração" value={inspiration ? "Sim" : "Não"}
-                onClick={() => { const v = !inspiration; setInspiration(v); patchSheet({ inspiration: v }); }}
-                title="Alternar inspiração"
-              />
-              {confirmRestore ? (
-                <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                  <span style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>Restaurar tudo?</span>
-                  <button onClick={restoreSheet} style={{ padding: "5px 12px", borderRadius: "var(--radius)", fontSize: "0.78rem", fontWeight: 700, cursor: "pointer", fontFamily: "inherit", background: "rgba(95,191,127,0.25)", border: "1px solid #5fbf7f", color: "#5fbf7f" }}>Sim</button>
-                  <button onClick={() => setConfirmRestore(false)} style={{ padding: "5px 12px", borderRadius: "var(--radius)", fontSize: "0.78rem", fontWeight: 700, cursor: "pointer", fontFamily: "inherit", background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text-muted)" }}>Não</button>
-                </span>
-              ) : (
-                <button onClick={() => setConfirmRestore(true)} title="Restaura PV, dados de vida e espaços de magia ao máximo"
-                  style={{ padding: "7px 14px", borderRadius: "var(--radius)", fontSize: "0.78rem", fontWeight: 700, cursor: "pointer", fontFamily: "inherit", background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text-muted)" }}>
-                  <Icon name="reset" size={16} className="sheet-ic" />Restaurar Ficha
-                </button>
-              )}
-            </PlayChips>
-
-            {isDying && (
-              <PlayAlert title={<><Icon name="skull" size={16} className="sheet-ic" />Inconsciente — Resistências à Morte</>}>
-                <div style={{ display: "flex", alignItems: "center", gap: 20, flexWrap: "wrap" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                    <span style={{ fontSize: "0.72rem", color: "#4fc3f7", fontWeight: 700 }}>Sucesso:</span>
-                    {Array.from({ length: 3 }).map((_, i) => (
-                      <div key={i} style={{ width: 20, height: 20, borderRadius: "50%", background: i < dsSuccess ? "#2d8b2d" : "var(--surface-2)", border: `2px solid ${i < dsSuccess ? "#2d8b2d" : "var(--border)"}`, transition: "all 0.2s" }} />
-                    ))}
-                  </div>
-                  <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                    <span style={{ fontSize: "0.72rem", color: "#ff6b6b", fontWeight: 700 }}>Falha:</span>
-                    {Array.from({ length: 3 }).map((_, i) => (
-                      <div key={i} style={{ width: 20, height: 20, borderRadius: "50%", background: i < dsFailure ? "#8b0000" : "var(--surface-2)", border: `2px solid ${i < dsFailure ? "#8b0000" : "var(--border)"}`, transition: "all 0.2s" }} />
-                    ))}
-                  </div>
-                  <button onClick={rollDeathSave}
-                    style={{ padding: "6px 16px", borderRadius: "var(--radius)", background: "rgba(139,0,0,0.3)", border: "1px solid #8b0000", color: "#ff6b6b", fontWeight: 700, fontSize: "0.8rem", cursor: "pointer", fontFamily: "inherit" }}>
-                    <Icon name="dice" size={16} className="sheet-ic" />Rolar Resistência
-                  </button>
-                  {dsSuccess >= 3 && <span style={{ fontSize: "0.8rem", color: "#4fc3f7", fontWeight: 700 }}>Estabilizado!</span>}
-                  {dsFailure >= 3 && <span style={{ fontSize: "0.8rem", color: "#ff4444", fontWeight: 700 }}><Icon name="skull" size={16} className="sheet-ic" />Morto!</span>}
-                </div>
-              </PlayAlert>
-            )}
-
-            <ActiveConditionChips
-              all={CONDITIONS.map((c) => ({ id: c, name: c, desc: "Clique para remover" }))}
-              active={conditions}
-              onRemove={(c) => { const v = conditions.filter((x) => x !== c); setConditions(v); patchSheet({ conditions: v }); }}
+    <div className="k-stack" style={{ "--k-gap": "var(--sp-5, 20px)" } as React.CSSProperties}>
+      {/* Vitais */}
+      <Panel tone="glow" pad="tight">
+        <div className="k-stack">
+          <VitalBar
+            label="Pontos de Vida" color={hpBarColor} cur={hpCurrent} max={sheet.hpMax} temp={hpTemp} bigStep={5}
+            onDelta={(d) => (d < 0 ? applyDamage(-d) : applyHeal(d))}
+            onTemp={(t) => { setHpTemp(t); patchSheet({ hpTemp: t }); }}
+            note={isDying ? "Inconsciente" : undefined}
+            warn={isDying}
+          />
+          <div className="k-grid" style={{ "--k-min": "110px", "--k-gap": "var(--sp-3)" } as React.CSSProperties}>
+            <Stat label="Armadura" value={sheet.armorClass} />
+            <Stat label="Iniciativa" value={signed(sheet.initiative)} />
+            <Stat label="Deslocamento" value={`${String(sheet.speed).replace(".", ",")} m`} />
+            <Stat
+              label="Inspiração" value={inspiration ? "Com" : "Sem"} accent={inspiration}
+              onClick={() => { const v = !inspiration; setInspiration(v); patchSheet({ inspiration: v }); }}
+              title="Alternar inspiração"
             />
-          </>
-        }
-        left={
-          <>
-            <PlayCard>
-              <p className="sheet-card__title" style={{ marginBottom: 10 }}>Atributos</p>
-              <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                {ABILITIES.map((k) => {
-                  const score = scores[k];
-                  const m = mod(score);
-                  return (
-                    <button
-                      key={k}
-                      onClick={() => quickRoll(`Teste de ${ABILITY_LABELS[k]}`, m)}
-                      style={{
-                        display: "flex", alignItems: "center", gap: 8, padding: "8px 10px",
-                        background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)",
-                        cursor: "pointer", textAlign: "left", fontFamily: "inherit", transition: "all 0.15s",
-                      }}
-                      title={`Rolar teste de ${ABILITY_LABELS[k]}`}
-                    >
-                      <span style={{ fontFamily: "var(--font-title), serif", fontSize: "1.3rem", fontWeight: 900, color: "var(--text)", minWidth: 28, textAlign: "center" }}>{score}</span>
-                      <div>
-                        <p style={{ fontSize: "0.64rem", fontWeight: 700, color: "var(--text-subtle)", textTransform: "uppercase", letterSpacing: "0.05em" }}>{ABILITY_SHORT[k]}</p>
-                        <p style={{ fontSize: "0.82rem", fontWeight: 700, color: m >= 0 ? "var(--accent-light)" : "var(--text-muted)" }}>{signed(m)}</p>
-                      </div>
-                      <span aria-hidden style={{ marginLeft: "auto", color: "var(--text-subtle)", lineHeight: 0 }}><Icon name="dice" size={16} /></span>
-                    </button>
-                  );
-                })}
-              </div>
-            </PlayCard>
+          </div>
+          <div className="k-row k-row--between">
+            <span className="k-small">Condições ativas: {conditions.length === 0 ? "nenhuma" : conditions.join(", ")}</span>
+            <Button size="sm" variant="ghost" icon={<RotateCcw />} onClick={() => setConfirmRestore(true)}>Restaurar tudo</Button>
+          </div>
+        </div>
+      </Panel>
 
-            <PlayCard>
-              <button
-                onClick={() => setSkillsOpen((v) => !v)}
-                style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", background: "none", border: "none", cursor: "pointer", padding: 0, marginBottom: skillsOpen ? 6 : 0, fontFamily: "inherit" }}
-              >
-                <p className="sheet-card__title">Perícias</p>
-                <span aria-hidden className="sheet-card__chev" data-open={skillsOpen}><Icon name="chevronDown" size={16} /></span>
-              </button>
-              {skillsOpen && (
-                <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                  {Object.entries(SKILL_MAP).map(([skill, abilityKey]) => {
-                    const prof = proficientSkills.has(skill);
-                    const expert = expertiseSkills.has(skill);
-                    const bonus = mod(scores[abilityKey]) + (expert ? PROF_BONUS * 2 : prof ? PROF_BONUS : 0);
-                    return (
-                      <button
-                        key={skill}
-                        onClick={() => quickRoll(skill, bonus)}
-                        style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "4px 8px", background: prof ? "rgba(255,200,87,0.06)" : "transparent", border: "none", borderRadius: "var(--radius-xs)", cursor: "pointer", fontFamily: "inherit" }}
-                      >
-                        <span style={{ fontSize: "0.7rem", color: prof ? "var(--accent-light)" : "var(--text-muted)", fontWeight: prof ? 700 : 400, textAlign: "left" }}>
-                          {expert ? "◆◆" : prof ? "◆" : "○"} {skill}
-                        </span>
-                        <span style={{ fontSize: "0.76rem", fontWeight: 700, color: prof ? "var(--accent-light)" : "var(--text-muted)", flexShrink: 0, marginLeft: 4 }}>{signed(bonus)}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </PlayCard>
+      {isDying && (
+        <Panel tone="ring" pad="tight" title="Inconsciente: testes contra a morte" actions={<Skull aria-hidden />}>
+          <div className="k-row">
+            <span className="ds-pips" aria-label={`${dsSuccess} sucessos`}>
+              <b className="ds-good">Sucessos</b>
+              {[0, 1, 2].map((i) => <i key={i} data-on={i < dsSuccess || undefined} data-kind="good" />)}
+            </span>
+            <span className="ds-pips" aria-label={`${dsFailure} falhas`}>
+              <b className="ds-bad">Falhas</b>
+              {[0, 1, 2].map((i) => <i key={i} data-on={i < dsFailure || undefined} data-kind="bad" />)}
+            </span>
+            <Button variant="danger" icon={<Dices />} onClick={rollDeathSave}>Rolar teste contra a morte</Button>
+            {dsSuccess >= 3 && <Badge tone="good">Estabilizado</Badge>}
+            {dsFailure >= 3 && <Badge tone="bad">Morto</Badge>}
+          </div>
+        </Panel>
+      )}
 
-            {/* Quick Actions */}
-            <PlayCard>
-              <p className="sheet-card__title" style={{ marginBottom: 10 }}>Ações Rápidas</p>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                {/* Initiative always shown */}
-                <QuickActionBtn
-                  icon="target" label={`Iniciativa (${signed(dexMod)})`}
-                  onClick={() => quickRoll("Iniciativa", dexMod)}
-                />
+      <div className="k-split" style={{ "--k-aside": "380px" } as React.CSSProperties}>
+        {/* O que o personagem faz */}
+        <div className="k-stack">
+          <Tabs items={abas} value={aba} onChange={setAba} label="Seções do modo Jogar" />
 
-                {/* Weapon attacks from equipped weapons */}
-                {weaponAttacks.length > 0 && weaponAttacks.map((atk) => (
-                  <div key={atk.id} style={{ display: "flex", gap: 4 }}>
-                    <QuickActionBtn
-                      icon="sword" label={`${atk.name} (${signed(atk.atkMod)})`}
-                      onClick={() => quickRoll(`Ataque — ${atk.name}`, atk.atkMod)}
-                    />
-                    <button
-                      onClick={() => rollWeaponDamage(atk.name, atk.w.damage, atk.dmgMod)}
-                      title={`Rolar dano: ${atk.w.damage}${atk.dmgMod >= 0 ? "+" : ""}${atk.dmgMod} ${atk.w.damageType}`}
-                      style={{
-                        padding: "6px 8px", borderRadius: "var(--radius)", background: "var(--surface-2)",
-                        border: "1px solid var(--border)", color: "var(--text-subtle)", fontSize: "0.72rem",
-                        cursor: "pointer", fontFamily: "inherit",
-                      }}
-                    >
-                      {atk.w.damage}
-                    </button>
-                  </div>
-                ))}
-
-                {/* Items adicionados às ações rápidas */}
-                {equipment
-                  .filter((e) => quickActionItemIds.has(e.id))
-                  .map((e) => {
-                    const w = WEAPONS.find((w) => w.name.toLowerCase() === e.itemName.toLowerCase());
+          {aba === "combate" && (
+            <>
+              <Panel title="Ações rápidas" pad="tight">
+                <div className="k-row">
+                  <Button size="sm" variant="secondary" icon={<Target />} onClick={() => quickRoll("Iniciativa", dexMod)}>Iniciativa {signed(dexMod)}</Button>
+                  {weaponAttacks.map((atk) => (
+                    <span key={atk.id} className="ds-pair">
+                      <Button size="sm" variant="secondary" icon={<Swords />} onClick={() => quickRoll(`Ataque — ${atk.name}`, atk.atkMod)}>{atk.name} {signed(atk.atkMod)}</Button>
+                      <Button size="sm" variant="ghost" title={`Rolar dano: ${atk.w.damage}${atk.dmgMod >= 0 ? "+" : ""}${atk.dmgMod} ${atk.w.damageType}`} onClick={() => rollWeaponDamage(atk.name, atk.w.damage, atk.dmgMod)}>{atk.w.damage}</Button>
+                    </span>
+                  ))}
+                  {equipment.filter((e) => quickActionItemIds.has(e.id)).map((e) => {
+                    const w = WEAPONS.find((x) => x.name.toLowerCase() === e.itemName.toLowerCase());
                     const atkAttr: AbilityKey = itemAtkAttr[e.id] ?? (w?.finesse ? (scores.str >= scores.dex ? "str" : "dex") : w?.ranged ? "dex" : "str");
                     const atkBonus = mod(scores[atkAttr]) + PROF_BONUS;
                     return (
-                      <div key={e.id} style={{ display: "flex", gap: 4 }}>
-                        <QuickActionBtn
-                          icon="zap" label={`${e.itemName} (${signed(atkBonus)})`}
-                          onClick={() => quickRoll(`Ataque — ${e.itemName}`, atkBonus)}
-                        />
-                        {w && (
-                          <button
-                            onClick={() => rollWeaponDamage(e.itemName, w.damage, mod(scores[atkAttr]))}
-                            title={`Dano: ${w.damage}+${mod(scores[atkAttr])} ${w.damageType}`}
-                            style={{ padding: "6px 8px", borderRadius: "var(--radius)", background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text-subtle)", fontSize: "0.72rem", cursor: "pointer", fontFamily: "inherit" }}
-                          >
-                            {w.damage}
-                          </button>
-                        )}
-                      </div>
-                    );
-                  })}
-
-                {/* Spell attack if caster */}
-                {isCaster && (
-                  <QuickActionBtn
-                    icon="sparkles" label={`Magia (${signed(spellAttackBonus)}) CD${spellSaveDC}`}
-                    onClick={() => quickRoll("Ataque Mágico", spellAttackBonus)}
-                  />
-                )}
-
-                {/* Proficient skills only */}
-                {Object.entries(SKILL_MAP)
-                  .filter(([skill]) => proficientSkills.has(skill))
-                  .map(([skill, abilityKey]) => {
-                    const expert = expertiseSkills.has(skill);
-                    const bonus = mod(scores[abilityKey]) + (expert ? PROF_BONUS * 2 : PROF_BONUS);
-                    return (
-                      <QuickActionBtn
-                        key={skill}
-                        label={`${expert ? "◆◆" : "◆"} ${skill} (${signed(bonus)})`}
-                        onClick={() => quickRoll(skill, bonus)}
-                      />
-                    );
-                  })}
-              </div>
-            </PlayCard>
-
-            {/* Spell Slots — individual per-slot bubbles */}
-            {isCaster && spellConfig && (
-              <PlayCard>
-                <p className="sheet-card__title" style={{ marginBottom: 10 }}>Espaços de Magia</p>
-                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                  {/* Atributo de conjuração (escolhível) + valores derivados */}
-                  <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 4 }}>
-                    <span style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>Habilidade:</span>
-                    <select
-                      value={spellAbility}
-                      onChange={(e) => {
-                        setSpellAbility(e.target.value);
-                        patchSheet({ spellAbility: e.target.value });
-                      }}
-                      style={{
-                        padding: "4px 8px", borderRadius: "var(--radius)",
-                        background: "var(--surface-2)", border: "1px solid var(--border-accent)",
-                        color: "var(--accent-light)", fontSize: "0.76rem", fontWeight: 700,
-                        fontFamily: "inherit", cursor: "pointer",
-                      }}
-                    >
-                      {["Inteligência", "Sabedoria", "Carisma"].map((a) => (
-                        <option key={a} value={a}>{a}</option>
-                      ))}
-                    </select>
-                    {spellAbility !== spellConfig.ability && (
-                      <span style={{ fontSize: "0.62rem", color: "var(--text-subtle)" }}>
-                        (padrão da classe: {spellConfig.ability})
+                      <span key={e.id} className="ds-pair">
+                        <Button size="sm" variant="secondary" icon={<Zap />} onClick={() => quickRoll(`Ataque — ${e.itemName}`, atkBonus)}>{e.itemName} {signed(atkBonus)}</Button>
+                        {w && <Button size="sm" variant="ghost" title={`Dano: ${w.damage}${signed(mod(scores[atkAttr]))} ${w.damageType}`} onClick={() => rollWeaponDamage(e.itemName, w.damage, mod(scores[atkAttr]))}>{w.damage}</Button>}
                       </span>
-                    )}
+                    );
+                  })}
+                  {isCaster && (
+                    <Button size="sm" variant="secondary" icon={<Sparkles />} onClick={() => quickRoll("Ataque Mágico", spellAttackBonus)}>Magia {signed(spellAttackBonus)} · CD {spellSaveDC}</Button>
+                  )}
+                </div>
+                {proficientList.length > 0 && (
+                  <p className="k-small">Perícias treinadas ficam na aba Perícias, a um toque.</p>
+                )}
+              </Panel>
+
+              <Panel title="Atributos" pad="tight" eyebrow="Toque para testar">
+                <div className="ds-orbs">
+                  {ABILITIES.map((k) => (
+                    <Orb
+                      key={k}
+                      label={ABILITY_SHORT[k]}
+                      value={scores[k]}
+                      mod={signed(mod(scores[k]))}
+                      onClick={() => quickRoll(`Teste de ${ABILITY_LABELS[k]}`, mod(scores[k]))}
+                      title={`Rolar teste de ${ABILITY_LABELS[k]}`}
+                    />
+                  ))}
+                </div>
+              </Panel>
+            </>
+          )}
+
+          {aba === "pericias" && (
+            <Panel title="Perícias" pad="tight" eyebrow="Toque para rolar um d20">
+              <ul className="ds-rows ds-rows--2 ds-rows--btn">
+                {Object.entries(SKILL_MAP).map(([skill, abilityKey]) => {
+                  const prof = proficientSkills.has(skill);
+                  const expert = expertiseSkills.has(skill);
+                  const bonus = mod(scores[abilityKey]) + (expert ? PROF_BONUS * 2 : prof ? PROF_BONUS : 0);
+                  return (
+                    <li key={skill} data-prof={prof || undefined}>
+                      <button type="button" onClick={() => quickRoll(skill, bonus)}>
+                        <span>{expert ? "◆◆" : prof ? "◆" : "◇"} {skill} <small>{ABILITY_SHORT[abilityKey]}</small></span>
+                        <b className="k-num">{signed(bonus)}</b>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </Panel>
+          )}
+
+          {aba === "magias" && isCaster && spellConfig && (
+            <>
+              <Panel title="Espaços de magia" pad="tight">
+                <div className="k-stack">
+                  <div className="k-row">
+                    <Field label="Habilidade de conjuração" htmlFor="spell-ability">
+                      <select
+                        id="spell-ability"
+                        className="k-input"
+                        value={spellAbility}
+                        onChange={(e) => { setSpellAbility(e.target.value); patchSheet({ spellAbility: e.target.value }); }}
+                      >
+                        {["Inteligência", "Sabedoria", "Carisma"].map((a) => <option key={a} value={a}>{a}</option>)}
+                      </select>
+                    </Field>
+                    <Stat label="CD" value={spellSaveDC} accent />
+                    <Stat label="Ataque" value={signed(spellAttackBonus)} />
+                    <Stat label="Mod." value={signed(mod(scores[spellAbilityKey]))} />
                   </div>
-                  <div style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginBottom: 4 }}>
-                    CD da Magia: <strong style={{ color: "var(--accent-light)" }}>{spellSaveDC}</strong>
-                    {" · "}Bônus de Ataque: <strong style={{ color: "var(--accent-light)" }}>{signed(spellAttackBonus)}</strong>
-                    {" · "}Mod.: <strong style={{ color: "var(--accent-light)" }}>{signed(mod(scores[spellAbilityKey]))}</strong>
-                  </div>
+                  {spellAbility !== spellConfig.ability && <p className="k-small">Padrão da classe: {spellConfig.ability}.</p>}
                   {Object.entries(maxSlots).map(([level, max]) => {
                     const slots = slotsUsed[level] ?? Array.from({ length: max }, () => false);
-                    const usedCount = slots.filter(Boolean).length;
                     return (
-                      <div key={level} style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                        <span style={{ fontSize: "0.72rem", color: "var(--text-muted)", minWidth: 50 }}>Nível {level}</span>
-                        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                      <div key={level} className="ds-slotrow">
+                        <b>Nível {level}</b>
+                        <span className="k-row">
                           {Array.from({ length: max }).map((_, i) => {
-                            const isUsed = slots[i] ?? false;
+                            const used = slots[i] ?? false;
                             return (
                               <button
                                 key={i}
+                                type="button"
+                                className="ds-slot"
+                                data-used={used || undefined}
+                                aria-pressed={!used}
+                                aria-label={`Espaço ${i + 1} do nível ${level}: ${used ? "gasto" : "disponível"}`}
                                 onClick={() => toggleSlot(level, i)}
-                                title={isUsed ? "Usado — clique para recuperar" : "Disponível — clique para gastar"}
-                                style={{
-                                  width: 28, height: 28, borderRadius: "50%",
-                                  background: isUsed ? "var(--surface-2)" : "var(--accent-dim)",
-                                  border: `2px solid ${isUsed ? "var(--border)" : "var(--accent)"}`,
-                                  cursor: "pointer",
-                                  boxShadow: isUsed ? "none" : "0 0 10px var(--accent-glow)",
-                                  transition: "all 0.15s",
-                                }}
                               />
                             );
                           })}
-                        </div>
-                        <span style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>{max - usedCount}/{max}</span>
+                        </span>
+                        <span className="k-small">{max - slots.filter(Boolean).length}/{max}</span>
                       </div>
                     );
                   })}
-
                 </div>
-              </PlayCard>
-            )}
+              </Panel>
+              <Panel title="Grimório" pad="tight">
+                <SpellbookPanel characterId={characterId} classId={cls?.id ?? null} spells={spells} onSpellAdded={(spell) => setSpells([...spells, spell])} />
+              </Panel>
+            </>
+          )}
 
+          {aba === "mochila" && (
+            <>
               <CustomItemsPanel characterId={characterId} initial={customItems} onRoll={rollItem} catalog="dnd" />
-
-              {/* Inventory — placed here, below spells */}
-              <PlayCard>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-                  <p className="sheet-card__title">Inventário ({equipment.length} itens)</p>
-                  <button
-                    onClick={() => setShowItemPicker(true)}
-                    style={{
-                      padding: "5px 14px", borderRadius: "var(--radius)", background: "var(--accent-dim)",
-                      border: "1px solid var(--accent)", color: "var(--accent-light)", fontWeight: 700,
-                      fontSize: "0.76rem", cursor: "pointer", fontFamily: "inherit",
-                    }}
-                  >
-                    + Adicionar Item
-                  </button>
-                </div>
-
+              <Panel
+                title="Mochila"
+                pad="tight"
+                actions={<Button size="sm" variant="primary" icon={<Plus />} onClick={() => setShowItemPicker(true)}>Adicionar item</Button>}
+              >
                 {equipment.length === 0 ? (
-                  <EmptyState compact icon="layers" title="Inventário vazio" text="Use o botão Adicionar Item para registrar o que o personagem carrega." />
+                  <Empty icon={<Backpack />} title="Mochila vazia">Abra o catálogo e guarde o que o personagem carrega.</Empty>
                 ) : (
-                  <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+                  <div className="k-stack" style={{ "--k-gap": "var(--sp-2)" } as React.CSSProperties}>
                     {equipment.map((item) => {
-                      const w = WEAPONS.find((w) => w.name.toLowerCase() === item.itemName.toLowerCase());
+                      const w = WEAPONS.find((x) => x.name.toLowerCase() === item.itemName.toLowerCase());
                       const catalogItem = ALL_PHB_ITEMS.find((i) => i.name.toLowerCase() === item.itemName.toLowerCase());
                       const isExpanded = expandedItemId === item.id;
                       const isQuick = quickActionItemIds.has(item.id);
-                      const defaultAtk: AbilityKey = w?.finesse
-                        ? (scores.str >= scores.dex ? "str" : "dex")
-                        : w?.ranged ? "dex" : "str";
+                      const defaultAtk: AbilityKey = w?.finesse ? (scores.str >= scores.dex ? "str" : "dex") : w?.ranged ? "dex" : "str";
                       const atkAttr: AbilityKey = itemAtkAttr[item.id] ?? defaultAtk;
                       const atkBonus = mod(scores[atkAttr]) + PROF_BONUS;
-
                       return (
-                        <div key={item.id}>
-                          {/* Item row */}
+                        <div key={item.id} className="ds-item" data-on={item.equipped || undefined}>
                           <div
-                            style={{
-                              display: "flex", alignItems: "center", gap: 8, padding: "9px 12px",
-                              background: isExpanded ? "var(--surface-2)" : item.equipped ? "var(--accent-dim)" : "var(--surface-2)",
-                              border: `1px solid ${isExpanded ? "var(--border-accent)" : item.equipped ? "var(--border-accent)" : "var(--border)"}`,
-                              borderRadius: isExpanded ? "var(--radius-lg) var(--radius-lg) 0 0" : "var(--radius-lg)",
-                              transition: "all 0.15s", cursor: "pointer",
-                            }}
+                            className="ds-item__row"
                             role="button"
                             tabIndex={0}
                             aria-expanded={isExpanded}
                             onKeyDown={activateOnKey(() => setExpandedItemId(isExpanded ? null : item.id))}
                             onClick={() => setExpandedItemId(isExpanded ? null : item.id)}
                           >
-                            <button
-                              onClick={(e) => { e.stopPropagation(); toggleEquipped(item); }}
-                              title={item.equipped ? "Equipado — clique para desequipar" : "Clique para equipar"}
-                              style={{
-                                width: 16, height: 16, borderRadius: "50%", flexShrink: 0,
-                                background: item.equipped ? "var(--accent)" : "var(--surface)",
-                                border: `2px solid ${item.equipped ? "var(--accent)" : "var(--border)"}`,
-                                cursor: "pointer",
-                                boxShadow: item.equipped ? "0 0 6px var(--accent-glow)" : "none",
-                              }}
-                            />
-                            <div style={{ flex: 1, minWidth: 0 }}>
-                              <p style={{ fontSize: "0.8rem", fontWeight: item.equipped ? 700 : 400, color: item.equipped ? "var(--accent-light)" : "var(--text-muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                                {item.itemName}
-                                {isQuick && <span aria-label="Ação rápida" style={{ marginLeft: 6, color: "#5fbf7f", lineHeight: 0, display: "inline-block", verticalAlign: "middle" }}><Icon name="zap" size={16} /></span>}
-                              </p>
-                              {w && (
-                                <p style={{ fontSize: "0.64rem", color: "var(--text-subtle)", marginTop: 1 }}>
-                                  {w.damage} {w.damageType} · {w.category.includes("dist") ? "Dist." : "CAC"}
-                                  {w.finesse ? " · Acuidade" : ""}
-                                  {w.range ? ` · ${w.range}m` : ""}
-                                </p>
-                              )}
-                            </div>
-                            {item.quantity > 1 && (
-                              <span style={{ fontSize: "0.68rem", color: "var(--text-subtle)", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", borderRadius: "var(--radius-xs)", padding: "1px 5px", flexShrink: 0 }}>
-                                ×{item.quantity}
-                              </span>
-                            )}
-                            <span aria-hidden className="sheet-card__chev" data-open={isExpanded} style={{ color: "var(--text-subtle)", marginLeft: 4 }}><Icon name="chevronDown" size={16} /></span>
-                            <button
-                              onClick={(e) => { e.stopPropagation(); removeItem(item.id); }}
-                              style={{ fontSize: "0.7rem", color: "var(--text-subtle)", background: "none", border: "none", cursor: "pointer", padding: "2px 4px", lineHeight: 1, flexShrink: 0 }}
-                              title="Remover item" aria-label="Remover item"
-                            >
-                              <Icon name="close" size={16} />
-                            </button>
+                            <Chip on={item.equipped} onClick={(e) => { e.stopPropagation(); toggleEquipped(item); }} title={item.equipped ? "Equipado: toque para guardar" : "Toque para equipar"}>
+                              {item.equipped ? <Check /> : null}{item.equipped ? "Equipado" : "Guardado"}
+                            </Chip>
+                            <span className="ds-grow">
+                              <b>{item.itemName}{isQuick && <Zap className="ds-inline-ic" aria-label="Ação rápida" />}</b>
+                              {w && <span className="ds-meta">{w.damage} {w.damageType} · {w.category.includes("dist") ? "à distância" : "corpo a corpo"}{w.finesse ? " · acuidade" : ""}{w.range ? ` · ${w.range} m` : ""}</span>}
+                            </span>
+                            {item.quantity > 1 && <Badge>×{item.quantity}</Badge>}
+                            <IconButton label={`Remover ${item.itemName}`} size="sm" onClick={(e) => { e.stopPropagation(); removeItem(item.id); }}><Trash2 /></IconButton>
                           </div>
-
-                          {/* Detail balloon */}
                           {isExpanded && (
-                            <div style={{
-                              background: "var(--surface-2)", border: "1px solid var(--border-accent)",
-                              borderTop: "none", borderRadius: "0 0 var(--radius-lg) var(--radius-lg)",
-                              padding: "12px 14px", display: "flex", flexDirection: "column", gap: 10,
-                            }}>
-                              {/* Stats chips */}
-                              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                                {catalogItem?.group && (
-                                  <span style={{ fontSize: "0.62rem", padding: "2px 8px", borderRadius: "var(--radius-xs)", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", color: "var(--text-muted)" }}>
-                                    <strong>Tipo:</strong> {catalogItem.group}
-                                  </span>
-                                )}
-                                {w && (
-                                  <>
-                                    <span style={{ fontSize: "0.62rem", padding: "2px 8px", borderRadius: "var(--radius-xs)", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", color: "var(--text-muted)" }}>
-                                      <strong>Dano:</strong> {w.damage} {w.damageType}
-                                    </span>
-                                    <span style={{ fontSize: "0.62rem", padding: "2px 8px", borderRadius: "var(--radius-xs)", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", color: "var(--text-muted)" }}>
-                                      <strong>Categoria:</strong> {w.category}
-                                    </span>
-                                    {w.range && (
-                                      <span style={{ fontSize: "0.62rem", padding: "2px 8px", borderRadius: "var(--radius-xs)", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", color: "var(--text-muted)" }}>
-                                        <strong>Alcance:</strong> {w.range}m
-                                      </span>
-                                    )}
-                                    {w.finesse && (
-                                      <span style={{ fontSize: "0.62rem", padding: "2px 8px", borderRadius: "var(--radius-xs)", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", color: "var(--accent-light)" }}>
-                                        Acuidade
-                                      </span>
-                                    )}
-                                  </>
-                                )}
-                                {catalogItem?.cost && (
-                                  <span style={{ fontSize: "0.62rem", padding: "2px 8px", borderRadius: "var(--radius-xs)", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", color: "var(--accent-light)" }}>
-                                    {catalogItem.cost}
-                                  </span>
-                                )}
+                            <div className="ds-item__more">
+                              <div className="k-row">
+                                {catalogItem?.group && <Badge>Tipo: {catalogItem.group}</Badge>}
+                                {w && <Badge>Dano: {w.damage} {w.damageType}</Badge>}
+                                {w && <Badge>{w.category}</Badge>}
+                                {catalogItem?.cost && <Badge tone="gold">{catalogItem.cost}</Badge>}
                               </div>
-
-                              {/* Description */}
-                              {item.description ? (
-                                <p style={{ fontSize: "0.74rem", color: "var(--text-muted)", lineHeight: 1.55 }}>{item.description}</p>
-                              ) : (
-                                <p style={{ fontSize: "0.72rem", color: "var(--text-subtle)", fontStyle: "italic" }}>
-                                  Sem descrição registrada.
-                                </p>
-                              )}
-
-                              {/* Attack attribute selector */}
-                              <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                                <span style={{ fontSize: "0.66rem", color: "var(--text-muted)", fontWeight: 700 }}>Atributo de ataque:</span>
-                                <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
-                                  {ABILITIES.map((k) => {
-                                    const isSelected = atkAttr === k;
-                                    return (
-                                      <button
-                                        key={k}
-                                        onClick={() => setItemAtkAttr((prev) => ({ ...prev, [item.id]: k }))}
-                                        style={{
-                                          padding: "3px 8px", borderRadius: "var(--radius-xs)", fontSize: "0.6rem", fontWeight: 700,
-                                          cursor: "pointer", fontFamily: "inherit",
-                                          background: isSelected ? "var(--accent-dim)" : "var(--surface)",
-                                          border: `1px solid ${isSelected ? "var(--accent)" : "var(--border)"}`,
-                                          color: isSelected ? "var(--accent-light)" : "var(--text-subtle)",
-                                        }}
-                                      >
-                                        {ABILITY_SHORT[k]}
-                                      </button>
-                                    );
-                                  })}
-                                </div>
-                                <span style={{ fontSize: "0.62rem", color: "var(--text-subtle)" }}>
-                                  Bônus: {signed(atkBonus)}
-                                </span>
+                              <p className="k-text">{item.description || "Sem descrição registrada."}</p>
+                              <div className="k-row" role="group" aria-label="Atributo de ataque">
+                                <span className="k-small">Ataca com</span>
+                                {ABILITIES.map((k) => (
+                                  <Chip key={k} on={atkAttr === k} onClick={() => setItemAtkAttr((prev) => ({ ...prev, [item.id]: k }))}>{ABILITY_SHORT[k]}</Chip>
+                                ))}
+                                <span className="k-small">bônus {signed(atkBonus)}</span>
                               </div>
-
-                              {/* Quick action toggle */}
-                              <button
-                                onClick={() => {
-                                  const next = new Set(quickActionItemIds);
-                                  if (next.has(item.id)) next.delete(item.id);
-                                  else next.add(item.id);
-                                  setQuickActionItemIds(next);
-                                }}
-                                style={{
-                                  alignSelf: "flex-start", padding: "5px 12px", borderRadius: "var(--radius)",
-                                  fontSize: "0.7rem", fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
-                                  background: isQuick ? "rgba(95,191,127,0.15)" : "var(--surface)",
-                                  border: `1px solid ${isQuick ? "#5fbf7f" : "var(--border)"}`,
-                                  color: isQuick ? "#5fbf7f" : "var(--text-muted)",
-                                  transition: "all 0.12s",
-                                }}
-                              >
-                                <Icon name="zap" size={16} className="sheet-ic" />{isQuick ? "Remover das ações rápidas" : "Adicionar às ações rápidas"}
-                              </button>
+                              <div>
+                                <Button
+                                  size="sm"
+                                  variant={isQuick ? "primary" : "secondary"}
+                                  icon={<Zap />}
+                                  onClick={() => {
+                                    const next = new Set(quickActionItemIds);
+                                    if (next.has(item.id)) next.delete(item.id); else next.add(item.id);
+                                    setQuickActionItemIds(next);
+                                  }}
+                                >
+                                  {isQuick ? "Tirar das ações rápidas" : "Pôr nas ações rápidas"}
+                                </Button>
+                              </div>
                             </div>
                           )}
                         </div>
@@ -864,426 +605,85 @@ export function PlayMode({
                     })}
                   </div>
                 )}
-              </PlayCard>
-          </>
-        }
-        right={
-          <>
-            <PlayCard title="Rolagem de Dados" accent>
-              <DicePanel
-                theme={PLAY_THEME.dnd}
-                features={{ qty: true, pickMode: true, advantage: true }}
-                onRoll={handleDiceRoll}
-              />
-            </PlayCard>
+              </Panel>
+            </>
+          )}
+        </div>
 
-            <PlayCard title="Histórico">
-              <RollHistory log={historico} onClear={() => setRollHistory([])} />
-            </PlayCard>
+        {/* A mesa */}
+        <div className="k-stack">
+          <Panel title="Dados" tone="ring" pad="tight">
+            <DicePanel theme={PLAY_THEME.dnd} features={{ qty: true, pickMode: true, advantage: true }} onRoll={handleDiceRoll} />
+          </Panel>
 
-            {/* Conditions */}
-            <PlayCard>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
-                <p className="sheet-card__title">Condições</p>
-                <button onClick={() => setShowConditionPicker((v) => !v)} style={{ fontSize: "0.72rem", color: "var(--accent-light)", background: "none", border: "none", cursor: "pointer", fontFamily: "inherit" }}>+ Adicionar</button>
+          <Panel title="Histórico" pad="tight">
+            <RollHistory log={historico} onClear={() => setRollHistory([])} />
+          </Panel>
+
+          <Panel title="Condições" pad="tight" eyebrow="Toque para marcar ou tirar">
+            <div className="k-row" role="group" aria-label="Condições">
+              {CONDITIONS.map((c) => <Chip key={c} on={conditions.includes(c)} onClick={() => toggleCondition(c)}>{c}</Chip>)}
+            </div>
+          </Panel>
+
+          <Panel title="Descanso" pad="tight" eyebrow={`Dados de vida ${availableHitDice}/${totalHitDice} (d${hitDie})`}>
+            {restMode === "none" && (
+              <div className="k-row">
+                <Button variant="secondary" icon={<Coffee />} onClick={() => setRestMode("short")} disabled={availableHitDice === 0 || isDying}>Curto · 1 hora</Button>
+                <Button variant="primary" icon={<Moon />} onClick={() => setRestMode("confirm-long")} disabled={isDying && hpCurrent === 0}>Longo · 8 horas</Button>
               </div>
-              {showConditionPicker && (
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginBottom: 8, maxHeight: 140, overflowY: "auto" }}>
-                  {CONDITIONS.filter((c) => !conditions.includes(c)).map((c) => (
-                    <button
-                      key={c}
-                      onClick={() => {
-                        const v = [...conditions, c];
-                        setConditions(v); patchSheet({ conditions: v });
-                        setShowConditionPicker(false);
-                      }}
-                      style={{ fontSize: "0.68rem", padding: "2px 8px", borderRadius: "var(--radius-xs)", background: `${CONDITION_COLOR[c] ?? "#555"}22`, border: `1px solid ${CONDITION_COLOR[c] ?? "#555"}`, color: "var(--text)", cursor: "pointer", fontFamily: "inherit" }}
-                    >
-                      {c}
-                    </button>
-                  ))}
-                </div>
-              )}
-              {conditions.length === 0 ? (
-                <p style={{ fontSize: "0.76rem", color: "var(--text-subtle)", fontStyle: "italic" }}>Nenhuma condição ativa.</p>
-              ) : (
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
-                  {conditions.map((c) => (
-                    <span
-                      key={c}
-                      role="button"
-                      tabIndex={0}
-                      aria-label={`Remover condição ${c}`}
-                      onKeyDown={activateOnKey(() => { const v = conditions.filter((x) => x !== c); setConditions(v); patchSheet({ conditions: v }); })}
-                      onClick={() => { const v = conditions.filter((x) => x !== c); setConditions(v); patchSheet({ conditions: v }); }}
-                      style={{ fontSize: "0.7rem", fontWeight: 700, padding: "2px 8px", borderRadius: "var(--radius-xs)", cursor: "pointer", background: `${CONDITION_COLOR[c] ?? "#555"}22`, border: `1px solid ${CONDITION_COLOR[c] ?? "#555"}`, color: "var(--text)", userSelect: "none" }}
-                      title="Clique para remover"
-                    >
-                      {c} ✕
-                    </span>
-                  ))}
-                </div>
-              )}
-            </PlayCard>
-
-            {/* Rest */}
-            <PlayCard>
-              <p className="sheet-card__title" style={{ marginBottom: 10 }}>Descanso</p>
-              <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginBottom: 8 }}>
-                Dados de Vida: {availableHitDice}/{totalHitDice} (D{hitDie}) disponíveis
-              </p>
-
-              {restMode === "none" && (
-                <div style={{ display: "flex", gap: 8 }}>
-                  <button
-                    onClick={() => setRestMode("short")}
-                    disabled={availableHitDice === 0 || isDying}
-                    style={{ flex: 1, padding: "8px 6px", borderRadius: "var(--radius)", background: "var(--surface-2)", border: "1px solid var(--border)", color: availableHitDice === 0 ? "var(--text-subtle)" : "var(--text-muted)", fontSize: "0.78rem", fontWeight: 700, cursor: availableHitDice === 0 ? "not-allowed" : "pointer", fontFamily: "inherit" }}
-                  >
-                    <Icon name="coffee" size={16} className="sheet-ic" />Curto<br /><span style={{ fontSize: "0.64rem", fontWeight: 400 }}>1 hora</span>
-                  </button>
-                  <button
-                    onClick={() => setRestMode("confirm-long")}
-                    disabled={isDying && hpCurrent === 0}
-                    style={{ flex: 1, padding: "8px 6px", borderRadius: "var(--radius)", background: "var(--accent-dim)", border: "1px solid var(--border-accent)", color: "var(--accent-light)", fontSize: "0.78rem", fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}
-                  >
-                    <Icon name="moon" size={16} className="sheet-ic" />Longo<br /><span style={{ fontSize: "0.64rem", fontWeight: 400 }}>8 horas</span>
-                  </button>
-                </div>
-              )}
-
-              {restMode === "short" && (
-                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                  <p style={{ fontSize: "0.74rem", color: "var(--text-muted)" }}>Quantos dados de vida gastar?</p>
-                  <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                    <button onClick={() => setRestHitDice(Math.max(1, restHitDice - 1))} style={smallBtn}>−</button>
-                    <span style={{ fontSize: "0.9rem", fontWeight: 700, color: "var(--text)", minWidth: 24, textAlign: "center" }}>{Math.min(restHitDice, availableHitDice)}</span>
-                    <button onClick={() => setRestHitDice(Math.min(availableHitDice, restHitDice + 1))} style={smallBtn}>+</button>
-                    <span style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>× (D{hitDie} + {signed(conMod)})</span>
-                  </div>
-                  <div style={{ display: "flex", gap: 6 }}>
-                    <button onClick={doShortRest} style={{ flex: 1, padding: "7px", borderRadius: "var(--radius)", background: "var(--accent-dim)", border: "1px solid var(--accent)", color: "var(--accent-light)", fontWeight: 700, fontSize: "0.78rem", cursor: "pointer", fontFamily: "inherit" }}>Descansar</button>
-                    <button onClick={() => setRestMode("none")} style={{ flex: 1, padding: "7px", borderRadius: "var(--radius)", background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text-muted)", fontSize: "0.78rem", cursor: "pointer", fontFamily: "inherit" }}>Cancelar</button>
-                  </div>
-                </div>
-              )}
-
-              {restMode === "confirm-long" && (
-                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                  <div style={{ background: "rgba(255,200,87,0.08)", border: "1px solid var(--border-accent)", borderRadius: "var(--radius)", padding: "10px 12px" }}>
-                    <p style={{ fontSize: "0.76rem", color: "var(--accent-light)", fontWeight: 700, marginBottom: 4 }}>Descanso Longo recupera:</p>
-                    <ul style={{ fontSize: "0.72rem", color: "var(--text-muted)", margin: 0, paddingLeft: 16 }}>
-                      <li>Todos os Pontos de Vida</li>
-                      <li>Metade dos Dados de Vida (mín. 1)</li>
-                      {isCaster && <li>Todos os Espaços de Magia</li>}
-                    </ul>
-                  </div>
-                  <div style={{ display: "flex", gap: 6 }}>
-                    <button onClick={doLongRest} style={{ flex: 1, padding: "7px", borderRadius: "var(--radius)", background: "rgba(255,200,87,0.2)", border: "1px solid var(--accent)", color: "var(--accent-light)", fontWeight: 700, fontSize: "0.78rem", cursor: "pointer", fontFamily: "inherit" }}><Icon name="moon" size={16} className="sheet-ic" />Confirmar</button>
-                    <button onClick={() => setRestMode("none")} style={{ flex: 1, padding: "7px", borderRadius: "var(--radius)", background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text-muted)", fontSize: "0.78rem", cursor: "pointer", fontFamily: "inherit" }}>Cancelar</button>
-                  </div>
-                </div>
-              )}
-            </PlayCard>
-
-            {/* Currency */}
-            <PlayCard>
-              <p className="sheet-card__title" style={{ marginBottom: 10 }}>Moedas</p>
-
-              {/* Currency display */}
-              <div className="dnd-currency-grid" style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 5, marginBottom: 10 }}>
-                {(["cp","sp","ep","gp","pp"] as const).map((coin) => {
-                  const value = currencySetters[coin][0];
-                  return (
-                    <div
-                      key={coin}
-                      style={{
-                        background: "var(--surface-2)",
-                        border: `1px solid ${CURRENCY_COLOR[coin]}44`,
-                        borderRadius: "var(--radius)",
-                        padding: "8px 4px",
-                        textAlign: "center",
-                      }}
-                    >
-                      <p style={{ fontSize: "0.54rem", fontWeight: 700, color: CURRENCY_COLOR[coin], textTransform: "uppercase", letterSpacing: "0.05em" }}>{CURRENCY_LABEL[coin]}</p>
-                      <p style={{ fontSize: "1rem", fontWeight: 700, color: "var(--text)", marginTop: 2 }}>{value}</p>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Adjust */}
-              <div style={{ display: "flex", gap: 5, marginBottom: 6 }}>
-                <select
-                  value={goldCurrency}
-                  onChange={(e) => setGoldCurrency(e.target.value as "gp")}
-                  style={{ padding: "5px", borderRadius: "var(--radius)", background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text)", fontSize: "0.78rem", fontFamily: "inherit" }}
-                >
-                  {(["cp","sp","ep","gp","pp"] as const).map((c) => (
-                    <option key={c} value={c}>{CURRENCY_LABEL[c]}</option>
-                  ))}
-                </select>
-                <button onClick={adjustCurrency} style={{ padding: "5px 10px", borderRadius: "var(--radius)", background: "var(--accent-dim)", border: "1px solid var(--accent)", color: "var(--accent-light)", fontWeight: 700, fontSize: "0.8rem", cursor: "pointer", fontFamily: "inherit" }}>OK</button>
-                <input
-                  type="number"
-                  value={goldInput}
-                  onChange={(e) => setGoldInput(e.target.value)}
-                  placeholder="±"
-                  onKeyDown={(e) => e.key === "Enter" && adjustCurrency()}
-                  style={{ width: 64, padding: "5px 6px", borderRadius: "var(--radius)", background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text)", fontSize: "0.82rem", fontFamily: "inherit" }}
-                />
-              </div>
-              <p style={{ fontSize: "0.62rem", color: "var(--text-subtle)", marginBottom: 8 }}>Use +N para ganhar, −N para gastar</p>
-
-              {/* Conversion */}
-              <button
-                onClick={() => setShowConvert((v) => !v)}
-                style={{ display: "flex", alignItems: "center", minHeight: 28, fontSize: "0.8rem", color: "var(--accent-light)", background: "none", border: "none", cursor: "pointer", fontFamily: "inherit", paddingLeft: 0, marginBottom: showConvert ? 8 : 0 }}
-              >
-                <span className="sheet-card__chev" data-open={showConvert} style={{ marginRight: 4 }}><Icon name="chevronDown" size={16} /></span>Converter moedas
-              </button>
-              {showConvert && (
-                <div style={{ display: "flex", flexDirection: "column", gap: 6, padding: "10px 12px", background: "var(--surface-2)", borderRadius: "var(--radius)", border: "1px solid var(--border)", marginBottom: 6 }}>
-                  <p style={{ fontSize: "0.62rem", color: "var(--text-subtle)" }}>
-                    1PL=10PO · 1PO=2PE=10PP=100PC · 1PE=5PP
-                  </p>
-                  <div style={{ display: "flex", gap: 5, alignItems: "center", flexWrap: "wrap" }}>
-                    <input
-                      type="number"
-                      min={1}
-                      value={convertAmt}
-                      onChange={(e) => setConvertAmt(Math.max(1, parseInt(e.target.value) || 1))}
-                      style={{ width: 48, padding: "4px 6px", borderRadius: "var(--radius)", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", color: "var(--text)", fontSize: "0.8rem", fontFamily: "inherit" }}
-                    />
-                    <select
-                      value={convertFrom}
-                      onChange={(e) => setConvertFrom(e.target.value as "gp")}
-                      style={{ padding: "4px", borderRadius: "var(--radius)", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", color: "var(--text)", fontSize: "0.78rem", fontFamily: "inherit" }}
-                    >
-                      {(["cp","sp","ep","gp","pp"] as const).map((c) => (
-                        <option key={c} value={c}>{CURRENCY_LABEL[c]}</option>
-                      ))}
-                    </select>
-                    <span style={{ fontSize: "0.7rem", color: "var(--text-muted)" }}>→</span>
-                    <select
-                      value={convertTo}
-                      onChange={(e) => setConvertTo(e.target.value as "cp")}
-                      style={{ padding: "4px", borderRadius: "var(--radius)", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", color: "var(--text)", fontSize: "0.78rem", fontFamily: "inherit" }}
-                    >
-                      {(["cp","sp","ep","gp","pp"] as const).map((c) => (
-                        <option key={c} value={c}>{CURRENCY_LABEL[c]}</option>
-                      ))}
-                    </select>
-                  </div>
-                  {convertFrom !== convertTo && (
-                    <p style={{ fontSize: "0.66rem", color: "var(--text-muted)" }}>
-                      = {Math.floor((convertAmt * CP_VALUE[convertFrom]) / CP_VALUE[convertTo])} {CURRENCY_LABEL[convertTo]}
-                    </p>
-                  )}
-                  <button
-                    onClick={convertCurrency}
-                    disabled={convertFrom === convertTo || currencySetters[convertFrom][0] < convertAmt}
-                    style={{
-                      padding: "5px 10px", borderRadius: "var(--radius)",
-                      background: "var(--accent-dim)", border: "1px solid var(--accent)",
-                      color: "var(--accent-light)", fontWeight: 700, fontSize: "0.76rem",
-                      cursor: "pointer", fontFamily: "inherit",
-                      opacity: (convertFrom === convertTo || currencySetters[convertFrom][0] < convertAmt) ? 0.4 : 1,
-                    }}
-                  >
-                    Converter
-                  </button>
-                </div>
-              )}
-
-              {/* Exchange rate table */}
-              <button
-                onClick={() => setShowRates((v) => !v)}
-                style={{ display: "flex", alignItems: "center", minHeight: 28, fontSize: "0.8rem", color: "var(--accent-light)", background: "none", border: "none", cursor: "pointer", fontFamily: "inherit", paddingLeft: 0, marginBottom: showRates ? 8 : 0 }}
-              >
-                <span className="sheet-card__chev" data-open={showRates} style={{ marginRight: 4 }}><Icon name="chevronDown" size={16} /></span>Tabela de câmbio
-              </button>
-              {showRates && (
-                <div style={{ display: "flex", flexDirection: "column", gap: 3, padding: "10px 12px", background: "var(--surface-2)", borderRadius: "var(--radius)", border: "1px solid var(--border)" }}>
-                  {([
-                    { from: "PL", to: "PO", rate: 10, fromColor: "#b0c4de", toColor: "var(--gold)" },
-                    { from: "PO", to: "PE", rate: 2,  fromColor: "var(--gold)", toColor: "#7dd3fc" },
-                    { from: "PE", to: "PP", rate: 5,  fromColor: "#7dd3fc", toColor: "#d1d5db" },
-                    { from: "PP", to: "PC", rate: 10, fromColor: "#d1d5db", toColor: "#b45309" },
-                  ] as const).map(({ from, to, rate, fromColor, toColor }) => (
-                    <div key={from} style={{ display: "flex", alignItems: "center", gap: 8, padding: "4px 6px", borderRadius: "var(--radius-xs)", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))" }}>
-                      <span style={{ fontSize: "0.72rem", fontWeight: 700, color: fromColor, minWidth: 24 }}>1 {from}</span>
-                      <span style={{ fontSize: "0.62rem", color: "var(--text-subtle)" }}>→</span>
-                      <span style={{ fontSize: "0.72rem", fontWeight: 700, color: toColor }}>{rate} {to}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </PlayCard>
-
-            {/* Grimório — magias por nível, expansível, abaixo do Descanso */}
-            {isCaster && (
-              <PlayCard>
-                <SpellbookPanel
-                  characterId={characterId}
-                  classId={cls?.id ?? null}
-                  spells={spells}
-                  onSpellAdded={(spell) => setSpells([...spells, spell])}
-                />
-              </PlayCard>
             )}
-          </>
-        }
-      />
+            {restMode === "short" && (
+              <div className="k-stack">
+                <p className="k-text">Quantos dados de vida gastar? Cada um cura d{hitDie} {signed(conMod)}.</p>
+                <div className="k-row">
+                  <IconButton label="Menos um dado" size="sm" onClick={() => setRestHitDice(Math.max(1, restHitDice - 1))}><Minus /></IconButton>
+                  <b className="k-num">{Math.min(restHitDice, availableHitDice)}</b>
+                  <IconButton label="Mais um dado" size="sm" onClick={() => setRestHitDice(Math.min(availableHitDice, restHitDice + 1))}><Plus /></IconButton>
+                </div>
+                <div className="k-row">
+                  <Button variant="primary" icon={<Bed />} onClick={doShortRest}>Descansar</Button>
+                  <Button variant="ghost" onClick={() => setRestMode("none")}>Cancelar</Button>
+                </div>
+              </div>
+            )}
+            {restMode === "confirm-long" && (
+              <div className="k-stack">
+                <Note>
+                  Descanso longo devolve todos os PV e metade dos dados de vida (mínimo 1){isCaster ? " e todos os espaços de magia" : ""}.
+                </Note>
+                <div className="k-row">
+                  <Button variant="primary" icon={<Moon />} onClick={doLongRest}>Confirmar descanso</Button>
+                  <Button variant="ghost" onClick={() => setRestMode("none")}>Cancelar</Button>
+                </div>
+              </div>
+            )}
+          </Panel>
+
+          <Panel title="Moedas" pad="tight">
+            <CurrencyBox values={{ cp, sp, ep, gp, pp }} onChange={applyCoins} />
+          </Panel>
+        </div>
+      </div>
 
       <RollToast roll={fxRoll} />
 
-      {/* Item Picker Modal */}
-      {showItemPicker && (
-        <div role="presentation"
-          style={{
-            position: "fixed", inset: 0, zIndex: 100,
-            background: "rgba(0,0,0,0.65)", backdropFilter: "blur(4px)",
-            display: "flex", alignItems: "center", justifyContent: "center",
-            padding: 24,
-          }}
-          onClick={(e) => { if (e.target === e.currentTarget) setShowItemPicker(false); }}
-        >
-          <div
-            style={{
-              background: "var(--surface)", border: "1px solid var(--border-accent)",
-              borderRadius: "var(--radius-xl)", width: "100%", maxWidth: 680,
-              maxHeight: "85vh", display: "flex", flexDirection: "column",
-              boxShadow: "0 24px 80px rgba(0,0,0,0.6)",
-            }}
-          >
-            {/* Modal header */}
-            <div style={{ padding: "18px 20px", borderBottom: "1px solid var(--border)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <p style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)" }}>
-                Adicionar Item
-              </p>
-              <button onClick={() => setShowItemPicker(false)} style={{ background: "none", border: "none", color: "var(--text-muted)", fontSize: "1.2rem", cursor: "pointer", lineHeight: 0 }} aria-label="Fechar"><Icon name="close" size={20} /></button>
-            </div>
+      <ItemPicker
+        open={showItemPicker}
+        onClose={() => setShowItemPicker(false)}
+        equipment={equipment}
+        adding={addingItem}
+        onAdd={addItemByName}
+      />
 
-            {/* Search */}
-            <div style={{ padding: "12px 20px", borderBottom: "1px solid var(--border)" }}>
-              <input
-                autoFocus
-                value={itemSearch}
-                onChange={(e) => setItemSearch(e.target.value)}
-                placeholder="Buscar item..."
-                style={{
-                  width: "100%", padding: "8px 12px", borderRadius: "var(--radius)",
-                  background: "var(--surface-2)", border: "1px solid var(--border)",
-                  color: "var(--text)", fontSize: "0.88rem", fontFamily: "inherit",
-                  boxSizing: "border-box",
-                }}
-              />
-            </div>
-
-            {/* Group tabs */}
-            <div style={{ padding: "8px 20px", borderBottom: "1px solid var(--border)", display: "flex", gap: 6, flexWrap: "wrap" }}>
-              {PICKER_GROUPS.map((g) => (
-                <button
-                  key={g}
-                  onClick={() => setItemPickerGroup(g)}
-                  style={{
-                    padding: "4px 12px", borderRadius: "var(--radius)", fontSize: "0.74rem", fontWeight: 700,
-                    cursor: "pointer", fontFamily: "inherit",
-                    background: itemPickerGroup === g ? "var(--accent-dim)" : "var(--surface-2)",
-                    border: `1px solid ${itemPickerGroup === g ? "var(--accent)" : "var(--border)"}`,
-                    color: itemPickerGroup === g ? "var(--accent-light)" : "var(--text-muted)",
-                  }}
-                >
-                  {g}
-                </button>
-              ))}
-            </div>
-
-            {/* Item list */}
-            <div style={{ flex: 1, overflowY: "auto", padding: "12px 20px", display: "flex", flexDirection: "column", gap: 4 }}>
-              {filteredItems.length === 0 ? (
-                <p style={{ fontSize: "0.82rem", color: "var(--text-subtle)", textAlign: "center", padding: "24px 0" }}>
-                  Nenhum item encontrado.
-                </p>
-              ) : filteredItems.map((item) => {
-                const w = WEAPONS.find((w) => w.name === item.name);
-                const alreadyHas = equipment.some((e) => e.itemName === item.name);
-                return (
-                  <div
-                    key={item.name}
-                    style={{
-                      display: "flex", alignItems: "center", gap: 10, padding: "8px 12px",
-                      background: "var(--surface-2)", border: "1px solid var(--border)",
-                      borderRadius: "var(--radius)", cursor: "pointer",
-                      transition: "all 0.1s",
-                    }}
-                  >
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <p style={{ fontSize: "0.84rem", fontWeight: 600, color: "var(--text)" }}>{item.name}</p>
-                      <div style={{ display: "flex", gap: 8, marginTop: 2 }}>
-                        <span style={{ fontSize: "0.66rem", color: "var(--text-subtle)" }}>{item.group}</span>
-                        {item.cost && <span style={{ fontSize: "0.66rem", color: "var(--accent-light)" }}>{item.cost}</span>}
-                        {w && <span style={{ fontSize: "0.66rem", color: "var(--text-muted)" }}>{w.damage} {w.damageType}</span>}
-                        {alreadyHas && <span style={{ fontSize: "0.62rem", color: "#4fc3f7" }}><Icon name="check" size={16} className="sheet-ic" />no inventário</span>}
-                      </div>
-                    </div>
-                    <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
-                      <button onClick={() => setItemQty(Math.max(1, itemQty - 1))} style={smallBtn}>−</button>
-                      <span style={{ fontSize: "0.84rem", fontWeight: 700, color: "var(--text)", minWidth: 20, textAlign: "center" }}>{itemQty}</span>
-                      <button onClick={() => setItemQty(itemQty + 1)} style={smallBtn}>+</button>
-                      <button
-                        disabled={addingItem}
-                        onClick={async () => {
-                          await addItemByName(item.name, itemQty);
-                          setItemQty(1);
-                        }}
-                        style={{
-                          padding: "5px 12px", borderRadius: "var(--radius)",
-                          background: "var(--accent-dim)", border: "1px solid var(--accent)",
-                          color: "var(--accent-light)", fontWeight: 700, fontSize: "0.76rem",
-                          cursor: addingItem ? "not-allowed" : "pointer", fontFamily: "inherit",
-                          opacity: addingItem ? 0.6 : 1,
-                        }}
-                      >
-                        + Add
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Modal footer */}
-            <div style={{ padding: "12px 20px", borderTop: "1px solid var(--border)", display: "flex", justifyContent: "flex-end" }}>
-              <button
-                onClick={() => setShowItemPicker(false)}
-                style={{ padding: "8px 20px", borderRadius: "var(--radius)", background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text-muted)", fontSize: "0.84rem", cursor: "pointer", fontFamily: "inherit" }}
-              >
-                Fechar
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </>
-  );
-}
-
-// ── Subcomponentes do modo Jogar ──────────────────────────────────────────────
-
-function QuickActionBtn({ label, icon, onClick }: { label: string; icon?: IconName; onClick: () => void }) {
-  return (
-    <button
-      onClick={onClick}
-      style={{
-        padding: "6px 12px", borderRadius: "var(--radius)", background: "var(--surface-2)",
-        border: "1px solid var(--border)", color: "var(--text-muted)", fontSize: "0.76rem",
-        cursor: "pointer", fontFamily: "inherit", transition: "all 0.15s", fontWeight: 600,
-      }}
-    >
-      {icon && <Icon name={icon} size={16} className="sheet-ic" />}
-      {label}
-    </button>
+      <Dialog
+        open={confirmRestore}
+        onClose={() => setConfirmRestore(false)}
+        title="Restaurar a ficha?"
+        footer={<><Button variant="ghost" onClick={() => setConfirmRestore(false)}>Cancelar</Button><Button variant="primary" icon={<RotateCcw />} onClick={restoreSheet}>Restaurar tudo</Button></>}
+      >
+        <p className="k-text">PV, dados de vida, espaços de magia e testes contra a morte voltam ao máximo.</p>
+      </Dialog>
+    </div>
   );
 }

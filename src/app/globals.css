@@ -88,6 +88,7 @@ html { scroll-behavior: smooth; }
   --sp-2: 8px;
   --sp-3: 12px;
   --sp-4: 16px;
+  --sp-5: 20px;
   --sp-6: 24px;
   --sp-8: 32px;
   --sp-12: 48px;
@@ -225,20 +226,6 @@ body { background: var(--bg); }
 }
 .float { animation: float 5s ease-in-out infinite; }
 
-/* Barras do <Carregando />: pulsam só em opacidade; sob prefers-reduced-motion a
-   regra global acima já congela a animação. */
-@keyframes skeleton-pulse {
-  0%, 100% { opacity: 0.45; }
-  50%      { opacity: 1; }
-}
-.skeleton-bar { animation: skeleton-pulse 1.4s ease-in-out infinite; }
-
-@keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 20px var(--accent-glow); }
-  50%       { box-shadow: 0 0 40px var(--accent-glow-lg); }
-}
-.pulse-glow { animation: pulse-glow 3s ease-in-out infinite; }
-
 /* ── Badges ────────────────────────────────────────────────────────────── */
 .badge {
   display: inline-flex;
@@ -251,152 +238,12 @@ body { background: var(--bg); }
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-.badge-available {
-  background: var(--green-dim);
-  color: var(--green);
-  border: 1px solid var(--green-ring);
-}
-.badge-soon {
-  background: var(--accent-dim);
-  color: var(--accent-light);
-  border: 1px solid var(--border-accent);
-}
-.badge-planned {
-  background: rgba(136, 150, 170, 0.08);
-  color: var(--text-muted);
-  border: 1px solid var(--border);
-}
 
-/* ── Gradient text ─────────────────────────────────────────────────────── */
-.text-gold {
-  background: var(--grad-arcane);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-/* ── Home page animations ──────────────────────────────────────────────── */
-@keyframes orb-a {
-  0%,100% { transform: translate(0,0) scale(1); }
-  33%     { transform: translate(6%,4%) scale(1.08); }
-  66%     { transform: translate(-4%,7%) scale(0.95); }
-}
-@keyframes orb-b {
-  0%,100% { transform: translate(0,0) scale(1); }
-  50%     { transform: translate(-9%,5%) scale(1.1); }
-}
-@keyframes orb-c {
-  0%,100% { transform: translate(0,0); }
-  50%     { transform: translate(7%,-6%); }
-}
-@keyframes particle-rise {
-  0%   { transform: translateY(0) rotate(0deg)   scale(0.8); opacity: 0; }
-  8%   { opacity: 1; }
-  92%  { opacity: 0.6; }
-  100% { transform: translateY(-88vh) rotate(360deg) scale(1.1); opacity: 0; }
-}
-@keyframes class-in {
-  from { opacity: 0; transform: translateY(10px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-@keyframes class-out {
-  from { opacity: 1; transform: translateY(0); }
-  to   { opacity: 0; transform: translateY(-10px); }
-}
-@keyframes shimmer-text {
-  0%   { background-position: -200% center; }
-  100% { background-position: 200% center; }
-}
-@keyframes fade-in-up {
-  from { opacity: 0; transform: translateY(24px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-@keyframes scale-in {
-  from { opacity: 0; transform: scale(0.94); }
-  to   { opacity: 1; transform: scale(1); }
-}
-.anim-fade-up  { animation: fade-in-up 0.7s cubic-bezier(0.16,1,0.3,1) both; }
-.anim-scale-in { animation: scale-in  0.5s cubic-bezier(0.16,1,0.3,1) both; }
-.text-shimmer  {
-  background: linear-gradient(90deg, #ff4fa3 0%, #b388ff 25%, #3ee6ff 50%, #b388ff 75%, #ff4fa3 100%);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  animation: shimmer-text 4s linear infinite;
-}
-
-@keyframes cursor-blink {
-  0%, 100% { opacity: 1; }
-  50%       { opacity: 0; }
-}
-@keyframes dice-shake {
-  0%, 100% { transform: rotate(0deg)   scale(1.05); }
-  25%       { transform: rotate(-12deg) scale(1.1);  }
-  75%       { transform: rotate(12deg)  scale(1.1);  }
-}
-@keyframes result-pop {
-  0%   { transform: scale(0.4); opacity: 0; }
-  65%  { transform: scale(1.18); opacity: 1; }
-  100% { transform: scale(1); opacity: 1; }
-}
-.dice-rolling     { animation: dice-shake 0.08s linear infinite; }
-.dice-result-pop  { animation: result-pop 0.45s cubic-bezier(0.16,1,0.3,1) both; }
-
-/* ── Section separator ─────────────────────────────────────────────────── */
-.section-label {
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
 
 /* ── Feedback global de botões ─────────────────────────────────────────── */
 /* Press: afunda levemente. Só atinge botões sem transform inline próprio. */
 button:not(:disabled):active { transform: translateY(1px) scale(0.985); }
 button:disabled { cursor: not-allowed; }
-
-/* ── Tilt 3D em cards de escolha ───────────────────────────────────────── */
-.tilt-wrap {
-  perspective: 700px;
-}
-.tilt-wrap > * {
-  transform-style: preserve-3d;
-  will-change: transform;
-  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* ── Rolagem de dado (overlay de teste de perícia) ─────────────────────── */
-@keyframes roll-overlay-in {
-  from { opacity: 0; transform: translateX(-50%) translateY(14px) scale(0.92); }
-  to   { opacity: 1; transform: translateX(-50%) translateY(0)    scale(1); }
-}
-@keyframes roll-overlay-out {
-  from { opacity: 1; }
-  to   { opacity: 0; }
-}
-.roll-overlay-enter { animation: roll-overlay-in 0.3s cubic-bezier(0.16,1,0.3,1) both; }
-.roll-overlay-exit  { animation: roll-overlay-out 0.35s ease-out both; }
-
-/* ── Ordem: detalhe de origem / expansão de classe ─────────────────────── */
-@keyframes ordem-detail-in {
-  from { opacity: 0; transform: translateX(20px); }
-  to   { opacity: 1; transform: translateX(0); }
-}
-.ordem-detail-in { animation: ordem-detail-in 0.42s cubic-bezier(0.16,1,0.3,1) both; }
-
-@keyframes ordem-expand-in {
-  from { opacity: 0; transform: translateY(-8px); max-height: 0; }
-  to   { opacity: 1; transform: translateY(0); max-height: 700px; }
-}
-.ordem-expand-in { animation: ordem-expand-in 0.38s cubic-bezier(0.16,1,0.3,1) both; overflow: hidden; }
-
-@keyframes ordem-card-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-.ordem-card-in { animation: ordem-card-in 0.3s cubic-bezier(0.16,1,0.3,1) both; }
 
 /* ── Acessibilidade: usuário pediu menos movimento ─────────────────────── */
 @media (prefers-reduced-motion: reduce) {
@@ -406,40 +253,6 @@ button:disabled { cursor: not-allowed; }
     transition-duration: 0.01ms !important;
   }
   html { scroll-behavior: auto; }
-}
-
-/* ── Home/Login/Dashboard: nav e cabeçalhos globais no mobile ────────────── */
-.home-nav-cta-short { display: none; }
-@media (max-width: 480px) {
-  .home-nav-bar { padding: 0 14px !important; gap: 10px !important; }
-  .home-nav-cta { padding: 7px 12px !important; font-size: 0.8rem !important; }
-  .home-nav-cta-full { display: none; }
-  .home-nav-cta-short { display: inline; }
-}
-@media (max-width: 720px) {
-  .sys-sidebar-grid { grid-template-columns: 1fr !important; }
-  .sys-sidebar-aside { position: static !important; }
-}
-
-/* ── Dashboard: breadcrumb do nav compartilhado (bug real, não só mobile —
-   o span do nome não encolhia, então o ellipsis nunca disparava) ────────── */
-.dashboard-nav-crumb { min-width: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-/* A barra tem três blocos e o da direita é `flexShrink: 0` com 227px fixos, que
-   não devolve um pixel. Em 375px faltam 45px, e o déficit inteiro cai no
-   breadcrumb: o nome do sistema fica com largura ZERO (medido) e o link de
-   voltar é cortado. Reduzir o padding economizava 20px contra 45 de falta.
-
-   Abaixo de 640px o nome do sistema sai de cena junto com a barra "/" que o
-   separa: a seta e o destino já dizem para onde se volta, e uma "/" apontando
-   para um nome invisível é pior que nada. */
-@media (max-width: 640px) {
-  .dashboard-nav-crumb,
-  .dashboard-nav-sep { display: none !important; }
-}
-
-@media (max-width: 480px) {
-  .dashboard-nav-bar { padding: 0 14px !important; gap: 8px !important; }
 }
 
 /* ── Sinal de navegação em curso (components/dashboard/LinkPending.tsx) ──────
@@ -478,41 +291,6 @@ button:disabled { cursor: not-allowed; }
   }
 }
 
-/* ── Ponteiro grosso: toque não tem hover ───────────────────────────────────
-   O botão de opções dos cartões de personagem vive em `opacity: 0` até o mouse
-   entrar. Em celular e tablet isso nunca acontece: o controle existe, é
-   focável e funciona, mas não há pista nenhuma de que Visualizar, Duplicar e
-   Excluir estão ali — o usuário teria de acertar às cegas um alvo de 30px no
-   canto do cartão, e esse toque cego abre o menu quando ele queria abrir a
-   ficha.
-
-   `pointer: coarse` é a pergunta certa, não a largura da tela: o que decide é
-   o aparelho não ter ponteiro fino, não ser estreito. */
-@media (pointer: coarse) {
-  .card-menu-btn {
-    opacity: 1 !important;
-    /* Alvo confortável para o dedo: 30px passa no mínimo AA (24px), mas o
-       recomendado é 44. Aumenta só onde se toca. */
-    width: 40px !important;
-    height: 40px !important;
-  }
-}
-
-/* ── Ação destrutiva ────────────────────────────────────────────────────────
-   Já foi flutuante (`position: fixed`), e fora do fluxo nenhum padding abre
-   espaço no meio da rolagem: o botão cobria campos em qualquer largura estreita
-   e ficava solto na borda no desktop. Em fluxo, no fim da ficha, ele não cobre
-   nada — e excluir personagem não é ação de acesso rápido. */
-.acao-destrutiva {
-  position: static !important;
-  display: flex !important;
-  justify-content: center !important;
-  margin: 32px auto 48px !important;
-  padding: 0 20px !important;
-  max-width: 420px !important;
-}
-
-
 /* ══ Nexus Arcano: utilitários globais ═════════════════════════════════════ */
 
 /* Vidro: cartão translúcido que deixa a aurora do fundo respirar por trás. */
@@ -521,22 +299,6 @@ button:disabled { cursor: not-allowed; }
   border: 1px solid var(--border);
   backdrop-filter: blur(var(--glass-blur)) saturate(140%);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
-}
-
-/* Borda em gradiente arcano (magenta → violeta → ciano) via máscara. */
-.grad-ring { position: relative; }
-.grad-ring::before {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px;
-  background: var(--grad-border);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor; mask-composite: exclude;
-  pointer-events: none;
-}
-
-.grad-text {
-  background: var(--grad-arcane);
-  -webkit-background-clip: text; background-clip: text;
-  -webkit-text-fill-color: transparent;
 }
 
 /* ══ Transição entre páginas (View Transitions API) ════════════════════════
@@ -561,25 +323,3 @@ button:disabled { cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(.portal), ::view-transition-new(.portal) { animation: none; }
 }
-
-/* ══ Microinterações comuns ════════════════════════════════════════════════ */
-@keyframes arcane-pop {
-  0%   { transform: scale(0.92); opacity: 0; }
-  60%  { transform: scale(1.03); opacity: 1; }
-  100% { transform: scale(1); }
-}
-.anim-pop { animation: arcane-pop 0.5s var(--ease-spring) both; }
-
-@keyframes sheen {
-  from { transform: translateX(-120%) skewX(-20deg); }
-  to   { transform: translateX(220%) skewX(-20deg); }
-}
-/* Faixa de luz que atravessa o elemento ao passar o mouse. */
-.sheen { position: relative; overflow: hidden; isolation: isolate; }
-.sheen::after {
-  content: ""; position: absolute; inset: 0; width: 40%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
-  transform: translateX(-120%) skewX(-20deg);
-  pointer-events: none;
-}
-.sheen:hover::after { animation: sheen 0.9s var(--ease-out); }

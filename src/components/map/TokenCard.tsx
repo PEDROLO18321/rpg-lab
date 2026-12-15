@@ -1,9 +1,9 @@
 "use client";
 
-// Cartão da peça selecionada: vida, tamanho, cor e a ficha de origem.
+// Ficha rápida da peça escolhida: vida, tamanho, cor e atalho para a ficha de origem.
 import type { CSSProperties, KeyboardEvent } from "react";
-import { Button } from "@/components/ui/Button";
-import { Icon } from "@/components/ui/Icon";
+import { Copy, Minus, Plus, ScrollText, Trash2, X } from "lucide-react";
+import { Button, ButtonLink, IconButton, Meter, Select } from "@/components/kit";
 import { type MapToken } from "@/lib/map/board";
 import { Colors } from "./Colors";
 import type { Entry } from "./content";
@@ -28,56 +28,59 @@ export function TokenCard({ token: t, entry, onEdit, onDuplicate, onRemove, onCl
   const detail = entry?.detail || t.detail;
 
   return (
-    <section className="mapa-card" aria-label={`Peça ${t.name}`} style={{ "--token": t.color } as CSSProperties}>
-      <header>
-        <span className="mapa-face" data-kind={t.kind}><Face name={t.name} portrait={entry?.portrait} icon={entry?.icon} /></span>
+    <section className="k-stack" aria-label={`Peça ${t.name}`} style={{ "--token": t.color } as CSSProperties}>
+      <div className="mt-piece__id">
+        <span className="mt-face" data-kind={t.kind}><Face name={t.name} portrait={entry?.portrait} icon={entry?.icon} /></span>
         <div>
-          {hero ? <h2>{t.name}</h2> : (
+          {hero ? <p className="mt-piece__title">{t.name}</p> : (
             <input
-              key={t.name} aria-label="Nome da peça" defaultValue={t.name} maxLength={80} onKeyDown={commitOnEnter}
+              key={t.name} className="mt-piece__name" aria-label="Nome da peça" defaultValue={t.name} maxLength={80} onKeyDown={commitOnEnter}
               onBlur={(e) => { const name = e.target.value.trim(); if (name && name !== t.name) onEdit({ name }); }}
             />
           )}
-          {detail && <p>{detail}</p>}
+          {detail && <p className="k-small">{detail}</p>}
         </div>
-        <button type="button" className="mapa-icon" aria-label="Fechar" onClick={onClose}><Icon name="close" size={16} /></button>
-      </header>
+        <IconButton label="Soltar a peça" size="sm" onClick={onClose}><X /></IconButton>
+      </div>
 
-      {live && <p className="mapa-card__live"><b>{entry.hp}/{entry.hpMax}</b> de vida, direto da ficha</p>}
+      {live && <Meter label="Vida (da ficha)" value={entry.hp ?? 0} max={entry.hpMax ?? 0} tone="auto" />}
       {ownLife && (
-        <div className="mapa-card__life">
-          <span>Vida</span>
-          <button type="button" className="mapa-icon" aria-label="Perder 1 de vida" disabled={t.hp === null} onClick={() => onEdit({ hp: (t.hp ?? 0) - 1 })}><Icon name="minus" size={16} /></button>
-          <input
-            key={`hp${t.hp}`} type="number" aria-label="Vida atual" defaultValue={t.hp ?? ""} onKeyDown={commitOnEnter}
-            onBlur={(e) => { const hp = toLife(e.target.value); if (hp !== t.hp) onEdit({ hp, hpMax: t.hpMax ?? hp }); }}
-          />
-          <span aria-hidden>/</span>
-          <input
-            key={`max${t.hpMax}`} type="number" aria-label="Vida máxima" defaultValue={t.hpMax ?? ""} onKeyDown={commitOnEnter}
-            onBlur={(e) => { const hpMax = toLife(e.target.value); if (hpMax !== t.hpMax) onEdit({ hpMax, hp: t.hp ?? hpMax }); }}
-          />
-          <button type="button" className="mapa-icon" aria-label="Ganhar 1 de vida" disabled={t.hp === null} onClick={() => onEdit({ hp: (t.hp ?? 0) + 1 })}><Icon name="plus" size={16} /></button>
+        <div className="k-stack" style={{ "--k-gap": "var(--sp-2)" } as CSSProperties}>
+          {!!t.hpMax && <Meter label="Vida" value={t.hp ?? 0} max={t.hpMax} tone="auto" />}
+          <div className="mt-piece__life">
+            <span>{t.hpMax ? "Ajustar" : "Definir vida"}</span>
+            <IconButton label="Perder 1 de vida" size="sm" disabled={t.hp === null} onClick={() => onEdit({ hp: (t.hp ?? 0) - 1 })}><Minus /></IconButton>
+            <input
+              key={`hp${t.hp}`} type="number" className="k-input k-input--num" aria-label="Vida atual" defaultValue={t.hp ?? ""} onKeyDown={commitOnEnter}
+              onBlur={(e) => { const hp = toLife(e.target.value); if (hp !== t.hp) onEdit({ hp, hpMax: t.hpMax ?? hp }); }}
+            />
+            <span aria-hidden>/</span>
+            <input
+              key={`max${t.hpMax}`} type="number" className="k-input k-input--num" aria-label="Vida máxima" defaultValue={t.hpMax ?? ""} onKeyDown={commitOnEnter}
+              onBlur={(e) => { const hpMax = toLife(e.target.value); if (hpMax !== t.hpMax) onEdit({ hpMax, hp: t.hp ?? hpMax }); }}
+            />
+            <IconButton label="Ganhar 1 de vida" size="sm" disabled={t.hp === null} onClick={() => onEdit({ hp: (t.hp ?? 0) + 1 })}><Plus /></IconButton>
+          </div>
         </div>
       )}
 
-      {entry?.text && <p className="mapa-card__text">{entry.text}</p>}
+      {entry?.text && <p className="k-text mt-piece__text">{entry.text}</p>}
 
-      <div className="mapa-card__row">
+      <div className="k-row k-row--between">
         <Colors value={t.color} onChange={(color) => onEdit({ color })} />
         <label>
           <span className="sr-only">Tamanho em quadrados</span>
-          <select value={t.size} onChange={(e) => onEdit({ size: Number(e.target.value) })}>
+          <Select value={t.size} onChange={(e) => onEdit({ size: Number(e.target.value) })}>
             {[1, 2, 3, 4, 5, 6].map((n) => <option key={n} value={n}>{n}×{n}</option>)}
-          </select>
+          </Select>
         </label>
       </div>
 
-      <footer>
-        {entry?.href && <Button href={entry.href} target="_blank" variant="secondary" size="sm" icon="scroll">Ficha</Button>}
-        {!hero && <Button variant="secondary" size="sm" icon="copy" onClick={onDuplicate}>Duplicar</Button>}
-        <Button variant="danger" size="sm" icon="trash" onClick={onRemove}>Tirar</Button>
-      </footer>
+      <div className="k-row">
+        {entry?.href && <ButtonLink href={entry.href} target="_blank" size="sm" icon={<ScrollText />}>Abrir ficha</ButtonLink>}
+        {!hero && <Button size="sm" icon={<Copy />} onClick={onDuplicate}>Duplicar</Button>}
+        <Button variant="danger" size="sm" icon={<Trash2 />} onClick={onRemove}>Tirar do mapa</Button>
+      </div>
     </section>
   );
 }

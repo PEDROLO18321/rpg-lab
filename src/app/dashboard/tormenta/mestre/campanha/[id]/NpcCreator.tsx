@@ -1,9 +1,11 @@
 "use client";
 
+import { Drama } from "lucide-react";
 import { between, joinText, pick, type CatalogEntry, type NpcConfig } from "@/components/npc/model";
 import { NpcTab } from "@/components/npc/NpcTab";
 import { AMMO, ARMORS, GEAR, WEAPONS, type GearCategory } from "@/lib/tormenta/items";
 import type { TormentaApi } from "@/lib/tormenta/useTormentaCampaign";
+import { ToolHead } from "../../mesa-ui";
 
 const RACES = ["Humano", "Anão", "Dahllan", "Elfo", "Goblin", "Lefou", "Minotauro", "Qareen", "Golem", "Hynne", "Sereia/Tritão", "Sílfide"];
 const ROLES = ["Aldeão", "Guarda Real", "Mercador", "Sacerdote de Khalmyr", "Taverneiro", "Ladrão", "Nobre", "Arcanista", "Guerreiro", "Ladino", "Ferreiro", "Camponês", "Curandeira", "Batedor", "Espião", "Cultista da Tormenta", "Mendigo", "Artesão", "Pescador", "Soldado do Reinado", "Cavaleiro", "Mensageiro", "Bardo", "Herói de Arton"];
@@ -61,5 +63,10 @@ export const TORMENTA_NPC: NpcConfig = {
 };
 
 export function NpcCreator({ api }: { api: TormentaApi }) {
-  return <NpcTab api={api} config={TORMENTA_NPC} />;
+  return (
+    <div className="mz-tool">
+      <ToolHead icon={<Drama />} title="Elenco de NPCs" lead="Crie figurantes e personagens do mestre, edite quando a história pedir e leve qualquer um direto para o combate." />
+      <NpcTab api={api} config={TORMENTA_NPC} />
+    </div>
+  );
 }

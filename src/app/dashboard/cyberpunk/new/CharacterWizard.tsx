@@ -1,10 +1,9 @@
 "use client";
 
-import { WizardShell } from "@/components/creation/WizardShell";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import "../cyberpunk-responsive.css";
 import { INITIAL, buildPayload, type WizardData } from "./wizardModel";
+import { ForgeFrame, type ForgeStep } from "./ForgeFrame";
 import { StepRole } from "./steps/StepRole";
 import { StepStats, sumStats } from "./steps/StepStats";
 import { StepSkills, skillsStepValid } from "./steps/StepSkills";
@@ -13,27 +12,27 @@ import { StepEquipment } from "./steps/StepEquipment";
 import { StepReview, reviewProblems } from "./steps/StepReview";
 import { COMPLETE_STAT_POINTS } from "@/lib/cyberpunk/data";
 
-const STEPS = [
+const STEPS: ForgeStep[] = [
   { id: "role", label: "Papel" },
   { id: "stats", label: "Atributos" },
   { id: "skills", label: "Perícias" },
-  { id: "lifepath", label: "Caminho de Vida" },
+  { id: "lifepath", label: "Passado" },
   { id: "equipment", label: "Equipamento" },
-  { id: "review", label: "Revisão" },
+  { id: "review", label: "Conferência" },
 ];
 
 /**
- * O que ainda falta no passo (texto do rodapé) ou null quando dá para avançar.
- * É a regra de avanço: o botão Próximo só libera com null.
+ * O que ainda falta na etapa (vai na barra de baixo) ou null quando dá para seguir.
+ * É a regra de avanço: "Seguir" só libera com null.
  */
 function missing(step: number, data: WizardData): string | null {
-  if (step === 0) return data.name.trim().length > 0 ? null : "o nome do edgerunner";
+  if (step === 0) return data.name.trim().length > 0 ? null : "dar um nome ao edgerunner";
   if (step === 1) {
     if (!data.stats) return "definir os atributos";
-    if (data.method === "complete" && sumStats(data.stats) !== COMPLETE_STAT_POINTS) return "distribuir os pontos de atributo";
+    if (data.method === "complete" && sumStats(data.stats) !== COMPLETE_STAT_POINTS) return "gastar todos os pontos de atributo";
     return null;
   }
-  if (step === 2) return skillsStepValid(data) ? null : "completar as perícias";
+  if (step === 2) return skillsStepValid(data) ? null : "fechar as perícias";
   return null;
 }
 
@@ -53,7 +52,6 @@ export function CharacterWizard() {
   }, [step]);
 
   const pending = useMemo(() => missing(step, data), [step, data]);
-  const canAdvance = pending === null;
 
   async function finish() {
     if (reviewProblems(data).length > 0) return;
@@ -66,31 +64,27 @@ export function CharacterWizard() {
         body: JSON.stringify(buildPayload(data)),
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error ?? "Erro ao salvar.");
+      if (!res.ok) throw new Error(json.error ?? "Não deu para salvar. Tente de novo em instantes.");
       router.push(`/dashboard/cyberpunk/${json.id}`);
     } catch (e) {
-      setSaveError(e instanceof Error ? e.message : "Erro ao salvar.");
+      setSaveError(e instanceof Error ? e.message : "Não deu para salvar. Tente de novo em instantes.");
       setSaving(false);
     }
   }
 
   const last = step === STEPS.length - 1;
-  const blocked = last && reviewProblems(data).length > 0;
 
   return (
-    <WizardShell
-      system="cyberpunk"
-      title="Novo Edgerunner"
+    <ForgeFrame
       steps={STEPS}
       step={step}
       onStep={setStep}
-      canAdvance={canAdvance}
+      canAdvance={pending === null}
       pending={pending}
-      wide
       onBack={() => setStep((s) => Math.max(s - 1, 0))}
       onNext={() => setStep((s) => Math.min(s + 1, STEPS.length - 1))}
-      finishLabel="Criar Edgerunner"
-      finishDisabled={blocked}
+      finishLabel="Criar edgerunner"
+      finishDisabled={last && reviewProblems(data).length > 0}
       saving={saving}
       saveError={saveError}
       onFinish={finish}
@@ -101,6 +95,6 @@ export function CharacterWizard() {
       {step === 3 && <StepLifepath data={data} onChange={patch} />}
       {step === 4 && <StepEquipment data={data} onChange={patch} />}
       {step === 5 && <StepReview data={data} onEdit={setStep} />}
-    </WizardShell>
+    </ForgeFrame>
   );
 }

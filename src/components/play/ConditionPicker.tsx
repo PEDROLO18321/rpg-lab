@@ -1,13 +1,13 @@
 "use client";
 
-// ─── Condições ───────────────────────────────────────────────────────────────
-// Quatro sistemas têm catálogo de condições com a mesma forma ({id, name, desc}
-// e às vezes categoria). O Star Wars é autoral e não tem lista escrita, por
-// isso existe a variante de texto livre — o bloco fica no mesmo lugar sem que
-// o software invente regra.
+// Condições. Quatro sistemas têm catálogo ({id, name, desc} e às vezes
+// categoria). O Star Wars é autoral e não tem lista escrita, por isso existe a
+// variante de texto livre: o bloco fica no mesmo lugar sem o software inventar regra.
 
 import { useState } from "react";
-import { activateOnKey } from "@/lib/a11y";
+import { Plus, X } from "lucide-react";
+import { Button, Chip, IconButton, Input } from "@/components/kit";
+import "./play.css";
 
 export interface PlayCondition {
   id: string;
@@ -16,7 +16,7 @@ export interface PlayCondition {
   category?: string;
 }
 
-/** Lista para escolher e remover, com o texto da regra no título. */
+/** Catálogo para marcar e desmarcar; as ativas aparecem com o texto da regra. */
 export function ConditionPicker({
   all, active, onToggle, categoryColor,
 }: {
@@ -31,71 +31,41 @@ export function ConditionPicker({
     (c?.category && categoryColor?.[c.category]) || "var(--border-accent)";
 
   return (
-    <div>
-      <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 8 }}>
-        <button
-          onClick={() => setOpen((v) => !v)}
-          aria-expanded={open}
-          style={{
-            padding: "4px 10px", borderRadius: "var(--radius)", fontSize: "0.72rem", fontWeight: 700,
-            cursor: "pointer", fontFamily: "inherit",
-            background: open ? "var(--accent-dim)" : "var(--surface-2)",
-            border: `1px solid ${open ? "var(--border-accent)" : "var(--border)"}`,
-            color: open ? "var(--accent-light)" : "var(--text-muted)",
-          }}
-        >
-          {open ? "Fechar" : "+ Aplicar"}
-        </button>
-      </div>
+    <div className="k-stack" style={{ "--k-gap": "var(--sp-3)" } as React.CSSProperties}>
+      <Button variant="secondary" size="sm" aria-expanded={open} onClick={() => setOpen((v) => !v)} style={{ alignSelf: "flex-start" }}>
+        {open ? "Fechar catálogo" : "Marcar condição"}
+      </Button>
 
       {open ? (
-        <div style={{ display: "flex", flexDirection: "column", gap: 3, maxHeight: 320, overflowY: "auto" }}>
-          {all.map((c) => {
-            const on = active.includes(c.id);
-            const color = colorOf(c);
-            return (
-              <button
-                key={c.id}
-                onClick={() => onToggle(c.id)}
-                aria-pressed={on}
-                title={c.desc}
-                style={{
-                  display: "flex", alignItems: "center", gap: 6, padding: "4px 8px", textAlign: "left",
-                  background: on ? "var(--accent-dim)" : "transparent",
-                  border: `1px solid ${on ? color : "transparent"}`,
-                  borderRadius: "var(--radius-xs)", cursor: "pointer", fontFamily: "inherit",
-                }}
-              >
-                <span style={{ width: 8, height: 8, borderRadius: "50%", background: color, flexShrink: 0 }} />
-                <span style={{ fontSize: "0.72rem", color: on ? "var(--text)" : "var(--text-muted)", fontWeight: on ? 700 : 400 }}>
-                  {c.name}
-                </span>
-              </button>
-            );
-          })}
+        <div className="play-cond__catalog" role="group" aria-label="Condições disponíveis">
+          {all.map((c) => (
+            <Chip key={c.id} on={active.includes(c.id)} title={c.desc} onClick={() => onToggle(c.id)}>
+              <span className="play-cond__dot" style={{ background: colorOf(c) }} aria-hidden />
+              {c.name}
+            </Chip>
+          ))}
         </div>
       ) : active.length === 0 ? (
-        <p style={{ fontSize: "0.74rem", color: "var(--text-subtle)" }}>Nenhuma condição ativa.</p>
+        <p className="k-small">Ninguém está sob efeito de nada. Marque uma condição quando algo acontecer na cena.</p>
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+        <ul className="play-cond__list">
           {active.map((id) => {
             const c = byId[id];
             if (!c) return null;
-            const color = colorOf(c);
             return (
-              <div key={id} style={{ padding: "6px 8px", background: "var(--surface-2)", border: `1px solid ${color}`, borderRadius: "var(--radius)" }}>
-                <p style={{ fontSize: "0.74rem", fontWeight: 700, color: "var(--text)" }}>{c.name}</p>
-                <p style={{ fontSize: "0.68rem", color: "var(--text-muted)", marginTop: 2, lineHeight: 1.45 }}>{c.desc}</p>
-              </div>
+              <li key={id} className="play-cond__item" style={{ borderLeftColor: colorOf(c) }}>
+                <b>{c.name}</b>
+                <span>{c.desc}</span>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
     </div>
   );
 }
 
-/** Etiquetas das condições ativas, para a faixa do topo. Clique remove. */
+/** Condições ativas na faixa do topo. Clicar remove. */
 export function ActiveConditionChips({
   all, active, onRemove, categoryColor,
 }: {
@@ -108,28 +78,23 @@ export function ActiveConditionChips({
   const byId = Object.fromEntries(all.map((c) => [c.id, c]));
 
   return (
-    <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+    <div className="play-cond__strip" role="group" aria-label="Condições ativas">
       {active.map((id) => {
         const c = byId[id];
         const name = c?.name ?? id;
         const color = (c?.category && categoryColor?.[c.category]) || "var(--border-accent)";
         return (
-          <span
+          <button
             key={id}
-            role="button"
-            tabIndex={0}
+            type="button"
+            className="play-cond__tag"
+            style={{ borderColor: color }}
             aria-label={`Remover condição ${name}`}
-            title={c?.desc ?? "Clique para remover"}
+            title={c?.desc ?? "Tocar para remover"}
             onClick={() => onRemove(id)}
-            onKeyDown={activateOnKey(() => onRemove(id))}
-            style={{
-              fontSize: "0.72rem", fontWeight: 700, padding: "3px 10px",
-              borderRadius: "var(--radius-xs)", cursor: "pointer", userSelect: "none",
-              background: "var(--accent-dim)", border: `1px solid ${color}`, color: "var(--text)",
-            }}
           >
-            {name} ✕
-          </span>
+            {name}<X size={13} aria-hidden />
+          </button>
         );
       })}
     </div>
@@ -137,8 +102,8 @@ export function ActiveConditionChips({
 }
 
 /**
- * Condições digitadas pelo jogador — para sistema sem catálogo de regra
- * (Star Wars). Guarda só o texto, na mesma posição do bloco dos outros.
+ * Condições digitadas pelo jogador, para sistema sem catálogo (Star Wars).
+ * Guarda só o texto, na mesma posição do bloco dos outros.
  */
 export function FreeConditionInput({
   active, onChange,
@@ -156,55 +121,32 @@ export function FreeConditionInput({
   }
 
   return (
-    <div>
-      <div style={{ display: "flex", gap: 6, marginBottom: active.length > 0 ? 10 : 0 }}>
-        <input
+    <div className="k-stack" style={{ "--k-gap": "var(--sp-3)" } as React.CSSProperties}>
+      <div className="k-row" style={{ "--k-gap": "var(--sp-2)", flexWrap: "nowrap" } as React.CSSProperties}>
+        <Input
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }}
-          placeholder="Atordoado, Imobilizado…"
+          placeholder="Ex.: Atordoado, Imobilizado"
           aria-label="Nome da condição"
-          style={{
-            flex: 1, minWidth: 0, padding: "6px 10px", borderRadius: "var(--radius)",
-            background: "var(--surface-2)", border: "1px solid var(--border)",
-            color: "var(--text)", fontSize: "0.78rem", fontFamily: "inherit",
-          }}
         />
-        <button
-          onClick={add}
-          aria-label="Adicionar condição"
-          style={{
-            padding: "6px 12px", borderRadius: "var(--radius)", cursor: "pointer", fontFamily: "inherit",
-            background: "var(--accent-dim)", border: "1px solid var(--border-accent)",
-            color: "var(--accent-light)", fontSize: "0.78rem", fontWeight: 700,
-          }}
-        >
-          +
-        </button>
+        <IconButton label="Adicionar condição" onClick={add}><Plus /></IconButton>
       </div>
 
       {active.length === 0 ? (
-        <p style={{ fontSize: "0.74rem", color: "var(--text-subtle)" }}>Nenhuma condição ativa.</p>
+        <p className="k-small">Nada anotado. Digite o nome do efeito e confirme com Enter.</p>
       ) : (
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+        <div className="play-cond__strip">
           {active.map((name) => (
-            <span
+            <button
               key={name}
-              style={{
-                display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.72rem", fontWeight: 700,
-                padding: "3px 8px", borderRadius: "var(--radius-xs)",
-                background: "var(--accent-dim)", border: "1px solid var(--border-accent)", color: "var(--text)",
-              }}
+              type="button"
+              className="play-cond__tag"
+              aria-label={`Remover ${name}`}
+              onClick={() => onChange(active.filter((c) => c !== name))}
             >
-              {name}
-              <button
-                onClick={() => onChange(active.filter((c) => c !== name))}
-                aria-label={`Remover ${name}`}
-                style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", fontSize: "0.7rem", padding: 0, lineHeight: 1 }}
-              >
-                ✕
-              </button>
-            </span>
+              {name}<X size={13} aria-hidden />
+            </button>
           ))}
         </div>
       )}

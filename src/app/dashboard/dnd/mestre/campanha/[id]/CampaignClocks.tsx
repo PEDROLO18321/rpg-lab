@@ -1,19 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
+import { Hourglass, Minus, Plus, Trash2 } from "lucide-react";
+import { Badge, Button, Empty, Field, IconButton, Panel, Select } from "@/components/kit";
 import type { DndApi } from "@/lib/dnd/useDndCampaign";
 import type { DndClock } from "@/lib/dnd/dndCampaignClient";
-import { Field } from "@/components/ui/Field";
+import { TextField, ToolHead } from "../../mesa-ui";
 
-const ACCENT = "var(--accent)";
-const ACCENT_LIGHT = "var(--accent-light)";
-const ACCENT_BORD = "var(--border-accent)";
+type Kind = DndClock["kind"];
 
-const KIND_COLOR: Record<DndClock["kind"], string> = { ameaca: "#e0524c", missao: "#7dd3a8", neutro: "#9aa0a6" };
-const KIND_LABEL: Record<DndClock["kind"], string> = { ameaca: "Ameaça", missao: "Missão", neutro: "Neutro" };
+// A cor do relógio diz o clima da contagem: ameaça pesa, missão avança, o resto fica neutro.
+const KIND_COLOR: Record<Kind, string> = { ameaca: "var(--danger)", missao: "var(--green)", neutro: "var(--cyan)" };
+const KIND_LABEL: Record<Kind, string> = { ameaca: "Ameaça", missao: "Missão", neutro: "Neutro" };
+const KIND_TONE: Record<Kind, "bad" | "good" | "neutral"> = { ameaca: "bad", missao: "good", neutro: "neutral" };
 const SEGMENT_OPTIONS = [4, 6, 8, 10, 12];
 
-function ClockDial({ segments, filled, color, size = 84 }: { segments: number; filled: number; color: string; size?: number }) {
+function ClockDial({ segments, filled, color, size = 96 }: { segments: number; filled: number; color: string; size?: number }) {
   const cx = size / 2, cy = size / 2, r = size / 2 - 4;
   const slices = Array.from({ length: segments }, (_, i) => {
     const a0 = (i / segments) * 2 * Math.PI - Math.PI / 2, a1 = ((i + 1) / segments) * 2 * Math.PI - Math.PI / 2;
@@ -22,9 +24,9 @@ function ClockDial({ segments, filled, color, size = 84 }: { segments: number; f
     return { d: `M ${cx} ${cy} L ${x0} ${y0} A ${r} ${r} 0 ${large} 1 ${x1} ${y1} Z`, on: i < filled };
   });
   return (
-    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-      {slices.map((s, i) => <path key={i} d={s.d} fill={s.on ? color : "transparent"} fillOpacity={s.on ? 0.85 : 0} stroke="rgba(255,255,255,0.3)" strokeWidth="1.2" />)}
-      <circle cx={cx} cy={cy} r={r} fill="none" stroke={color} strokeWidth="1.6" />
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`${filled} de ${segments} segmentos preenchidos`}>
+      {slices.map((s, i) => <path key={i} d={s.d} style={{ fill: s.on ? color : "transparent", fillOpacity: s.on ? 0.85 : 0 }} stroke="rgba(255,255,255,0.3)" strokeWidth="1.2" />)}
+      <circle cx={cx} cy={cy} r={r} fill="none" style={{ stroke: color }} strokeWidth="1.6" />
     </svg>
   );
 }
@@ -33,48 +35,55 @@ export function CampaignClocks({ api }: { api: DndApi }) {
   const clocks = api.campaign.clocks;
   const [name, setName] = useState("");
   const [segments, setSegments] = useState(4);
-  const [kind, setKind] = useState<DndClock["kind"]>("ameaca");
+  const [kind, setKind] = useState<Kind>("ameaca");
+  const segId = useId();
+  const kindId = useId();
 
   async function add() { if (!name.trim()) return; await api.addChild("clocks", { name: name.trim(), segments, filled: 0, kind }); setName(""); }
   function tick(c: DndClock, delta: number) { api.editChild("clocks", c.id, { filled: Math.max(0, Math.min(c.segments, c.filled + delta)) }); }
 
-  const ip: React.CSSProperties = { padding: "9px 12px", background: "var(--surface-2)", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.86rem", boxSizing: "border-box" };
-  const lab: React.CSSProperties = { display: "block", fontSize: "0.68rem", fontWeight: 700, color: ACCENT, letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 4 };
-
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
-      <div>
-        <h2 style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>Relógios de Progresso</h2>
-        <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginTop: 4 }}>Acompanhe ameaças, rituais ou objetivos avançando segmento a segmento.</p>
-      </div>
+    <div className="mz-tool">
+      <ToolHead icon={<Hourglass />} title="Relógios" lead="Contagens que avançam a cada decisão do grupo: uma ameaça chegando, um ritual, uma fuga." />
 
-      <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "end", padding: "16px 20px", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-xl)" }}>
-        <div style={{ flex: "2 1 200px" }}><Field label="Nome" style={lab}><input value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()} placeholder="Ex: Exército se aproxima" style={{ ...ip, width: "100%" }} /></Field></div>
-        <div><Field label="Segmentos" style={lab}><select value={segments} onChange={(e) => setSegments(Number(e.target.value))} style={{ ...ip, cursor: "pointer" }}>{SEGMENT_OPTIONS.map((s) => <option key={s} value={s}>{s}</option>)}</select></Field></div>
-        <div><Field label="Tipo" style={lab}><select value={kind} onChange={(e) => setKind(e.target.value as DndClock["kind"])} style={{ ...ip, cursor: "pointer" }}>{(["ameaca", "missao", "neutro"] as const).map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}</select></Field></div>
-        <button onClick={add} disabled={!name.trim()} style={{ padding: "9px 20px", background: name.trim() ? `linear-gradient(135deg, ${ACCENT_LIGHT} 0%, ${ACCENT} 100%)` : "var(--surface-2)", color: name.trim() ? "var(--on-accent)" : "var(--text-muted)", border: "none", borderRadius: "var(--radius)", fontSize: "0.84rem", fontWeight: 700, cursor: name.trim() ? "pointer" : "not-allowed" }}>+ Criar</button>
-      </div>
+      <Panel title="Novo relógio" tone="glow">
+        <form className="mz-inline" onSubmit={(e) => { e.preventDefault(); add(); }}>
+          <TextField className="mz-grow" label="Nome" value={name} onChange={setName} placeholder="Ex.: o exército cruza a fronteira" />
+          <Field label="Segmentos" htmlFor={segId}>
+            <Select id={segId} value={segments} onChange={(e) => setSegments(Number(e.target.value))}>
+              {SEGMENT_OPTIONS.map((s) => <option key={s} value={s}>{s}</option>)}
+            </Select>
+          </Field>
+          <Field label="Natureza" htmlFor={kindId}>
+            <Select id={kindId} value={kind} onChange={(e) => setKind(e.target.value as Kind)}>
+              {(["ameaca", "missao", "neutro"] as const).map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}
+            </Select>
+          </Field>
+          <Button type="submit" variant="primary" icon={<Plus />} disabled={!name.trim()}>Criar relógio</Button>
+        </form>
+      </Panel>
 
       {clocks.length === 0 ? (
-        <p style={{ fontSize: "0.84rem", color: "var(--text-subtle)", textAlign: "center", padding: "32px 0" }}>Nenhum relógio.</p>
+        <Empty icon={<Hourglass />} title="Nenhum relógio correndo">Crie um relógio para deixar a pressão da história visível na mesa.</Empty>
       ) : (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 14 }}>
-          {clocks.map((c: DndClock) => {
-            const color = KIND_COLOR[c.kind]; const done = c.filled >= c.segments;
+        <div className="k-grid k-stagger mz-clocks">
+          {clocks.map((c, i) => {
+            const color = KIND_COLOR[c.kind];
+            const done = c.filled >= c.segments;
             return (
-              <div key={c.id} style={{ padding: "18px 16px", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: `1px solid ${done ? color : "var(--border)"}`, borderRadius: "var(--radius-xl)", display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
-                  <span style={{ fontSize: "0.66rem", fontWeight: 700, color, background: `${color}1a`, border: `1px solid ${color}55`, borderRadius: "var(--radius-xs)", padding: "2px 8px" }}>{KIND_LABEL[c.kind]}</span>
-                  <button onClick={() => api.removeChild("clocks", c.id)} style={{ padding: "2px 6px", background: "transparent", color: "var(--text-subtle)", border: "none", cursor: "pointer", fontSize: "0.8rem" }}>✕</button>
+              <Panel key={c.id} pad="tight" tone={done ? "glow" : "plain"} className="mz-clock" style={{ "--i": i } as React.CSSProperties}>
+                <div className="k-row k-row--between">
+                  <Badge tone={KIND_TONE[c.kind]}>{KIND_LABEL[c.kind]}</Badge>
+                  <IconButton size="sm" label={`Excluir relógio ${c.name}`} onClick={() => api.removeChild("clocks", c.id)}><Trash2 /></IconButton>
                 </div>
                 <ClockDial segments={c.segments} filled={c.filled} color={color} />
-                <p style={{ fontSize: "0.86rem", fontWeight: 700, color: "var(--text)", textAlign: "center", lineHeight: 1.3 }}>{c.name}</p>
-                <p style={{ fontSize: "0.74rem", color: done ? color : "var(--text-muted)", fontWeight: 700 }}>{c.filled}/{c.segments}{done ? " — completo!" : ""}</p>
-                <div style={{ display: "flex", gap: 8 }}>
-                  <button onClick={() => tick(c, -1)} style={{ width: 34, height: 30, borderRadius: "var(--radius)", background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text-muted)", cursor: "pointer", fontSize: "1rem", fontWeight: 700 }}>−</button>
-                  <button onClick={() => tick(c, 1)} style={{ width: 34, height: 30, borderRadius: "var(--radius)", background: `${color}1a`, border: `1px solid ${color}55`, color, cursor: "pointer", fontSize: "1rem", fontWeight: 700 }}>+</button>
+                <p className="k-h3 mz-center">{c.name}</p>
+                <p className="mz-tally k-num" style={{ color: done ? color : undefined }}>{c.filled}/{c.segments}{done ? " · estourou" : ""}</p>
+                <div className="k-row">
+                  <IconButton label={`Recuar ${c.name}`} disabled={c.filled <= 0} onClick={() => tick(c, -1)}><Minus /></IconButton>
+                  <IconButton label={`Avançar ${c.name}`} disabled={done} onClick={() => tick(c, 1)}><Plus /></IconButton>
                 </div>
-              </div>
+              </Panel>
             );
           })}
         </div>

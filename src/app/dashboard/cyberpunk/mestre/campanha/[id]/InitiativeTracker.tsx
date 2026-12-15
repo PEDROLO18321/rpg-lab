@@ -1,19 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
+import { ChevronsRight, Dices, HeartPulse, RotateCcw, ShieldPlus, Swords, Trash2, UserPlus, X, Zap } from "lucide-react";
+import { Badge, Button, Chip, Empty, Field, IconButton, Input, Meter, Panel, Select } from "@/components/kit";
 import type { CyberpunkApi } from "@/lib/cyberpunk/useCyberpunkCampaign";
 import type { CyberpunkCombatant, CyberpunkNpc } from "@/lib/cyberpunk/cyberpunkCampaignClient";
 import { rollInitiative, seriousThreshold, woundState } from "@/lib/cyberpunk/rules";
 import { InitiativeValue } from "@/components/party/InitiativeValue";
-import { Field } from "@/components/ui/Field";
-import { CP, PrimaryButton, SectionTitle, dangerBtn, inputStyle, labelStyle, pillBtn } from "../../../ui";
-import "../../../cyberpunk-responsive.css";
+import { ToolHead } from "./mesa-parts";
 
-const WOUND_COLOR = { ok: CP.accentLight, leve: CP.accentLight, grave: CP.warn, mortal: CP.danger } as const;
+const WOUND_TONE = { ok: "good", leve: "accent", grave: "gold", mortal: "bad" } as const;
 const WOUND_LABEL = { ok: "Ileso", leve: "Leve", grave: "Grave", mortal: "Mortal" } as const;
 
 export function InitiativeTracker({ api }: { api: CyberpunkApi }) {
   const { combatants, npcs } = api.campaign;
+  const uid = useId();
   const [name, setName] = useState("");
   const [ref, setRef] = useState(6);
   const [hp, setHp] = useState(35);
@@ -80,81 +81,101 @@ export function InitiativeTracker({ api }: { api: CyberpunkApi }) {
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
-      <SectionTitle eyebrow="Combate" title="Iniciativa" desc="Iniciativa = REF + 1d10. Quem tem o maior total age primeiro; o HP cai com o dano que passa da armadura." />
+    <div className="cpm-tool">
+      <ToolHead
+        icon={<Swords />}
+        title="Iniciativa"
+        lead="Iniciativa = REF + 1d10: quem fizer mais age primeiro. O HP desce com o dano que passa da armadura."
+      />
 
-      <div style={{ background: CP.panel, border: `1px solid ${CP.accentBord}`, borderRadius: "var(--radius-xl)", padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
-        <div className="cp-init-add-grid" style={{ display: "grid", gridTemplateColumns: "2fr repeat(4, 1fr)", gap: 10 }}>
-          <div><Field label="Nome" style={labelStyle}><input value={name} maxLength={60} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") add(); }} style={inputStyle} /></Field></div>
-          <div><Field label="REF" style={labelStyle}><input type="number" value={ref} onChange={(e) => setRef(parseInt(e.target.value) || 0)} style={inputStyle} /></Field></div>
-          <div><Field label="HP" style={labelStyle}><input type="number" min={1} value={hp} onChange={(e) => setHp(parseInt(e.target.value) || 1)} style={inputStyle} /></Field></div>
-          <div><Field label="PA cabeça" style={labelStyle}><input type="number" min={0} value={spHead} onChange={(e) => setSpHead(parseInt(e.target.value) || 0)} style={inputStyle} /></Field></div>
-          <div><Field label="PA corpo" style={labelStyle}><input type="number" min={0} value={spBody} onChange={(e) => setSpBody(parseInt(e.target.value) || 0)} style={inputStyle} /></Field></div>
-        </div>
-        <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
-          <label style={{ display: "flex", gap: 6, alignItems: "center", fontSize: "0.8rem", minHeight: 28 }}><input type="checkbox" checked={isPlayer} onChange={(e) => setIsPlayer(e.target.checked)} /> É jogador</label>
-          <PrimaryButton onClick={add} disabled={!name.trim()}>+ Adicionar</PrimaryButton>
-          {npcs.length > 0 && (
-            <>
-              <select aria-label="Adicionar NPC da campanha" value={npcPick} onChange={(e) => setNpcPick(e.target.value)} style={{ ...inputStyle, width: "auto", flex: "1 1 180px" }}>
-                <option value="">NPC da campanha…</option>
-                {npcs.map((n) => <option key={n.id} value={n.id}>{n.name}</option>)}
-              </select>
-              <button type="button" onClick={addNpc} disabled={!npcPick} style={{ ...pillBtn, minHeight: 40, opacity: npcPick ? 1 : 0.5 }}>+ NPC</button>
-            </>
+      <div className="k-split" style={{ "--k-aside": "340px" } as React.CSSProperties}>
+        <div className="k-stack">
+          {sorted.length > 0 && (
+            <Panel pad="tight">
+              <div className="cpm-turnbar">
+                <div className="cpm-round"><b>{round}</b><span>Rodada</span></div>
+                <div className="cpm-turnbar__now"><span>Na vez</span><strong>{current?.name}</strong></div>
+                <div className="k-row">
+                  <Button variant="primary" icon={<ChevronsRight />} onClick={nextTurn}>Passar a vez</Button>
+                  <IconButton label="Zerar rodada e turno" onClick={() => { setTurnId(""); setRound(1); }}><RotateCcw /></IconButton>
+                </div>
+              </div>
+            </Panel>
+          )}
+
+          {sorted.length === 0 ? (
+            <Panel>
+              <Empty icon={<Swords />} title="Ninguém na cena">Cadastre combatentes ao lado, puxe um NPC da mesa ou traga ameaças do Bestiário.</Empty>
+            </Panel>
+          ) : (
+            <ul className="cpm-actors k-stagger">
+              {sorted.map((c, i) => {
+                const w = woundState(c.hp ?? 0, c.maxHp ?? c.hp ?? 1);
+                const active = current?.id === c.id;
+                return (
+                  <li key={c.id} className="cpm-actor" data-active={active || undefined} data-pc={c.isPlayer || undefined} style={{ "--i": Math.min(i, 8) } as React.CSSProperties}>
+                    <div className="cpm-actor__top">
+                      <span className="cpm-init"><InitiativeValue api={api} field="initiative" combatant={c} /></span>
+                      <div className="cpm-actor__who">
+                        <strong>{c.name}</strong>
+                        <span>{c.isPlayer ? "Jogador" : "Ameaça"} · PA {c.spHead}/{c.spBody}{active ? " · agindo agora" : ""}</span>
+                      </div>
+                      <Badge tone={WOUND_TONE[w.state]} icon={<HeartPulse />}>{WOUND_LABEL[w.state]}</Badge>
+                      <IconButton label={`Tirar ${c.name} da cena`} onClick={() => api.removeChild("combatants", c.id)}><Trash2 /></IconButton>
+                    </div>
+
+                    <Meter label="HP" value={c.hp ?? 0} max={c.maxHp ?? c.hp ?? 1} tone="auto" display={`${c.hp ?? 0} / ${c.maxHp ?? "?"} · grave abaixo de ${seriousThreshold(c.maxHp ?? c.hp ?? 0)}`} />
+
+                    <div className="cpm-hit">
+                      <Input aria-label={`Valor de dano ou cura para ${c.name}`} numeric type="number" min={0} value={dmg[c.id] ?? ""} placeholder="Valor" onChange={(e) => setDmg((d) => ({ ...d, [c.id]: e.target.value }))} onKeyDown={(e) => { if (e.key === "Enter") hit(c, -1); }} />
+                      <Button variant="danger" icon={<Zap />} onClick={() => hit(c, -1)}>Dano</Button>
+                      <Button icon={<ShieldPlus />} onClick={() => hit(c, 1)}>Cura</Button>
+                    </div>
+
+                    <div className="cpm-tags">
+                      <span className="cpm-ref"><span aria-hidden>REF</span>
+                        <Input numeric type="number" aria-label={`REF de ${c.name}`} value={refs[c.id] ?? 0} onChange={(e) => setRefs((r) => ({ ...r, [c.id]: parseInt(e.target.value) || 0 }))} />
+                      </span>
+                      <Button size="sm" icon={<Dices />} onClick={() => reroll(c)}>Rolar iniciativa</Button>
+                      {c.conditions.map((t) => (
+                        <Chip key={t} on title="Toque para remover" onClick={() => api.editChild("combatants", c.id, { conditions: c.conditions.filter((x) => x !== t) })}>{t}<X /></Chip>
+                      ))}
+                      <Input className="cpm-cond" aria-label={`Nova condição de ${c.name}`} value={cond[c.id] ?? ""} placeholder="+ condição" onChange={(e) => setCond((m) => ({ ...m, [c.id]: e.target.value }))} onKeyDown={(e) => { if (e.key === "Enter") addCondition(c); }} />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
           )}
         </div>
-      </div>
 
-      {sorted.length > 0 && (
-        <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-          <span style={{ fontSize: "0.84rem" }}>Rodada <b>{round}</b> · vez de <b style={{ color: CP.accentLight }}>{current?.name}</b></span>
-          <PrimaryButton onClick={nextTurn}>Próximo turno →</PrimaryButton>
-          <button type="button" onClick={() => { setTurnId(""); setRound(1); }} style={{ ...pillBtn, minHeight: 36 }}>Reiniciar</button>
-        </div>
-      )}
-
-      {sorted.length === 0 && <p style={{ fontSize: "0.86rem", color: CP.textSubtle }}>Ninguém na cena ainda.</p>}
-
-      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-        {sorted.map((c) => {
-          const w = woundState(c.hp ?? 0, c.maxHp ?? c.hp ?? 1);
-          const active = current?.id === c.id;
-          return (
-            <div key={c.id} style={{ background: CP.panel, border: `1px solid ${active ? CP.accent : CP.panelBorder}`, borderRadius: "var(--radius-xl)", padding: "12px 14px", display: "flex", flexDirection: "column", gap: 8, boxShadow: active ? `0 0 18px ${CP.glow}` : "none" }}>
-              <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-                <span style={{ minWidth: 38, textAlign: "center", fontFamily: "var(--font-title), serif", fontWeight: 800, fontSize: "1.2rem", color: CP.accentLight }}><InitiativeValue api={api} field="initiative" combatant={c} /></span>
-                <div style={{ flex: "1 1 140px", minWidth: 0 }}>
-                  <p style={{ fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.name} {c.isPlayer && <span style={{ fontSize: "0.62rem", color: CP.neon }}>JOGADOR</span>}</p>
-                  <p style={{ fontSize: "0.7rem", color: WOUND_COLOR[w.state], fontWeight: 700 }}>
-                    {WOUND_LABEL[w.state]} · grave abaixo de {seriousThreshold(c.maxHp ?? c.hp ?? 0)} · PA {c.spHead}/{c.spBody}
-                  </p>
-                </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                  <b style={{ fontSize: "1.05rem", color: WOUND_COLOR[w.state] }}>{c.hp ?? 0}<span style={{ color: CP.textSubtle, fontWeight: 400, fontSize: "0.8rem" }}>/{c.maxHp ?? "?"}</span></b>
-                </div>
-                <input type="number" min={0} aria-label={`Valor para ${c.name}`} value={dmg[c.id] ?? ""} placeholder="valor" onChange={(e) => setDmg((d) => ({ ...d, [c.id]: e.target.value }))} style={{ ...inputStyle, width: 70, minHeight: 32, padding: "4px 8px" }} />
-                <button type="button" onClick={() => hit(c, -1)} style={{ ...dangerBtn, minHeight: 32 }}>Dano</button>
-                <button type="button" onClick={() => hit(c, 1)} style={{ ...pillBtn, minHeight: 32, color: CP.success }}>Cura</button>
-              </div>
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-                <label style={{ display: "flex", gap: 4, alignItems: "center", fontSize: "0.7rem", color: "var(--text-muted)" }}>
-                  REF
-                  <input type="number" value={refs[c.id] ?? 0} onChange={(e) => setRefs((r) => ({ ...r, [c.id]: parseInt(e.target.value) || 0 }))} style={{ ...inputStyle, width: 56, minHeight: 28, padding: "2px 6px" }} />
-                </label>
-                <button type="button" onClick={() => reroll(c)} style={pillBtn}>Rolar iniciativa</button>
-                {c.conditions.map((t) => (
-                  <span key={t} style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "2px 4px 2px 8px", background: "rgba(239,107,107,0.1)", border: "1px solid rgba(239,107,107,0.3)", borderRadius: "var(--radius-full)", fontSize: "0.72rem", color: "#f4a3a3" }}>
-                    {t}
-                    <button type="button" onClick={() => api.editChild("combatants", c.id, { conditions: c.conditions.filter((x) => x !== t) })} aria-label={`Remover ${t}`} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", minWidth: 24, minHeight: 24 }}>×</button>
-                  </span>
-                ))}
-                <input aria-label={`Condição de ${c.name}`} value={cond[c.id] ?? ""} placeholder="+ condição" onChange={(e) => setCond((m) => ({ ...m, [c.id]: e.target.value }))} onKeyDown={(e) => { if (e.key === "Enter") addCondition(c); }} style={{ ...inputStyle, width: 120, minHeight: 28, padding: "2px 8px" }} />
-                <button type="button" onClick={() => api.removeChild("combatants", c.id)} aria-label={`Remover ${c.name}`} style={{ ...dangerBtn, marginLeft: "auto" }}>Remover</button>
-              </div>
+        <Panel title="Entrar na cena" eyebrow="Novo combatente" tone="glow">
+          <form className="k-stack" onSubmit={(e) => { e.preventDefault(); add(); }}>
+            <Field label="Nome" htmlFor={`${uid}-n`}>
+              <Input id={`${uid}-n`} value={name} maxLength={60} placeholder="Ex: Capanga da gangue" onChange={(e) => setName(e.target.value)} />
+            </Field>
+            <div className="cpm-form2">
+              <Field label="REF" htmlFor={`${uid}-r`}><Input id={`${uid}-r`} numeric type="number" value={ref} onChange={(e) => setRef(parseInt(e.target.value) || 0)} /></Field>
+              <Field label="HP" htmlFor={`${uid}-h`}><Input id={`${uid}-h`} numeric type="number" min={1} value={hp} onChange={(e) => setHp(parseInt(e.target.value) || 1)} /></Field>
+              <Field label="PA cabeça" htmlFor={`${uid}-ph`}><Input id={`${uid}-ph`} numeric type="number" min={0} value={spHead} onChange={(e) => setSpHead(parseInt(e.target.value) || 0)} /></Field>
+              <Field label="PA corpo" htmlFor={`${uid}-pb`}><Input id={`${uid}-pb`} numeric type="number" min={0} value={spBody} onChange={(e) => setSpBody(parseInt(e.target.value) || 0)} /></Field>
             </div>
-          );
-        })}
+            <label className="cpm-check"><input type="checkbox" checked={isPlayer} onChange={(e) => setIsPlayer(e.target.checked)} /> É um personagem de jogador</label>
+            <Button type="submit" variant="primary" block icon={<UserPlus />} disabled={!name.trim()}>Adicionar à cena</Button>
+          </form>
+          {npcs.length > 0 && (
+            <div className="k-stack" style={{ marginTop: "var(--sp-4)" }}>
+              <hr className="k-divider" />
+              <Field label="Ou traga um NPC da mesa" htmlFor={`${uid}-np`}>
+                <Select id={`${uid}-np`} value={npcPick} onChange={(e) => setNpcPick(e.target.value)}>
+                  <option value="">Escolher NPC…</option>
+                  {npcs.map((n) => <option key={n.id} value={n.id}>{n.name}</option>)}
+                </Select>
+              </Field>
+              <Button icon={<UserPlus />} disabled={!npcPick} onClick={addNpc}>Trazer NPC</Button>
+            </div>
+          )}
+        </Panel>
       </div>
     </div>
   );

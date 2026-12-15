@@ -1,56 +1,41 @@
 "use client";
 
-import { CreationChoice } from "@/components/dashboard/CreationChoice";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import { ArrowRight, FileDown, PencilRuler, Sparkles } from "lucide-react";
+import { Page, PageHead } from "@/components/kit";
+import { ImportJsonForm } from "@/components/dashboard/ImportJsonForm";
 import { CharacterWizard } from "./CharacterWizard";
 import { AutoGenerateForm } from "./AutoGenerateForm";
-import { ImportJsonForm } from "@/components/dashboard/ImportJsonForm";
+import "./ordem-forge.css";
 
+type Mode = "choice" | "manual" | "auto" | "import";
 
-const MODES = [
+const ROUTES: { id: Exclude<Mode, "choice">; icon: ReactNode; title: string; text: string; cta: string }[] = [
   {
-    id: "manual" as const,
-    label: "Deixe-me Criar",
-    subtitle: "Passo a Passo",
-    desc: "Monte seu agente do zero, etapa por etapa: atributos, origem, classe, perícias, equipamento e conceito.",
-    cta: "Começar do Zero",
-    icon: (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 20h9"/>
-        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/>
-      </svg>
-    ),
+    id: "manual",
+    icon: <PencilRuler />,
+    title: "Forjar à mão",
+    text: "Você decide tudo, etapa por etapa: atributos, origem, classe, perícias, equipamento e conceito. O caminho certo para um agente com a sua cara.",
+    cta: "Abrir a bancada",
   },
   {
-    id: "auto" as const,
-    label: "Crie Para Mim",
-    subtitle: "Geração Automática",
-    desc: "Escolha o NEX (Nível de Exposição Paranormal) e, se quiser, o nome e a classe. Montamos um agente completo, pronto para jogar, seguindo as regras de Ordem Paranormal.",
-    cta: "Gerar Automaticamente",
-    icon: (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M5 3v4"/><path d="M3 5h4"/>
-        <path d="M19 17v4"/><path d="M17 19h4"/>
-        <path d="m13 3 2.5 6.5L22 12l-6.5 2.5L13 21l-2.5-6.5L4 12l6.5-2.5L13 3Z"/>
-      </svg>
-    ),
+    id: "auto",
+    icon: <Sparkles />,
+    title: "Sortear um agente",
+    text: "Escolha o NEX e, se quiser, o nome e a classe. O resto é montado pelas regras do livro, e o agente chega pronto para a mesa.",
+    cta: "Sortear agora",
   },
   {
-    id: "import" as const,
-    label: "Importar Ficha",
-    subtitle: "Trazer Ficha Salva",
-    desc: "Já exportou uma ficha de Ordem Paranormal daqui? Escolha o arquivo .json que você salvou e o agente volta completo.",
-    cta: "Escolher Arquivo",
-    icon: (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/>
-      </svg>
-    ),
+    id: "import",
+    icon: <FileDown />,
+    title: "Trazer uma ficha",
+    text: "Já baixou uma ficha de Ordem Paranormal daqui? Envie o arquivo .json e o agente volta inteiro, do jeito que estava.",
+    cta: "Enviar arquivo",
   },
 ];
 
 export function NewCharacterEntry() {
-  const [mode, setMode] = useState<"choice" | "manual" | "auto" | "import">("choice");
+  const [mode, setMode] = useState<Mode>("choice");
 
   if (mode === "manual") return <CharacterWizard />;
   if (mode === "auto") return <AutoGenerateForm onBack={() => setMode("choice")} />;
@@ -67,12 +52,28 @@ export function NewCharacterEntry() {
     );
 
   return (
-    <CreationChoice
-      system="ordem"
-      eyebrow="Ordem Paranormal"
-      title={<>Como você quer <span className="cr-hl">criar</span> seu agente?</>}
-      modes={MODES}
-      onPick={setMode}
-    />
+    <Page>
+      <PageHead
+        eyebrow="Forja · Ordem Paranormal"
+        title={<>Como nasce o seu <span className="k-hl">agente</span>?</>}
+        lead="Três portas para o mesmo destino: uma ficha pronta para investigar o que a realidade esconde. Escolha a sua."
+      />
+      <div className="of-modes k-stagger">
+        {ROUTES.map((r, i) => (
+          <button
+            key={r.id}
+            type="button"
+            className="k-panel k-panel--pad k-panel--link of-mode"
+            style={{ "--i": i } as React.CSSProperties}
+            onClick={() => setMode(r.id)}
+          >
+            <span className="of-mode__icon" aria-hidden>{r.icon}</span>
+            <span className="k-h2">{r.title}</span>
+            <span className="k-text">{r.text}</span>
+            <span className="of-mode__cta">{r.cta}<ArrowRight aria-hidden /></span>
+          </button>
+        ))}
+      </div>
+    </Page>
   );
 }

@@ -5,6 +5,9 @@
 
 import Link from "next/link";
 
+/** Alvo de toque mínimo (WCAG 2.5.8) para os links miúdos do rodapé. */
+const TOQUE = { display: "inline-block", lineHeight: "24px" } as const;
+
 /**
  * Chaosium — Fan Material Policy, item 1.1 dos requisitos (revisão de
  * 13/10/2023): https://www.chaosium.com/fan-material-policy
@@ -84,7 +87,7 @@ function FanFooter({ notice, anchor, compact }: { notice: string; anchor: string
     >
       <p>{notice}</p>
       <p lang="pt-BR" style={{ marginTop: compact ? 2 : 6 }}>
-        Conteúdo de fã, gratuito e não oficial. <Link href={`/licencas#${anchor}`}>Licenças</Link>
+        Conteúdo de fã, gratuito e não oficial. <Link href={`/licencas#${anchor}`} style={TOQUE}>Licenças</Link>
       </p>
     </footer>
   );
@@ -111,7 +114,7 @@ export function OrdemLicenseFooter({ compact }: { compact?: boolean }) {
       }}
     >
       <p>
-        {ORDEM_PT} <a href={ORDEM_URL}>Ver a licença</a> · <Link href="/licencas#ordem-paranormal">Licenças</Link>
+        {ORDEM_PT} <a href={ORDEM_URL} style={TOQUE}>Ver a licença</a> · <Link href="/licencas#ordem-paranormal" style={TOQUE}>Licenças</Link>
       </p>
     </footer>
   );

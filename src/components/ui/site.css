@@ -1,56 +1,60 @@
-/* Barra superior e rodapé das páginas públicas que não são a landing. */
-.pubbar {
-  position: sticky; top: 0; z-index: 50;
-  border-bottom: 1px solid transparent;
-  background: transparent;
-  transition: background 0.3s, border-color 0.3s, backdrop-filter 0.3s;
-}
-.pubbar[data-scrolled] {
-  border-bottom-color: var(--border);
-  background: var(--glass-strong);
-  backdrop-filter: blur(var(--glass-blur)) saturate(150%);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(150%);
-  box-shadow: 0 10px 30px -18px rgba(4, 2, 16, 0.8);
-}
-/* O selo gira um pouco e acende ao passar o mouse na marca. */
-.brandmark { transition: transform var(--dur-base) var(--ease-spring), filter var(--dur-base); }
-.brandlink:hover .brandmark, .brandlink:focus-visible .brandmark { transform: rotate(-12deg) scale(1.08); filter: brightness(1.15) saturate(1.2); }
-/* Cena 3D do guia: atrás do conteúdo, sem capturar o mouse. */
-.guide-scene {
-  position: fixed; inset: 0; z-index: 0; pointer-events: none;
-  /* Centro mais apagado: as peças vivem nas margens e não brigam com o texto. */
-  -webkit-mask-image: radial-gradient(ellipse 46% 70% at 50% 50%, rgba(0, 0, 0, 0.22), #000 100%);
-  mask-image: radial-gradient(ellipse 46% 70% at 50% 50%, rgba(0, 0, 0, 0.22), #000 100%);
-}
-.pubbar__in { max-width: 1160px; margin: 0 auto; padding: 0 var(--sp-6); height: 64px; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); }
-.pubbar__actions { display: flex; align-items: center; gap: var(--sp-2); }
+/* Peças compartilhadas das páginas sem login: marca, barra flutuante, rodapé.
+   O fundo animado global aparece por trás; nada aqui pinta página inteira. */
 
-.sitefoot { position: relative; z-index: 1; border-top: 1px solid var(--border); background: var(--glass-strong); backdrop-filter: blur(var(--glass-blur)); -webkit-backdrop-filter: blur(var(--glass-blur)); }
-/* Fio de luz arcano no topo do rodapé. */
-.sitefoot::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--grad-arcane); opacity: 0.55; }
-.sitefoot__in { max-width: 1160px; margin: 0 auto; padding: var(--sp-12) var(--sp-6) var(--sp-8); }
-.sitefoot__grid { display: grid; grid-template-columns: 2fr 1.2fr 1fr; gap: var(--sp-12); }
-.sitefoot__blurb { margin-top: var(--sp-4); max-width: 360px; font-size: var(--fs-14); line-height: var(--lh-body); color: var(--text-muted); }
-.sitefoot__title { font-size: var(--fs-12); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cyan); margin-bottom: var(--sp-4); }
-.sitefoot__list { list-style: none; display: flex; flex-direction: column; gap: var(--sp-2); }
-.sitefoot__list a { display: inline-block; min-height: 24px; font-size: var(--fs-14); color: var(--text-muted); text-decoration: none; transition: color var(--dur-fast); }
-.sitefoot__list a { transition: color var(--dur-fast), transform var(--dur-base) var(--ease-out); }
-.sitefoot__list a:hover { color: var(--accent-light); transform: translateX(3px); }
-.sitefoot__bottom { margin-top: var(--sp-12); padding-top: var(--sp-6); border-top: 1px solid var(--border); font-size: var(--fs-13); color: var(--text-subtle); display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--sp-2); }
-.sitefoot__bottom a { color: var(--text-muted); text-decoration: underline; text-underline-offset: 2px; transition: color var(--dur-fast); }
-.sitefoot__bottom a:hover { color: var(--text); }
-
-/* Herói do guia de sistema: texto + arte lado a lado. */
-.syshero { max-width: 1060px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--sp-12); align-items: center; }
-.syshero__text { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-4); }
-.syshero__art { position: relative; width: 100%; max-width: 400px; aspect-ratio: 1 / 1; justify-self: center; border-radius: var(--r-xl); overflow: hidden; border: 1px solid var(--border-accent); animation: syshero-float 7s ease-in-out infinite; }
-@keyframes syshero-float { 50% { transform: translateY(-8px); } }
-@media (max-width: 900px) {
-  .syshero { grid-template-columns: minmax(0, 1fr); gap: var(--sp-8); }
-  .syshero__art { max-width: 280px; order: -1; }
+/* ── Marca ──────────────────────────────────────────────────────────────── */
+.brandmark {
+  --bm: 34px;
+  position: relative; flex-shrink: 0; width: var(--bm); height: var(--bm);
+  display: inline-grid; place-items: center; border-radius: 30%;
+  color: var(--accent-light); background: #0b0620;
+  box-shadow: 0 0 18px -4px rgba(179, 136, 255, 0.6);
+  transition: transform var(--dur-base) var(--ease-spring), box-shadow var(--dur-base);
 }
-
-@media (max-width: 720px) {
-  .sitefoot__grid { grid-template-columns: 1fr 1fr; gap: var(--sp-8); }
-  .sitefoot__brand { grid-column: 1 / -1; }
+/* Borda em gradiente por máscara: o selo continua escuro por dentro. */
+.brandmark::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; background: var(--grad-arcane);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
 }
+.brandmark svg { width: 62%; height: 62%; }
+.brandlink { display: inline-flex; align-items: center; gap: 10px; min-height: 24px; flex-shrink: 0; text-decoration: none; }
+.brandlink__word { font-family: var(--font-title), sans-serif; font-size: var(--fs-16); font-weight: 600; letter-spacing: 0.02em; color: var(--text); }
+.brandlink__word b { font-weight: 800; }
+.brandlink:hover .brandmark, .brandlink:focus-visible .brandmark { transform: rotate(-12deg) scale(1.08); box-shadow: 0 0 26px -2px rgba(255, 79, 163, 0.65); }
+
+/* ── Barra flutuante ────────────────────────────────────────────────────── */
+.pb { position: sticky; top: 0; z-index: 50; padding: var(--sp-3) var(--sp-4) 0; pointer-events: none; }
+.pb__pill {
+  pointer-events: auto; max-width: 1120px; margin: 0 auto; min-height: 56px; padding: 0 var(--sp-3) 0 var(--sp-4);
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4);
+  border-radius: var(--radius-full); border: 1px solid transparent;
+  transition: background var(--dur-base), border-color var(--dur-base), box-shadow var(--dur-base), backdrop-filter var(--dur-base);
+}
+.pb[data-scrolled] .pb__pill {
+  background: var(--glass-strong); border-color: var(--border-hover);
+  backdrop-filter: blur(var(--glass-blur)) saturate(150%); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(150%);
+  box-shadow: 0 14px 40px -16px rgba(4, 2, 16, 0.9);
+}
+.pb__links { display: flex; gap: 2px; flex: 1; justify-content: center; }
+.pb__links a { padding: 8px 14px; border-radius: var(--radius-full); font-size: var(--fs-13); font-weight: 700; color: var(--text-muted); text-decoration: none; transition: color var(--dur-fast), background var(--dur-fast); }
+.pb__links a:hover { color: var(--text); background: rgba(255, 255, 255, 0.06); }
+.pb__actions { display: flex; align-items: center; gap: var(--sp-2); flex-shrink: 0; }
+@media (max-width: 860px) { .pb__links { display: none; } }
+@media (max-width: 480px) { .pb__actions .k-btn--ghost { display: none; } .pb__pill { padding-left: var(--sp-3); } }
+
+/* ── Rodapé ─────────────────────────────────────────────────────────────── */
+.sf { position: relative; z-index: 1; margin-top: var(--sp-18); border-top: 1px solid var(--border); background: var(--glass-strong); backdrop-filter: blur(var(--glass-blur)); -webkit-backdrop-filter: blur(var(--glass-blur)); }
+.sf::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--grad-arcane); opacity: 0.55; }
+.sf__in { max-width: 1120px; margin: 0 auto; padding: var(--sp-12) var(--sp-6) var(--sp-8); display: flex; flex-direction: column; gap: var(--sp-8); }
+.sf__top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-8); flex-wrap: wrap; }
+.sf__brand { display: flex; flex-direction: column; gap: var(--sp-3); max-width: 380px; }
+.sf__brand p { font-size: var(--fs-14); line-height: var(--lh-body); color: var(--text-muted); }
+.sf__cta { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
+.sf__cta a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 var(--sp-4); border-radius: var(--radius-full); border: 1px solid var(--border-hover); font-size: var(--fs-13); font-weight: 700; color: var(--text); text-decoration: none; transition: border-color var(--dur-fast), background var(--dur-fast); }
+.sf__cta a:hover { border-color: var(--border-accent); background: var(--accent-dim); }
+.sf__systems { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.sf__label { margin-right: var(--sp-2); font-size: var(--fs-12); font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--cyan); }
+.sf__systems a { display: inline-flex; align-items: center; min-height: 32px; padding: 0 var(--sp-3); border-radius: var(--radius-full); background: rgba(255, 255, 255, 0.04); font-size: var(--fs-13); color: var(--text-muted); text-decoration: none; transition: color var(--dur-fast), background var(--dur-fast); }
+.sf__systems a:hover { color: var(--text); background: var(--accent-dim); }
+.sf__bottom { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--sp-2); padding-top: var(--sp-6); border-top: 1px solid var(--border); font-size: var(--fs-13); color: var(--text-subtle); }
+.sf__bottom a { color: var(--text-muted); text-decoration: underline; text-underline-offset: 3px; }
+.sf__bottom a:hover { color: var(--text); }

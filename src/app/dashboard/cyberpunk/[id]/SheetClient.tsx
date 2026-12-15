@@ -1,20 +1,24 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { DashboardNav } from "@/components/dashboard/DashboardNav";
+import {
+  Backpack, Cpu, Fingerprint, LayoutDashboard, ListChecks, NotebookPen, SlidersHorizontal, Swords, Terminal, TrendingUp,
+} from "lucide-react";
 import { ExportJsonButton } from "@/components/dashboard/ExportJsonButton";
+import { ShareSheetButton } from "@/components/party/ShareSheetButton";
+import { useSheetAccess } from "@/components/party/SheetAccess";
+import { Button, Monogram, Page, Workspace, type TabItem } from "@/components/kit";
 import { RollToast, type DiceFxRoll } from "@/components/three/DiceRollFx";
 import { PLAY_THEME } from "@/components/play/theme";
-import { SheetHeader, SheetProgressBtn, type SheetTab } from "@/components/sheet/SheetHeader";
 import type { DiceResult } from "@/components/play/DicePanel";
 import { getRole } from "@/lib/cyberpunk/data";
 import { rollCheck, beatsDv } from "@/lib/cyberpunk/rules";
 import { rollWeaponDamage } from "@/lib/cyberpunk/weapons";
 import { parseJsonField } from "@/lib/characterTransfer";
-import "../cyberpunk-responsive.css";
-import { CP } from "../ui";
+import "./sheet.css";
 import type { RollEntry, RollOpts, SheetState, TabProps } from "./sheetModel";
 import { ImproveModal } from "./ImproveModal";
+import { VitalsBand } from "./VitalsBand";
 import { FichaTab } from "./tabs/FichaTab";
 import { SkillsTab } from "./tabs/SkillsTab";
 import { CombatTab } from "./tabs/CombatTab";
@@ -33,16 +37,16 @@ interface Props {
   };
 }
 
-const BASE_TABS: SheetTab[] = [
-  { id: "ficha", label: "Ficha" },
-  { id: "pericias", label: "Perícias" },
-  { id: "combate", label: "Combate" },
-  { id: "cyberware", label: "Cyberware" },
-  { id: "netrunning", label: "Netrunning" },
-  { id: "equipamento", label: "Equipamento" },
-  { id: "lifepath", label: "Lifepath" },
-  { id: "notas", label: "Notas" },
-  { id: "editar", label: "Editar" },
+const BASE_TABS: TabItem<string>[] = [
+  { id: "ficha", label: "Painel", icon: <LayoutDashboard /> },
+  { id: "pericias", label: "Perícias", icon: <ListChecks /> },
+  { id: "combate", label: "Combate", icon: <Swords /> },
+  { id: "cyberware", label: "Ciberware", icon: <Cpu /> },
+  { id: "netrunning", label: "Netrunning", icon: <Terminal /> },
+  { id: "equipamento", label: "Mochila", icon: <Backpack /> },
+  { id: "lifepath", label: "Passado", icon: <Fingerprint /> },
+  { id: "notas", label: "Diário", icon: <NotebookPen /> },
+  { id: "editar", label: "Ajustes", icon: <SlidersHorizontal /> },
 ];
 
 function initialState(c: Props["character"]): SheetState {
@@ -76,6 +80,7 @@ export function SheetClient({ character }: Props) {
   const [log, setLog] = useState<RollEntry[]>([]);
   const [fx, setFx] = useState<DiceFxRoll | null>(null);
   const [save, setSave] = useState<{ state: "idle" | "saving" | "saved" | "error"; msg?: string }>({ state: "idle" });
+  const editor = useSheetAccess()?.editor;
   const logId = useRef(0);
   // Fila: as gravações saem em ordem. Duas requisições em paralelo podem
   // chegar invertidas, e a última a chegar venceria com o valor antigo.
@@ -93,11 +98,11 @@ export function SheetClient({ character }: Props) {
         });
         if (!res.ok) {
           const j = await res.json().catch(() => ({}));
-          throw new Error(j.error ?? "Não foi possível salvar.");
+          throw new Error(j.error ?? "Não deu para salvar. Confira a conexão e tente de novo.");
         }
         setSave({ state: "saved" });
       } catch (e) {
-        setSave({ state: "error", msg: e instanceof Error ? e.message : "Não foi possível salvar." });
+        setSave({ state: "error", msg: e instanceof Error ? e.message : "Não deu para salvar. Confira a conexão e tente de novo." });
       }
     });
   }, [character.id]);
@@ -181,65 +186,53 @@ export function SheetClient({ character }: Props) {
   const last = log[0];
 
   return (
-    <div style={{ minHeight: "100vh", background: "transparent" }}>
-      <DashboardNav
-        userName={character.user?.name ?? "Edgerunner"}
-        systemName="Cyberpunk RED"
-        systemHref="/dashboard/cyberpunk/jogador"
-        backLabel="Edgerunners"
-        accentColor={CP.accent}
-        shareCharacterId={character.id}
-      />
-
-      <div className="no-print" style={{ maxWidth: 1100, margin: "0 auto", padding: "14px 24px 0" }}>
-        <SheetHeader
-          system="cyberpunk"
-          portraitUrl={sh.portraitUrl}
-          initials={sh.name.split(" ").slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join("") || "CP"}
-          name={sh.name}
-          subtitle={`${role?.name ?? sh.role} · Grau ${sh.roleRank} · ${role?.abilityName ?? ""}`}
-          mode={activeTab}
-          onMode={setTab}
-          tabs={tabs}
-          progression={activeTab === "ficha" || activeTab === "pericias" ? (
-            <SheetProgressBtn onClick={() => setImproving(true)}>Evoluir</SheetProgressBtn>
-          ) : undefined}
-          status={
-            <span role="status" style={{ fontSize: "0.74rem", color: save.state === "error" ? CP.danger : "var(--accent-light)" }}>
-              {save.state === "saving" ? "Salvando…" : save.state === "saved" ? "Salvo" : save.state === "error" ? save.msg : ""}
+    <Page width="wide">
+      <div className="no-print k-stack" style={{ "--k-gap": "var(--sp-4)" } as React.CSSProperties}>
+        <header className="cpx-head">
+          <Monogram name={sh.name} src={sh.portraitUrl} size={64} />
+          <div className="cpx-head__id">
+            <span className="k-eyebrow">{role?.name ?? sh.role} · Grau {sh.roleRank}</span>
+            <h1 className="cpx-head__name">{sh.name}</h1>
+            <span className="cpx-save" role="status" data-err={save.state === "error" ? "true" : undefined}>
+              {save.state === "saving" ? "Salvando…" : save.state === "saved" ? "Tudo salvo" : save.state === "error" ? save.msg : role?.abilityName}
             </span>
-          }
-          actions={<ExportJsonButton exportUrl={`/api/cyberpunk/characters/${character.id}/export`} characterName={sh.name} systemSlug="cyberpunk" />}
-        />
+          </div>
+          <div className="cpx-head__actions">
+            <Button variant="primary" icon={<TrendingUp />} onClick={() => setImproving(true)}>Evoluir</Button>
+            {!editor && <ShareSheetButton characterId={character.id} />}
+            <ExportJsonButton exportUrl={`/api/cyberpunk/characters/${character.id}/export`} characterName={sh.name} systemSlug="cyberpunk" />
+          </div>
+        </header>
+
+        <VitalsBand sh={sh} patch={patch} push={push} />
 
         {last && (
-          <div
-            aria-label="Última rolagem"
-            style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", padding: "8px 14px", marginBottom: 4, background: CP.accentDim, border: `1px solid ${CP.accentBord}`, borderRadius: "var(--radius-lg)", fontSize: "0.8rem" }}
-          >
-            <span style={{ color: "var(--text-muted)", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}>{last.label}</span>
-            <b style={{ fontFamily: "var(--font-title), serif", fontSize: "1.2rem", color: last.tone === "fumble" ? CP.danger : CP.accentLight }}>{last.total}</b>
-            {last.badge && <span style={{ fontSize: "0.7rem", fontWeight: 700, color: last.tone === "fail" || last.tone === "fumble" ? CP.danger : CP.success }}>{last.badge}</span>}
-            {last.detail && <span style={{ fontSize: "0.72rem", color: "var(--text-subtle)" }}>{last.detail}</span>}
+          <div className="cpx-last" aria-label="Última rolagem">
+            <span className="k-text">{last.label}</span>
+            <b className="cpx-last__total" data-tone={last.tone}>{last.total}</b>
+            {last.badge && <b className="k-small" style={{ color: last.tone === "fail" || last.tone === "fumble" ? "var(--danger)" : "var(--green)" }}>{last.badge}</b>}
+            {last.detail && <span className="k-small">{last.detail}</span>}
           </div>
         )}
       </div>
 
-      <main id="conteudo" style={{ maxWidth: 1100, margin: "0 auto", padding: "18px 24px 80px", display: "flex", flexDirection: "column", gap: 24 }}>
-        {activeTab === "ficha" && <FichaTab {...tabProps} log={log} onClearLog={() => setLog([])} onDice={onDice} />}
-        {activeTab === "pericias" && <SkillsTab {...tabProps} />}
-        {activeTab === "combate" && <CombatTab {...tabProps} characterId={character.id} customItems={character.customItems} />}
-        {activeTab === "cyberware" && <CyberwareTab {...tabProps} />}
-        {activeTab === "netrunning" && isNetrunner && <NetrunningTab {...tabProps} />}
-        {activeTab === "equipamento" && <GearTab {...tabProps} />}
-        {activeTab === "lifepath" && <LifepathTab {...tabProps} />}
-        {activeTab === "notas" && <NotesTab {...tabProps} />}
-        {activeTab === "editar" && <EditTab {...tabProps} />}
+      <main id="conteudo">
+        <Workspace items={tabs} value={activeTab} onChange={setTab} label="Seções da ficha">
+          {activeTab === "ficha" && <FichaTab {...tabProps} log={log} onClearLog={() => setLog([])} onDice={onDice} />}
+          {activeTab === "pericias" && <SkillsTab {...tabProps} />}
+          {activeTab === "combate" && <CombatTab {...tabProps} characterId={character.id} customItems={character.customItems} />}
+          {activeTab === "cyberware" && <CyberwareTab {...tabProps} />}
+          {activeTab === "netrunning" && isNetrunner && <NetrunningTab {...tabProps} />}
+          {activeTab === "equipamento" && <GearTab {...tabProps} />}
+          {activeTab === "lifepath" && <LifepathTab {...tabProps} />}
+          {activeTab === "notas" && <NotesTab {...tabProps} />}
+          {activeTab === "editar" && <EditTab {...tabProps} />}
+        </Workspace>
       </main>
 
       {improving && <ImproveModal sh={sh} patch={patch} onClose={() => setImproving(false)} />}
 
       <RollToast roll={fx} color={PLAY_THEME.cyberpunk.accent} edgeColor={PLAY_THEME.cyberpunk.accentLight} emissive={PLAY_THEME.cyberpunk.dieEmissive} />
-    </div>
+    </Page>
   );
 }

@@ -4,13 +4,10 @@ import { useState, Suspense } from "react";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
-import Carregando from "@/components/ui/Carregando";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { authError } from "@/components/auth/errors";
 import { VerifyEmail } from "@/components/auth/VerifyEmail";
-import { Button } from "@/components/ui/Button";
-import { Icon } from "@/components/ui/Icon";
-import { TextField } from "@/components/ui/TextField";
+import { Button, Field, Input, Note, Skeleton } from "@/components/kit";
 
 function LoginForm() {
   const router = useRouter();
@@ -60,34 +57,37 @@ function LoginForm() {
 
   return (
     <AuthShell
-      title="Bem-vindo de volta"
-      subtitle="Entre para acessar suas fichas."
-      footer={<>Não tem uma conta? <Link href="/register">Criar conta grátis</Link></>}
+      mode="login"
+      title="Sua mesa está esperando"
+      subtitle="Entre para abrir suas fichas e continuar de onde parou."
+      footer={<>Primeira vez por aqui? <Link href="/register">Crie sua conta grátis</Link></>}
     >
-      <form onSubmit={handleSubmit} className="auth__form">
-        {error && (
-          <div role="alert" className="ui-alert"><Icon name="alert" size={16} />{error}</div>
-        )}
-        <TextField
-          label="Email"
-          type="email"
-          placeholder="seu@email.com"
-          value={form.email}
-          onChange={set("email")}
-          autoComplete="email"
-          required
-        />
-        <TextField
-          label="Senha"
-          type="password"
-          placeholder="Sua senha"
-          value={form.password}
-          onChange={set("password")}
-          autoComplete="current-password"
-          required
-        />
-        <Button type="submit" size="lg" block loading={loading}>
-          {loading ? "Entrando…" : "Entrar"}
+      <form onSubmit={handleSubmit} className="au__form">
+        {error && <Note tone="bad">{error}</Note>}
+        <Field label="E-mail" htmlFor="login-email">
+          <Input
+            id="login-email"
+            type="email"
+            placeholder="voce@exemplo.com"
+            value={form.email}
+            onChange={set("email")}
+            autoComplete="email"
+            required
+          />
+        </Field>
+        <Field label="Senha" htmlFor="login-senha">
+          <Input
+            id="login-senha"
+            type="password"
+            placeholder="Sua senha"
+            value={form.password}
+            onChange={set("password")}
+            autoComplete="current-password"
+            required
+          />
+        </Field>
+        <Button type="submit" variant="brand" size="lg" block disabled={loading}>
+          {loading ? "Abrindo a porta…" : "Entrar"}
         </Button>
       </form>
     </AuthShell>
@@ -100,8 +100,8 @@ export default function LoginPage() {
       fallback={
         // Sem fallback, o HTML servido não tem landmark nenhum e o "Pular para
         // o conteúdo" aponta para o vazio até a hidratação.
-        <main id="conteudo" style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <Carregando />
+        <main id="conteudo" className="au" aria-busy="true">
+          <div className="au__stage"><Skeleton h={360} style={{ borderRadius: 24 }} /></div>
         </main>
       }
     >

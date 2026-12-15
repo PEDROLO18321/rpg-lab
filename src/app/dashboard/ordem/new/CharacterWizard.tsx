@@ -1,9 +1,10 @@
 "use client";
 
-import { WizardShell } from "@/components/creation/WizardShell";
 import { useState, useMemo, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import "../ordem-responsive.css";
+import { ArrowLeft, ArrowRight, Check, Loader2, Swords } from "lucide-react";
+import { Page, PageHead, Button, Note } from "@/components/kit";
+import "./ordem-forge.css";
 import {
   attrsValid, computeSkillPlan, buildTrainedSkills,
   type OrdemWizardData,
@@ -22,13 +23,13 @@ import { StepReview }      from "./steps/StepReview";
 type StepDef = { id: string; label: string };
 
 const STEPS_BASE: StepDef[] = [
-  { id: "attrs",      label: "Atributos"    },
-  { id: "origin",     label: "Origem"       },
-  { id: "class",      label: "Classe"       },
-  { id: "skills",     label: "Perícias"     },
-  { id: "equipment",  label: "Equipamento"  },
-  { id: "background", label: "Conceito"     },
-  { id: "review",     label: "Revisão"      },
+  { id: "attrs",      label: "Identidade"  },
+  { id: "origin",     label: "Origem"      },
+  { id: "class",      label: "Classe"      },
+  { id: "skills",     label: "Perícias"    },
+  { id: "equipment",  label: "Equipamento" },
+  { id: "background", label: "Conceito"    },
+  { id: "review",     label: "Resumo"      },
 ];
 
 const STEP_RITUAIS: StepDef = { id: "rituais", label: "Rituais" };
@@ -37,38 +38,37 @@ export type { OrdemWizardData };
 
 const EMPTY_ATTRS: OrdemWizardData["attrs"] = { agi: 1, for: 1, int: 1, pre: 1, vig: 1 };
 
-
 /**
  * O que ainda falta no passo (texto do rodapé) ou null quando dá para avançar.
- * É a regra de avanço: o botão Próximo só libera com null.
+ * É a regra de avanço: o botão Avançar só libera com null.
  */
 function missing(stepId: string, data: OrdemWizardData): string | null {
   if (stepId === "attrs") {
-    if (!data.name.trim()) return "o nome do agente";
-    if (!attrsValid(data.attrs)) return "distribuir os atributos";
+    if (!data.name.trim()) return "dar um nome ao agente";
+    if (!attrsValid(data.attrs)) return "gastar todos os pontos de atributo";
     return null;
   }
   if (stepId === "origin") {
     const o = ORIGIN_BY_ID[data.originId];
-    if (!o) return "escolher a origem";
-    if (o.chooseAny && data.originSkills.length !== o.chooseAny) return "escolher as perícias da origem";
+    if (!o) return "escolher uma origem";
+    if (o.chooseAny && data.originSkills.length !== o.chooseAny) return "marcar as perícias da origem";
     if (o.id === "cultista-arrependido" && !data.paranormalPowerId) return "escolher o poder paranormal";
     return null;
   }
   if (stepId === "class") {
-    if (!data.classId) return "escolher a classe";
+    if (!data.classId) return "escolher uma classe";
     const c = CLASS_BY_ID[data.classId];
     const ok = c.fixedSkills
       .filter((f) => f.includes("|"))
       .every((f) => !!data.fixedChoices[f]);
-    return ok ? null : "escolher as perícias da classe";
+    return ok ? null : "resolver as perícias da classe";
   }
   if (stepId === "rituais") {
     return data.startingRituals.length === 3 ? null : "escolher os 3 rituais";
   }
   if (stepId === "skills") {
-    if (!data.classId) return "escolher a classe";
-    return data.trainedSkills.length === computeSkillPlan(data).need ? null : "escolher as perícias";
+    if (!data.classId) return "escolher uma classe";
+    return data.trainedSkills.length === computeSkillPlan(data).need ? null : "completar as perícias treinadas";
   }
   return null;
 }
@@ -98,7 +98,7 @@ export function CharacterWizard() {
     setData((prev) => ({ ...prev, ...partial }));
   }
 
-  // Dynamic steps: insert "Rituais" after "Classe" for ocultistas
+  // A etapa de rituais só existe para ocultistas, logo depois da classe.
   const steps = useMemo<StepDef[]>(() => {
     if (data.classId === "ocultista") {
       return [
@@ -110,7 +110,7 @@ export function CharacterWizard() {
     return STEPS_BASE;
   }, [data.classId]);
 
-  // Clamp step when steps array length changes (class change removes/adds rituais step)
+  // Trocar a classe adiciona/remove a etapa de rituais: o índice precisa caber na lista nova.
   const prevStepsLen = useRef(steps.length);
   useEffect(() => {
     if (steps.length !== prevStepsLen.current) {
@@ -163,41 +163,77 @@ export function CharacterWizard() {
       });
 
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error ?? "Não deu para salvar o agente agora. Confira sua conexão e tente de novo.");
+      if (!res.ok) throw new Error(json.error ?? "A ficha não foi salva. Veja sua conexão e tente de novo.");
       router.push(`/dashboard/ordem/${json.id}`);
     } catch (e) {
-      setSaveError(e instanceof Error ? e.message : "Não deu para salvar o agente agora. Confira sua conexão e tente de novo.");
+      setSaveError(e instanceof Error ? e.message : "A ficha não foi salva. Veja sua conexão e tente de novo.");
       setSaving(false);
     }
   }
 
+  const last = step === steps.length - 1;
+  const nextLabel = steps[step + 1]?.label;
 
   return (
-    <WizardShell
-      system="ordem"
-      title="Novo Agente"
-      steps={steps}
-      step={step}
-      onStep={setStep}
-      canAdvance={canAdvance}
-      pending={pending}
-      wide
-      onBack={back}
-      onNext={next}
-      finishLabel="Recrutar Agente"
-      savingLabel="Recrutando…"
-      saving={saving}
-      saveError={saveError}
-      onFinish={finish}
-    >
-      {currentId === "attrs"      && <StepAttrs      data={data} onChange={patch} />}
-      {currentId === "origin"     && <StepOrigin     data={data} onChange={patch} />}
-      {currentId === "class"      && <StepClass      data={data} onChange={patch} />}
-      {currentId === "rituais"    && <StepRituals    data={data} onChange={patch} />}
-      {currentId === "skills"     && <StepSkills     data={data} onChange={patch} />}
-      {currentId === "equipment"  && <StepEquipment  data={data} onChange={patch} />}
-      {currentId === "background" && <StepBackground data={data} onChange={patch} />}
-      {currentId === "review"     && <StepReview     data={data} onEdit={(id) => setStep(Math.max(0, steps.findIndex((s) => s.id === id)))} />}
-    </WizardShell>
+    <Page width="wide">
+      <PageHead
+        eyebrow="Forja · Ordem Paranormal"
+        title="Forjar um agente"
+        lead="Siga as etapas na ordem; as já visitadas ficam abertas para você voltar. A ficha só nasce no último passo."
+      />
+
+      <nav aria-label="Etapas da Forja">
+        <ol className="of-rail">
+          {steps.map((s, i) => {
+            const state = i < step ? "done" : i === step ? "current" : "todo";
+            return (
+              <li key={s.id} data-state={state}>
+                <button
+                  type="button"
+                  className="of-rail__btn"
+                  disabled={i > step}
+                  aria-current={i === step ? "step" : undefined}
+                  onClick={() => setStep(i)}
+                >
+                  <span className="of-rail__dot">{state === "done" ? <Check aria-hidden /> : i + 1}</span>
+                  <span className="of-rail__label">{s.label}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
+
+      <div key={step} className="of-stage">
+        {currentId === "attrs"      && <StepAttrs      data={data} onChange={patch} />}
+        {currentId === "origin"     && <StepOrigin     data={data} onChange={patch} />}
+        {currentId === "class"      && <StepClass      data={data} onChange={patch} />}
+        {currentId === "rituais"    && <StepRituals    data={data} onChange={patch} />}
+        {currentId === "skills"     && <StepSkills     data={data} onChange={patch} />}
+        {currentId === "equipment"  && <StepEquipment  data={data} onChange={patch} />}
+        {currentId === "background" && <StepBackground data={data} onChange={patch} />}
+        {currentId === "review"     && <StepReview     data={data} onEdit={(id) => setStep(Math.max(0, steps.findIndex((s) => s.id === id)))} />}
+      </div>
+
+      {saveError && <Note tone="bad">{saveError}</Note>}
+
+      <div className="k-dock of-dock">
+        <Button variant="secondary" icon={<ArrowLeft />} onClick={back} disabled={step === 0 || saving}>Etapa anterior</Button>
+        <span className="k-small of-dock__hint" aria-live="polite">
+          {last
+            ? "Tudo certo. Confira o resumo e crie a ficha."
+            : canAdvance
+              ? <>Próxima etapa: <b>{nextLabel}</b></>
+              : <>Para seguir, falta {pending}.</>}
+        </span>
+        {!last ? (
+          <Button variant="primary" iconEnd={<ArrowRight />} onClick={next} disabled={!canAdvance}>Avançar</Button>
+        ) : (
+          <Button variant="brand" icon={saving ? <Loader2 className="of-spin" /> : <Swords />} onClick={finish} disabled={saving}>
+            {saving ? "Criando a ficha…" : "Criar agente"}
+          </Button>
+        )}
+      </div>
+    </Page>
   );
 }

@@ -1,12 +1,12 @@
 "use client";
 
 import { useId, useState } from "react";
+import { CalendarDays } from "lucide-react";
+import { Badge, Button, Field, Input, Panel } from "@/components/kit";
 import type { TormentaApi } from "@/lib/tormenta/useTormentaCampaign";
+import { ToolHead } from "../../mesa-ui";
 
-const ACCENT = "var(--accent)";
-const ACCENT_LIGHT = "var(--accent-light)";
-const ACCENT_BORD = "var(--border-accent)";
-
+// O servidor guarda ISO em UTC; o campo datetime-local quer a hora do relógio de quem está vendo.
 function toLocalInput(iso: string | null): string {
   if (!iso) return "";
   const d = new Date(iso); const off = d.getTimezoneOffset();
@@ -21,36 +21,48 @@ export function CampaignAgenda({ api }: { api: TormentaApi }) {
   function clear() { setValue(""); api.patch({ nextSessionAt: null }); }
 
   const next = api.campaign.nextSessionAt ? new Date(api.campaign.nextSessionAt) : null;
-  const sessionsWithDate = api.campaign.sessions.filter((s) => s.sessionDate);
-
-  const card: React.CSSProperties = { background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-xl)", padding: "20px 22px" };
-  const lab: React.CSSProperties = { display: "block", fontSize: "0.68rem", fontWeight: 700, color: ACCENT_LIGHT, letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 6 };
+  const dated = api.campaign.sessions.filter((s) => s.sessionDate);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-      <h2 style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>Agenda da Campanha</h2>
+    <div className="mz-tool">
+      <ToolHead icon={<CalendarDays />} title="Agenda" lead="Marque quando a mesa volta a se reunir e consulte as datas das sessões já registradas." />
 
-      <div style={card}>
-        <label style={lab} htmlFor={dateId}>Próxima Sessão</label>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-          <input id={dateId} type="datetime-local" value={value} onChange={(e) => setValue(e.target.value)} style={{ padding: "9px 12px", background: "var(--surface-2)", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.86rem" }} />
-          <button onClick={save} style={{ padding: "9px 18px", background: `linear-gradient(135deg, ${ACCENT_LIGHT} 0%, ${ACCENT} 100%)`, color: "var(--on-accent)", border: "none", borderRadius: "var(--radius)", fontSize: "0.84rem", fontWeight: 700, cursor: "pointer" }}>Salvar</button>
-          {api.campaign.nextSessionAt && <button onClick={clear} style={{ padding: "9px 14px", background: "transparent", color: "var(--text-subtle)", border: "1px solid var(--border)", borderRadius: "var(--radius)", fontSize: "0.84rem", cursor: "pointer" }}>Limpar</button>}
-        </div>
-        {next && <p style={{ fontSize: "0.84rem", color: ACCENT_LIGHT, marginTop: 12 }}>{next.toLocaleString("pt-BR", { weekday: "long", day: "2-digit", month: "long", hour: "2-digit", minute: "2-digit" })}</p>}
+      <div className="k-split mz-split-sm">
+        <Panel title="Próxima sessão" tone="glow">
+          <form className="k-stack" onSubmit={(e) => { e.preventDefault(); save(); }}>
+            <Field label="Dia e hora" htmlFor={dateId}>
+              <Input id={dateId} type="datetime-local" value={value} onChange={(e) => setValue(e.target.value)} />
+            </Field>
+            <div className="k-row">
+              <Button type="submit" variant="primary">Marcar sessão</Button>
+              {api.campaign.nextSessionAt && <Button variant="ghost" onClick={clear}>Desmarcar</Button>}
+            </div>
+          </form>
+        </Panel>
+
+        <Panel title="Em breve">
+          {next ? (
+            <div className="k-stack">
+              <p className="k-h2 k-hl">{next.toLocaleString("pt-BR", { weekday: "long", day: "2-digit", month: "long" })}</p>
+              <p className="k-num mz-clock-time">{next.toLocaleString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</p>
+            </div>
+          ) : (
+            <p className="k-text">Nenhuma sessão marcada. Escolha um dia e uma hora ao lado.</p>
+          )}
+        </Panel>
       </div>
 
-      {sessionsWithDate.length > 0 && (
-        <div style={card}>
-          <h3 style={lab}>Datas Registradas</h3>
-          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-            {sessionsWithDate.map((s) => (
-              <div key={s.id} style={{ display: "flex", justifyContent: "space-between", fontSize: "0.84rem", color: "var(--text-muted)", padding: "5px 0", borderBottom: "1px solid var(--border)" }}>
-                <span style={{ color: "var(--text)" }}>Sessão {s.number}{s.name ? ` · ${s.name}` : ""}</span><span>{s.sessionDate}</span>
+      {dated.length > 0 && (
+        <Panel title="Sessões com data">
+          <div className="k-list">
+            {dated.map((s) => (
+              <div key={s.id} className="k-list__item">
+                <span>Sessão {s.number}{s.name ? ` · ${s.name}` : ""}</span>
+                <Badge>{s.sessionDate}</Badge>
               </div>
             ))}
           </div>
-        </div>
+        </Panel>
       )}
     </div>
   );

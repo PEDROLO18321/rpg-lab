@@ -1,0 +1,123 @@
+/* Salão, base do sistema, lista de personagens e assistentes de entrada.
+   Só o que o kit não cobre; prefixo `ds-`. Cor do sistema vem de --accent*. */
+
+/* Espaçamentos e larguras nomeados: o kit lê variáveis, aqui só as fixamos. */
+.ds-gap-lg { --k-gap: var(--sp-8); }
+.ds-gap-sm { --k-gap: var(--sp-2); }
+.ds-gap-xs { --k-gap: var(--sp-1); }
+.ds-min-250 { --k-min: 250px; }
+.ds-min-260 { --k-min: 260px; }
+.ds-min-280 { --k-min: 280px; }
+.ds-aside-340 { --k-aside: 340px; }
+.ds-aside-360 { --k-aside: 360px; }
+
+.ds-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 10px var(--accent-glow); }
+.ds-of { font-size: 0.8em; color: var(--text-subtle); font-weight: 600; }
+
+/* ── Cartão de personagem ──────────────────────────────────────────────── */
+.ds-tile {
+  position: relative; display: flex; flex-direction: column; gap: var(--sp-3); height: 100%; min-width: 0;
+  padding: var(--sp-4); border-radius: var(--r-lg);
+  background: var(--glass); border: 1px solid var(--border);
+  backdrop-filter: blur(var(--glass-blur)); -webkit-backdrop-filter: blur(var(--glass-blur));
+  transition: transform var(--dur-base) var(--ease-out), border-color var(--dur-base), box-shadow var(--dur-base);
+}
+.ds-tile:hover, .ds-tile:focus-within { transform: translateY(-3px); border-color: var(--border-accent); box-shadow: 0 20px 50px -26px var(--accent-glow); }
+.ds-tile__top { display: flex; align-items: center; gap: var(--sp-3); padding-right: 36px; min-width: 0; }
+.ds-tile__id { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ds-tile__name { font-family: var(--font-title), sans-serif; font-size: var(--fs-16); font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* Link esticado: o ::after cobre o cartão todo, então o clique em qualquer ponto
+   abre a ficha sem aninhar âncoras nem esconder o nome do leitor de tela. */
+.ds-tile__link { color: var(--text); text-decoration: none; }
+.ds-tile__link { display: inline-block; min-height: 24px; }
+.ds-tile__link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.ds-tile__link:focus-visible { outline: none; }
+.ds-tile__link:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ds-tile__line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-tile__vitals { display: flex; flex-direction: column; gap: var(--sp-3); margin-top: auto; }
+.ds-tile__menu { position: absolute; top: var(--sp-3); right: var(--sp-3); z-index: 2; }
+.ds-menu { position: absolute; top: calc(100% + 6px); right: 0; min-width: 190px; padding: var(--sp-1); border-radius: var(--r-md); background: var(--glass-strong); border: 1px solid var(--border-accent); box-shadow: var(--elev-3); display: flex; flex-direction: column; animation: k-pop 0.2s var(--ease-out) both; }
+.ds-menu__item { display: flex; align-items: center; gap: var(--sp-2); min-height: 40px; padding: 0 var(--sp-3); border: 0; border-radius: var(--r-sm); background: transparent; color: var(--text); font: inherit; font-size: var(--fs-14); font-weight: 600; text-align: left; text-decoration: none; cursor: pointer; }
+.ds-menu__item svg { width: 16px; height: 16px; flex-shrink: 0; color: var(--text-muted); }
+.ds-menu__item:hover:not(:disabled), .ds-menu__item:focus-visible { background: var(--accent-dim); outline: none; }
+.ds-menu__item:disabled { opacity: 0.5; cursor: wait; }
+.ds-menu__item--danger, .ds-menu__item--danger svg { color: var(--danger); }
+.ds-menu__item--danger:hover { background: var(--danger-dim); }
+
+/* Cartão "novo" ao fim da grade. */
+.ds-newtile {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-3); min-height: 160px; padding: var(--sp-6);
+  border-radius: var(--r-lg); border: 1px dashed var(--border-accent); background: rgba(8, 5, 23, 0.3);
+  color: var(--accent-light); font-weight: 700; text-align: center; text-decoration: none;
+  transition: background var(--dur-base), transform var(--dur-base) var(--ease-out), border-color var(--dur-base);
+}
+.ds-newtile:hover { background: var(--accent-dim); border-style: solid; transform: translateY(-3px); }
+.ds-newtile:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.ds-newtile__plus { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--accent-dim); }
+.ds-newtile__plus svg { width: 20px; height: 20px; }
+
+/* ── Busca e ordem ─────────────────────────────────────────────────────── */
+.ds-toolbar { display: flex; align-items: flex-end; gap: var(--sp-4); flex-wrap: wrap; }
+.ds-toolbar__search { flex: 1 1 260px; }
+.ds-toolbar__order { display: flex; flex-direction: column; gap: 6px; }
+
+/* ── Faixa do sistema (base) ───────────────────────────────────────────── */
+.ds-hero { position: relative; overflow: hidden; border-radius: var(--r-xl); border: 1px solid var(--border-accent); min-height: 260px; display: flex; align-items: flex-end; box-shadow: 0 30px 80px -40px var(--accent-glow); isolation: isolate; }
+.ds-hero__img { object-fit: cover; object-position: center 20%; z-index: -2; }
+.ds-hero__shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(8, 5, 23, 0.25) 0%, rgba(8, 5, 23, 0.9) 78%), linear-gradient(90deg, rgba(8, 5, 23, 0.7), transparent 70%); }
+.ds-hero__body { width: 100%; padding: var(--sp-8); }
+@media (max-width: 640px) { .ds-hero { min-height: 220px; } .ds-hero__body { padding: var(--sp-4); } }
+
+/* ── Portais do Salão ──────────────────────────────────────────────────── */
+.ds-portal { padding: 0; overflow: hidden; height: 100%; display: flex; flex-direction: column; }
+.ds-portal__art { position: relative; display: block; aspect-ratio: 16 / 8; overflow: hidden; }
+.ds-portal__img { object-fit: cover; object-position: center 25%; transition: transform 0.6s var(--ease-out); }
+.ds-portal:hover .ds-portal__img { transform: scale(1.06); }
+.ds-portal__art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, rgba(8, 5, 23, 0.85)); }
+.ds-portal__body { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-2); padding: var(--sp-4); flex: 1; }
+.ds-portal__meta { display: inline-flex; align-items: center; gap: var(--sp-2); }
+
+/* Atalho de criação. */
+.ds-quick { display: flex; align-items: center; gap: var(--sp-3); min-height: 48px; padding: var(--sp-2) var(--sp-3); border-radius: var(--r-md); border: 1px solid var(--border); background: rgba(8, 5, 23, 0.35); color: var(--text); text-decoration: none; transition: border-color var(--dur-fast), background var(--dur-fast), transform var(--dur-fast); }
+.ds-quick:hover { border-color: var(--border-accent); background: var(--accent-dim); transform: translateX(3px); }
+.ds-quick:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ds-quick__text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.ds-quick__text small { font-size: var(--fs-12); color: var(--text-subtle); }
+.ds-quick > svg { width: 16px; height: 16px; color: var(--accent-light); }
+
+/* Mesa / sessão em lista. */
+.ds-mesa { text-decoration: none; transition: background var(--dur-fast); }
+.ds-mesa:hover { background: var(--accent-dim); }
+.ds-mesa:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.ds-mesa__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+
+/* ── Barra de ações da ficha (DashboardNav enxuto) ─────────────────────── */
+
+/* ── Assistentes de entrada (CreationChoice, ImportJsonForm) ───────────── */
+.ds-entry { position: relative; isolation: isolate; }
+.ds-entry__art { position: absolute; inset: 0 0 auto 0; height: 340px; z-index: -1; overflow: hidden; pointer-events: none; opacity: 0.35; mask-image: linear-gradient(180deg, #000, transparent); -webkit-mask-image: linear-gradient(180deg, #000, transparent); }
+.ds-entry__art img { object-fit: cover; filter: blur(2px) saturate(1.2); }
+
+.ds-drop { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); padding: var(--sp-8) var(--sp-4); text-align: center; border-radius: var(--r-lg); border: 2px dashed var(--border-accent); background: rgba(8, 5, 23, 0.4); cursor: pointer; transition: background var(--dur-base), border-color var(--dur-base); }
+.ds-drop:hover, .ds-drop[data-drag="true"] { background: var(--accent-dim); border-color: var(--accent); }
+.ds-drop:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
+.ds-drop[data-state="ready"] { border-style: solid; border-color: var(--green); }
+.ds-drop[data-state="error"] { border-color: var(--danger); }
+.ds-drop[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+.ds-drop__icon { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; color: var(--accent-light); background: var(--accent-dim); }
+.ds-drop__icon svg { width: 22px; height: 22px; }
+.ds-drop strong { overflow-wrap: anywhere; }
+.ds-steps { display: flex; flex-direction: column; gap: var(--sp-3); padding: 0; margin: 0; list-style: none; counter-reset: step; }
+.ds-steps li { display: flex; gap: var(--sp-3); align-items: flex-start; counter-increment: step; }
+.ds-steps li::before { content: counter(step); flex-shrink: 0; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; font-family: var(--font-title), sans-serif; font-size: var(--fs-12); font-weight: 700; color: var(--on-accent); background: linear-gradient(135deg, var(--accent-light), var(--accent)); }
+.ds-steps strong { display: block; font-size: var(--fs-14); }
+.ds-who { display: flex; align-items: center; gap: var(--sp-3); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-tile, .ds-newtile, .ds-quick, .ds-portal__img { transition: none; }
+  .ds-tile:hover, .ds-tile:focus-within, .ds-newtile:hover, .ds-quick:hover, .ds-portal:hover .ds-portal__img { transform: none; }
+  .ds-menu { animation: none; }
+}
+
+/* Esqueleto de carregamento só aparece se a espera passar de 150ms. */
+.ds-delay { animation: k-fade 0.3s 150ms both; }

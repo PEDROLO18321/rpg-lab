@@ -1,17 +1,13 @@
 "use client";
 
-import { Icon } from "@/components/ui/Icon";
 import { useState } from "react";
+import { Dices, RotateCcw, Sparkles, UserPlus } from "lucide-react";
+import { Button, Chip, Empty, IconButton, Note, Panel } from "@/components/kit";
 import type { StarWarsApi } from "@/lib/starwars/useStarWarsCampaign";
 import { SPECIES } from "@/lib/starwars/species";
 import { PLANETS } from "@/lib/starwars/planets";
 import { CLASSES } from "@/lib/starwars/classes";
-import { SW } from "../../../ui";
-
-const ACCENT = SW.accent;
-const ACCENT_LIGHT = SW.accentLight;
-const ACCENT_DIM = SW.accentDim;
-const ACCENT_BORD = SW.accentBord;
+import { ToolHead } from "./mesa-parts";
 
 function rand<T>(arr: T[]): T { return arr[Math.floor(Math.random() * arr.length)]; }
 
@@ -34,10 +30,20 @@ interface StepNpc { name?: string; species?: string; planet?: string; classe?: s
 const STEPS: { key: keyof StepNpc; label: string; roll: () => string }[] = [
   { key: "name", label: "Nome", roll: () => `${rand(FIRST)} ${rand(LAST)}` },
   { key: "species", label: "Espécie", roll: () => rand(SPECIES_NAMES) },
-  { key: "planet", label: "Planeta Natal", roll: () => rand(PLANET_NAMES) },
-  { key: "classe", label: "Classe / Papel", roll: () => rand(CLASS_NAMES) },
-  { key: "trait", label: "Traço", roll: () => rand(TRAITS) },
+  { key: "planet", label: "Planeta natal", roll: () => rand(PLANET_NAMES) },
+  { key: "classe", label: "Classe ou papel", roll: () => rand(CLASS_NAMES) },
+  { key: "trait", label: "Jeito", roll: () => rand(TRAITS) },
   { key: "motive", label: "Motivação", roll: () => rand(MOTIVES) },
+];
+
+const TABLES: { label: string; roll: () => string }[] = [
+  { label: "Nome", roll: () => `${rand(FIRST)} ${rand(LAST)}` },
+  { label: "Espécie", roll: () => rand(SPECIES_NAMES) },
+  { label: "Planeta", roll: () => rand(PLANET_NAMES) },
+  { label: "Cantina", roll: () => rand(CANTINAS) },
+  { label: "Gancho", roll: () => rand(HOOKS) },
+  { label: "Complicação", roll: () => rand(COMPLICATIONS) },
+  { label: "Espólio", roll: () => rand(LOOT) },
 ];
 
 export function CampaignGenerators({ api }: { api: StarWarsApi }) {
@@ -49,6 +55,7 @@ export function CampaignGenerators({ api }: { api: StarWarsApi }) {
     const step = STEPS.find((s) => s.key === key)!;
     setNpc((n) => ({ ...n, [key]: step.roll() }));
   }
+  function rollAll() { setNpc(Object.fromEntries(STEPS.map((s) => [s.key, s.roll()]))); }
   function resetNpc() { setNpc({}); }
   function push(label: string, value: string) { setRolls((r) => [{ label, value }, ...r].slice(0, 12)); }
   async function saveNpc() {
@@ -62,63 +69,54 @@ export function CampaignGenerators({ api }: { api: StarWarsApi }) {
       notes: npc.motive ? `Motivação: ${npc.motive}.` : "",
       attacks: [],
     });
-    setSaveMsg("✓ NPC adicionado à aba NPCs.");
+    setSaveMsg("NPC guardado na aba NPCs.");
     setTimeout(() => setSaveMsg(null), 3000);
     setNpc({});
   }
 
-  const card: React.CSSProperties = { background: SW.panel, border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-xl)", padding: "18px 20px", boxShadow: `0 0 24px ${SW.glow}, inset 0 1px 0 rgba(255,255,255,0.03)` };
-  const genBtn: React.CSSProperties = { padding: "8px 16px", background: ACCENT_DIM, color: ACCENT_LIGHT, border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius)", fontSize: "0.82rem", fontWeight: 700, cursor: "pointer" };
-  const title: React.CSSProperties = { fontFamily: "var(--font-title), serif", fontSize: "0.92rem", fontWeight: 700, color: "var(--text)", marginBottom: 12 };
-  const rerollBtn: React.CSSProperties = { padding: "5px 10px", background: "var(--surface-2)", color: ACCENT_LIGHT, border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius)", fontSize: "0.72rem", fontWeight: 700, cursor: "pointer", flexShrink: 0 };
-
   const hasAny = STEPS.some((s) => !!npc[s.key]);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-      <h2 style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}><span style={{ color: ACCENT_LIGHT }}><Icon name="dice" size={16} /></span> Geradores Aleatórios</h2>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 14 }}>
-        <div style={card}>
-          <p style={title}>NPC Passo a Passo</p>
-          <p style={{ fontSize: "0.78rem", color: "var(--text-subtle)", marginBottom: 14 }}>Sorteie cada campo separadamente. Repita o que não gostar, mantenha o resto, e conclua quando estiver satisfeito.</p>
-          <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 14 }}>
-            {STEPS.map((s) => (
-              <div key={s.key} style={{ display: "flex", alignItems: "center", gap: 8, padding: "7px 10px", background: "var(--surface-2)", borderRadius: "var(--radius)", border: "1px solid var(--border)" }}>
-                <span style={{ fontSize: "0.64rem", fontWeight: 700, color: ACCENT_LIGHT, textTransform: "uppercase", letterSpacing: "0.05em", minWidth: 92, flexShrink: 0 }}>{s.label}</span>
-                <span style={{ fontSize: "0.82rem", color: npc[s.key] ? "var(--text)" : "var(--text-subtle)", flex: 1, fontStyle: npc[s.key] ? "normal" : "italic" }}>{npc[s.key] ?? "não sorteado"}</span>
-                <button onClick={() => rollStep(s.key)} style={rerollBtn}>{npc[s.key] ? "Rerolar" : "Sortear"}</button>
-              </div>
-            ))}
-          </div>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <button onClick={saveNpc} disabled={!npc.name?.trim()} style={{ ...genBtn, background: npc.name?.trim() ? `linear-gradient(135deg, ${ACCENT_LIGHT} 0%, ${ACCENT} 100%)` : "var(--surface-2)", color: npc.name?.trim() ? "var(--on-accent)" : "var(--text-subtle)", border: npc.name?.trim() ? "none" : `1px solid ${ACCENT_BORD}`, cursor: npc.name?.trim() ? "pointer" : "not-allowed" }}>+ Concluir e Salvar em NPCs</button>
-            {hasAny && <button onClick={resetNpc} style={{ ...genBtn, background: "transparent", color: "var(--text-muted)", border: "1px solid var(--border)" }}>Reiniciar</button>}
-          </div>
-          {saveMsg && <p style={{ fontSize: "0.76rem", color: "var(--green)", marginTop: 8 }}>{saveMsg}</p>}
-        </div>
+    <div className="swm-tool">
+      <ToolHead icon={<Sparkles />} title="Geradores" lead="Improviso na ponta dos dedos: monte um NPC aos poucos ou sorteie um gancho, uma complicação, um local." />
 
-        <div style={card}>
-          <p style={title}>Tabelas Rápidas</p>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
-            <button onClick={() => push("Nome", `${rand(FIRST)} ${rand(LAST)}`)} style={genBtn}>Nome</button>
-            <button onClick={() => push("Espécie", rand(SPECIES_NAMES))} style={genBtn}>Espécie</button>
-            <button onClick={() => push("Planeta", rand(PLANET_NAMES))} style={genBtn}>Planeta</button>
-            <button onClick={() => push("Cantina", rand(CANTINAS))} style={genBtn}>Cantina</button>
-            <button onClick={() => push("Gancho", rand(HOOKS))} style={genBtn}>Gancho</button>
-            <button onClick={() => push("Complicação", rand(COMPLICATIONS))} style={genBtn}>Complicação</button>
-            <button onClick={() => push("Espólio", rand(LOOT))} style={genBtn}>Espólio</button>
-          </div>
-          {rolls.length === 0 ? <p style={{ fontSize: "0.8rem", color: "var(--text-subtle)" }}>Clique para gerar resultados.</p> : (
-            <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
-              {rolls.map((r, i) => (
-                <div key={i} style={{ display: "flex", gap: 8, alignItems: "baseline", fontSize: "0.82rem", padding: "4px 0", borderBottom: i === rolls.length - 1 ? "none" : "1px solid var(--border)" }}>
-                  <span style={{ fontSize: "0.64rem", fontWeight: 700, color: ACCENT_LIGHT, textTransform: "uppercase", letterSpacing: "0.06em", minWidth: 84 }}>{r.label}</span>
-                  <span style={{ color: "var(--text-muted)", flex: 1 }}>{r.value}</span>
+      <div className="k-grid" style={{ "--k-min": "340px" } as React.CSSProperties}>
+        <Panel title="NPC em etapas" eyebrow="Sorteie, troque, guarde" tone="glow">
+          <div className="k-stack">
+            <div className="swm-stack">
+              {STEPS.map((s) => (
+                <div key={s.key} className="swm-step">
+                  <span className="swm-step__k">{s.label}</span>
+                  <span className="swm-step__v" data-empty={npc[s.key] ? undefined : ""}>{npc[s.key] ?? "ainda não sorteado"}</span>
+                  <IconButton size="sm" label={`${npc[s.key] ? "Sortear de novo" : "Sortear"}: ${s.label}`} onClick={() => rollStep(s.key)}><Dices /></IconButton>
                 </div>
               ))}
             </div>
-          )}
-        </div>
+            <div className="k-row">
+              <Button variant="primary" icon={<UserPlus />} disabled={!npc.name?.trim()} onClick={saveNpc}>Guardar como NPC</Button>
+              <Button icon={<Dices />} onClick={rollAll}>Sortear tudo</Button>
+              {hasAny && <Button variant="ghost" icon={<RotateCcw />} onClick={resetNpc}>Limpar</Button>}
+            </div>
+            {saveMsg && <Note tone="good">{saveMsg}</Note>}
+          </div>
+        </Panel>
+
+        <Panel title="Tabelas rápidas" eyebrow="Um clique, um resultado" actions={rolls.length > 0 ? <Button size="sm" variant="ghost" onClick={() => setRolls([])}>Limpar lista</Button> : undefined}>
+          <div className="k-stack">
+            <div className="k-row" role="group" aria-label="Tabelas de sorteio">
+              {TABLES.map((t) => <Chip key={t.label} on={false} onClick={() => push(t.label, t.roll())}>{t.label}</Chip>)}
+            </div>
+            {rolls.length === 0 ? (
+              <Empty icon={<Dices />} title="Nada sorteado ainda">Escolha uma tabela acima. Os últimos 12 resultados ficam aqui, o mais novo no topo.</Empty>
+            ) : (
+              <ul className="swm-log" aria-live="polite">
+                {rolls.map((r, i) => (
+                  <li key={`${rolls.length - i}-${r.label}`}><span className="swm-log__k">{r.label}</span><span className="swm-log__v">{r.value}</span></li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </Panel>
       </div>
     </div>
   );

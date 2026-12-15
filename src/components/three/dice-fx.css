@@ -1,0 +1,51 @@
+/* Efeitos de rolagem: dado central, anel de crítico/falha e aviso flutuante.
+   Só lê variáveis do tema; o 3D recebe cores por literal (PLAY_THEME). */
+
+.dfx-die { position: relative; }
+.dfx-die__face { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.dfx-idle { font-family: var(--font-title), sans-serif; font-weight: 700; opacity: 0.9; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8); }
+
+.dfx-total {
+  font-family: var(--font-title), sans-serif; font-weight: 800; line-height: 1; color: #fff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85), 0 0 24px rgba(0, 0, 0, 0.6);
+  animation: dfx-pop 0.45s var(--ease-spring) both;
+}
+.dfx-total[data-kind="crit"] { color: var(--gold); }
+.dfx-total[data-kind="fumble"] { color: var(--danger); }
+@keyframes dfx-pop { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
+
+/* Anel que abre uma vez quando o dado assenta num crítico ou numa falha. */
+.dfx-ring {
+  position: absolute; inset: 6%; border-radius: 50%; pointer-events: none; border: 2px solid var(--gold);
+  box-shadow: 0 0 30px var(--gold), inset 0 0 24px rgba(255, 200, 87, 0.5);
+  animation: dfx-ring 0.8s var(--ease-out) both;
+}
+.dfx-ring[data-kind="fumble"] { border-color: var(--danger); box-shadow: 0 0 30px var(--danger), inset 0 0 24px rgba(248, 113, 113, 0.5); }
+@keyframes dfx-ring { from { opacity: 0.9; transform: scale(0.7); } to { opacity: 0; transform: scale(1.7); } }
+
+/* ── Aviso flutuante ────────────────────────────────────────────────────── */
+.dfx-toast {
+  position: fixed; left: 50%; bottom: 24px; z-index: 4000; transform: translateX(-50%);
+  display: flex; align-items: center; gap: var(--sp-3); max-width: calc(100vw - 32px);
+  padding: 10px 22px 10px 12px; pointer-events: none;
+  background: var(--glass-strong); border: 1px solid var(--border-accent); border-radius: var(--radius-full);
+  backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55), 0 0 28px -6px var(--accent-glow);
+  animation: dfx-in 0.3s var(--ease-out) both;
+}
+.dfx-toast[data-phase="exit"] { animation: dfx-out 0.35s ease-out both; }
+.dfx-toast[data-kind="crit"] { border-color: var(--gold); box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55), 0 0 44px var(--gold); }
+.dfx-toast[data-kind="fumble"] { border-color: var(--danger); box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55), 0 0 34px var(--danger-ring); }
+.dfx-toast__icon { display: grid; place-items: center; width: 40px; height: 40px; color: var(--accent-light); }
+.dfx-toast__text { display: flex; flex-direction: column; min-width: 0; }
+.dfx-toast__label { font-size: var(--fs-12); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dfx-toast__wait { font-size: var(--fs-14); font-weight: 700; color: var(--text-subtle); }
+.dfx-toast__total { font-size: var(--fs-22); text-shadow: none; color: var(--text); }
+.dfx-toast__total small { margin-left: 8px; font-family: var(--font-body), sans-serif; font-size: var(--fs-12); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; vertical-align: middle; }
+@keyframes dfx-in { from { opacity: 0; transform: translate(-50%, 16px) scale(0.96); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes dfx-out { to { opacity: 0; transform: translate(-50%, 10px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .dfx-total, .dfx-toast, .dfx-toast[data-phase="exit"] { animation: none; }
+  .dfx-ring { display: none; }
+}

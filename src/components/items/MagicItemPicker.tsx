@@ -8,8 +8,8 @@ import {
   MAGIC_CATEGORIES, MAGIC_RARITIES, magicItemSummary, searchMagicItems,
   type MagicItem, type MagicItemCategory, type MagicItemRarity,
 } from "@/lib/dnd/magicItems";
-import { Icon } from "@/components/ui/Icon";
-import "@/components/ui/ui.css";
+import { Plus, X } from "lucide-react";
+import { Button, Field, Input, Select } from "@/components/kit";
 import "./items.css";
 
 const SHOWN = 30;
@@ -24,54 +24,47 @@ export function MagicItemPicker({ onPick, onClose }: { onPick: (item: MagicItem)
   const shown = found.slice(0, SHOWN);
 
   return (
-    <section className="mipick" aria-labelledby={`${uid}-t`}>
-      <div className="mipick__head">
-        <p id={`${uid}-t`} className="mipick__title">Itens mágicos do catálogo</p>
-        <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" onClick={onClose}>
-          <Icon name="close" size={16} />Fechar
-        </button>
+    <section className="it-pick" aria-labelledby={`${uid}-t`}>
+      <div className="it-pick__head">
+        <p id={`${uid}-t`} className="it-pick__title">Catálogo de itens mágicos</p>
+        <Button size="sm" variant="ghost" icon={<X />} onClick={onClose}>Fechar catálogo</Button>
       </div>
-      <div className="mipick__filters">
-        <label className="citems__field mipick__search">
-          <span>Buscar</span>
-          <input className="ui-input" type="search" value={query} placeholder="Bolsa de Contenção, Bag of Holding…" autoFocus
+      <div className="it-pick__filters">
+        <Field className="it-pick__search" label="Buscar" htmlFor={`${uid}-q`}>
+          <Input id={`${uid}-q`} type="search" value={query} placeholder="Nome do item, em português ou inglês" autoFocus
             onChange={(e) => setQuery(e.target.value)} />
-        </label>
-        <label className="citems__field">
-          <span>Categoria</span>
-          <select className="ui-input" value={category} onChange={(e) => setCategory(e.target.value as MagicItemCategory | "")}>
+        </Field>
+        <Field label="Categoria" htmlFor={`${uid}-c`}>
+          <Select id={`${uid}-c`} value={category} onChange={(e) => setCategory(e.target.value as MagicItemCategory | "")}>
             <option value="">Todas</option>
             {MAGIC_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-          </select>
-        </label>
-        <label className="citems__field">
-          <span>Raridade</span>
-          <select className="ui-input" value={rarity} onChange={(e) => setRarity(e.target.value as MagicItemRarity | "")}>
+          </Select>
+        </Field>
+        <Field label="Raridade" htmlFor={`${uid}-r`}>
+          <Select id={`${uid}-r`} value={rarity} onChange={(e) => setRarity(e.target.value as MagicItemRarity | "")}>
             <option value="">Todas</option>
             {RARITY_FILTERS.map((r) => <option key={r} value={r}>{r}</option>)}
-          </select>
-        </label>
+          </Select>
+        </Field>
       </div>
-      <p className="mipick__count" aria-live="polite">
-        {found.length === 0 ? "Nenhum item encontrado."
+      <p className="k-small" aria-live="polite">
+        {found.length === 0 ? "Nada com essa busca."
           : found.length > SHOWN ? `Mostrando ${SHOWN} de ${found.length}. Refine a busca para ver os outros.`
           : `${found.length} ${found.length === 1 ? "item" : "itens"}.`}
       </p>
       {shown.length > 0 && (
-        <ul className="mipick__list">
+        <ul className="it-pick__list">
           {shown.map((it) => (
-            <li key={it.id} className="mipick__item">
-              <div className="mipick__info">
-                <p className="mipick__name">{it.name}</p>
-                <p className="mipick__meta">{magicItemSummary(it)}</p>
-                <details className="mipick__details">
+            <li key={it.id} className="it-pick__item">
+              <div className="it-pick__info">
+                <p className="it-pick__name">{it.name}</p>
+                <p className="it-pick__meta">{magicItemSummary(it)}</p>
+                <details>
                   <summary>Descrição</summary>
-                  <p className="citems__desc">{it.description}</p>
+                  <p className="it-card__desc">{it.description}</p>
                 </details>
               </div>
-              <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm" aria-label={`Escolher ${it.name}`} onClick={() => onPick(it)}>
-                <Icon name="plus" size={16} />Escolher
-              </button>
+              <Button size="sm" icon={<Plus />} aria-label={`Usar ${it.name}`} onClick={() => onPick(it)}>Usar</Button>
             </li>
           ))}
         </ul>

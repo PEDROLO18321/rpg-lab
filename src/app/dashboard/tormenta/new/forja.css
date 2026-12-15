@@ -1,0 +1,95 @@
+/* Forja de Tormenta 20 — só o que o kit não cobre. Prefixo tf-. */
+
+/* ── Moldura do assistente ─────────────────────────────────────────────── */
+.tf-frame { display: grid; gap: var(--sp-6); grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
+.tf-main { display: flex; flex-direction: column; gap: var(--sp-6); min-width: 0; }
+.tf-side { position: sticky; top: 84px; display: flex; flex-direction: column; gap: var(--sp-4); min-width: 0; }
+@media (max-width: 1060px) { .tf-frame { grid-template-columns: minmax(0, 1fr); } .tf-side { display: none; } }
+
+.tf-progress { display: flex; flex-direction: column; gap: var(--sp-3); }
+.tf-progress__tabs { overflow-x: auto; scrollbar-width: none; }
+.tf-progress__tabs::-webkit-scrollbar { display: none; }
+
+.tf-dock__hint { flex: 1 1 200px; min-width: 0; font-size: var(--fs-13); color: var(--text-muted); }
+.tf-dock__hint b { color: var(--text); font-weight: 700; }
+.tf-dock__acts { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
+
+.tf-sum { display: flex; flex-direction: column; gap: var(--sp-3); margin: 0; padding: 0; list-style: none; }
+.tf-sum li { display: flex; justify-content: space-between; gap: var(--sp-3); font-size: var(--fs-13); border-bottom: 1px dashed var(--border); padding-bottom: var(--sp-2); }
+.tf-sum li:last-child { border-bottom: 0; padding-bottom: 0; }
+.tf-sum span { color: var(--text-subtle); }
+.tf-sum b { color: var(--text); font-weight: 700; text-align: right; overflow-wrap: anywhere; }
+.tf-sum b[data-empty] { color: var(--text-subtle); font-weight: 500; }
+
+/* ── Peças de etapa ────────────────────────────────────────────────────── */
+.tf-opt { gap: 4px; }
+.tf-opt__title { font-family: var(--font-title), sans-serif; font-weight: 600; font-size: var(--fs-14); color: var(--text); padding-right: 22px; overflow-wrap: anywhere; }
+.tf-opt__text { font-size: var(--fs-13); line-height: 1.45; color: var(--text-muted); }
+.tf-opt__meta { font-size: var(--fs-12); font-weight: 700; color: var(--accent-light); }
+
+.tf-facts { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 0; }
+.tf-facts div { display: flex; flex-direction: column; gap: 2px; padding: var(--sp-3); border-radius: var(--r-md); background: rgba(8, 5, 23, 0.4); border: 1px solid var(--border); min-width: 0; }
+.tf-facts dt { font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-subtle); }
+.tf-facts dd { margin: 0; font-size: var(--fs-14); font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.tf-facts dd[data-hot] { color: var(--accent-light); }
+
+.tf-feats { display: flex; flex-direction: column; gap: var(--sp-3); margin: 0; padding: 0; list-style: none; }
+.tf-feats li { display: flex; flex-direction: column; gap: 2px; padding-left: var(--sp-3); border-left: 2px solid var(--border-accent); }
+.tf-feats b { font-size: var(--fs-14); color: var(--text); }
+.tf-feats span { font-size: var(--fs-13); line-height: 1.5; color: var(--text-muted); }
+
+.tf-quote { margin: 0; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md); border-left: 3px solid var(--accent); background: var(--accent-dim); font-size: var(--fs-14); line-height: 1.55; color: var(--text-muted); font-style: italic; }
+.tf-sub { display: flex; flex-direction: column; gap: var(--sp-3); }
+.tf-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.tf-name { display: flex; gap: var(--sp-2); align-items: flex-end; flex-wrap: wrap; }
+.tf-name > :first-child { flex: 1 1 220px; }
+
+/* ── Atributos ─────────────────────────────────────────────────────────── */
+.tf-attrs { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); }
+.tf-attr { display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); padding-bottom: var(--sp-3); border-radius: var(--r-lg); background: var(--glass); border: 1px solid var(--border); }
+.tf-attr .k-orb { background: transparent; border: 0; }
+.tf-attr__ctl { display: flex; align-items: center; gap: var(--sp-2); }
+.tf-attr__base { min-width: 44px; text-align: center; font-size: var(--fs-14); font-weight: 700; color: var(--text); }
+.tf-attr__base small { display: block; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-subtle); }
+.tf-attr select { min-width: 96px; }
+.tf-rolls { display: flex; gap: var(--sp-2); flex-wrap: wrap; align-items: center; }
+.tf-costs { display: flex; gap: var(--sp-2); flex-wrap: wrap; font-size: var(--fs-12); color: var(--text-subtle); }
+
+.tf-skills { display: grid; gap: var(--sp-2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); }
+.tf-skills .k-chip { justify-content: space-between; width: 100%; }
+.tf-skills .k-chip small { font-size: var(--fs-12); opacity: 0.8; font-weight: 700; }
+
+/* ── Magias ────────────────────────────────────────────────────────────── */
+.tf-spells { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); align-items: start; }
+.tf-spell { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }
+.tf-spell__more { align-self: flex-start; }
+.tf-spell__body { font-size: var(--fs-13); line-height: 1.5; color: var(--text-muted); padding: var(--sp-3); border-radius: var(--r-md); background: rgba(8, 5, 23, 0.4); }
+
+/* ── Revisão ───────────────────────────────────────────────────────────── */
+.tf-hero { display: flex; gap: var(--sp-4); align-items: center; flex-wrap: wrap; }
+.tf-hero__id { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 240px; }
+.tf-hero__name { font-family: var(--font-title), sans-serif; font-weight: 700; font-size: clamp(1.3rem, 3vw, 1.9rem); line-height: 1.15; overflow-wrap: anywhere; }
+.tf-orbs { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 96px), 1fr)); }
+.tf-stats { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+.tf-rows { display: grid; gap: var(--sp-1, 4px) var(--sp-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); margin: 0; padding: 0; list-style: none; }
+.tf-rows li { display: flex; justify-content: space-between; gap: var(--sp-2); font-size: var(--fs-13); padding: 4px 8px; border-radius: var(--r-sm); color: var(--text-subtle); }
+.tf-rows li[data-on] { color: var(--accent-light); background: var(--accent-dim); font-weight: 700; }
+.tf-rows b { font-family: var(--font-title), sans-serif; color: var(--text); }
+.tf-review { display: grid; gap: var(--sp-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); align-items: start; }
+
+/* ── Escolha do modo ───────────────────────────────────────────────────── */
+.tf-modes { display: grid; gap: var(--sp-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.tf-mode { display: flex !important; flex-direction: column; gap: var(--sp-3); width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.tf-mode__ico { width: 48px; height: 48px; display: grid; place-items: center; border-radius: var(--r-md); background: var(--accent-dim); color: var(--accent-light); border: 1px solid var(--border-accent); }
+.tf-mode__ico svg { width: 24px; height: 24px; }
+.tf-mode__cta { margin-top: auto; display: inline-flex; align-items: center; gap: var(--sp-2); font-weight: 700; font-size: var(--fs-14); color: var(--accent-light); }
+.tf-mode__cta svg { width: 16px; height: 16px; transition: transform var(--dur-base) var(--ease-out); }
+.tf-mode:hover .tf-mode__cta svg { transform: translateX(4px); }
+
+.tf-gen { display: grid; gap: var(--sp-6); grid-template-columns: minmax(0, 1fr) minmax(0, 380px); align-items: start; }
+@media (max-width: 900px) { .tf-gen { grid-template-columns: minmax(0, 1fr); } }
+.tf-steps { display: flex; flex-direction: column; gap: var(--sp-3); margin: 0; padding: 0; list-style: none; counter-reset: tf; }
+.tf-steps li { display: flex; gap: var(--sp-3); align-items: flex-start; counter-increment: tf; }
+.tf-steps li::before { content: counter(tf); flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-title), sans-serif; font-size: var(--fs-12); font-weight: 700; color: var(--accent-light); background: var(--accent-dim); border: 1px solid var(--border-accent); }
+.tf-steps b { display: block; font-size: var(--fs-14); color: var(--text); }
+.tf-steps span { font-size: var(--fs-13); color: var(--text-muted); line-height: 1.45; }

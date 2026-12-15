@@ -1,12 +1,13 @@
 "use client";
 
-import { Icon } from "@/components/ui/Icon";
 import { useState } from "react";
+import { Dices, RotateCcw, Sparkles, UserPlus } from "lucide-react";
+import { Button, Chip, Empty, IconButton, Note, Panel } from "@/components/kit";
 import type { CyberpunkApi } from "@/lib/cyberpunk/useCyberpunkCampaign";
 import { randomCyberpunkName, randomHandle } from "@/lib/cyberpunk/names";
 import { ROLES } from "@/lib/cyberpunk/data";
 import { PERSONALITIES, AFFECTATIONS, VALUES } from "@/lib/cyberpunk/lifepath";
-import { CP, SectionTitle, pillBtn } from "../../../ui";
+import { ToolHead } from "./mesa-parts";
 
 function rand<T>(arr: readonly T[]): T { return arr[Math.floor(Math.random() * arr.length)]; }
 
@@ -15,69 +16,82 @@ const COMPLICATIONS = ["A polícia corporativa chega antes do previsto.", "O con
 const PLACES = ["Boate neon no Distrito de Entretenimento", "Galpão abandonado no porto", "Mercado noturno sob a megaestrutura", "Clínica clandestina", "Arranha-céu corporativo", "Posto nômade nos arredores", "Bar de netrunners sem sinal"];
 const LOOT = ["Chip de dados criptografado", "500 eb em barras de crédito", "Pistola customizada", "Kit de primeiros socorros avançado", "Agente com contatos valiosos", "Cartão de acesso de segurança"];
 
+interface StepNpc { name?: string; handle?: string; role?: string; trait?: string; motive?: string }
+
+const STEPS: { key: keyof StepNpc; label: string; roll: () => string }[] = [
+  { key: "name", label: "Nome", roll: randomCyberpunkName },
+  { key: "handle", label: "Apelido", roll: randomHandle },
+  { key: "role", label: "Papel", roll: () => rand(ROLES).name },
+  { key: "trait", label: "Personalidade", roll: () => rand(PERSONALITIES) },
+  { key: "motive", label: "Motivação", roll: () => rand(VALUES) },
+];
+
+const TABLES: { label: string; roll: () => string }[] = [
+  { label: "Nome", roll: randomCyberpunkName },
+  { label: "Apelido", roll: randomHandle },
+  { label: "Gancho", roll: () => rand(HOOKS) },
+  { label: "Complicação", roll: () => rand(COMPLICATIONS) },
+  { label: "Local", roll: () => rand(PLACES) },
+  { label: "Espólio", roll: () => rand(LOOT) },
+];
+
 export function CampaignGenerators({ api }: { api: CyberpunkApi }) {
-  const [npc, setNpc] = useState<{ name?: string; handle?: string; role?: string; trait?: string; motive?: string }>({});
+  const [npc, setNpc] = useState<StepNpc>({});
   const [rolls, setRolls] = useState<{ label: string; value: string }[]>([]);
   const [msg, setMsg] = useState<string | null>(null);
-
-  const steps: { key: keyof typeof npc; label: string; roll: () => string }[] = [
-    { key: "name", label: "Nome", roll: randomCyberpunkName },
-    { key: "handle", label: "Apelido", roll: randomHandle },
-    { key: "role", label: "Papel", roll: () => rand(ROLES).name },
-    { key: "trait", label: "Personalidade", roll: () => rand(PERSONALITIES) },
-    { key: "motive", label: "Motivação", roll: () => rand(VALUES) },
-  ];
 
   async function save() {
     if (!npc.name) return;
     await api.addChild("npcs", { name: npc.handle ? `${npc.name} "${npc.handle}"` : npc.name, role: npc.role ?? "", trait: npc.trait ?? "", appearance: rand(AFFECTATIONS), notes: npc.motive ? `Valoriza: ${npc.motive}.` : "" });
-    setMsg("✓ NPC adicionado à aba NPCs.");
+    setMsg("NPC guardado na aba NPCs.");
     setTimeout(() => setMsg(null), 3000);
     setNpc({});
   }
 
   const push = (label: string, value: string) => setRolls((r) => [{ label, value }, ...r].slice(0, 12));
-  const card: React.CSSProperties = { background: CP.panel, border: `1px solid ${CP.accentBord}`, borderRadius: "var(--radius-xl)", padding: "18px 20px" };
+  const hasAny = STEPS.some((s) => !!npc[s.key]);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-      <SectionTitle eyebrow="Geradores" title="Geradores aleatórios" />
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))", gap: 14 }}>
-        <div style={card}>
-          <p style={{ fontFamily: "var(--font-title), serif", fontWeight: 700, marginBottom: 12 }}>NPC passo a passo</p>
-          <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 14 }}>
-            {steps.map((s) => (
-              <div key={s.key} style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 10px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", flexWrap: "wrap" }}>
-                <span style={{ fontSize: "0.64rem", fontWeight: 700, color: CP.accentLight, textTransform: "uppercase", minWidth: 84 }}>{s.label}</span>
-                <span style={{ flex: "1 1 120px", fontSize: "0.82rem", color: npc[s.key] ? "var(--text)" : "var(--text-subtle)" }}>{npc[s.key] ?? "não sorteado"}</span>
-                <button type="button" style={pillBtn} onClick={() => setNpc((n) => ({ ...n, [s.key]: s.roll() }))}><Icon name="dice" size={16} /></button>
-              </div>
-            ))}
-          </div>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <button type="button" onClick={save} disabled={!npc.name} style={{ ...pillBtn, minHeight: 36, opacity: npc.name ? 1 : 0.5 }}>+ Salvar em NPCs</button>
-            <button type="button" onClick={() => setNpc({})} style={{ ...pillBtn, minHeight: 36 }}>Reiniciar</button>
-          </div>
-          {msg && <p style={{ fontSize: "0.76rem", color: CP.success, marginTop: 8 }}>{msg}</p>}
-        </div>
+    <div className="cpm-tool">
+      <ToolHead icon={<Sparkles />} title="Geradores" lead="Improviso rápido: monte um NPC aos poucos ou sorteie gancho, complicação e local para a próxima cena." />
 
-        <div style={card}>
-          <p style={{ fontFamily: "var(--font-title), serif", fontWeight: 700, marginBottom: 12 }}>Tabelas rápidas</p>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
-            <button type="button" style={{ ...pillBtn, minHeight: 34 }} onClick={() => push("Nome", randomCyberpunkName())}>Nome</button>
-            <button type="button" style={{ ...pillBtn, minHeight: 34 }} onClick={() => push("Apelido", randomHandle())}>Apelido</button>
-            <button type="button" style={{ ...pillBtn, minHeight: 34 }} onClick={() => push("Gancho", rand(HOOKS))}>Gancho</button>
-            <button type="button" style={{ ...pillBtn, minHeight: 34 }} onClick={() => push("Complicação", rand(COMPLICATIONS))}>Complicação</button>
-            <button type="button" style={{ ...pillBtn, minHeight: 34 }} onClick={() => push("Local", rand(PLACES))}>Local</button>
-            <button type="button" style={{ ...pillBtn, minHeight: 34 }} onClick={() => push("Espólio", rand(LOOT))}>Espólio</button>
-          </div>
-          {rolls.length === 0 ? <p style={{ fontSize: "0.8rem", color: "var(--text-subtle)" }}>Clique para gerar.</p> : rolls.map((r, i) => (
-            <div key={i} style={{ display: "flex", gap: 8, fontSize: "0.82rem", padding: "4px 0", borderBottom: "1px solid var(--border)" }}>
-              <span style={{ fontSize: "0.64rem", fontWeight: 700, color: CP.accentLight, textTransform: "uppercase", minWidth: 84 }}>{r.label}</span>
-              <span style={{ color: "var(--text-muted)", flex: 1 }}>{r.value}</span>
+      <div className="k-grid" style={{ "--k-min": "340px" } as React.CSSProperties}>
+        <Panel title="NPC em etapas" eyebrow="Sorteie, troque, guarde" tone="glow">
+          <div className="k-stack">
+            <div className="cpm-stack">
+              {STEPS.map((s) => (
+                <div key={s.key} className="cpm-step">
+                  <span className="cpm-step__k">{s.label}</span>
+                  <span className="cpm-step__v" data-empty={npc[s.key] ? undefined : ""}>{npc[s.key] ?? "ainda não sorteado"}</span>
+                  <IconButton size="sm" label={`${npc[s.key] ? "Sortear de novo" : "Sortear"}: ${s.label}`} onClick={() => setNpc((n) => ({ ...n, [s.key]: s.roll() }))}><Dices /></IconButton>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+            <div className="k-row">
+              <Button variant="primary" icon={<UserPlus />} disabled={!npc.name} onClick={save}>Guardar como NPC</Button>
+              <Button icon={<Dices />} onClick={() => setNpc(Object.fromEntries(STEPS.map((s) => [s.key, s.roll()])))}>Sortear tudo</Button>
+              {hasAny && <Button variant="ghost" icon={<RotateCcw />} onClick={() => setNpc({})}>Limpar</Button>}
+            </div>
+            {msg && <Note tone="good">{msg}</Note>}
+          </div>
+        </Panel>
+
+        <Panel title="Tabelas rápidas" eyebrow="Um clique, um resultado" actions={rolls.length > 0 ? <Button size="sm" variant="ghost" onClick={() => setRolls([])}>Limpar lista</Button> : undefined}>
+          <div className="k-stack">
+            <div className="k-row" role="group" aria-label="Tabelas de sorteio">
+              {TABLES.map((t) => <Chip key={t.label} on={false} onClick={() => push(t.label, t.roll())}>{t.label}</Chip>)}
+            </div>
+            {rolls.length === 0 ? (
+              <Empty icon={<Dices />} title="Nada sorteado ainda">Escolha uma tabela acima. Os últimos 12 resultados ficam aqui, o mais novo no topo.</Empty>
+            ) : (
+              <ul className="cpm-log" aria-live="polite">
+                {rolls.map((r, i) => (
+                  <li key={`${rolls.length - i}-${r.label}`}><span className="cpm-log__k">{r.label}</span><span className="cpm-log__v">{r.value}</span></li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </Panel>
       </div>
     </div>
   );

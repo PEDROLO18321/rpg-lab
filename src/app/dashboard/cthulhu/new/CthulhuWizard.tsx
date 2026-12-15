@@ -1,9 +1,10 @@
 "use client";
 
-import { WizardShell } from "@/components/creation/WizardShell";
 import { useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import "../cthulhu-responsive.css";
+import { ArrowLeft, ArrowRight, Check, Sparkles } from "lucide-react";
+import { Button, Note, Page, PageHead } from "@/components/kit";
+import "./forja.css";
 import { OCCUPATIONS, calcOccupationPoints } from "@/lib/cthulhu/data";
 import type { CthulhuAttrs } from "@/lib/cthulhu/data";
 import { StepAttrs }      from "./steps/StepAttrs";
@@ -13,11 +14,11 @@ import { StepEquipment }  from "./steps/StepEquipment";
 import { StepReview }     from "./steps/StepReview";
 
 const STEPS = [
-  { id: "attrs",      label: "Atributos"    },
-  { id: "skills",     label: "Perícias"     },
-  { id: "background", label: "Antecedentes" },
-  { id: "equipment",  label: "Equipamento"  },
-  { id: "review",     label: "Revisão"      },
+  { id: "attrs",      label: "Quem é" },
+  { id: "skills",     label: "Ofício e perícias" },
+  { id: "background", label: "Passado" },
+  { id: "equipment",  label: "Bolsa e armas" },
+  { id: "review",     label: "Conferir" },
 ];
 
 export interface BackgroundData {
@@ -54,7 +55,7 @@ export interface WizardData {
 function missing(step: number, data: Partial<WizardData>): string | null {
   if (step === 0) {
     if (!data.name?.trim()) return "o nome do investigador";
-    if (!data.attrs) return "rolar os atributos";
+    if (!data.attrs) return "rolar todas as características";
     if ((data.age ?? 0) < 15) return "uma idade a partir de 15 anos";
     return null;
   }
@@ -68,10 +69,10 @@ function missing(step: number, data: Partial<WizardData>): string | null {
     }
     const totalOcc = calcOccupationPoints(occ.formula, data.attrs);
     const usedOcc  = Object.values(data.occupationSkills ?? {}).reduce((a, b) => a + b, 0);
-    if (usedOcc < totalOcc) return "distribuir os pontos ocupacionais";
+    if (usedOcc < totalOcc) return "gastar todos os pontos de ofício";
     const totalInt = data.attrs.int * 2;
     const usedInt  = Object.values(data.interestSkills ?? {}).reduce((a, b) => a + b, 0);
-    if (usedInt < totalInt) return "distribuir os pontos de interesse";
+    if (usedInt < totalInt) return "gastar todos os pontos de interesse";
     return null;
   }
   return null;
@@ -153,28 +154,65 @@ export function CthulhuWizard() {
   }
 
 
+  const last = step === STEPS.length - 1;
+
   return (
-    <WizardShell
-      system="cthulhu"
-      title="Novo Investigador"
-      steps={STEPS}
-      step={step}
-      onStep={setStep}
-      canAdvance={canAdvance}
-      pending={pending}
-      wide
-      onBack={back}
-      onNext={next}
-      finishLabel="Criar Investigador"
-      saving={saving}
-      saveError={saveError}
-      onFinish={finish}
-    >
-      {step === 0 && <StepAttrs data={data} onChange={patch} />}
-      {step === 1 && <StepSkills data={data} onChange={patch} />}
-      {step === 2 && <StepBackground data={data} onChange={patch} />}
-      {step === 3 && <StepEquipment data={data} onChange={patch} />}
-      {step === 4 && <StepReview data={data} onEdit={setStep} />}
-    </WizardShell>
+    <Page width="wide">
+      <PageHead
+        eyebrow="Forja · Call of Cthulhu"
+        title="Novo investigador"
+        lead="Cinco etapas, da primeira rolagem à conferência final. Você pode voltar a qualquer etapa já feita."
+      />
+
+      <nav aria-label="Etapas da Forja">
+        <ol className="cf-trail">
+          {STEPS.map((s, i) => {
+            const state = i < step ? "done" : i === step ? "current" : "todo";
+            return (
+              <li key={s.id}>
+                <button
+                  type="button"
+                  data-state={state}
+                  disabled={i > step}
+                  aria-current={i === step ? "step" : undefined}
+                  onClick={() => i < step && setStep(i)}
+                >
+                  <span className="cf-trail__n">{state === "done" ? <Check aria-hidden /> : i + 1}</span>
+                  {s.label}
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
+
+      <div key={step} className="cf-stage">
+        {step === 0 && <StepAttrs data={data} onChange={patch} />}
+        {step === 1 && <StepSkills data={data} onChange={patch} />}
+        {step === 2 && <StepBackground data={data} onChange={patch} />}
+        {step === 3 && <StepEquipment data={data} onChange={patch} />}
+        {step === 4 && <StepReview data={data} onEdit={setStep} />}
+      </div>
+
+      {saveError && <Note tone="bad">{saveError}</Note>}
+
+      <div className="k-dock">
+        <Button variant="secondary" icon={<ArrowLeft />} onClick={back} disabled={step === 0 || saving}>Etapa anterior</Button>
+        <span className="cf-dock-hint" aria-live="polite">
+          {last
+            ? "Tudo certo? Salve para abrir a ficha."
+            : canAdvance
+              ? <>Próxima etapa: <b>{STEPS[step + 1].label}</b></>
+              : <>Ainda falta <b>{pending}</b></>}
+        </span>
+        {last ? (
+          <Button variant="primary" icon={<Sparkles />} onClick={finish} disabled={saving}>
+            {saving ? "Salvando…" : "Criar investigador"}
+          </Button>
+        ) : (
+          <Button variant="primary" iconEnd={<ArrowRight />} onClick={next} disabled={!canAdvance}>Avançar</Button>
+        )}
+      </div>
+    </Page>
   );
 }

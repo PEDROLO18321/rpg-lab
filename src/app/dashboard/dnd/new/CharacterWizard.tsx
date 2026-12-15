@@ -1,6 +1,6 @@
 "use client";
 
-import { WizardShell } from "@/components/creation/WizardShell";
+import { ForgeFrame } from "./forge-ui";
 import { useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { RACES } from "@/lib/dnd/races";
@@ -68,8 +68,8 @@ export interface WizardData {
 
 
 /**
- * O que ainda falta no passo (texto do rodapé) ou null quando dá para avançar.
- * É a regra de avanço: o botão Próximo só libera com null.
+ * O que ainda falta na etapa (texto da barra de ações) ou null quando dá para avançar.
+ * É a regra de avanço: "Próxima etapa" só libera com null.
  */
 function missing(step: number, data: Partial<WizardData>): string | null {
   if (step === 0) {
@@ -185,28 +185,26 @@ export function CharacterWizard() {
         body: JSON.stringify(data),
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error ?? "Erro ao salvar");
+      if (!res.ok) throw new Error(json.error ?? "Não deu para criar o personagem agora. Tente de novo em instantes.");
       router.push(`/dashboard/dnd/${json.id}`);
     } catch (err) {
-      setSaveError(err instanceof Error ? err.message : "Erro ao salvar");
+      setSaveError(err instanceof Error ? err.message : "Não deu para criar o personagem agora. Tente de novo em instantes.");
       setSaving(false);
     }
   }
 
 
   return (
-    <WizardShell
-      system="dnd"
-      title="Novo Personagem"
+    <ForgeFrame
       steps={STEPS}
       step={step}
       onStep={setStep}
       canAdvance={canAdvance}
       pending={pending}
-      wide
       onBack={back}
       onNext={next}
-      finishLabel="Criar Personagem"
+      title={data.charName?.trim() || "Novo personagem"}
+      finishLabel="Criar personagem"
       saving={saving}
       saveError={saveError}
       onFinish={finish}
@@ -279,22 +277,6 @@ export function CharacterWizard() {
       {step === 7 && (
         <StepReview data={data} onEdit={setStep} />
       )}
-      {step > 7 && (
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            padding: "80px 24px",
-            gap: 12,
-            color: "var(--text-muted)",
-            fontSize: "0.9rem",
-          }}
-        >
-          <span style={{ fontSize: "1.4rem", color: "var(--text-subtle)" }}>—</span>
-          Em construção — {STEPS[step].label}
-        </div>
-      )}
-    </WizardShell>
+    </ForgeFrame>
   );
 }

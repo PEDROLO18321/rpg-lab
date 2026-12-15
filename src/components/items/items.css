@@ -1,103 +1,63 @@
-/* ── Rolagens de item ─────────────────────────────────────────────────────── */
-.irolls { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
-.irolls__buttons { display: flex; flex-wrap: wrap; gap: 6px; }
-.irolls__btn {
-  display: inline-flex; align-items: center; gap: 6px;
-  min-height: 32px; padding: 4px 12px;
-  background: var(--accent-dim); border: 1px solid var(--border-accent); border-radius: var(--radius);
-  color: var(--accent-light); font: inherit; font-size: 0.76rem; font-weight: 700; cursor: pointer;
-  transition: background 0.15s, transform 0.15s;
-}
-.irolls__btn:hover { background: color-mix(in srgb, var(--accent-dim) 60%, var(--accent) 40%); }
-.irolls__btn:active { transform: translateY(1px); }
-.irolls__btn:focus-visible { outline: 2px solid var(--accent-light); outline-offset: 2px; }
-.irolls__btn small { font-weight: 600; color: inherit; opacity: 0.8; font-size: 0.7rem; }
-.irolls__result {
-  display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px;
-  margin: 0; padding: 6px 10px;
-  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-  animation: irolls-pop 0.25s ease-out;
-}
-.irolls__result strong { font-family: var(--font-title), serif; font-size: 1.2rem; color: var(--text); }
-.irolls__label { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
-.irolls__detail { font-size: 0.72rem; color: var(--text-subtle); overflow-wrap: anywhere; }
-@keyframes irolls-pop { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .irolls__result { animation: none; } }
+/* Itens e rolagens. Prefixo it-. */
 
-.irolls-editor { display: flex; flex-direction: column; gap: 8px; }
-.irolls-editor__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 6px; align-items: center; }
-.irolls-editor__row .ui-input { min-height: 38px; }
-.irolls-editor__expr { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-.irolls-editor__err { grid-column: 1 / -1; margin: 0; font-size: 0.72rem; color: var(--danger); }
-.irolls-editor__add { align-self: flex-start; }
-.irolls-editor__hint { margin: 0; font-size: 0.7rem; color: var(--text-subtle); }
+/* Botões de rolagem e resultado */
+.it-rolls { display: flex; flex-direction: column; gap: var(--sp-2); margin-top: var(--sp-2); }
+.it-rolls__btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.it-rolls__btn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 12px; font: inherit; font-size: var(--fs-13); font-weight: 700; color: var(--accent-light); cursor: pointer; background: var(--accent-dim); border: 1px solid var(--border-accent); border-radius: var(--radius-full); transition: transform var(--dur-fast), box-shadow var(--dur-fast); }
+.it-rolls__btn svg { width: 16px; height: 16px; }
+.it-rolls__btn small { font-size: var(--fs-12); opacity: 0.85; }
+.it-rolls__btn:hover { box-shadow: 0 0 18px -4px var(--accent-glow); transform: translateY(-1px); }
+.it-rolls__btn:focus-visible { outline: 2px solid var(--accent-light); outline-offset: 2px; }
+.it-rolls__out { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; padding: 6px 12px; background: rgba(8, 5, 23, 0.5); border: 1px solid var(--border); border-radius: var(--r-md); animation: it-pop 0.25s var(--ease-out); }
+.it-rolls__out strong { font-family: var(--font-title), sans-serif; font-size: var(--fs-22); color: var(--text); }
+.it-rolls__label { font-size: var(--fs-12); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+.it-rolls__detail { font-size: var(--fs-13); color: var(--text-subtle); overflow-wrap: anywhere; }
+@keyframes it-pop { from { opacity: 0; transform: translateY(3px); } }
 
-/* ── Itens personalizados da ficha ───────────────────────────────────────── */
-.citems { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
-.citems__item {
-  padding: 12px 14px; min-width: 0;
-  background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-lg);
-}
-.citems__item:has(.citems__form) { grid-column: 1 / -1; }
-.citems__head { display: flex; align-items: center; gap: 8px; }
-.citems__head-actions { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
-.citems__name { flex: 1; min-width: 0; margin: 0; font-size: 0.88rem; font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
-.citems__qty { color: var(--text-muted); font-weight: 600; }
-.citems__kind {
-  flex-shrink: 0; padding: 2px 8px; border-radius: var(--radius-full);
-  background: var(--surface); border: 1px solid var(--border);
-  font-size: 0.62rem; font-weight: 700; color: var(--text-muted); white-space: nowrap;
-}
-.citems__desc { margin: 4px 0 0; font-size: 0.74rem; line-height: 1.45; color: var(--text-subtle); white-space: pre-line; overflow-wrap: anywhere; }
-.citems__empty, .citems__status { margin: 0; font-size: 0.8rem; color: var(--text-subtle); }
-.citems__status { margin-top: 8px; }
-.citems__error { margin: 0 0 10px; font-size: 0.8rem; color: var(--danger); }
+/* Editor de rolagens */
+.it-editor { display: flex; flex-direction: column; gap: var(--sp-2); }
+.it-editor__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 6px; align-items: center; }
+.it-editor__expr { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.it-editor__err { grid-column: 1 / -1; font-size: var(--fs-13); color: var(--danger); }
+.it-editor__add { align-self: flex-start; }
+.it-campaign { display: flex; flex-direction: column; gap: var(--sp-2); }
+.it-campaign .it-rolls { margin-top: 0; }
+.it-campaign__acts { display: flex; justify-content: flex-end; gap: var(--sp-2); }
 
-.citems__form { display: flex; flex-direction: column; gap: 12px; margin-bottom: 10px; }
-.citems__item .citems__form { margin-bottom: 0; }
-.citems__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.citems__field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.citems__field > span, .citems__rolls legend {
-  font-size: 0.68rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em;
-}
-.citems__field--wide { grid-column: 1 / -1; }
-.citems__field .ui-input { min-height: 40px; }
-.citems__textarea { min-height: 70px; padding: 8px 12px; resize: vertical; }
-.citems__rolls { margin: 0; padding: 0; border: 0; min-width: 0; }
-.citems__rolls legend { padding: 0; margin-bottom: 6px; }
-.citems__actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+/* Itens personalizados da ficha */
+.it-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: var(--sp-3); list-style: none; }
+.it-card { min-width: 0; padding: var(--sp-3) var(--sp-4); background: rgba(8, 5, 23, 0.4); border: 1px solid var(--border); border-radius: var(--r-md); }
+.it-card:has(.it-form) { grid-column: 1 / -1; }
+.it-card__head { display: flex; align-items: center; gap: var(--sp-2); }
+.it-card__name { flex: 1; min-width: 0; font-size: var(--fs-14); font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
+.it-card__name span { color: var(--text-muted); }
+.it-card__desc { margin-top: 4px; font-size: var(--fs-13); line-height: 1.5; color: var(--text-muted); white-space: pre-line; overflow-wrap: anywhere; }
+.it-actions { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.it-form { display: flex; flex-direction: column; gap: var(--sp-3); margin-bottom: var(--sp-3); }
+.it-card .it-form { margin-bottom: 0; }
+.it-form__grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+.it-wide { grid-column: 1 / -1; }
+.it-form fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.it-form legend { margin-bottom: 6px; padding: 0; font-size: var(--fs-12); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+.it-form__acts { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2); }
+.it-form__acts > span { flex: 1; }
+
+/* Catálogo de itens mágicos (5E) */
+.it-pick { display: flex; flex-direction: column; gap: var(--sp-3); margin-bottom: var(--sp-3); padding: var(--sp-3) var(--sp-4); background: var(--accent-dim); border: 1px solid var(--border-accent); border-radius: var(--r-lg); }
+.it-pick__head { display: flex; align-items: center; gap: var(--sp-2); }
+.it-pick__title { flex: 1; font-size: var(--fs-14); font-weight: 700; color: var(--text); }
+.it-pick__filters { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: var(--sp-3); }
+.it-pick__list { display: flex; flex-direction: column; gap: 6px; max-height: 420px; overflow-y: auto; list-style: none; }
+.it-pick__item { display: flex; align-items: flex-start; gap: var(--sp-3); padding: 8px 10px; background: rgba(8, 5, 23, 0.55); border: 1px solid var(--border); border-radius: var(--r-md); }
+.it-pick__info { flex: 1; min-width: 0; }
+.it-pick__name { font-size: var(--fs-14); font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
+.it-pick__meta { margin-top: 2px; font-size: var(--fs-13); color: var(--text-muted); }
+.it-pick__info summary { margin-top: 4px; font-size: var(--fs-13); font-weight: 700; color: var(--accent-light); cursor: pointer; }
+.it-pick__info summary:focus-visible { outline: 2px solid var(--accent-light); outline-offset: 2px; }
 
 @media (max-width: 520px) {
-  .citems__grid { grid-template-columns: 1fr; }
-  .irolls-editor__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+  .it-form__grid { grid-template-columns: 1fr; }
+  .it-pick__filters { grid-template-columns: 1fr 1fr; }
+  .it-pick__search { grid-column: 1 / -1; }
 }
-
-/* ── Rolagens nos itens da campanha ──────────────────────────────────────── */
-.irolls-campaign { display: flex; flex-direction: column; gap: 8px; }
-.irolls-campaign__title { font-size: 0.7rem; font-weight: 700; color: var(--text-muted); letter-spacing: 0.06em; text-transform: uppercase; }
-.irolls-campaign .irolls { margin-top: 0; }
-.irolls-campaign__actions { display: flex; justify-content: flex-end; gap: 8px; }
-
-/* ── Catálogo de itens mágicos (5E) ──────────────────────────────────────── */
-.mipick {
-  display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; padding: 12px 14px;
-  background: var(--surface-2); border: 1px solid var(--border-accent); border-radius: var(--radius-lg);
-}
-.mipick__head { display: flex; align-items: center; gap: 8px; }
-.mipick__title { flex: 1; margin: 0; font-size: 0.88rem; font-weight: 700; color: var(--text); }
-.mipick__filters { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; }
-.mipick__count { margin: 0; font-size: 0.72rem; color: var(--text-subtle); }
-.mipick__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 420px; overflow-y: auto; }
-.mipick__item {
-  display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px;
-  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-}
-.mipick__info { flex: 1; min-width: 0; }
-.mipick__name { margin: 0; font-size: 0.84rem; font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
-.mipick__meta { margin: 2px 0 0; font-size: 0.7rem; color: var(--text-muted); }
-.mipick__details summary { margin-top: 4px; font-size: 0.7rem; font-weight: 700; color: var(--accent-light); cursor: pointer; }
-.mipick__details summary:focus-visible { outline: 2px solid var(--accent-light); outline-offset: 2px; }
-@media (max-width: 520px) {
-  .mipick__filters { grid-template-columns: 1fr 1fr; }
-  .mipick__search { grid-column: 1 / -1; }
-}
+@media (prefers-reduced-motion: reduce) { .it-rolls__out { animation: none; } .it-rolls__btn { transition: none; } }

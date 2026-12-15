@@ -1,16 +1,14 @@
 "use client";
 
-import { useRef } from "react";
+import { useMemo, useState } from "react";
+import { Dices } from "lucide-react";
 import { SPECIES, TIER_LABEL, TIER_DESCRIPTION, type Species } from "@/lib/starwars/species";
 import { SKILL_BY_ID } from "@/lib/starwars/skills";
 import { NAMES_BY_SPECIES, pickRandom } from "@/lib/starwars/names";
 import { ATTR_KEYS, ATTR_LABEL, ATTR_ABBR, type AttrKey } from "@/lib/starwars/data";
+import { Badge, Button, Chip, Input, Panel, Pick } from "@/components/kit";
 import type { WizardData } from "../CharacterWizard";
-import { StepHeading } from "@/components/creation/WizardShell";
-import { Codex, CodexOption, CodexHero, CodexSection, CodexEmpty, Glyph, revealPage } from "@/components/creation/Codex";
-import { Button } from "@/components/ui/Button";
-import { SPECIES_GLYPH } from "./glyphs";
-import "./starwars-steps.css";
+import { StepTop } from "./StepTop";
 
 interface Props {
   charName: string;
@@ -31,20 +29,33 @@ function formatBonus(b: Partial<Record<AttrKey, number>>): string {
 
 const SPECIES_SORTED = [...SPECIES].sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
 
+// Linha de sugestões de nome. É função, não componente: o campo de nome pai não pode remontar a cada tecla.
+function nameRow(label: string, items: string[], onPick: (n: string) => void, current?: string) {
+  return (
+    <div className="k-stack" style={{ "--k-gap": "var(--sp-2)" } as React.CSSProperties}>
+      <span className="k-small">{label}</span>
+      <div className="swf-chips">
+        {items.map((n) => (
+          <Chip key={n} on={current === n} onClick={() => onPick(n)}>{n}</Chip>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function StepSpecies({ charName, speciesId, humanChoice, onChange }: Props) {
-  const pageRef = useRef<HTMLElement>(null);
+  const [q, setQ] = useState("");
   const species: Species | undefined = speciesId ? SPECIES.find((s) => s.id === speciesId) : undefined;
   const names = speciesId ? NAMES_BY_SPECIES[speciesId] : undefined;
+
+  const shown = useMemo(() => {
+    const term = q.trim().toLowerCase();
+    return term ? SPECIES_SORTED.filter((s) => s.name.toLowerCase().includes(term)) : SPECIES_SORTED;
+  }, [q]);
 
   function pick(id: string) {
     if (speciesId === id) return;
     onChange({ speciesId: id, humanChoice: { plus2: [], plus1: [], minus1: [] } });
-    setTimeout(() => revealPage(pageRef.current), 60);
-  }
-
-  function pickRandomName() {
-    if (!names) return;
-    onChange({ charName: pickRandom([...names.male, ...names.female]) });
   }
 
   function toggleHuman(kind: "plus2" | "plus1" | "minus1", k: AttrKey) {
@@ -62,7 +73,7 @@ export function StepSpecies({ charName, speciesId, humanChoice, onChange }: Prop
   const picked = humanChoice.plus2.length + humanChoice.plus1.length + humanChoice.minus1.length;
   const needed = free ? free.plus2 + free.plus1 + free.minus1 : 0;
 
-  // Bônus final da espécie: fixo, ou o que o jogador distribuiu no caso do Humano.
+  // Bônus final: o fixo da espécie, ou o que o jogador distribuiu no caso do Humano.
   const total: Partial<Record<AttrKey, number>> = { ...(species?.attrBonus ?? {}) };
   if (free) {
     for (const { kind, value } of KINDS) {
@@ -71,149 +82,111 @@ export function StepSpecies({ charName, speciesId, humanChoice, onChange }: Prop
   }
 
   return (
-    <div className="wz-stack">
-      <StepHeading
-        kicker="Passo 1 · Espécie"
-        title={<>Escolha a <em>Espécie</em> do seu personagem</>}
-        lead="Sua espécie define perícias iniciais, modificador de atributo e o perfil de vida/energia. São 35 espécies jogáveis na galáxia."
+    <div className="k-stack" style={{ "--k-gap": "var(--sp-6)" } as React.CSSProperties}>
+      <StepTop
+        step="Etapa 1 de 8"
+        title="De onde vem o seu sangue?"
+        lead={`Sua espécie define as perícias com que você já nasce, os ajustes de atributo e o perfil de vida e energia. São ${SPECIES.length} espécies para escolher, e depois você batiza o personagem.`}
       />
 
-      <Codex
-        label="Espécies"
-        count={SPECIES.length}
-        options={SPECIES_SORTED.map((s) => (
-          <CodexOption
-            key={s.id}
-            glyph={SPECIES_GLYPH[s.id] ?? "user"}
-            name={s.name}
-            meta={TIER_LABEL[s.tier]}
-            selected={speciesId === s.id}
-            onSelect={() => pick(s.id)}
-          />
-        ))}
-      >
-        {species ? (
-          <article key={species.id} ref={pageRef} className="cx-page" aria-label={species.name}>
-            <CodexHero
-              emblem={<Glyph name={SPECIES_GLYPH[species.id] ?? "user"} size={76} on />}
-              kicker="Espécie"
-              name={species.name}
-              desc={species.description}
-              facts={[
-                { k: "Perfil", v: TIER_LABEL[species.tier], accent: true },
-                { k: "Bônus de atributo", v: free ? "À escolha" : formatBonus(species.attrBonus) },
-                { k: "Perícias iniciais", v: species.initialSkills.map((id) => SKILL_BY_ID[id]?.name ?? id).join(", ") },
-              ]}
+      <Panel title="Nome do personagem" eyebrow={charName.trim() ? "Pronto" : "Obrigatório"}>
+        <div className="k-stack">
+          <div className="k-row" style={{ alignItems: "stretch" }}>
+            <Input
+              type="text"
+              aria-label="Nome do personagem"
+              value={charName}
+              onChange={(e) => onChange({ charName: e.target.value })}
+              placeholder={names ? `Por exemplo, ${names.male[0]}` : "Como esse viajante se chama?"}
+              maxLength={60}
+              style={{ flex: "1 1 220px" }}
             />
-            <div className="cx-body">
-              <blockquote className="cx-quote">{species.appearance}</blockquote>
+            {names && (
+              <Button icon={<Dices />} onClick={() => onChange({ charName: pickRandom([...names.male, ...names.female]) })}>
+                Sortear nome
+              </Button>
+            )}
+          </div>
+          {names && (
+            <>
+              {nameRow("Masculinos", names.male.slice(0, 10), (n) => onChange({ charName: n }), charName)}
+              {nameRow("Femininos", names.female.slice(0, 10), (n) => onChange({ charName: n }), charName)}
+              {names.family && nameRow("Sobrenomes (somam ao nome)", names.family, (n) => onChange({ charName: charName ? `${charName} ${n}` : n }))}
+            </>
+          )}
+          {!names && <p className="k-small">Escolha uma espécie para ver sugestões de nome.</p>}
+        </div>
+      </Panel>
 
-              <CodexSection title="Bônus de atributo" note={free ? "Some o que você distribuir abaixo." : undefined}>
-                <div className="wz-abil sw-abil">
+      <div className="swf-browse">
+        <div className="k-stack">
+          <Input type="search" aria-label="Buscar espécie" placeholder="Buscar espécie…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <div className="k-grid" style={{ "--k-min": "170px", "--k-gap": "var(--sp-3)" } as React.CSSProperties}>
+            {shown.map((s) => (
+              <Pick key={s.id} selected={speciesId === s.id} className="swf-opt" onClick={() => pick(s.id)}>
+                <span className="swf-opt__name">{s.name}</span>
+                <span className="swf-opt__meta">{TIER_LABEL[s.tier]}</span>
+              </Pick>
+            ))}
+          </div>
+          {shown.length === 0 && <p className="k-text">Nenhuma espécie com esse nome.</p>}
+        </div>
+
+        <aside className="swf-aside" aria-label="Detalhes da espécie">
+          {species ? (
+            <Panel tone="glow" title={species.name} eyebrow={`Perfil ${TIER_LABEL[species.tier]}`} key={species.id}>
+              <div className="k-stack">
+                <p className="k-text">{species.description}</p>
+                <blockquote className="swf-quote">{species.appearance}</blockquote>
+
+                <div className="swf-six" role="group" aria-label="Bônus de atributo da espécie">
                   {ATTR_KEYS.map((k) => {
                     const v = total[k] ?? 0;
                     return (
-                      <div key={k} className="wz-abil__cell" data-on={v > 0 || undefined} data-neg={v < 0 || undefined}>
-                        <span className="wz-abil__k">{ATTR_ABBR[k]}</span>
-                        <span className="wz-abil__v">{v > 0 ? `+${v}` : v < 0 ? `−${-v}` : "—"}</span>
+                      <div key={k} data-sign={v > 0 ? "pos" : v < 0 ? "neg" : undefined}>
+                        <small>{ATTR_ABBR[k]}</small>
+                        <b>{v > 0 ? `+${v}` : v < 0 ? `−${-v}` : "·"}</b>
                       </div>
                     );
                   })}
                 </div>
-              </CodexSection>
+                {!free && <p className="k-small">Ajustes fixos: {formatBonus(species.attrBonus) || "nenhum"}.</p>}
 
-              {free && (
-                <CodexSection
-                  act
-                  title="Atributos livres"
-                  badge="Obrigatório"
-                  aside={<span className="wz-counter" data-done={picked === needed ? "" : undefined}>{picked}/{needed}</span>}
-                  note={`Escolha livre: +2 em ${free.plus2}, +1 em ${free.plus1}, −1 em ${free.minus1} atributo(s). Um atributo só pode receber um ajuste.`}
-                >
-                  <div className="sw-free">
+                <dl className="swf-facts">
+                  <div><dt>Perícias de graça</dt><dd>{species.initialSkills.map((id) => SKILL_BY_ID[id]?.name ?? id).join(", ")}</dd></div>
+                  <div><dt>Vida e energia</dt><dd>{TIER_DESCRIPTION[species.tier]}</dd></div>
+                </dl>
+
+                {free && (
+                  <div className="swf-free">
+                    <div className="k-row k-row--between">
+                      <strong className="k-h3">Atributos livres</strong>
+                      <Badge tone={picked === needed ? "good" : "accent"}>{picked}/{needed}</Badge>
+                    </div>
+                    <p className="k-small">
+                      Distribua +2 em {free.plus2}, +1 em {free.plus1} e −1 em {free.minus1} atributo(s). Cada atributo recebe um só ajuste.
+                    </p>
                     {KINDS.map(({ kind, label }) => (
-                      <div key={kind} className="sw-free__row">
-                        <span className="sw-free__k">{label} <small>{humanChoice[kind].length}/{free[kind]}</small></span>
-                        <div className="wz-chips" role="group" aria-label={`Atributos com ${label}`}>
+                      <div key={kind} className="swf-free__row">
+                        <span className="swf-free__k">{label} <span className="k-small">({humanChoice[kind].length}/{free[kind]})</span></span>
+                        <div className="swf-chips" role="group" aria-label={`Atributos com ${label}`}>
                           {ATTR_KEYS.map((k) => (
-                            <button key={k} type="button" className="wz-chip wz-chip--sm" aria-pressed={humanChoice[kind].includes(k)} onClick={() => toggleHuman(kind, k)}>
-                              {ATTR_LABEL[k]}
-                            </button>
+                            <Chip key={k} on={humanChoice[kind].includes(k)} onClick={() => toggleHuman(kind, k)}>{ATTR_LABEL[k]}</Chip>
                           ))}
                         </div>
                       </div>
                     ))}
                   </div>
-                </CodexSection>
-              )}
-
-              <CodexSection
-                act
-                title="Nome do personagem"
-                badge="Obrigatório"
-                aside={<span className="wz-counter" data-done={charName.trim() ? "" : undefined}>{charName.trim() ? "Pronto" : "Vazio"}</span>}
-              >
-                <div className="cx-name">
-                  <input
-                    type="text"
-                    className="ui-input"
-                    aria-label="Nome do personagem"
-                    value={charName}
-                    onChange={(e) => onChange({ charName: e.target.value })}
-                    placeholder={names ? `Ex.: ${names.male[0]}` : "Digite um nome..."}
-                    maxLength={60}
-                  />
-                  {names && (
-                    <Button type="button" variant="secondary" icon="dice" onClick={pickRandomName}>Aleatório</Button>
-                  )}
-                </div>
-                {names && (
-                  <div className="cx-sugg">
-                    {nameRow("Masculinos", names.male.slice(0, 10), (n) => onChange({ charName: n }), charName)}
-                    {nameRow("Femininos", names.female.slice(0, 10), (n) => onChange({ charName: n }), charName)}
-                    {names.family && nameRow("Sobrenomes", names.family, (n) => onChange({ charName: charName ? `${charName} ${n}` : n }))}
-                  </div>
                 )}
-              </CodexSection>
-
-              <CodexSection title={`Perfil ${TIER_LABEL[species.tier]}`}>
-                <p className="sw-text">{TIER_DESCRIPTION[species.tier]}</p>
-              </CodexSection>
-
-              <CodexSection title="Perícias iniciais" note="Já vêm treinadas (Iniciante), sem gastar escolha.">
-                <div className="wz-chips">
-                  {species.initialSkills.map((id) => (
-                    <span key={id} className="wz-tag wz-tag--accent">{SKILL_BY_ID[id]?.name ?? id}</span>
-                  ))}
-                </div>
-              </CodexSection>
-            </div>
-          </article>
-        ) : (
-          <CodexEmpty glyph="orbit" title="Escolha uma espécie">
-            <p>
-              Cada espécie dá perícias iniciais, ajustes de atributo e o perfil de vida e energia.
-              Escolha uma das {SPECIES.length} ao lado para ver tudo aqui.
-            </p>
-          </CodexEmpty>
-        )}
-      </Codex>
-    </div>
-  );
-}
-
-// Função e não componente: o campo de nome não pode remontar a cada tecla.
-function nameRow(label: string, items: string[], onPick: (n: string) => void, current?: string) {
-  return (
-    <>
-      <span>{label}</span>
-      <div className="wz-chips">
-        {items.map((n) => (
-          <button key={n} type="button" className="wz-chip wz-chip--sm" aria-pressed={current === undefined ? undefined : current === n} onClick={() => onPick(n)}>
-            {n}
-          </button>
-        ))}
+              </div>
+            </Panel>
+          ) : (
+            <Panel>
+              <p className="k-text">Toque numa espécie para ler a descrição, ver os ajustes de atributo e as perícias que ela traz.</p>
+            </Panel>
+          )}
+        </aside>
       </div>
-    </>
+    </div>
   );
 }

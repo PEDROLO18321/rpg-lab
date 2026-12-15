@@ -1,0 +1,42 @@
+/* Oráculo (IA). Prefixo or-. */
+.or-pick { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; }
+.or-pick > svg { width: 22px; height: 22px; color: var(--accent-light); }
+.or-pick strong { font-size: var(--fs-16); color: var(--text); }
+.or-pick span { font-size: var(--fs-13); line-height: 1.4; color: var(--text-muted); }
+.or-sys { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.or-sys .k-chip { min-height: 40px; }
+.or-sys i { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+.or-side { position: sticky; top: 76px; display: flex; flex-direction: column; gap: var(--sp-4); }
+.or-check { display: flex; align-items: center; gap: var(--sp-2); min-height: 32px; font-size: var(--fs-14); color: var(--text); cursor: pointer; }
+.or-check input { width: 18px; height: 18px; accent-color: var(--accent); }
+.or-link { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-13); font-weight: 700; color: var(--accent-light); }
+.or-link svg { width: 14px; height: 14px; }
+.or-conn { display: flex; align-items: center; gap: var(--sp-3); }
+.or-conn__dot { width: 10px; height: 10px; flex-shrink: 0; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green); }
+.or-conn__txt { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: var(--fs-14); color: var(--text); overflow-wrap: anywhere; }
+.or-conn__txt span { font-size: var(--fs-13); color: var(--text-muted); }
+.or-sum { font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
+
+/* Conversa */
+.or-log { display: flex; flex-direction: column; gap: var(--sp-4); }
+.or-msg { max-width: min(760px, 100%); padding: var(--sp-4) var(--sp-5); border-radius: var(--r-lg); overflow-wrap: anywhere; }
+.or-msg--assistant { align-self: flex-start; background: var(--glass); border: 1px solid var(--border); border-left: 3px solid var(--accent); }
+.or-msg--user { align-self: flex-end; background: var(--accent-dim); border: 1px solid var(--border-accent); }
+.or-msg p { font-size: var(--fs-14); line-height: 1.7; color: var(--text); white-space: pre-wrap; }
+.or-md h3, .or-md h4 { margin: var(--sp-4) 0 var(--sp-2); font-family: var(--font-title), sans-serif; font-size: var(--fs-16); line-height: 1.3; color: var(--accent-light); }
+.or-md h4 { font-size: var(--fs-14); }
+.or-md > :first-child { margin-top: 0; }
+.or-md p { margin-bottom: var(--sp-3); white-space: normal; }
+.or-md ul, .or-md ol { margin: 0 0 var(--sp-3); padding-left: var(--sp-5); font-size: var(--fs-14); line-height: 1.7; color: var(--text); }
+.or-md li + li { margin-top: 4px; }
+.or-md strong { color: var(--text); font-weight: 800; }
+.or-think { display: flex; align-items: center; gap: var(--sp-3); align-self: flex-start; padding: var(--sp-3) var(--sp-4); color: var(--text-muted); font-size: var(--fs-14); background: var(--glass); border: 1px dashed var(--border-accent); border-radius: var(--r-lg); }
+.or-think svg { width: 24px; height: 24px; color: var(--accent-light); animation: or-spin 1.6s var(--ease-out) infinite; }
+.or-think p { animation: k-rise 0.4s var(--ease-out) both; }
+@keyframes or-spin { to { transform: rotate(360deg); } }
+.or-roll { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.or-compose { display: flex; align-items: flex-end; gap: var(--sp-3); width: 100%; }
+.or-compose .k-input { flex: 1; min-width: 0; min-height: 48px; resize: none; }
+
+@media (max-width: 900px) { .or-side { position: static; } }
+@media (prefers-reduced-motion: reduce) { .or-think svg { animation: none; } }

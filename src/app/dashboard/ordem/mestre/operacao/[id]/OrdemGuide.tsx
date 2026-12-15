@@ -1,20 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { Guide, type Section } from "@/components/mesa/Guide";
 
-const AL = "var(--accent-light)";
-const AB = "var(--border-accent)";
-
-// ─── Conteúdo (Livro de Regras — Cap. 5, 6 e 7) ──────────────────────────────
-
-interface Row { term: string; text: string; }
-interface Block { heading?: string; intro?: string; rows: Row[]; }
-interface Section { id: string; icon: string; title: string; note?: string; blocks: Block[]; }
-
+// Conteúdo: Livro de Regras, cap. 5, 6 e 7.
 const SECTIONS: Section[] = [
   {
     id: "perigos",
-    icon: "",
     title: "Perigos Ambientais",
     note: "Cap. 7 — riscos do ambiente que não são criaturas. DT = dificuldade do teste.",
     blocks: [
@@ -89,7 +80,6 @@ const SECTIONS: Section[] = [
   },
   {
     id: "opcionais",
-    icon: "",
     title: "Regras Opcionais",
     note: "Cap. 6 — regras extras para ajustar o clima do jogo.",
     blocks: [
@@ -107,7 +97,6 @@ const SECTIONS: Section[] = [
   },
   {
     id: "sanidade",
-    icon: "",
     title: "Sanidade & Exposição Paranormal",
     note: "Cap. 5 — lembretes sobre dano mental e insanidade. SAN = Sanidade.",
     blocks: [
@@ -150,63 +139,7 @@ const SECTIONS: Section[] = [
   },
 ];
 
-// ─── UI ──────────────────────────────────────────────────────────────────────
-
 export function OrdemGuide() {
-  const [open, setOpen] = useState<string | null>("perigos");
-
-  const card: React.CSSProperties = { background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", overflow: "hidden" };
-
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <h2 style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>
-        Lembretes de Regras do Mestre
-      </h2>
-      <p style={{ fontSize: "0.8rem", color: "var(--text-subtle)", marginTop: -6 }}>
-        Consulta rápida durante a sessão: perigos do ambiente, regras opcionais e sanidade. Para o texto completo, veja o livro de regras.
-      </p>
-
-      {SECTIONS.map((s) => {
-        const active = open === s.id;
-        return (
-          <div key={s.id} style={card}>
-            <button
-              onClick={() => setOpen(active ? null : s.id)}
-              style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 20px", background: "transparent", border: "none", cursor: "pointer", textAlign: "left" }}
-            >
-              <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <span style={{ fontSize: "1rem" }}>{s.icon}</span>
-                <span>
-                  <span style={{ display: "block", fontWeight: 700, fontSize: "0.9rem", color: "var(--text)" }}>{s.title}</span>
-                  {s.note && <span style={{ display: "block", fontSize: "0.74rem", color: "var(--text-subtle)" }}>{s.note}</span>}
-                </span>
-              </span>
-              <span style={{ color: "var(--text-subtle)", fontSize: "0.82rem", transform: active ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.22s" }}>▾</span>
-            </button>
-
-            {active && (
-              <div style={{ padding: "0 20px 18px", display: "flex", flexDirection: "column", gap: 16 }}>
-                {s.blocks.map((b, bi) => (
-                  <div key={bi}>
-                    {b.heading && (
-                      <p style={{ fontSize: "0.72rem", fontWeight: 700, color: AL, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 8, paddingTop: 4, borderTop: `1px solid ${AB}` }}>{b.heading}</p>
-                    )}
-                    {b.intro && <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginBottom: 10, fontStyle: "italic" }}>{b.intro}</p>}
-                    <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
-                      {b.rows.map((r, ri) => (
-                        <div key={ri} style={{ display: "flex", gap: 10, alignItems: "baseline", fontSize: "0.82rem", lineHeight: 1.5 }}>
-                          <span style={{ fontWeight: 700, color: "var(--text)", minWidth: 132, flexShrink: 0 }}>{r.term}</span>
-                          <span style={{ color: "var(--text-muted)", flex: 1 }}>{r.text}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        );
-      })}
-    </div>
-  );
+  return <Guide sections={SECTIONS} title="Guia de regras"
+    lead="Perigos do ambiente, regras opcionais e sanidade à mão durante a sessão. Busque pelo termo; o texto completo está no livro." />;
 }

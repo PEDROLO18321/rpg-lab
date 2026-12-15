@@ -1,12 +1,10 @@
 "use client";
 
-import { Icon } from "@/components/ui/Icon";
 import { useState } from "react";
+import { Dices } from "lucide-react";
 import { describeEnemy, rollLifepath, type Lifepath } from "@/lib/cyberpunk/lifepath";
-import { SheetShell } from "@/components/sheet/SheetShell";
-import { SheetSection } from "@/components/sheet/SheetSection";
-import { Field } from "@/components/ui/Field";
-import { CP, GhostButton, areaStyle, inputStyle, labelStyle } from "../../ui";
+import { Button, Field, Input, Panel, Textarea } from "@/components/kit";
+import { vars } from "../parts";
 import type { TabProps } from "../sheetModel";
 
 type TextKey = Exclude<keyof Lifepath, "friends" | "enemies" | "loves">;
@@ -49,57 +47,63 @@ export function LifepathTab({ sh, patch }: TabProps) {
     setConfirm(false);
   }
 
+  // Função que devolve JSX (não componente): três listas com o mesmo desenho.
   const list = (title: string, items: string[]) => (
-    <div style={{ padding: 12, background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)" }}>
-      <p style={{ fontSize: "0.7rem", fontWeight: 800, color: CP.accentLight, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 6 }}>{title}</p>
+    <div className="k-stack" style={vars({ "--k-gap": "var(--sp-2)" })}>
+      <h3 className="k-h3">{title}</h3>
       {items.length === 0
-        ? <p style={{ fontSize: "0.78rem", color: CP.textSubtle }}>Nenhum.</p>
-        : <ul style={{ margin: 0, paddingLeft: 16, fontSize: "0.8rem", color: "var(--text-muted)", lineHeight: 1.6 }}>{items.map((t, i) => <li key={i}>{t}</li>)}</ul>}
+        ? <p className="k-small">Ninguém.</p>
+        : <ul className="k-list">{items.map((t, i) => <li key={i} className="k-list__item">{t}</li>)}</ul>}
     </div>
   );
 
-  const left = (
-    <SheetSection
-      title="Caminho de vida" accent
-      action={<GhostButton onClick={reroll} style={{ padding: "4px 12px", minHeight: 28, fontSize: "0.74rem" }}>{confirm ? "Confirmar: substituir tudo" : <><Icon name="dice" size={16} className="sheet-ic" />Rolar de novo</>}</GhostButton>}
-    >
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(250px, 100%), 1fr))", gap: 12 }}>
-        {FIELDS.map((f) => (
-          <div key={f.key}>
-            <Field label={f.label} style={labelStyle}>
-              <input value={val(f.key)} onChange={(e) => setDraft((d) => ({ ...d, [f.key]: e.target.value }))} onBlur={() => commit(f.key)} style={inputStyle} />
+  return (
+    <div className="k-split" style={vars({ "--k-aside": "360px" })}>
+      <Panel
+        title="Passado" eyebrow="Caminho de vida"
+        actions={
+          <Button size="sm" variant={confirm ? "danger" : "secondary"} icon={<Dices />} onClick={reroll} onBlur={() => setConfirm(false)}>
+            {confirm ? "Confirmar: trocar tudo" : "Sortear de novo"}
+          </Button>
+        }
+      >
+        <div className="k-grid" style={vars({ "--k-min": "240px" })}>
+          {FIELDS.map((f) => (
+            <Field key={f.key} label={f.label} htmlFor={`cp-lp-${f.key}`}>
+              <Input id={`cp-lp-${f.key}`} value={val(f.key)} onChange={(e) => setDraft((d) => ({ ...d, [f.key]: e.target.value }))} onBlur={() => commit(f.key)} />
             </Field>
+          ))}
+        </div>
+      </Panel>
+
+      <div className="k-stack" style={vars({ "--k-gap": "var(--sp-6)" })}>
+        <Panel title="Quem cruzou seu caminho" eyebrow="Relações">
+          <div className="k-stack">
+            {list("Amigos", lp.friends ?? [])}
+            {list("Inimigos", (lp.enemies ?? []).map(describeEnemy))}
+            {list("Amores trágicos", lp.loves ?? [])}
           </div>
-        ))}
+        </Panel>
+
+        <Panel title="Aparência e história">
+          <div className="k-stack">
+            <BgField sh={sh} patch={patch} field="appearance" label="Aparência" />
+            <BgField sh={sh} patch={patch} field="history" label="História" />
+          </div>
+        </Panel>
       </div>
-    </SheetSection>
+    </div>
   );
-
-  const right = (
-    <>
-      <SheetSection title="Relações">
-        {list("Amigos", lp.friends ?? [])}
-        {list("Inimigos", (lp.enemies ?? []).map(describeEnemy))}
-        {list("Amores trágicos", lp.loves ?? [])}
-      </SheetSection>
-
-      <SheetSection title="Aparência e história">
-        <BgField sh={sh} patch={patch} field="appearance" label="Aparência" />
-        <BgField sh={sh} patch={patch} field="history" label="História" />
-      </SheetSection>
-    </>
-  );
-
-  return <SheetShell system="cyberpunk" left={left} right={right} />;
 }
 
 /** Campo de texto longo do `background`; grava ao sair do campo. */
 export function BgField({ sh, patch, field, label, rows = 4 }: Pick<TabProps, "sh" | "patch"> & { field: "appearance" | "history" | "notes"; label: string; rows?: number }) {
   const [text, setText] = useState(sh.background[field] ?? "");
+  const id = `cp-bg-${field}`;
   return (
-    <Field label={label} style={labelStyle}>
-      <textarea
-        value={text} rows={rows} style={areaStyle}
+    <Field label={label} htmlFor={id}>
+      <Textarea
+        id={id} value={text} rows={rows}
         onChange={(e) => setText(e.target.value)}
         onBlur={() => { if (text !== (sh.background[field] ?? "")) patch({ background: { ...sh.background, [field]: text } }); }}
       />

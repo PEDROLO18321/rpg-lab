@@ -1,5 +1,9 @@
 "use client";
 
+import { ButtonLink, Button, Panel } from "@/components/kit";
+import { BrandLink } from "@/components/ui/BrandMark";
+import "./status-pages.css";
+
 export default function Error({
   reset,
 }: {
@@ -7,51 +11,21 @@ export default function Error({
   reset: () => void;
 }) {
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "80px 28px",
-        textAlign: "center",
-        gap: 20,
-      }}
-    >
-      <span className="section-label">Erro inesperado</span>
-      <h1
-        className="grad-text"
-        style={{
-          fontFamily: "var(--font-title), serif",
-          fontSize: "clamp(1.6rem, 5vw, 2.6rem)",
-          fontWeight: 800,
-          overflowWrap: "anywhere",
-          margin: 0,
-        }}
-      >
-        Algo deu errado
-      </h1>
-      <p style={{ fontSize: "0.95rem", color: "var(--text-muted)", maxWidth: 420, lineHeight: 1.7 }}>
-        Uma falha inesperada interrompeu esta página. Você pode tentar de novo.
-      </p>
-      <button
-        onClick={reset}
-        style={{
-          marginTop: 8,
-          padding: "11px 28px",
-          fontSize: "0.9rem",
-          fontWeight: 700,
-          color: "#0b0620",
-          background: "var(--grad-arcane)",
-          border: "none",
-          borderRadius: "var(--radius)",
-          boxShadow: "0 12px 32px -10px rgba(255,79,163,0.6), 0 0 32px -6px var(--accent-glow)",
-          cursor: "pointer",
-        }}
-      >
-        Tentar novamente
-      </button>
-    </div>
+    <main id="conteudo" className="st">
+      <BrandLink />
+      <Panel tone="ring" pad="none" className="st__card">
+        <span className="st__die" aria-hidden>
+          <svg viewBox="0 0 24 24"><path d="M12 1.5 21.5 7v10L12 22.5 2.5 17V7z" /><path d="M12 6.5 17 15H7z" fill="none" /></svg>
+          <b className="k-num">1</b>
+        </span>
+        <span className="k-eyebrow">Erro inesperado</span>
+        <h1 className="st__title k-hl">Falha crítica</h1>
+        <p className="k-lead">Algo quebrou do nosso lado, e não foi por causa de você. Tente de novo; se continuar, volte ao início.</p>
+        <div className="k-row" style={{ justifyContent: "center" }}>
+          <Button variant="brand" size="lg" onClick={reset}>Tentar de novo</Button>
+          <ButtonLink href="/" variant="secondary" size="lg">Ir para o início</ButtonLink>
+        </div>
+      </Panel>
+    </main>
   );
 }

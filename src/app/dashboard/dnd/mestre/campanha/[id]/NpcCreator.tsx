@@ -1,9 +1,11 @@
 "use client";
 
+import { Drama } from "lucide-react";
 import { between, joinText, pick, type CatalogEntry, type NpcConfig } from "@/components/npc/model";
 import { NpcTab } from "@/components/npc/NpcTab";
 import { ALL_PHB_ITEMS, ARMORS, WEAPONS } from "@/lib/dnd/items";
 import type { DndApi } from "@/lib/dnd/useDndCampaign";
+import { ToolHead } from "../../mesa-ui";
 
 const RACES = ["Humano", "Elfo", "Anão", "Halfling", "Gnomo", "Meio-Elfo", "Meio-Orc", "Tiefling", "Draconato", "Orc", "Goblin"];
 const ROLES = ["Aldeão", "Guarda da Cidade", "Mercador", "Sacerdote", "Taberneiro", "Ladrão", "Nobre", "Mago", "Guerreiro", "Ladino", "Ferreiro", "Fazendeiro", "Curandeiro", "Explorador", "Espião", "Cultista", "Mendigo", "Artesão", "Pescador", "Soldado", "Cavaleiro", "Mensageiro", "Bardo", "Herói"];
@@ -59,5 +61,10 @@ const CONFIG: NpcConfig = {
 };
 
 export function NpcCreator({ api }: { api: DndApi }) {
-  return <NpcTab api={api} config={CONFIG} />;
+  return (
+    <div className="mz-tool">
+      <ToolHead icon={<Drama />} title="Elenco de NPCs" lead="Crie figurantes e personagens do mestre, edite quando a história pedir e leve qualquer um direto para o combate." />
+      <NpcTab api={api} config={CONFIG} />
+    </div>
+  );
 }

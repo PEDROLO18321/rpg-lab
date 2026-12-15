@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { PlaySystem } from "@/components/play/theme";
-import { Button } from "@/components/ui/Button";
+import { ArrowUp, Check, LoaderCircle } from "lucide-react";
+import { Button } from "@/components/kit";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { SYSTEM_ART } from "@/components/ui/systemArt";
 import { systemVars } from "@/components/ui/systemTheme";
@@ -135,9 +136,9 @@ export function LevelUpShell({
   const close = () => { if (!saving) onClose(); };
   return (
     <LevelFrame system={system} labelledBy={id} onClose={close}>
-      <header className="lv__head">
+      <aside className="lv__rail">
         <div className="lv__art" aria-hidden>
-          <Image src={SYSTEM_ART[system]} alt="" fill sizes="820px" />
+          <Image src={SYSTEM_ART[system]} alt="" fill sizes="340px" />
         </div>
         <Crest value={to} icon={icon} />
         <div className="lv__id">
@@ -146,30 +147,46 @@ export function LevelUpShell({
             {title ?? <>{from} <Icon name="arrowRight" size={20} label="para" /> <em>{to}</em></>}
           </h2>
         </div>
-        <button type="button" className="lv__close" onClick={close} aria-label="Fechar"><Icon name="close" size={20} /></button>
-      </header>
+        {gains && gains.length > 0 && (
+          <div className="lv__prev">
+            <span className="lv__prev-label">O que muda na ficha</span>
+            <Gains gains={gains} />
+          </div>
+        )}
+      </aside>
 
-      <div className="lv__body">
-        {gains && gains.length > 0 && <Gains gains={gains} />}
-        {children}
+      <div className="lv__main">
+        <header className="lv__bar">
+          <span className="lv__bar-title">Suas escolhas</span>
+          <button type="button" className="lv__close" onClick={close} aria-label="Fechar sem evoluir"><Icon name="close" size={20} /></button>
+        </header>
+
+        <div className="lv__body">{children}</div>
+
+        <footer className="lv__foot">
+          <div className="lv__hint" aria-live="polite">
+            {error
+              ? <p className="lv__error" role="alert"><Icon name="alert" size={16} />{error}</p>
+              : pending ? <>Ainda falta <b>{pending}</b></> : <span className="lv__ready"><Check aria-hidden />Tudo escolhido. É só confirmar.</span>}
+          </div>
+          <Button variant="ghost" onClick={close} disabled={saving}>Agora não</Button>
+          <Button
+            variant="primary"
+            size="lg"
+            icon={saving ? <LoaderCircle className="lv-spin" /> : <ArrowUp />}
+            onClick={onConfirm}
+            disabled={!canConfirm}
+            aria-busy={saving || undefined}
+          >
+            {saving ? savingLabel : confirmLabel}
+          </Button>
+        </footer>
       </div>
-
-      <footer className="lv__foot">
-        <div className="lv__hint" aria-live="polite">
-          {error
-            ? <p className="lv__error" role="alert"><Icon name="alert" size={16} />{error}</p>
-            : pending ? <>Falta <b>{pending}</b></> : "Tudo pronto."}
-        </div>
-        <Button variant="secondary" onClick={close} disabled={saving}>Cancelar</Button>
-        <Button icon="arrowUp" onClick={onConfirm} disabled={!canConfirm} loading={saving}>
-          {saving ? savingLabel : confirmLabel}
-        </Button>
-      </footer>
     </LevelFrame>
   );
 }
 
-/** Tela final: o que mudou na ficha, igual nos seis sistemas. */
+/** Tela final: a celebração e o que mudou na ficha, igual nos seis sistemas. */
 export function LevelUpDone({ system, kicker, value, icon, title, gains, onClose, children }: {
   system: PlaySystem;
   kicker: string;
@@ -185,8 +202,11 @@ export function LevelUpDone({ system, kicker, value, icon, title, gains, onClose
   return (
     <LevelFrame system={system} labelledBy={id} done onClose={onClose}>
       <header className="lv-done">
-        <div className="lv__art" aria-hidden><Image src={SYSTEM_ART[system]} alt="" fill sizes="820px" /></div>
+        <div className="lv__art" aria-hidden><Image src={SYSTEM_ART[system]} alt="" fill sizes="620px" /></div>
         <span className="lv-done__rays" aria-hidden />
+        <span className="lv-sparks" aria-hidden>
+          {Array.from({ length: 12 }, (_, i) => <i key={i} style={{ "--a": `${i * 30}deg`, "--d": `${(i % 3) * 0.06}s` } as CSSProperties} />)}
+        </span>
         <Crest value={value} icon={icon} />
         <span className="lv__kicker">{kicker}</span>
         <h2 id={id} className="lv__title">{title}</h2>
@@ -196,7 +216,7 @@ export function LevelUpDone({ system, kicker, value, icon, title, gains, onClose
         {children}
       </div>
       <footer className="lv__foot lv__foot--done">
-        <Button icon="check" onClick={onClose}>Continuar</Button>
+        <Button variant="primary" size="lg" icon={<Check />} onClick={onClose}>Voltar à ficha</Button>
       </footer>
     </LevelFrame>
   );

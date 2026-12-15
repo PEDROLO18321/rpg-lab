@@ -7,7 +7,7 @@ import { usePerformanceTier, type PerfTier } from "@/components/three/usePerform
 import "./backdrop.css";
 
 // Fundo de todas as telas, em cinco camadas fixas atrás do conteúdo:
-//   1. aurora: manchas de cor desfocadas que derivam devagar;
+//   1. aurora: manchas de cor em degradê suave que derivam devagar;
 //   2. céu: estrelas que cintilam, constelações perto do cursor e estrelas cadentes;
 //   3. círculo arcano: anéis de runas girando em sentidos opostos;
 //   4. grade de horizonte em perspectiva, que liga o fantástico ao sci-fi;
@@ -39,7 +39,7 @@ export function ArcaneBackdrop() {
         <span className="ab-blob ab-blob--c" />
         <span className="ab-blob ab-blob--d" />
       </div>
-      {tier && tier !== "off" && <Starfield tier={tier} tint={tint} />}
+      {tier && tier !== "off" && <Starfield tier={tier} tint={tint} followCursor={!pathname.startsWith("/system/")} />}
       <MagicCircle />
       <div className="ab-horizon" />
       <div className="ab-vignette" />
@@ -52,37 +52,39 @@ export function ArcaneBackdrop() {
 function MagicCircle() {
   const ring = (r: number) => `M 300,300 m -${r},0 a ${r},${r} 0 1,1 ${r * 2},0 a ${r},${r} 0 1,1 -${r * 2},0`;
   const runeLine = (RUNES + " · ").repeat(3);
+  const gradient = (id: string) => (
+    <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stopColor="#ff4fa3" />
+      <stop offset="50%" style={{ stopColor: "var(--tint)" }} />
+      <stop offset="100%" stopColor="#3ee6ff" />
+    </linearGradient>
+  );
   return (
-    <svg className="ab-circle" viewBox="0 0 600 600">
-      <defs>
-        <path id="ab-ring-outer" d={ring(262)} />
-        <path id="ab-ring-inner" d={ring(176)} />
-        <linearGradient id="ab-stroke" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#ff4fa3" />
-          <stop offset="50%" style={{ stopColor: "var(--tint)" }} />
-          <stop offset="100%" stopColor="#3ee6ff" />
-        </linearGradient>
-      </defs>
-      <g className="ab-circle__spin" stroke="url(#ab-stroke)" fill="none">
+    <>
+      <svg className="ab-circle" viewBox="0 0 600 600" stroke="url(#ab-stroke-o)" fill="none">
+        <defs><path id="ab-ring-outer" d={ring(262)} />{gradient("ab-stroke-o")}</defs>
         <circle cx="300" cy="300" r="290" strokeWidth="1" />
         <circle cx="300" cy="300" r="280" strokeWidth="0.6" strokeDasharray="2 8" />
-        <text fontSize="17" fill="url(#ab-stroke)" stroke="none" letterSpacing="5">
+        <text fontSize="17" fill="url(#ab-stroke-o)" stroke="none" letterSpacing="5">
           <textPath href="#ab-ring-outer">{runeLine}</textPath>
         </text>
         <circle cx="300" cy="300" r="240" strokeWidth="0.8" />
-      </g>
-      <g className="ab-circle__spin ab-circle__spin--rev" stroke="url(#ab-stroke)" fill="none">
+      </svg>
+      <svg className="ab-circle ab-circle--rev" viewBox="0 0 600 600" stroke="url(#ab-stroke-i)" fill="none">
+        <defs><path id="ab-ring-inner" d={ring(176)} />{gradient("ab-stroke-i")}</defs>
         <circle cx="300" cy="300" r="196" strokeWidth="0.6" strokeDasharray="14 6 2 6" />
-        <text fontSize="14" fill="url(#ab-stroke)" stroke="none" letterSpacing="8">
+        <text fontSize="14" fill="url(#ab-stroke-i)" stroke="none" letterSpacing="8">
           <textPath href="#ab-ring-inner">{runeLine}</textPath>
         </text>
         {/* Hexagrama e d20 no centro: o "selo" que une todos os sistemas. */}
-        <polygon points="300,140 438.6,380 161.4,380" strokeWidth="0.8" />
-        <polygon points="300,460 161.4,220 438.6,220" strokeWidth="0.8" />
-        <polygon points="300,200 386.6,250 386.6,350 300,400 213.4,350 213.4,250" strokeWidth="1" />
-        <path d="M300,200 L340,300 L260,300 Z M300,400 L340,300 M300,400 L260,300 M386.6,250 L340,300 M213.4,250 L260,300 M386.6,350 L340,300 M213.4,350 L260,300" strokeWidth="0.7" />
-      </g>
-    </svg>
+        <g className="ab-circle__seal">
+          <polygon points="300,140 438.6,380 161.4,380" strokeWidth="0.8" />
+          <polygon points="300,460 161.4,220 438.6,220" strokeWidth="0.8" />
+          <polygon points="300,200 386.6,250 386.6,350 300,400 213.4,350 213.4,250" strokeWidth="1" />
+          <path d="M300,200 L340,300 L260,300 Z M300,400 L340,300 M300,400 L260,300 M386.6,250 L340,300 M213.4,250 L260,300 M386.6,350 L340,300 M213.4,350 L260,300" strokeWidth="0.7" />
+        </g>
+      </svg>
+    </>
   );
 }
 
@@ -92,7 +94,8 @@ interface Meteor { x: number; y: number; vx: number; vy: number; life: number }
 
 const STAR_HUES = ["#ffffff", "#dcc8ff", "#ffd1ea", "#c8f6ff", "#fff0c8"];
 
-function Starfield({ tier, tint }: { tier: PerfTier; tint: string }) {
+/** Sem `followCursor` (guias de sistema, que são páginas de leitura), o céu ignora o mouse. */
+function Starfield({ tier, tint, followCursor }: { tier: PerfTier; tint: string; followCursor: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const tintRef = useRef(tint);
   useEffect(() => { tintRef.current = tint; }, [tint]);
@@ -103,7 +106,7 @@ function Starfield({ tier, tint }: { tier: PerfTier; tint: string }) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, tier === "high" ? 2 : 1);
+    const dpr = Math.min(window.devicePixelRatio || 1, tier === "high" ? 1.5 : 1);
     const count = tier === "high" ? 240 : 120;
     let w = 0, h = 0;
     let stars: Star[] = [];
@@ -133,6 +136,8 @@ function Starfield({ tier, tint }: { tier: PerfTier; tint: string }) {
     const onLeave = () => { mouse.x = -9999; mouse.y = -9999; };
 
     const frame = (now: number) => {
+      // 30 quadros por segundo bastam para cintilar e poupam o resto da página.
+      if (now - last < 30) { raf = requestAnimationFrame(frame); return; }
       const dt = Math.min(now - last, 64) / 1000;
       last = now;
       ctx.clearRect(0, 0, w, h);
@@ -226,7 +231,7 @@ function Starfield({ tier, tint }: { tier: PerfTier; tint: string }) {
     resize();
     raf = requestAnimationFrame(frame);
     window.addEventListener("resize", resize);
-    window.addEventListener("pointermove", onMove, { passive: true });
+    if (followCursor) window.addEventListener("pointermove", onMove, { passive: true });
     document.addEventListener("pointerleave", onLeave);
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
@@ -236,7 +241,7 @@ function Starfield({ tier, tint }: { tier: PerfTier; tint: string }) {
       document.removeEventListener("pointerleave", onLeave);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [tier]);
+  }, [tier, followCursor]);
 
   return <canvas ref={ref} className="ab-stars" />;
 }

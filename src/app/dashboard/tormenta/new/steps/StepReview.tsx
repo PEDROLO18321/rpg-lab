@@ -1,25 +1,23 @@
 "use client";
 
+import type { CSSProperties, ReactNode } from "react";
+import { Pencil, ScrollText } from "lucide-react";
 import { RACE_BY_ID, raceSpeed, getRaceTraits } from "@/lib/tormenta/races";
 import { CLASS_BY_ID } from "@/lib/tormenta/classes";
 import { ORIGIN_BY_ID } from "@/lib/tormenta/origins";
 import { GOD_BY_ID, GRANTED_POWERS } from "@/lib/tormenta/gods";
 import { WEAPON_BY_ID, ARMOR_BY_ID, computeTormentaDefense } from "@/lib/tormenta/items";
 import { SPELL_BY_ID } from "@/lib/tormenta/spells";
-import { ATTR_KEYS, ATTR_LABEL, ATTR_ABBR, SKILLS, skillBonus } from "@/lib/tormenta/data";
+import { ATTR_KEYS, ATTR_LABEL, SKILLS, skillBonus } from "@/lib/tormenta/data";
 import { ZERO_ATTRS, computeVitals, finalAttrsFor, originPowerOptions, resolveClassFixedSkills, resolveKeyAttribute, toRaceChoices } from "@/lib/tormenta/creation";
 import { POWER_BY_ID } from "@/lib/tormenta/powers/registry";
+import { Badge, Button, Empty, Monogram, Orb, Panel, Stat } from "@/components/kit";
 import type { WizardData } from "../CharacterWizard";
-import { StepHeading } from "@/components/creation/WizardShell";
-import { CodexSection, CodexEmpty, Glyph } from "@/components/creation/Codex";
-import { Button } from "@/components/ui/Button";
-import type { IconName } from "@/components/ui/Icon";
-import { CLASS_GLYPH, GOD_GLYPH, ORIGIN_GLYPH, RACE_GLYPH } from "./glyphs";
-import "./tormenta-steps.css";
+import { Citacao, Etapa, Habilidades } from "../forja-ui";
 
 const sign = (n: number) => (n > 0 ? `+${n}` : `${n}`);
 
-// Índices dos passos do assistente, para os botões "Editar".
+// Índices das etapas do assistente, para os botões "Ajustar".
 const STEP = { race: 0, cls: 1, god: 2, origin: 3, attrs: 4, spells: 5, equip: 6, desc: 7 } as const;
 
 interface Props {
@@ -27,28 +25,21 @@ interface Props {
   onEdit?: (step: number) => void;
 }
 
+const TITULO = <>Está tudo <span className="k-hl">certo</span>?</>;
+
 export function StepReview({ data, onEdit }: Props) {
   const race = data.raceId ? RACE_BY_ID[data.raceId] : undefined;
   const cls = data.classId ? CLASS_BY_ID[data.classId] : undefined;
   const origin = data.originId ? ORIGIN_BY_ID[data.originId] : undefined;
   const god = data.godId ? GOD_BY_ID[data.godId] : undefined;
 
-  const heading = (
-    <StepHeading
-      kicker="Passo 9 · Revisão"
-      title={<>Revisão do <em>Herói</em></>}
-      lead="Confira tudo antes de criar seu herói."
-    />
-  );
-
   if (!race || !cls || (!origin && !race.noOrigin)) {
     return (
-      <div className="wz-stack">
-        {heading}
-        <CodexEmpty glyph="scroll" title="Ficha incompleta">
-          <p>Complete os passos anteriores para ver o resumo do seu herói.</p>
-        </CodexEmpty>
-      </div>
+      <Etapa titulo={TITULO} lead="Confira a ficha antes de forjar o herói.">
+        <Empty icon={<ScrollText />} title="Ainda falta coisa">
+          Complete as etapas anteriores para ver o resumo do herói.
+        </Empty>
+      </Etapa>
     );
   }
 
@@ -78,7 +69,7 @@ export function StepReview({ data, onEdit }: Props) {
   const descFields: [string, string | undefined][] = [
     ["Aparência", desc.appearance], ["Personalidade", desc.personality], ["História", desc.history], ["Objetivo", desc.objective],
   ];
-  const hasDesc = descFields.some(([, v]) => !!v?.trim());
+  const filledDesc = descFields.filter(([, v]) => !!v?.trim());
 
   const subtitle = [
     variant ? `${race.name} (${variant.name})` : race.name,
@@ -87,158 +78,101 @@ export function StepReview({ data, onEdit }: Props) {
     god ? `Devoto de ${god.name}` : null,
   ].filter(Boolean).join(" · ");
 
-  const crests: { glyph: IconName; kind: string; name: string }[] = [
-    { glyph: RACE_GLYPH[race.id] ?? "user", kind: "Raça", name: race.name },
-    { glyph: CLASS_GLYPH[cls.id] ?? "sword", kind: "Classe", name: cls.name },
-    ...(origin ? [{ glyph: ORIGIN_GLYPH[origin.id] ?? "scroll" as IconName, kind: "Origem", name: origin.name }] : []),
-    ...(god ? [{ glyph: GOD_GLYPH[god.id] ?? "sun" as IconName, kind: "Deus", name: god.name }] : []),
-  ];
+  // Sem onEdit (revisão somente leitura) o botão simplesmente não existe.
+  const ajustar = (step: number, label: string): ReactNode =>
+    onEdit ? <Button size="sm" variant="ghost" icon={<Pencil />} aria-label={`Ajustar ${label}`} onClick={() => onEdit(step)}>Ajustar</Button> : undefined;
 
   return (
-    <div className="wz-stack">
-      {heading}
-
-      <header className="trv-hero">
-        <div className="trv-hero__top">
-          <div className="trv-hero__id">
-            <span className="trv-hero__kicker">Ficha · Nível 1</span>
-            <h3 className="trv-hero__name">
-              {data.charName || <span className="trv-hero__noname">Sem nome</span>}
-            </h3>
-            <p className="trv-hero__sub">{subtitle}</p>
-          </div>
-          <ul className="trv-crests">
-            {crests.map((c) => (
-              <li key={c.kind} className="trv-crest">
-                <Glyph name={c.glyph} size={64} on />
-                <span className="trv-crest__k">{c.kind}</span>
-                <span className="trv-crest__v">{c.name}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <dl className="trv-stats">
-          <Stat k="PV" v={String(vitals.pvMax)} accent />
-          <Stat k="PM" v={String(vitals.pmMax)} accent />
-          <Stat k="Defesa" v={String(defense)} />
-          <Stat k="Deslocamento" v={`${raceSpeed(race, toRaceChoices(data))} m`} />
-        </dl>
-      </header>
-
-      <CodexSection title="Atributos" aside={<EditButton step={STEP.attrs} label="atributos" onEdit={onEdit} />}>
-        <div className="trv-abils">
-          {ATTR_KEYS.map((k) => (
-            <div key={k} className="trv-abil">
-              <span className="trv-abil__k">{ATTR_ABBR[k]}</span>
-              <span className="trv-abil__v">{sign(finalAttrs[k])}</span>
-              <span className="trv-abil__n">{ATTR_LABEL[k]}</span>
+    <Etapa titulo={TITULO} lead="Esta é a ficha de 1º nível como ela será salva. Qualquer detalhe pode ser ajustado voltando à etapa dele.">
+      <Panel tone="glow" pad="normal">
+        <div className="k-stack">
+          <div className="tf-hero">
+            <Monogram name={data.charName || "?"} size={72} />
+            <div className="tf-hero__id">
+              <span className="k-eyebrow">Nível 1</span>
+              <h3 className="tf-hero__name">{data.charName || "Herói sem nome"}</h3>
+              <p className="k-text">{subtitle}</p>
             </div>
-          ))}
+          </div>
+          <div className="tf-stats">
+            <Stat label="PV" value={vitals.pvMax} accent />
+            <Stat label="PM" value={vitals.pmMax} accent />
+            <Stat label="Defesa" value={defense} />
+            <Stat label="Desloc." value={`${raceSpeed(race, toRaceChoices(data))} m`} />
+          </div>
         </div>
-      </CodexSection>
+      </Panel>
 
-      <div className="trv-two">
-        <div className="trv-col">
-          <CodexSection title="Perícias" badge="metade do nível + atributo + treino" aside={<EditButton step={STEP.attrs} label="perícias" onEdit={onEdit} />}>
-            <ul className="trv-rows">
-              {SKILLS.map((s) => {
-                const t = trained.has(s.id);
-                if (s.trainedOnly && !t) return null;
-                return (
-                  <li key={s.id} className="trv-row" data-on={t ? "" : undefined}>
-                    <span>{s.name}</span>
-                    <b>{sign(skillBonus(1, finalAttrs[s.attr], t))}</b>
-                  </li>
-                );
-              })}
-            </ul>
-          </CodexSection>
+      <Panel title="Atributos" actions={ajustar(STEP.attrs, "atributos")} pad="tight">
+        <div className="tf-orbs">
+          {ATTR_KEYS.map((k) => <Orb key={k} label={ATTR_LABEL[k]} value={sign(finalAttrs[k])} />)}
         </div>
+      </Panel>
 
-        <div className="trv-col">
-          <CodexSection title="Habilidades raciais" badge={race.name} aside={<EditButton step={STEP.race} label="raça" onEdit={onEdit} />}>
-            <ul className="cx-feats cx-feats--1">
-              {raceTraits.map((t) => (
-                <li key={t.name} className="cx-feat"><div><b>{t.name}</b><span>{t.description}</span></div></li>
-              ))}
-            </ul>
-          </CodexSection>
+      <div className="tf-review">
+        <Panel title="Perícias" eyebrow="metade do nível + atributo + treino" actions={ajustar(STEP.attrs, "perícias")} pad="tight">
+          <ul className="tf-rows">
+            {SKILLS.map((s) => {
+              const t = trained.has(s.id);
+              if (s.trainedOnly && !t) return null;
+              return (
+                <li key={s.id} data-on={t || undefined}>
+                  <span>{s.name}</span>
+                  <b>{sign(skillBonus(1, finalAttrs[s.attr], t))}</b>
+                </li>
+              );
+            })}
+          </ul>
+        </Panel>
 
-          <CodexSection title="Habilidades de classe" badge={`${cls.name} · nível 1`} aside={<EditButton step={STEP.cls} label="classe" onEdit={onEdit} />}>
-            <ul className="cx-feats cx-feats--1">
-              {cls.level1Features.map((f) => (
-                <li key={f.name} className="cx-feat"><div><b>{f.name}</b><span>{f.description}</span></div></li>
-              ))}
-            </ul>
-          </CodexSection>
-
+        <div className="k-stack">
+          <Panel title="Herança racial" eyebrow={race.name} actions={ajustar(STEP.race, "raça")} pad="tight">
+            <Habilidades itens={raceTraits} />
+          </Panel>
+          <Panel title="Ofício" eyebrow={`${cls.name} · nível 1`} actions={ajustar(STEP.cls, "classe")} pad="tight">
+            <Habilidades itens={cls.level1Features} />
+          </Panel>
           {origin && (
-            <CodexSection title="Origem" badge={origin.name} aside={<EditButton step={STEP.origin} label="origem" onEdit={onEdit} />} note={origin.items}>
-              {powers.length > 0 && (
-                <div className="tdx-chipset">
-                  {powers.map((p) => <span key={p} className="wz-tag wz-tag--accent">{p}</span>)}
-                </div>
-              )}
-            </CodexSection>
+            <Panel title="Origem" eyebrow={origin.name} actions={ajustar(STEP.origin, "origem")} pad="tight">
+              <div className="k-stack">
+                <p className="k-text">{origin.items}</p>
+                {powers.length > 0 && <div className="tf-chips">{powers.map((p) => <Badge key={p} tone="accent">{p}</Badge>)}</div>}
+              </div>
+            </Panel>
           )}
-
           {god && (
-            <CodexSection title="Devoção" badge={god.name} aside={<EditButton step={STEP.god} label="deus" onEdit={onEdit} />} note={god.title} />
+            <Panel title="Devoção" eyebrow={god.name} actions={ajustar(STEP.god, "deus")} pad="tight">
+              <p className="k-text">{god.title}</p>
+            </Panel>
           )}
         </div>
       </div>
 
       {spells.length > 0 && (
-        <CodexSection title="Magias conhecidas" aside={<EditButton step={STEP.spells} label="magias" onEdit={onEdit} />}>
-          <div className="tdx-chipset">
-            {spells.map((s) => <span key={s!.id} className="wz-tag wz-tag--accent">{s!.name}</span>)}
+        <Panel title="Magias conhecidas" actions={ajustar(STEP.spells, "magias")} pad="tight">
+          <div className="tf-chips">{spells.map((s) => <Badge key={s!.id} tone="accent">{s!.name}</Badge>)}</div>
+        </Panel>
+      )}
+
+      <Panel title="Equipamento" actions={ajustar(STEP.equip, "equipamento")} pad="tight">
+        <div className="tf-chips">
+          {gear.length === 0 && <span className="k-text">Nenhuma arma ou armadura escolhida.</span>}
+          {gear.map((g) => <Badge key={g} tone="accent">{g}</Badge>)}
+        </div>
+      </Panel>
+
+      {filledDesc.length > 0 && (
+        <Panel title="História" actions={ajustar(STEP.desc, "história")} pad="tight">
+          <div className="k-stack">
+            {filledDesc.map(([k, v]) => (
+              <div key={k} className="k-stack" style={{ "--k-gap": "var(--sp-2)" } as CSSProperties}>
+                <span className="k-eyebrow">{k}</span>
+                <Citacao>{v}</Citacao>
+              </div>
+            ))}
           </div>
-        </CodexSection>
+        </Panel>
       )}
-
-      <CodexSection title="Equipamento" aside={<EditButton step={STEP.equip} label="equipamento" onEdit={onEdit} />} note={origin?.items}>
-        <div className="tdx-chipset">
-          {gear.length === 0 && <span className="tdx-text tdx-text--subtle">Nenhuma arma ou armadura escolhida</span>}
-          {gear.map((g) => <span key={g} className="wz-tag wz-tag--accent">{g}</span>)}
-        </div>
-      </CodexSection>
-
-      {hasDesc && (
-        <CodexSection title="Descrição" aside={<EditButton step={STEP.desc} label="descrição" onEdit={onEdit} />}>
-          {descFields.filter(([, v]) => !!v?.trim()).map(([k, v]) => (
-            <div key={k} className="trv-q">
-              <span className="trv-q__k">{k}</span>
-              <blockquote className="cx-quote">{v}</blockquote>
-            </div>
-          ))}
-        </CodexSection>
-      )}
-
-      <div className="wz-callout">
-        <div>
-          Tudo certo? Clique em <strong>Criar Herói</strong> para salvar.
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// Sem onEdit (revisão somente leitura) o botão simplesmente não existe.
-function EditButton({ step, label, onEdit }: { step: number; label: string; onEdit?: (step: number) => void }) {
-  if (!onEdit) return null;
-  return (
-    <Button variant="ghost" size="sm" icon="arrowLeft" aria-label={`Editar ${label}`} onClick={() => onEdit(step)}>
-      Editar
-    </Button>
-  );
-}
-
-function Stat({ k, v, accent }: { k: string; v: string; accent?: boolean }) {
-  return (
-    <div className="trv-stat" data-accent={accent || undefined}>
-      <dt>{k}</dt>
-      <dd>{v}</dd>
-    </div>
+    </Etapa>
   );
 }

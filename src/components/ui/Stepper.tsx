@@ -10,7 +10,8 @@
 // também aceleram. O ganho é limitado pela faixa do campo, senão um atributo
 // de 1 a 10 passaria direto de 3 para 10 num toque mais demorado.
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import "./stepper.css";
 
 interface Props {
   /** Nome do campo, usado nos aria-labels dos botões. */
@@ -125,7 +126,8 @@ export function Stepper({ label, value, onChange, min, max, steps, disabled }: P
         // agiram no pointerdown e não podem contar duas vezes.
         onClick={(e) => { if (e.detail === 0) apply(signed); }}
         onContextMenu={(e) => e.preventDefault()}
-        style={{ ...btnStyle, ...(Math.abs(signed) === 1 ? null : bigBtnStyle), opacity: disabled || atLimit ? 0.4 : 1 }}
+        className="stp__btn"
+        data-big={Math.abs(signed) === 1 ? undefined : true}
       >
         {signed < 0 ? "−" : "+"}{Math.abs(signed)}
       </button>
@@ -143,51 +145,17 @@ export function Stepper({ label, value, onChange, min, max, steps, disabled }: P
       onChange={(e) => setDraft(e.target.value)}
       onBlur={commitDraft}
       onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); if (e.key === "Escape") setDraft(null); }}
-      style={inputStyle}
+      className="stp__input"
     />
   );
 
   // Muitos botões não cabem numa linha em 320 px: o valor sobe e os botões
   // ficam numa fileira só, menores à esquerda do zero e maiores à direita.
-  if (list.length > 2) {
-    return (
-      <div role="group" aria-label={label} style={{ display: "flex", flexDirection: "column", gap: 6, alignItems: "stretch", minWidth: 0 }}>
-        {input}
-        <div style={{ display: "flex", gap: 4, justifyContent: "space-between", flexWrap: "wrap" }}>
-          <div style={{ display: "flex", gap: 4 }}>{down}</div>
-          <div style={{ display: "flex", gap: 4 }}>{up}</div>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div role="group" aria-label={label} style={{ display: "flex", gap: 4, alignItems: "center", justifyContent: "space-between", minWidth: 0 }}>
-      <div style={{ display: "flex", gap: 4 }}>{down}</div>
-      <div style={{ flex: 1, minWidth: 44, maxWidth: 96 }}>{input}</div>
-      <div style={{ display: "flex", gap: 4 }}>{up}</div>
+    <div role="group" aria-label={label} className="stp" data-stacked={list.length > 2 || undefined}>
+      <div className="stp__side">{down}</div>
+      <div className="stp__value">{input}</div>
+      <div className="stp__side">{up}</div>
     </div>
   );
 }
-
-const btnStyle: CSSProperties = {
-  minWidth: 36, height: 36, padding: "0 6px", borderRadius: "var(--radius-full)",
-  background: "linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.01)), var(--surface-2)",
-  border: "1px solid var(--border-hover)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06), 0 2px 6px rgba(0,0,0,0.3)",
-  color: "var(--text)", fontSize: "0.9rem", fontWeight: 700, cursor: "pointer",
-  display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
-  fontFamily: "inherit",
-  // Segurar o botão no celular não pode selecionar texto, abrir o menu de
-  // contexto nem iniciar rolagem (o pointercancel mataria o repetir).
-  userSelect: "none", WebkitUserSelect: "none", WebkitTouchCallout: "none", touchAction: "none",
-};
-
-const bigBtnStyle: CSSProperties = { minWidth: 40, fontSize: "0.72rem", borderRadius: "var(--radius)" };
-
-const inputStyle: CSSProperties = {
-  width: "100%", height: 36, boxSizing: "border-box", textAlign: "center",
-  background: "radial-gradient(100% 120% at 50% 0%, var(--accent-dim), transparent 70%), var(--surface)",
-  border: "1px solid var(--border-accent, var(--border))", boxShadow: "inset 0 1px 2px rgba(0,0,0,0.35)",
-  borderRadius: "var(--radius)", color: "var(--accent-light, var(--text))",
-  fontFamily: "var(--font-title), serif", fontSize: "1.05rem", fontWeight: 800,
-};

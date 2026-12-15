@@ -1,60 +1,45 @@
 "use client";
 
-import { CreationChoice } from "@/components/dashboard/CreationChoice";
-import { useState } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
+import { ArrowRight, FileUp, Hammer, Wand2 } from "lucide-react";
+import { Page, PageHead } from "@/components/kit";
+import { ImportJsonForm } from "@/components/dashboard/ImportJsonForm";
 import { CharacterWizard } from "./CharacterWizard";
 import { AutoGenerateForm } from "./AutoGenerateForm";
-import { ImportJsonForm } from "@/components/dashboard/ImportJsonForm";
+import "./forja.css";
 
+type Modo = "escolha" | "manual" | "auto" | "import";
 
-const MODES = [
+const CAMINHOS: { id: Exclude<Modo, "escolha">; titulo: string; texto: string; cta: string; icone: ReactNode }[] = [
   {
-    id: "manual" as const,
-    label: "Deixe-me Criar",
-    subtitle: "Fluxo Completo",
-    desc: "Construa seu herói do zero, com acesso total a todas as etapas: raça, classe, origem, atributos, magias, equipamento e descrição.",
-    cta: "Começar do Zero",
-    icon: (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 20h9"/>
-        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/>
-      </svg>
-    ),
+    id: "manual",
+    titulo: "Forjar passo a passo",
+    texto: "Nove etapas guiadas: nome e raça, classe, divindade, origem, atributos, magias, mochila e história. Você decide cada detalhe.",
+    cta: "Começar a Forja",
+    icone: <Hammer />,
   },
   {
-    id: "auto" as const,
-    label: "Crie Para Mim",
-    subtitle: "Geração Automática",
-    desc: "Escolha o nível e (opcionalmente) o nome e a classe — o sistema gera um herói completo e válido, já progredido, seguindo as regras de Tormenta 20.",
-    cta: "Gerar Automaticamente",
-    icon: (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M5 3v4"/><path d="M3 5h4"/>
-        <path d="M19 17v4"/><path d="M17 19h4"/>
-        <path d="m13 3 2.5 6.5L22 12l-6.5 2.5L13 21l-2.5-6.5L4 12l6.5-2.5L13 3Z"/>
-      </svg>
-    ),
+    id: "auto",
+    titulo: "Sortear um herói",
+    texto: "Diga o nível e, se quiser, o nome e a classe. O gerador monta uma ficha válida e já a sobe até o nível pedido.",
+    cta: "Sortear herói",
+    icone: <Wand2 />,
   },
   {
-    id: "import" as const,
-    label: "Importar JSON",
-    subtitle: "Trazer de Fora",
-    desc: "Já tem uma ficha de Tormenta 20 exportada deste site em outro lugar? Envie o arquivo .json e importe o herói completo.",
-    cta: "Escolher Arquivo",
-    icon: (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/>
-      </svg>
-    ),
+    id: "import",
+    titulo: "Trazer uma ficha",
+    texto: "Tem um arquivo .json exportado por aqui? Envie e o herói volta inteiro, com tudo o que estava salvo.",
+    cta: "Escolher arquivo",
+    icone: <FileUp />,
   },
 ];
 
 export function NewCharacterEntry() {
-  const [mode, setMode] = useState<"choice" | "manual" | "auto" | "import">("choice");
+  const [modo, setModo] = useState<Modo>("escolha");
 
-  if (mode === "manual") return <CharacterWizard />;
-  if (mode === "auto") return <AutoGenerateForm onBack={() => setMode("choice")} />;
-  if (mode === "import")
+  if (modo === "manual") return <CharacterWizard />;
+  if (modo === "auto") return <AutoGenerateForm onBack={() => setModo("escolha")} />;
+  if (modo === "import") {
     return (
       <ImportJsonForm
         systemLabel="Tormenta 20"
@@ -62,17 +47,34 @@ export function NewCharacterEntry() {
         importUrl="/api/tormenta/characters/import"
         redirectBase="/dashboard/tormenta"
         system="tormenta"
-        onBack={() => setMode("choice")}
+        onBack={() => setModo("escolha")}
       />
     );
+  }
 
   return (
-    <CreationChoice
-      system="tormenta"
-      eyebrow="Tormenta 20"
-      title={<>Como você quer <span className="cr-hl">criar</span> seu herói?</>}
-      modes={MODES}
-      onPick={setMode}
-    />
+    <Page>
+      <PageHead
+        eyebrow="Forja · Tormenta 20"
+        title={<>Como nasce o seu <span className="k-hl">herói</span>?</>}
+        lead="Escolha um caminho. Em qualquer um deles a ficha sai pelas regras do Jogo do Ano."
+      />
+      <div className="tf-modes k-stagger">
+        {CAMINHOS.map((c, i) => (
+          <button
+            key={c.id}
+            type="button"
+            className="k-panel k-panel--pad k-panel--link tf-mode"
+            style={{ "--i": i } as CSSProperties}
+            onClick={() => setModo(c.id)}
+          >
+            <span className="tf-mode__ico" aria-hidden>{c.icone}</span>
+            <h2 className="k-h2">{c.titulo}</h2>
+            <p className="k-text">{c.texto}</p>
+            <span className="tf-mode__cta">{c.cta}<ArrowRight aria-hidden /></span>
+          </button>
+        ))}
+      </div>
+    </Page>
   );
 }

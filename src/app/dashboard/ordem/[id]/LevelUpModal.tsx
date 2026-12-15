@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { Badge, Button, Chip, Dialog, Note, Pick } from "@/components/kit";
 import {
   ATTR_KEYS, ATTR_ABBR, ATTR_LABEL, ATTR_MAX,
   SKILLS, TRAIN_LABEL,
@@ -10,13 +11,10 @@ import {
 } from "@/lib/ordem/data";
 import { parseJsonField } from "@/lib/characterTransfer";
 import {
-  LevelUpDone, LevelUpShell, LvAttr, LvChip, LvFeature, LvOption, LvSection, type LevelGain,
-} from "@/components/levelup/LevelUpShell";
-import {
   CLASS_POWERS_BY_CLASS, TRAILS_BY_CLASS, PARANORMAL_POWERS,
 } from "@/lib/ordem/abilities";
 import {
-  RITUALS, RITUAL_COST, ELEMENT_LABEL_PT, ELEMENT_COLOR_UI, maxRitualCircle,
+  RITUALS, RITUAL_COST, ELEMENT_LABEL_PT, maxRitualCircle,
   type RitualCircle,
 } from "@/lib/ordem/rituals";
 import {
@@ -72,6 +70,11 @@ export function LevelUpModal({ character, current, onClose }: Props) {
   const [error, setError]           = useState<string | null>(null);
   const [element, setElement]       = useState<Element | "all">("all"); // filtro dos rituais
   const [done, setDone]             = useState(false);
+
+  // Fechar no meio da gravação deixaria a ficha mostrando os valores antigos.
+  // Estável de propósito: o Dialog refaz o foco quando onClose muda.
+  const close = useCallback(() => { if (!saving) onClose(); }, [saving, onClose]);
+  const finish = useCallback(() => { onClose(); router.refresh(); }, [onClose, router]);
 
   // Em NEX 99% a ficha nem mostra o botão.
   if (!plan) return null;
@@ -182,211 +185,200 @@ export function LevelUpModal({ character, current, onClose }: Props) {
       });
       if (!res.ok) {
         const j = await res.json().catch(() => ({}));
-        throw new Error(j.error ?? "Não deu para subir o NEX agora. Confira sua conexão e tente de novo.");
+        throw new Error(j.error ?? "A evolução não foi salva. Veja sua conexão e tente de novo.");
       }
       setDone(true);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Não deu para subir o NEX agora. Confira sua conexão e tente de novo.");
+      setError(e instanceof Error ? e.message : "A evolução não foi salva. Veja sua conexão e tente de novo.");
       setSaving(false);
     }
   }
 
   const cls = CLASS_BY_ID[classId];
   const delta = (n: number) => (n === 0 ? undefined : `${n > 0 ? "+" : "−"}${Math.abs(n)}`);
-  const gains: LevelGain[] = [
-    { label: "Pontos de Vida", value: vitAfter.pvMax, delta: delta(dPv), tone: "hp" },
-    { label: "Pontos de Esforço", value: vitAfter.peMax, delta: delta(dPe), tone: "energy" },
-    { label: "Sanidade", value: vitAfter.sanMax, delta: delta(dSan), tone: "mind" },
+  const gains = [
+    { label: "Pontos de Vida", value: vitAfter.pvMax, delta: delta(dPv) },
+    { label: "Pontos de Esforço", value: vitAfter.peMax, delta: delta(dPe) },
+    { label: "Sanidade", value: vitAfter.sanMax, delta: delta(dSan) },
   ];
 
   const toggle = (list: string[], id: string) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
+
+  const section = (title: string, children: ReactNode, opts: { hint?: string; count?: [number, number]; picked?: string } = {}) => (
+    <section className="ox-lv-sec">
+      <div className="k-row k-row--between">
+        <h3 className="k-h3">{title}</h3>
+        {opts.count && <Badge tone={opts.count[0] >= opts.count[1] ? "good" : "accent"}>{opts.count[0]} de {opts.count[1]}</Badge>}
+      </div>
+      {opts.hint && <p className="k-small">{opts.hint}</p>}
+      {children}
+      {opts.picked && <p className="k-small">Escolhido: {opts.picked}</p>}
+    </section>
+  );
+
+  const gainGrid = (
+    <dl className="ox-lv-gains">
+      {gains.map((g) => (
+        <div key={g.label} className="ox-lv-gain">
+          <dt>{g.label}</dt>
+          <dd><span className="k-num">{g.value}</span>{g.delta && <small>{g.delta}</small>}</dd>
+        </div>
+      ))}
+    </dl>
+  );
 
   if (done) {
     const names = (list: { id: string; name: string }[], picks: string[]) => list.filter((x) => picks.includes(x.id)).map((x) => x.name).join(", ");
     const powers = transcenderChosen ? PARANORMAL_POWERS.filter((p) => paraPicks.includes(p.id)) : availablePowers.filter((p) => powerPicks.includes(p.id));
     return (
-      <LevelUpDone
-        system="ordem"
-        kicker="Exposição paranormal"
-        value={`${plan.toNex}%`}
-        title={`NEX ${plan.toNex}%`}
-        gains={gains}
-        onClose={() => { onClose(); router.refresh(); }}
-      >
-        <ul className="lv-feats">
-          {plan.needsTrail && trailId && <LvFeature name="Trilha">{TRAILS_BY_CLASS[classId].find((t) => t.id === trailId)?.name}</LvFeature>}
-          {grantedTrailPower && <LvFeature name={grantedTrailPower.name}>{grantedTrailPower.description}</LvFeature>}
-          {attrPicks.map((k) => <LvFeature key={k} name={ATTR_LABEL[k]}>{baseAttrs[k]} → {newAttrs[k]}</LvFeature>)}
-          {powers.map((p) => <LvFeature key={p.id} name={p.name}>{p.description}</LvFeature>)}
-          {trainPicks.length > 0 && plan.trainingTarget && <LvFeature name={`Perícias em ${TRAIN_LABEL[plan.trainingTarget]}`}>{names(SKILLS, trainPicks)}</LvFeature>}
-          {ritualPicks.length > 0 && <LvFeature name="Rituais aprendidos">{names(RITUALS, ritualPicks)}</LvFeature>}
-        </ul>
-      </LevelUpDone>
+      <Dialog open onClose={finish} title={`NEX ${plan.toNex}% alcançado`} footer={<Button variant="primary" onClick={finish}>Voltar à ficha</Button>}>
+        <div className="k-stack">
+          <p className="k-text">O agente foi mais fundo no Outro Lado. Veja o que mudou:</p>
+          {gainGrid}
+          <ul className="ox-lv-feats">
+            {plan.needsTrail && trailId && <li><b>Trilha:</b> {TRAILS_BY_CLASS[classId].find((t) => t.id === trailId)?.name}</li>}
+            {grantedTrailPower && <li><b>{grantedTrailPower.name}:</b> {grantedTrailPower.description}</li>}
+            {attrPicks.map((k) => <li key={k}><b>{ATTR_LABEL[k]}:</b> {baseAttrs[k]} → {newAttrs[k]}</li>)}
+            {powers.map((p) => <li key={p.id}><b>{p.name}:</b> {p.description}</li>)}
+            {trainPicks.length > 0 && plan.trainingTarget && <li><b>Perícias em {TRAIN_LABEL[plan.trainingTarget]}:</b> {names(SKILLS, trainPicks)}</li>}
+            {ritualPicks.length > 0 && <li><b>Rituais aprendidos:</b> {names(RITUALS, ritualPicks)}</li>}
+          </ul>
+        </div>
+      </Dialog>
     );
   }
 
   return (
-    <LevelUpShell
-      system="ordem"
-      kicker={`Subir NEX · ${cls.name}`}
-      from={`NEX ${plan.fromNex}%`}
-      to={`${plan.toNex}%`}
-      gains={gains}
-      pending={pending}
-      confirmLabel={`Subir para ${plan.toNex}%`}
-      canConfirm={canConfirm}
-      saving={saving}
-      error={error}
-      onConfirm={confirm}
-      onClose={onClose}
+    <Dialog
+      open
+      size="lg"
+      onClose={close}
+      title={`Evoluir ${cls.name}: NEX ${plan.fromNex}% para ${plan.toNex}%`}
+      footer={
+        <>
+          <span className="k-small ox-lv-pending" aria-live="polite">{pending ? `Falta ${pending}.` : "Tudo escolhido."}</span>
+          <Button variant="ghost" onClick={close} disabled={saving}>Agora não</Button>
+          <Button variant="brand" onClick={confirm} disabled={!canConfirm}>{saving ? "Aplicando…" : `Evoluir para o NEX ${plan.toNex}%`}</Button>
+        </>
+      }
     >
-      {plan.featureText && <p className="lv-note"><b>NEX {plan.toNex}%:</b> {plan.featureText}</p>}
+      <div className="k-stack">
+        {error && <Note tone="bad">{error}</Note>}
+        {gainGrid}
+        {plan.featureText && <Note><b>NEX {plan.toNex}%:</b> {plan.featureText}</Note>}
 
-      {plan.needsTrail && (
-        <LvSection title="Escolha sua trilha" hint="Dá um poder agora e outros nos NEX 40%, 65% e 99%." count={[trailId ? 1 : 0, 1]}>
-          <div className="lv-grid">
+        {plan.needsTrail && section("Escolha a trilha", (
+          <div className="k-grid" style={{ "--k-min": "240px" } as React.CSSProperties}>
             {TRAILS_BY_CLASS[classId].map((t) => {
               const first = t.powers.find((p) => p.nex === 10);
               return (
-                <LvOption key={t.id} on={trailId === t.id} onClick={() => setTrailId(trailId === t.id ? null : t.id)} name={t.name}>
-                  {t.description}{first && <><br /><b>{first.name}:</b> {first.description}</>}
-                </LvOption>
+                <Pick key={t.id} selected={trailId === t.id} onClick={() => setTrailId(trailId === t.id ? null : t.id)}>
+                  <span className="k-h3">{t.name}</span>
+                  <span className="k-small">{t.description}</span>
+                  {first && <span className="k-small"><b>{first.name}:</b> {first.description}</span>}
+                </Pick>
               );
             })}
           </div>
-        </LvSection>
-      )}
+        ), { hint: "Rende um poder agora e outros nos NEX 40%, 65% e 99%.", count: [trailId ? 1 : 0, 1] })}
 
-      {!plan.needsTrail && grantedTrailPower && (
-        <LvSection title="Poder da sua trilha">
-          <ul className="lv-feats"><LvFeature name={grantedTrailPower.name}>{grantedTrailPower.description}</LvFeature></ul>
-        </LvSection>
-      )}
-      {!plan.needsTrail && plan.trailPowerNex && !trailId && (
-        <p className="lv-note" data-warn>Este agente não tem trilha. Defina uma na aba Editar para receber os poderes dela.</p>
-      )}
+        {!plan.needsTrail && grantedTrailPower && section("Poder da trilha", (
+          <p className="k-text"><b>{grantedTrailPower.name}:</b> {grantedTrailPower.description}</p>
+        ))}
+        {!plan.needsTrail && plan.trailPowerNex && !trailId && (
+          <Note tone="bad">Este agente não tem trilha. Defina uma no modo Editar para receber os poderes dela.</Note>
+        )}
 
-      {needAttr > 0 && (
-        <LvSection title="Atributo que sobe" hint={`Nenhum atributo passa de ${ATTR_MAX}.`} count={[attrPicks.length, needAttr]}>
-          <div className="lv-attrs" style={{ "--n": ATTR_KEYS.length } as React.CSSProperties}>
+        {needAttr > 0 && section("Atributo que sobe", (
+          <div className="ox-lv-attrs">
             {ATTR_KEYS.map((k) => {
               const on = attrPicks.includes(k);
               const atMax = baseAttrs[k] >= ATTR_MAX;
               return (
-                <LvAttr
-                  key={k}
-                  on={on}
-                  disabled={atMax || (!on && attrPicks.length >= needAttr)}
-                  onClick={() => setAttrPicks(on ? attrPicks.filter((x) => x !== k) : [...attrPicks, k])}
-                  abbr={ATTR_ABBR[k]}
-                  name={ATTR_LABEL[k]}
-                  value={baseAttrs[k]}
-                  next={baseAttrs[k] + 1}
-                  tooltip={atMax ? `${ATTR_LABEL[k]} já está no máximo` : undefined}
-                />
+                <Pick key={k} selected={on} disabled={atMax || (!on && attrPicks.length >= needAttr)} title={atMax ? `${ATTR_LABEL[k]} já está no máximo` : undefined}
+                  onClick={() => setAttrPicks(on ? attrPicks.filter((x) => x !== k) : [...attrPicks, k])}>
+                  <span className="k-eyebrow">{ATTR_ABBR[k]}</span>
+                  <span className="k-num">{baseAttrs[k]} → {baseAttrs[k] + 1}</span>
+                  <span className="k-small">{ATTR_LABEL[k]}</span>
+                </Pick>
               );
             })}
           </div>
-        </LvSection>
-      )}
+        ), { hint: `Nenhum atributo passa de ${ATTR_MAX}.`, count: [attrPicks.length, needAttr] })}
 
-      {plan.powerChoices > 0 && (
-        <LvSection
-          title={plan.powerChoices > 1 ? "Novos poderes" : "Novo poder"}
-          hint={plan.toNex === 50 ? "NEX 50% inclui Versatilidade: um poder a mais." : undefined}
-          count={[powerCount, needPower]}
-          picked={(transcenderChosen ? PARANORMAL_POWERS.filter((p) => paraPicks.includes(p.id)) : availablePowers.filter((p) => powerPicks.includes(p.id))).map((p) => p.name).join(", ") || undefined}
-        >
-          <div className="lv-grid">
-            <LvOption on={powerMode === "normal"} onClick={() => setPowerMode("normal")} name={`Poder de ${cls.name}`}>A Sanidade sobe normalmente.</LvOption>
-            <LvOption on={powerMode === "transcender"} onClick={() => setPowerMode("transcender")} name="Transcender">Um poder paranormal no lugar da Sanidade deste NEX.</LvOption>
+        {plan.powerChoices > 0 && section(plan.powerChoices > 1 ? "Novos poderes" : "Novo poder", (
+          <div className="k-stack">
+            <div className="k-grid" style={{ "--k-min": "240px" } as React.CSSProperties}>
+              <Pick selected={powerMode === "normal"} onClick={() => setPowerMode("normal")}>
+                <span className="k-h3">Poder de {cls.name}</span><span className="k-small">A Sanidade sobe normalmente.</span>
+              </Pick>
+              <Pick selected={powerMode === "transcender"} onClick={() => setPowerMode("transcender")}>
+                <span className="k-h3">Transcender</span><span className="k-small">Um poder paranormal no lugar da Sanidade deste NEX.</span>
+              </Pick>
+            </div>
+            <div className="k-grid ox-scroll" style={{ "--k-min": "240px" } as React.CSSProperties}>
+              {powerMode === "normal"
+                ? availablePowers.map((p) => {
+                  const on = powerPicks.includes(p.id);
+                  return (
+                    <Pick key={p.id} selected={on} disabled={!on && powerPicks.length >= needPower} onClick={() => setPowerPicks(toggle(powerPicks, p.id))}>
+                      <span className="k-h3">{p.name}</span>
+                      {p.prerequisite && <span className="k-small">Pré-requisito: {p.prerequisite}</span>}
+                      <span className="k-small">{p.description}</span>
+                    </Pick>
+                  );
+                })
+                : PARANORMAL_POWERS.map((p) => {
+                  const on = paraPicks.includes(p.id);
+                  const owned = progression.paranormalPowers.includes(p.id);
+                  return (
+                    <Pick key={p.id} selected={on} disabled={owned || (!on && paraPicks.length >= needPower)} onClick={() => setParaPicks(toggle(paraPicks, p.id))}>
+                      <span className="k-h3">{p.name}</span>
+                      <span className="k-eyebrow">{owned ? "Você já tem" : p.element}</span>
+                      {p.prerequisite && <span className="k-small">Pré-requisito: {p.prerequisite}</span>}
+                      <span className="k-small">{p.description}</span>
+                      <span className="k-small"><b>Afinidade:</b> {p.affinity}</span>
+                    </Pick>
+                  );
+                })}
+            </div>
           </div>
-          <div className="lv-grid lv-grid--scroll">
-            {powerMode === "normal"
-              ? availablePowers.map((p) => {
-                const on = powerPicks.includes(p.id);
-                return (
-                  <LvOption
-                    key={p.id}
-                    on={on}
-                    disabled={!on && powerPicks.length >= needPower}
-                    onClick={() => setPowerPicks(toggle(powerPicks, p.id))}
-                    name={p.name}
-                    note={p.prerequisite ? `Pré-requisito: ${p.prerequisite}` : undefined}
-                  >
-                    {p.description}
-                  </LvOption>
-                );
-              })
-              : PARANORMAL_POWERS.map((p) => {
-                const on = paraPicks.includes(p.id);
-                const owned = progression.paranormalPowers.includes(p.id);
-                return (
-                  <LvOption
-                    key={p.id}
-                    on={on}
-                    disabled={owned || (!on && paraPicks.length >= needPower)}
-                    onClick={() => setParaPicks(toggle(paraPicks, p.id))}
-                    name={p.name}
-                    tag={owned ? "Você já tem" : p.element}
-                    note={p.prerequisite ? `Pré-requisito: ${p.prerequisite}` : undefined}
-                  >
-                    {p.description}<br /><b>Afinidade:</b> {p.affinity}
-                  </LvOption>
-                );
-              })}
-          </div>
-        </LvSection>
-      )}
+        ), {
+          hint: plan.toNex === 50 ? "O NEX 50% inclui Versatilidade: um poder a mais." : undefined,
+          count: [powerCount, needPower],
+          picked: (transcenderChosen ? PARANORMAL_POWERS.filter((p) => paraPicks.includes(p.id)) : availablePowers.filter((p) => powerPicks.includes(p.id))).map((p) => p.name).join(", ") || undefined,
+        })}
 
-      {plan.trainingCount > 0 && plan.trainingTarget && (
-        <LvSection title={`Perícias que viram ${TRAIN_LABEL[plan.trainingTarget]}`} count={needTrain > 0 ? [trainPicks.length, needTrain] : undefined}>
-          {eligibleTrainSkills.length === 0 ? <p className="lv-note">Nenhuma perícia pode subir de grau agora.</p> : (
-            <div className="lv-chips">
+        {plan.trainingCount > 0 && plan.trainingTarget && section(`Perícias que viram ${TRAIN_LABEL[plan.trainingTarget]}`, (
+          eligibleTrainSkills.length === 0 ? <p className="k-small">Nenhuma perícia pode subir de grau agora.</p> : (
+            <div className="ox-lv-chips">
               {eligibleTrainSkills.map((s) => (
-                <LvChip
-                  key={s.id}
-                  on={trainPicks.includes(s.id)}
-                  disabled={!trainPicks.includes(s.id) && trainPicks.length >= needTrain}
-                  onClick={() => setTrainPicks(toggle(trainPicks, s.id))}
-                >
-                  {s.name}
-                </LvChip>
+                <Chip key={s.id} on={trainPicks.includes(s.id)} disabled={!trainPicks.includes(s.id) && trainPicks.length >= needTrain} onClick={() => setTrainPicks(toggle(trainPicks, s.id))}>{s.name}</Chip>
               ))}
             </div>
-          )}
-        </LvSection>
-      )}
+          )
+        ), { count: needTrain > 0 ? [trainPicks.length, needTrain] : undefined })}
 
-      {classId === "ocultista" && (
-        <LvSection
-          title={plan.ritualCircleUnlocked ? `Rituais · ${plan.ritualCircleUnlocked}º círculo liberado` : "Rituais"}
-          hint={`Opcional. Até o ${newMaxCircle}º círculo.`}
-          picked={RITUALS.filter((r) => ritualPicks.includes(r.id)).map((r) => r.name).join(", ") || undefined}
-        >
-          {learnableRituals.length === 0 ? <p className="lv-note">Você já conhece todos os rituais disponíveis.</p> : (
-            <>
-              <div className="lv-chips">
-                <LvChip on={element === "all"} onClick={() => setElement("all")}>Todos</LvChip>
-                {ELEMENTS.map((e) => <LvChip key={e} on={element === e} onClick={() => setElement(e)}>{ELEMENT_LABEL_PT[e]}</LvChip>)}
+        {classId === "ocultista" && section(plan.ritualCircleUnlocked ? `Rituais · ${plan.ritualCircleUnlocked}º círculo liberado` : "Rituais", (
+          learnableRituals.length === 0 ? <p className="k-small">O agente já conhece todos os rituais disponíveis.</p> : (
+            <div className="k-stack">
+              <div className="ox-lv-chips" role="group" aria-label="Filtrar por elemento">
+                <Chip on={element === "all"} onClick={() => setElement("all")}>Todos</Chip>
+                {ELEMENTS.map((e) => <Chip key={e} on={element === e} onClick={() => setElement(e)}>{ELEMENT_LABEL_PT[e]}</Chip>)}
               </div>
-              <div className="lv-grid lv-grid--scroll">
+              <div className="k-grid ox-scroll" style={{ "--k-min": "230px" } as React.CSSProperties}>
                 {learnableRituals.filter((r) => element === "all" || r.element === element).map((r) => (
-                  <LvOption
-                    key={r.id}
-                    on={ritualPicks.includes(r.id)}
-                    onClick={() => setRitualPicks(toggle(ritualPicks, r.id))}
-                    name={r.name}
-                    tag={`${r.circle}º · ${RITUAL_COST[r.circle as RitualCircle]} PE`}
-                  >
-                    <span style={{ color: ELEMENT_COLOR_UI[r.element] }}>{ELEMENT_LABEL_PT[r.element]}</span> · {r.execution}
-                  </LvOption>
+                  <Pick key={r.id} selected={ritualPicks.includes(r.id)} onClick={() => setRitualPicks(toggle(ritualPicks, r.id))}>
+                    <span className="k-h3">{r.name}</span>
+                    <span className="k-small">{r.circle}º círculo · {RITUAL_COST[r.circle as RitualCircle]} PE</span>
+                    <span className="k-small">{ELEMENT_LABEL_PT[r.element]} · {r.execution}</span>
+                  </Pick>
                 ))}
               </div>
-            </>
-          )}
-        </LvSection>
-      )}
-    </LevelUpShell>
+            </div>
+          )
+        ), { hint: `Opcional. Até o ${newMaxCircle}º círculo.`, picked: RITUALS.filter((r) => ritualPicks.includes(r.id)).map((r) => r.name).join(", ") || undefined })}
+      </div>
+    </Dialog>
   );
 }

@@ -1,14 +1,16 @@
 "use client";
 
-// Histórico de rolagens, igual nos cinco sistemas. O que cada regra tem de
-// próprio chega pronto em `detail` e `badge` — ver types.ts.
+// Histórico de rolagens, igual em todos os sistemas. O que cada regra tem de
+// próprio chega pronto em `detail` e `badge` (ver types.ts).
 
+import { Button } from "@/components/kit";
 import type { PlayRollEntry, RollTone } from "./types";
+import "./play.css";
 
 const TONE_COLOR: Record<RollTone, string> = {
-  crit: "var(--gold, #ffc857)",
-  fumble: "#ff5470",
-  success: "#6ee7a0",
+  crit: "var(--gold)",
+  fumble: "var(--danger)",
+  success: "var(--green)",
   fail: "var(--text-muted)",
 };
 
@@ -20,52 +22,27 @@ export function RollHistory({
   onClear?: () => void;
 }) {
   if (log.length === 0) {
-    return <p style={{ fontSize: "0.74rem", color: "var(--text-subtle)" }}>Nenhuma rolagem ainda.</p>;
+    return <p className="k-small">A mesa está quieta. Faça uma rolagem e ela aparece aqui.</p>;
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-      {log.slice(0, max).map((e, i) => {
-        const color = e.tone ? TONE_COLOR[e.tone] : "var(--text)";
-        const latest = i === 0;
-        return (
-          <div
-            key={e.id}
-            style={{
-              display: "flex", alignItems: "center", gap: 8,
-              padding: "6px 10px", borderRadius: "var(--r-md)",
-              background: latest ? "var(--accent-dim)" : "var(--surface-2)",
-              border: `1px solid ${latest ? "var(--border-accent)" : "transparent"}`,
-              boxShadow: latest ? "0 0 18px -8px var(--accent-glow)" : undefined,
-              animation: latest ? "dice-pop-in 0.4s var(--ease-spring) backwards" : undefined,
-            }}
-          >
-            <span style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 800, color, minWidth: 28, textAlign: "center" }}>
-              {e.total}
+    <div className="k-stack" style={{ "--k-gap": "var(--sp-2)" } as React.CSSProperties}>
+      <ol className="play-log" aria-label="Últimas rolagens">
+        {log.slice(0, max).map((e, i) => (
+          <li key={e.id} className="play-log__row" data-latest={i === 0 || undefined} data-tone={e.tone}>
+            <span className="play-log__total" style={{ color: e.tone ? TONE_COLOR[e.tone] : undefined }}>{e.total}</span>
+            <span className="play-log__text">
+              <b>{e.label}</b>
+              {e.detail && <small>{e.detail}</small>}
             </span>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <p style={{ fontSize: "0.72rem", color: "var(--text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                {e.label}
-              </p>
-              {e.detail && (
-                <p style={{ fontSize: "0.62rem", color: "var(--text-subtle)" }}>{e.detail}</p>
-              )}
-            </div>
-            {e.badge && (
-              <span style={{ fontSize: "0.6rem", fontWeight: 700, color, letterSpacing: "0.04em", flexShrink: 0 }}>
-                {e.badge}
-              </span>
-            )}
-          </div>
-        );
-      })}
+            {e.badge && <span className="play-log__badge" style={{ color: e.tone ? TONE_COLOR[e.tone] : undefined }}>{e.badge}</span>}
+          </li>
+        ))}
+      </ol>
       {onClear && (
-        <button
-          onClick={onClear}
-          style={{ alignSelf: "flex-end", background: "none", border: "none", color: "var(--text-subtle)", cursor: "pointer", fontSize: "0.68rem", fontFamily: "inherit", padding: "2px 4px" }}
-        >
-          limpar
-        </button>
+        <Button variant="ghost" size="sm" onClick={onClear} style={{ alignSelf: "flex-end" }}>
+          Apagar histórico
+        </Button>
       )}
     </div>
   );

@@ -1,0 +1,9 @@
+/* Telas de erro e de página inexistente: um dado grande, uma frase, duas saídas. */
+.st { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-8); padding: var(--sp-6) var(--sp-4); }
+.st__card { width: 100%; max-width: 520px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--sp-4); padding: var(--sp-12) var(--sp-6); animation: k-pop 0.6s var(--ease-spring) both; }
+.st__die { position: relative; width: 148px; height: 148px; display: grid; place-items: center; color: var(--accent-light); filter: drop-shadow(0 0 28px var(--accent-glow-lg)); animation: st-tumble 5s ease-in-out infinite; }
+.st__die svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: rgba(11, 6, 32, 0.8); stroke: currentColor; stroke-width: 0.6; stroke-linejoin: round; }
+.st__die b { position: relative; font-size: 1.9rem; color: var(--text); }
+@keyframes st-tumble { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(8deg) translateY(-6px); } }
+.st__title { font-family: var(--font-title), sans-serif; font-weight: 800; font-size: clamp(1.5rem, 5vw, 2.1rem); line-height: 1.15; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .st__die { animation: none; } }

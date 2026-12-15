@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { safeFileName } from "@/lib/characterTransfer";
-import { Icon } from "@/components/ui/Icon";
+import { Download } from "lucide-react";
+import { Button } from "@/components/kit";
 import { useSheetAccess } from "@/components/party/SheetAccess";
-import "@/components/sheet/sheet.css";
 
 interface Props {
   exportUrl: string;
@@ -20,7 +20,7 @@ export function ExportJsonButton({ exportUrl, characterName, systemSlug }: Props
     setState("loading");
     try {
       const res = await fetch(exportUrl);
-      if (!res.ok) throw new Error("Erro ao exportar");
+      if (!res.ok) throw new Error("Falha ao exportar");
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -37,18 +37,10 @@ export function ExportJsonButton({ exportUrl, characterName, systemSlug }: Props
     }
   }
 
-  // Item do menu "Mais ações" do SheetHeader — a única casa deste botão.
   if (editor) return null; // só o dono exporta
   return (
-    <button
-      type="button"
-      onClick={handleClick}
-      disabled={state === "loading"}
-      className="sheet-menu__item"
-      style={state === "error" ? { color: "#f87171" } : undefined}
-    >
-      <Icon name="download" size={16} />
-      {state === "loading" ? "Gerando…" : state === "error" ? "Erro ao baixar" : "Baixar JSON"}
-    </button>
+    <Button size="sm" icon={<Download />} onClick={handleClick} disabled={state === "loading"}>
+      {state === "loading" ? "Preparando…" : state === "error" ? "Falhou. Tentar de novo" : "Exportar"}
+    </Button>
   );
 }

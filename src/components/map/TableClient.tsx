@@ -1,13 +1,12 @@
 "use client";
 
-// Mesa 2D: cenas no topo, ferramentas à esquerda, tabuleiro no meio e o conteúdo
-// da campanha à direita. Todo movimento é salvo sozinho.
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+// Mapa tático: cenas em abas no topo, o tabuleiro com a barra de ferramentas
+// flutuando embaixo e, ao lado, a gaveta com peças, ajustes da cena e a peça
+// escolhida. Todo movimento é salvo sozinho.
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/Button";
-import Carregando from "@/components/ui/Carregando";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { Icon, type IconName } from "@/components/ui/Icon";
+import { Dices, Eraser, Map as MapIcon, MousePointer2, PanelRight, Pencil, Plus, Ruler, Square, Undo2, X } from "lucide-react";
+import { Badge, Button, Empty, Note, Skeleton, Tabs } from "@/components/kit";
 import { systemVars } from "@/components/ui/systemTheme";
 import type { SystemKey } from "@/lib/campaign/registry";
 import { cleanBoard, COLORS, freeSpot, MAX_TOKENS, uniqueName, type MapBoard, type MapToken, type Point, type Terrain } from "@/lib/map/board";
@@ -22,18 +21,18 @@ import { TokenCard } from "./TokenCard";
 import { callMaps, useAutosave } from "./useAutosave";
 import "./map.css";
 
-const TOOLS: { id: Tool; icon: IconName; label: string }[] = [
-  { id: "move", icon: "cursor", label: "Mover" },
-  { id: "draw", icon: "pencil", label: "Desenhar" },
-  { id: "room", icon: "square", label: "Sala ou parede" },
-  { id: "erase", icon: "eraser", label: "Apagar desenho" },
-  { id: "measure", icon: "ruler", label: "Medir distância" },
+const TOOLS: { id: Tool; icon: ReactNode; label: string }[] = [
+  { id: "move", icon: <MousePointer2 aria-hidden />, label: "Mover e selecionar" },
+  { id: "draw", icon: <Pencil aria-hidden />, label: "Desenho livre" },
+  { id: "room", icon: <Square aria-hidden />, label: "Sala ou parede" },
+  { id: "erase", icon: <Eraser aria-hidden />, label: "Borracha" },
+  { id: "measure", icon: <Ruler aria-hidden />, label: "Régua" },
 ];
 
 const FIRST_TERRAIN: Record<SystemKey, Terrain> = {
   dnd: "masmorra", tormenta: "grama", cthulhu: "madeira", ordem: "asfalto", starwars: "metal", cyberpunk: "asfalto",
 };
-const SAVE_TEXT = { saved: "Salvo", saving: "Salvando…", error: "Não salvou" };
+const SAVE_TEXT = { saved: "Tudo salvo", saving: "Salvando…", error: "Não salvou" };
 
 export function TableClient({ table }: { table: MapTable }) {
   const router = useRouter();
@@ -47,7 +46,8 @@ export function TableClient({ table }: { table: MapTable }) {
   const [tool, setTool] = useState<Tool>("move");
   const [color, setColor] = useState<string>(COLORS[5]);
   const [dice, setDice] = useState(false);
-  const [panel, setPanel] = useState<"content" | "scene" | null>("content");
+  const [panelOpen, setPanelOpen] = useState(true);
+  const [side, setSide] = useState<"content" | "scene" | "piece">("content");
   const [tab, setTab] = useState<ContentTab>("hero");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -56,6 +56,13 @@ export function TableClient({ table }: { table: MapTable }) {
   const byRef = useMemo(() => new Map(entries.map((e) => [e.ref, e])), [entries]);
   const open = scene?.id === sceneId ? scene : null;
   const token = open?.board.tokens.find((t) => t.id === selected);
+  // A aba "Peça" só existe com uma peça escolhida; sem ela, a gaveta volta às peças.
+  const view = side === "piece" && !token ? "content" : side;
+
+  function select(id: string | null) {
+    setSelected(id);
+    if (id) { setSide("piece"); setPanelOpen(true); }
+  }
 
   useEffect(() => {
     if (!sceneId) return;
@@ -107,10 +114,10 @@ export function TableClient({ table }: { table: MapTable }) {
       const others = open.board.tokens.filter((t) => t !== here);
       const spot = freeSpot({ ...open.board, tokens: others }, { x: near.x - here.size / 2, y: near.y - here.size / 2 }, here.size);
       if (at) change({ ...open.board, tokens: [...others, { ...here, ...spot }] });
-      setSelected(here.id);
+      select(here.id);
       return;
     }
-    if (open.board.tokens.length >= MAX_TOKENS) { setError(`A cena já tem ${MAX_TOKENS} peças.`); return; }
+    if (open.board.tokens.length >= MAX_TOKENS) { setError(`Esta cena já chegou ao limite de ${MAX_TOKENS} peças. Tire alguma para colocar outra.`); return; }
     const added: MapToken = {
       id: crypto.randomUUID(), kind: entry.kind, ref, size,
       name: uniqueName(open.board, entry.name), detail: entry.detail.slice(0, 200),
@@ -118,7 +125,7 @@ export function TableClient({ table }: { table: MapTable }) {
       color: KIND_COLOR[entry.kind], hp: entry.hp ?? null, hpMax: entry.hpMax ?? null,
     };
     change({ ...open.board, tokens: [...open.board.tokens, added] });
-    setSelected(added.id);
+    select(added.id);
     setTool("move");
   }
 
@@ -130,7 +137,7 @@ export function TableClient({ table }: { table: MapTable }) {
     if (!open || open.board.tokens.length >= MAX_TOKENS) return;
     const copy = { ...t, id: crypto.randomUUID(), name: uniqueName(open.board, t.name), ...freeSpot(open.board, t, t.size) };
     change({ ...open.board, tokens: [...open.board.tokens, copy] });
-    setSelected(copy.id);
+    select(copy.id);
   }
 
   // ── Cenas ──────────────────────────────────────────────────────────────────
@@ -159,7 +166,7 @@ export function TableClient({ table }: { table: MapTable }) {
   }
 
   async function removeScene(gone: MapScene) {
-    if (!confirm(`Excluir a cena "${gone.name}"? Não dá para desfazer.`)) return;
+    if (!confirm(`Excluir a cena "${gone.name}" com todas as peças e desenhos? Isso não pode ser desfeito.`)) return;
     try {
       await flush();
       await callMaps(`/${gone.id}`, "DELETE");
@@ -183,93 +190,99 @@ export function TableClient({ table }: { table: MapTable }) {
     setScene((s) => (s?.id === target.id ? { ...s, image } : s));
   }
 
-  return (
-    <main id="conteudo" className="mapa" style={table.system ? systemVars(table.system) : undefined}>
-      <h1 className="sr-only">Mapa de {table.name}</h1>
+  const sceneTabs = scenes.map((s) => ({ id: s.id, label: s.name }));
+  const panelTabs = [
+    { id: "content" as const, label: "Peças" },
+    { id: "scene" as const, label: "Cena" },
+    ...(token ? [{ id: "piece" as const, label: "Peça" }] : []),
+  ];
 
-      <div className="mapa-bar">
-        <nav className="mapa-scenes" aria-label="Cenas">
-          {scenes.map((s) => (
-            <button key={s.id} type="button" aria-current={s.id === sceneId || undefined} onClick={() => show(s.id)}>{s.name}</button>
-          ))}
-          {scenes.length > 0 && <button type="button" className="mapa-scenes__add" disabled={busy} onClick={addScene}><Icon name="plus" size={16} />Cena</button>}
-        </nav>
+  return (
+    <div className="mt" style={table.system ? systemVars(table.system) : undefined}>
+      <div className="mt-bar">
+        <div className="mt-scenes">
+          {scenes.length > 0 && <Tabs label="Cenas da mesa" items={sceneTabs} value={sceneId ?? scenes[0].id} onChange={show} />}
+          {scenes.length > 0 && <Button size="sm" icon={<Plus />} disabled={busy} onClick={addScene}>Nova cena</Button>}
+        </div>
         {open && (
-          <>
+          <div className="mt-bar__end">
             {status === "error"
-              ? <Button variant="danger" size="sm" onClick={flush}>Não salvou. Tentar de novo</Button>
-              : <span className="mapa-status" role="status">{SAVE_TEXT[status]}</span>}
-            <button type="button" className="mapa-icon mapa-bar__panel" aria-pressed={panel !== null} aria-label="Painel lateral" title="Painel lateral" onClick={() => setPanel(panel ? null : "content")}><Icon name="panel" size={20} /></button>
-          </>
+              ? <Button variant="danger" size="sm" onClick={flush}>Falhou ao salvar. Tentar de novo</Button>
+              : <span role="status"><Badge tone={status === "saved" ? "good" : "neutral"}>{SAVE_TEXT[status]}</Badge></span>}
+            <Button size="sm" aria-pressed={panelOpen} icon={<PanelRight />} onClick={() => setPanelOpen(!panelOpen)}>{panelOpen ? "Esconder gaveta" : "Mostrar gaveta"}</Button>
+          </div>
         )}
       </div>
 
       {error && (
-        <div className="ui-alert mapa-error" role="alert">
-          <span>{error}</span>
-          <button type="button" className="mapa-icon" aria-label="Fechar aviso" onClick={() => setError("")}><Icon name="close" size={16} /></button>
+        <div className="k-row" style={{ alignItems: "flex-start" }}>
+          <div style={{ flex: 1 }}><Note tone="bad">{error}</Note></div>
+          <Button size="sm" variant="ghost" icon={<X />} onClick={() => setError("")}>Dispensar</Button>
         </div>
       )}
 
       {!sceneId ? (
-        <div className="mapa-center">
-          <EmptyState
-            icon="map" title="Monte a primeira cena" text="Uma taverna, uma masmorra, uma rua. Depois é só arrastar os personagens para o mapa."
-            action={<Button icon="plus" loading={busy} onClick={addScene}>Criar cena</Button>}
-          />
+        <div className="mt-center">
+          <Empty
+            icon={<MapIcon />} title="Sua mesa ainda está vazia"
+            action={<Button variant="primary" icon={<Plus />} disabled={busy} onClick={addScene}>Criar a primeira cena</Button>}
+          >
+            Uma taverna, uma masmorra, uma estrada. Crie a cena e arraste os personagens para dentro dela.
+          </Empty>
         </div>
       ) : !open ? (
-        <div className="mapa-center">{!error && <Carregando texto="Abrindo a cena…" />}</div>
+        <div className="mt-center">{!error && <Skeleton h={320} w="100%" />}</div>
       ) : (
-        <div className="mapa-body" data-panel={panel !== null || undefined}>
-          <div className="mapa-stage">
+        <div className="mt-work" data-closed={!panelOpen || undefined}>
+          <div className="mt-stage">
             <Board
               key={open.id} ref={board} board={open.board} image={open.image} entries={byRef} meters={table.system === "cyberpunk" ? 2 : 1.5}
-              tool={tool} color={color} selected={selected} onSelect={setSelected} onChange={change} onDropEntry={place}
+              tool={tool} color={color} selected={selected} onSelect={select} onChange={change} onDropEntry={place}
             />
 
-            <div className="mapa-tools" role="toolbar" aria-label="Ferramentas" aria-orientation="vertical">
-              {TOOLS.map((t) => (
-                <button key={t.id} type="button" className="mapa-icon" aria-pressed={tool === t.id} aria-label={t.label} title={t.label} onClick={() => setTool(t.id)}><Icon name={t.icon} size={20} /></button>
-              ))}
-              <hr />
-              <button type="button" className="mapa-icon" aria-label="Desfazer" title="Desfazer (Ctrl+Z)" disabled={past.length === 0} onClick={undo}><Icon name="undo" size={20} /></button>
-              <button type="button" className="mapa-icon" aria-pressed={dice} aria-label="Dados" title="Dados" onClick={() => setDice(!dice)}><Icon name="dice" size={20} /></button>
-            </div>
-            {(tool === "draw" || tool === "room") && <div className="mapa-ink"><Colors value={color} onChange={setColor} /></div>}
             {dice && <MapDice />}
+            {open.board.tokens.length === 0 && <p className="mt-tip">Arraste uma peça da gaveta até aqui, ou toque nela para colocar no centro.</p>}
 
-            {token && (
-              <TokenCard
-                key={token.id} token={token} entry={byRef.get(token.ref)}
-                onEdit={(data) => edit(token.id, data)} onDuplicate={() => duplicate(token)} onClose={() => setSelected(null)}
-                onRemove={() => change({ ...open.board, tokens: open.board.tokens.filter((t) => t.id !== token.id) })}
-              />
-            )}
-            {open.board.tokens.length === 0 && <p className="mapa-tip">Arraste um personagem do painel para o mapa</p>}
+            <div className="mt-float mt-dock" role="toolbar" aria-label="Ferramentas do mapa">
+              {TOOLS.map((t) => (
+                <button key={t.id} type="button" className="mt-tool" aria-pressed={tool === t.id} aria-label={t.label} title={t.label} onClick={() => setTool(t.id)}>{t.icon}</button>
+              ))}
+              {(tool === "draw" || tool === "room") && <><hr /><Colors value={color} onChange={setColor} /></>}
+              <hr />
+              <button type="button" className="mt-tool" aria-label="Desfazer" title="Desfazer (Ctrl+Z)" disabled={past.length === 0} onClick={undo}><Undo2 aria-hidden /></button>
+              <button type="button" className="mt-tool" aria-pressed={dice} aria-label="Bandeja de dados" title="Bandeja de dados" onClick={() => setDice(!dice)}><Dices aria-hidden /></button>
+            </div>
           </div>
 
-          {panel && (
-            <aside className="mapa-panel" aria-label="Painel">
-              <div className="mapa-switch">
-                <button type="button" aria-pressed={panel === "content"} onClick={() => setPanel("content")}>Conteúdo</button>
-                <button type="button" aria-pressed={panel === "scene"} onClick={() => setPanel("scene")}>Cena</button>
+          {panelOpen && (
+            <aside className="mt-side" aria-label="Gaveta da mesa">
+              <Tabs label="Gaveta" items={panelTabs} value={view} onChange={setSide} />
+              <div className="mt-side__body">
+                {view === "content" && (
+                  <ContentPanel
+                    entries={entries} hasCampaign={table.system !== null} tab={tab} onTab={setTab}
+                    placed={new Set(open.board.tokens.map((t) => t.ref))} onPlace={(ref) => place(ref)}
+                  />
+                )}
+                {view === "scene" && (
+                  <ScenePanel
+                    scene={open} onBoard={(b) => change(cleanBoard(b))} onRename={(name) => rename(open, name)}
+                    onImage={(image) => setImage(open, image)} onDelete={() => removeScene(open)}
+                  />
+                )}
+                {view === "piece" && token && (
+                  <TokenCard
+                    key={token.id} token={token} entry={byRef.get(token.ref)}
+                    onEdit={(data) => edit(token.id, data)} onDuplicate={() => duplicate(token)}
+                    onClose={() => { setSelected(null); setSide("content"); }}
+                    onRemove={() => change({ ...open.board, tokens: open.board.tokens.filter((t) => t.id !== token.id) })}
+                  />
+                )}
               </div>
-              {panel === "content" ? (
-                <ContentPanel
-                  entries={entries} hasCampaign={table.system !== null} tab={tab} onTab={setTab}
-                  placed={new Set(open.board.tokens.map((t) => t.ref))} onPlace={(ref) => place(ref)}
-                />
-              ) : (
-                <ScenePanel
-                  scene={open} onBoard={(b) => change(cleanBoard(b))} onRename={(name) => rename(open, name)}
-                  onImage={(image) => setImage(open, image)} onDelete={() => removeScene(open)}
-                />
-              )}
             </aside>
           )}
         </div>
       )}
-    </main>
+    </div>
   );
 }

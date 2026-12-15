@@ -1,22 +1,23 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Dices, Eraser, Minus, Plus, RotateCcw, TriangleAlert } from "lucide-react";
+import { Badge, Button, Field, IconButton, Input, Segmented } from "@/components/kit";
 import { DieSvg } from "@/components/dice/DieSvg";
 import { RollResultDie } from "@/components/three/DiceRollFx";
 import { TUMBLE_MS } from "@/components/three/diceConstants";
 import { PLAY_THEME, type PlaySystem } from "@/components/play/theme";
 import { systemVars } from "@/components/ui/systemTheme";
 import { SYSTEM_NAME, SYSTEM_ORDER } from "@/components/ui/systemArt";
-import { Icon } from "@/components/ui/Icon";
 import {
   TRAY_SIDES, describeTerm, describeTerms, explainRolled, formatTerms, parseDice, poolToTerms, rollTerms,
   type RollOutcome, type Term,
 } from "@/lib/dice/expression";
 import "./dice-tray.css";
 
-// Mesa de dados livre do painel: monta a bandeja clicando nos dados (ou escreve
-// a expressão), rola com o mesmo dado 3D das fichas e guarda o histórico neste
-// navegador. Carregada só no cliente (o histórico vem do localStorage).
+// Bandeja de dados livre: monte a jogada tocando nos dados (ou escreva a
+// expressão), role com o mesmo dado 3D das fichas e consulte o histórico, que
+// fica neste navegador. Carregada só no cliente (o histórico vem do localStorage).
 
 type Advantage = "normal" | "advantage" | "disadvantage";
 interface Entry extends RollOutcome { id: number; at: number; skin: PlaySystem }
@@ -26,18 +27,18 @@ const SKIN_KEY = "rpglab.mesa-dados.cor";
 const HISTORY_MAX = 30;
 
 const PRESETS: { label: string; hint: string; expr: string }[] = [
-  { label: "d20", hint: "Teste comum", expr: "1d20" },
-  { label: "2d6", hint: "Dano de arma", expr: "2d6" },
-  { label: "4d6kh3", hint: "Gerar atributo", expr: "4d6kh3" },
+  { label: "d20", hint: "Teste", expr: "1d20" },
+  { label: "2d6", hint: "Dano", expr: "2d6" },
+  { label: "4d6kh3", hint: "Atributo", expr: "4d6kh3" },
   { label: "d%", hint: "Percentual", expr: "1d100" },
   { label: "3d6", hint: "Clássico", expr: "3d6" },
-  { label: "8d6", hint: "Bola de fogo", expr: "8d6" },
+  { label: "8d6", hint: "Explosão", expr: "8d6" },
 ];
 
 const EXAMPLES: [string, string][] = [
   ["2d6+3", "dois d6 somados, mais 3"],
-  ["4d6kh3", "quatro d6, fica com os 3 maiores"],
-  ["2d20kl1", "dois d20, vale o menor (desvantagem)"],
+  ["4d6kh3", "quatro d6, valem os 3 maiores"],
+  ["2d20kl1", "dois d20, vale o menor"],
   ["d%", "um dado de 1 a 100"],
 ];
 
@@ -56,7 +57,7 @@ function writeJson(key: string, value: unknown) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {
-    // Armazenamento bloqueado (aba anônima etc.): a mesa funciona sem guardar.
+    // Armazenamento bloqueado (aba anônima etc.): a bandeja funciona sem guardar.
   }
 }
 
@@ -128,7 +129,7 @@ export default function DiceTray() {
       return;
     }
     if (poolCount === 0) {
-      setError("Coloque ao menos um dado na bandeja.");
+      setError("A bandeja está vazia. Toque em um dado para colocá-lo.");
       return;
     }
     setError(null);
@@ -157,180 +158,148 @@ export default function DiceTray() {
   const sides = current ? mainSides(current) : 20;
 
   return (
-    <section className="dt" style={systemVars(skin)} aria-labelledby="dt-title">
-      <header className="dt-head">
-        <div>
-          <span className="dt-kicker">Mesa de dados</span>
-          <h2 id="dt-title" className="dt-title">Role à <em>vontade</em></h2>
-          <p className="dt-lead">Escolha os dados na bandeja (ou escreva a rolagem), confira em &quot;Vai rolar&quot; e role. O resultado mostra de onde veio cada ponto. O histórico fica salvo neste navegador.</p>
-        </div>
-        <div className="dt-skins" role="group" aria-label="Cor dos dados">
-          {SYSTEM_ORDER.map((s) => (
-            <button
-              key={s}
-              type="button"
-              className="dt-skin"
-              aria-pressed={skin === s}
-              aria-label={`Dados nas cores de ${SYSTEM_NAME[s]}`}
-              title={SYSTEM_NAME[s]}
-              style={{ "--sk": PLAY_THEME[s].accent, "--sk-l": PLAY_THEME[s].accentLight } as React.CSSProperties}
-              onClick={() => setSkin(s)}
-            />
-          ))}
-        </div>
-      </header>
+    <div className="dt" style={systemVars(skin)}>
+      <div className="dt-skins" role="group" aria-label="Cor dos dados">
+        <span className="dt-skins__k">Cor dos dados</span>
+        {SYSTEM_ORDER.map((s) => (
+          <button
+            key={s}
+            type="button"
+            className="dt-skin"
+            aria-pressed={skin === s}
+            aria-label={`Dados nas cores de ${SYSTEM_NAME[s]}`}
+            title={SYSTEM_NAME[s]}
+            style={{ "--sk": PLAY_THEME[s].accent, "--sk-l": PLAY_THEME[s].accentLight } as React.CSSProperties}
+            onClick={() => setSkin(s)}
+          />
+        ))}
+      </div>
 
       <div className="dt-grid">
-        {/* ── Bandeja ── */}
-        <div className="dt-panel dt-tray">
-          <div className="dt-stepk"><span>1</span>Escolha os dados <small>clique para pôr, − para tirar</small></div>
-          {usingExpr && (
-            <p className="dt-override">
-              Está valendo a rolagem escrita abaixo.{" "}
-              <button type="button" className="dt-link" onClick={() => { setExpr(""); setError(null); }}>Usar a bandeja</button>
-            </p>
-          )}
-          <div className="dt-dice" role="group" aria-label="Adicionar dados" data-off={usingExpr || undefined}>
+        {/* ── Montagem ── */}
+        <section className="dt-col" aria-label="Montar a jogada">
+          <div className="dt-dice" role="group" aria-label="Dados da bandeja" data-off={usingExpr || undefined}>
             {TRAY_SIDES.map((s) => {
               const n = pool[s] ?? 0;
+              const name = s === 100 ? "d%" : `d${s}`;
               return (
                 <div key={s} className="dt-die" data-on={n > 0 || undefined}>
-                  <button
-                    type="button"
-                    className="dt-die__add"
-                    onClick={() => addDie(s, 1)}
-                    aria-label={`Adicionar ${s === 100 ? "d%" : `d${s}`}`}
-                  >
-                    <DieSvg sides={s} active={n > 0} size={46} accent={theme.accent} accentLight={theme.accentLight} accentDim={theme.accentDim} />
+                  <button type="button" className="dt-die__add" onClick={() => addDie(s, 1)} aria-label={`Pôr um ${name} na bandeja`}>
+                    <DieSvg sides={s} active={n > 0} size={44} accent={theme.accent} accentLight={theme.accentLight} accentDim={theme.accentDim} />
                     {n > 0 && <span className="dt-die__n">{n}</span>}
                   </button>
-                  <button
-                    type="button"
-                    className="dt-die__minus"
-                    onClick={() => addDie(s, -1)}
-                    disabled={n === 0}
-                    aria-label={`Tirar ${s === 100 ? "d%" : `d${s}`}`}
-                  >
-                    −
+                  <button type="button" className="dt-die__minus" onClick={() => addDie(s, -1)} disabled={n === 0} aria-label={`Tirar um ${name} da bandeja`}>
+                    <Minus size={14} aria-hidden />
                   </button>
                 </div>
               );
             })}
           </div>
 
-          <div className="dt-stepk"><span>2</span>Ajuste <small>modificador e regra do d20</small></div>
-          <div className="dt-row" data-off={usingExpr || undefined}>
-            <span className="dt-row__k">Modificador <small>somado no fim</small></span>
+          {usingExpr && (
+            <p className="dt-override">
+              Vale o texto escrito abaixo.{" "}
+              <button type="button" className="dt-link" onClick={() => { setExpr(""); setError(null); }}>Voltar à bandeja</button>
+            </p>
+          )}
+
+          <div className="dt-line" data-off={usingExpr || undefined}>
+            <span className="dt-line__k">Modificador</span>
             <div className="dt-step">
-              <button type="button" onClick={() => setMod((m) => Math.max(-50, m - 1))} aria-label="Diminuir modificador">−</button>
+              <IconButton size="sm" label="Diminuir modificador" onClick={() => setMod((m) => Math.max(-50, m - 1))}><Minus /></IconButton>
               <output aria-live="polite">{mod > 0 ? `+${mod}` : mod}</output>
-              <button type="button" onClick={() => setMod((m) => Math.min(50, m + 1))} aria-label="Aumentar modificador">+</button>
+              <IconButton size="sm" label="Aumentar modificador" onClick={() => setMod((m) => Math.min(50, m + 1))}><Plus /></IconButton>
             </div>
           </div>
 
-          <div className="dt-row" data-off={!singleD20 || usingExpr || undefined} title={singleD20 ? undefined : "Vale quando há exatamente um d20 na bandeja"}>
-            <span className="dt-row__k">Um d20 <small>{!singleD20 ? "vale com exatamente 1 d20" : adv === "advantage" ? "rola 2 d20, vale o maior" : adv === "disadvantage" ? "rola 2 d20, vale o menor" : "rola 1 d20"}</small></span>
-            <div className="dt-seg" role="group" aria-label="Vantagem">
-              {(["normal", "advantage", "disadvantage"] as const).map((a) => (
-                <button
-                  key={a}
-                  type="button"
-                  className="dt-seg__btn"
-                  aria-pressed={adv === a}
-                  disabled={!singleD20}
-                  onClick={() => setAdv(a)}
-                >
-                  {a === "normal" ? "Normal" : a === "advantage" ? "Vantagem" : "Desvantagem"}
-                </button>
-              ))}
-            </div>
+          <div className="dt-line" data-off={!singleD20 || usingExpr || undefined}>
+            <span className="dt-line__k">
+              d20 único
+              <small>{!singleD20 ? "vale com exatamente um d20" : adv === "advantage" ? "rola 2, vale o maior" : adv === "disadvantage" ? "rola 2, vale o menor" : "rola 1"}</small>
+            </span>
+            {singleD20 && !usingExpr ? (
+              <Segmented
+                label="Vantagem ou desvantagem"
+                value={adv}
+                onChange={setAdv}
+                options={[{ id: "normal", label: "Normal" }, { id: "advantage", label: "Vantagem" }, { id: "disadvantage", label: "Desvantagem" }]}
+              />
+            ) : (
+              <Badge>indisponível</Badge>
+            )}
           </div>
 
-          <label className="dt-expr">
-            <span className="dt-row__k">Ou escreva a rolagem</span>
-            <input
-              className="ui-input"
+          <Field label="Ou escreva a jogada" htmlFor="dt-expr" hint={<ExamplesHint onPick={(code) => { setExpr(code); setError(null); }} />}>
+            <Input
+              id="dt-expr"
               value={expr}
               placeholder={poolCount ? formatTerms(poolTerms) : "2d6+1d8+3"}
               onChange={(e) => { setExpr(e.target.value); setError(null); }}
               onKeyDown={(e) => { if (e.key === "Enter") rollNow(); }}
-              aria-describedby="dt-expr-help"
               spellCheck={false}
+              aria-invalid={error && usingExpr ? true : undefined}
             />
-          </label>
-          <details id="dt-expr-help" className="dt-help">
-            <summary>Como escrever</summary>
-            <ul>
-              {EXAMPLES.map(([code, text]) => (
-                <li key={code}>
-                  <button type="button" className="dt-ex" onClick={() => { setExpr(code); setError(null); }}><code>{code}</code></button>
-                  <span>{text}</span>
-                </li>
-              ))}
-            </ul>
-          </details>
-          {error && <p className="dt-error" role="alert"><Icon name="alert" size={16} />{error}</p>}
+          </Field>
 
-          <div className="dt-will">
-            <div className="dt-stepk"><span>3</span>Vai rolar <small>{usingExpr ? "rolagem escrita" : "da bandeja"}</small></div>
-            <p className="dt-will__text" data-empty={!activeTerms || undefined}>
-              {activeTerms ? describeTerms(activeTerms) : usingExpr ? "rolagem escrita inválida — confira o texto" : "nenhum dado ainda"}
-            </p>
-          </div>
+          {error && <p className="dt-error" role="alert"><TriangleAlert size={16} aria-hidden />{error}</p>}
 
-          <div className="dt-actions">
-            <button type="button" className="dt-roll" onClick={rollNow}>
-              <Icon name="dice" size={20} />
-              Rolar <span>{label}</span>
-            </button>
-            <button type="button" className="dt-clear" onClick={() => { setPool({}); setMod(0); setAdv("normal"); setExpr(""); setError(null); }}>
-              Limpar
-            </button>
-          </div>
-        </div>
+          <p className="dt-will" data-empty={!activeTerms || undefined}>
+            <span>Vai rolar</span>
+            {activeTerms ? describeTerms(activeTerms) : usingExpr ? "texto inválido — confira a escrita" : "nada ainda"}
+          </p>
 
-        {/* ── Mesa ── */}
-        <div className="dt-panel dt-stage" aria-live="polite">
-          <div className="dt-stage__die">
-            <RollResultDie
-              key={skin}
-              sides={sides}
-              size={176}
-              roll={current ? { id: current.id, label: current.formula, dice: sides, total: current.total, isCrit: current.crit, isFumble: current.fumble } : null}
-              color={theme.accent}
-              edgeColor={theme.accentLight}
-              emissive={theme.dieEmissive}
-              resultColor={theme.dieResult}
-              fallback={<DieSvg sides={sides} active size={176} accent={theme.accent} accentLight={theme.accentLight} accentDim={theme.accentDim} result={current?.total ?? null} />}
-            />
+          <div className="k-row">
+            <Button variant="primary" size="lg" icon={<Dices aria-hidden />} onClick={rollNow} style={{ flex: 1 }}>
+              Rolar {label}
+            </Button>
+            <Button variant="ghost" icon={<Eraser aria-hidden />} onClick={() => { setPool({}); setMod(0); setAdv("normal"); setExpr(""); setError(null); }}>
+              Esvaziar
+            </Button>
           </div>
-          {current ? (
-            <div key={current.id} className="dt-result" style={{ "--reveal": `${TUMBLE_MS}ms` } as React.CSSProperties}>
-              <p className="dt-result__k">Resultado de <code>{current.formula}</code></p>
-              {(current.crit || current.fumble) && (
-                <p className="dt-result__flag" data-crit={current.crit || undefined} data-fumble={current.fumble || undefined}>
-                  {current.crit ? "Crítico! 20 natural" : "Falha crítica: 1 natural"}
-                </p>
-              )}
-              <Breakdown outcome={current} />
-              <ul className="dt-explain">
-                {current.terms.map((t, i) => (
-                  <li key={i}>
-                    <span>{describeTerm(t.term)}</span>
-                    <b>{explainRolled(t)}</b>
-                  </li>
-                ))}
-                <li className="dt-explain__total">
-                  <span>Total</span>
-                  <b>{current.total}</b>
-                </li>
-              </ul>
+        </section>
+
+        {/* ── Resultado e histórico ── */}
+        <section className="dt-col" aria-label="Resultado">
+          <div className="dt-stage" aria-live="polite">
+            <div className="dt-stage__die">
+              <RollResultDie
+                key={skin}
+                sides={sides}
+                size={160}
+                roll={current ? { id: current.id, label: current.formula, dice: sides, total: current.total, isCrit: current.crit, isFumble: current.fumble } : null}
+                color={theme.accent}
+                edgeColor={theme.accentLight}
+                emissive={theme.dieEmissive}
+                resultColor={theme.dieResult}
+                fallback={<DieSvg sides={sides} active size={160} accent={theme.accent} accentLight={theme.accentLight} accentDim={theme.accentDim} result={current?.total ?? null} />}
+              />
             </div>
-          ) : (
-            <p className="dt-stage__idle">Escolha os dados e clique em Rolar. Aqui aparece o total e de onde ele veio, dado por dado.</p>
-          )}
-          <p className="dt-presets__k">Atalhos · rolam na hora</p>
-          <div className="dt-presets" role="group" aria-label="Atalhos">
+            {current ? (
+              <div key={current.id} className="dt-result" style={{ "--reveal": `${TUMBLE_MS}ms` } as React.CSSProperties}>
+                <p className="dt-result__k">{current.formula}</p>
+                {(current.crit || current.fumble) && (
+                  <Badge tone={current.crit ? "gold" : "bad"}>{current.crit ? "Crítico: 20 natural" : "Falha crítica: 1 natural"}</Badge>
+                )}
+                <Breakdown outcome={current} />
+                <ul className="dt-explain">
+                  {current.terms.map((t, i) => (
+                    <li key={i}>
+                      <span>{describeTerm(t.term)}</span>
+                      <b>{explainRolled(t)}</b>
+                    </li>
+                  ))}
+                  <li className="dt-explain__total">
+                    <span>Total</span>
+                    <b>{current.total}</b>
+                  </li>
+                </ul>
+              </div>
+            ) : (
+              <p className="dt-stage__idle">Monte a jogada e role. O total aparece aqui, com a conta de cada dado.</p>
+            )}
+          </div>
+
+          <div className="dt-presets" role="group" aria-label="Jogadas prontas">
             {PRESETS.map((p) => (
               <button key={p.expr} type="button" className="dt-preset" onClick={() => rollExpr(p.expr)}>
                 <b>{p.label}</b>
@@ -338,39 +307,49 @@ export default function DiceTray() {
               </button>
             ))}
           </div>
-        </div>
 
-        {/* ── Histórico ── */}
-        <div className="dt-panel dt-hist">
-          <div className="dt-hist__head">
-            <p className="dt-label">Histórico</p>
-            {history.length > 0 && (
-              <button type="button" className="dt-link" onClick={() => { setHistory([]); setCurrent(null); }}>
-                Limpar
-              </button>
+          <div className="dt-hist">
+            <div className="k-row k-row--between">
+              <h3 className="dt-hist__k">Últimas jogadas</h3>
+              {history.length > 0 && (
+                <Button variant="ghost" size="sm" onClick={() => { setHistory([]); setCurrent(null); }}>Apagar histórico</Button>
+              )}
+            </div>
+            {history.length === 0 ? (
+              <p className="k-small">Nenhuma jogada ainda. O histórico fica guardado neste navegador.</p>
+            ) : (
+              <ol className="dt-hist__list">
+                {history.map((h) => (
+                  <li key={h.id}>
+                    <button type="button" className="dt-hist__item" onClick={() => rollExpr(h.formula.replace(/ − /g, "-").replace(/ \+ /g, "+").replace(/d%/g, "d100"))} title="Rolar de novo">
+                      <span className="dt-hist__total" data-crit={h.crit || undefined} data-fumble={h.fumble || undefined}>{h.total}</span>
+                      <span className="dt-hist__text">
+                        <b>{h.formula}</b>
+                        <small>{diceText(h)} · {new Date(h.at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</small>
+                      </span>
+                      <RotateCcw size={16} aria-hidden />
+                    </button>
+                  </li>
+                ))}
+              </ol>
             )}
           </div>
-          {history.length === 0 ? (
-            <p className="dt-hist__empty">Nenhuma rolagem ainda.</p>
-          ) : (
-            <ol className="dt-hist__list">
-              {history.map((h) => (
-                <li key={h.id}>
-                  <button type="button" className="dt-hist__item" onClick={() => rollExpr(h.formula.replace(/ − /g, "-").replace(/ \+ /g, "+").replace(/d%/g, "d100"))} title="Rolar de novo">
-                    <span className="dt-hist__total" data-crit={h.crit || undefined} data-fumble={h.fumble || undefined}>{h.total}</span>
-                    <span className="dt-hist__text">
-                      <b>{h.formula}</b>
-                      <small>{diceText(h)} · {new Date(h.at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</small>
-                    </span>
-                    <Icon name="reset" size={16} />
-                  </button>
-                </li>
-              ))}
-            </ol>
-          )}
-        </div>
+        </section>
       </div>
-    </section>
+    </div>
+  );
+}
+
+function ExamplesHint({ onPick }: { onPick: (code: string) => void }) {
+  return (
+    <span className="dt-ex">
+      Exemplos:{" "}
+      {EXAMPLES.map(([code, text]) => (
+        <button key={code} type="button" className="dt-ex__btn" title={text} onClick={() => onPick(code)}>
+          <code>{code}</code>
+        </button>
+      ))}
+    </span>
   );
 }
 

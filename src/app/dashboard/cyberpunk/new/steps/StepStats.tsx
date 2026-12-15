@@ -1,37 +1,32 @@
 "use client";
 
+import { Dices, Minus, Plus, RotateCcw } from "lucide-react";
 import {
   COMPLETE_STAT_POINTS, STATS, STAT_KEYS, STAT_MAX, STAT_MIN, STREETRAT_STATS, statsFromRow, type Stats,
 } from "@/lib/cyberpunk/data";
 import { hpMax, humanityMax, rollD, seriousThreshold } from "@/lib/cyberpunk/rules";
-import { Button } from "@/components/ui/Button";
-import { Icon } from "@/components/ui/Icon";
-import { StepHeading } from "@/components/creation/WizardShell";
-import { Codex, CodexOption, CodexHero, CodexSection, Glyph, type CodexFact } from "@/components/creation/Codex";
+import { Badge, Button, IconButton, Meter, Orb, Panel, Pick, Stat } from "@/components/kit";
+import { StepHead } from "../ForgeFrame";
 import { defaultCompleteSkills, statsForMethod, type Method, type WizardData } from "../wizardModel";
-import { METHOD_GLYPH, STAT_GLYPH } from "./glyphs";
-import "./cyberpunk-steps.css";
+import { METHOD_ICON } from "./glyphs";
 
 interface Props {
   data: WizardData;
   onChange: (p: Partial<WizardData>) => void;
 }
 
-const METHODS: { id: Method; label: string; sub: string; desc: string; facts: CodexFact[] }[] = [
+const METHODS: { id: Method; label: string; sub: string; desc: string }[] = [
   {
     id: "streetrat", label: "Streetrat", sub: "Rápido",
-    desc: "Escolha (ou sorteie com 1d10) uma linha inteira da tabela do seu papel.",
-    facts: [{ k: "Dados", v: "1d10, opcional", accent: true }, { k: "Perícias", v: "Pacote do papel" }],
+    desc: "Escolha, ou sorteie com um d10, uma linha inteira da tabela do seu papel.",
   },
   {
-    id: "edgerunner", label: "Edgerunner", sub: "Aleatório por atributo",
-    desc: "Role 1d10 para cada atributo; o resultado aponta a linha da tabela daquela coluna.",
-    facts: [{ k: "Dados", v: "Um d10 por atributo", accent: true }, { k: "Perícias", v: "Pacote do papel" }],
+    id: "edgerunner", label: "Edgerunner", sub: "Um dado por atributo",
+    desc: "Role um d10 para cada atributo; cada resultado aponta uma linha naquela coluna.",
   },
   {
-    id: "complete", label: "Pacote Completo", sub: "Total controle",
-    desc: `Distribua ${COMPLETE_STAT_POINTS} pontos entre os 10 atributos, de ${STAT_MIN} a ${STAT_MAX} cada.`,
-    facts: [{ k: "Pontos", v: String(COMPLETE_STAT_POINTS), accent: true }, { k: "Perícias", v: "86 pontos à mão" }],
+    id: "complete", label: "Pacote Completo", sub: "Controle total",
+    desc: `Distribua ${COMPLETE_STAT_POINTS} pontos entre os 10 atributos, de ${STAT_MIN} a ${STAT_MAX} cada. As perícias também são à mão.`,
   },
 ];
 
@@ -86,163 +81,135 @@ export function StepStats({ data, onChange }: Props) {
   const stats = data.stats;
   const used = stats ? sumStats(stats) : 0;
   const m = METHODS.find((x) => x.id === data.method) ?? METHODS[0];
-  const showCards = !!stats || data.method === "edgerunner";
+  const showOrbs = !!stats || data.method === "edgerunner";
 
-  // Contador de cada método no cabeçalho do bloco de decisão.
-  const counter =
+  const status =
     data.method === "streetrat"
-      ? { done: !!stats, text: stats && data.streetratRow !== null ? `Linha ${data.streetratRow + 1} escolhida` : "Nenhuma linha escolhida" }
+      ? { ok: !!stats, text: stats && data.streetratRow !== null ? `Linha ${data.streetratRow + 1} escolhida` : "Nenhuma linha escolhida" }
       : data.method === "edgerunner"
-        ? { done: data.edgeLocked, text: data.edgeLocked ? "Rolado" : "Ainda não rolado" }
-        : { done: used === COMPLETE_STAT_POINTS, text: `${used}/${COMPLETE_STAT_POINTS} pontos gastos — restam ${COMPLETE_STAT_POINTS - used}` };
+        ? { ok: data.edgeLocked, text: data.edgeLocked ? "Dados rolados" : "Dados ainda não rolados" }
+        : { ok: used === COMPLETE_STAT_POINTS, text: `${COMPLETE_STAT_POINTS - used} pontos para gastar` };
 
   return (
-    <div className="wz-stack cps">
-      <StepHeading
-        kicker="Passo 2 · Atributos"
-        title={<><em>Atributos</em> do edgerunner</>}
-        lead="Escolha o método de criação. O papel só altera as tabelas dos métodos Streetrat e Edgerunner."
+    <>
+      <StepHead
+        n={2} title="Atributos"
+        lead="Escolha como os números do seu edgerunner nascem. O papel só muda as tabelas dos métodos Streetrat e Edgerunner."
       />
 
-      <Codex
-        label="Métodos"
-        count={METHODS.length}
-        options={METHODS.map((x) => (
-          <CodexOption
-            key={x.id}
-            glyph={METHOD_GLYPH[x.id] ?? "dice"}
-            name={x.label}
-            meta={x.sub}
-            selected={data.method === x.id}
-            onSelect={() => setMethod(x.id)}
-          />
-        ))}
+      <div className="cpf-methods k-stagger" role="group" aria-label="Método de atributos">
+        {METHODS.map((x, i) => {
+          const Icon = METHOD_ICON[x.id];
+          return (
+            <Pick key={x.id} selected={data.method === x.id} onClick={() => setMethod(x.id)} style={{ "--i": i } as React.CSSProperties}>
+              <span className="cpf-method__icon"><Icon aria-hidden /></span>
+              <span className="k-h3">{x.label}</span>
+              <span className="k-eyebrow">{x.sub}</span>
+            </Pick>
+          );
+        })}
+      </div>
+
+      <Panel
+        title={m.id === "complete" ? "Distribua os pontos" : "Defina os valores"}
+        eyebrow={m.label}
+        actions={<Badge tone={status.ok ? "good" : "gold"}>{status.text}</Badge>}
       >
-        <article key={m.id} className="cx-page" aria-label={m.label}>
-          <CodexHero
-            emblem={<Glyph name={METHOD_GLYPH[m.id] ?? "dice"} size={76} on />}
-            kicker="Método de criação"
-            name={m.label}
-            desc={m.desc}
-            facts={m.facts}
-          />
-          <div className="cx-body">
-            <CodexSection
-              act title={m.id === "complete" ? "Distribuição de pontos" : "Valores dos atributos"} badge="Obrigatório"
-              aside={<span className="wz-counter" data-done={counter.done ? "" : undefined} aria-live="polite">{counter.text}</span>}
-            >
-              {data.method === "streetrat" && (
-                <div className="cps-col">
-                  <div className="cps-actions">
-                    <Button icon="dice" onClick={rollRow} disabled={data.streetratRolled}>{data.streetratRolled ? "Rolado" : "Rolar 1d10"}</Button>
-                    <span className="cps-hint">
-                      {data.streetratRolled ? "O d10 já foi usado e não rola de novo, nem trocando de método ou de papel. A tabela segue clicável." : "ou toque numa linha da tabela."}
-                    </span>
-                  </div>
-                  <StatTable
-                    rows={table.map((r, i) => ({ label: String(i + 1), values: r, active: data.streetratRow === i, onPick: () => pickRow(i) }))}
+        <div className="k-stack" aria-live="polite">
+          <p className="k-text">{m.desc}</p>
+
+          {data.method === "streetrat" && (
+            <>
+              <div className="k-row">
+                <Button variant="primary" icon={<Dices />} onClick={rollRow} disabled={data.streetratRolled}>
+                  {data.streetratRolled ? "d10 já usado" : "Rolar 1d10"}
+                </Button>
+                <span className="k-small">
+                  {data.streetratRolled
+                    ? "O d10 não rola de novo, nem trocando de método ou de papel. A tabela continua clicável."
+                    : "Ou toque direto numa linha da tabela."}
+                </span>
+              </div>
+              <div className="cpf-tablewrap">
+                <table className="cpf-table">
+                  <caption className="sr-only">Linhas de atributos do papel</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">d10</th>
+                      {STATS.map((s) => <th key={s.key} scope="col">{s.short}</th>)}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {table.map((r, i) => (
+                      <tr
+                        key={i} role="button" tabIndex={0} aria-pressed={data.streetratRow === i}
+                        onClick={() => pickRow(i)}
+                        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pickRow(i); } }}
+                      >
+                        <td>{i + 1}</td>
+                        {r.map((v, j) => <td key={j}>{v}</td>)}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {stats && (
+                <div><Button variant="ghost" size="sm" icon={<RotateCcw />} onClick={() => onChange({ stats: null, streetratRow: null })}>Limpar linha escolhida</Button></div>
+              )}
+            </>
+          )}
+
+          {data.method === "edgerunner" && (
+            <div className="k-row">
+              <Button variant="primary" icon={<Dices />} onClick={rollEdge} disabled={data.edgeLocked}>
+                {data.edgeLocked ? "Dados travados" : "Rolar os dez dados"}
+              </Button>
+              <span className="k-small">
+                {data.edgeLocked
+                  ? "Os valores ficaram travados: o livro manda rolar uma vez só. Trocar de papel relê a tabela com os mesmos d10."
+                  : "Cada atributo usa o próprio d10, uma única vez."}
+              </span>
+            </div>
+          )}
+
+          {data.method === "complete" && (
+            <Meter label="Pontos gastos" value={used} max={COMPLETE_STAT_POINTS} tone={used === COMPLETE_STAT_POINTS ? "good" : "accent"} display={`${used} / ${COMPLETE_STAT_POINTS}`} />
+          )}
+        </div>
+      </Panel>
+
+      {showOrbs && (
+        <Panel title="Seus atributos" eyebrow="Resultado">
+          <div className="cpf-orbs">
+            {STATS.map((s) => {
+              const v = stats ? stats[s.key] : null;
+              const r = data.edgeRolls[STAT_KEYS.indexOf(s.key)];
+              return (
+                <div key={s.key} className="cpf-orbbox" data-high={v !== null && v >= 6 ? "true" : undefined}>
+                  <Orb
+                    label={`${s.short} · ${s.name}`} value={v ?? "—"}
+                    mod={data.method === "edgerunner" && r !== null ? `d10 ${r}` : undefined}
                   />
-                  {stats && (
-                    <div><Button variant="ghost" onClick={() => onChange({ stats: null, streetratRow: null })}>Limpar escolha</Button></div>
+                  {data.method === "complete" && v !== null && (
+                    <span className="cpf-nudge">
+                      <IconButton size="sm" label={`Diminuir ${s.name}`} onClick={() => step(s.key, -1)} disabled={v <= STAT_MIN}><Minus /></IconButton>
+                      <IconButton size="sm" label={`Aumentar ${s.name}`} onClick={() => step(s.key, 1)} disabled={v >= STAT_MAX || used >= COMPLETE_STAT_POINTS}><Plus /></IconButton>
+                    </span>
                   )}
                 </div>
-              )}
-
-              {data.method === "edgerunner" && (
-                <div className="cps-actions">
-                  <Button icon="dice" onClick={rollEdge} disabled={data.edgeLocked}>{data.edgeLocked ? "Rolado" : "Rolar todos"}</Button>
-                  <span className="cps-hint">
-                    {data.edgeLocked ? "Valores travados: o livro manda rolar uma vez só. Trocar de papel relê a tabela com os mesmos d10." : "Cada atributo usa o próprio d10, uma única vez."}
-                  </span>
-                </div>
-              )}
-
-              {data.method === "complete" && (
-                <p className="cps-hint">Use + e − em cada atributo; o mínimo é {STAT_MIN} e o máximo {STAT_MAX}.</p>
-              )}
-            </CodexSection>
-
-            {showCards && (
-              <CodexSection title="Atributos">
-                <div className="cps-attrs">
-                  {STATS.map((s, c) => {
-                    const v = stats ? stats[s.key] : null;
-                    const r = data.edgeRolls[c];
-                    return (
-                      <div key={s.key} className="cps-attr" data-high={v !== null && v >= 6 ? "" : undefined}>
-                        <span className="cps-attr__top">
-                          <Icon name={STAT_GLYPH[s.key] ?? "star"} size={20} />
-                          <span className="cps-attr__id">
-                            <span className="cps-attr__short">{s.short}</span>
-                            <span className="cps-attr__name">{s.name}</span>
-                          </span>
-                        </span>
-                        <b className="cps-attr__v">{v ?? "—"}</b>
-                        {data.method === "edgerunner" && r !== null && <span className="cps-attr__roll">d10 {r}</span>}
-                        {data.method === "complete" && v !== null && (
-                          <span className="cps-attr__ctl">
-                            <button type="button" className="cps-round" onClick={() => step(s.key, -1)} aria-label={`Diminuir ${s.name}`}>−</button>
-                            <button type="button" className="cps-round" onClick={() => step(s.key, 1)} aria-label={`Aumentar ${s.name}`}>+</button>
-                          </span>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </CodexSection>
-            )}
-
-            {stats && (
-              <CodexSection title="Derivados">
-                <div className="cps-derived">
-                  <Derived label="HP" value={hpMax(stats.body, stats.will)} hint={`Gravemente ferido abaixo de ${seriousThreshold(hpMax(stats.body, stats.will))}`} />
-                  <Derived label="Humanidade" value={humanityMax(stats.emp)} hint="EMP × 10" />
-                  <Derived label="Salvaguarda" value={stats.body} hint="rolar abaixo do CORPO" />
-                </div>
-              </CodexSection>
-            )}
+              );
+            })}
           </div>
-        </article>
-      </Codex>
-    </div>
-  );
-}
+        </Panel>
+      )}
 
-function Derived({ label, value, hint }: { label: string; value: number; hint: string }) {
-  return (
-    <div className="wz-stat wz-stat--accent">
-      <span className="wz-stat__k">{label}</span>
-      <span className="wz-stat__v">{value}</span>
-      <small>{hint}</small>
-    </div>
-  );
-}
-
-/** Tabela de 10 linhas × 10 colunas; rola na horizontal dentro do próprio contêiner. */
-function StatTable({ rows }: { rows: { label: string; values: number[]; active: boolean; onPick: () => void }[] }) {
-  return (
-    <div className="cps-tablewrap">
-      <table className="cps-table">
-        <thead>
-          <tr>
-            <th>d10</th>
-            {STATS.map((s) => <th key={s.key}>{s.short}</th>)}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr
-              key={r.label}
-              role="button" tabIndex={0} aria-pressed={r.active}
-              onClick={r.onPick}
-              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); r.onPick(); } }}
-            >
-              <td>{r.label}</td>
-              {r.values.map((v, i) => <td key={i}>{v}</td>)}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+      {stats && (
+        <div className="k-grid" style={{ "--k-min": "180px" } as React.CSSProperties}>
+          <Stat accent label="HP" value={hpMax(stats.body, stats.will)} sub={`Grave abaixo de ${seriousThreshold(hpMax(stats.body, stats.will))}`} />
+          <Stat accent label="Humanidade" value={humanityMax(stats.emp)} sub="EMP × 10" />
+          <Stat label="Salvaguarda" value={stats.body} sub="rolar abaixo do CORPO" />
+        </div>
+      )}
+    </>
   );
 }

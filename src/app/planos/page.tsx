@@ -1,7 +1,6 @@
 import { auth } from "@/lib/auth";
+import { ButtonLink, Page, PageHead } from "@/components/kit";
 import { Plans } from "@/components/plans/Plans";
-import { Button } from "@/components/ui/Button";
-import { PageHeader } from "@/components/ui/PageHeader";
 import { PublicBar } from "@/components/ui/PublicBar";
 import { SiteFooter } from "@/components/ui/SiteFooter";
 
@@ -12,20 +11,21 @@ export default async function PlansPage() {
   const isAuthed = !!session?.user;
 
   return (
-    <div style={{ minHeight: "100vh" }}>
+    <>
       <PublicBar>
-        <Button href={isAuthed ? "/dashboard" : "/login"} variant="secondary" size="sm">{isAuthed ? "Laboratório" : "Entrar"}</Button>
+        <ButtonLink href={isAuthed ? "/dashboard" : "/login"} variant="secondary" size="sm">{isAuthed ? "Abrir o Salão" : "Entrar"}</ButtonLink>
       </PublicBar>
-      <main id="conteudo" style={{ maxWidth: 1160, margin: "0 auto", padding: "56px 24px 96px" }}>
-        <PageHeader
-          align="center"
-          eyebrow="Planos"
-          title="Escolha o tamanho da sua aventura"
-          subtitle="Todos os recursos vêm em todos os planos. O que muda é quantos personagens e campanhas você cria."
-        />
-        <Plans isAuthed={isAuthed} heading="h2" />
+      <main id="conteudo">
+        <Page>
+          <PageHead
+            eyebrow="Planos"
+            title="Quantas mesas cabem na sua vida?"
+            lead="Todos os recursos estão em todos os planos. A diferença é quantos personagens e campanhas você mantém na conta."
+          />
+          <Plans isAuthed={isAuthed} />
+        </Page>
       </main>
       <SiteFooter isAuthed={isAuthed} />
-    </div>
+    </>
   );
 }

@@ -8,10 +8,10 @@ import { TUMBLE_MS } from "./diceConstants";
 import { makeDiceGeometry } from "./diceGeometry";
 
 /**
- * Dado 3D dourado de baixo custo (poliedros procedurais, sem assets).
- * Gira devagar em idle; quando `rollToken` muda, dá um tumble rápido
- * com desaceleração (≈ TUMBLE_MS) — o consumidor exibe o resultado
- * em HTML após esse tempo (texto nítido + acessível fora do canvas).
+ * Dado 3D de baixo custo (poliedros procedurais, sem assets), com verniz.
+ * Gira devagar em idle; quando `rollToken` muda, o dado pula e dá um tumble
+ * com desaceleração (≈ TUMBLE_MS) — o consumidor exibe o resultado em HTML
+ * depois (texto nítido + acessível fora do canvas).
  *
  * Carregue via next/dynamic { ssr: false }.
  */
@@ -48,7 +48,13 @@ function DieMesh({
       const p = tumbleLeft.current / (TUMBLE_MS / 1000); // 1 → 0
       const speed = 4 + 18 * p * p; // desaceleração quadrática
       m.rotateOnAxis(axis.current, speed * dt);
+      // Arco do pulo: sobe e assenta junto com o fim do giro.
+      const arc = Math.sin(Math.PI * (1 - p));
+      m.position.y = arc * 0.32;
+      m.scale.setScalar(1 + arc * 0.1);
     } else {
+      m.position.y *= 0.8;
+      m.scale.setScalar(1);
       // idle: rotação lenta e constante
       m.rotation.y += dt * 0.5;
       m.rotation.x += dt * 0.18;
@@ -57,10 +63,12 @@ function DieMesh({
 
   return (
     <mesh ref={mesh} geometry={geometry}>
-      <meshStandardMaterial
+      <meshPhysicalMaterial
         color={color}
-        metalness={0.45}
-        roughness={0.32}
+        metalness={0.35}
+        roughness={0.3}
+        clearcoat={0.8}
+        clearcoatRoughness={0.25}
         emissive={emissive}
         flatShading
       />

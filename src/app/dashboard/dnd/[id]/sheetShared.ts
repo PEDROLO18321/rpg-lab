@@ -122,22 +122,3 @@ export function parseDesc(raw: string | null): DescData {
 
 export function mod(score: number) { return Math.floor((score - 10) / 2); }
 export function signed(n: number)  { return n >= 0 ? `+${n}` : `${n}`; }
-
-export const dndVBtn: React.CSSProperties = {
-  width: 32, height: 32, borderRadius: "50%",
-  background: "var(--surface-2)", border: "1px solid var(--border)",
-  color: "var(--text)", fontSize: "1.15rem", fontWeight: 700, cursor: "pointer",
-  display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
-};
-export const dndVBtnTemp: React.CSSProperties = {
-  width: 26, height: 26, borderRadius: "4px",
-  background: "rgba(79,195,247,0.1)", border: "1px dashed rgba(79,195,247,0.45)",
-  color: "#4fc3f7", fontSize: "0.95rem", fontWeight: 700, cursor: "pointer",
-  display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
-};
-
-export const smallBtn: React.CSSProperties = {
-  width: 26, height: 26, borderRadius: "var(--radius)", background: "var(--surface-2)",
-  border: "1px solid var(--border)", color: "var(--text-muted)", fontSize: "0.9rem",
-  cursor: "pointer", fontFamily: "inherit", display: "flex", alignItems: "center", justifyContent: "center",
-};

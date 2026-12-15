@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { SPECIES, TIER_LABEL, TIER_DESCRIPTION, type PvPeTier } from "@/lib/starwars/species";
 import { CLASSES, ARCHETYPE_LABEL, ARCHETYPE_DESCRIPTION, ARCHETYPE_FORMULA, type Archetype, type StarWarsClass } from "@/lib/starwars/classes";
 import { SKILLS } from "@/lib/starwars/skills";
@@ -19,310 +19,238 @@ import {
   PATH_CLASS_UNLOCK_LEVEL, POOL_CLASS_IDS, ppMaxPerTurn, ppLevelUpGain,
 } from "@/lib/starwars/leveling";
 import { damageLevelMultiplier } from "@/lib/starwars/damage";
-import "../starwars-responsive.css";
+import { Badge, Input, Panel, Select, Stat, Workspace } from "@/components/kit";
+import "./ficha.css";
 
-const ACCENT = "#4fb0ff";
-const ACCENT_LIGHT = "#9bd2ff";
-const ACCENT_DIM = "rgba(79,176,255,0.14)";
-const ACCENT_BORD = "rgba(79,176,255,0.35)";
-const GOLD = "#ffc857";
+type Sec =
+  | "guia" | "visao" | "atributos" | "pericias" | "criacao" | "planetas" | "especies" | "classes"
+  | "habilidades" | "sabres" | "poderes" | "progressao" | "combate" | "itens";
 
-const TOC = [
-  { id: "visao-geral", label: "Visão Geral" },
-  { id: "atributos", label: "Atributos e Dados" },
+const SECTIONS: { id: Sec; label: string }[] = [
+  { id: "guia", label: "Como usar a ficha" },
+  { id: "visao", label: "Visão geral" },
+  { id: "atributos", label: "Atributos e dados" },
   { id: "pericias", label: "Perícias" },
-  { id: "criacao", label: "Criação de Personagem" },
-  { id: "planetas", label: "Planetas de Origem" },
-  { id: "especies", label: "Espécies (35)" },
-  { id: "classes", label: "Classes e Arquétipos" },
-  { id: "habilidades", label: "Habilidades de Classe" },
-  { id: "sabres", label: "Formas de Sabre de Luz" },
-  { id: "poderes", label: "Poderes Gerais (50)" },
-  { id: "progressao", label: "Progressão e Nível" },
-  { id: "combate", label: "Combate e Escala de Dano" },
+  { id: "criacao", label: "Criação" },
+  { id: "planetas", label: "Planetas" },
+  { id: "especies", label: "Espécies" },
+  { id: "classes", label: "Classes" },
+  { id: "habilidades", label: "Habilidades de classe" },
+  { id: "sabres", label: "Formas de sabre" },
+  { id: "poderes", label: "Poderes gerais" },
+  { id: "progressao", label: "Progressão" },
+  { id: "combate", label: "Combate e dano" },
   { id: "itens", label: "Equipamentos" },
 ];
 
-function scrollTo(id: string) {
-  document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-}
+const mod = (n: number) => (n >= 0 ? `+${n}` : `${n}`);
+const gapStyle = (g: string) => ({ "--k-gap": g }) as React.CSSProperties;
 
-const panel: React.CSSProperties = { background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-xl)", padding: "20px 22px" };
-const label: React.CSSProperties = { fontSize: "0.62rem", fontWeight: 700, color: ACCENT, textTransform: "uppercase", letterSpacing: "0.08em" };
-const sectionTitle: React.CSSProperties = { fontFamily: "var(--font-title), serif", fontSize: "1.05rem", fontWeight: 700, color: "var(--text)", marginBottom: 4 };
-const searchInput: React.CSSProperties = { padding: "9px 14px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.86rem", outline: "none", width: "100%", boxSizing: "border-box" };
-
-function Section({ id, title, note, children }: { id: string; title: string; note?: string; children: React.ReactNode }) {
+function Sec({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
   return (
-    <section id={id} style={{ ...panel, scrollMarginTop: 90 }}>
-      <h2 style={sectionTitle}>{title}</h2>
-      {note && <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", lineHeight: 1.6, marginBottom: 16 }}>{note}</p>}
-      <div style={{ marginTop: note ? 0 : 14 }}>{children}</div>
-    </section>
+    <Panel title={title}>
+      <div className="k-stack" style={gapStyle("var(--sp-5)")}>
+        {note && <p className="k-text">{note}</p>}
+        {children}
+      </div>
+    </Panel>
   );
 }
 
-function mod(n: number) { return n >= 0 ? `+${n}` : `${n}`; }
-
-export function RulesManual() {
+function Card({ title, tag, gold, children }: { title: string; tag?: ReactNode; gold?: boolean; children?: ReactNode }) {
   return (
-    <div className="sw-rules-grid" style={{ display: "grid", gridTemplateColumns: "1fr 220px", gap: 32, alignItems: "start" }}>
-      <div style={{ display: "flex", flexDirection: "column", gap: 20, minWidth: 0 }}>
-        <VisaoGeral />
-        <Atributos />
-        <Pericias />
-        <Criacao />
-        <Planetas />
-        <Especies />
-        <ClassesSection />
-        <HabilidadesClasse />
-        <Sabres />
-        <PoderesGerais />
-        <Progressao />
-        <Combate />
-        <Equipamentos />
+    <div className={gold ? "sws-card sws-card--gold" : "sws-card"}>
+      <div className="sws-card__head">
+        <strong className="sws-card__title">{title}</strong>
+        {tag}
       </div>
-
-      <aside className="sw-rules-toc" style={{ position: "sticky", top: 90 }}>
-        <p style={{ ...label, marginBottom: 10 }}>Neste manual</p>
-        <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-          {TOC.map((t) => (
-            <button
-              key={t.id}
-              onClick={() => scrollTo(t.id)}
-              style={{ textAlign: "left", padding: "6px 10px", background: "transparent", border: "none", borderLeft: `2px solid ${ACCENT_BORD}`, color: "var(--text-muted)", fontSize: "0.78rem", cursor: "pointer", borderRadius: 0 }}
-              onMouseEnter={(e) => (e.currentTarget.style.color = ACCENT_LIGHT)}
-              onMouseLeave={(e) => (e.currentTarget.style.color = "var(--text-muted)")}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-      </aside>
+      {children}
     </div>
   );
 }
 
-// ─── Visão Geral ────────────────────────────────────────────────────────────
-
-function VisaoGeral() {
+export function RulesManual() {
+  const [sec, setSec] = useState<Sec>("guia");
   return (
-    <Section id="visao-geral" title="Visão Geral do Sistema">
-      <div style={{ display: "flex", flexDirection: "column", gap: 10, fontSize: "0.84rem", color: "var(--text)", lineHeight: 1.7 }}>
-        <p><strong style={{ color: ACCENT_LIGHT }}>Star Wars: Além da Fronteira</strong> é um sistema autoral d20 numa linha do tempo alternativa, focado na exploração das Regiões Desconhecidas. Personagens têm 6 atributos, 25 perícias, e três recursos de jogo: <strong>PV</strong> (Pontos de Vida), <strong>PE</strong> (Pontos de Energia — custeiam habilidades de classe) e <strong>PP</strong> (Pontos de Poder — custeiam Poderes Gerais).</p>
-        <p>Testes não rolam 1d20 fixo: o número de dados rolados depende do valor do atributo (veja <button onClick={() => scrollTo("atributos")} style={{ background: "none", border: "none", color: ACCENT_LIGHT, cursor: "pointer", padding: 0, font: "inherit" }}>Atributos e Dados</button>), somado ao bônus de grau de treinamento da perícia.</p>
-        <p>Todo personagem tem uma <strong>espécie</strong> (35 opções, bônus de atributo + tier de PV/PE), um <strong>planeta de origem</strong> (28 opções, cada um com uma Habilidade Natal de +5 em perícia) e uma <strong>classe</strong> (25 opções, em 3 arquétipos: Marcial, Especialista e Sensível à Força). O nível vai de 1 a {MAX_LEVEL.toLocaleString("pt-BR")}, com <strong>multiclasse</strong> livre a partir do nível {FREE_MULTICLASS_LEVEL} e teto de {CLASS_LEVEL_CAP} níveis por classe individual.</p>
-        <p>As 3 classes-base ligadas à Força (Padawan Jedi, Acólito Sith, Andarilho da Força) aprendem <strong>Formas de Sabre de Luz</strong> e, a partir do nível {PATH_CLASS_UNLOCK_LEVEL}, desbloqueiam classes de Caminho ainda mais poderosas.</p>
-      </div>
-    </Section>
+    <Workspace<Sec> label="Capítulos do manual" items={SECTIONS} value={sec} onChange={setSec}>
+      {sec === "guia" && <Guia />}
+      {sec === "visao" && <VisaoGeral />}
+      {sec === "atributos" && <Atributos />}
+      {sec === "pericias" && <Pericias />}
+      {sec === "criacao" && <Criacao />}
+      {sec === "planetas" && <Planetas />}
+      {sec === "especies" && <Especies />}
+      {sec === "classes" && <ClassesSection />}
+      {sec === "habilidades" && <HabilidadesClasse />}
+      {sec === "sabres" && <Sabres />}
+      {sec === "poderes" && <PoderesGerais />}
+      {sec === "progressao" && <Progressao />}
+      {sec === "combate" && <Combate />}
+      {sec === "itens" && <Equipamentos />}
+    </Workspace>
   );
 }
 
-// ─── Atributos ──────────────────────────────────────────────────────────────
+function Guia() {
+  return (
+    <Sec title="Como usar a ficha">
+      <div className="sws-prose">
+        <p><strong>Ficha</strong>: o retrato do personagem, só para ler. Atributos, perícias treinadas, habilidades aprendidas, poderes gerais, mochila e história.</p>
+        <p><strong>Jogar</strong>: a ficha na mesa. Ajuste Vida, Energia e Poder (com pontos temporários), toque num atributo ou perícia para rolar pela regra do sistema, ou use os dados livres. Em Habilidades, usar uma habilidade rola o efeito e já desconta a Energia; em Dano, o valor já vem escalado pelo nível; poderes gerais descontam Poder; a Mochila guarda o inventário.</p>
+        <p><strong>Editar</strong>: para consertar erros à mão, como nome, retrato, atributos, recursos, nível, XP e história. Não concede nada automaticamente.</p>
+        <p><strong>Evoluir</strong>: o botão no topo abre o assistente de nível. Você escolhe qual classe recebe o nível (ou abre uma nova) e a evolução do momento: habilidade, grau de perícia ou atributo. Níveis múltiplos de 5 e de 10 pedem escolhas extras.</p>
+      </div>
+    </Sec>
+  );
+}
+
+function VisaoGeral() {
+  return (
+    <Sec title="Visão geral do sistema">
+      <div className="sws-prose">
+        <p><strong>Star Wars: Além da Fronteira</strong> é um sistema autoral d20 numa linha do tempo alternativa, centrado na exploração das Regiões Desconhecidas. Cada personagem tem 6 atributos, 25 perícias e três recursos: <strong>PV</strong> (Vida), <strong>PE</strong> (Energia, que paga habilidades de classe) e <strong>PP</strong> (Poder, que paga poderes gerais).</p>
+        <p>Os testes não rolam um d20 fixo: o número de dados depende do valor do atributo (veja Atributos e dados) e o bônus de grau da perícia soma no fim.</p>
+        <p>Todo personagem tem uma <strong>espécie</strong> (35 opções), um <strong>planeta de origem</strong> (28 opções, cada um com uma Habilidade Natal de +5 em perícia) e uma <strong>classe</strong> (3 arquétipos: Marcial, Especialista e Sensível à Força). O nível vai de 1 a {MAX_LEVEL.toLocaleString("pt-BR")}, com <strong>multiclasse</strong> livre a partir do nível {FREE_MULTICLASS_LEVEL} e teto de {CLASS_LEVEL_CAP} níveis por classe.</p>
+        <p>As 3 classes-base ligadas à Força (Padawan Jedi, Acólito Sith, Andarilho da Força) aprendem <strong>Formas de Sabre de Luz</strong> e, a partir do nível {PATH_CLASS_UNLOCK_LEVEL}, liberam classes de Caminho ainda mais poderosas.</p>
+      </div>
+    </Sec>
+  );
+}
 
 function Atributos() {
   const examples = [-2, -1, 0, 1, 2, 3, 4];
   return (
-    <Section id="atributos" title="Atributos e Dados" note="Os 6 atributos vão de valores negativos (raro, penalidade de espécie) até tipicamente +4. Cada teste rola um número de d20 que depende do valor do atributo usado — não existe teste de 1d20 puro acima do valor 1.">
-      <div className="sw-rules-attr-grid" style={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: 8, marginBottom: 18 }}>
-        {ATTR_KEYS.map((k) => (
-          <div key={k} style={{ textAlign: "center", padding: "10px 6px", background: "var(--surface-2)", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius)" }}>
-            <p style={{ fontSize: "0.62rem", fontWeight: 700, color: ACCENT, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 3 }}>{ATTR_ABBR[k]}</p>
-            <p style={{ fontSize: "0.78rem", color: "var(--text)" }}>{ATTR_LABEL[k]}</p>
-          </div>
-        ))}
+    <Sec title="Atributos e dados" note="Os 6 atributos vão de valores negativos (raros, penalidade de espécie) até tipicamente +4. Cada teste rola uma quantidade de d20 que depende do valor do atributo usado.">
+      <div className="k-grid" style={{ "--k-min": "120px", "--k-gap": "var(--sp-2)" } as React.CSSProperties}>
+        {ATTR_KEYS.map((k) => <Stat key={k} label={ATTR_ABBR[k]} value={ATTR_LABEL[k]} />)}
       </div>
-
-      <p style={{ ...label, marginBottom: 8 }}>Pool de dados por valor de atributo</p>
-      <div style={{ overflowX: "auto", marginBottom: 8 }}>
-        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.8rem" }}>
-          <thead>
-            <tr style={{ borderBottom: `1px solid ${ACCENT_BORD}` }}>
-              <th style={{ textAlign: "left", padding: "6px 8px", color: "var(--text-muted)" }}>Valor</th>
-              <th style={{ textAlign: "left", padding: "6px 8px", color: "var(--text-muted)" }}>Rola</th>
-              <th style={{ textAlign: "left", padding: "6px 8px", color: "var(--text-muted)" }}>Usa</th>
-            </tr>
-          </thead>
+      <div style={{ overflowX: "auto" }}>
+        <table className="sws-table">
+          <thead><tr><th>Valor</th><th>Rola</th><th>Fica com</th></tr></thead>
           <tbody>
             {examples.map((v) => {
               const p = attributeDicePool(v);
-              return (
-                <tr key={v} style={{ borderBottom: "1px solid var(--border)" }}>
-                  <td style={{ padding: "6px 8px", color: "var(--text)", fontWeight: 700 }}>{mod(v)}</td>
-                  <td style={{ padding: "6px 8px", color: "var(--text-muted)" }}>{p.dice}d20</td>
-                  <td style={{ padding: "6px 8px", color: p.take === "highest" ? "#4ade80" : "#f87171" }}>{p.take === "highest" ? "o maior resultado" : "o menor resultado"}</td>
-                </tr>
-              );
+              return <tr key={v}><td>{mod(v)}</td><td>{p.dice}d20</td><td>{p.take === "highest" ? "o maior resultado" : "o menor resultado"}</td></tr>;
             })}
           </tbody>
         </table>
       </div>
-      <p style={{ fontSize: "0.76rem", color: "var(--text-subtle)", lineHeight: 1.6 }}>
-        Atributo 2+: rola N d20 (N = valor) e usa o maior. Atributo 1: 1d20 normal. Atributo 0: 2d20, usa o menor (desvantagem leve). Atributo negativo: (2 + |valor|)d20, usa o menor — quanto mais negativo, pior a desvantagem.
-      </p>
-    </Section>
+      <p className="k-small">Valor 2 ou mais: N d20 (N = valor), fica com o maior. Valor 1: um d20 comum. Valor 0: 2d20, fica com o menor. Valor negativo: (2 + |valor|) d20, fica com o menor; quanto mais negativo, pior.</p>
+    </Sec>
   );
 }
-
-// ─── Perícias ───────────────────────────────────────────────────────────────
 
 function Pericias() {
   return (
-    <Section id="pericias" title="Perícias" note="25 perícias, cada uma ligada a 1-3 atributos possíveis (o jogador usa o melhor na hora do teste). O bônus de perícia soma o grau de treinamento ao resultado do dado.">
-      <p style={{ ...label, marginBottom: 8 }}>Graus de treinamento</p>
-      <div className="sw-rules-grade-grid" style={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: 6, marginBottom: 18 }}>
-        {SKILL_GRADE_ORDER.map((g) => (
-          <div key={g} style={{ textAlign: "center", padding: "8px 4px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)" }}>
-            <p style={{ fontSize: "0.9rem", fontWeight: 700, color: ACCENT_LIGHT }}>+{SKILL_GRADE_BONUS[g]}</p>
-            <p style={{ fontSize: "0.62rem", color: "var(--text-muted)" }}>{SKILL_GRADE_LABEL[g]}</p>
-          </div>
-        ))}
+    <Sec title="Perícias" note="25 perícias, cada uma ligada a 1 a 3 atributos (você usa o que fizer sentido na hora). O grau de treinamento soma ao resultado do dado.">
+      <div className="k-grid" style={{ "--k-min": "100px", "--k-gap": "var(--sp-2)" } as React.CSSProperties}>
+        {SKILL_GRADE_ORDER.map((g) => <Stat key={g} label={SKILL_GRADE_LABEL[g]} value={`+${SKILL_GRADE_BONUS[g]}`} />)}
       </div>
-
-      <p style={{ ...label, marginBottom: 8 }}>As 25 perícias</p>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 8 }}>
-        {SKILLS.map((s) => (
-          <div key={s.id} style={{ padding: "8px 12px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-            <span style={{ fontSize: "0.82rem", color: "var(--text)" }}>{s.name}</span>
-            <span style={{ fontSize: "0.66rem", color: ACCENT_LIGHT, whiteSpace: "nowrap" }}>{s.attrs.map((a) => ATTR_ABBR[a]).join("/")}</span>
-          </div>
-        ))}
+      <div className="sws-cards">
+        {SKILLS.map((s) => <Card key={s.id} title={s.name} tag={<Badge tone="accent">{s.attrs.map((a) => ATTR_ABBR[a]).join("/")}</Badge>} />)}
       </div>
-    </Section>
+    </Sec>
   );
 }
-
-// ─── Criação de Personagem ──────────────────────────────────────────────────
 
 function Criacao() {
   const steps = [
-    { n: 1, title: "Distribua atributos", text: `${ATTR_CREATION_POINTS} pontos livres entre os 6 atributos, base 0. Máximo de +${ATTR_CREATION_MAX_PER_ATTR} em um único atributo na criação (evita build extremo de "um alto, resto zero").` },
-    { n: 2, title: "Escolha uma espécie", text: "Aplica o bônus/penalidade de atributo da espécie (ou, só no Humano, uma escolha livre de +2/+2/+1/+1/+1/-1 entre os 6 atributos), define o tier de PV/PE bônus e concede 2 perícias iniciais treinadas de graça." },
-    { n: 3, title: "Escolha um planeta de origem", text: "Concede a Habilidade Natal do planeta: +5 fixo numa perícia específica (ou a escolher, se o planeta listar 2 opções) — somado por cima do grau normal." },
-    { n: 4, title: "Escolha uma classe", text: "Define o arquétipo (Marcial, Especialista ou Sensível à Força), que fixa as fórmulas de PV/PE e o multiplicador de perícias treinadas." },
-    { n: 5, title: "Perícias treinadas", text: "Nº de perícias treinadas na criação = arredondar para cima (INT final × multiplicador do arquétipo da classe). Especialista e Sensível multiplicam por 2; Marcial por 1,5." },
-    { n: 6, title: "PV/PE/PP iniciais", text: "PV e PE seguem a fórmula do arquétipo da classe (base + Vigor×mult / Sensitividade×mult) mais o bônus de tier da espécie. PP = 2 + Presença + modificador de PP da classe." },
+    { title: "Distribua atributos", text: `${ATTR_CREATION_POINTS} pontos livres entre os 6 atributos, partindo de 0. No máximo +${ATTR_CREATION_MAX_PER_ATTR} num atributo só na criação.` },
+    { title: "Escolha uma espécie", text: "Aplica o ajuste de atributo da espécie (o Humano distribui +2/+2/+1/+1/+1/−1 como quiser), define o perfil de Vida e Energia e dá 2 perícias iniciais de graça." },
+    { title: "Escolha um planeta", text: "Dá a Habilidade Natal: +5 fixo numa perícia específica (ou a escolher, quando o planeta lista duas), por cima do grau normal." },
+    { title: "Escolha uma classe", text: "Define o arquétipo (Marcial, Especialista ou Sensível à Força), que fixa as fórmulas de Vida e Energia e o multiplicador de perícias." },
+    { title: "Treine perícias", text: "Quantidade = INT final × multiplicador do arquétipo, arredondada para cima. Especialista e Sensível multiplicam por 2; Marcial por 1,5." },
+    { title: "Recursos iniciais", text: "Vida e Energia seguem a fórmula do arquétipo mais o bônus de perfil da espécie. Poder = 2 + Presença + modificador de PP da classe." },
   ];
   return (
-    <Section id="criacao" title="Criação de Personagem">
-      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+    <Sec title="Criação de personagem">
+      <ol className="sws-steps">
         {steps.map((s) => (
-          <div key={s.n} style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
-            <div style={{ width: 26, height: 26, borderRadius: "50%", background: ACCENT_DIM, border: `1px solid ${ACCENT_BORD}`, color: ACCENT_LIGHT, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "0.78rem", fontWeight: 700, flexShrink: 0 }}>{s.n}</div>
-            <div>
-              <p style={{ fontSize: "0.86rem", fontWeight: 700, color: "var(--text)", marginBottom: 2 }}>{s.title}</p>
-              <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", lineHeight: 1.6 }}>{s.text}</p>
-            </div>
-          </div>
+          <li key={s.title}><div><strong style={{ color: "var(--text)" }}>{s.title}</strong><p className="k-text">{s.text}</p></div></li>
         ))}
-      </div>
-
-      <div style={{ height: 1, background: "var(--border)", margin: "16px 0" }} />
-      <p style={{ ...label, marginBottom: 8 }}>Fórmulas por arquétipo (nível 1)</p>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))", gap: 10 }}>
+      </ol>
+      <span className="k-eyebrow">Fórmulas por arquétipo (nível 1)</span>
+      <div className="sws-cards">
         {(Object.keys(ARCHETYPE_FORMULA) as Archetype[]).map((a) => {
           const f = ARCHETYPE_FORMULA[a];
           return (
-            <div key={a} style={{ padding: "12px 14px", background: "var(--surface-2)", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-lg)" }}>
-              <p style={{ fontSize: "0.84rem", fontWeight: 700, color: ACCENT_LIGHT, marginBottom: 4 }}>{ARCHETYPE_LABEL[a]}</p>
-              <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", lineHeight: 1.5, marginBottom: 6 }}>{ARCHETYPE_DESCRIPTION[a]}</p>
-              <p style={{ fontSize: "0.76rem", color: "var(--text)" }}>PV 1: {f.pv1Base} + VIG×{f.pv1VigMult}</p>
-              <p style={{ fontSize: "0.76rem", color: "var(--text)" }}>PE 1: {f.pe1Base} + SEN×{f.pe1SenMult}</p>
-              <p style={{ fontSize: "0.76rem", color: "var(--text)" }}>Por nível: +{f.pvPerLevelBase}+VIG×{f.pvPerLevelVigMult} PV, +{f.pePerLevelBase}+SEN×{f.pePerLevelSenMult} PE</p>
-              <p style={{ fontSize: "0.76rem", color: ACCENT_LIGHT }}>Perícias treinadas: INT × {f.skillMultiplier}</p>
-            </div>
+            <Card key={a} title={ARCHETYPE_LABEL[a]}>
+              <p className="k-small">{ARCHETYPE_DESCRIPTION[a]}</p>
+              <p className="k-small">PV 1: {f.pv1Base} + VIG×{f.pv1VigMult}</p>
+              <p className="k-small">PE 1: {f.pe1Base} + SEN×{f.pe1SenMult}</p>
+              <p className="k-small">Por nível: +{f.pvPerLevelBase}+VIG×{f.pvPerLevelVigMult} PV, +{f.pePerLevelBase}+SEN×{f.pePerLevelSenMult} PE</p>
+              <p className="k-small">Perícias treinadas: INT × {f.skillMultiplier}</p>
+            </Card>
           );
         })}
       </div>
-    </Section>
+    </Sec>
   );
 }
-
-// ─── Planetas ───────────────────────────────────────────────────────────────
 
 function Planetas() {
   const [q, setQ] = useState("");
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
-    if (!term) return PLANETS;
-    return PLANETS.filter((p) => p.name.toLowerCase().includes(term) || p.naturalAbility.name.toLowerCase().includes(term));
+    return term ? PLANETS.filter((p) => p.name.toLowerCase().includes(term) || p.naturalAbility.name.toLowerCase().includes(term)) : PLANETS;
   }, [q]);
   return (
-    <Section id="planetas" title="Planetas de Origem" note="28 planetas jogáveis. Cada um concede a Habilidade Natal: +5 fixo numa perícia (ou escolha entre 2, quando listadas).">
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar planeta..." style={{ ...searchInput, marginBottom: 14 }} />
-      <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginBottom: 10 }}>{filtered.length} de {PLANETS.length}</p>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 10 }}>
+    <Sec title="Planetas de origem" note="28 planetas jogáveis. Cada um dá a Habilidade Natal: +5 numa perícia (ou à escolha entre duas).">
+      <Input type="search" aria-label="Buscar planeta" placeholder="Buscar planeta…" value={q} onChange={(e) => setQ(e.target.value)} />
+      <p className="k-small">{filtered.length} de {PLANETS.length}</p>
+      <div className="sws-cards">
         {filtered.map((p) => (
-          <div key={p.id} style={{ padding: "12px 14px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)" }}>
-            <p style={{ fontSize: "0.84rem", fontWeight: 700, color: "var(--text)", marginBottom: 4 }}>{p.name}</p>
-            <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", lineHeight: 1.5, marginBottom: 6 }}>{p.description}</p>
-            <p style={{ fontSize: "0.72rem", color: ACCENT_LIGHT, fontWeight: 700 }}>{p.naturalAbility.name}</p>
-            <p style={{ fontSize: "0.7rem", color: "var(--text-subtle)", lineHeight: 1.5 }}>{p.naturalAbility.description}</p>
-          </div>
+          <Card key={p.id} title={p.name}>
+            <p className="k-small">{p.description}</p>
+            <strong className="k-small" style={{ color: "var(--accent-light)" }}>{p.naturalAbility.name}</strong>
+            <p className="k-small">{p.naturalAbility.description}</p>
+          </Card>
         ))}
       </div>
-    </Section>
+    </Sec>
   );
 }
 
-// ─── Espécies ───────────────────────────────────────────────────────────────
+const TIER_BONUS: Record<PvPeTier, { pv: number; pe: number }> = {
+  robusto: { pv: 4, pe: 2 }, robusto_extremo: { pv: 5, pe: 1 }, equilibrado: { pv: 3, pe: 3 },
+  sensivel: { pv: 2, pe: 4 }, sensivel_extremo: { pv: 1, pe: 5 },
+};
 
 function Especies() {
   const [q, setQ] = useState("");
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
-    if (!term) return SPECIES;
-    return SPECIES.filter((s) => s.name.toLowerCase().includes(term));
+    return term ? SPECIES.filter((s) => s.name.toLowerCase().includes(term)) : SPECIES;
   }, [q]);
   return (
-    <Section id="especies" title="Espécies" note="35 espécies jogáveis. Cada uma tem bônus/penalidade fixos de atributo (exceto o Humano, que escolhe livremente), 2 perícias iniciais treinadas e um tier de PV/PE.">
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(190px, 1fr))", gap: 8, marginBottom: 16 }}>
+    <Sec title="Espécies" note="35 espécies jogáveis. Cada uma tem ajustes fixos de atributo (menos o Humano, que escolhe), 2 perícias iniciais e um perfil de Vida e Energia.">
+      <div className="k-grid" style={{ "--k-min": "170px", "--k-gap": "var(--sp-2)" } as React.CSSProperties}>
         {(Object.keys(TIER_LABEL) as PvPeTier[]).map((t) => (
-          <div key={t} title={TIER_DESCRIPTION[t]} style={{ padding: "8px 10px", background: ACCENT_DIM, border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius)" }}>
-            <p style={{ fontSize: "0.72rem", fontWeight: 700, color: ACCENT_LIGHT }}>{TIER_LABEL[t]}</p>
-            <p style={{ fontSize: "0.68rem", color: "var(--text-muted)" }}>+{TIER_BONUS_STATIC(t).pv} PV / +{TIER_BONUS_STATIC(t).pe} PE</p>
-          </div>
+          <Stat key={t} label={TIER_LABEL[t]} value={`+${TIER_BONUS[t].pv}/+${TIER_BONUS[t].pe}`} sub="PV / PE" title={TIER_DESCRIPTION[t]} />
         ))}
       </div>
-
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar espécie..." style={{ ...searchInput, marginBottom: 14 }} />
-      <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginBottom: 10 }}>{filtered.length} de {SPECIES.length}</p>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: 10 }}>
+      <Input type="search" aria-label="Buscar espécie" placeholder="Buscar espécie…" value={q} onChange={(e) => setQ(e.target.value)} />
+      <p className="k-small">{filtered.length} de {SPECIES.length}</p>
+      <div className="sws-cards">
         {filtered.map((s) => (
-          <div key={s.id} style={{ padding: "12px 14px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 6, marginBottom: 4 }}>
-              <p style={{ fontSize: "0.86rem", fontWeight: 700, color: "var(--text)" }}>{s.name}</p>
-              <span style={{ fontSize: "0.6rem", fontWeight: 700, color: ACCENT_LIGHT, background: ACCENT_DIM, border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-full)", padding: "2px 7px", whiteSpace: "nowrap" }}>{TIER_LABEL[s.tier]}</span>
-            </div>
-            <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", lineHeight: 1.5, marginBottom: 6 }}>{s.description}</p>
-            <p style={{ fontSize: "0.7rem", color: "var(--text-subtle)", lineHeight: 1.5, marginBottom: 6, fontStyle: "italic" }}>{s.appearance}</p>
-            {s.attrFreeChoice ? (
-              <p style={{ fontSize: "0.72rem", color: GOLD }}>Escolha livre: +{s.attrFreeChoice.plus2}/+{s.attrFreeChoice.plus1}/+{s.attrFreeChoice.plus1}/+{s.attrFreeChoice.plus1}/-{s.attrFreeChoice.minus1} entre os atributos</p>
-            ) : (
-              <p style={{ fontSize: "0.72rem", color: GOLD }}>
-                {ATTR_KEYS.filter((k) => s.attrBonus[k]).map((k) => `${ATTR_ABBR[k]} ${mod(s.attrBonus[k]!)}`).join(", ")}
-              </p>
-            )}
-            <p style={{ fontSize: "0.7rem", color: ACCENT_LIGHT }}>Perícias iniciais: {s.initialSkills.map((id) => SKILLS.find((sk) => sk.id === id)?.name ?? id).join(", ")}</p>
-          </div>
+          <Card key={s.id} title={s.name} tag={<Badge tone="accent">{TIER_LABEL[s.tier]}</Badge>}>
+            <p className="k-small">{s.description}</p>
+            <p className="k-small"><em>{s.appearance}</em></p>
+            <p className="k-small" style={{ color: "var(--gold)" }}>
+              {s.attrFreeChoice
+                ? `Escolha livre: +2 em ${s.attrFreeChoice.plus2}, +1 em ${s.attrFreeChoice.plus1}, −1 em ${s.attrFreeChoice.minus1} atributo(s)`
+                : ATTR_KEYS.filter((k) => s.attrBonus[k]).map((k) => `${ATTR_ABBR[k]} ${mod(s.attrBonus[k]!)}`).join(", ")}
+            </p>
+            <p className="k-small">Perícias iniciais: {s.initialSkills.map((id) => SKILLS.find((sk) => sk.id === id)?.name ?? id).join(", ")}</p>
+          </Card>
         ))}
       </div>
-    </Section>
+    </Sec>
   );
 }
 
-function TIER_BONUS_STATIC(t: PvPeTier) {
-  const map: Record<PvPeTier, { pv: number; pe: number }> = {
-    robusto: { pv: 4, pe: 2 }, robusto_extremo: { pv: 5, pe: 1 }, equilibrado: { pv: 3, pe: 3 },
-    sensivel: { pv: 2, pe: 4 }, sensivel_extremo: { pv: 1, pe: 5 },
-  };
-  return map[t];
-}
-
-// ─── Classes e Arquétipos ───────────────────────────────────────────────────
-
 function classTag(c: StarWarsClass): string | null {
-  if (c.isForceBase) return "Base — Força";
+  if (c.isForceBase) return "Base da Força";
   if (c.isPathClass) return "Caminho";
   if (c.isPropheticClass) return "Profecia";
   return null;
@@ -330,226 +258,159 @@ function classTag(c: StarWarsClass): string | null {
 
 function ClassesSection() {
   return (
-    <Section id="classes" title="Classes e Arquétipos" note={`18 classes: 13 comuns (3 delas ligadas à Força na base), 3 de Caminho (desbloqueadas no nível ${PATH_CLASS_UNLOCK_LEVEL} numa classe-base de Força) e 2 de Profecia (desbloqueadas ao descobrir a profecia correspondente). As 5 só ficam disponíveis na subida de nível — não aparecem na criação de personagem.`}>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: 10 }}>
+    <Sec title="Classes e arquétipos" note={`18 classes: 13 comuns (3 ligadas à Força), 3 de Caminho (abrem no nível ${PATH_CLASS_UNLOCK_LEVEL} de uma classe-base da Força) e 2 de Profecia (abrem ao descobrir a profecia). As 5 especiais só aparecem na subida de nível, nunca na criação.`}>
+      <div className="sws-cards">
         {CLASSES.map((c) => {
           const tag = classTag(c);
           return (
-            <div key={c.id} style={{ padding: "12px 14px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 6, marginBottom: 4 }}>
-                <p style={{ fontSize: "0.86rem", fontWeight: 700, color: "var(--text)" }}>{c.name}</p>
-                <span style={{ fontSize: "0.6rem", fontWeight: 700, color: ACCENT_LIGHT, background: ACCENT_DIM, border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-full)", padding: "2px 7px", whiteSpace: "nowrap" }}>{ARCHETYPE_LABEL[c.archetype]}</span>
-              </div>
-              <p style={{ fontSize: "0.74rem", color: "var(--text-muted)", lineHeight: 1.5, marginBottom: 6 }}>{c.description}</p>
-              <p style={{ fontSize: "0.7rem", color: "var(--text-subtle)" }}>Modificador de PP: {mod(c.ppModifier)}{tag && <span style={{ color: GOLD }}> · {tag}</span>}</p>
-            </div>
+            <Card key={c.id} title={c.name} tag={<Badge tone="accent">{ARCHETYPE_LABEL[c.archetype]}</Badge>}>
+              <p className="k-small">{c.description}</p>
+              <p className="k-small">Modificador de PP: {mod(c.ppModifier)}{tag && <span style={{ color: "var(--gold)" }}> · {tag}</span>}</p>
+            </Card>
           );
         })}
       </div>
-    </Section>
+    </Sec>
   );
 }
-
-// ─── Habilidades de Classe ──────────────────────────────────────────────────
 
 function HabilidadesClasse() {
   const [classId, setClassId] = useState(CLASSES[0].id);
   const isPool = POOL_CLASS_IDS.has(classId);
   const groups = getAbilitiesGroupedByLevel(classId, 40);
   const milestones = getClassMilestones(classId);
+  const tags = (a: { peCost: number; damageDice?: string; weaponDamage?: string; dt?: number; heal?: boolean; healOrDamage?: boolean }) =>
+    [`${a.peCost} PE`, a.damageDice, a.weaponDamage === "sabre" && "6d6×atributo + Sabres de Luz", a.dt !== undefined && `DT ${a.dt}`, a.heal && "Cura", a.healOrDamage && "Cura ou dano"].filter(Boolean).join(" · ");
 
   return (
-    <Section id="habilidades" title="Habilidades de Classe">
-      <div style={{ display: "flex", flexDirection: "column", gap: 8, fontSize: "0.8rem", color: "var(--text-muted)", lineHeight: 1.6, marginBottom: 16 }}>
-        <p><strong style={{ color: ACCENT_LIGHT }}>Sistema de Pools</strong> (13 classes: Cientista, Diplomata, Engenheiro, Espião, Explorador, Mandaloriano, Médico, Piloto, Pirata Espacial, Soldado da República, e as 3 classes-base de Força) — as habilidades abrem em blocos nos níveis 1, 6, 11 e 16. Um bloco nunca fecha: a cada subida de nível na classe, escolhe-se 1 habilidade entre todas as já abertas e ainda não escolhidas.</p>
-        <p><strong style={{ color: ACCENT_LIGHT }}>Sistema Linear</strong> (5 classes especiais: O Equilíbrio, O Lado da Luz, O Lado Negro, O Cântico do Alvorecer, A Litania da Queda) — 1 habilidade cadastrada por nível exato, sem pool.</p>
-        <p>Todas as classes revelam <strong style={{ color: GOLD }}>Marcos</strong> nos níveis 25/30/35/40, só depois de completar o nível 20 na classe.</p>
+    <Sec title="Habilidades de classe">
+      <div className="sws-prose">
+        <p><strong>Sistema de conjuntos</strong> (13 classes): as habilidades abrem em blocos nos níveis 1, 6, 11 e 16. Um bloco nunca fecha: a cada nível na classe você escolhe 1 habilidade entre todas as já abertas que ainda não pegou.</p>
+        <p><strong>Sistema linear</strong> (5 classes especiais): uma habilidade cadastrada por nível exato, sem escolha.</p>
+        <p>Todas as classes revelam <strong>Marcos</strong> nos níveis 25, 30, 35 e 40, depois de completar o nível 20 na classe.</p>
       </div>
-
-      <select value={classId} onChange={(e) => setClassId(e.target.value)} style={{ ...searchInput, marginBottom: 16, maxWidth: 340 }}>
+      <Select aria-label="Classe" value={classId} onChange={(e) => setClassId(e.target.value)} style={{ maxWidth: 340 }}>
         {CLASSES.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-      </select>
-
-      {groups.length === 0 && <p style={{ fontSize: "0.82rem", color: "var(--text-subtle)" }}>Sem habilidades cadastradas até o nível 40 pra esta classe.</p>}
-
+      </Select>
+      {groups.length === 0 && <p className="k-text">Sem habilidades cadastradas até o nível 40 para esta classe.</p>}
       {groups.map(({ level, abilities }) => (
-        <div key={level} style={{ marginBottom: 16 }}>
-          <p style={{ ...label, marginBottom: 8 }}>{isPool ? `Pool — abre no nível ${level}` : `Nível ${level}`}</p>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))", gap: 8 }}>
+        <div key={level} className="k-stack" style={gapStyle("var(--sp-2)")}>
+          <span className="k-eyebrow">{isPool ? `Conjunto que abre no nível ${level}` : `Nível ${level}`}</span>
+          <div className="sws-cards">
             {abilities.map((a) => (
-              <div key={a.name} style={{ padding: "10px 12px", background: a.combat ? "rgba(251,146,60,0.06)" : "var(--surface-2)", border: `1px solid ${a.combat ? "rgba(251,146,60,0.2)" : "var(--border)"}`, borderRadius: "var(--radius)" }}>
-                <p style={{ fontSize: "0.8rem", fontWeight: 700, color: a.combat ? "#fb923c" : "var(--text)", marginBottom: 2 }}>{a.name}</p>
-                <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", lineHeight: 1.5, marginBottom: 4 }}>{a.description}</p>
-                <p style={{ fontSize: "0.66rem", color: ACCENT_LIGHT }}>
-                  {a.peCost} PE
-                  {a.damageDice && ` · ${a.damageDice}`}
-                  {a.weaponDamage === "sabre" && " · 6d6×atributo + Sabres de Luz"}
-                  {a.dt !== undefined && ` · DT ${a.dt}`}
-                  {a.heal && " · Cura"}
-                  {a.healOrDamage && " · Cura ou Dano"}
-                </p>
-              </div>
+              <Card key={a.name} title={a.name}>
+                <p className="k-small">{a.description}</p>
+                <p className="k-small" style={{ color: "var(--accent-light)" }}>{tags(a)}</p>
+              </Card>
             ))}
           </div>
         </div>
       ))}
-
       {milestones.length > 0 && (
-        <div>
-          <p style={{ ...label, color: GOLD, marginBottom: 8 }}>Marcos (25/30/35/40)</p>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))", gap: 8 }}>
+        <div className="k-stack" style={gapStyle("var(--sp-2)")}>
+          <span className="k-eyebrow">Marcos (25, 30, 35, 40)</span>
+          <div className="sws-cards">
             {milestones.map((m) => (
-              <div key={m.name} style={{ padding: "10px 12px", background: "rgba(255,200,87,0.08)", border: "1px solid rgba(255,200,87,0.25)", borderRadius: "var(--radius)" }}>
-                <p style={{ fontSize: "0.8rem", fontWeight: 700, color: GOLD, marginBottom: 2 }}>Nível {m.level} — {m.name}</p>
-                <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", lineHeight: 1.5, marginBottom: 4 }}>{m.description}</p>
-                <p style={{ fontSize: "0.66rem", color: ACCENT_LIGHT }}>
-                  {m.peCost} PE{m.damageDice && ` · ${m.damageDice}`}{m.weaponDamage === "sabre" && " · 6d6×atributo + Sabres de Luz"}{m.dt !== undefined && ` · DT ${m.dt}`}
-                </p>
-              </div>
+              <Card key={m.name} gold title={`Nível ${m.level}: ${m.name}`}>
+                <p className="k-small">{m.description}</p>
+                <p className="k-small" style={{ color: "var(--accent-light)" }}>{tags(m)}</p>
+              </Card>
             ))}
           </div>
         </div>
       )}
-    </Section>
+    </Sec>
   );
 }
-
-// ─── Formas de Sabre ────────────────────────────────────────────────────────
 
 function Sabres() {
   return (
-    <Section id="sabres" title="Formas de Sabre de Luz" note="Só Padawan Jedi, Acólito Sith e Andarilho da Força aprendem Formas. 7 formas numa matriz circular de vantagem: cada forma vence 3 e perde para 3 (a regra clássica pedra-papel-tesoura ampliada).">
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 10, marginBottom: 18 }}>
+    <Sec title="Formas de sabre de luz" note="Só Padawan Jedi, Acólito Sith e Andarilho da Força aprendem Formas. São 7, numa roda de vantagem: cada forma vence 3 e perde para 3.">
+      <div className="sws-cards">
         {SABRE_FORMS.map((f) => (
-          <div key={f.id} style={{ padding: "12px 14px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)" }}>
-            <p style={{ fontSize: "0.84rem", fontWeight: 700, color: "var(--text)", marginBottom: 2 }}>Forma {f.numeral} — {f.name}</p>
-            <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", lineHeight: 1.5, marginBottom: 6 }}>{f.style}</p>
-            <p style={{ fontSize: "0.68rem", color: "var(--green)" }}>Vence: {f.beats.map((id) => SABRE_FORM_BY_ID[id]?.name).join(", ")}</p>
-            <p style={{ fontSize: "0.68rem", color: "var(--danger)" }}>Perde para: {f.losesTo.map((id) => SABRE_FORM_BY_ID[id]?.name).join(", ")}</p>
-          </div>
+          <Card key={f.id} title={`Forma ${f.numeral}: ${f.name}`}>
+            <p className="k-small">{f.style}</p>
+            <p className="k-small" style={{ color: "var(--green)" }}>Vence: {f.beats.map((id) => SABRE_FORM_BY_ID[id]?.name).join(", ")}</p>
+            <p className="k-small" style={{ color: "var(--danger)" }}>Perde para: {f.losesTo.map((id) => SABRE_FORM_BY_ID[id]?.name).join(", ")}</p>
+          </Card>
         ))}
       </div>
-    </Section>
+    </Sec>
   );
 }
-
-// ─── Poderes Gerais ─────────────────────────────────────────────────────────
 
 function PoderesGerais() {
   const [q, setQ] = useState("");
-  const filterFn = (p: { name: string; description: string }) => {
+  const match = (p: { name: string; description: string }) => {
     const term = q.trim().toLowerCase();
     return !term || p.name.toLowerCase().includes(term) || p.description.toLowerCase().includes(term);
   };
-  const basic = GENERAL_POWERS_BASIC.filter(filterFn);
-  const advanced = GENERAL_POWERS_ADVANCED.filter(filterFn);
-
-  const powerCard = (p: (typeof GENERAL_POWERS_BASIC)[number]) => (
-    <div key={p.id} style={{ padding: "10px 12px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", gap: 6, marginBottom: 3 }}>
-        <p style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--text)" }}>{p.name}</p>
-        <span style={{ fontSize: "0.68rem", color: ACCENT_LIGHT, fontWeight: 700, whiteSpace: "nowrap" }}>{p.cost} PP</span>
-      </div>
-      <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", lineHeight: 1.5, marginBottom: 4 }}>{p.description}</p>
-      <p style={{ fontSize: "0.64rem", color: "var(--text-subtle)" }}>{p.sustain === "sustentado" ? "Sustentado" : "Instantâneo"}{p.prerequisite && ` · Requer: ${p.prerequisite}`}</p>
-    </div>
+  const basic = GENERAL_POWERS_BASIC.filter(match);
+  const advanced = GENERAL_POWERS_ADVANCED.filter(match);
+  const card = (p: (typeof GENERAL_POWERS_BASIC)[number]) => (
+    <Card key={p.id} title={p.name} tag={<Badge tone="gold">{p.cost} PP</Badge>}>
+      <p className="k-small">{p.description}</p>
+      <p className="k-small">{p.sustain === "sustentado" ? "Sustentado" : "Instantâneo"}{p.prerequisite && ` · Requer: ${p.prerequisite}`}</p>
+    </Card>
   );
-
   return (
-    <Section id="poderes" title="Poderes Gerais" note="50 poderes utilizáveis por qualquer classe/espécie, custeados em Pontos de Poder (PP). Poderes sustentados continuam ativos enquanto o jogador mantiver o custo pago.">
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar poder..." style={{ ...searchInput, marginBottom: 16 }} />
-
-      <p style={{ ...label, marginBottom: 8 }}>Básicos ({basic.length})</p>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 8, marginBottom: 18 }}>
-        {basic.map(powerCard)}
-      </div>
-
-      <p style={{ ...label, marginBottom: 8 }}>Avançados ({advanced.length})</p>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 8 }}>
-        {advanced.map(powerCard)}
-      </div>
-    </Section>
+    <Sec title="Poderes gerais" note="50 poderes que qualquer classe ou espécie pode usar, pagos em Poder (PP). Os sustentados continuam ativos enquanto você mantiver o custo.">
+      <Input type="search" aria-label="Buscar poder" placeholder="Buscar poder…" value={q} onChange={(e) => setQ(e.target.value)} />
+      <span className="k-eyebrow">Básicos ({basic.length})</span>
+      <div className="sws-cards">{basic.map(card)}</div>
+      <span className="k-eyebrow">Avançados ({advanced.length})</span>
+      <div className="sws-cards">{advanced.map(card)}</div>
+    </Sec>
   );
 }
-
-// ─── Progressão e Nível ─────────────────────────────────────────────────────
 
 function Progressao() {
   return (
-    <Section id="progressao" title="Progressão e Subida de Nível">
-      <div style={{ display: "flex", flexDirection: "column", gap: 10, fontSize: "0.84rem", color: "var(--text)", lineHeight: 1.7, marginBottom: 16 }}>
-        <p>Nível total vai de 1 a <strong style={{ color: ACCENT_LIGHT }}>{MAX_LEVEL.toLocaleString("pt-BR")}</strong>. Cada classe individual tem teto de <strong style={{ color: ACCENT_LIGHT }}>{CLASS_LEVEL_CAP}</strong> níveis — depois disso, o excedente vira nível Bônus (sem classe) ou multiclasse.</p>
-        <p>Todo nível sobe PV + PE (fórmula da classe que recebe o nível) + PP (+{ppLevelUpGain(0)} + Presença). Além disso, toda subida tem <strong>1 escolha obrigatória</strong>, nesta ordem de prioridade:</p>
+    <Sec title="Progressão e nível">
+      <div className="sws-prose">
+        <p>O nível total vai de 1 a <strong>{MAX_LEVEL.toLocaleString("pt-BR")}</strong>. Cada classe tem teto de <strong>{CLASS_LEVEL_CAP}</strong> níveis; o excedente vira nível bônus (sem classe) ou multiclasse.</p>
+        <p>Todo nível soma Vida e Energia (pela fórmula da classe que recebe o nível) e Poder (+{ppLevelUpGain(0)} + Presença). Além disso, cada nível pede <strong>1 escolha obrigatória</strong>, nesta ordem de prioridade:</p>
       </div>
-
-      <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 16 }}>
-        {[
-          "1. Habilidade de Classe — se a classe tiver uma cadastrada/disponível exatamente nesse nível.",
-          "2. Perícia — senão, treina uma perícia nova ou sobe o grau de uma já treinada.",
-          "3. +1 Atributo — só se não sobrar nenhuma perícia pra evoluir (todas em grau Mestre).",
-        ].map((t) => (
-          <div key={t} style={{ padding: "8px 12px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", fontSize: "0.8rem", color: "var(--text-muted)" }}>{t}</div>
-        ))}
+      <ol className="sws-steps">
+        <li><p className="k-text">Habilidade de classe, se a classe tiver uma disponível agora.</p></li>
+        <li><p className="k-text">Perícia: treina uma nova ou sobe o grau de uma que você já tem.</p></li>
+        <li><p className="k-text">+1 atributo, só se todas as perícias já estiverem no grau máximo.</p></li>
+      </ol>
+      <div className="sws-cards">
+        <Card gold title="Múltiplo de 5"><p className="k-small">Bônus extra: +1 perícia (nova ou grau acima) e +1 poder geral.</p></Card>
+        <Card gold title="Múltiplo de 10"><p className="k-small">Acumula o bônus do 5, mais +1 atributo.</p></Card>
       </div>
-
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 10, marginBottom: 18 }}>
-        <div style={{ padding: "12px 14px", background: "rgba(255,200,87,0.08)", border: "1px solid rgba(255,200,87,0.25)", borderRadius: "var(--radius-lg)" }}>
-          <p style={{ fontSize: "0.8rem", fontWeight: 700, color: GOLD, marginBottom: 4 }}>Múltiplo de 5</p>
-          <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", lineHeight: 1.5 }}>Bônus obrigatório extra: +1 Perícia (nova ou sobe grau) e +1 Poder Geral.</p>
-        </div>
-        <div style={{ padding: "12px 14px", background: "rgba(255,200,87,0.08)", border: "1px solid rgba(255,200,87,0.25)", borderRadius: "var(--radius-lg)" }}>
-          <p style={{ fontSize: "0.8rem", fontWeight: 700, color: GOLD, marginBottom: 4 }}>Múltiplo de 10</p>
-          <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", lineHeight: 1.5 }}>Acumula o bônus do múltiplo de 5, mais +1 Atributo obrigatório.</p>
-        </div>
+      <span className="k-eyebrow">Multiclasse</span>
+      <div className="sws-prose">
+        <p>Janela livre: ao chegar ao nível {FREE_MULTICLASS_LEVEL} pela primeira vez, com uma só classe, você abre a segunda sem custo.</p>
+        <p>Depois disso, cada nova classe exige perícias no grau Expert ou acima: {EXPERT_SKILLS_PER_MULTICLASS} para a 2ª paga, {EXPERT_SKILLS_PER_MULTICLASS * 2} para a 3ª, {EXPERT_SKILLS_PER_MULTICLASS * 3} para a 4ª, e assim por diante.</p>
+        <p>As 3 classes-base da Força não convivem entre si, nem duas classes de Caminho. Classes de Caminho só abrem com nível {PATH_CLASS_UNLOCK_LEVEL}+ em Padawan Jedi, Acólito Sith ou Andarilho da Força.</p>
       </div>
-
-      <div style={{ height: 1, background: "var(--border)", margin: "16px 0" }} />
-      <p style={{ ...label, marginBottom: 8 }}>Multiclasse</p>
-      <div style={{ display: "flex", flexDirection: "column", gap: 8, fontSize: "0.8rem", color: "var(--text-muted)", lineHeight: 1.6 }}>
-        <p>Janela grátis: ao alcançar o nível {FREE_MULTICLASS_LEVEL} pela primeira vez (com só 1 classe), pode adicionar uma 2ª classe sem custo.</p>
-        <p>Depois disso, cada nova classe exige perícias em grau Expert ou acima: {EXPERT_SKILLS_PER_MULTICLASS} para a 2ª classe paga, {EXPERT_SKILLS_PER_MULTICLASS * 2} para a 3ª, {EXPERT_SKILLS_PER_MULTICLASS * 3} para a 4ª — a exigência cresce {EXPERT_SKILLS_PER_MULTICLASS} a cada nova classe.</p>
-        <p>As 3 classes-base ligadas à Força não podem coexistir entre si (nem duas classes de Caminho). Classes de Caminho só ficam disponíveis com nível {PATH_CLASS_UNLOCK_LEVEL}+ em Padawan Jedi, Acólito Sith ou Andarilho da Força.</p>
-      </div>
-    </Section>
+    </Sec>
   );
 }
-
-// ─── Combate e Escala de Dano ───────────────────────────────────────────────
 
 function Combate() {
   const levels = [1, 5, 10, 20, 40, 100];
   return (
-    <Section id="combate" title="Combate e Escala de Dano" note="Dano Final = Dano Base × (1 + Nível / 5). 'Base' é o valor cadastrado na habilidade/item no nível 1 — a fórmula escala sem teto, pra qualquer nível.">
-      <div style={{ overflowX: "auto", marginBottom: 16 }}>
-        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.8rem" }}>
-          <thead>
-            <tr style={{ borderBottom: `1px solid ${ACCENT_BORD}` }}>
-              <th style={{ textAlign: "left", padding: "6px 8px", color: "var(--text-muted)" }}>Nível</th>
-              <th style={{ textAlign: "left", padding: "6px 8px", color: "var(--text-muted)" }}>Multiplicador</th>
-              <th style={{ textAlign: "left", padding: "6px 8px", color: "var(--text-muted)" }}>Base 10 vira</th>
-            </tr>
-          </thead>
+    <Sec title="Combate e escala de dano" note="Dano final = dano base × (1 + nível ÷ 5). A base é o valor cadastrado na habilidade ou item no nível 1; a fórmula escala sem teto.">
+      <div style={{ overflowX: "auto" }}>
+        <table className="sws-table">
+          <thead><tr><th>Nível</th><th>Multiplicador</th><th>Base 10 vira</th></tr></thead>
           <tbody>
             {levels.map((lvl) => (
-              <tr key={lvl} style={{ borderBottom: "1px solid var(--border)" }}>
-                <td style={{ padding: "6px 8px", color: "var(--text)", fontWeight: 700 }}>{lvl}</td>
-                <td style={{ padding: "6px 8px", color: "var(--text-muted)" }}>×{damageLevelMultiplier(lvl).toFixed(2)}</td>
-                <td style={{ padding: "6px 8px", color: ACCENT_LIGHT }}>{Math.round(10 * damageLevelMultiplier(lvl))}</td>
-              </tr>
+              <tr key={lvl}><td>{lvl}</td><td>×{damageLevelMultiplier(lvl).toFixed(2)}</td><td>{Math.round(10 * damageLevelMultiplier(lvl))}</td></tr>
             ))}
           </tbody>
         </table>
       </div>
-
-      <div style={{ display: "flex", flexDirection: "column", gap: 8, fontSize: "0.8rem", color: "var(--text-muted)", lineHeight: 1.6 }}>
-        <p><strong style={{ color: ACCENT_LIGHT }}>Exceção — Sabre de Luz:</strong> o golpe de sabre (cru ou usando uma Forma) NÃO segue essa escala. É sempre <strong>6d6 × o maior entre AGI, FOR ou SEN</strong>, mais o bônus total da perícia Sabres de Luz somado por fora (esse bônus de perícia é a única parte que não escala com nível).</p>
-        <p><strong style={{ color: ACCENT_LIGHT }}>Limite de PP por turno:</strong> 3 + arredondar para cima (Nível / 2). Um personagem de nível {40}, por exemplo, pode gastar até {ppMaxPerTurn(40)} PP num único turno, mesmo tendo PP de sobra na reserva.</p>
+      <div className="sws-prose">
+        <p><strong>Exceção, o sabre de luz:</strong> o golpe de sabre (cru ou numa Forma) não segue essa escala. É sempre <strong>6d6 × o maior entre AGI, FOR e SEN</strong>, mais o total da perícia Sabres de Luz somado por fora (essa parte não escala com o nível).</p>
+        <p><strong>Limite de Poder por turno:</strong> 3 + metade do nível, arredondada para cima. No nível 40, por exemplo, até {ppMaxPerTurn(40)} PP num único turno, mesmo com mais na reserva.</p>
       </div>
-    </Section>
+    </Sec>
   );
 }
-
-// ─── Equipamentos ───────────────────────────────────────────────────────────
 
 function Equipamentos() {
   const [q, setQ] = useState("");
@@ -561,38 +422,32 @@ function Equipamentos() {
     if (term) list = list.filter((i) => i.name.toLowerCase().includes(term) || i.description.toLowerCase().includes(term));
     return list;
   }, [q, cat]);
-
   return (
-    <Section id="itens" title="Equipamentos" note="Catálogo de itens jogáveis: armas, armaduras, escudos, explosivos, equipamento médico, gadgets, drones e itens raros. O dano listado é o valor base (nível 1) — escala junto com o personagem que o equipa.">
-      <div className="sw-rules-item-filters" style={{ display: "flex", gap: 10, marginBottom: 16, flexWrap: "wrap" }}>
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar item..." style={{ ...searchInput, flex: "1 1 200px" }} />
-        <select value={cat} onChange={(e) => setCat(e.target.value as ItemCategory | "")} style={{ ...searchInput, flex: "0 1 220px" }}>
+    <Sec title="Equipamentos" note="Catálogo de armas, armaduras, escudos, explosivos, equipamento médico, gadgets, drones e itens raros. O dano listado é a base (nível 1) e escala junto com quem o equipa.">
+      <div className="k-row">
+        <Input type="search" aria-label="Buscar item" placeholder="Buscar item…" value={q} onChange={(e) => setQ(e.target.value)} style={{ flex: "1 1 200px" }} />
+        <Select aria-label="Categoria" value={cat} onChange={(e) => setCat(e.target.value as ItemCategory | "")} style={{ flex: "0 1 220px" }}>
           <option value="">Todas as categorias</option>
           {CATEGORY_ORDER.map((c) => <option key={c} value={c}>{CATEGORY_LABEL[c]}</option>)}
-        </select>
+        </Select>
       </div>
-      <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginBottom: 10 }}>{filtered.length} de {ITEMS.length} itens</p>
-
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))", gap: 8 }}>
+      <p className="k-small">{filtered.length} de {ITEMS.length} itens</p>
+      <div className="sws-cards">
         {filtered.map((i) => (
-          <div key={i.id} style={{ padding: "10px 12px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", gap: 6, marginBottom: 3 }}>
-              <p style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--text)" }}>{i.name}</p>
-              <span style={{ fontSize: "0.62rem", fontWeight: 700, color: ACCENT_LIGHT, background: ACCENT_DIM, border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-full)", padding: "1px 6px", whiteSpace: "nowrap" }}>{i.rarity}</span>
-            </div>
-            <p style={{ fontSize: "0.66rem", color: "var(--text-subtle)", marginBottom: 4 }}>{CATEGORY_LABEL[i.category]} · {i.price.toLocaleString("pt-BR")} créd. · {i.weight}kg</p>
-            <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", lineHeight: 1.5, marginBottom: 4 }}>{i.description}</p>
+          <Card key={i.id} title={i.name} tag={<Badge tone="accent">{i.rarity}</Badge>}>
+            <p className="k-small">{CATEGORY_LABEL[i.category]} · {i.price.toLocaleString("pt-BR")} créd. · {i.weight}kg</p>
+            <p className="k-small">{i.description}</p>
             {(i.damage || i.defenseBonus || i.range) && (
-              <p style={{ fontSize: "0.68rem", color: ACCENT_LIGHT }}>
+              <p className="k-small" style={{ color: "var(--accent-light)" }}>
                 {i.damage && `Dano ${i.damage}${i.damageType ? ` (${i.damageType})` : ""}`}
                 {i.defenseBonus && `Defesa +${i.defenseBonus}`}
                 {i.range && ` · ${i.range}`}
               </p>
             )}
-            {i.special && <p style={{ fontSize: "0.66rem", color: GOLD, marginTop: 3 }}>{i.special}</p>}
-          </div>
+            {i.special && <p className="k-small" style={{ color: "var(--gold)" }}>{i.special}</p>}
+          </Card>
         ))}
       </div>
-    </Section>
+    </Sec>
   );
 }

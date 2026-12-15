@@ -54,9 +54,9 @@ const PRIVADAS = [
  */
 async function ateEquipamento(page: Page) {
   await page.goto("/dashboard/cyberpunk/new");
-  await page.getByRole("button", { name: /Deixe-me Criar/ }).click();
+  await page.getByRole("button", { name: /Forjar passo a passo/ }).click();
   await page.getByPlaceholder("Ex.: Ravi Okafor").fill("Teste Responsivo");
-  const proximo = page.getByRole("button", { name: /Próximo/ });
+  const proximo = page.getByRole("button", { name: /^Seguir/ });
   await proximo.click();
   await page.getByRole("button", { name: /Rolar 1d10/ }).click();
   await proximo.click();
@@ -66,10 +66,10 @@ async function ateEquipamento(page: Page) {
   await page.waitForLoadState("networkidle");
 }
 
-/** Abre a ficha de Cyberpunk na aba Editar (a última). */
+/** Abre a ficha de Cyberpunk na aba Ajustes (a última). */
 async function abaEditar(page: Page, id: string) {
   await page.goto(`/dashboard/cyberpunk/${id}`);
-  await page.getByRole("button", { name: "Editar", exact: true }).first().click();
+  await page.getByRole("tab", { name: "Ajustes" }).click();
   await expect(page.getByRole("group", { name: "Grau do papel" })).toBeVisible();
 }
 

@@ -1,0 +1,75 @@
+/* Ficha, modo Jogar e Evoluir de Tormenta 20. Prefixo tfi-. */
+
+.tfi-head { display: flex; gap: var(--sp-4); align-items: center; flex-wrap: wrap; }
+.tfi-head__id { display: flex; flex-direction: column; gap: var(--sp-1, 4px); min-width: 0; flex: 1 1 260px; }
+.tfi-head__sub { font-size: var(--fs-14); color: var(--text-muted); overflow-wrap: anywhere; }
+.tfi-head__acts { display: flex; gap: var(--sp-2); flex-wrap: wrap; align-items: center; }
+.tfi-saving { font-size: var(--fs-12); color: var(--text-subtle); }
+
+.tfi-vitals { display: grid; gap: var(--sp-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.tfi-vital { display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-4); border-radius: var(--r-lg); background: rgba(8, 5, 23, 0.4); border: 1px solid var(--border); min-width: 0; }
+.tfi-vital__btns { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
+.tfi-vital__btns .k-btn { flex: 1 1 56px; }
+.tfi-vital__temp { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-12); color: var(--text-subtle); }
+.tfi-vital__temp input { width: 84px; }
+
+.tfi-stats { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+.tfi-orbs { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 104px), 1fr)); }
+
+.tfi-skills { display: grid; gap: var(--sp-2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
+.tfi-skill { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); min-height: 40px; padding: 6px 12px; border-radius: var(--r-md); border: 1px solid var(--border); background: rgba(8, 5, 23, 0.35); color: var(--text-muted); font: inherit; font-size: var(--fs-13); text-align: left; min-width: 0; }
+.tfi-skill > span:first-child { overflow-wrap: anywhere; }
+.tfi-skill[data-on] { color: var(--accent-light); border-color: var(--border-accent); background: var(--accent-dim); font-weight: 700; }
+.tfi-skill b { font-family: var(--font-title), sans-serif; color: var(--text); flex-shrink: 0; }
+button.tfi-skill { cursor: pointer; transition: transform var(--dur-fast), border-color var(--dur-fast); }
+button.tfi-skill:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--border-accent); }
+button.tfi-skill:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.tfi-cards { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); align-items: start; }
+.tfi-card { display: flex; flex-direction: column; gap: 4px; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md); background: rgba(8, 5, 23, 0.4); border: 1px solid var(--border); min-width: 0; }
+.tfi-card__name { font-weight: 700; font-size: var(--fs-14); color: var(--text); }
+.tfi-card__meta { font-size: var(--fs-12); color: var(--text-subtle); }
+.tfi-card__text { font-size: var(--fs-13); line-height: 1.5; color: var(--text-muted); }
+
+.tfi-weapon { display: flex; flex-direction: column; gap: var(--sp-3); }
+.tfi-weapon__acts { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
+
+.tfi-spell { display: flex; gap: var(--sp-3); align-items: flex-start; justify-content: space-between; }
+.tfi-spell > div { min-width: 0; flex: 1; }
+
+.tfi-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.tfi-item { display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px 2px 12px; border-radius: 99px; border: 1px solid var(--border); background: var(--glass); font-size: var(--fs-13); color: var(--text-muted); }
+.tfi-item[data-weapon] { border-color: var(--border-accent); color: var(--accent-light); background: var(--accent-dim); }
+
+.tfi-eff { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); margin: 0; padding: 0; list-style: none; }
+.tfi-eff li { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tfi-eff b { font-size: var(--fs-13); color: var(--text); }
+.tfi-eff span { font-size: var(--fs-12); color: var(--text-subtle); overflow-wrap: anywhere; }
+.tfi-down { color: #ff8a8a; }
+.tfi-up { color: #7fd49b; }
+.tfi-was { opacity: 0.55; margin-right: 4px; }
+
+.tfi-money { font-family: var(--font-title), sans-serif; font-weight: 700; font-size: 1.6rem; text-align: center; color: var(--accent-light); }
+.tfi-row { display: flex; gap: var(--sp-2); align-items: center; }
+.tfi-row > :first-child { flex: 1; min-width: 0; }
+
+.tfi-aside { display: flex; flex-direction: column; gap: var(--sp-4); min-width: 0; }
+
+.tfi-edit-id { display: flex; gap: var(--sp-6); flex-wrap: wrap; align-items: flex-start; }
+.tfi-portrait { width: 120px; height: 120px; border-radius: var(--r-lg); border: 1px solid var(--border-accent); background: rgba(8, 5, 23, 0.5); overflow: hidden; display: grid; place-items: center; font-size: var(--fs-12); color: var(--text-subtle); text-align: center; }
+.tfi-portrait img { width: 100%; height: 100%; object-fit: cover; }
+.tfi-hidden { display: none; }
+.tfi-danger { display: flex; justify-content: flex-end; }
+
+/* Evoluir */
+.tfi-lv-gains { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+.tfi-lv-cats { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.tfi-lv-list { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); max-height: 360px; overflow-y: auto; padding: 2px; }
+.tfi-lv-attrs { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 110px), 1fr)); }
+.tfi-lv-locked { font-size: var(--fs-12); font-weight: 700; color: var(--danger); }
+.tfi-lv-feats { display: flex; flex-direction: column; gap: var(--sp-3); margin: 0; padding: 0; list-style: none; }
+.tfi-lv-feats li { display: flex; flex-direction: column; gap: 2px; padding-left: var(--sp-3); border-left: 2px solid var(--border-accent); }
+.tfi-lv-feats b { color: var(--text); font-size: var(--fs-14); }
+.tfi-lv-feats span { color: var(--text-muted); font-size: var(--fs-13); line-height: 1.5; }
+
+.tfi-hint { flex: 1 1 200px; min-width: 0; font-size: var(--fs-13); color: var(--text-muted); }

@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
+import { Check, Lock } from "lucide-react";
+import { Badge, Chip, Panel } from "@/components/kit";
 import type { OrdemWizardData } from "../CharacterWizard";
-import { Intro } from "./StepAttrs";
 import { SKILLS, ATTR_ABBR } from "@/lib/ordem/data";
 import { computeSkillPlan } from "@/lib/ordem/creation";
-import { CodexSection } from "@/components/creation/Codex";
-import { Icon } from "@/components/ui/Icon";
-import "./ordem-steps.css";
+import { StepIntro } from "./parts";
 
 interface Props {
   data: OrdemWizardData;
@@ -15,8 +14,8 @@ interface Props {
 }
 
 export function StepSkills({ data, onChange }: Props) {
-  // Reconciliação: remove perícias livres que viraram travadas (origem/classe
-  // alteradas ao voltar). Hook sempre executado, antes de qualquer early return.
+  // Voltar e trocar origem ou classe pode travar perícias que já estavam
+  // marcadas como livres; esta limpeza as remove da escolha livre.
   useEffect(() => {
     const { locked } = computeSkillPlan(data);
     const pruned = data.trainedSkills.filter((id) => !locked.has(id));
@@ -40,62 +39,39 @@ export function StepSkills({ data, onChange }: Props) {
   const lockedSkills = SKILLS.filter((s) => locked.has(s.id));
 
   return (
-    <div className="wz-stack">
-      <Intro
-        kicker="Dossiê do agente · Perícias"
-        title={<>Treine as <em>Perícias</em></>}
-        text="Perícias são as coisas em que seu agente é bom, como lutar, investigar ou persuadir. Escolha as que ele vai treinar. As garantidas pela origem e pela classe já vêm marcadas e não contam no limite."
+    <div className="k-stack of-step">
+      <StepIntro
+        eyebrow="Etapa · Perícias"
+        title="No que ele é bom?"
+        lead="Perícias são o que o agente sabe fazer: lutar, investigar, convencer. As que vêm da origem e da classe já estão marcadas e não gastam sua cota."
       />
 
       {lockedSkills.length > 0 && (
-        <CodexSection
-          title="Já treinadas"
-          badge="origem / classe"
-          note="Concedidas automaticamente. Não podem ser removidas."
-        >
-          <div className="os-skills">
+        <Panel title="Garantidas" eyebrow="Origem e classe">
+          <p className="k-small of-note">Não podem ser removidas.</p>
+          <div className="of-chips">
             {lockedSkills.map((s) => (
-              <div key={s.id} className="os-skill" data-locked>
-                <span className="os-skill__box" aria-hidden><Icon name="check" size={16} /></span>
-                <span className="os-skill__name">{s.name}</span>
-                <span className="os-skill__attr">{ATTR_ABBR[s.attr]}</span>
-              </div>
+              <Badge key={s.id} tone="accent" icon={<Lock />}>{s.name} · {ATTR_ABBR[s.attr]}</Badge>
             ))}
           </div>
-        </CodexSection>
+        </Panel>
       )}
 
-      <CodexSection
-        act
-        title={`Da classe — escolha ${need}`}
-        badge="Obrigatório"
-        aside={
-          <span className="wz-counter" data-done={chosen.length === need ? "" : undefined}>
-            {chosen.length}/{need} escolhidas
-          </span>
-        }
+      <Panel
+        title={`Escolha ${need} perícias`}
+        actions={<Badge tone={chosen.length === need ? "good" : "accent"}>{chosen.length} de {need}</Badge>}
       >
-        <div className="os-skills">
+        <div className="of-chips">
           {selectable.map((s) => {
             const on = chosen.includes(s.id);
-            const disabled = full && !on;
             return (
-              <button
-                key={s.id}
-                type="button"
-                className="os-skill"
-                aria-pressed={on}
-                onClick={() => toggle(s.id)}
-                disabled={disabled}
-              >
-                <span className="os-skill__box" aria-hidden>{on && <Icon name="check" size={16} />}</span>
-                <span className="os-skill__name">{s.name}</span>
-                <span className="os-skill__attr">{ATTR_ABBR[s.attr]}</span>
-              </button>
+              <Chip key={s.id} on={on} disabled={full && !on} onClick={() => toggle(s.id)}>
+                {on && <Check aria-hidden />}{s.name}<span className="of-chip__attr">{ATTR_ABBR[s.attr]}</span>
+              </Chip>
             );
           })}
         </div>
-      </CodexSection>
+      </Panel>
     </div>
   );
 }

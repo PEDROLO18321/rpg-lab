@@ -1,51 +1,24 @@
-import Link from "next/link";
+import { ButtonLink, Panel } from "@/components/kit";
+import { BrandLink } from "@/components/ui/BrandMark";
+import "./status-pages.css";
 
 export default function NotFound() {
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "80px 28px",
-        textAlign: "center",
-        gap: 20,
-      }}
-    >
-      <span className="section-label">Erro 404</span>
-      <h1
-        className="grad-text"
-        style={{
-          fontFamily: "var(--font-title), serif",
-          fontSize: "clamp(1.6rem, 5vw, 2.6rem)",
-          fontWeight: 800,
-          overflowWrap: "anywhere",
-          margin: 0,
-        }}
-      >
-        Página não encontrada
-      </h1>
-      <p style={{ fontSize: "0.95rem", color: "var(--text-muted)", maxWidth: 420, lineHeight: 1.7 }}>
-        Este caminho não leva a lugar nenhum — como um portal que se fechou antes da hora.
-      </p>
-      <Link
-        href="/dashboard"
-        style={{
-          marginTop: 8,
-          padding: "11px 28px",
-          fontSize: "0.9rem",
-          fontWeight: 700,
-          color: "#0b0620",
-          background: "var(--grad-arcane)",
-          textDecoration: "none",
-          borderRadius: "var(--radius)",
-          boxShadow: "0 12px 32px -10px rgba(255,79,163,0.6), 0 0 32px -6px var(--accent-glow)",
-        }}
-      >
-        Ir para o Laboratório
-      </Link>
-    </div>
+    <main id="conteudo" className="st">
+      <BrandLink />
+      <Panel tone="ring" pad="none" className="st__card">
+        <span className="st__die" aria-hidden>
+          <svg viewBox="0 0 24 24"><path d="M12 1.5 21.5 7v10L12 22.5 2.5 17V7z" /><path d="M12 6.5 17 15H7z" fill="none" /></svg>
+          <b className="k-num">404</b>
+        </span>
+        <span className="k-eyebrow">Página não encontrada</span>
+        <h1 className="st__title k-hl">Esta sala não está no mapa</h1>
+        <p className="k-lead">O endereço pode ter mudado, ou nunca ter existido. Volte ao início ou siga para o Salão.</p>
+        <div className="k-row" style={{ justifyContent: "center" }}>
+          <ButtonLink href="/dashboard" variant="brand" size="lg">Abrir o Salão</ButtonLink>
+          <ButtonLink href="/" variant="secondary" size="lg">Voltar ao início</ButtonLink>
+        </div>
+      </Panel>
+    </main>
   );
 }

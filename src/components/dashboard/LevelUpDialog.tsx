@@ -1,6 +1,8 @@
 "use client";
 
 import { Icon } from "@/components/ui/Icon";
+import { Button } from "@/components/kit";
+import { ArrowUp } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -44,7 +46,7 @@ const ABILITY_NAME: Record<AbilityKey, string> = {
 
 const modifier = (score: number) => Math.floor((score - 10) / 2);
 const slotsText = (slots: Record<string, number>) =>
-  Object.entries(slots).map(([lvl, n]) => `+${n} de ${lvl}º nível`).join(", ");
+  Object.entries(slots).map(([lvl, n]) => `+${n} espaço(s) de ${lvl}º nível`).join(", ");
 
 // Fora do componente: sorteio só acontece em clique.
 const rollDie = (sides: number) => Math.floor(Math.random() * sides) + 1;
@@ -106,10 +108,9 @@ export function LevelUpButton({
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="sheet-progress">
-        <Icon name="arrowUp" size={16} />
-        Subir de Nível
-      </button>
+      <Button variant="primary" icon={<ArrowUp />} onClick={() => setOpen(true)}>
+        Evoluir para o nível {currentLevel + 1}
+      </Button>
 
       {open && (
         <LevelUpModal
@@ -290,16 +291,16 @@ function LevelUpModal({
     : Math.min(choices.spells, spellOptions.length);
 
   const pending =
-    !ctx ? "carregar as escolhas da ficha"
-    : isMulticlassMode && !newClassId ? "a nova classe"
-    : isMulticlassMode && mcSkillRule && mcSkillOptions.length > 0 && !mcSkill ? "a perícia da nova classe"
+    !ctx ? "carregar os dados da ficha"
+    : isMulticlassMode && !newClassId ? "qual classe você vai começar"
+    : isMulticlassMode && mcSkillRule && mcSkillOptions.length > 0 && !mcSkill ? "a perícia que a nova classe ensina"
     : !isMulticlassMode && useFeat && !featId ? "o talento"
-    : !isMulticlassMode && plan?.asi && !useFeat && Object.keys(asiIncreases).length === 0 ? (asiMode === "two" ? "o atributo que sobe" : "os dois atributos que sobem")
+    : !isMulticlassMode && plan?.asi && !useFeat && Object.keys(asiIncreases).length === 0 ? (asiMode === "two" ? "o atributo que recebe +2" : "os dois atributos que recebem +1")
     : needPact && !pactBoon ? "a Dádiva do Pacto"
-    : pickedInv.size < needInv ? "escolher as invocações"
-    : pickedCantrips.size < needCantrips ? "escolher os truques"
-    : pickedSpells.size < needSpells ? "escolher as magias"
-    : hpMode === "roll" && hpRoll === null ? "rolar os pontos de vida"
+    : pickedInv.size < needInv ? "as invocações"
+    : pickedCantrips.size < needCantrips ? "os truques"
+    : pickedSpells.size < needSpells ? "as magias"
+    : hpMode === "roll" && hpRoll === null ? "rolar o dado de vida"
     : null;
   const canConfirm = pending === null && !prereqError && !submitting;
 
@@ -331,12 +332,12 @@ function LevelUpModal({
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? "Erro ao subir de nível.");
+        setError(data.error ?? "Não foi possível evoluir agora. Tente de novo.");
         return;
       }
       setSummary(data.summary);
     } catch {
-      setError("Falha de conexão.");
+      setError("Sem conexão com o servidor. Confira a internet e tente de novo.");
     } finally {
       setSubmitting(false);
     }
@@ -345,22 +346,22 @@ function LevelUpModal({
   // ── Tela de resumo ─────────────────────────────────────────────────────────
   if (summary) {
     const gains: LevelGain[] = [
-      { label: "Pontos de Vida", value: summary.newHpMax, delta: `+${summary.hpGain + summary.conRetroactive}`, tone: "hp" },
-      { label: "Proficiência", value: `+${summary.profBonusAfter}`, delta: summary.profBonusAfter !== summary.profBonusBefore ? `era +${summary.profBonusBefore}` : undefined },
+      { label: "PV máximo", value: summary.newHpMax, delta: `+${summary.hpGain + summary.conRetroactive}`, tone: "hp" },
+      { label: "Bônus de proficiência", value: `+${summary.profBonusAfter}`, delta: summary.profBonusAfter !== summary.profBonusBefore ? `antes +${summary.profBonusBefore}` : undefined },
     ];
     const lines: [string, string][] = [];
     if (Object.keys(summary.asiApplied).length > 0) {
-      lines.push(["Atributos", Object.entries(summary.asiApplied).map(([k, v]) => `${ABILITY_NAME[k as AbilityKey]} +${v}`).join(", ")]);
+      lines.push(["Atributos que subiram", Object.entries(summary.asiApplied).map(([k, v]) => `${ABILITY_NAME[k as AbilityKey]} +${v}`).join(", ")]);
     }
-    if (Object.keys(summary.slotsGained).length > 0) lines.push(["Espaços de magia", slotsText(summary.slotsGained)]);
-    if (summary.spellsLearned.length > 0) lines.push(["Magias aprendidas", summary.spellsLearned.join(", ")]);
-    if (summary.featTaken) lines.push(["Talento", summary.featTaken]);
+    if (Object.keys(summary.slotsGained).length > 0) lines.push(["Novos espaços de magia", slotsText(summary.slotsGained)]);
+    if (summary.spellsLearned.length > 0) lines.push(["Magias que você aprendeu", summary.spellsLearned.join(", ")]);
+    if (summary.featTaken) lines.push(["Talento escolhido", summary.featTaken]);
     return (
       <LevelUpDone
         system="dnd"
-        kicker={summary.newClassName ? "Nova classe" : "Nível alcançado"}
+        kicker={summary.newClassName ? "Você aprendeu um novo ofício" : "Você evoluiu"}
         value={String(summary.newLevel)}
-        title={summary.newClassName ?? `Nível ${summary.newLevel}`}
+        title={summary.newClassName ? `Primeiro nível de ${summary.newClassName}` : `Agora você é nível ${summary.newLevel}`}
         gains={gains}
         onClose={() => onClose(true)}
       >
@@ -385,8 +386,8 @@ function LevelUpModal({
   const profAfter = proficiencyBonus(currentLevel + 1);
 
   const gains: LevelGain[] = [
-    { label: "Pontos de Vida", value: hpGain === null ? "—" : `+${hpGain}`, tone: "hp" },
-    { label: "Proficiência", value: `+${profAfter}`, delta: profAfter !== profBefore ? `era +${profBefore}` : undefined },
+    { label: "PV ganhos", value: hpGain === null ? "—" : `+${hpGain}`, tone: "hp" },
+    { label: "Bônus de proficiência", value: `+${profAfter}`, delta: profAfter !== profBefore ? `antes +${profBefore}` : undefined },
   ];
 
   function toggle(set: Set<string>, id: string, max: number, apply: (s: Set<string>) => void) {
@@ -438,19 +439,19 @@ function LevelUpModal({
   return (
     <LevelUpShell
       system="dnd"
-      kicker={`Subir de nível${classLabel ? ` · ${classLabel}` : ""}`}
+      kicker={`Evoluir${classLabel ? ` · ${classLabel}` : ""}`}
       from={`Nível ${currentLevel}`}
       to={String(currentLevel + 1)}
       gains={gains}
       pending={pending}
-      confirmLabel={isMulticlassMode ? "Adicionar classe" : `Subir para o nível ${currentLevel + 1}`}
+      confirmLabel={isMulticlassMode ? "Começar nova classe" : `Evoluir para o nível ${currentLevel + 1}`}
       canConfirm={canConfirm}
       saving={submitting}
       error={error}
       onConfirm={confirm}
       onClose={() => onClose(false)}
     >
-      <LvSection title="Classe que recebe o nível">
+      <LvSection title="Qual classe evolui?" hint="O nível novo vai para a classe que você marcar.">
         <div className="lv-chips">
           {classes.map((c) => (
             <LvChip key={c.id} on={targetClassEntryId === c.id} onClick={() => { setTargetClassEntryId(c.id); setNewClassId(null); resetPicks(); }}>
@@ -458,13 +459,22 @@ function LevelUpModal({
             </LvChip>
           ))}
           <LvChip on={isMulticlassMode} onClick={() => { setTargetClassEntryId(null); setNewClassId(null); resetPicks(); }}>
-            <Icon name="plus" size={16} />Outra classe
+            <Icon name="plus" size={16} />Começar outra classe
           </LvChip>
         </div>
       </LvSection>
 
+      {(automatic.length > 0 || (!isMulticlassMode && plan && Object.keys(plan.slotsGained).length > 0)) && (
+        <LvSection title="Já vem com o nível" hint="Ganhos automáticos, sem escolha.">
+          <ul className="lv-feats">
+            {plan && !isMulticlassMode && Object.keys(plan.slotsGained).length > 0 && <LvFeature name="Espaços de magia">{slotsText(plan.slotsGained)}</LvFeature>}
+            {automatic.map((f) => <LvFeature key={f.name} name={f.name}>{f.description}</LvFeature>)}
+          </ul>
+        </LvSection>
+      )}
+
       {isMulticlassMode && (
-        <LvSection title="Nova classe" hint="Cada classe pede um atributo mínimo para entrar.">
+        <LvSection title="Escolha a nova classe" hint="Cada classe exige atributos mínimos para a multiclasse.">
           <div className="lv-grid">
             {CLASSES.filter((cl) => !classes.some((c) => c.className === cl.id)).map((cl) => {
               const prereq = checkMulticlassPrereqs(cl.id, scores, classes.map((c) => c.className));
@@ -478,7 +488,7 @@ function LevelUpModal({
                   tag={`d${cl.hitDie}`}
                   locked={prereq ?? undefined}
                 >
-                  {newClassId === cl.id ? `Você ganha: ${MULTICLASS_PROFICIENCIES[cl.id] ?? "nenhuma proficiência extra"}` : undefined}
+                  {newClassId === cl.id ? `Ao entrar você recebe: ${MULTICLASS_PROFICIENCIES[cl.id] ?? "nenhuma proficiência extra"}` : undefined}
                 </LvOption>
               );
             })}
@@ -487,7 +497,7 @@ function LevelUpModal({
       )}
 
       {isMulticlassMode && newCls && mcSkillRule && mcSkillOptions.length > 0 && (
-        <LvSection title={`Perícia de ${newCls.name}`} count={[mcSkill ? 1 : 0, 1]} picked={mcSkill ?? undefined}>
+        <LvSection title={`Perícia treinada por ${newCls.name}`} count={[mcSkill ? 1 : 0, 1]} picked={mcSkill ?? undefined}>
           <div className="lv-chips">
             {mcSkillOptions.map((sk) => (
               <LvChip key={sk} on={mcSkill === sk} onClick={() => setMcSkill(mcSkill === sk ? null : sk)}>{sk}</LvChip>
@@ -498,15 +508,15 @@ function LevelUpModal({
 
       {isMulticlassMode && newCls && (
         <>
-          {spellPicker(`Truques de ${newCls.name}`, newCantripOptions, pickedCantrips, needCantrips, setPickedCantrips)}
-          {spellPicker(`Magias de ${newCls.name}`, newSpellOptions, pickedSpells, needSpells, setPickedSpells)}
+          {spellPicker(`Truques iniciais de ${newCls.name}`, newCantripOptions, pickedCantrips, needCantrips, setPickedCantrips)}
+          {spellPicker(`Magias iniciais de ${newCls.name}`, newSpellOptions, pickedSpells, needSpells, setPickedSpells)}
         </>
       )}
 
       {!isMulticlassMode && plan?.asi && (
-        <LvSection title="Melhoria ou talento" hint="Regra opcional: troque a melhoria de atributo por um talento.">
+        <LvSection title="Atributo ou talento?" hint="Regra opcional da mesa: no lugar do aumento de atributo, você pode pegar um talento.">
           <div className="lv-chips">
-            <LvChip on={asiOrFeat === "asi"} onClick={() => { setAsiOrFeat("asi"); setFeatId(null); }}>Melhoria de atributo</LvChip>
+            <LvChip on={asiOrFeat === "asi"} onClick={() => { setAsiOrFeat("asi"); setFeatId(null); }}>Aumentar atributo</LvChip>
             <LvChip on={asiOrFeat === "feat"} onClick={() => { setAsiOrFeat("feat"); setAsiPick(null); setAsiPick2(null); }}>Talento</LvChip>
           </div>
         </LvSection>
@@ -550,7 +560,7 @@ function LevelUpModal({
 
       {needInv > 0 && (
         <LvSection
-          title="Invocações sobrenaturais"
+          title="Invocações místicas"
           count={[pickedInv.size, needInv]}
           picked={INVOCATIONS.filter((i) => pickedInv.has(i.id)).map((i) => i.name).join(", ") || undefined}
         >
@@ -578,10 +588,10 @@ function LevelUpModal({
       )}
 
       {!isMulticlassMode && plan?.asi && !useFeat && (
-        <LvSection title="Melhoria de atributo" hint={`Nenhum atributo passa de ${ABILITY_MAX}.`}>
+        <LvSection title="Aumento de atributo" hint={`Nenhum atributo passa de ${ABILITY_MAX}.`}>
           <div className="lv-chips">
-            <LvChip on={asiMode === "two"} onClick={() => { setAsiMode("two"); setAsiPick(null); setAsiPick2(null); }}>+2 em um atributo</LvChip>
-            <LvChip on={asiMode === "oneone"} onClick={() => { setAsiMode("oneone"); setAsiPick(null); setAsiPick2(null); }}>+1 em dois atributos</LvChip>
+            <LvChip on={asiMode === "two"} onClick={() => { setAsiMode("two"); setAsiPick(null); setAsiPick2(null); }}>+2 em um só</LvChip>
+            <LvChip on={asiMode === "oneone"} onClick={() => { setAsiMode("oneone"); setAsiPick(null); setAsiPick2(null); }}>+1 em dois</LvChip>
           </div>
           <div className="lv-attrs">
             {ABILITIES.map((k) => {
@@ -608,37 +618,29 @@ function LevelUpModal({
 
       {!isMulticlassMode && (
         <>
-          {spellPicker("Novos truques", cantripOptions, pickedCantrips, needCantrips, setPickedCantrips)}
-          {spellPicker(targetCls?.id === "mago" ? "Novas magias no grimório" : "Novas magias", spellOptions, pickedSpells, needSpells, setPickedSpells)}
+          {spellPicker("Truques novos", cantripOptions, pickedCantrips, needCantrips, setPickedCantrips)}
+          {spellPicker(targetCls?.id === "mago" ? "Magias para o grimório" : "Magias novas", spellOptions, pickedSpells, needSpells, setPickedSpells)}
         </>
       )}
 
       {(!isMulticlassMode || newCls) && (
-        <LvSection title="Pontos de vida" hint={`Dado de vida d${hitDie}${conAfter !== 0 ? `, ${conAfter > 0 ? "+" : "−"}${Math.abs(conAfter)} de Constituição` : ""}.`}>
+        <LvSection title="Vida do nível" hint={`Dado de vida d${hitDie}${conAfter !== 0 ? `, ${conAfter > 0 ? "+" : "−"}${Math.abs(conAfter)} de Constituição` : ""}.`}>
           <div className="lv-grid">
-            <LvOption on={hpMode === "average"} onClick={() => setHpMode("average")} name="Valor fixo" tag={`+${gainWith(averageHpGain(hitDie))}`}>
-              A média do dado, sem risco.
+            <LvOption on={hpMode === "average"} onClick={() => setHpMode("average")} name="Média fixa" tag={`+${gainWith(averageHpGain(hitDie))}`}>
+              O valor médio do dado, sem surpresa.
             </LvOption>
             <LvOption
               on={hpMode === "roll"}
               onClick={() => { setHpMode("roll"); if (hpRoll === null) rollHitDie(); }}
-              name={`Rolar o d${hitDie}`}
+              name={`Rolar d${hitDie}`}
               tag={hpRoll !== null ? `+${gainWith(hpRoll)}` : undefined}
             >
-              {hpRoll !== null ? `Saiu ${hpRoll} no dado. O resultado não muda.` : "Rola uma vez só."}
+              {hpRoll !== null ? `Saiu ${hpRoll}. O resultado fica valendo.` : "Rola agora, uma vez só."}
             </LvOption>
           </div>
         </LvSection>
       )}
 
-      {(automatic.length > 0 || (!isMulticlassMode && plan && Object.keys(plan.slotsGained).length > 0)) && (
-        <LvSection title="Você também ganha">
-          <ul className="lv-feats">
-            {plan && !isMulticlassMode && Object.keys(plan.slotsGained).length > 0 && <LvFeature name="Espaços de magia">{slotsText(plan.slotsGained)}</LvFeature>}
-            {automatic.map((f) => <LvFeature key={f.name} name={f.name}>{f.description}</LvFeature>)}
-          </ul>
-        </LvSection>
-      )}
     </LevelUpShell>
   );
 }

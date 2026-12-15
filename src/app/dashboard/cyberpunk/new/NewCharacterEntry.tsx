@@ -1,56 +1,32 @@
 "use client";
 
-import { CreationChoice } from "@/components/dashboard/CreationChoice";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import { ArrowRight, Hammer, FileUp, Dices } from "lucide-react";
+import { Page, PageHead } from "@/components/kit";
+import { ImportJsonForm } from "@/components/dashboard/ImportJsonForm";
 import { CharacterWizard } from "./CharacterWizard";
 import { AutoGenerateForm } from "./AutoGenerateForm";
-import { ImportJsonForm } from "@/components/dashboard/ImportJsonForm";
+import "./forge.css";
 
+type Mode = "choice" | "manual" | "auto" | "import";
 
-const MODES = [
+const MODES: { id: Exclude<Mode, "choice">; title: string; text: string; cta: string; icon: ReactNode }[] = [
   {
-    id: "manual" as const,
-    label: "Deixe-me Criar",
-    subtitle: "Fluxo Completo",
-    desc: "Construa seu edgerunner do zero: papel, atributos (três métodos), perícias, caminho de vida e equipamento com ciberware.",
-    cta: "Começar do Zero",
-    icon: (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 20h9"/>
-        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/>
-      </svg>
-    ),
+    id: "manual", title: "Forjar passo a passo", cta: "Abrir a Forja", icon: <Hammer />,
+    text: "Você decide tudo: papel, atributos (três métodos), perícias, passado e cada peça de equipamento e ciberware.",
   },
   {
-    id: "auto" as const,
-    label: "Crie Para Mim",
-    subtitle: "Geração Automática",
-    desc: "Escolha o papel e o método (Streetrat ou Edgerunner) — o sistema sorteia atributos, caminho de vida e monta o kit completo do papel.",
-    cta: "Gerar Automaticamente",
-    icon: (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M5 3v4"/><path d="M3 5h4"/>
-        <path d="M19 17v4"/><path d="M17 19h4"/>
-        <path d="m13 3 2.5 6.5L22 12l-6.5 2.5L13 21l-2.5-6.5L4 12l6.5-2.5L13 3Z"/>
-      </svg>
-    ),
+    id: "auto", title: "Sortear um edgerunner", cta: "Sortear agora", icon: <Dices />,
+    text: "Escolha o papel e o método de atributos, ou deixe tudo ao acaso. A ficha sai pronta, com kit e passado, e você ajusta depois.",
   },
   {
-    id: "import" as const,
-    label: "Importar JSON",
-    subtitle: "Trazer de Fora",
-    desc: "Já tem uma ficha de Cyberpunk RED exportada deste site em outro lugar? Envie o arquivo .json e importe o edgerunner completo.",
-    cta: "Escolher Arquivo",
-    icon: (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/>
-      </svg>
-    ),
+    id: "import", title: "Trazer uma ficha pronta", cta: "Escolher arquivo", icon: <FileUp />,
+    text: "Tem um arquivo .json de Cyberpunk RED exportado daqui? Envie e o personagem volta inteiro.",
   },
 ];
 
 export function NewCharacterEntry() {
-  const [mode, setMode] = useState<"choice" | "manual" | "auto" | "import">("choice");
+  const [mode, setMode] = useState<Mode>("choice");
 
   if (mode === "manual") return <CharacterWizard />;
   if (mode === "auto") return <AutoGenerateForm onBack={() => setMode("choice")} />;
@@ -67,12 +43,25 @@ export function NewCharacterEntry() {
     );
 
   return (
-    <CreationChoice
-      system="cyberpunk"
-      eyebrow="Cyberpunk RED"
-      title={<>Como você quer <span className="cr-hl">criar</span> seu edgerunner?</>}
-      modes={MODES}
-      onPick={setMode}
-    />
+    <Page>
+      <PageHead
+        eyebrow="Cyberpunk RED"
+        title={<>Quem vai pras <span className="k-hl">ruas</span> hoje?</>}
+        lead="Três jeitos de chegar a um edgerunner jogável. Escolha o que cabe no seu tempo."
+      />
+      <div className="k-grid k-stagger" style={{ "--k-min": "260px" } as React.CSSProperties}>
+        {MODES.map((m, i) => (
+          <button
+            key={m.id} type="button" onClick={() => setMode(m.id)}
+            className="k-panel k-panel--pad k-panel--link cpf-mode" style={{ "--i": i } as React.CSSProperties}
+          >
+            <span className="cpf-mode__icon" aria-hidden>{m.icon}</span>
+            <h2 className="k-h2">{m.title}</h2>
+            <p className="k-text">{m.text}</p>
+            <span className="cpf-mode__go">{m.cta}<ArrowRight aria-hidden /></span>
+          </button>
+        ))}
+      </div>
+    </Page>
   );
 }

@@ -1,156 +1,151 @@
-import Link from "next/link";
 import Image from "next/image";
 import { redirect } from "next/navigation";
+import { CalendarClock, Map as MapIcon, Plus, Sparkles } from "lucide-react";
+import Link from "next/link";
 import { auth } from "@/lib/auth";
-import { DashboardNav } from "@/components/dashboard/DashboardNav";
-import { PageHeader } from "@/components/ui/PageHeader";
-import { Card } from "@/components/ui/Card";
-import { Badge } from "@/components/ui/Badge";
-import { Icon, type IconName } from "@/components/ui/Icon";
-import { Tilt3D } from "@/components/ui/Tilt3D";
 import { prisma } from "@/lib/prisma";
-import { SYSTEM_ART, SYSTEM_ORDER } from "@/components/ui/systemArt";
+import { Badge, ButtonLink, Empty, Page, PageHead, Panel, PanelLink } from "@/components/kit";
+import { PLAY_THEME } from "@/components/play/theme";
+import { SYSTEM_ART, SYSTEM_NAME, SYSTEM_ORDER } from "@/components/ui/systemArt";
 import { systemVars } from "@/components/ui/systemTheme";
-import type { PlaySystem } from "@/components/play/theme";
+import { CharacterTile } from "@/components/dashboard/CharacterTile";
 import { DiceTrayLazy } from "@/components/dashboard/DiceTrayLazy";
-import "@/components/dashboard/dashboard-ui.css";
+import { loadCharacterSummaries } from "@/components/dashboard/characterSummaries";
+import { SYSTEM_COPY, systemFromSlug } from "@/components/dashboard/systemCopy";
+import "@/components/dashboard/dash.css";
 
-const SYSTEMS: Record<PlaySystem, { name: string; edition: string; description: string }> = {
-  dnd: {
-    name: "5ª Edição (SRD)",
-    edition: "Compatível com a 5ª edição",
-    description:
-      "Fantasia heroica com as regras abertas do SRD 5.1. Crie heróis, explore masmorras e enfrente dragões com o clássico sistema d20.",
-  },
-  cthulhu: {
-    name: "Call of Cthulhu",
-    edition: "7ª Edição",
-    description:
-      "Horror cósmico e investigação. Enfrente criaturas além da compreensão humana e preserve — ou perca — sua sanidade.",
-  },
-  ordem: {
-    name: "Ordem Paranormal",
-    edition: "Versão 1.3",
-    description:
-      "Agentes enfrentam o Outro Lado numa narrativa de horror e mistério. Sistema de sanidade, traumas e poderes paranormais.",
-  },
-  tormenta: {
-    name: "Tormenta 20",
-    edition: "Edição 2020",
-    description:
-      "O RPG nacional de maior sucesso. Fantasia épica com sabor brasileiro, magia, deuses e o caos da Tormenta.",
-  },
-  cyberpunk: {
-    name: "Cyberpunk RED",
-    edition: "Night City, 2045",
-    description:
-      "Edgerunners vivendo no limite em Night City. Ciberware que custa Humanidade, netrunning, tiroteios letais e a Era do Vermelho.",
-  },
-  starwars: {
-    name: "Star Wars: Além da Fronteira",
-    edition: "Sistema Autoral",
-    description:
-      "Sistema de RPG autoral numa linha do tempo alternativa, focado na exploração das Regiões Desconhecidas. 35 espécies, 18 classes e progressão até o nível 2000.",
-  },
-};
+const SESSION_FORMAT = new Intl.DateTimeFormat("pt-BR", { weekday: "short", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
 
-// Ícone de cada sistema no selo do cartão: identidade sem depender só da arte.
-const SYSTEM_ICON: Record<PlaySystem, IconName> = {
-  dnd: "sword", cthulhu: "moon", ordem: "eye", tormenta: "flame", cyberpunk: "zap", starwars: "rocket",
-};
+function greeting(): string {
+  const hour = Number(new Intl.DateTimeFormat("pt-BR", { hour: "numeric", hour12: false, timeZone: "America/Sao_Paulo" }).format(new Date()));
+  return hour < 5 ? "Madrugada boa" : hour < 12 ? "Bom dia" : hour < 18 ? "Boa tarde" : "Boa noite";
+}
 
-// Menu sem dados do jogo: a aba guarda por 5 minutos e reabre na hora.
-export const unstable_dynamicStaleTime = 300;
-
-// Página de servidor: precisa da sessão para a barra de topo (usuário e sair),
-// que as demais telas do laboratório já tinham e esta não.
-export default async function SystemSelectPage() {
+export default async function SalaoPage() {
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
+  const userId = session.user.id;
+  const firstName = (session.user.name ?? session.user.email ?? "aventureiro").split(/[\s@]/)[0];
 
-  // Contagem de fichas por sistema para o selo do cartão; só o slug é lido.
-  const owned = await prisma.character.findMany({
-    where: { userId: session.user.id },
-    select: { system: { select: { slug: true } } },
-  });
+  const [recent, owned, sessions] = await Promise.all([
+    loadCharacterSummaries(userId, { take: 4 }),
+    // Só o slug: a contagem por sistema não precisa da ficha.
+    prisma.character.findMany({ where: { userId }, select: { system: { select: { slug: true } } } }),
+    prisma.campaign.findMany({
+      where: { ownerId: userId, nextSessionAt: { gte: new Date() } },
+      select: { id: true, name: true, nextSessionAt: true, system: { select: { slug: true } } },
+      orderBy: { nextSessionAt: "asc" },
+      take: 3,
+    }),
+  ]);
+
   const counts: Partial<Record<string, number>> = {};
-  for (const c of owned) counts[c.system.slug] = (counts[c.system.slug] ?? 0) + 1;
+  for (const c of owned) {
+    const s = systemFromSlug(c.system.slug);
+    if (s) counts[s] = (counts[s] ?? 0) + 1;
+  }
+  const total = owned.length;
 
   return (
-    <div style={{ minHeight: "100vh", background: "transparent" }}>
-      <DashboardNav
-        userName={session.user.name ?? session.user.email ?? "Usuário"}
-        systemName="Escolher sistema"
-        systemHref="/"
-        backLabel="Início"
+    <Page width="wide">
+      <PageHead
+        eyebrow="Salão"
+        title={<>{greeting()}, <span className="k-hl">{firstName}</span></>}
+        lead={total > 0
+          ? "Retome uma ficha, prepare a próxima sessão ou comece uma aventura em outro sistema."
+          : "Sua mesa está pronta. Escolha um sistema, monte seu primeiro personagem e role o primeiro dado."}
       />
 
-      <main id="conteudo" style={{ maxWidth: 1100, margin: "0 auto", padding: "56px 24px 96px" }}>
-        <PageHeader
-          align="center"
-          eyebrow="RPG Lab"
-          title={<>Escolha o <span className="ui-hl">sistema</span></>}
-          subtitle="Selecione o sistema de RPG que deseja utilizar."
-        />
-
-        <div className="sys-grid">
-          {SYSTEM_ORDER.map((id, i) => {
-            const sys = SYSTEMS[id];
-            const total = counts[id] ?? 0;
-            return (
-              // O accent do cartão é o do sistema: o wrapper só carrega as variáveis.
-              <div key={id} style={{ ...systemVars(id), animationDelay: `${i * 70}ms` }} className="sys-cell">
-                <Tilt3D max={6} style={{ width: "100%" }}>
-                  <Card variant="interactive" padding="none" className="syscard">
-                    <div className="syscard__art">
-                      <Image
-                        src={SYSTEM_ART[id]}
-                        alt=""
-                        fill
-                        style={{ objectFit: "cover", objectPosition: "center top" }}
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 360px"
-                      />
-                      <div className="syscard__shade" aria-hidden />
-                      <span className="syscard__seal" aria-hidden><Icon name={SYSTEM_ICON[id]} size={24} /></span>
-                      <span className="syscard__count">
-                        <Badge tone={total > 0 ? "accent" : "neutral"}>
-                          {total === 0 ? "Sem fichas" : `${total} ${total === 1 ? "ficha" : "fichas"}`}
-                        </Badge>
-                      </span>
-                    </div>
-                    <div className="syscard__body">
-                      <p className="syscard__edition">{sys.edition}</p>
-                      <h2 className="syscard__name">
-                        {/* Link esticado: o ::after cobre o cartão todo, então o clique
-                            em qualquer ponto entra no sistema sem aninhar âncoras. */}
-                        <Link prefetch href={`/dashboard/${id}`} className="syscard__link">{sys.name}</Link>
-                      </h2>
-                      <p className="syscard__desc">{sys.description}</p>
-                      <div className="syscard__foot">
-                        <span className="syscard__enter">Entrar<Icon name="arrowRight" size={16} /></span>
-                        <Link href={`/system/${id}`} className="syscard__guide">
-                          <Icon name="book" size={16} />Guia
-                        </Link>
-                      </div>
-                    </div>
-                  </Card>
-                </Tilt3D>
+      <div className="k-split ds-aside-340">
+        <div className="k-stack ds-gap-lg">
+          <Panel eyebrow="Retomar" title="Continue de onde parou">
+            {recent.length === 0 ? (
+              <Empty icon={<Sparkles />} title="Nenhuma ficha ainda">
+                Escolha um dos sistemas abaixo e abra a Forja. Em poucos minutos você tem um personagem pronto para jogar.
+              </Empty>
+            ) : (
+              <div className="k-grid k-stagger ds-min-250">
+                {recent.map((c, i) => (
+                  <div key={c.id} style={{ ["--i" as string]: i }}><CharacterTile c={c} showSystem /></div>
+                ))}
               </div>
-            );
-          })}
+            )}
+          </Panel>
+
+          <section className="k-stack" aria-labelledby="salao-sistemas">
+            <div className="k-stack ds-gap-xs">
+              <span className="k-eyebrow">Sistemas</span>
+              <h2 id="salao-sistemas" className="k-h2">Seis mundos para entrar</h2>
+            </div>
+            <div className="k-grid k-stagger ds-min-260">
+              {SYSTEM_ORDER.map((id, i) => {
+                const n = counts[id] ?? 0;
+                return (
+                  <div key={id} style={{ ...systemVars(id), ["--i" as string]: i }}>
+                    <PanelLink href={`/dashboard/${id}`} prefetch className="ds-portal" aria-label={`${SYSTEM_NAME[id]}: ${n} ${n === 1 ? "ficha" : "fichas"}`}>
+                      <span className="ds-portal__art" aria-hidden>
+                        <Image src={SYSTEM_ART[id]} alt="" fill sizes="(max-width: 640px) 100vw, 320px" className="ds-portal__img" />
+                      </span>
+                      <span className="ds-portal__body">
+                        <span className="ds-portal__meta">
+                          <span className="ds-dot" style={{ background: PLAY_THEME[id].accent }} aria-hidden />
+                          <span className="k-small">{SYSTEM_COPY[id].edition}</span>
+                        </span>
+                        <span className="k-h3">{SYSTEM_NAME[id]}</span>
+                        <span className="k-small">{SYSTEM_COPY[id].pitch}</span>
+                        <Badge tone={n > 0 ? "accent" : "neutral"}>{n === 0 ? "Sem fichas" : `${n} ${n === 1 ? "ficha" : "fichas"}`}</Badge>
+                      </span>
+                    </PanelLink>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
         </div>
 
-        <Link href="/dashboard/ia" className="ia-banner">
-          <span className="ia-banner__icon"><Icon name="sparkles" size={24} /></span>
-          <span className="ia-banner__text">
-            <strong>Mestre IA</strong>
-            <span>Use a chave da sua IA para ter ideias de campanha, histórias de personagem ou jogar uma aventura rápida.</span>
-          </span>
-          <Icon name="arrowRight" size={20} />
-        </Link>
+        <div className="k-stack">
+          <Panel tone="glow" eyebrow="Forja" title="Criar agora">
+            <div className="k-stack ds-gap-sm">
+              {SYSTEM_ORDER.map((id) => (
+                <Link key={id} href={`/dashboard/${id}/new`} className="ds-quick" style={systemVars(id)}>
+                  <span className="ds-dot" style={{ background: PLAY_THEME[id].accent }} aria-hidden />
+                  <span className="ds-quick__text">
+                    <strong>{SYSTEM_COPY[id].create}</strong>
+                    <small>{SYSTEM_NAME[id]}</small>
+                  </span>
+                  <Plus aria-hidden />
+                </Link>
+              ))}
+            </div>
+          </Panel>
 
-        <DiceTrayLazy />
-      </main>
-    </div>
+          {sessions.length > 0 && (
+            <Panel eyebrow="Agenda" title="Próximas sessões">
+              <div className="k-list">
+                {sessions.map((s) => {
+                  const sys = systemFromSlug(s.system.slug);
+                  if (!sys || !s.nextSessionAt) return null;
+                  return (
+                    <Link key={s.id} href={SYSTEM_COPY[sys].mesaHref(s.id)} className="k-list__item ds-mesa" style={systemVars(sys)}>
+                      <span className="ds-mesa__name">{s.name}</span>
+                      <Badge tone="gold" icon={<CalendarClock />}>{SESSION_FORMAT.format(s.nextSessionAt)}</Badge>
+                    </Link>
+                  );
+                })}
+              </div>
+            </Panel>
+          )}
+
+          <Panel eyebrow="Ferramentas" title="Para qualquer mesa">
+            <div className="k-stack ds-gap-sm">
+              <ButtonLink href="/dashboard/mapa" variant="secondary" block icon={<MapIcon />}>Mapa tático</ButtonLink>
+              <ButtonLink href="/dashboard/ia" variant="secondary" block icon={<Sparkles />}>Oráculo: ideias e aventuras com IA</ButtonLink>
+            </div>
+          </Panel>
+        </div>
+      </div>
+
+      <DiceTrayLazy />
+    </Page>
   );
 }

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CLASSES } from "@/lib/starwars/classes";
 import { generateLevel1Build, pickLevelUpBody, type AutoLevelState } from "@/lib/starwars/autoGenerate";
-import { Field } from "@/components/ui/Field";
+import { Field, Input, Select } from "@/components/kit";
 import { GenerateShell } from "@/components/creation/GenerateShell";
 import { forgePhases, minDelay } from "@/components/creation/forgePhases";
 
@@ -42,13 +42,13 @@ export function AutoGenerateForm({ onBack }: Props) {
         body: JSON.stringify(build.payload),
       });
       const createJson = await createRes.json();
-      if (!createRes.ok) throw new Error(createJson.error ?? "Erro ao gerar personagem");
+      if (!createRes.ok) throw new Error(createJson.error ?? "Não foi possível gerar o personagem. Tente de novo.");
       const id: string = createJson.id;
 
       let state: AutoLevelState = build.initialLevelState;
       while (state.levelInClass < level) {
         const { body, nextState } = pickLevelUpBody(build.classId, state);
-        setDetail(`Nível ${nextState.levelInClass} de ${level}`);
+        setDetail(`Subindo: nível ${nextState.levelInClass} de ${level}`);
         const res = await fetch(`/api/starwars/characters/${id}/levelup`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -56,7 +56,7 @@ export function AutoGenerateForm({ onBack }: Props) {
         });
         if (!res.ok) {
           const j = await res.json().catch(() => ({}));
-          throw new Error(j.error ?? `Erro ao subir para o nível ${nextState.levelInClass}`);
+          throw new Error(j.error ?? `Falhou ao subir para o nível ${nextState.levelInClass}.`);
         }
         state = nextState;
       }
@@ -64,7 +64,7 @@ export function AutoGenerateForm({ onBack }: Props) {
       await shown;
       router.push(`/dashboard/starwars/${id}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Erro ao gerar personagem");
+      setError(err instanceof Error ? err.message : "Não foi possível gerar o personagem. Tente de novo.");
       setLoading(false);
     }
   }
@@ -73,9 +73,9 @@ export function AutoGenerateForm({ onBack }: Props) {
     <GenerateShell
       system="starwars"
       eyebrow="Star Wars"
-      lead="Escolha o nível e, se quiser, o nome e a classe. O gerador cria um personagem completo pelas regras de Além da Fronteira e o leva até o nível pedido."
+      lead="Defina até que nível o personagem deve chegar. O gerador cria o nível 1 pelas regras de Além da Fronteira e sobe um nível por vez até lá."
       noun="personagem"
-      cta="Gerar Personagem"
+      cta="Gerar personagem"
       phases={forgePhases("starwars", level > 1)}
       loading={loading}
       detail={detail}
@@ -83,43 +83,39 @@ export function AutoGenerateForm({ onBack }: Props) {
       onBack={onBack}
       onGenerate={generate}
     >
-      <div className="gen__field">
-        <Field label={<>Nível <small>· 1 a {MAX_AUTO_LEVEL}</small></>} className="gen__label"><input
-          className="ui-input"
+      <Field label="Nível final" hint={`De 1 a ${MAX_AUTO_LEVEL}`} htmlFor="sw-gen-level">
+        <Input
+          id="sw-gen-level"
           type="number"
+          numeric
           min={1}
           max={MAX_AUTO_LEVEL}
           value={level}
           onChange={(e) => setLevel(Math.max(1, Math.min(MAX_AUTO_LEVEL, Number(e.target.value) || 1)))}
           disabled={loading}
-        /></Field>
-      </div>
+        />
+      </Field>
 
-      <div className="gen__field">
-        <Field label={<>Nome <small>· opcional</small></>} className="gen__label"><input
-          className="ui-input"
+      <Field label="Nome" hint="Opcional" htmlFor="sw-gen-name">
+        <Input
+          id="sw-gen-name"
           type="text"
-          placeholder="Deixe em branco para sortear"
+          placeholder="Em branco, o nome é sorteado"
           value={charName}
           onChange={(e) => setCharName(e.target.value)}
           disabled={loading}
           maxLength={60}
-        /></Field>
-      </div>
+        />
+      </Field>
 
-      <div className="gen__field">
-        <Field label={<>Classe <small>· opcional</small></>} className="gen__label"><select
-          className="ui-input"
-          value={classId}
-          onChange={(e) => setClassId(e.target.value)}
-          disabled={loading}
-        >
-          <option value="">Aleatória</option>
+      <Field label="Classe" hint="Opcional" htmlFor="sw-gen-class">
+        <Select id="sw-gen-class" value={classId} onChange={(e) => setClassId(e.target.value)} disabled={loading}>
+          <option value="">Qualquer uma</option>
           {SELECTABLE_CLASSES.map((c) => (
             <option key={c.id} value={c.id}>{c.name}</option>
           ))}
-        </select></Field>
-      </div>
+        </Select>
+      </Field>
     </GenerateShell>
   );
 }

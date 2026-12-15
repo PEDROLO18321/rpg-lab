@@ -1,46 +1,43 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
-import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import { Icon } from "@/components/ui/Icon";
-import { SYSTEM_ART, SYSTEM_NAME, SYSTEM_ORDER } from "@/components/ui/systemArt";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { ArrowRight, Check, Copy, Dices, ExternalLink, RotateCcw, ScrollText, Send, Sparkles, Square, User } from "lucide-react";
+import { Badge, Button, Chip, Field, Input, Note, Page, PageHead, Panel, Pick, Select, Textarea } from "@/components/kit";
+import { SYSTEM_NAME, SYSTEM_ORDER } from "@/components/ui/systemArt";
 import { systemVars } from "@/components/ui/systemTheme";
 import type { PlaySystem } from "@/components/play/theme";
 import { IA_FOCOS, IA_MODES, montaPrimeiraMensagem, montaSistema, rolaDado, type IaMode } from "@/lib/ia/prompts";
 import { IA_PROVIDERS, chamaIa, type IaMensagem, type IaProvider } from "@/lib/ia/providers";
 import { Markdown } from "./Markdown";
 import { FanFooterFor } from "@/components/ui/FanNotices";
-import "./ia.css";
-import "./ia-v2.css";
+import "./oraculo.css";
 
 const STORE = "rpglab:ia";
 const DADOS = [4, 6, 8, 10, 12, 20, 100] as const;
 
-// Frases que giram enquanto a IA trabalha, no clima de cada modo.
+// Frases que giram enquanto o Oráculo escreve, no clima de cada modo.
 const FRASES: Record<IaMode, string[]> = {
   campanha: [
-    "Rolando os dados do destino…",
-    "Desenhando o mapa do mundo…",
-    "Acordando o vilão…",
-    "Escondendo segredos nas tavernas…",
-    "Afiando os ganchos da trama…",
-    "Preparando a primeira sessão…",
+    "O Oráculo consulta os astros da campanha…",
+    "Traçando as fronteiras do mundo…",
+    "Dando um nome ao grande inimigo…",
+    "Plantando segredos nas estalagens…",
+    "Amarrando os fios da trama…",
+    "Ajeitando a mesa para a primeira sessão…",
   ],
   personagem: [
-    "Folheando o passado do herói…",
-    "Forjando cicatrizes e lembranças…",
-    "Sussurrando um segredo…",
-    "Escolhendo aliados e inimigos…",
-    "Dando voz ao personagem…",
+    "Abrindo o diário do herói…",
+    "Gravando cicatrizes e promessas…",
+    "Escolhendo um segredo para guardar…",
+    "Sorteando aliados e rivais…",
+    "Afinando a voz do personagem…",
   ],
   aventura: [
-    "O Mestre ajeita o escudo…",
-    "Acendendo as tochas…",
-    "Montando a cena de abertura…",
-    "Rolando atrás do escudo…",
-    "Algo se move nas sombras…",
+    "O Mestre acende a primeira tocha…",
+    "Armando a cena de abertura…",
+    "Os dados rolam atrás do escudo…",
+    "Algo respira no escuro…",
+    "Ouvem-se passos no corredor…",
   ],
 };
 
@@ -53,12 +50,9 @@ function Pensando({ mode }: { mode: IaMode }) {
   }, [frases.length]);
 
   return (
-    <div className="ia-thinking" role="status" aria-label="A IA está escrevendo">
-      <span className="ia-thinking__die" aria-hidden><Icon name="dice" size={28} /></span>
-      <div className="ia-thinking__body">
-        <p key={i} className="ia-thinking__text">{frases[i]}</p>
-        <span className="ia-thinking__dots" aria-hidden><i /><i /><i /></span>
-      </div>
+    <div className="or-think" role="status" aria-label="O Oráculo está escrevendo">
+      <Dices aria-hidden />
+      <p key={i}>{frases[i]}</p>
     </div>
   );
 }
@@ -81,7 +75,9 @@ function salvarConfig(c: Config) {
   } catch { /* navegador sem storage: segue só na memória */ }
 }
 
-const ICONE_MODO: Record<IaMode, "scroll" | "user" | "dice"> = { campanha: "scroll", personagem: "user", aventura: "dice" };
+const ICONE_MODO: Record<IaMode, ReactNode> = {
+  campanha: <ScrollText aria-hidden />, personagem: <User aria-hidden />, aventura: <Dices aria-hidden />,
+};
 
 export function IaClient() {
   const [cfg, setCfg] = useState<Config>({ provider: "anthropic", model: IA_PROVIDERS[0].modelos[0], apiKey: "", lembrar: false });
@@ -138,7 +134,7 @@ export function IaClient() {
       });
       setMsgs([...historico, { role: "assistant", content: texto }]);
     } catch (e) {
-      if (!ctrl.signal.aborted) setErro(e instanceof Error ? e.message : "Falha ao falar com o provedor.");
+      if (!ctrl.signal.aborted) setErro(e instanceof Error ? e.message : "Não deu para falar com o provedor. Confira a chave e tente de novo.");
       // Devolve a última fala do usuário para a caixa, para não perder o que digitou.
       if (historico.length > 1) setEntrada(historico[historico.length - 1].content);
       setMsgs(historico.length > 1 ? historico.slice(0, -1) : []);
@@ -179,213 +175,184 @@ export function IaClient() {
 
   const emConversa = msgs.length > 0;
   const semChave = !cfg.apiKey.trim();
-
   const chaveAberta = editandoChave || semChave;
   const modoAtual = IA_MODES.find((m) => m.id === mode)!;
 
-  const painelChave = chaveAberta ? (
-    <Card padding="lg" className="ia-card ia-key">
-      <div className="ia-key__head">
-        <h2 className="ia-h2"><Icon name="lock" size={20} />Conecte a sua IA</h2>
-        {!semChave && <Button variant="ghost" size="sm" icon="check" onClick={() => setEditandoChave(false)}>Pronto</Button>}
-      </div>
-      <div className="ia-key__grid">
-        <div className="ia-field">
-          <label className="ia-label" htmlFor="ia-prov">Provedor</label>
-          <select id="ia-prov" className="ui-input" value={cfg.provider}
+  const conexao = chaveAberta ? (
+    <Panel title="Conectar sua IA" eyebrow="Passo zero" actions={!semChave && <Button size="sm" variant="ghost" icon={<Check />} onClick={() => setEditandoChave(false)}>Guardar</Button>}>
+      <div className="k-stack">
+        <Field label="Provedor" htmlFor="ia-prov">
+          <Select id="ia-prov" value={cfg.provider}
             onChange={(e) => {
               const p = IA_PROVIDERS.find((x) => x.id === e.target.value)!;
               atualiza({ provider: p.id, model: p.modelos[0] });
             }}>
             {IA_PROVIDERS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
-          </select>
-        </div>
-        <div className="ia-field">
-          <label className="ia-label" htmlFor="ia-model">Modelo</label>
-          {/* Lista fechada, não campo de texto: o Chrome tratava o texto livre
-              como "usuário" do campo de senha logo abaixo e oferecia logins salvos. */}
-          <select id="ia-model" className="ui-input" value={cfg.model}
-            onChange={(e) => atualiza({ model: e.target.value })}>
+          </Select>
+        </Field>
+        {/* Lista fechada, não campo de texto: o Chrome tratava o texto livre
+            como "usuário" do campo de senha logo abaixo e oferecia logins salvos. */}
+        <Field label="Modelo" htmlFor="ia-model">
+          <Select id="ia-model" value={cfg.model} onChange={(e) => atualiza({ model: e.target.value })}>
             {prov.modelos.map((m) => <option key={m} value={m}>{m}</option>)}
-          </select>
-        </div>
-        <div className="ia-field ia-field--wide">
-          <label className="ia-label" htmlFor="ia-key">Chave de API</label>
-          <input id="ia-key" name="ia-api-key" className="ui-input" type="password" autoComplete="new-password"
+          </Select>
+        </Field>
+        <Field label="Chave de API" htmlFor="ia-key">
+          <Input id="ia-key" name="ia-api-key" type="password" autoComplete="new-password"
             data-1p-ignore data-lpignore="true" spellCheck={false}
             placeholder={prov.chaveDica} value={cfg.apiKey}
             onChange={(e) => atualiza({ apiKey: e.target.value.trim() })} />
-        </div>
-      </div>
-      <div className="ia-key__foot">
-        <label className="ia-check">
+        </Field>
+        <label className="or-check">
           <input type="checkbox" checked={cfg.lembrar} onChange={(e) => atualiza({ lembrar: e.target.checked })} />
           Lembrar neste navegador
         </label>
-        <a className="ia-link" href={prov.painel} target="_blank" rel="noopener noreferrer">
-          Onde pego a chave?<Icon name="arrowRight" size={16} />
+        <a className="or-link" href={prov.painel} target="_blank" rel="noopener noreferrer">
+          Onde consigo uma chave?<ExternalLink aria-hidden />
         </a>
+        <Note tone="good">
+          A chave viaja do seu navegador direto ao provedor. Ela não passa pelo servidor do RPG Lab e não é gravada no banco.
+        </Note>
       </div>
-      <p className="ia-note ia-note--lock"><Icon name="shield" size={16} />
-        A chave vai do seu navegador direto para o provedor. Não passa pelo servidor do RPG Lab e não é salva no banco.
-      </p>
-    </Card>
+    </Panel>
   ) : (
-    <div className="ia-conn">
-      <span className="ia-conn__dot" aria-hidden />
-      <span className="ia-conn__txt">
-        <strong>{prov.label}</strong>
-        <span>{cfg.model} · chave {cfg.lembrar ? "salva neste navegador" : "só nesta aba"}</span>
-      </span>
-      <Button variant="secondary" size="sm" onClick={() => setEditandoChave(true)}>Trocar</Button>
+    <Panel pad="tight">
+      <div className="or-conn">
+        <span className="or-conn__dot" aria-hidden />
+        <span className="or-conn__txt">
+          <strong>{prov.label}</strong>
+          <span>{cfg.model} · chave {cfg.lembrar ? "guardada neste navegador" : "só nesta aba"}</span>
+        </span>
+        <Button size="sm" onClick={() => setEditandoChave(true)}>Trocar</Button>
+      </div>
+    </Panel>
+  );
+
+  const rotuloFoco = mode === "campanha" ? "Estilo de campanha" : mode === "personagem" ? "Classe ou papel" : "Tema da aventura";
+  const rotuloDetalhes = mode === "campanha" ? "Ideia inicial ou campanha em andamento" : mode === "personagem" ? "Conceito do personagem" : "Preferências";
+
+  const preparo = (
+    <div className="k-stack k-stagger">
+      <Panel eyebrow="Passo 1" title="O que o Oráculo vai criar?">
+        <div className="k-grid" role="group" aria-label="O que criar" style={{ "--k-min": "180px" } as CSSProperties}>
+          {IA_MODES.map((m) => (
+            <Pick key={m.id} className="or-pick" selected={mode === m.id} onClick={() => { setMode(m.id); setFoco(""); }}>
+              {ICONE_MODO[m.id]}
+              <strong>{m.label}</strong>
+              <span>{m.desc}</span>
+            </Pick>
+          ))}
+        </div>
+      </Panel>
+
+      <Panel eyebrow="Passo 2" title="Com as regras de qual sistema?">
+        <div className="or-sys" role="group" aria-label="Sistema">
+          {SYSTEM_ORDER.map((id) => (
+            <Chip key={id} on={system === id} style={systemVars(id)} onClick={() => setSystem(id)}>
+              <i aria-hidden />{SYSTEM_NAME[id]}
+            </Chip>
+          ))}
+        </div>
+      </Panel>
+
+      <Panel eyebrow="Passo 3 · opcional" title="Dê o tom">
+        <div className="k-stack">
+          <Field label={rotuloFoco} htmlFor="ia-foco">
+            <Input id="ia-foco" value={foco} maxLength={200} placeholder="Escreva ou toque numa sugestão" onChange={(e) => setFoco(e.target.value)} />
+          </Field>
+          <div className="k-row" style={{ "--k-gap": "var(--sp-2)" } as CSSProperties}>
+            {IA_FOCOS[mode].map((f) => (
+              <Chip key={f} on={foco === f} onClick={() => setFoco(foco === f ? "" : f)}>{f}</Chip>
+            ))}
+          </div>
+
+          {mode === "aventura" && (
+            <Field label="Quem é o seu personagem?" htmlFor="ia-jog">
+              <Input id="ia-jog" value={jogador} maxLength={200} placeholder="Ex.: Kara, mercenária humana de nível 3" onChange={(e) => setJogador(e.target.value)} />
+            </Field>
+          )}
+
+          <Field label={rotuloDetalhes} htmlFor="ia-det" hint={`${detalhes.length}/2000`}>
+            <Textarea id="ia-det" rows={4} maxLength={2000} value={detalhes}
+              placeholder={mode === "campanha" ? "Cole o resumo da sua campanha para receber ideias que encaixem nela, ou deixe vazio." : "Deixe vazio para o Oráculo surpreender."}
+              onChange={(e) => setDetalhes(e.target.value)} />
+          </Field>
+        </div>
+      </Panel>
     </div>
   );
 
+  const conversa = (
+    <Panel
+      title={`${modoAtual.label} · ${SYSTEM_NAME[system]}`}
+      eyebrow="Conversa"
+      actions={<>
+        <Button size="sm" variant="ghost" icon={copiado ? <Check /> : <Copy />} onClick={copia}>{copiado ? "Copiado" : "Copiar respostas"}</Button>
+        <Button size="sm" icon={<RotateCcw />} onClick={reinicia}>Nova conversa</Button>
+      </>}
+    >
+      <div className="or-log" aria-live="polite">
+        {msgs.map((m, i) => i === 0 ? null : (
+          <div key={i} className={`or-msg or-msg--${m.role}`}>
+            {m.role === "assistant" ? <div className="or-md"><Markdown texto={m.content} /></div> : <p>{m.content}</p>}
+          </div>
+        ))}
+        {carregando && (
+          parcial
+            ? <div className="or-msg or-msg--assistant"><div className="or-md"><Markdown texto={parcial} /></div></div>
+            : <Pensando mode={mode} />
+        )}
+        <div ref={fimRef} />
+      </div>
+
+      {erro && <div style={{ marginTop: "var(--sp-4)" }}><Note tone="bad">{erro}</Note></div>}
+
+      <div className="k-dock" style={{ marginTop: "var(--sp-4)", flexDirection: "column", alignItems: "stretch" }}>
+        {mode === "aventura" && (
+          <div className="or-roll" role="group" aria-label="Rolar dado na caixa de texto">
+            {DADOS.map((d) => <Chip key={d} on={false} onClick={() => rola(d)}>d{d}</Chip>)}
+          </div>
+        )}
+        <form className="or-compose" onSubmit={(e) => { e.preventDefault(); continua(); }}>
+          <Textarea rows={2} value={entrada} maxLength={2000}
+            aria-label={mode === "aventura" ? "O que você faz?" : "Peça um ajuste"}
+            placeholder={mode === "aventura" ? "O que você faz? Quando o Mestre pedir, role um dado acima." : "Peça um ajuste: mais sombrio, outro vilão, detalhe a sessão 2…"}
+            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); continua(); } }}
+            onChange={(e) => setEntrada(e.target.value)} />
+          {carregando
+            ? <Button icon={<Square />} onClick={() => abortRef.current?.abort()}>Interromper</Button>
+            : <Button type="submit" variant="primary" icon={<Send />} disabled={!entrada.trim()}>Enviar</Button>}
+        </form>
+      </div>
+    </Panel>
+  );
+
   return (
-    <main id="conteudo" className="ia-main" style={systemVars(system)}>
-      <header className="ia-hero">
-        <div className="ia-hero__glow" aria-hidden />
-        <div className="ia-hero__text">
-          <p className="ui-eyebrow ia-hero__eyebrow"><Icon name="sparkles" size={16} />Mestre IA</p>
-          <h1 className="ia-hero__title">Sua IA, <span className="ui-hl">treinada para a mesa</span></h1>
-          <p className="ia-hero__sub">Ideias de campanha, histórias de personagem ou uma aventura rápida, sempre presas às regras do sistema que você escolher.</p>
-        </div>
-        {!emConversa && <div className="ia-hero__conn">{painelChave}</div>}
-      </header>
-
-      <div className={`ia-grid${emConversa ? " ia-grid--chat" : ""}`}>
-        {emConversa && <aside className="ia-side">{painelChave}</aside>}
-
-        <section className="ia-work">
+    <Page width="wide">
+      <PageHead
+        eyebrow="Oráculo"
+        title={<>Um mestre auxiliar <span className="k-hl">sempre de plantão</span></>}
+        lead="Peça uma campanha, um personagem ou jogue uma aventura solo. As respostas seguem as regras do sistema que você escolher."
+      />
+      <div className="k-split" style={{ ...systemVars(system), "--k-aside": "360px" } as CSSProperties}>
+        <div style={{ minWidth: 0 }}>{emConversa ? conversa : preparo}</div>
+        <aside className="or-side">
+          {conexao}
           {!emConversa && (
-            <>
-              <div className="ia-step">
-                <h2 className="ia-step__title"><span className="ia-step__n">1</span>O que você quer criar?</h2>
-                <div className="ia-modes" role="radiogroup" aria-label="O que você quer criar">
-                  {IA_MODES.map((m) => (
-                    <button key={m.id} type="button" role="radio" aria-checked={mode === m.id}
-                      className="ia-mode" onClick={() => { setMode(m.id); setFoco(""); }}>
-                      <span className="ia-mode__icon"><Icon name={ICONE_MODO[m.id]} size={24} /></span>
-                      <strong>{m.label}</strong>
-                      <span className="ia-mode__desc">{m.desc}</span>
-                      <span className="ia-mode__check" aria-hidden><Icon name="check" size={16} /></span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="ia-step">
-                <h2 className="ia-step__title"><span className="ia-step__n">2</span>Em qual sistema?</h2>
-                <div className="ia-systems" role="radiogroup" aria-label="Sistema">
-                  {SYSTEM_ORDER.map((id) => (
-                    <button key={id} type="button" role="radio" aria-checked={system === id}
-                      className="ia-sys" style={systemVars(id)} onClick={() => setSystem(id)}>
-                      <Image src={SYSTEM_ART[id]} alt="" fill sizes="(max-width: 640px) 50vw, 200px" className="ia-sys__img" />
-                      <span className="ia-sys__shade" aria-hidden />
-                      <span className="ia-sys__name">{SYSTEM_NAME[id]}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="ia-step">
-                <h2 className="ia-step__title"><span className="ia-step__n">3</span>Dê o tom <span className="ia-step__opt">opcional</span></h2>
-                <Card padding="lg" className="ia-card">
-                  <div className="ia-field">
-                    <label className="ia-label" htmlFor="ia-foco">
-                      {mode === "campanha" ? "Tipo de campanha" : mode === "personagem" ? "Classe ou papel" : "Tema da aventura"}
-                    </label>
-                    <input id="ia-foco" className="ui-input" value={foco} maxLength={200}
-                      placeholder="Escreva ou escolha abaixo" onChange={(e) => setFoco(e.target.value)} />
-                    <div className="ia-chips ia-chips--sm">
-                      {IA_FOCOS[mode].map((f) => (
-                        <button key={f} type="button" className="ia-chip" aria-pressed={foco === f} onClick={() => setFoco(foco === f ? "" : f)}>{f}</button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {mode === "aventura" && (
-                    <div className="ia-field">
-                      <label className="ia-label" htmlFor="ia-jog">Seu personagem</label>
-                      <input id="ia-jog" className="ui-input" value={jogador} maxLength={200}
-                        placeholder="Ex.: Kara, mercenária humana de nível 3" onChange={(e) => setJogador(e.target.value)} />
-                    </div>
-                  )}
-
-                  <div className="ia-field">
-                    <label className="ia-label" htmlFor="ia-det">
-                      {mode === "campanha" ? "Campanha que já existe ou ideia inicial" : mode === "personagem" ? "Conceito do personagem" : "Preferências"}
-                    </label>
-                    <textarea id="ia-det" className="ui-input ia-textarea" rows={4} maxLength={2000} value={detalhes}
-                      placeholder={mode === "campanha" ? "Cole o resumo da sua campanha para receber ideias que encaixem nela, ou deixe em branco." : "Deixe em branco para a IA surpreender."}
-                      onChange={(e) => setDetalhes(e.target.value)} />
-                    <span className="ia-count">{detalhes.length}/2000</span>
-                  </div>
-                </Card>
-              </div>
-
-              <div className="ia-go">
-                <div className="ia-go__sum">
-                  <span className="ia-go__label">Resumo</span>
-                  <strong>{modoAtual.label} · {SYSTEM_NAME[system]}{foco ? ` · ${foco}` : ""}</strong>
-                </div>
-                {erro && <p role="alert" className="ia-erro"><Icon name="alert" size={16} />{erro}</p>}
-                <Button size="lg" icon="sparkles" loading={carregando} disabled={semChave} onClick={comeca}>
-                  {semChave ? "Conecte a sua IA acima" : mode === "aventura" ? "Começar a aventura" : "Gerar com IA"}
+            <Panel tone="glow" eyebrow="Pedido" title="Pronto para gerar?">
+              <div className="k-stack">
+                <p className="or-sum">{modoAtual.label} · {SYSTEM_NAME[system]}{foco ? ` · ${foco}` : ""}</p>
+                {erro && <Note tone="bad">{erro}</Note>}
+                {semChave && <Badge tone="gold">Falta a chave de API</Badge>}
+                <Button variant="primary" size="lg" block icon={carregando ? undefined : <Sparkles />} iconEnd={<ArrowRight />} disabled={semChave || carregando} onClick={comeca}>
+                  {carregando ? "Consultando o Oráculo…" : mode === "aventura" ? "Abrir a aventura" : "Consultar o Oráculo"}
                 </Button>
               </div>
-            </>
+            </Panel>
           )}
-
-          {emConversa && (
-            <Card padding="lg" className="ia-card ia-chat">
-              <div className="ia-chat__head">
-                <h2 className="ia-h2"><Icon name={ICONE_MODO[mode]} size={20} />
-                  {IA_MODES.find((m) => m.id === mode)!.label} · {SYSTEM_NAME[system]}</h2>
-                <div className="ia-chat__acts">
-                  <Button variant="ghost" size="sm" icon={copiado ? "check" : "copy"} onClick={copia}>{copiado ? "Copiado" : "Copiar"}</Button>
-                  <Button variant="secondary" size="sm" icon="reset" onClick={reinicia}>Recomeçar</Button>
-                </div>
-              </div>
-
-              <div className="ia-log" aria-live="polite">
-                {msgs.map((m, i) => i === 0 ? null : (
-                  <div key={i} className={`ia-msg ia-msg--${m.role}`}>
-                    {m.role === "assistant" ? <Markdown texto={m.content} /> : <p>{m.content}</p>}
-                  </div>
-                ))}
-                {carregando && (
-                  parcial
-                    ? <div className="ia-msg ia-msg--assistant"><Markdown texto={parcial} /></div>
-                    : <Pensando mode={mode} />
-                )}
-                <div ref={fimRef} />
-              </div>
-
-              {erro && <p role="alert" className="ia-erro"><Icon name="alert" size={16} />{erro}</p>}
-
-              {mode === "aventura" && (
-                <div className="ia-dados" aria-label="Rolar dado">
-                  {DADOS.map((d) => (
-                    <button key={d} type="button" className="ia-chip" onClick={() => rola(d)}>d{d}</button>
-                  ))}
-                </div>
-              )}
-              <form className="ia-input" onSubmit={(e) => { e.preventDefault(); continua(); }}>
-                <textarea className="ui-input ia-textarea" rows={2} value={entrada} maxLength={2000}
-                  aria-label={mode === "aventura" ? "O que você faz?" : "Peça um ajuste"}
-                  placeholder={mode === "aventura" ? "O que você faz? Role o dado acima quando a IA pedir." : "Peça um ajuste: mais sombrio, outro vilão, detalhe a sessão 2…"}
-                  onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); continua(); } }}
-                  onChange={(e) => setEntrada(e.target.value)} />
-                {carregando
-                  ? <Button variant="secondary" icon="close" onClick={() => abortRef.current?.abort()}>Parar</Button>
-                  : <Button type="submit" icon="arrowRight" disabled={!entrada.trim()}>Enviar</Button>}
-              </form>
-            </Card>
-          )}
-        </section>
+        </aside>
       </div>
       <FanFooterFor system={system} />
-    </main>
+    </Page>
   );
 }

@@ -207,3 +207,13 @@ export function fillerFor(value: string): string[] {
   }
   return out;
 }
+
+/** Ficha fixa da primeira pintura: o servidor e o cliente precisam gerar o mesmo HTML. */
+export const FIRST_SHEET: HeroSheet = {
+  system: "dnd", sysLabel: "5ª Edição (SRD)", die: "d20",
+  name: "Thorin Ferreiro", subtitle: "Guerreiro · Nível 8 · Anão", defLabel: "CA", def: "18",
+  bars: [{ label: "Pontos de vida", value: 72, max: 86, color: "#22c55e" }],
+  stats: [{ abbr: "FOR", score: "20", mod: "+5" }, { abbr: "DES", score: "14", mod: "+2" }, { abbr: "CON", score: "18", mod: "+4" }],
+  skills: [{ name: "Atletismo", mod: "+9", prof: true }, { name: "Percepção", mod: "+4", prof: false }, { name: "Intimidação", mod: "+7", prof: true }],
+  badge: "Campeão",
+};

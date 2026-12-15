@@ -1,128 +1,112 @@
 "use client";
 
-import { SystemHero } from "@/components/ui/SystemHero";
-import { CampaignTabs } from "@/components/ui/CampaignTabs";
-import { useState, use, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
+import { use, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
-import { useSession } from "next-auth/react";
-import { DashboardNav } from "@/components/dashboard/DashboardNav";
-import { systemVars } from "@/components/ui/systemTheme";
+import {
+  BookOpen, Brain, CalendarDays, Clock3, Coins, Gem, FileText, ListOrdered, Search,
+  ScrollText, ShieldAlert, Skull, Sparkles, Swords, Users, UserRound,
+} from "lucide-react";
+import { Badge, PageHead } from "@/components/kit";
 import { PartyTab } from "@/components/party/PartyTab";
 import { TIER_LABEL } from "@/lib/ordem/ordemCampaignClient";
 import { useOperacao } from "@/lib/ordem/useOperacao";
-import { OrdemMasterDiceRoller } from "../../OrdemMasterDiceRoller";
-import Carregando from "@/components/ui/Carregando";
+import { DiceDrawer } from "@/components/mesa/DiceDrawer";
+import { MesaWorkspace, type MesaGroup } from "@/components/mesa/MesaWorkspace";
+import { MesaActions, MesaLoading, MesaMissing, MesaPulse } from "@/components/mesa/MesaFrame";
 
-const OrdemScenario = dynamic(() => import("./OrdemScenario").then((m) => m.OrdemScenario));
-const OrdemItems = dynamic(() => import("./OrdemItems").then((m) => m.OrdemItems));
-const OrdemNpcCreator = dynamic(() => import("./OrdemNpcCreator").then((m) => m.OrdemNpcCreator));
-const OrdemInitiative = dynamic(() => import("./OrdemInitiative").then((m) => m.OrdemInitiative));
-const OrdemSessionNotes = dynamic(() => import("./OrdemSessionNotes").then((m) => m.OrdemSessionNotes));
-const OrdemSanity = dynamic(() => import("./OrdemSanity").then((m) => m.OrdemSanity));
-const OrdemEconomy = dynamic(() => import("./OrdemEconomy").then((m) => m.OrdemEconomy));
-const OrdemClues = dynamic(() => import("./OrdemClues").then((m) => m.OrdemClues));
-const OrdemClocks = dynamic(() => import("./OrdemClocks").then((m) => m.OrdemClocks));
-const OrdemGenerators = dynamic(() => import("./OrdemGenerators").then((m) => m.OrdemGenerators));
-const OrdemAgenda = dynamic(() => import("./OrdemAgenda").then((m) => m.OrdemAgenda));
-const OrdemBestiary = dynamic(() => import("./OrdemBestiary").then((m) => m.OrdemBestiary));
-const OrdemGuide = dynamic(() => import("./OrdemGuide").then((m) => m.OrdemGuide));
+const NpcCreator = dynamic(() => import("./OrdemNpcCreator").then((m) => m.OrdemNpcCreator));
+const Initiative = dynamic(() => import("./OrdemInitiative").then((m) => m.OrdemInitiative));
+const Notes = dynamic(() => import("./OrdemSessionNotes").then((m) => m.OrdemSessionNotes));
+const Bestiary = dynamic(() => import("./OrdemBestiary").then((m) => m.OrdemBestiary));
+const Scenario = dynamic(() => import("./OrdemScenario").then((m) => m.OrdemScenario));
+const Sessions = dynamic(() => import("./OrdemSessions").then((m) => m.OrdemSessions));
+const Items = dynamic(() => import("./OrdemItems").then((m) => m.OrdemItems));
+const Sanity = dynamic(() => import("./OrdemSanity").then((m) => m.OrdemSanity));
+const Economy = dynamic(() => import("./OrdemEconomy").then((m) => m.OrdemEconomy));
+const Clues = dynamic(() => import("./OrdemClues").then((m) => m.OrdemClues));
+const Clocks = dynamic(() => import("./OrdemClocks").then((m) => m.OrdemClocks));
+const Generators = dynamic(() => import("./OrdemGenerators").then((m) => m.OrdemGenerators));
+const Agenda = dynamic(() => import("./OrdemAgenda").then((m) => m.OrdemAgenda));
+const Guide = dynamic(() => import("./OrdemGuide").then((m) => m.OrdemGuide));
+const Roller = dynamic(() => import("../../OrdemMasterDiceRoller").then((m) => m.OrdemMasterDiceRoller));
 
-const AL = "var(--accent-light)";
+type Tab = "initiative" | "party" | "sanity" | "economy" | "clocks" | "sessions" | "notes" | "scenario" | "clues" | "agenda"
+  | "bestiary" | "npc" | "items" | "generators" | "guide";
 
-type Tab =
-  | "scenario" | "npc" | "initiative" | "sanity" | "economy"
-  | "clues" | "clocks" | "items" | "bestiary" | "generators" | "notes" | "agenda" | "guide" | "party";
+const BACK = "/dashboard/ordem/mestre";
 
-function icon(d: string) {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d={d} />
-    </svg>
-  );
-}
-
-const TABS: { id: Tab; label: string; icon: ReactNode }[] = [
-  { id: "scenario",   label: "Cena",          icon: icon("M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z") },
-  { id: "npc",        label: "NPCs",          icon: icon("M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M12 7a4 4 0 1 0 0 0") },
-  { id: "initiative", label: "Ordem de Ação", icon: icon("M12 22a10 10 0 1 0 0-20 M12 6v6l4 2") },
-  { id: "sanity",     label: "Sanidade",      icon: icon("M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3 M12 17h.01 M12 22a10 10 0 1 0 0-20") },
-  { id: "economy",    label: "Recompensas",   icon: icon("M12 1v22 M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6") },
-  { id: "clues",      label: "Pistas",        icon: icon("M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M21 21l-4.35-4.35") },
-  { id: "clocks",     label: "Relógios",      icon: icon("M12 22a10 10 0 1 0 0-20 M12 12l5-3 M12 12V7") },
-  { id: "items",      label: "Itens",         icon: icon("M12 2 15 8l6 1-5 5 1 7-6-3-6 3 1-7-5-5 6-1z") },
-  { id: "bestiary",   label: "Ameaças",       icon: icon("M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z") },
-  { id: "generators", label: "Geradores",     icon: icon("M5 3v4 M3 5h4 M6 17v4 M4 19h4 M13 3l3 6 6 1-5 5 1 7-5-3") },
-  { id: "notes",      label: "Sessões",       icon: icon("M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M8 13h8 M8 17h8") },
-  { id: "agenda",     label: "Agenda",        icon: icon("M8 2v4 M16 2v4 M3 8h18 M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z") },
-  { id: "party",      label: "Fichas de Jogadores", icon: icon("M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2 M9 7a4 4 0 1 0 0 0 M23 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75") },
-  { id: "guide",      label: "Guia",          icon: icon("M4 19.5A2.5 2.5 0 0 1 6.5 17H20 M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z") },
-];
-
-export default function OrdemOperacaoPage({ params }: { params: Promise<{ id: string }> }) {
+export default function OrdemMesaPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const { data: session, status } = useSession();
-  const router = useRouter();
-  const { status: opStatus, api } = useOperacao(id);
+  const { status, api } = useOperacao(id);
   const [tab, setTab] = useState<Tab>("scenario");
 
-  if (status === "unauthenticated") { router.push("/login"); return null; }
-
-  if (status === "loading" || opStatus === "loading") {
-    return (
-      <main id="conteudo" style={{ minHeight: "100vh", background: "transparent", display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <Carregando />
-      </main>
-    );
-  }
-
-  if (opStatus === "notfound" || !api) {
-    return (
-      <div style={{ minHeight: "100vh", background: "transparent", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 16 }}>
-        <p style={{ color: "var(--text-muted)", fontSize: "1rem" }}>Não encontramos esta operação. Ela pode ter sido excluída.</p>
-        <Link href="/dashboard/ordem/mestre" style={{ color: AL, fontSize: "0.86rem", textDecoration: "none" }}>
-          ← Voltar ao Painel do Mestre
-        </Link>
-      </div>
-    );
-  }
+  if (status === "loading") return <MesaLoading />;
+  if (status === "notfound" || !api) return <MesaMissing backHref={BACK} />;
 
   const c = api.campaign;
+  const open = c.clocks.filter((k) => k.filled < k.segments).length;
+  const groups: MesaGroup<Tab>[] = [
+    { label: "Sessão", tabs: [
+      { id: "initiative", label: "Iniciativa", icon: <ListOrdered />, count: c.combatants.length },
+      { id: "party", label: "Agentes", icon: <Users /> },
+      { id: "sanity", label: "Sanidade", icon: <Brain />, count: c.sanity.length },
+      { id: "economy", label: "Prestígio", icon: <Coins />, count: c.rewards.length },
+      { id: "clocks", label: "Relógios", icon: <Clock3 />, count: c.clocks.length },
+      { id: "sessions", label: "Sessões", icon: <ScrollText />, count: c.sessions.length },
+      { id: "notes", label: "Notas", icon: <FileText /> },
+    ] },
+    { label: "Mundo", tabs: [
+      { id: "scenario", label: "Cena e Membrana", icon: <BookOpen /> },
+      { id: "clues", label: "Pistas", icon: <Search />, count: c.clues.length },
+      { id: "agenda", label: "Agenda", icon: <CalendarDays /> },
+    ] },
+    { label: "Ameaças", tabs: [
+      { id: "bestiary", label: "Bestiário", icon: <Skull /> },
+      { id: "npc", label: "NPCs", icon: <UserRound />, count: c.npcs.length },
+    ] },
+    { label: "Tesouro", tabs: [{ id: "items", label: "Itens", icon: <Gem />, count: c.items.length }] },
+    { label: "Utilidades", tabs: [
+      { id: "generators", label: "Geradores", icon: <Sparkles /> },
+      { id: "guide", label: "Guia de regras", icon: <Swords /> },
+    ] },
+  ];
+
+  const render = (t: Tab): ReactNode => {
+    switch (t) {
+      case "initiative": return <Initiative api={api} />;
+      case "party": return <PartyTab api={api} system="ordem" campaignId={id} accentColor="#d4d4d4" />;
+      case "sanity": return <Sanity api={api} />;
+      case "economy": return <Economy api={api} />;
+      case "clocks": return <Clocks api={api} />;
+      case "sessions": return <Sessions api={api} />;
+      case "notes": return <Notes api={api} />;
+      case "scenario": return <Scenario api={api} />;
+      case "clues": return <Clues api={api} />;
+      case "agenda": return <Agenda api={api} />;
+      case "bestiary": return <Bestiary api={api} />;
+      case "npc": return <NpcCreator api={api} />;
+      case "items": return <Items api={api} />;
+      case "generators": return <Generators api={api} />;
+      case "guide": return <Guide />;
+    }
+  };
 
   return (
-    <div style={{ ...systemVars("ordem"), minHeight: "100vh", background: "transparent" }}>
-      <OrdemMasterDiceRoller />
-      <DashboardNav
-        userName={session?.user?.name ?? session?.user?.email ?? "Mestre"}
-        systemName={c.name}
-        systemHref="/dashboard/ordem/mestre"
-        backLabel="Operações"
-        accentColor="#ffffff"
+    <div className="k-page k-page--wide">
+      <PageHead
+        eyebrow="Ordem Paranormal · Mestre"
+        title={c.name}
+        lead={<Badge tone="accent" icon={<ShieldAlert />}>{TIER_LABEL[c.tier]}</Badge>}
+        actions={<MesaActions backHref={BACK} />}
       />
-
-      <main id="conteudo" style={{ maxWidth: 1100, margin: "0 auto", padding: "36px 24px 80px" }}>
-        <SystemHero system="ordem" eyebrow={<>Ordem Paranormal · Mestre<span className="sys-hero__tag">{TIER_LABEL[c.tier]}</span></>} title={c.name}>
-          <CampaignTabs tabs={TABS} value={tab} onChange={setTab} />
-        </SystemHero>
-
-        <div key={tab} className="mt-panel">
-          {tab === "scenario"   && <OrdemScenario api={api} />}
-          {tab === "npc"        && <OrdemNpcCreator api={api} />}
-          {tab === "initiative" && <OrdemInitiative api={api} />}
-          {tab === "sanity"     && <OrdemSanity api={api} />}
-          {tab === "economy"    && <OrdemEconomy api={api} />}
-          {tab === "clues"      && <OrdemClues api={api} />}
-          {tab === "clocks"     && <OrdemClocks api={api} />}
-          {tab === "items"      && <OrdemItems api={api} />}
-          {tab === "bestiary"   && <OrdemBestiary api={api} />}
-          {tab === "generators" && <OrdemGenerators api={api} />}
-          {tab === "notes"      && <OrdemSessionNotes api={api} />}
-          {tab === "agenda"     && <OrdemAgenda api={api} />}
-          {tab === "party"      && <PartyTab api={api} system="ordem" campaignId={id} accentColor={"#d4d4d4"} />}
-          {tab === "guide"      && <OrdemGuide />}
-        </div>
-      </main>
+      <MesaPulse items={[
+        { label: "Na iniciativa", value: c.combatants.length, onClick: () => setTab("initiative") },
+        { label: "Relógios abertos", value: open, sub: `de ${c.clocks.length}`, onClick: () => setTab("clocks") },
+        { label: "Pistas reveladas", value: c.clues.filter((k) => k.discovered).length, sub: `de ${c.clues.length}`, onClick: () => setTab("clues") },
+        { label: "Próxima sessão", value: c.nextSessionAt ? new Date(c.nextSessionAt).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }) : "—", onClick: () => setTab("agenda") },
+      ]} />
+      <MesaWorkspace groups={groups} value={tab} onChange={setTab} label="Ferramentas da mesa" render={render} />
+      <DiceDrawer><Roller /></DiceDrawer>
     </div>
   );
 }

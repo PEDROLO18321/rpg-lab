@@ -2,14 +2,16 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { ArrowLeft, Wand2 } from "lucide-react";
 import { CLASSES } from "@/lib/tormenta/classes";
 import { MAX_LEVEL, buildLevelUpPlan, nextAttributeIncreaseAmount, type ChosenPower } from "@/lib/tormenta/leveling";
 import { finalAttrsFor } from "@/lib/tormenta/creation";
 import { generateLevel1Build, pickLevelUpChoice, trainedFromBuild } from "@/lib/tormenta/autoGenerate";
 import type { TormentaAttrs } from "@/lib/tormenta/data";
-import { Field } from "@/components/ui/Field";
-import { GenerateShell } from "@/components/creation/GenerateShell";
+import { Button, Field, Input, Note, Page, PageHead, Panel, Select } from "@/components/kit";
+import { ForgeLoader } from "@/components/creation/ForgeLoader";
 import { forgePhases, minDelay } from "@/components/creation/forgePhases";
+import "./forja.css";
 
 interface Props {
   onBack: () => void;
@@ -38,7 +40,7 @@ export function AutoGenerateForm({ onBack }: Props) {
         body: JSON.stringify(build),
       });
       const createJson = await createRes.json();
-      if (!createRes.ok) throw new Error(createJson.error ?? "Erro ao gerar herói");
+      if (!createRes.ok) throw new Error(createJson.error ?? "Não foi possível sortear o herói.");
       const id: string = createJson.id;
 
       if (level > 1) {
@@ -63,7 +65,7 @@ export function AutoGenerateForm({ onBack }: Props) {
           });
           if (!res.ok) {
             const j = await res.json().catch(() => ({}));
-            throw new Error(j.error ?? `Erro ao subir para o nível ${plan.toLevel}`);
+            throw new Error(j.error ?? `Não foi possível chegar ao nível ${plan.toLevel}.`);
           }
 
           if (choice.attrKey) {
@@ -86,62 +88,63 @@ export function AutoGenerateForm({ onBack }: Props) {
       await shown;
       router.push(`/dashboard/tormenta/${id}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Erro ao gerar herói");
+      setError(err instanceof Error ? err.message : "Não foi possível sortear o herói.");
       setLoading(false);
     }
   }
 
+  const phases = forgePhases("tormenta", level > 1);
+
   return (
-    <GenerateShell
-      system="tormenta"
-      eyebrow="Tormenta 20"
-      lead="Escolha o nível e, se quiser, o nome e a classe. O gerador cria um herói de Arton completo pelas regras do Jogo do Ano e sobe nível a nível até onde você pediu."
-      noun="herói"
-      cta="Gerar Herói"
-      phases={forgePhases("tormenta", level > 1)}
-      loading={loading}
-      detail={detail}
-      error={error}
-      onBack={onBack}
-      onGenerate={generate}
-    >
-      <div className="gen__field">
-        <Field label={<>Nível <small>· 1 a {MAX_LEVEL}</small></>} className="gen__label"><input
-          className="ui-input"
-          type="number"
-          min={1}
-          max={MAX_LEVEL}
-          value={level}
-          onChange={(e) => setLevel(Math.max(1, Math.min(MAX_LEVEL, Number(e.target.value) || 1)))}
-          disabled={loading}
-        /></Field>
+    <Page>
+      <PageHead
+        eyebrow="Forja · Sorteio"
+        title={<>Um herói <span className="k-hl">pronto</span> em segundos</>}
+        lead="O gerador monta um aventureiro de Arton pelas regras do Jogo do Ano e o faz subir nível a nível até onde você pedir."
+        actions={<Button variant="ghost" icon={<ArrowLeft />} onClick={onBack} disabled={loading}>Outros caminhos</Button>}
+      />
+
+      <div className="tf-gen">
+        <Panel title="O que o gerador faz" pad="normal">
+          <ol className="tf-steps">
+            {phases.map((p) => (
+              <li key={p.id}><div><b>{p.title}</b><span>{p.rule}</span></div></li>
+            ))}
+          </ol>
+        </Panel>
+
+        <Panel title="Ajuste o sorteio" eyebrow="Campo em branco é sorteado" tone="glow" pad="normal">
+          <form className="k-stack" onSubmit={(e) => { e.preventDefault(); generate(); }}>
+            <Field label={`Nível (1 a ${MAX_LEVEL})`} htmlFor="tf-gen-nivel">
+              <Input
+                id="tf-gen-nivel"
+                numeric
+                type="number"
+                min={1}
+                max={MAX_LEVEL}
+                value={level}
+                onChange={(e) => setLevel(Math.max(1, Math.min(MAX_LEVEL, Number(e.target.value) || 1)))}
+                disabled={loading}
+              />
+            </Field>
+            <Field label="Nome (opcional)" htmlFor="tf-gen-nome">
+              <Input id="tf-gen-nome" placeholder="Deixe vazio para sortear" value={charName} onChange={(e) => setCharName(e.target.value)} disabled={loading} maxLength={60} />
+            </Field>
+            <Field label="Classe (opcional)" htmlFor="tf-gen-classe">
+              <Select id="tf-gen-classe" value={classId} onChange={(e) => setClassId(e.target.value)} disabled={loading}>
+                <option value="">Qualquer uma</option>
+                {CLASSES.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </Select>
+            </Field>
+            {error && <Note tone="bad">{error} Tente sortear de novo.</Note>}
+            <Button type="submit" variant="brand" size="lg" block icon={<Wand2 />} disabled={loading}>
+              {loading ? "Sorteando…" : "Sortear herói"}
+            </Button>
+          </form>
+        </Panel>
       </div>
 
-      <div className="gen__field">
-        <Field label={<>Nome <small>· opcional</small></>} className="gen__label"><input
-          className="ui-input"
-          type="text"
-          placeholder="Deixe em branco para sortear"
-          value={charName}
-          onChange={(e) => setCharName(e.target.value)}
-          disabled={loading}
-          maxLength={60}
-        /></Field>
-      </div>
-
-      <div className="gen__field">
-        <Field label={<>Classe <small>· opcional</small></>} className="gen__label"><select
-          className="ui-input"
-          value={classId}
-          onChange={(e) => setClassId(e.target.value)}
-          disabled={loading}
-        >
-          <option value="">Aleatória</option>
-          {CLASSES.map((c) => (
-            <option key={c.id} value={c.id}>{c.name}</option>
-          ))}
-        </select></Field>
-      </div>
-    </GenerateShell>
+      {loading && <ForgeLoader system="tormenta" noun="herói" phases={phases} detail={detail} />}
+    </Page>
   );
 }

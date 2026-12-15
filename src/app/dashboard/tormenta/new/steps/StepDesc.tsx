@@ -1,9 +1,9 @@
 "use client";
 
-import { StepHeading } from "@/components/creation/WizardShell";
-import { CodexSection } from "@/components/creation/Codex";
+import type { CSSProperties } from "react";
+import { Field, Textarea } from "@/components/kit";
 import type { WizardData, DescData } from "../CharacterWizard";
-import "./tormenta-steps.css";
+import { Bloco, Etapa } from "../forja-ui";
 
 interface Props {
   desc: Partial<DescData>;
@@ -11,38 +11,33 @@ interface Props {
 }
 
 const FIELDS: { key: keyof DescData; label: string; placeholder: string }[] = [
-  { key: "appearance", label: "Aparência", placeholder: "Como seu herói se parece?" },
-  { key: "personality", label: "Personalidade", placeholder: "Traços marcantes, medos, manias..." },
-  { key: "history", label: "História", placeholder: "De onde veio, o que o levou à aventura..." },
-  { key: "objective", label: "Objetivo", placeholder: "O que seu herói busca em Arton?" },
+  { key: "appearance", label: "Aparência", placeholder: "Cicatrizes, roupas, o que chama atenção à primeira vista." },
+  { key: "personality", label: "Personalidade", placeholder: "Manias, medos, o que o faz rir ou perder a paciência." },
+  { key: "history", label: "História", placeholder: "De onde veio e o que o empurrou para a estrada." },
+  { key: "objective", label: "Objetivo", placeholder: "O que ele quer alcançar em Arton." },
 ];
 
 export function StepDesc({ desc, onChange }: Props) {
   return (
-    <div className="wz-stack">
-      <StepHeading
-        kicker="Passo 8 · Descrição"
-        title={<>Dê vida ao seu <em>Herói</em></>}
-        lead="Nenhum campo é obrigatório, mas ajuda a interpretar melhor durante o jogo."
-      />
-
-      <CodexSection title="Quem é o herói" note="Tudo opcional. Você pode editar depois na ficha.">
-        <div className="tds-grid">
+    <Etapa
+      titulo={<>Conte a <span className="k-hl">história</span> dele</>}
+      lead="Nada aqui é obrigatório, mas ajuda muito a interpretar na mesa."
+    >
+      <Bloco titulo="Quem é o herói" nota="Tudo opcional. Dá para editar depois, na ficha.">
+        <div className="k-grid" style={{ "--k-min": "280px" } as CSSProperties}>
           {FIELDS.map((f) => (
-            <div key={f.key} className="tds-field">
-              <label className="tds-label" htmlFor={`tds-${f.key}`}>{f.label}</label>
-              <textarea
-                id={`tds-${f.key}`}
-                className="ui-input tds-textarea"
+            <Field key={f.key} label={f.label} htmlFor={`tf-desc-${f.key}`}>
+              <Textarea
+                id={`tf-desc-${f.key}`}
+                rows={4}
                 value={desc[f.key] ?? ""}
                 onChange={(e) => onChange({ desc: { [f.key]: e.target.value } })}
                 placeholder={f.placeholder}
-                rows={4}
               />
-            </div>
+            </Field>
           ))}
         </div>
-      </CodexSection>
-    </div>
+      </Bloco>
+    </Etapa>
   );
 }

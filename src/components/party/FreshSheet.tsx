@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import Carregando from "@/components/ui/Carregando";
+import { Skeleton } from "@/components/kit";
 
 /** Versões da ficha que esta aba já abriu. */
 const opened = new Set<string>();
@@ -24,8 +24,8 @@ export function FreshSheet({ version, children }: { version: string; children: R
 
   if (!waiting) return children;
   return (
-    <main id="conteudo" style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <Carregando />
+    <main id="conteudo" style={{ minHeight: "60vh", display: "grid", placeItems: "center", padding: "var(--sp-6)" }}>
+      <Skeleton h={220} w="min(560px, 100%)" />
     </main>
   );
 }

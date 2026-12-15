@@ -1,60 +1,77 @@
-/* Compartilhar a ficha com o mestre. */
-.share { width: min(520px, 100%); max-height: 100%; overflow-y: auto; padding: var(--sp-6); outline: none; background: var(--surface); border: 1px solid var(--border-hover); border-radius: var(--r-xl); box-shadow: var(--elev-2); }
-.share__title { font-family: var(--font-title), serif; font-size: var(--fs-22); font-weight: 700; line-height: var(--lh-title); color: var(--text); }
-.share__text { margin-top: var(--sp-2); font-size: var(--fs-14); line-height: var(--lh-body); color: var(--text-muted); }
-.share__label { display: block; margin-bottom: var(--sp-2); font-size: var(--fs-13); font-weight: 600; color: var(--text); }
+/* Fichas de jogadores na Mesa, compartilhamento e iniciativa. Prefixo pt-. */
 
-.share__roles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); margin: var(--sp-6) 0; padding: 0; border: 0; }
-.share__role { position: relative; display: flex; flex-direction: column; gap: var(--sp-1); padding: var(--sp-4); cursor: pointer; background: var(--surface-2); border: 1px solid var(--border-hover); border-radius: var(--r-md); transition: border-color var(--dur-fast), background var(--dur-fast); }
-.share__role input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: inherit; }
-.share__role svg { color: var(--text-muted); }
-.share__role b { margin-top: var(--sp-1); font-size: var(--fs-16); color: var(--text); }
-.share__role span { font-size: var(--fs-13); line-height: 1.45; color: var(--text-muted); }
-.share__role:hover { border-color: var(--border-accent); }
-.share__role:has(:checked) { background: var(--accent-dim); border-color: var(--accent); }
-.share__role:has(:checked) svg { color: var(--accent-light); }
-.share__role:has(:focus-visible) { outline: 2px solid var(--accent-light); outline-offset: 2px; }
+/* Cartão de personagem na Mesa */
+.pt-card { display: flex; flex-direction: column; gap: var(--sp-4); overflow-wrap: anywhere; }
+.pt-card__head { display: flex; align-items: flex-start; gap: var(--sp-3); flex-wrap: wrap; }
+.pt-card__who { flex: 1 1 200px; min-width: 0; }
+.pt-card__name { font-family: var(--font-title), sans-serif; font-size: var(--fs-16); font-weight: 700; line-height: 1.25; color: var(--text); }
+.pt-card__acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.pt-vitals { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: var(--sp-3); }
+.pt-conds { display: flex; flex-wrap: wrap; gap: 6px; }
+.pt-detail { display: flex; flex-direction: column; gap: var(--sp-5); padding-top: var(--sp-4); border-top: 1px solid var(--border); }
+.pt-detail[hidden] { display: none; }
+.pt-detail h4 { margin-bottom: var(--sp-2); }
+.pt-attrs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(88px, 100%), 1fr)); gap: var(--sp-2); }
+.pt-attr { padding: var(--sp-2); text-align: center; background: rgba(8, 5, 23, 0.45); border: 1px solid var(--border); border-radius: var(--r-md); }
+.pt-attr span { display: block; font-size: var(--fs-12); color: var(--text-muted); }
+.pt-attr b { display: block; font-family: var(--font-title), sans-serif; font-size: var(--fs-18); color: var(--text); }
+.pt-attr small { font-size: var(--fs-12); color: var(--accent-light); }
+.pt-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap: var(--sp-2) var(--sp-5); margin: 0; }
+.pt-stats div { display: flex; justify-content: space-between; gap: var(--sp-2); font-size: var(--fs-14); }
+.pt-stats dt { color: var(--text-muted); }
+.pt-stats dd { margin: 0; font-weight: 700; color: var(--text); }
+.pt-tags { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; }
+.pt-lines { display: flex; flex-direction: column; gap: 4px; list-style: none; }
+.pt-lines li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px var(--sp-3); padding: 6px var(--sp-3); font-size: var(--fs-14); color: var(--text); background: rgba(8, 5, 23, 0.4); border: 1px solid var(--border); border-radius: var(--r-sm); }
+.pt-lines span { font-size: var(--fs-13); color: var(--text-muted); }
+.pt-notes { font-size: var(--fs-14); line-height: 1.7; white-space: pre-wrap; color: var(--text-muted); }
 
-.share__link { display: flex; gap: var(--sp-2); }
-.share__link .ui-input { flex: 1; min-width: 0; font-family: ui-monospace, monospace; font-size: var(--fs-13); }
-.share__link .ui-btn { min-height: 44px; }
-.share__actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-3); }
+/* Compartilhar a ficha */
+.pt-share { display: flex; flex-direction: column; gap: var(--sp-4); }
+.pt-roles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); padding: 0; border: 0; }
+.pt-roles legend { margin-bottom: var(--sp-2); font-size: var(--fs-13); font-weight: 700; color: var(--text); }
+.pt-role { position: relative; display: flex; flex-direction: column; gap: 4px; padding: var(--sp-4); cursor: pointer; background: var(--glass); border: 1px solid var(--border-hover); border-radius: var(--r-md); transition: border-color var(--dur-fast), background var(--dur-fast); }
+.pt-role input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: inherit; }
+.pt-role svg { width: 20px; height: 20px; color: var(--text-muted); }
+.pt-role b { font-size: var(--fs-16); color: var(--text); }
+.pt-role span { font-size: var(--fs-13); line-height: 1.45; color: var(--text-muted); }
+.pt-role:hover { border-color: var(--border-accent); }
+.pt-role:has(:checked) { background: var(--accent-dim); border-color: var(--accent); }
+.pt-role:has(:checked) svg { color: var(--accent-light); }
+.pt-role:has(:focus-visible) { outline: 2px solid var(--accent-light); outline-offset: 2px; }
+.pt-link { display: flex; gap: var(--sp-2); }
+.pt-link .k-input { flex: 1; min-width: 0; font-family: ui-monospace, monospace; font-size: var(--fs-13); }
+.pt-people { display: flex; flex-direction: column; gap: var(--sp-3); padding-top: var(--sp-4); list-style: none; border-top: 1px solid var(--border); }
+.pt-people li { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+.pt-people__who { flex: 1 1 140px; min-width: 0; font-size: var(--fs-14); color: var(--text); overflow-wrap: anywhere; }
+.pt-people__who small { display: block; font-size: var(--fs-13); color: var(--text-muted); }
+.pt-people .k-input { width: 150px; flex-shrink: 0; }
 
-.share__people { margin-top: var(--sp-6); padding-top: var(--sp-6); border-top: 1px solid var(--border); }
-.share__people ul { display: flex; flex-direction: column; gap: var(--sp-3); list-style: none; }
-.share__people li { display: flex; align-items: center; gap: var(--sp-2); }
-.share__who { flex: 1; min-width: 0; font-size: var(--fs-14); overflow-wrap: anywhere; color: var(--text); }
-.share__who small { display: block; font-size: var(--fs-13); color: var(--text-muted); }
-.share__people .ui-input { width: 150px; flex-shrink: 0; }
+/* Aviso de que o outro lado mexeu na ficha aberta */
+.pt-notice { position: fixed; left: 50%; bottom: var(--sp-6); z-index: 190; transform: translateX(-50%); display: flex; align-items: center; gap: var(--sp-4); width: max-content; max-width: calc(100vw - 32px); padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4); font-size: var(--fs-14); color: var(--text); background: var(--glass-strong); border: 1px solid var(--border-accent); border-radius: var(--r-lg); backdrop-filter: blur(16px); box-shadow: 0 20px 50px -20px var(--accent-glow); }
 
-@media (max-width: 480px) {
-  .share { padding: var(--sp-4); }
-  .share__roles { grid-template-columns: 1fr; }
-  .share__people li { flex-wrap: wrap; }
-  .share__who { flex-basis: 100%; }
-  .share__people .ui-input { flex: 1; width: auto; }
-}
+/* Pílula que leva a ficha à iniciativa: fechada é um círculo, aberta é uma pílula */
+.pt-init { display: flex; flex-wrap: wrap; align-items: center; max-width: 100%; color: var(--text); background: color-mix(in srgb, var(--pt-init, var(--accent)) 22%, rgba(8, 5, 23, 0.6)); border: 1px solid var(--pt-init, var(--accent)); border-radius: 22px; }
+.pt-init__btn { display: flex; align-items: center; min-width: 40px; min-height: 40px; padding: 0; font: inherit; font-size: var(--fs-13); font-weight: 700; color: inherit; cursor: pointer; background: none; border: 0; border-radius: 20px; }
+.pt-init__btn:focus-visible { outline: 2px solid var(--accent-light); outline-offset: 2px; }
+.pt-init__ball { display: grid; place-items: center; width: 40px; height: 40px; font-family: var(--font-title), sans-serif; font-size: var(--fs-14); font-weight: 700; }
+.pt-init__ball svg { width: 18px; height: 18px; }
+.pt-init__text { overflow: hidden; white-space: nowrap; animation: pt-grow 0.25s var(--ease-out); }
+.pt-init[data-step="closed"]:hover { background: color-mix(in srgb, var(--pt-init, var(--accent)) 42%, rgba(8, 5, 23, 0.6)); }
+.pt-init[data-step="value"] .pt-init__btn { padding: 0 var(--sp-2) 0 var(--sp-3); }
+.pt-init__value { appearance: textfield; width: 72px; height: 32px; margin-left: 6px; padding: 0 var(--sp-2); font-size: 16px; text-align: center; color: var(--text); background: rgba(8, 5, 23, 0.7); border: 1px solid var(--border-hover); border-radius: 16px; }
+.pt-init__value::-webkit-inner-spin-button { appearance: none; }
+.pt-init__close { display: grid; place-items: center; width: 40px; height: 40px; color: var(--text-muted); cursor: pointer; background: none; border: 0; border-radius: 50%; }
+.pt-init__close:hover { color: var(--text); }
+.pt-init__close svg { width: 16px; height: 16px; }
+.pt-init__error { flex-basis: 100%; padding: 0 var(--sp-3) var(--sp-2); font-size: var(--fs-13); color: #fca5a5; }
+@keyframes pt-grow { from { max-width: 0; opacity: 0; } to { max-width: 200px; opacity: 1; } }
 
-/* Aviso de que o outro lado mudou a ficha aberta. */
-.sheet-notice { position: fixed; left: 50%; bottom: var(--sp-6); z-index: 190; transform: translateX(-50%); display: flex; align-items: center; gap: var(--sp-4); width: max-content; max-width: calc(100vw - 32px); padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4); font-size: var(--fs-14); color: var(--text); background: var(--surface-3); border: 1px solid var(--border-accent); border-radius: var(--r-lg); box-shadow: var(--elev-2); }
+/* Valor de iniciativa editável direto na lista */
+.pt-initval { appearance: textfield; width: 44px; height: 28px; padding: 0; font: inherit; font-size: 16px; text-align: center; color: inherit; cursor: pointer; background: transparent; border: 1px solid transparent; text-decoration: underline dotted; text-underline-offset: 3px; border-radius: var(--r-sm); }
+.pt-initval::-webkit-inner-spin-button { appearance: none; }
+.pt-initval:hover { border-color: currentColor; }
+.pt-initval:focus { cursor: text; color: var(--text); background: rgba(8, 5, 23, 0.7); border: 1px solid currentColor; }
 
-/* Bolinha que põe a ficha na iniciativa: fechada é um círculo, aberta é uma pílula. */
-.to-init { display: flex; flex-wrap: wrap; align-items: center; max-width: 100%; color: var(--text); background: color-mix(in srgb, var(--to-init) 24%, var(--surface-2)); border: 1px solid var(--to-init); border-radius: 22px; }
-.to-init__btn { display: flex; align-items: center; min-width: 40px; min-height: 40px; padding: 0; font-size: var(--fs-13); font-weight: 600; color: inherit; cursor: pointer; background: none; border: 0; border-radius: 20px; }
-.to-init__ball { display: grid; place-items: center; width: 40px; height: 40px; font-size: var(--fs-14); font-weight: 700; }
-.to-init__text { overflow: hidden; white-space: nowrap; animation: to-init-grow 0.25s ease-out; }
-.to-init[data-step="closed"]:hover { background: color-mix(in srgb, var(--to-init) 45%, var(--surface-2)); }
-.to-init[data-step="value"] .to-init__btn { padding: 0 var(--sp-2) 0 var(--sp-3); }
-.to-init__value { appearance: textfield; width: 72px; height: 32px; margin-left: 6px; padding: 0 var(--sp-2); font-size: 16px; text-align: center; color: var(--text); background: var(--surface); border: 1px solid var(--border-hover); border-radius: 16px; }
-.to-init__value::-webkit-inner-spin-button { appearance: none; }
-.to-init__close { display: grid; place-items: center; width: 40px; height: 40px; color: var(--text-muted); cursor: pointer; background: none; border: 0; border-radius: 50%; }
-.to-init__close:hover { color: var(--text); }
-.to-init__error { flex-basis: 100%; padding: 0 var(--sp-3) var(--sp-2); font-size: var(--fs-13); color: #fca5a5; }
-@keyframes to-init-grow { from { max-width: 0; opacity: 0; } to { max-width: 180px; opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .to-init__text { animation: none; } }
-
-/* Valor da iniciativa, editável na própria lista. */
-.init-value { appearance: textfield; width: 42px; height: 24px; padding: 0; font: inherit; font-size: 16px; text-align: center; color: inherit; cursor: pointer; background: transparent; border: 1px solid transparent; text-decoration: underline dotted; text-underline-offset: 3px; border-radius: var(--r-sm); }
-.init-value::-webkit-inner-spin-button { appearance: none; }
-.init-value:hover { border-color: currentColor; }
-.init-value:focus { cursor: text; color: var(--text); background: var(--surface); border: 1px solid currentColor; }
+@media (max-width: 480px) { .pt-roles { grid-template-columns: 1fr; } .pt-people .k-input { flex: 1; width: auto; } }
+@media (prefers-reduced-motion: reduce) { .pt-init__text { animation: none; } }

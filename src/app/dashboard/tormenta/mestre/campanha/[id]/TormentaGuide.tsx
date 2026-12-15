@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { BookMarked } from "lucide-react";
+import { Chip, Note } from "@/components/kit";
+import { Fold, ToolHead } from "../../mesa-ui";
 import { CATEGORY_COLOR, CONDITIONS, CONDITION_BY_ID, type Alvo, type ConditionCategory, type Restricao } from "@/lib/tormenta/conditions";
 import { EXEMPLOS_ACUMULO, REGRA_ACUMULO, resolveCondicoes } from "@/lib/tormenta/effects";
 
-const ACCENT_LIGHT = "var(--accent-light)";
-const ACCENT_BORD = "var(--border-accent)";
 
 interface Row { term: string; text: string; }
 interface Block { heading?: string; intro?: string; rows: Row[]; }
@@ -163,9 +164,6 @@ const CADEIAS: string[][] = CONDITIONS.filter((c) => c.repetida && !DESTINOS.has
   return cadeia;
 });
 
-const cartinha: React.CSSProperties = { padding: "12px 14px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)", minWidth: 0, overflowWrap: "anywhere" };
-const subtitulo: React.CSSProperties = { fontSize: "0.72rem", fontWeight: 700, color: ACCENT_LIGHT, textTransform: "uppercase", letterSpacing: "0.06em", margin: "0 0 8px" };
-
 function Resultado({ ids }: { ids: string[] }) {
   const r = resolveCondicoes(ids);
   const mods = (Object.entries(r.modificadores) as [Alvo, number][]).filter(([a, v]) => a !== "deslocamento" && v !== 0);
@@ -173,19 +171,17 @@ function Resultado({ ids }: { ids: string[] }) {
   const desloc = [d.fator !== 1 && `×${virgula(d.fator)}`, d.maximo !== null && `máx. ${virgula(d.maximo)} m`, d.ajuste !== 0 && `${sinal(d.ajuste)} m`].filter(Boolean).join(", ");
   const vazio = mods.length === 0 && !desloc && r.restricoes.length === 0;
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: "0.8rem", color: "var(--text-muted)", lineHeight: 1.5 }}>
-      <span><strong style={{ color: "var(--text)" }}>Em vigor:</strong> {r.ativas.length ? r.ativas.map(nomeCond).join(", ") : "nenhuma"}</span>
+    <div className="k-stack" >
+      <span className="k-text"><b>Em vigor:</b> {r.ativas.length ? r.ativas.map(nomeCond).join(", ") : "nenhuma"}</span>
       {mods.length > 0 && (
-        <span style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-          {mods.map(([a, v]) => (
-            <span key={a} style={{ padding: "2px 8px", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-xs)", color: "var(--text)", fontWeight: 700 }}>{ALVO_LABEL[a]} {sinal(v)}</span>
-          ))}
+        <span className="k-row">
+          {mods.map(([a, v]) => <span key={a} className="mz-cond">{ALVO_LABEL[a]} {sinal(v)}</span>)}
         </span>
       )}
-      {desloc && <span><strong style={{ color: "var(--text)" }}>Deslocamento:</strong> {desloc}</span>}
-      {r.restricoes.length > 0 && <span><strong style={{ color: "var(--text)" }}>Restrições:</strong> {r.restricoes.map((x) => RESTRICAO_LABEL[x]).join("; ")}</span>}
-      {vazio && <span>Sem modificadores numéricos.</span>}
-      {r.avisos.map((a, i) => <span key={i} style={{ color: ACCENT_LIGHT }}>{a}</span>)}
+      {desloc && <span className="k-text"><b>Deslocamento:</b> {desloc}</span>}
+      {r.restricoes.length > 0 && <span className="k-text"><b>Restrições:</b> {r.restricoes.map((x) => RESTRICAO_LABEL[x]).join("; ")}</span>}
+      {vazio && <span className="k-text">Sem modificadores numéricos.</span>}
+      {r.avisos.map((a, i) => <span key={i} className="k-text mz-bad">{a}</span>)}
     </div>
   );
 }
@@ -195,53 +191,35 @@ function SecaoAcumulo() {
   const alternar = (id: string) => setMarcadas((m) => (m.includes(id) ? m.filter((x) => x !== id) : [...m, id]));
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <p style={{ margin: 0, padding: "12px 14px", background: "var(--accent-dim)", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-lg)", fontSize: "0.84rem", lineHeight: 1.6, color: "var(--text)" }}>
-        {REGRA_ACUMULO}
-      </p>
+    <div className="k-stack">
+      <Note>{REGRA_ACUMULO}</Note>
 
-      <div>
-        <p style={subtitulo}>Exemplos (calculados ao vivo)</p>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(240px, 100%), 1fr))", gap: 10 }}>
+      <div className="k-stack">
+        <h3 className="k-eyebrow">Exemplos calculados ao vivo</h3>
+        <div className="k-grid mz-gens">
           {EXEMPLOS_ACUMULO.map((e) => (
-            <div key={e.titulo} style={cartinha}>
-              <p style={{ margin: "0 0 6px", fontWeight: 700, fontSize: "0.84rem", color: "var(--text)" }}>{e.titulo}</p>
+            <div key={e.titulo} className="mz-block">
+              <p className="mz-block__name">{e.titulo}</p>
               <Resultado ids={e.ids} />
-              <p style={{ margin: "6px 0 0", fontSize: "0.74rem", color: "var(--text-subtle)" }}>Livro: {e.resultado}</p>
+              <p className="k-small">Livro: {e.resultado}</p>
             </div>
           ))}
         </div>
       </div>
 
-      <div>
-        <p style={subtitulo}>Escalonamento: repetir agrava</p>
-        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          {CADEIAS.map((c) => (
-            <div key={c[0]} style={{ ...cartinha, padding: "8px 12px", fontSize: "0.82rem", color: "var(--text)" }}>
-              {c.map(nomeCond).join(" → ")}
-            </div>
-          ))}
-        </div>
+      <div className="k-stack">
+        <h3 className="k-eyebrow">Repetir agrava</h3>
+        {CADEIAS.map((c) => <div key={c[0]} className="mz-block k-text">{c.map(nomeCond).join(" → ")}</div>)}
       </div>
 
-      <div style={cartinha}>
-        <p style={subtitulo}>Calculadora de condições</p>
-        <p style={{ margin: "0 0 10px", fontSize: "0.78rem", color: "var(--text-muted)" }}>Marque as condições que o alvo tem e veja o efeito combinado.</p>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 12 }}>
-          {CONDITIONS.map((c) => {
-            const on = marcadas.includes(c.id);
-            return (
-              <button key={c.id} type="button" aria-pressed={on} title={c.desc} onClick={() => alternar(c.id)}
-                style={{ padding: "4px 10px", borderRadius: "var(--radius-xs)", fontSize: "0.74rem", fontWeight: 700, cursor: "pointer", background: on ? "color-mix(in srgb, var(--accent) 25%, transparent)" : "var(--surface)", border: `1px solid ${on ? ACCENT_LIGHT : "var(--border)"}`, color: on ? "var(--text)" : "var(--text-muted)" }}>
-                {c.name}
-              </button>
-            );
-          })}
+      <div className="mz-block k-stack">
+        <h3 className="k-eyebrow">Calculadora de condições</h3>
+        <p className="k-text">Marque as condições que o alvo tem e veja o efeito combinado.</p>
+        <div className="k-row">
+          {CONDITIONS.map((c) => <Chip key={c.id} on={marcadas.includes(c.id)} title={c.desc} onClick={() => alternar(c.id)}>{c.name}</Chip>)}
         </div>
         <Resultado ids={marcadas} />
-        {marcadas.length > 0 && (
-          <button type="button" onClick={() => setMarcadas([])} style={{ marginTop: 10, padding: "5px 12px", background: "transparent", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text-muted)", fontSize: "0.76rem", cursor: "pointer" }}>Limpar</button>
-        )}
+        {marcadas.length > 0 && <div className="k-row"><button type="button" className="k-btn k-btn--ghost k-btn--sm" onClick={() => setMarcadas([])}>Limpar seleção</button></div>}
       </div>
     </div>
   );
@@ -250,24 +228,21 @@ function SecaoAcumulo() {
 function SecaoCondicoes() {
   const categorias = (Object.keys(CATEGORIA_LABEL) as ConditionCategory[]).filter((k) => CONDITIONS.some((c) => c.category === k));
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+    <div className="k-stack">
       {categorias.map((k) => (
-        <div key={k}>
-          <p style={{ ...subtitulo, display: "flex", alignItems: "center", gap: 8 }}>
-            <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: "50%", background: CATEGORY_COLOR[k], flexShrink: 0 }} />
+        <div key={k} className="k-stack">
+          <h3 className="k-eyebrow">
+            <span aria-hidden className="mz-dot" style={{ "--c": CATEGORY_COLOR[k] } as React.CSSProperties} />
             {CATEGORIA_LABEL[k]}
-          </p>
-          <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
+          </h3>
+          <dl className="mz-kv">
             {CONDITIONS.filter((c) => c.category === k).map((c) => (
-              <div key={c.id} style={{ display: "flex", flexWrap: "wrap", gap: "2px 10px", fontSize: "0.82rem", lineHeight: 1.5 }}>
-                <span style={{ fontWeight: 700, color: "var(--text)", minWidth: 120 }}>{c.name}</span>
-                <span style={{ color: "var(--text-muted)", flex: "1 1 220px", minWidth: 0 }}>
-                  {c.desc}
-                  {c.impoe && <em style={{ color: "var(--text-subtle)" }}> Impõe: {c.impoe.map(nomeCond).join(", ")}.</em>}
-                </span>
+              <div key={c.id} className="mz-kv__row">
+                <dt>{c.name}</dt>
+                <dd>{c.desc}{c.impoe && <em> Impõe: {c.impoe.map(nomeCond).join(", ")}.</em>}</dd>
               </div>
             ))}
-          </div>
+          </dl>
         </div>
       ))}
     </div>
@@ -277,61 +252,45 @@ function SecaoCondicoes() {
 export function TormentaGuide() {
   const [open, setOpen] = useState<string | null>("acumulo");
 
-  const card: React.CSSProperties = { background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", overflow: "hidden" };
+  function goTo(id: string) {
+    setOpen(id);
+    requestAnimationFrame(() => document.getElementById(`regra-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <h2 style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>
-        Lembretes de Regras do Mestre
-      </h2>
-      <p style={{ fontSize: "0.8rem", color: "var(--text-subtle)", marginTop: -6 }}>
-        Referência rápida de Tormenta 20 (Jogo do Ano) — acúmulo de efeitos, resistência, magia, perícias, combate e condições. Consulte o livro para o texto completo.
-      </p>
+    <div className="mz-tool">
+      <ToolHead icon={<BookMarked />} title="Manual da Mesa" lead="Lembretes de Tormenta 20 (Jogo do Ano) para decidir rápido: acúmulo de efeitos, resistência, magia, perícias, combate e condições. Para o texto completo, consulte o livro." />
 
-      {SECTIONS.map((s) => {
-        const active = open === s.id;
-        return (
-          <div key={s.id} style={card}>
-            <button
-              onClick={() => setOpen(active ? null : s.id)}
-              aria-expanded={active}
-              style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 20px", background: "transparent", border: "none", cursor: "pointer", textAlign: "left" }}
-            >
-              <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <span style={{ fontSize: "1rem" }}>{s.icon}</span>
-                <span>
-                  <span style={{ display: "block", fontWeight: 700, fontSize: "0.9rem", color: "var(--text)" }}>{s.title}</span>
-                  {s.note && <span style={{ display: "block", fontSize: "0.74rem", color: "var(--text-subtle)" }}>{s.note}</span>}
-                </span>
-              </span>
-              <span style={{ color: "var(--text-subtle)", fontSize: "0.82rem", transform: active ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.22s" }}>▾</span>
-            </button>
+      <nav aria-label="Seções do guia" className="k-row">
+        {SECTIONS.map((s) => <Chip key={s.id} on={open === s.id} onClick={() => goTo(s.id)}>{s.title}</Chip>)}
+      </nav>
 
-            {active && (
-              <div style={{ padding: "0 20px 18px", display: "flex", flexDirection: "column", gap: 16 }}>
+      <div className="mz-folds">
+        {SECTIONS.map((s) => (
+          <section key={s.id} id={`regra-${s.id}`} className="mz-anchor">
+            <Fold open={open === s.id} onToggle={() => setOpen(open === s.id ? null : s.id)} title={s.title} sub={s.note}>
+              <div className="k-stack">
                 {s.custom === "acumulo" && <SecaoAcumulo />}
                 {s.custom === "condicoes" && <SecaoCondicoes />}
                 {s.blocks.map((b, bi) => (
-                  <div key={bi}>
-                    {b.heading && (
-                      <p style={{ fontSize: "0.72rem", fontWeight: 700, color: ACCENT_LIGHT, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 8, paddingTop: 4, borderTop: `1px solid ${ACCENT_BORD}` }}>{b.heading}</p>
-                    )}
-                    {b.intro && <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginBottom: 10, fontStyle: "italic" }}>{b.intro}</p>}
-                    <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
+                  <div key={bi} className="k-stack">
+                    {b.heading && <h3 className="k-eyebrow">{b.heading}</h3>}
+                    {b.intro && <p className="k-text mz-intro">{b.intro}</p>}
+                    <dl className="mz-kv">
                       {b.rows.map((r, ri) => (
-                        <div key={ri} style={{ display: "flex", flexWrap: "wrap", gap: "2px 10px", alignItems: "baseline", fontSize: "0.82rem", lineHeight: 1.5 }}>
-                          <span style={{ fontWeight: 700, color: "var(--text)", minWidth: 156, flexShrink: 0 }}>{r.term}</span>
-                          <span style={{ color: "var(--text-muted)", flex: "1 1 220px", minWidth: 0 }}>{r.text}</span>
+                        <div key={ri} className="mz-kv__row">
+                          <dt>{r.term}</dt>
+                          <dd>{r.text}</dd>
                         </div>
                       ))}
-                    </div>
+                    </dl>
                   </div>
                 ))}
               </div>
-            )}
-          </div>
-        );
-      })}
+            </Fold>
+          </section>
+        ))}
+      </div>
     </div>
   );
 }

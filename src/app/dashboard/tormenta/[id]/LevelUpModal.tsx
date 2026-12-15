@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ATTR_KEYS, ATTR_ABBR, ATTR_LABEL, type AttrKey, type TormentaAttrs } from "@/lib/tormenta/data";
 import { CLASS_BY_ID } from "@/lib/tormenta/classes";
@@ -10,9 +10,9 @@ import {
   nextAttributeIncreaseAmount, type ChosenPower,
 } from "@/lib/tormenta/leveling";
 import { parseJsonField } from "@/lib/characterTransfer";
-import {
-  LevelUpDone, LevelUpShell, LvAttr, LvChip, LvFeature, LvOption, LvSection, type LevelGain,
-} from "@/components/levelup/LevelUpShell";
+import { Badge, Button, Chip, Dialog, Note, Orb, Pick, Stat } from "@/components/kit";
+import "./ficha.css";
+import "../new/forja.css";
 import { getAvailablePowers, getFeaturesAtLevel, type PowerCategory } from "@/lib/tormenta/powers/registry";
 import { computeTormentaDefense } from "@/lib/tormenta/items";
 import { maxSpellCircle } from "@/lib/tormenta/spells";
@@ -115,155 +115,169 @@ export function LevelUpModal({ character, onClose }: { character: AnyChar; onClo
       });
       if (!res.ok) {
         const j = await res.json().catch(() => ({}));
-        throw new Error(j.error ?? "Erro ao salvar.");
+        throw new Error(j.error ?? "Não foi possível evoluir. Tente de novo.");
       }
       setDone(true);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Erro ao salvar.");
+      setError(e instanceof Error ? e.message : "Não foi possível evoluir. Tente de novo.");
       setSaving(false);
     }
   }
 
   const delta = (n: number) => (n === 0 ? undefined : `${n > 0 ? "+" : "−"}${Math.abs(n)}`);
-  const gains: LevelGain[] = [
-    { label: "Pontos de Vida", value: newPvMax, delta: delta(dPv), tone: "hp" },
-    { label: "Pontos de Mana", value: newPmMax, delta: delta(dPm), tone: "energy" },
+  const gains = [
+    { label: "PV", value: newPvMax, delta: delta(dPv) },
+    { label: "PM", value: newPmMax, delta: delta(dPm) },
     { label: "Defesa", value: newDefense, delta: delta(dDefense) },
   ];
+  const gainsRow = (
+    <div className="tfi-lv-gains">
+      {gains.map((g) => <Stat key={g.label} label={g.label} value={g.value} sub={g.delta} accent={!!g.delta} />)}
+    </div>
+  );
   const automatic = (
     <>
-      {plan.circleUnlocked && <LvFeature name={`${plan.circleUnlocked}º círculo`}>Você já pode aprender e lançar magias deste círculo.</LvFeature>}
-      {fixedFeatures.map((f) => <LvFeature key={f.name} name={f.name}>{f.description}</LvFeature>)}
+      {plan.circleUnlocked && <Feature name={`${plan.circleUnlocked}º círculo`}>Você já pode aprender e lançar magias deste círculo.</Feature>}
+      {fixedFeatures.map((f) => <Feature key={f.name} name={f.name}>{f.description}</Feature>)}
     </>
   );
   const hasAutomatic = !!plan.circleUnlocked || fixedFeatures.length > 0;
 
   if (done && chosenPower) {
+    const fechar = () => { onClose(); router.refresh(); };
     return (
-      <LevelUpDone
-        system="tormenta"
-        kicker="Nível alcançado"
-        value={String(plan.toLevel)}
-        title={`${cls.name} de ${plan.toLevel}º nível`}
-        gains={gains}
-        onClose={() => { onClose(); router.refresh(); }}
+      <Dialog
+        open
+        onClose={fechar}
+        title={`${cls.name} chegou ao nível ${plan.toLevel}`}
+        size="lg"
+        footer={<Button variant="primary" onClick={fechar}>Voltar à ficha</Button>}
       >
-        <ul className="lv-feats">
-          <LvFeature name={chosenPower.name}>
-            {isAttrIncrease && attrKey ? `${ATTR_LABEL[attrKey]} ${currentAttrs[attrKey]} → ${newAttrs[attrKey]}` : chosenPower.description}
-          </LvFeature>
-          {spellPicks.length > 0 && (
-            <LvFeature name="Magias aprendidas">{eligibleSpells.filter((sp) => spellPicks.includes(sp.id)).map((sp) => sp.name).join(", ")}</LvFeature>
-          )}
-          {automatic}
-        </ul>
-      </LevelUpDone>
+        <div className="k-stack">
+          {gainsRow}
+          <ul className="tfi-lv-feats">
+            <Feature name={chosenPower.name}>
+              {isAttrIncrease && attrKey ? `${ATTR_LABEL[attrKey]} ${currentAttrs[attrKey]} → ${newAttrs[attrKey]}` : chosenPower.description}
+            </Feature>
+            {spellPicks.length > 0 && (
+              <Feature name="Magias aprendidas">{eligibleSpells.filter((sp) => spellPicks.includes(sp.id)).map((sp) => sp.name).join(", ")}</Feature>
+            )}
+            {automatic}
+          </ul>
+        </div>
+      </Dialog>
     );
   }
 
   return (
-    <LevelUpShell
-      system="tormenta"
-      kicker={`Subir de nível · ${cls.name}`}
-      from={`Nível ${plan.fromLevel}`}
-      to={String(plan.toLevel)}
-      gains={gains}
-      pending={pending}
-      confirmLabel={`Subir para o nível ${plan.toLevel}`}
-      canConfirm={canConfirm}
-      saving={saving}
-      error={error}
-      onConfirm={confirm}
+    <Dialog
+      open
       onClose={onClose}
+      size="lg"
+      title={`Evoluir ${cls.name}: nível ${plan.fromLevel} → ${plan.toLevel}`}
+      footer={
+        <>
+          <span className="tfi-hint">{pending ? <>Falta: {pending}.</> : "Tudo escolhido."}</span>
+          <Button variant="ghost" onClick={onClose} disabled={saving}>Cancelar</Button>
+          <Button variant="brand" onClick={confirm} disabled={!canConfirm}>{saving ? "Evoluindo…" : `Evoluir para o nível ${plan.toLevel}`}</Button>
+        </>
+      }
     >
-      {hasAutomatic && (
-        <LvSection title="Você já ganha">
-          <ul className="lv-feats">{automatic}</ul>
-        </LvSection>
-      )}
+      <div className="k-stack">
+        <Section titulo="Como a ficha fica">{gainsRow}</Section>
+        {error && <Note tone="bad">{error}</Note>}
 
-      <LvSection
-        title="Escolha um poder"
-        hint="Da sua classe ou um poder geral: combate, destino, magia, Tormenta ou concedido."
-        count={[chosenPower ? 1 : 0, 1]}
-        picked={chosenPower?.name}
-      >
-        <div className="lv-chips">
-          {categories.map((c) => (
-            <LvChip key={c} on={category === c} onClick={() => setCategory(c)}>{CATEGORY_LABEL[c]}</LvChip>
-          ))}
-        </div>
-        {visiblePowers.length === 0 ? <p className="lv-note">Nenhum poder nesta categoria.</p> : (
-          <div className="lv-grid lv-grid--scroll">
-            {visiblePowers.map((p) => {
-              const unmet = unmetOf(p);
-              return (
-                <LvOption
-                  key={p.id}
-                  on={powerId === p.id}
-                  disabled={unmet.length > 0}
-                  onClick={() => { setPowerId(p.id); if (p.special !== "attribute-increase") setAttrKey(null); }}
-                  name={p.name}
-                  note={p.prerequisite !== "—" ? `Pré-requisito: ${p.prerequisite}` : undefined}
-                  locked={unmet.length > 0 ? `Falta: ${unmet.join(", ")}` : undefined}
-                >
-                  {p.description}
-                </LvOption>
-              );
-            })}
+        {hasAutomatic && <Section titulo="Você já ganha"><ul className="tfi-lv-feats">{automatic}</ul></Section>}
+
+        <Section titulo="Escolha um poder" dica="Da sua classe ou geral: combate, destino, magia, Tormenta ou concedido." badge={chosenPower ? "1/1" : "0/1"} ok={!!chosenPower}>
+          <div className="tfi-lv-cats">
+            {categories.map((c) => <Chip key={c} on={category === c} onClick={() => setCategory(c)}>{CATEGORY_LABEL[c]}</Chip>)}
           </div>
+          {visiblePowers.length === 0 ? <p className="k-text">Nenhum poder nesta categoria.</p> : (
+            <div className="tfi-lv-list">
+              {visiblePowers.map((p) => {
+                const unmet = unmetOf(p);
+                return (
+                  <Pick
+                    key={p.id}
+                    selected={powerId === p.id}
+                    disabled={unmet.length > 0}
+                    onClick={() => { setPowerId(p.id); if (p.special !== "attribute-increase") setAttrKey(null); }}
+                    className="tf-opt"
+                  >
+                    <span className="tf-opt__title">{p.name}</span>
+                    <span className="tf-opt__text">{p.description}</span>
+                    {p.prerequisite !== "—" && <span className="tf-opt__meta">Pré-requisito: {p.prerequisite}</span>}
+                    {unmet.length > 0 && <span className="tfi-lv-locked">Falta: {unmet.join(", ")}</span>}
+                  </Pick>
+                );
+              })}
+            </div>
+          )}
+        </Section>
+
+        {isAttrIncrease && (
+          <Section titulo="Atributo que sobe" dica={`Cada atributo sobe uma vez por patamar (este é o ${patamar}º).`} badge={attrKey ? "1/1" : "0/1"} ok={!!attrKey}>
+            <div className="tfi-lv-attrs">
+              {ATTR_KEYS.map((k) => {
+                const allowed = canIncreaseAttribute(existingPowers, k, plan.toLevel);
+                return (
+                  <Pick
+                    key={k}
+                    selected={attrKey === k}
+                    disabled={!allowed}
+                    onClick={() => setAttrKey(k)}
+                    title={allowed ? undefined : `${ATTR_LABEL[k]} já subiu neste patamar`}
+                    style={{ alignItems: "center", textAlign: "center" }}
+                  >
+                    <Orb label={ATTR_ABBR[k]} value={currentAttrs[k]} mod={`→ ${currentAttrs[k] + nextAttributeIncreaseAmount(existingPowers, k)}`} />
+                  </Pick>
+                );
+              })}
+            </div>
+          </Section>
         )}
-      </LvSection>
 
-      {isAttrIncrease && (
-        <LvSection title="Atributo que sobe" hint={`Cada atributo sobe uma vez por patamar (este é o ${patamar}º).`} count={[attrKey ? 1 : 0, 1]}>
-          <div className="lv-attrs">
-            {ATTR_KEYS.map((k) => {
-              const allowed = canIncreaseAttribute(existingPowers, k, plan.toLevel);
-              return (
-                <LvAttr
-                  key={k}
-                  on={attrKey === k}
-                  disabled={!allowed}
-                  onClick={() => setAttrKey(k)}
-                  abbr={ATTR_ABBR[k]}
-                  name={ATTR_LABEL[k]}
-                  value={currentAttrs[k]}
-                  next={currentAttrs[k] + nextAttributeIncreaseAmount(existingPowers, k)}
-                  tooltip={allowed ? undefined : `${ATTR_LABEL[k]} já subiu neste patamar`}
-                />
-              );
-            })}
-          </div>
-        </LvSection>
-      )}
+        {plan.spellsGained > 0 && (
+          <Section titulo="Novas magias" dica={`Até o ${maxCircle}º círculo.`} badge={`${spellPicks.length}/${plan.spellsGained}`} ok={spellsOK}>
+            <div className="tfi-lv-list">
+              {eligibleSpells.map((sp) => {
+                const on = spellPicks.includes(sp.id);
+                return (
+                  <Pick
+                    key={sp.id}
+                    selected={on}
+                    disabled={!on && spellPicks.length >= plan.spellsGained}
+                    onClick={() => setSpellPicks(on ? spellPicks.filter((x) => x !== sp.id) : [...spellPicks, sp.id])}
+                    className="tf-opt"
+                  >
+                    <span className="tf-opt__title">{sp.name}</span>
+                    <span className="tf-opt__meta">{sp.circle}º · {sp.school}</span>
+                    <span className="tf-opt__text">{sp.description}</span>
+                  </Pick>
+                );
+              })}
+            </div>
+          </Section>
+        )}
+      </div>
+    </Dialog>
+  );
+}
 
-      {plan.spellsGained > 0 && (
-        <LvSection
-          title="Novas magias"
-          hint={`Até o ${maxCircle}º círculo.`}
-          count={[spellPicks.length, plan.spellsGained]}
-          picked={eligibleSpells.filter((sp) => spellPicks.includes(sp.id)).map((sp) => sp.name).join(", ") || undefined}
-        >
-          <div className="lv-grid lv-grid--scroll">
-            {eligibleSpells.map((sp) => {
-              const on = spellPicks.includes(sp.id);
-              return (
-                <LvOption
-                  key={sp.id}
-                  on={on}
-                  disabled={!on && spellPicks.length >= plan.spellsGained}
-                  onClick={() => setSpellPicks(on ? spellPicks.filter((x) => x !== sp.id) : [...spellPicks, sp.id])}
-                  name={sp.name}
-                  tag={`${sp.circle}º · ${sp.school}`}
-                >
-                  {sp.description}
-                </LvOption>
-              );
-            })}
-          </div>
-        </LvSection>
-      )}
-    </LevelUpShell>
+function Feature({ name, children }: { name: string; children: ReactNode }) {
+  return <li><b>{name}</b><span>{children}</span></li>;
+}
+
+function Section({ titulo, dica, badge, ok, children }: { titulo: string; dica?: string; badge?: string; ok?: boolean; children: ReactNode }) {
+  return (
+    <section className="k-stack">
+      <div className="k-row k-row--between">
+        <h3 className="k-h3">{titulo}</h3>
+        {badge && <Badge tone={ok ? "good" : "accent"}>{badge}</Badge>}
+      </div>
+      {dica && <p className="k-small">{dica}</p>}
+      {children}
+    </section>
   );
 }

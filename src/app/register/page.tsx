@@ -7,9 +7,7 @@ import { useRouter } from "next/navigation";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { authError } from "@/components/auth/errors";
 import { VerifyEmail } from "@/components/auth/VerifyEmail";
-import { Button } from "@/components/ui/Button";
-import { Icon } from "@/components/ui/Icon";
-import { TextField } from "@/components/ui/TextField";
+import { Button, Field, Input, Note } from "@/components/kit";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -35,7 +33,7 @@ export default function RegisterPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error ?? "Erro ao criar conta.");
+        setError(data.error ?? "Não foi possível criar a conta. Tente de novo em instantes.");
         return;
       }
 
@@ -62,43 +60,48 @@ export default function RegisterPage() {
 
   return (
     <AuthShell
-      title="Criar conta"
-      subtitle="Comece gratuitamente. Sem cartão de crédito."
-      footer={<>Já tem uma conta? <Link href="/login">Entrar</Link></>}
+      mode="register"
+      title="Monte sua conta de aventureiro"
+      subtitle="Grátis para começar e sem cartão. Leva menos de um minuto."
+      footer={<>Já tem conta? <Link href="/login">Entre por aqui</Link></>}
     >
-      <form onSubmit={handleSubmit} className="auth__form">
-        {error && (
-          <div role="alert" className="ui-alert"><Icon name="alert" size={16} />{error}</div>
-        )}
-        <TextField
-          label="Nome"
-          type="text"
-          placeholder="Seu nome"
-          value={form.name}
-          onChange={set("name")}
-          autoComplete="name"
-          required
-        />
-        <TextField
-          label="Email"
-          type="email"
-          placeholder="seu@email.com"
-          value={form.email}
-          onChange={set("email")}
-          autoComplete="email"
-          required
-        />
-        <TextField
-          label="Senha"
-          type="password"
-          placeholder="Mínimo 8 caracteres"
-          value={form.password}
-          onChange={set("password")}
-          autoComplete="new-password"
-          required
-        />
-        <Button type="submit" size="lg" block loading={loading}>
-          {loading ? "Criando conta…" : "Criar conta"}
+      <form onSubmit={handleSubmit} className="au__form">
+        {error && <Note tone="bad">{error}</Note>}
+        <Field label="Como devemos chamar você?" htmlFor="reg-nome">
+          <Input
+            id="reg-nome"
+            type="text"
+            placeholder="Seu nome ou apelido"
+            value={form.name}
+            onChange={set("name")}
+            autoComplete="name"
+            required
+          />
+        </Field>
+        <Field label="E-mail" htmlFor="reg-email" hint="Enviaremos um código para confirmar este endereço.">
+          <Input
+            id="reg-email"
+            type="email"
+            placeholder="voce@exemplo.com"
+            value={form.email}
+            onChange={set("email")}
+            autoComplete="email"
+            required
+          />
+        </Field>
+        <Field label="Senha" htmlFor="reg-senha" hint="Use pelo menos 8 caracteres.">
+          <Input
+            id="reg-senha"
+            type="password"
+            placeholder="Crie uma senha"
+            value={form.password}
+            onChange={set("password")}
+            autoComplete="new-password"
+            required
+          />
+        </Field>
+        <Button type="submit" variant="brand" size="lg" block disabled={loading}>
+          {loading ? "Forjando a conta…" : "Criar conta"}
         </Button>
       </form>
     </AuthShell>

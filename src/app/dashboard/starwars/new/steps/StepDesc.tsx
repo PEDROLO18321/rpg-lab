@@ -1,26 +1,10 @@
 "use client";
 
-import { useId } from "react";
+import { Field, Input, Panel, Textarea } from "@/components/kit";
 import type { DescData, WizardData } from "../CharacterWizard";
-import { StepHeading } from "@/components/creation/WizardShell";
-import { CodexSection } from "@/components/creation/Codex";
-import "./starwars-steps.css";
+import { StepTop } from "./StepTop";
 
 interface Props { desc: Partial<DescData>; onChange: (p: Partial<WizardData>) => void }
-
-function Field({ label, value, onChange, area, placeholder }: { label: string; value: string; onChange: (v: string) => void; area?: boolean; placeholder?: string }) {
-  const id = useId();
-  return (
-    <div className="sw-field">
-      <label htmlFor={id} className="sw-field__label">{label}</label>
-      {area ? (
-        <textarea id={id} className="ui-input sw-textarea" value={value} onChange={(e) => onChange(e.target.value)} rows={4} placeholder={placeholder} />
-      ) : (
-        <input id={id} className="ui-input" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} />
-      )}
-    </div>
-  );
-}
 
 export function StepDesc({ desc, onChange }: Props) {
   function set(k: keyof DescData, v: string) {
@@ -28,29 +12,39 @@ export function StepDesc({ desc, onChange }: Props) {
   }
 
   return (
-    <div className="wz-stack">
-      <StepHeading
-        kicker="Passo 7 · Descrição"
-        title={<>Dê vida ao <em>Personagem</em></>}
-        lead="Organização, aparência, personalidade, história e objetivo do personagem — opcional, mas ajuda o mestre e o grupo."
+    <div className="k-stack" style={{ "--k-gap": "var(--sp-6)" } as React.CSSProperties}>
+      <StepTop
+        step="Etapa 7 de 8"
+        title="Conte quem você é"
+        lead="Tudo aqui é opcional, mas dá ao mestre e ao grupo um gancho para a sua história. Dá para voltar e completar depois, na ficha."
       />
 
-      <section className="wz-card">
-        <CodexSection title="Quem é">
-          <Field label="Organização (facção, ordem, tripulação)" value={desc.organization ?? ""} onChange={(v) => set("organization", v)} />
-          <div className="sw-grid2">
-            <Field label="Aparência" value={desc.appearance ?? ""} onChange={(v) => set("appearance", v)} area />
-            <Field label="Personalidade" value={desc.personality ?? ""} onChange={(v) => set("personality", v)} area />
+      <Panel title="Primeira impressão">
+        <div className="k-stack">
+          <Field label="Organização" hint="Facção, ordem, tripulação…" htmlFor="sw-desc-org">
+            <Input id="sw-desc-org" value={desc.organization ?? ""} onChange={(e) => set("organization", e.target.value)} />
+          </Field>
+          <div className="k-grid" style={{ "--k-min": "260px" } as React.CSSProperties}>
+            <Field label="Aparência" htmlFor="sw-desc-app">
+              <Textarea id="sw-desc-app" rows={4} value={desc.appearance ?? ""} onChange={(e) => set("appearance", e.target.value)} />
+            </Field>
+            <Field label="Personalidade" htmlFor="sw-desc-per">
+              <Textarea id="sw-desc-per" rows={4} value={desc.personality ?? ""} onChange={(e) => set("personality", e.target.value)} />
+            </Field>
           </div>
-        </CodexSection>
-      </section>
+        </div>
+      </Panel>
 
-      <section className="wz-card">
-        <CodexSection title="História do personagem">
-          <Field label="História" value={desc.history ?? ""} onChange={(v) => set("history", v)} area />
-          <Field label="Objetivo" value={desc.objective ?? ""} onChange={(v) => set("objective", v)} area />
-        </CodexSection>
-      </section>
+      <Panel title="Passado e rumo">
+        <div className="k-grid" style={{ "--k-min": "260px" } as React.CSSProperties}>
+          <Field label="História" htmlFor="sw-desc-his">
+            <Textarea id="sw-desc-his" rows={5} value={desc.history ?? ""} onChange={(e) => set("history", e.target.value)} />
+          </Field>
+          <Field label="Objetivo" htmlFor="sw-desc-obj">
+            <Textarea id="sw-desc-obj" rows={5} value={desc.objective ?? ""} onChange={(e) => set("objective", e.target.value)} />
+          </Field>
+        </div>
+      </Panel>
     </div>
   );
 }

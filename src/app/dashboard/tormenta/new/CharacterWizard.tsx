@@ -1,12 +1,12 @@
 "use client";
 
-import { WizardShell } from "@/components/creation/WizardShell";
+import { ForjaFrame, type ResumoLinha } from "./ForjaFrame";
 import { useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { RACE_BY_ID } from "@/lib/tormenta/races";
 import { CLASS_BY_ID } from "@/lib/tormenta/classes";
 import { ORIGIN_BY_ID } from "@/lib/tormenta/origins";
-import { podeSerDevoto } from "@/lib/tormenta/gods";
+import { GOD_BY_ID, podeSerDevoto } from "@/lib/tormenta/gods";
 import { type AttrKey, type TormentaAttrs } from "@/lib/tormenta/data";
 import {
   ZERO_ATTRS, attrsValid, rolledAttrsValid, finalAttrsFor, grantedPowerCount, resolveClassFixedSkills,
@@ -22,20 +22,15 @@ import { StepEquipment } from "./steps/StepEquipment";
 import { StepDesc } from "./steps/StepDesc";
 import { StepReview } from "./steps/StepReview";
 
-export const ACCENT       = "#a01818";
-export const ACCENT_LIGHT = "#d56c6c";
-export const ACCENT_DIM   = "rgba(160,24,24,0.12)";
-export const ACCENT_BORD  = "rgba(160,24,24,0.35)";
-
 const STEPS = [
-  { id: "race",      label: "Raça"       },
+  { id: "race",      label: "Raça e nome"},
   { id: "class",     label: "Classe"     },
-  { id: "god",       label: "Deuses"     },
+  { id: "god",       label: "Divindade"  },
   { id: "origin",    label: "Origem"     },
   { id: "attrs",     label: "Atributos"  },
   { id: "spells",    label: "Magias"     },
-  { id: "equipment", label: "Equipamento"},
-  { id: "desc",      label: "Descrição"  },
+  { id: "equipment", label: "Mochila"    },
+  { id: "desc",      label: "História"   },
   { id: "review",    label: "Revisão"    },
 ];
 
@@ -173,32 +168,41 @@ export function CharacterWizard() {
         body: JSON.stringify(data),
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error ?? "Erro ao salvar");
+      if (!res.ok) throw new Error(json.error ?? "Não foi possível salvar o herói.");
       router.push(`/dashboard/tormenta/${json.id}`);
     } catch (err) {
-      setSaveError(err instanceof Error ? err.message : "Erro ao salvar");
+      setSaveError(err instanceof Error ? err.message : "Não foi possível salvar o herói.");
       setSaving(false);
     }
   }
 
   const stepId = STEPS[step].id;
 
+  const god = data.godId ? GOD_BY_ID[data.godId] : undefined;
+  const origin = data.originId ? ORIGIN_BY_ID[data.originId] : undefined;
+  const resumo: ResumoLinha[] = [
+    { k: "Nome", v: data.charName?.trim() || null },
+    { k: "Raça", v: race?.name ?? null },
+    { k: "Classe", v: cls?.name ?? null },
+    { k: "Divindade", v: god?.name ?? (step > 2 ? "Nenhuma" : null) },
+    { k: "Origem", v: race?.noOrigin ? "Dispensada" : origin?.name ?? null },
+    { k: "Magias", v: data.selectedSpells?.length ? String(data.selectedSpells.length) : null },
+  ];
+
   return (
-    <WizardShell
-      system="tormenta"
-      title="Novo Herói"
+    <ForjaFrame
       steps={STEPS}
       step={step}
       onStep={setStep}
       canAdvance={canAdvance}
       pending={pending}
-      wide
       onBack={back}
       onNext={next}
-      finishLabel="Criar Herói"
+      finishLabel="Forjar herói"
       saving={saving}
       saveError={saveError}
       onFinish={finish}
+      resumo={resumo}
     >
       {stepId === "race" && (
         <StepRace
@@ -279,6 +283,6 @@ export function CharacterWizard() {
       {stepId === "review" && (
         <StepReview data={data} onEdit={setStep} />
       )}
-    </WizardShell>
+    </ForjaFrame>
   );
 }

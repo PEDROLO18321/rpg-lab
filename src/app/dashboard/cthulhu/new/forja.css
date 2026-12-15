@@ -1,0 +1,100 @@
+/* Forja do investigador (Call of Cthulhu). Prefixo cf- para não colidir com o
+   kit nem com as outras telas. Só cobre o que o kit não tem: trilha de etapas,
+   fichas de rolagem, linhas de perícia com barra e o painel de orçamento. */
+
+/* ── Trilha de etapas ───────────────────────────────────────────────────── */
+.cf-trail { display: flex; gap: var(--sp-2); list-style: none; padding: 0; margin: 0; overflow-x: auto; scrollbar-width: none; }
+.cf-trail::-webkit-scrollbar { display: none; }
+.cf-trail li { flex: 1 1 0; min-width: 124px; }
+.cf-trail button {
+  width: 100%; min-height: 48px; display: flex; align-items: center; gap: var(--sp-3); padding: 0 var(--sp-3);
+  border-radius: var(--r-md); border: 1px solid var(--border); background: var(--glass); color: var(--text-muted);
+  font: inherit; font-size: var(--fs-13); font-weight: 700; text-align: left; cursor: pointer;
+  transition: border-color var(--dur-fast), background var(--dur-fast), color var(--dur-fast);
+}
+.cf-trail button:disabled { cursor: not-allowed; opacity: 0.5; }
+.cf-trail button:not(:disabled):hover { border-color: var(--border-accent); color: var(--text); }
+.cf-trail__n { width: 26px; height: 26px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; font-family: var(--font-title), sans-serif; font-size: 12px; background: rgba(255, 255, 255, 0.06); }
+.cf-trail__n svg { width: 14px; height: 14px; }
+.cf-trail [data-state="current"] { color: var(--text); border-color: var(--accent); background: radial-gradient(circle at 0% 50%, var(--accent-dim), transparent 70%), var(--glass); }
+.cf-trail [data-state="current"] .cf-trail__n { color: var(--on-accent); background: linear-gradient(135deg, var(--accent-light), var(--accent)); }
+.cf-trail [data-state="done"] .cf-trail__n { color: var(--on-accent); background: var(--green); }
+
+.cf-stage { display: flex; flex-direction: column; gap: var(--sp-6); animation: k-rise 0.4s var(--ease-out) both; }
+.cf-dock-hint { font-size: var(--fs-13); color: var(--text-muted); flex: 1 1 200px; text-align: center; }
+.cf-dock-hint b { color: var(--text); }
+
+/* ── Fichas de rolagem das características ──────────────────────────────── */
+.cf-tiles { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 148px), 1fr)); }
+.cf-tile { position: relative; display: flex; flex-direction: column; gap: 4px; padding: var(--sp-4); min-width: 0; border-radius: var(--r-lg); border: 1px dashed var(--border-hover); background: rgba(8, 5, 23, 0.35); }
+.cf-tile[data-filled] { border-style: solid; border-color: var(--border-accent); background: radial-gradient(circle at 100% 0%, var(--accent-dim), transparent 65%), var(--glass); }
+.cf-tile__abbr { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-light); }
+.cf-tile__name { font-size: var(--fs-12); color: var(--text-muted); }
+.cf-tile__val { font-family: var(--font-title), sans-serif; font-weight: 700; font-size: 1.9rem; line-height: 1.1; color: var(--text); font-variant-numeric: tabular-nums; }
+.cf-tile__val[data-rolling] { animation: cf-flicker 0.18s steps(2) infinite; color: var(--accent-light); }
+.cf-tile__frac { display: flex; gap: var(--sp-3); font-size: var(--fs-12); font-weight: 700; color: var(--text-muted); }
+.cf-tile__dice { font-size: 11px; color: var(--text-subtle); }
+.cf-tile .k-iconbtn { position: absolute; top: 8px; right: 8px; }
+@keyframes cf-flicker { 50% { opacity: 0.55; } }
+
+.cf-sticky { position: sticky; top: 84px; }
+@media (max-width: 960px) { .cf-sticky { position: static; } }
+
+/* ── Ocupações ──────────────────────────────────────────────────────────── */
+.cf-occ { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
+.cf-occ .k-pick { padding: var(--sp-3) var(--sp-4); }
+.cf-occ__name { font-weight: 700; padding-right: 22px; }
+.cf-occ__pts { font-size: var(--fs-12); color: var(--text-muted); }
+
+/* ── Orçamento de pontos (fixo sob o topo enquanto distribui) ───────────── */
+.cf-budget { position: sticky; top: 64px; z-index: 30; display: grid; gap: var(--sp-3); grid-template-columns: repeat(3, minmax(0, 1fr)); padding: var(--sp-3); border-radius: var(--r-lg); background: var(--glass-strong); border: 1px solid var(--border-accent); backdrop-filter: blur(var(--glass-blur)); }
+.cf-budget > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cf-budget__k { font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
+.cf-budget__v { font-family: var(--font-title), sans-serif; font-size: 1.25rem; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.cf-budget [data-done] .cf-budget__v { color: var(--green); }
+.cf-budget [data-bad] .cf-budget__v { color: var(--danger); }
+@media (max-width: 520px) { .cf-budget { grid-template-columns: 1fr; gap: var(--sp-2); } .cf-budget > div { flex-direction: row; justify-content: space-between; align-items: baseline; } }
+
+/* ── Linhas de perícia ──────────────────────────────────────────────────── */
+.cf-skills { display: grid; gap: var(--sp-2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+.cf-skill { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px var(--sp-3); align-items: center; padding: var(--sp-2) var(--sp-3); border-radius: var(--r-md); border: 1px solid var(--border); background: rgba(8, 5, 23, 0.3); }
+.cf-skill[data-on] { border-color: var(--border-accent); background: var(--accent-dim); }
+.cf-skill__name { font-size: var(--fs-14); font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.cf-skill__base { display: block; font-size: var(--fs-12); font-weight: 400; color: var(--text-subtle); }
+.cf-skill__ctl { display: flex; align-items: center; gap: 6px; }
+.cf-skill__ctl .k-input { width: 64px; min-height: 36px; padding: 4px 6px; }
+.cf-skill__total { font-family: var(--font-title), sans-serif; font-weight: 700; min-width: 52px; text-align: right; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.cf-skill[data-on] .cf-skill__total { color: var(--accent-light); }
+.cf-skill .k-meter { grid-column: 1 / -1; }
+.cf-skill .k-meter__track { height: 5px; }
+
+.cf-credit { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
+.cf-credit .k-input { width: 84px; }
+
+/* ── Armas ──────────────────────────────────────────────────────────────── */
+.cf-weapons { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
+.cf-weapon__top { display: flex; justify-content: space-between; gap: var(--sp-2); padding-right: 22px; font-weight: 700; }
+.cf-weapon__dmg { color: var(--accent-light); font-family: var(--font-title), sans-serif; font-size: var(--fs-13); white-space: nowrap; }
+.cf-weapon__meta { display: flex; justify-content: space-between; gap: var(--sp-2); font-size: var(--fs-12); color: var(--text-muted); }
+
+/* ── Revisão ────────────────────────────────────────────────────────────── */
+.cf-orbs { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 120px), 1fr)); }
+.cf-rows { list-style: none; padding: 0; margin: 0; }
+.cf-rows li { display: flex; justify-content: space-between; gap: var(--sp-3); padding: 6px 0; font-size: var(--fs-14); color: var(--text-muted); border-bottom: 1px solid var(--border); }
+.cf-rows li:last-child { border-bottom: 0; }
+.cf-rows b { color: var(--text); text-align: right; }
+.cf-pre { margin: 0; white-space: pre-wrap; font: inherit; font-size: var(--fs-14); line-height: var(--lh-body); color: var(--text-muted); }
+.cf-quote { margin: 0 0 var(--sp-3); }
+.cf-quote p { margin: 4px 0 0; font-size: var(--fs-14); line-height: var(--lh-body); color: var(--text-muted); white-space: pre-wrap; }
+
+.cf-choice { display: grid; gap: var(--sp-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+.cf-choice .k-pick { padding: var(--sp-6); gap: var(--sp-3); min-height: 230px; }
+.cf-choice__icon { width: 48px; height: 48px; display: grid; place-items: center; border-radius: var(--r-md); color: var(--accent-light); background: var(--accent-dim); }
+.cf-choice__icon svg { width: 24px; height: 24px; }
+.cf-choice__go { margin-top: auto; display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: var(--fs-14); color: var(--accent-light); }
+.cf-choice__go svg { width: 16px; height: 16px; }
+
+.cf-bg { display: grid; gap: var(--sp-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.cf-bg__wide { grid-column: 1 / -1; }
+
+@media (prefers-reduced-motion: reduce) { .cf-stage, .cf-tile__val[data-rolling] { animation: none; } }

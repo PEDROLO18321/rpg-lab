@@ -4,11 +4,11 @@
 // do bestiário, itens e pistas da campanha, e marcadores de cenário.
 import { useEffect, useMemo, useState } from "react";
 import { useParty } from "@/components/party/useParty";
-import type { IconName } from "@/components/ui/Icon";
 import { SYSTEM_NAME } from "@/components/ui/systemArt";
 import type { SystemKey } from "@/lib/campaign/registry";
 import { COLORS, type TokenKind } from "@/lib/map/board";
 import type { MapTable } from "@/lib/map/service";
+import type { MapIcon } from "./Face";
 
 export interface Entry {
   ref: string;
@@ -20,7 +20,7 @@ export interface Entry {
   /** Texto longo, lido no cartão da peça. */
   text?: string;
   portrait?: string | null;
-  icon?: IconName;
+  icon?: MapIcon;
   hp?: number;
   hpMax?: number;
   /** Lado em quadrados. */
@@ -33,7 +33,7 @@ export const KIND_COLOR: Record<TokenKind, string> = {
   hero: COLORS[0], beast: COLORS[1], npc: COLORS[2], item: COLORS[3], clue: COLORS[4], marker: COLORS[5],
 };
 
-const marker = (id: string, name: string, icon: IconName, kind: TokenKind = "marker", group = "Cenário"): Entry =>
+const marker = (id: string, name: string, icon: MapIcon, kind: TokenKind = "marker", group = "Cenário"): Entry =>
   ({ ref: `marker:${id}`, kind, group, name, detail: "", icon });
 
 const MARKERS: Entry[] = [

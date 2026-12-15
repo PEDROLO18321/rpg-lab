@@ -1,19 +1,20 @@
 "use client";
 
-// ─── Painel de rolagem livre ─────────────────────────────────────────────────
-// O rolador que todos os sistemas têm: escolhe a face, a quantidade e o
-// modificador, e rola. O painel é dono do próprio estado e devolve o resultado
-// pronto — cada ficha decide o que fazer com ele (empilhar no log, disparar o
-// toast, aplicar numa regra).
+// Rolador livre da mesa: escolhe a face, a quantidade e o modificador, e rola.
+// O painel é dono do próprio estado e devolve o resultado pronto — cada ficha
+// decide o que fazer com ele (empilhar no log, disparar o toast, aplicar numa regra).
 //
 // `features` liga o que só alguns sistemas usam: quantidade e soma/maior
 // (D&D, Star Wars, Tormenta) e vantagem/desvantagem (só D&D — não é mecânica
 // dos outros e não deve aparecer neles).
 
 import { useRef, useState } from "react";
+import { Dices, Minus, Plus } from "lucide-react";
+import { Button, Segmented, Select } from "@/components/kit";
 import { DieSvg, rollDie, DICE_SIDES } from "@/components/dice/DieSvg";
 import { RollResultDie } from "@/components/three/DiceRollFx";
 import type { PlayTheme } from "./theme";
+import "./play.css";
 
 export interface DiceResult {
   sides: number;
@@ -104,27 +105,29 @@ export function DicePanel({
     onRoll(result);
   }
 
+  const rollLabel = `${useQty ? qty : 1}d${sides === 100 ? "%" : sides}${mod !== 0 ? (mod > 0 ? `+${mod}` : mod) : ""}`;
+
   return (
-    <div>
-      <div className="play-dice-grid" style={{ display: "flex", flexWrap: "wrap", gap: 6, justifyContent: "center", marginBottom: 10 }}>
+    <div className="play-dice">
+      <div className="play-dice__faces" role="group" aria-label="Escolha o dado">
         {sidesList.map((d) => (
           <button
             key={d}
+            type="button"
             onClick={() => setSides(d)}
             aria-label={d === 100 ? "Dado percentual" : `Dado de ${d} faces`}
             aria-pressed={sides === d}
-            className="die-pick"
-            style={{ "--die-glow": theme.accent } as React.CSSProperties}
+            className="play-dice__face"
           >
-            <DieSvg sides={d} active={sides === d} size={38} accent={theme.accent} accentLight={theme.accentLight} accentDim={theme.accentDim} />
+            <DieSvg sides={d} active={sides === d} size={34} accent={theme.accent} accentLight={theme.accentLight} accentDim={theme.accentDim} />
           </button>
         ))}
       </div>
 
-      <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}>
+      <div className="play-dice__stage">
         <RollResultDie
           sides={sides}
-          size={104}
+          size={112}
           roll={last && last.dice === sides ? last : null}
           color={theme.accent}
           edgeColor={theme.accentLight}
@@ -141,111 +144,66 @@ export function DicePanel({
       </div>
 
       {useAdv && (
-        <div style={{ display: "flex", gap: 4, justifyContent: "center", marginBottom: 10 }}>
-          {(["normal", "advantage", "disadvantage"] as const).map((a) => (
-            <button
-              key={a}
-              onClick={() => setAdvantage(a)}
-              aria-pressed={advantage === a}
-              style={{
-                padding: "4px 10px", borderRadius: "var(--radius-xs)", fontSize: "0.66rem", fontWeight: 700,
-                cursor: "pointer", fontFamily: "inherit",
-                background: advantage === a ? "var(--accent-dim)" : "var(--surface-2)",
-                border: `1px solid ${advantage === a ? theme.accent : "var(--border)"}`,
-                color: advantage === a ? theme.accentLight : "var(--text-subtle)",
-              }}
-            >
-              {a === "normal" ? "Normal" : a === "advantage" ? "Vantagem" : "Desv."}
-            </button>
-          ))}
+        <div className="play-dice__line">
+          <Segmented
+            label="Vantagem ou desvantagem"
+            value={advantage}
+            onChange={setAdvantage}
+            options={[
+              { id: "normal", label: "Normal" },
+              { id: "advantage", label: "Vantagem" },
+              { id: "disadvantage", label: "Desvantagem" },
+            ]}
+          />
+          {advantage !== "normal" && (
+            <Stepper
+              label={`Dados extras de ${advantage === "advantage" ? "vantagem" : "desvantagem"}`}
+              value={advExtra}
+              onChange={(n) => setAdvExtra(Math.max(1, Math.min(5, n)))}
+            />
+          )}
         </div>
       )}
 
-      {useAdv && advantage !== "normal" && (
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, marginBottom: 10 }}>
-          <button onClick={() => setAdvExtra(Math.max(1, advExtra - 1))} style={stepStyle} aria-label="Menos um dado extra">−</button>
-          <span style={{ fontFamily: "var(--font-title), serif", fontWeight: 700, fontSize: "0.86rem", color: theme.accentLight, minWidth: 18, textAlign: "center" }}>+{advExtra}</span>
-          <button onClick={() => setAdvExtra(Math.min(5, advExtra + 1))} style={stepStyle} aria-label="Mais um dado extra">+</button>
-          <span style={{ fontSize: "0.62rem", color: "var(--text-subtle)" }}>
-            dado{advExtra !== 1 ? "s" : ""} de {advantage === "advantage" ? "vantagem" : "desvantagem"}
-          </span>
-        </div>
-      )}
-
-      <div style={{ display: "flex", gap: 10, alignItems: "center", justifyContent: "center", marginBottom: 10, flexWrap: "wrap" }}>
+      <div className="play-dice__line">
         {useQty && (
-          <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.72rem", color: "var(--text-muted)" }}>
-            Qtd
-            <select
-              value={qty}
-              onChange={(e) => setQty(parseInt(e.target.value))}
-              style={selectStyle}
-            >
-              {[1, 2, 3, 4, 5, 6, 8, 10, 12].map((n) => <option key={n} value={n}>×{n}</option>)}
-            </select>
+          <label className="play-dice__field">
+            <span>Quantidade</span>
+            <Select value={qty} onChange={(e) => setQty(parseInt(e.target.value))}>
+              {[1, 2, 3, 4, 5, 6, 8, 10, 12].map((n) => <option key={n} value={n}>{n} {n === 1 ? "dado" : "dados"}</option>)}
+            </Select>
           </label>
         )}
-        <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.72rem", color: "var(--text-muted)" }}>
-          Mod
-          <input
-            type="number"
-            value={mod}
-            onChange={(e) => setMod(parseInt(e.target.value) || 0)}
-            style={{ ...selectStyle, width: 58 }}
-          />
-        </label>
+        <Stepper label="Modificador" value={mod} onChange={setMod} visibleLabel />
         {usePick && qty > 1 && (
-          <div style={{ display: "flex", gap: 5 }}>
-            {(["sum", "max"] as const).map((m) => (
-              <button
-                key={m}
-                onClick={() => setPickMode(m)}
-                aria-pressed={pickMode === m}
-                title={m === "sum" ? "Somar todos os dados" : "Usar o maior dado"}
-                style={{
-                  padding: "5px 12px", borderRadius: "var(--radius)", fontSize: "0.68rem", fontWeight: 700,
-                  cursor: "pointer", fontFamily: "inherit",
-                  background: pickMode === m ? "var(--accent-dim)" : "var(--surface-2)",
-                  border: `1px solid ${pickMode === m ? theme.accent : "var(--border)"}`,
-                  color: pickMode === m ? theme.accentLight : "var(--text-subtle)",
-                }}
-              >
-                {m === "sum" ? "Soma" : "Maior"}
-              </button>
-            ))}
-          </div>
+          <Segmented
+            label="Como contar os dados"
+            value={pickMode}
+            onChange={setPickMode}
+            options={[{ id: "sum", label: "Somar" }, { id: "max", label: "Maior" }]}
+          />
         )}
       </div>
 
-      <button
-        onClick={roll}
-        style={{
-          width: "100%", padding: "10px", borderRadius: "var(--radius-lg)",
-          background: "var(--accent-dim)", border: `1px solid ${theme.accent}`,
-          color: theme.accentLight, fontFamily: "var(--font-title), serif",
-          fontSize: "0.9rem", fontWeight: 700, cursor: "pointer", letterSpacing: "0.06em",
-          boxShadow: `0 0 16px ${theme.glow}`,
-        }}
-      >
-        ROLAR {useQty ? qty : 1}d{sides === 100 ? "%" : sides}{mod !== 0 ? (mod > 0 ? `+${mod}` : mod) : ""}
-      </button>
+      <Button variant="primary" size="lg" block icon={<Dices aria-hidden />} onClick={roll}>
+        Rolar {rollLabel}
+      </Button>
     </div>
   );
 }
 
-const selectStyle: React.CSSProperties = {
-  padding: "5px 8px",
-  borderRadius: "var(--radius)",
-  background: "var(--surface-2)",
-  border: "1px solid var(--border)",
-  color: "var(--text)",
-  fontSize: "0.8rem",
-  fontFamily: "inherit",
-};
-
-const stepStyle: React.CSSProperties = {
-  width: 22, height: 22, borderRadius: "50%",
-  background: "var(--surface-2)", border: "1px solid var(--border)",
-  color: "var(--text-muted)", fontSize: "0.9rem", cursor: "pointer",
-  display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "inherit",
-};
+/** Controle −/+ com valor central. Fora do DicePanel para não remontar a cada render. */
+function Stepper({
+  label, value, onChange, visibleLabel,
+}: {
+  label: string; value: number; onChange: (n: number) => void; visibleLabel?: boolean;
+}) {
+  return (
+    <div className="play-step" role="group" aria-label={label}>
+      {visibleLabel && <span className="play-step__label">{label}</span>}
+      <button type="button" className="k-iconbtn k-iconbtn--sm" aria-label={`${label}: diminuir`} onClick={() => onChange(value - 1)}><Minus /></button>
+      <input type="number" className="k-input k-input--num play-step__value" aria-label={label} value={value} onChange={(e) => onChange(parseInt(e.target.value) || 0)} />
+      <button type="button" className="k-iconbtn k-iconbtn--sm" aria-label={`${label}: aumentar`} onClick={() => onChange(value + 1)}><Plus /></button>
+    </div>
+  );
+}

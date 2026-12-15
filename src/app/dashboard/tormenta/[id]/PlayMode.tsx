@@ -2,10 +2,10 @@
 
 // ─── TORMENTA 20 — Modo Jogar ────────────────────────────────────────────────
 // Mesa do jogador: rolagens, PV/PM, condições, magias por PM, descanso e
-// inventário. Mesma estrutura do modo Jogar de D&D, com os valores e as regras
-// do T20 (ver src/lib/tormenta/play.ts para a parte calculável).
+// mochila. As regras calculáveis vêm de src/lib/tormenta/play.ts.
 
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState, type CSSProperties } from "react";
+import { BookOpen, Brain, Dices, Moon, Plus, Shield, Swords, Wind, X, Zap } from "lucide-react";
 import { ATTR_KEYS, ATTR_LABEL, ATTR_ABBR, SKILLS, SKILL_BY_ID, skillBonus, type AttrKey, type Skill } from "@/lib/tormenta/data";
 import { WEAPONS, WEAPON_BY_ID, ARMORS, GEAR, type Weapon } from "@/lib/tormenta/items";
 import { CONDITIONS, CONDITION_BY_ID, CATEGORY_COLOR } from "@/lib/tormenta/conditions";
@@ -20,27 +20,22 @@ import {
 } from "@/lib/tormenta/play";
 import { RollToast } from "@/components/three/DiceRollFx";
 import { rollDie } from "@/components/dice/DieSvg";
-import { PlayShell, PlayVitals, PlayChips, PlayAlert } from "@/components/play/PlayShell";
-import { Icon, type IconName } from "@/components/ui/Icon";
-import { PlayCard } from "@/components/play/PlayCard";
-import { VitalBar } from "@/components/play/VitalBar";
-import { StatChip } from "@/components/play/StatChip";
 import { RollHistory } from "@/components/play/RollHistory";
 import { DicePanel, type DiceResult } from "@/components/play/DicePanel";
 import { ConditionPicker, ActiveConditionChips } from "@/components/play/ConditionPicker";
-import { PLAY_THEME, hpColor } from "@/components/play/theme";
+import { PLAY_THEME } from "@/components/play/theme";
 import type { PlayRollEntry } from "@/components/play/types";
-import { useEscapeKey } from "@/lib/useEscapeKey";
-import "../tormenta-responsive.css";
 import type { RollOutcome } from "@/lib/dice/expression";
 import { summarizeOutcome } from "@/lib/items/custom";
 import { CustomItemsPanel } from "@/components/items/CustomItemsPanel";
+import { Badge, Button, Dialog, Empty, IconButton, Input, Meter, Note, Orb, Panel, Segmented, Select, Stat, Tabs } from "@/components/kit";
+import "./ficha.css";
 
-const ACCENT       = "#d92b34";
-const ACCENT_LIGHT = "#ff7b80";
-const ACCENT_DIM   = "rgba(217,43,52,0.12)";
-const ACCENT_BORD  = "rgba(217,43,52,0.32)";
-const MANA         = "#5b7fd4";
+// Literais para o three.js, que não lê variável CSS.
+const ACCENT       = PLAY_THEME.tormenta.accent;
+const ACCENT_LIGHT = PLAY_THEME.tormenta.accentLight;
+
+type Aba = "testes" | "combate" | "magias" | "mochila" | "poderes";
 
 type DiceType = 4 | 6 | 8 | 10 | 12 | 20 | 100;
 
@@ -92,8 +87,7 @@ export function PlayMode({
   const rollId = useRef(0);
 
   // Painéis
-  const [skillsOpen, setSkillsOpen] = useState(true);
-  const [powersOpen, setPowersOpen] = useState(false);
+  const [aba, setAba] = useState<Aba>("testes");
   const [moneyInput, setMoneyInput] = useState("");
   const [restQuality, setRestQuality] = useState<RestQuality>("normal");
   // Atributo do teste de ataque por arma: a regra manda Luta (Força), mas armas
@@ -101,7 +95,7 @@ export function PlayMode({
   const [weaponAttr, setWeaponAttr] = useState<Record<string, AttrKey>>({});
 
   const [showItemPicker, setShowItemPicker] = useState(false);
-  useEscapeKey(showItemPicker, () => setShowItemPicker(false));
+  const closePicker = useCallback(() => setShowItemPicker(false), []);
   const [itemSearch, setItemSearch] = useState("");
   const [itemGroup, setItemGroup] = useState<"Armas" | "Armaduras" | "Equipamento">("Armas");
 
@@ -328,7 +322,6 @@ export function PlayMode({
   }
 
   const weapons = weaponIds.map((id) => WEAPON_BY_ID[id]).filter((w) => w != null);
-  const pvColor = hpColor(pv.cur, pv.max);
 
   const pickerItems =
     itemGroup === "Armas"
@@ -349,512 +342,376 @@ export function PlayMode({
     badge: r.isCrit ? "CRÍTICO" : r.isFumble ? "FALHA" : undefined,
   }));
 
+  const abas: { id: Aba; label: string; count?: number }[] = [
+    { id: "testes", label: "Testes" },
+    { id: "combate", label: "Combate", count: weapons.length },
+    { id: "magias", label: "Magias", count: knownSpells.length },
+    { id: "mochila", label: "Mochila", count: weaponIds.length + equipment.length },
+    { id: "poderes", label: "Poderes", count: powers.length },
+  ];
+
   return (
     <>
-      <PlayShell
-        system="tormenta"
-        band={
-          <>
-            <PlayVitals>
-              <VitalBar
-                label="Pontos de Vida" color={pvColor} cur={pv.cur} max={pv.max} temp={pv.temp} bigStep={5} min={deathAt}
-                onDelta={(d) => (d < 0 ? damagePv(-d) : healPv(d))}
-                onTemp={(t) => setPvTemp(t)}
-                note={dead ? "Morto" : dying ? "Sangrando" : undefined}
-                warn={dying}
-              />
-              <VitalBar
-                label="Pontos de Mana" color={MANA} cur={pm.cur} max={pm.max} temp={pm.temp} bigStep={5}
-                onDelta={(d) => (d < 0 ? spendPm(-d) : recoverPm(d))}
-                onTemp={(t) => setPmTemp(t)}
-              />
-            </PlayVitals>
+      <Panel tone="glow">
+        <div className="k-stack">
+          <div className="tfi-vitals">
+            <PlayVital
+              label="Pontos de Vida" tone="auto" cur={pv.cur} max={pv.max} temp={pv.temp}
+              note={dead ? "Morto" : dying ? "Sangrando" : undefined}
+              onDelta={(d) => (d < 0 ? damagePv(-d) : healPv(d))}
+              onTemp={setPvTemp}
+            />
+            <PlayVital
+              label="Pontos de Mana" tone="mana" cur={pm.cur} max={pm.max} temp={pm.temp}
+              onDelta={(d) => (d < 0 ? spendPm(-d) : recoverPm(d))}
+              onTemp={setPmTemp}
+            />
+          </div>
+          <div className="tfi-stats">
+            <EffStat label="Defesa" base={defesa.base} efetivo={defesa.efetivo} why={explicarOrigens(defesa.origens)} />
+            <EffStat label="Desloc." base={desloc.base} efetivo={desloc.efetivo} unit="m" why={desloc.origens.join("; ")} />
+            <Stat label="Tibares" value={`T$ ${money}`} />
+            <Stat label="Nível" value={level} accent />
+          </div>
+        </div>
+      </Panel>
 
-            <PlayChips>
-              <EffChip label="Defesa" base={defesa.base} efetivo={defesa.efetivo} why={explicarOrigens(defesa.origens)} />
-              <EffChip label="Desloc." base={desloc.base} efetivo={desloc.efetivo} unit="m" why={desloc.origens.join("; ")} />
-              <StatChip label="T$" value={money} />
-              <StatChip label="Nível" value={level} />
-            </PlayChips>
+      {dying && (
+        <Note tone="bad">
+          <div className="k-stack">
+            <strong>{dead ? "Morto" : "Inconsciente e sangrando"}</strong>
+            <span>
+              {dead
+                ? `PV em ${pv.cur}: a morte ocorre em ${deathAt} PV.`
+                : `No início do seu turno, teste de Constituição (CD ${STABILIZE_DC}). Se falhar, perde 1d6 PV. Morte em ${deathAt} PV.`}
+            </span>
+            {!dead && <Button size="sm" variant="danger" icon={<Dices />} onClick={rollStabilize}>Testar Constituição</Button>}
+          </div>
+        </Note>
+      )}
 
-            {dying && (
-              <PlayAlert title={<><Icon name="skull" size={16} className="sheet-ic" />{dead ? "Morto" : "Inconsciente e sangrando"}</>}>
-                <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
-                  <p style={{ fontSize: "0.76rem", color: "var(--text-muted)" }}>
-                    {dead
-                      ? `PV em ${pv.cur} — a morte ocorre em ${deathAt} PV.`
-                      : `No início do seu turno, teste de Constituição (CD ${STABILIZE_DC}). Falhando, perde 1d6 PV. Morte em ${deathAt} PV.`}
-                  </p>
-                  {!dead && (
-                    <button onClick={rollStabilize}
-                      style={{ padding: "6px 16px", borderRadius: "var(--radius)", background: "rgba(139,0,0,0.3)", border: "1px solid #8b0000", color: "#ff6b6b", fontWeight: 700, fontSize: "0.8rem", cursor: "pointer", fontFamily: "inherit" }}>
-                      <Icon name="dice" size={16} className="sheet-ic" />Testar Constituição
-                    </button>
-                  )}
-                </div>
-              </PlayAlert>
-            )}
-
+      {conditions.length > 0 && (
+        <Panel title="Condições ativas" pad="tight">
+          <div className="k-stack">
             <ActiveConditionChips all={CONDITIONS} active={marcadas} onRemove={toggleCondition} categoryColor={CATEGORY_COLOR} />
+            <ConditionEffects cond={cond} derivadas={derivadas} marcadas={marcadas} defesa={defesa} desloc={desloc} skillValue={skillValue} onRepeat={repeatCondition} />
+          </div>
+        </Panel>
+      )}
 
-            {conditions.length > 0 && (
-              <ConditionEffects
-                cond={cond}
-                derivadas={derivadas}
-                marcadas={marcadas}
-                defesa={defesa}
-                desloc={desloc}
-                skillValue={skillValue}
-                onRepeat={repeatCondition}
-              />
-            )}
-          </>
-        }
-        left={
-          <>
-            <PlayCard>
-              <p className="sheet-card__title" style={{ marginBottom: 10 }}>Atributos</p>
-              <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                {ATTR_KEYS.map((k) => {
-                  const ev = atributoSobCondicoes(k, attrs[k], cond);
-                  const m = ev.efetivo;
-                  return (
-                    <button
-                      key={k}
-                      onClick={() => quickRoll(`Teste de ${ATTR_LABEL[k]}`, m)}
-                      title={`Rolar teste de ${ATTR_LABEL[k]} (1d20 ${signed(m)})${ev.origens.length ? ` — ${explicarOrigens(ev.origens)}` : ""}`}
-                      style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 10px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", cursor: "pointer", textAlign: "left", fontFamily: "inherit" }}
-                    >
-                      <span style={{ fontFamily: "var(--font-title), serif", fontSize: "1.3rem", fontWeight: 900, color: "var(--text)", minWidth: 28, textAlign: "center" }}>{signed(attrs[k])}</span>
-                      <div style={{ minWidth: 0 }}>
-                        <p style={{ fontSize: "0.64rem", fontWeight: 700, color: "var(--text-subtle)", textTransform: "uppercase", letterSpacing: "0.05em" }}>{ATTR_ABBR[k]}</p>
-                        {ev.efetivo !== ev.base && (
-                          <p style={{ fontSize: "0.72rem", fontWeight: 700, color: ACCENT_LIGHT }}>teste {signed(m)}</p>
-                        )}
-                      </div>
-                      <span aria-hidden style={{ marginLeft: "auto", color: "var(--text-subtle)", lineHeight: 0 }}><Icon name="dice" size={16} /></span>
-                    </button>
-                  );
-                })}
-              </div>
-            </PlayCard>
+      <div className="k-split" style={{ "--k-aside": "360px" } as CSSProperties}>
+        <div className="k-stack">
+          <Tabs<Aba> label="Seções do modo Jogar" items={abas} value={aba} onChange={setAba} />
 
-            <PlayCard>
-              <button
-                onClick={() => setSkillsOpen((v) => !v)}
-                aria-expanded={skillsOpen}
-                style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", background: "none", border: "none", cursor: "pointer", padding: 0, marginBottom: skillsOpen ? 6 : 0, fontFamily: "inherit" }}
+          {aba === "testes" && (
+            <>
+              <Panel title="Atributos" eyebrow="Toque para rolar 1d20 + valor" pad="tight">
+                <div className="tfi-orbs">
+                  {ATTR_KEYS.map((k) => {
+                    const ev = atributoSobCondicoes(k, attrs[k], cond);
+                    return (
+                      <Orb
+                        key={k}
+                        label={ATTR_ABBR[k]}
+                        value={signed(attrs[k])}
+                        mod={ev.efetivo !== ev.base ? `teste ${signed(ev.efetivo)}` : undefined}
+                        onClick={() => quickRoll(`Teste de ${ATTR_LABEL[k]}`, ev.efetivo)}
+                        title={`Rolar teste de ${ATTR_LABEL[k]} (1d20 ${signed(ev.efetivo)})${ev.origens.length ? `: ${explicarOrigens(ev.origens)}` : ""}`}
+                      />
+                    );
+                  })}
+                </div>
+              </Panel>
+
+              <Panel title="Defesas e iniciativa" pad="tight">
+                <div className="tfi-chips">
+                  <Button icon={<Zap />} onClick={() => rollSkill("iniciativa", "Iniciativa")}>Iniciativa</Button>
+                  <Button icon={<Shield />} onClick={() => rollSkill("fortitude", "Fortitude")}>Fortitude</Button>
+                  <Button icon={<Wind />} onClick={() => rollSkill("reflexos", "Reflexos")}>Reflexos</Button>
+                  <Button icon={<Brain />} onClick={() => rollSkill("vontade", "Vontade")}>Vontade</Button>
+                </div>
+              </Panel>
+
+              <Panel
+                title="Perícias"
+                eyebrow={`treinada +${skillBonus(level, 0, true) - halfLevel} · metade do nível (+${halfLevel}) e atributo já incluídos${conditions.length > 0 ? " · riscado = sem condições" : ""}`}
+                pad="tight"
               >
-                <p className="sheet-card__title">Perícias</p>
-                <span aria-hidden className="sheet-card__chev" data-open={skillsOpen}><Icon name="chevronDown" size={16} /></span>
-              </button>
-              {skillsOpen && (
-                <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                <div className="tfi-skills">
                   {SKILLS.map((s) => {
                     const trained = !!skillsData[s.id];
                     const ev = skillValue(s);
-                    const bonus = ev.efetivo;
-                    const why = explicarOrigens(ev.origens);
                     // "Somente treinada": sem treinamento, o teste não pode ser feito.
                     const blocked = s.trainedOnly && !trained;
+                    const why = explicarOrigens(ev.origens);
                     return (
                       <button
                         key={s.id}
-                        onClick={() => rollSkill(s.id, s.name)}
+                        type="button"
+                        className="tfi-skill"
+                        data-on={trained || undefined}
                         disabled={blocked}
-                        title={blocked ? `${s.name} é somente treinada — sem treinamento, não é possível testar` : `Rolar ${s.name} (1d20 ${signed(bonus)})${why ? ` — ${why}` : ""}`}
-                        style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "4px 8px", background: trained ? ACCENT_DIM : "transparent", border: "none", borderRadius: "var(--radius-xs)", cursor: blocked ? "not-allowed" : "pointer", opacity: blocked ? 0.45 : 1, fontFamily: "inherit" }}
+                        onClick={() => rollSkill(s.id, s.name)}
+                        title={blocked ? `${s.name} é somente treinada: sem treinamento, não dá para testar` : `Rolar ${s.name} (1d20 ${signed(ev.efetivo)})${why ? `: ${why}` : ""}`}
                       >
-                        <span style={{ fontSize: "0.7rem", color: trained ? ACCENT_LIGHT : "var(--text-muted)", fontWeight: trained ? 700 : 400, textAlign: "left" }}>
-                          {trained ? "◆" : s.trainedOnly ? "✕" : "○"} {s.name}
-                        </span>
-                        <Eff base={ev.base} efetivo={bonus} style={{ fontSize: "0.76rem", fontWeight: 700, color: trained ? ACCENT_LIGHT : "var(--text-muted)", marginLeft: 4 }} />
+                        <span>{s.name}{s.trainedOnly && !trained ? " (exige treino)" : ""}</span>
+                        <b><Eff base={ev.base} efetivo={ev.efetivo} /></b>
                       </button>
                     );
                   })}
-                  <p style={{ fontSize: "0.6rem", color: "var(--text-subtle)", marginTop: 4, lineHeight: 1.5 }}>
-                    ◆ treinada (+{skillBonus(level, 0, true) - halfLevel}) · ✕ somente treinada · metade do nível (+{halfLevel}) e atributo já incluídos{conditions.length > 0 ? " · valor riscado = sem condições" : ""}
-                  </p>
                 </div>
-              )}
-            </PlayCard>
+              </Panel>
+            </>
+          )}
 
-            <PlayCard>
-              <p className="sheet-card__title" style={{ marginBottom: 10 }}>Ações Rápidas</p>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                <QuickActionBtn icon="zap" label="Iniciativa" onClick={() => rollSkill("iniciativa", "Iniciativa")} />
-                <QuickActionBtn icon="shieldHalf" label="Fortitude" onClick={() => rollSkill("fortitude", "Fortitude")} />
-                <QuickActionBtn icon="wind" label="Reflexos" onClick={() => rollSkill("reflexos", "Reflexos")} />
-                <QuickActionBtn icon="brain" label="Vontade" onClick={() => rollSkill("vontade", "Vontade")} />
-              </div>
-
-              {weapons.length > 0 && (
-                <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 12 }}>
-                  {weapons.map((w, i) => {
-                    const crit = parseCritical(w.critical);
-                    const { bonus, value, attr, skillName } = attackBonus(w);
-                    const dmgAttr = damageUsesStrength(w) ? attrs.for : 0;
-                    const meleeLight = !isRanged(w);
-                    return (
-                      <div key={`${w.id}-${i}`} style={{ background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)", padding: "8px 10px" }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                          <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "var(--text)", flex: 1, minWidth: 110 }}>{w.name}</span>
-                          <button onClick={() => rollAttack(w)} style={attackBtn} title={explicarOrigens(value.origens) || undefined}>
-                            Ataque <Eff base={value.base} efetivo={bonus} />
-                          </button>
+          {aba === "combate" && (
+            weapons.length === 0 ? (
+              <Empty icon={<Swords />} title="Nenhuma arma na mochila" action={<Button onClick={() => { setItemGroup("Armas"); setShowItemPicker(true); }}>Adicionar arma</Button>}>
+                Guarde uma arma na mochila para rolar ataque e dano daqui.
+              </Empty>
+            ) : (
+              <div className="k-stack">
+                {weapons.map((w, i) => {
+                  const crit = parseCritical(w.critical);
+                  const { bonus, value, attr, skillName } = attackBonus(w);
+                  const dmgAttr = damageUsesStrength(w) ? attrs.for : 0;
+                  return (
+                    <Panel key={`${w.id}-${i}`} title={w.name} eyebrow={`${skillName} · ${w.critical} · ${w.damageType ?? "sem tipo"}${w.range ? ` · alcance ${w.range}` : ""}`} pad="tight">
+                      <div className="tfi-weapon">
+                        <div className="tfi-weapon__acts">
+                          <Button variant="primary" onClick={() => rollAttack(w)} title={explicarOrigens(value.origens) || undefined}>
+                            Atacar <Eff base={value.base} efetivo={bonus} />
+                          </Button>
                           {parseDamageDice(w.damage) && (
                             <>
-                              <button onClick={() => rollDamage(w, false)} style={dmgBtn}>
-                                Dano {w.damage}{dmgAttr !== 0 ? signed(dmgAttr) : ""}
-                              </button>
+                              <Button onClick={() => rollDamage(w, false)}>Dano {w.damage}{dmgAttr !== 0 ? signed(dmgAttr) : ""}</Button>
                               {crit && (
-                                <button onClick={() => rollDamage(w, true)} style={dmgBtn} title={`Margem de ameaça ${crit.threat} · multiplicador x${crit.multiplier}`}>
+                                <Button onClick={() => rollDamage(w, true)} title={`Margem de ameaça ${crit.threat} · multiplicador x${crit.multiplier}`}>
                                   Crítico x{crit.multiplier}
-                                </button>
+                                </Button>
                               )}
                             </>
                           )}
                         </div>
-                        <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 4, flexWrap: "wrap" }}>
-                          <span style={{ fontSize: "0.64rem", color: "var(--text-subtle)" }}>
-                            {skillName} · {w.critical} · {w.damageType ?? "—"}{w.range ? ` · alcance ${w.range}` : ""}
-                          </span>
-                          {meleeLight && (
-                            <span style={{ display: "flex", gap: 4, alignItems: "center" }}>
-                              {(["for", "des"] as AttrKey[]).map((k) => (
-                                <button
-                                  key={k}
-                                  onClick={() => setWeaponAttr((prev) => ({ ...prev, [w.id]: k }))}
-                                  title={`Usar ${ATTR_LABEL[k]} no teste de ataque`}
-                                  style={{
-                                    padding: "1px 7px", borderRadius: "var(--radius-xs)", fontSize: "0.6rem", fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
-                                    background: attr === k ? ACCENT_DIM : "var(--surface)",
-                                    border: `1px solid ${attr === k ? ACCENT_BORD : "var(--border)"}`,
-                                    color: attr === k ? ACCENT_LIGHT : "var(--text-subtle)",
-                                  }}
-                                >
-                                  {ATTR_ABBR[k]}
-                                </button>
-                              ))}
-                            </span>
-                          )}
-                        </div>
+                        {!isRanged(w) && (
+                          <div className="k-row">
+                            <span className="k-small">Atacar com</span>
+                            <Segmented<AttrKey>
+                              label={`Atributo do ataque com ${w.name}`}
+                              value={attr}
+                              onChange={(k) => setWeaponAttr((prev) => ({ ...prev, [w.id]: k }))}
+                              options={(["for", "des"] as AttrKey[]).map((k) => ({ id: k, label: ATTR_ABBR[k] }))}
+                            />
+                          </div>
+                        )}
                       </div>
-                    );
-                  })}
-                </div>
-              )}
-            </PlayCard>
+                    </Panel>
+                  );
+                })}
+              </div>
+            )
+          )}
 
-            {/* Magias */}
-            {knownSpells.length > 0 && (
-              <PlayCard>
-                <p className="sheet-card__title" style={{ marginBottom: 10 }}>Magias — custo em PM</p>
-                {custoExtra !== 0 && (
-                  <p style={{ fontSize: "0.68rem", color: ACCENT_LIGHT, marginBottom: 8 }}>
-                    {explicarOrigens(origensDoGrupo(cond.ativas, ["custoPM"]))}: todo custo em PM está {sinal(custoExtra)}.
-                  </p>
-                )}
-                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+          {aba === "magias" && (
+            knownSpells.length === 0 ? (
+              <Empty icon={<BookOpen />} title="Sem magias">Esta ficha ainda não conhece nenhuma magia.</Empty>
+            ) : (
+              <Panel title="Grimório" eyebrow="Lançar gasta PM">
+                <div className="k-stack">
+                  {custoExtra !== 0 && (
+                    <Note>{explicarOrigens(origensDoGrupo(cond.ativas, ["custoPM"]))}: todo custo em PM está {sinal(custoExtra)}.</Note>
+                  )}
                   {knownSpells.map((sp) => {
                     const circle = sp.circle as 1 | 2 | 3 | 4 | 5;
                     const legacy = sp.circle < 1;
                     const cost = legacy ? 0 : spellPmCost(circle, custoExtra);
                     const affordable = !legacy && pm.cur + pm.temp >= cost;
                     return (
-                      <div key={sp.id} style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: "8px 10px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)" }}>
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <p style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--text)" }}>
-                            {sp.name}
-                            {!legacy && <span style={{ fontSize: "0.66rem", color: "var(--text-subtle)", fontWeight: 400 }}> · {sp.school} · {sp.circle}º círculo</span>}
-                          </p>
-                          <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: 2 }}>{sp.description}</p>
+                      <div key={sp.id} className="tfi-card tfi-spell">
+                        <div>
+                          <span className="tfi-card__name">{sp.name}</span>
+                          {!legacy && <span className="tfi-card__meta"> · {sp.school} · {sp.circle}º círculo</span>}
+                          <p className="tfi-card__text">{sp.description}</p>
                         </div>
-                        <button
+                        <Button
+                          size="sm"
+                          variant={affordable ? "primary" : "secondary"}
                           onClick={() => castSpell(circle)}
                           disabled={!affordable}
                           title={legacy ? "Custo desconhecido" : affordable ? `Gastar ${cost} PM` : "PM insuficiente"}
-                          style={{
-                            flexShrink: 0, padding: "5px 10px", borderRadius: "var(--radius)",
-                            background: affordable ? "rgba(91,127,212,0.16)" : "var(--surface)",
-                            border: `1px solid ${affordable ? MANA : "var(--border)"}`,
-                            color: affordable ? MANA : "var(--text-subtle)",
-                            fontSize: "0.72rem", fontWeight: 700, cursor: affordable ? "pointer" : "not-allowed",
-                            fontFamily: "inherit",
-                          }}
                         >
-                          {legacy ? "— PM" : `${cost} PM`}
-                        </button>
+                          {legacy ? "— PM" : `Lançar · ${cost} PM`}
+                        </Button>
                       </div>
                     );
                   })}
                 </div>
-              </PlayCard>
-            )}
+              </Panel>
+            )
+          )}
 
-            <CustomItemsPanel characterId={characterId} initial={customItems} onRoll={rollItem} />
+          {aba === "mochila" && (
+            <>
+              <Panel title="Mochila" actions={<Button size="sm" icon={<Plus />} onClick={() => setShowItemPicker(true)}>Adicionar item</Button>}>
+                <div className="tfi-chips">
+                  {weaponIds.map((id, i) => (
+                    <span key={`w-${id}-${i}`} className="tfi-item" data-weapon>
+                      {WEAPON_BY_ID[id]?.name ?? id}
+                      <IconButton label={`Remover ${WEAPON_BY_ID[id]?.name ?? id}`} size="sm" onClick={() => removeWeapon(i)}><X /></IconButton>
+                    </span>
+                  ))}
+                  {equipment.map((name, i) => (
+                    <span key={`g-${name}-${i}`} className="tfi-item">
+                      {name}
+                      <IconButton label={`Remover ${name}`} size="sm" onClick={() => removeGear(i)}><X /></IconButton>
+                    </span>
+                  ))}
+                  {weaponIds.length === 0 && equipment.length === 0 && <p className="k-text">Nada carregado ainda.</p>}
+                </div>
+              </Panel>
+              <CustomItemsPanel characterId={characterId} initial={customItems} onRoll={rollItem} />
+            </>
+          )}
 
-            {/* Inventário */}
-            <PlayCard>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
-                <p className="sheet-card__title">Inventário</p>
-                <button
-                  onClick={() => setShowItemPicker(true)}
-                  style={{ padding: "4px 10px", borderRadius: "var(--radius)", background: ACCENT_DIM, border: `1px solid ${ACCENT_BORD}`, color: ACCENT_LIGHT, fontSize: "0.72rem", fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}
-                >
-                  + Adicionar
-                </button>
-              </div>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                {weaponIds.map((id, i) => (
-                  <ItemChip key={`w-${id}-${i}`} label={WEAPON_BY_ID[id]?.name ?? id} onRemove={() => removeWeapon(i)} accent />
-                ))}
-                {equipment.map((name, i) => (
-                  <ItemChip key={`g-${name}-${i}`} label={name} onRemove={() => removeGear(i)} />
-                ))}
-                {weaponIds.length === 0 && equipment.length === 0 && (
-                  <p style={{ fontSize: "0.74rem", color: "var(--text-subtle)" }}>Nada carregado ainda.</p>
-                )}
-              </div>
-            </PlayCard>
-          </>
-        }
-        right={
-          <>
-            <PlayCard title="Rolagem de Dados" accent>
-              <DicePanel
-                theme={PLAY_THEME.tormenta}
-                features={{ qty: true, pickMode: true }}
-                onRoll={handleDiceRoll}
-              />
-            </PlayCard>
-
-            <PlayCard title="Histórico">
-              <RollHistory log={historico} onClear={() => setRollHistory([])} />
-            </PlayCard>
-
-            <PlayCard title="Condições">
-              <ConditionPicker all={CONDITIONS} active={conditions} onToggle={toggleCondition} categoryColor={CATEGORY_COLOR} />
-            </PlayCard>
-
-            {/* Descanso */}
-            <PlayCard>
-              <p className="sheet-card__title" style={{ marginBottom: 10 }}>Descanso</p>
-              <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginBottom: 8, lineHeight: 1.5 }}>
-                Oito horas de sono recuperam PV e PM conforme o nível e a condição do descanso.
-              </p>
-              <select
-                value={restQuality}
-                onChange={(e) => setRestQuality(e.target.value as RestQuality)}
-                aria-label="Condição do descanso"
-                style={{ width: "100%", padding: "6px 8px", borderRadius: "var(--radius)", background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text)", fontSize: "0.78rem", fontFamily: "inherit", marginBottom: 8 }}
-              >
-                {(Object.keys(REST_LABEL) as RestQuality[]).map((q) => (
-                  <option key={q} value={q}>{REST_LABEL[q]}</option>
-                ))}
-              </select>
-              <button
-                onClick={doRest}
-                style={{ width: "100%", padding: "8px", borderRadius: "var(--radius-lg)", background: ACCENT_DIM, border: `1px solid ${ACCENT_BORD}`, color: ACCENT_LIGHT, fontSize: "0.8rem", fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}
-              >
-                <Icon name="moon" size={16} className="sheet-ic" />Descansar — +{restRecovery(level, restQuality)} PV e PM
-              </button>
-            </PlayCard>
-
-            {/* Dinheiro */}
-            <PlayCard>
-              <p className="sheet-card__title" style={{ marginBottom: 10 }}>Tibares (T$)</p>
-              <p style={{ fontFamily: "var(--font-title), serif", fontSize: "1.6rem", fontWeight: 900, color: ACCENT_LIGHT, textAlign: "center", marginBottom: 8 }}>
-                T$ {money}
-              </p>
-              <div style={{ display: "flex", gap: 6 }}>
-                <input
-                  type="number"
-                  value={moneyInput}
-                  onChange={(e) => setMoneyInput(e.target.value)}
-                  placeholder="0"
-                  aria-label="Valor em tibares"
-                  style={{ flex: 1, minWidth: 0, padding: "6px 8px", borderRadius: "var(--radius)", background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text)", fontSize: "0.8rem", fontFamily: "inherit" }}
-                />
-                <button onClick={() => adjustMoney(1)} style={moneyBtn} title="Receber">+</button>
-                <button onClick={() => adjustMoney(-1)} style={moneyBtn} title="Gastar">−</button>
-              </div>
-            </PlayCard>
-
-            {/* Poderes */}
-            {powers.length > 0 && (
-              <PlayCard>
-                <button
-                  onClick={() => setPowersOpen((v) => !v)}
-                  aria-expanded={powersOpen}
-                  style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", background: "none", border: "none", cursor: "pointer", padding: 0, fontFamily: "inherit" }}
-                >
-                  <p className="sheet-card__title">Poderes ({powers.length})</p>
-                  <span aria-hidden className="sheet-card__chev" data-open={powersOpen}><Icon name="chevronDown" size={16} /></span>
-                </button>
-                {powersOpen && (
-                  <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 8 }}>
-                    {powers.slice().sort((a, b) => a.level - b.level).map((p, i) => (
-                      <div key={`${p.id}-${i}`} style={{ padding: "6px 8px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)" }}>
-                        <p style={{ fontSize: "0.74rem", fontWeight: 700, color: "var(--text)" }}>
-                          {p.name}
-                          <span style={{ fontSize: "0.64rem", color: "var(--text-subtle)", fontWeight: 400 }}> · nível {p.level}</span>
-                        </p>
-                        <p style={{ fontSize: "0.68rem", color: "var(--text-muted)", marginTop: 2, lineHeight: 1.45 }}>{p.description}</p>
-                      </div>
-                    ))}
+          {aba === "poderes" && (
+            powers.length === 0 ? (
+              <Empty icon={<Zap />} title="Nenhum poder ainda">Os poderes escolhidos ao evoluir aparecem aqui.</Empty>
+            ) : (
+              <div className="tfi-cards">
+                {powers.slice().sort((a, b) => a.level - b.level).map((p, i) => (
+                  <div key={`${p.id}-${i}`} className="tfi-card">
+                    <span className="tfi-card__name">{p.name}</span>
+                    <span className="tfi-card__meta">Nível {p.level}</span>
+                    <span className="tfi-card__text">{p.description}</span>
                   </div>
-                )}
-              </PlayCard>
-            )}
-          </>
-        }
-      />
+                ))}
+              </div>
+            )
+          )}
+        </div>
+
+        <aside className="tfi-aside" aria-label="Mesa">
+          <Panel title="Dados" pad="tight">
+            <DicePanel theme={PLAY_THEME.tormenta} features={{ qty: true, pickMode: true }} onRoll={handleDiceRoll} />
+          </Panel>
+          <Panel title="Últimas rolagens" pad="tight">
+            <RollHistory log={historico} onClear={() => setRollHistory([])} />
+          </Panel>
+          <Panel title="Condições" pad="tight">
+            <ConditionPicker all={CONDITIONS} active={conditions} onToggle={toggleCondition} categoryColor={CATEGORY_COLOR} />
+          </Panel>
+          <Panel title="Descanso" pad="tight">
+            <div className="k-stack">
+              <p className="k-small">Oito horas de sono recuperam PV e PM conforme o nível e a qualidade do descanso.</p>
+              <Select value={restQuality} onChange={(e) => setRestQuality(e.target.value as RestQuality)} aria-label="Qualidade do descanso">
+                {(Object.keys(REST_LABEL) as RestQuality[]).map((q) => <option key={q} value={q}>{REST_LABEL[q]}</option>)}
+              </Select>
+              <Button variant="primary" block icon={<Moon />} onClick={doRest}>Descansar: +{restRecovery(level, restQuality)} PV e PM</Button>
+            </div>
+          </Panel>
+          <Panel title="Tibares" pad="tight">
+            <div className="k-stack">
+              <p className="tfi-money">T$ {money}</p>
+              <div className="tfi-row">
+                <Input numeric type="number" value={moneyInput} onChange={(e) => setMoneyInput(e.target.value)} placeholder="0" aria-label="Valor em tibares" />
+                <Button onClick={() => adjustMoney(1)} aria-label="Receber">Receber</Button>
+                <Button onClick={() => adjustMoney(-1)} aria-label="Gastar">Gastar</Button>
+              </div>
+            </div>
+          </Panel>
+        </aside>
+      </div>
 
       <RollToast roll={fxRoll} color={ACCENT} edgeColor={ACCENT_LIGHT} emissive={PLAY_THEME.tormenta.dieEmissive} />
 
-      {/* ── Catálogo de itens ──────────────────────────────────────────────── */}
-      {showItemPicker && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Adicionar item ao inventário"
-          style={{ position: "fixed", inset: 0, zIndex: 100, background: "rgba(0,0,0,0.65)", backdropFilter: "blur(3px)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}
-        >
-          <div style={{ background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-xl)", width: "100%", maxWidth: 560, maxHeight: "80vh", display: "flex", flexDirection: "column" }}>
-            <div style={{ padding: "16px 20px", borderBottom: "1px solid var(--border)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <h2 style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)" }}>Equipamento</h2>
-              <button onClick={() => setShowItemPicker(false)} aria-label="Fechar"
-                style={{ background: "none", border: "none", color: "var(--text-muted)", lineHeight: 0, cursor: "pointer" }}><Icon name="close" size={20} /></button>
-            </div>
-
-            <div style={{ padding: "10px 20px", display: "flex", gap: 6, flexWrap: "wrap", borderBottom: "1px solid var(--border)" }}>
-              {(["Armas", "Armaduras", "Equipamento"] as const).map((g) => (
-                <button
-                  key={g}
-                  onClick={() => setItemGroup(g)}
-                  style={{
-                    padding: "4px 12px", borderRadius: "var(--radius)", fontSize: "0.74rem", fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
-                    background: itemGroup === g ? ACCENT_DIM : "var(--surface-2)",
-                    border: `1px solid ${itemGroup === g ? ACCENT_BORD : "var(--border)"}`,
-                    color: itemGroup === g ? ACCENT_LIGHT : "var(--text-muted)",
-                  }}
-                >
-                  {g}
-                </button>
-              ))}
-              <input
-                value={itemSearch}
-                onChange={(e) => setItemSearch(e.target.value)}
-                placeholder="Buscar…"
-                aria-label="Buscar item"
-                style={{ flex: 1, minWidth: 120, padding: "5px 10px", borderRadius: "var(--radius)", background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text)", fontSize: "0.78rem", fontFamily: "inherit" }}
-              />
-            </div>
-
-            <div style={{ flex: 1, overflowY: "auto", padding: "10px 20px", display: "flex", flexDirection: "column", gap: 4 }}>
-              {filteredItems.map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => { if (item.weapon) addWeapon(item.id); else addGear(item.name); setShowItemPicker(false); }}
-                  style={{ display: "flex", alignItems: "center", gap: 10, padding: "7px 10px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", cursor: "pointer", textAlign: "left", fontFamily: "inherit" }}
-                >
-                  <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--text)", flexShrink: 0 }}>{item.name}</span>
-                  <span style={{ fontSize: "0.68rem", color: "var(--text-subtle)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{item.detail}</span>
-                  <span style={{ marginLeft: "auto", color: ACCENT_LIGHT, fontSize: "0.9rem" }} aria-hidden>+</span>
-                </button>
-              ))}
-              {filteredItems.length === 0 && (
-                <p style={{ fontSize: "0.78rem", color: "var(--text-subtle)", textAlign: "center", padding: 20 }}>Nenhum item encontrado.</p>
-              )}
-            </div>
+      <Dialog open={showItemPicker} onClose={closePicker} title="Guardar na mochila">
+        <div className="k-stack">
+          <Segmented<"Armas" | "Armaduras" | "Equipamento">
+            label="Tipo de item"
+            value={itemGroup}
+            onChange={setItemGroup}
+            options={(["Armas", "Armaduras", "Equipamento"] as const).map((g) => ({ id: g, label: g }))}
+          />
+          <Input value={itemSearch} onChange={(e) => setItemSearch(e.target.value)} placeholder="Buscar pelo nome…" aria-label="Buscar item" />
+          <div className="k-list">
+            {filteredItems.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className="k-list__item"
+                onClick={() => { if (item.weapon) addWeapon(item.id); else addGear(item.name); closePicker(); }}
+              >
+                <span><strong>{item.name}</strong> <span className="k-small">{item.detail}</span></span>
+                <Plus aria-hidden width={16} height={16} />
+              </button>
+            ))}
+            {filteredItems.length === 0 && <p className="k-text" style={{ padding: "var(--sp-4)" }}>Nenhum item com esse nome.</p>}
           </div>
         </div>
-      )}
+      </Dialog>
     </>
   );
 }
 
 // ── Subcomponentes ────────────────────────────────────────────────────────────
 
-const attackBtn: React.CSSProperties = {
-  padding: "4px 10px", borderRadius: "var(--radius)", background: ACCENT_DIM,
-  border: `1px solid ${ACCENT_BORD}`, color: ACCENT_LIGHT, fontSize: "0.72rem",
-  fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
-};
-
-const dmgBtn: React.CSSProperties = {
-  padding: "4px 10px", borderRadius: "var(--radius)", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))",
-  border: "1px solid var(--border)", color: "var(--text-muted)", fontSize: "0.72rem",
-  fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
-};
-
-const moneyBtn: React.CSSProperties = {
-  width: 34, borderRadius: "var(--radius)", background: "var(--surface-2)",
-  border: "1px solid var(--border)", color: "var(--text-muted)", fontSize: "1rem",
-  cursor: "pointer", fontFamily: "inherit",
-};
-
-function QuickActionBtn({ label, icon, onClick }: { label: string; icon?: IconName; onClick: () => void }) {
+/** Barra de PV/PM com ajuste rápido. onDelta recebe a variação; onTemp, o valor absoluto. */
+function PlayVital({ label, tone, cur, max, temp, note, onDelta, onTemp }: {
+  label: string; tone: "auto" | "mana"; cur: number; max: number; temp: number; note?: string;
+  onDelta: (d: number) => void; onTemp: (v: number) => void;
+}) {
   return (
-    <button
-      onClick={onClick}
-      style={{ padding: "6px 12px", borderRadius: "var(--radius)", background: "var(--surface-2)", border: "1px solid var(--border)", color: "var(--text-muted)", fontSize: "0.76rem", fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}
-    >
-      {icon && <Icon name={icon} size={16} className="sheet-ic" />}
-      {label}
-    </button>
-  );
-}
-
-function ItemChip({ label, onRemove, accent }: { label: string; onRemove: () => void; accent?: boolean }) {
-  return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.74rem", padding: "4px 8px", borderRadius: "var(--radius)", background: accent ? ACCENT_DIM : "var(--surface-2)", border: `1px solid ${accent ? ACCENT_BORD : "var(--border)"}`, color: accent ? ACCENT_LIGHT : "var(--text-muted)" }}>
-      {label}
-      <button onClick={onRemove} aria-label={`Remover ${label}`}
-        style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 4, lineHeight: 0 }}><Icon name="close" size={16} /></button>
-    </span>
+    <div className="tfi-vital">
+      <Meter label={label} value={cur} max={max} tone={tone} size="lg" display={`${cur}${temp > 0 ? ` +${temp}` : ""} / ${max}`} />
+      {note && <Badge tone="bad">{note}</Badge>}
+      <div className="tfi-vital__btns">
+        {[-5, -1, 1, 5].map((d) => (
+          <Button key={d} size="sm" aria-label={`${d < 0 ? "Tirar" : "Somar"} ${Math.abs(d)} em ${label}`} onClick={() => onDelta(d)}>
+            {d > 0 ? `+${d}` : `−${Math.abs(d)}`}
+          </Button>
+        ))}
+      </div>
+      <div className="tfi-vital__temp">
+        <span>Temporários</span>
+        <Input numeric type="number" min={0} value={temp} onChange={(e) => onTemp(Number(e.target.value) || 0)} aria-label={`${label} temporários`} />
+      </div>
+    </div>
   );
 }
 
 /** Valor com condições: base riscada ao lado do efetivo quando diferem. */
-function Eff({ base, efetivo, style }: { base: number; efetivo: number; style?: React.CSSProperties }) {
-  if (base === efetivo) return <span style={style}>{signed(efetivo)}</span>;
+function Eff({ base, efetivo }: { base: number; efetivo: number }) {
+  if (base === efetivo) return <span>{signed(efetivo)}</span>;
   return (
-    <span style={{ ...style, whiteSpace: "nowrap" }}>
-      <s style={{ opacity: 0.55, fontWeight: 400, marginRight: 4 }}>{signed(base)}</s>
-      <span style={{ color: efetivo < base ? "#ff8a8a" : "#7fd49b" }}>{signed(efetivo)}</span>
+    <span style={{ whiteSpace: "nowrap" }}>
+      <s className="tfi-was">{signed(base)}</s>
+      <span className={efetivo < base ? "tfi-down" : "tfi-up"}>{signed(efetivo)}</span>
     </span>
   );
 }
 
-/** Mesmo ladrilho do StatChip, com o valor base riscado e a origem no título. */
-function EffChip({ label, base, efetivo, unit = "", why }: { label: string; base: number; efetivo: number; unit?: string; why?: string }) {
-  const changed = base !== efetivo;
+function EffStat({ label, base, efetivo, unit = "", why }: { label: string; base: number; efetivo: number; unit?: string; why?: string }) {
   return (
-    <div className={`sheet-tile${changed ? " sheet-tile--warn" : ""}`} title={why || undefined}>
-      <span className="sheet-tile__label">{label}</span>
-      <span className="sheet-tile__value">
-        {changed && <s style={{ opacity: 0.5, fontSize: "0.7em", marginRight: 4 }}>{base}{unit}</s>}
-        {efetivo}{unit}
-      </span>
-    </div>
+    <Stat
+      label={label}
+      title={why || undefined}
+      value={<>{base !== efetivo && <s className="tfi-was" style={{ fontSize: "0.6em" }}>{base}{unit}</s>}{efetivo}{unit}</>}
+    />
   );
 }
 
 interface EffectRow { label: string; base?: number; efetivo: number; unit?: string; why: string }
 
-/** "Defesa 17 → 12" (ou só o ajuste, "+2"/"−5") com a origem embaixo. */
 function EffectLine({ label, base, efetivo, unit = "", why }: EffectRow) {
   return (
-    <li style={{ display: "flex", flexDirection: "column", gap: 1, minWidth: 0 }}>
-      <span style={{ fontSize: "0.76rem", color: "var(--text)", fontWeight: 700 }}>
+    <li>
+      <b>
         {label}{" "}
         {base !== undefined
-          ? <>{base !== efetivo && <s style={{ opacity: 0.55, fontWeight: 400 }}>{base}{unit}</s>} {efetivo}{unit}</>
-          : <span style={{ color: efetivo < 0 ? "#ff8a8a" : "#7fd49b" }}>{sinal(efetivo)}{unit}</span>}
-      </span>
-      {why && <span style={{ fontSize: "0.66rem", color: "var(--text-subtle)", lineHeight: 1.4, overflowWrap: "anywhere" }}>{why}</span>}
+          ? <>{base !== efetivo && <s className="tfi-was">{base}{unit}</s>}{efetivo}{unit}</>
+          : <span className={efetivo < 0 ? "tfi-down" : "tfi-up"}>{sinal(efetivo)}{unit}</span>}
+      </b>
+      {why && <span>{why}</span>}
     </li>
   );
 }
@@ -909,54 +766,45 @@ function ConditionEffects({
   const repetiveis = marcadas.filter((id) => CONDITION_BY_ID[id]?.repetida);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 10, background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)", padding: "12px 14px", minWidth: 0 }}>
-      <p className="sheet-card__title">Efeitos das condições na ficha</p>
-
+    <div className="k-stack">
       {cond.avisos.length > 0 && (
-        <PlayAlert tone="warn" title={<><Icon name="alert" size={16} className="sheet-ic" />Acúmulo de efeitos</>}>
-          <ul style={{ margin: 0, paddingLeft: 18, display: "flex", flexDirection: "column", gap: 2 }}>
-            {cond.avisos.map((a, i) => (
-              <li key={i} style={{ fontSize: "0.74rem", color: "var(--text)", overflowWrap: "anywhere" }}>{a}</li>
-            ))}
+        <Note tone="bad">
+          <strong>Acúmulo de efeitos</strong>
+          <ul style={{ margin: 0, paddingLeft: 18 }}>
+            {cond.avisos.map((a, i) => <li key={i}>{a}</li>)}
           </ul>
-        </PlayAlert>
+        </Note>
       )}
 
       {derivadas.length > 0 && (
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+        <div className="tfi-chips">
           {derivadas.map((d) => (
-            <span key={d.id} title={CONDITION_BY_ID[d.id]?.desc}
-              style={{ fontSize: "0.7rem", padding: "3px 8px", borderRadius: "var(--radius-xs)", border: "1px dashed var(--border-accent)", color: "var(--text-muted)", maxWidth: "100%", overflowWrap: "anywhere" }}>
-              {d.nome} <span style={{ color: "var(--text-subtle)" }}>· {d.origem}</span>
+            <span key={d.id} title={CONDITION_BY_ID[d.id]?.desc} className="tfi-item">
+              {d.nome} <span className="k-small">· {d.origem}</span>
             </span>
           ))}
         </div>
       )}
 
       {lines.length > 0 ? (
-        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(220px, 100%), 1fr))", gap: 8 }}>
-          {lines.map((l, i) => <EffectLine key={i} {...l} />)}
-        </ul>
+        <ul className="tfi-eff">{lines.map((l, i) => <EffectLine key={i} {...l} />)}</ul>
       ) : (
-        <p style={{ fontSize: "0.72rem", color: "var(--text-subtle)" }}>Sem efeito numérico na ficha — aplique a regra descrita na condição.</p>
+        <p className="k-small">Sem efeito numérico na ficha: aplique a regra descrita na condição.</p>
       )}
 
       {cond.restricoes.length > 0 && (
-        <p style={{ fontSize: "0.72rem", color: "var(--text-muted)", lineHeight: 1.5 }}>
-          <strong>Restrições:</strong> {cond.restricoes.map((x) => RESTRICAO_LABEL[x]).join("; ")}.
-        </p>
+        <p className="k-text"><strong>Restrições:</strong> {cond.restricoes.map((x) => RESTRICAO_LABEL[x]).join("; ")}.</p>
       )}
 
       {repetiveis.length > 0 && (
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
-          <span style={{ fontSize: "0.66rem", color: "var(--text-subtle)" }}>Sofreu de novo?</span>
+        <div className="tfi-chips">
+          <span className="k-small">Sofreu de novo?</span>
           {repetiveis.map((id) => {
             const c = CONDITION_BY_ID[id];
             return (
-              <button key={id} onClick={() => onRepeat(id)} style={{ ...dmgBtn, padding: "3px 8px", fontSize: "0.68rem" }}
-                title={`${c.name} outra vez vira ${CONDITION_BY_ID[c.repetida ?? ""]?.name ?? "uma condição pior"}`}>
+              <Button key={id} size="sm" onClick={() => onRepeat(id)} title={`${c.name} outra vez vira ${CONDITION_BY_ID[c.repetida ?? ""]?.name ?? "uma condição pior"}`}>
                 +{c.name}
-              </button>
+              </Button>
             );
           })}
         </div>

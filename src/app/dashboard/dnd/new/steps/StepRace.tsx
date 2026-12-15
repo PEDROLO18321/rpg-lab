@@ -1,16 +1,14 @@
 "use client";
 
 import { useRef } from "react";
+import { Dices, Sparkles, Languages } from "lucide-react";
 import { RACES, ABILITY_LABELS, formatBonuses } from "@/lib/dnd/races";
 import type { Race, Subrace, AbilityKey } from "@/lib/dnd/races";
 import { ALL_SKILLS } from "@/lib/dnd/skillsData";
+import { Badge, Button, Chip, Field, Input, Pick } from "@/components/kit";
 import type { WizardData } from "../CharacterWizard";
-import { StepHeading } from "@/components/creation/WizardShell";
-import { Codex, CodexOption, CodexHero, CodexSection, CodexEmpty, Glyph, revealPage } from "@/components/creation/Codex";
-import { Button } from "@/components/ui/Button";
-import { Icon } from "@/components/ui/Icon";
+import { Block, Counter, Feats, Hero, Opt, OptionGrid, StepIntro, Tags, Waiting, revealDetail } from "../forge-ui";
 import { RACE_GLYPH } from "./glyphs";
-import "./dnd-codex.css";
 
 const ABILITY_KEYS: AbilityKey[] = ["str", "dex", "con", "int", "wis", "cha"];
 
@@ -46,9 +44,9 @@ function meters(n: number) {
 }
 
 /** "Transe (meditação 4h)" → nome e detalhe separados. */
-function splitTrait(t: string): { name: string; detail?: string } {
+function splitTrait(t: string): { name: string; text?: string } {
   const m = t.match(/^(.*?)\s*\((.*)\)\s*$/);
-  return m ? { name: m[1], detail: m[2] } : { name: t };
+  return m ? { name: m[1], text: m[2] } : { name: t };
 }
 
 interface Props {
@@ -61,7 +59,7 @@ interface Props {
 }
 
 export function StepRace({ selected, selectedSubrace, charName, racialAbilityBonuses, selectedRacialSkills, onChange }: Props) {
-  const pageRef = useRef<HTMLElement>(null);
+  const detailRef = useRef<HTMLDivElement>(null);
 
   const race: Race | undefined = RACES.find((r) => r.id === selected);
   const subrace: Subrace | undefined = race?.subraces.find((s) => s.id === selectedSubrace);
@@ -76,277 +74,223 @@ export function StepRace({ selected, selectedSubrace, charName, racialAbilityBon
       racialAbilityBonuses: {},
       selectedRacialSkills: [],
     });
-    setTimeout(() => revealPage(pageRef.current), 60);
+    setTimeout(() => revealDetail(detailRef.current), 60);
   }
 
   function pickRandomName() {
     if (!race) return;
-    const pick = pickRandom([...race.names.male, ...race.names.female]);
-    onChange({ charName: pick });
+    onChange({ charName: pickRandom([...race.names.male, ...race.names.female]) });
   }
 
+  const choice = race?.abilityBonusChoices;
+  const chosenCount = Object.keys(racialAbilityBonuses).length;
+  const need = race?.racialSkills?.count ?? 0;
+  const extraLangs = (race?.languageBonus ?? 0) + (subrace?.languages ?? 0);
+
+  // Bônus total (raça + sub-raça + escolhas) por atributo, para a faixa de resumo.
+  const total: Partial<Record<AbilityKey, number>> = {};
+  if (race) {
+    for (const src of [race.baseBonus, subrace?.bonus ?? {}, racialAbilityBonuses]) {
+      for (const [k, v] of Object.entries(src) as [AbilityKey, number][]) total[k] = (total[k] ?? 0) + v;
+    }
+  }
+  const age = race ? RACE_AGE[race.id] : undefined;
+
   return (
-    <div className="wz-stack">
-      <StepHeading
-        kicker="Passo 1 · Raça"
-        title={<>Escolha a <em>Raça</em> do seu personagem</>}
-        lead="A raça define sua herança, bônus de atributos e traços inatos."
+    <div className="dfg-step">
+      <StepIntro
+        title={<>De onde vem o seu <span className="k-hl">herói</span>?</>}
+        lead="A raça traz bônus de atributo, deslocamento, idiomas e traços de nascença. Escolha uma e dê um nome ao personagem."
       />
 
-      <Codex
-        label="Raças"
-        count={RACES.length}
-        options={RACES.map((r) => (
-          <CodexOption
+      <OptionGrid label="Raças">
+        {RACES.map((r) => (
+          <Opt
             key={r.id}
-            glyph={RACE_GLYPH[r.id] ?? "user"}
+            icon={RACE_GLYPH[r.id] ?? Sparkles}
             name={r.name}
             meta={bonusMeta(r.baseBonus)}
             selected={selected === r.id}
             onSelect={() => selectRace(r.id)}
           />
         ))}
-      >
+      </OptionGrid>
+
+      <div ref={detailRef} className="dfg-detail">
         {race ? (
-          <article key={race.id} ref={pageRef} className="cx-page" aria-label={race.name}>
-            <RaceHero race={race} subrace={subrace} />
-            <div className="cx-body">
-              <AbilityBonuses race={race} subrace={subrace} chosen={racialAbilityBonuses} />
+          <div key={race.id} className="dfg-detail__in">
+            <Hero
+              icon={RACE_GLYPH[race.id] ?? Sparkles}
+              kicker={race.rarity === "incomum" ? "Raça incomum" : "Raça comum"}
+              name={subrace && race.subraces.length > 1 ? subrace.name : race.name}
+              desc={race.description}
+              facts={[
+                { k: "Deslocamento", v: meters(subrace?.speed ?? race.speed) },
+                { k: "Tamanho", v: race.size },
+                ...(age ? [{ k: "Idade adulta", v: age.maturity }, { k: "Longevidade", v: age.lifespan }] : []),
+              ]}
+            />
 
-              {race.subraces.length > 1 && (
-                <CodexSection
-                  act
-                  title="Sub-raça"
-                  badge="Obrigatório"
-                  aside={<span className="wz-counter" data-done={subrace ? "" : undefined}>{subrace ? "Escolhida" : "0/1"}</span>}
-                >
-                  <div className="dcx-picks">
-                    {race.subraces.map((sub) => {
-                      const on = selectedSubrace === sub.id;
-                      return (
-                        <button
-                          key={sub.id}
-                          type="button"
-                          className="wz-choice"
-                          aria-pressed={on}
-                          onClick={() => onChange({ subraceId: sub.id })}
-                        >
-                          <span className="wz-choice__check" aria-hidden><Icon name="check" size={16} /></span>
-                          <span className="wz-choice__title">{sub.name}</span>
-                          <span className="wz-choice__desc">{sub.description}</span>
-                          {formatBonuses(sub.bonus) && (
-                            <span className="dcx-pick-tag"><span className={`wz-tag${on ? " wz-tag--accent" : ""}`}>{formatBonuses(sub.bonus)}</span></span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </CodexSection>
-              )}
-
-              {race.abilityBonusChoices && (() => {
-                const choice = race.abilityBonusChoices;
-                const count = Object.keys(racialAbilityBonuses).length;
-                return (
-                  <CodexSection
-                    act
-                    title="Bônus à escolha"
-                    badge="Obrigatório"
-                    aside={<span className="wz-counter" data-done={count >= choice.count ? "" : undefined}>{count}/{choice.count}</span>}
-                    note={<>Escolha {choice.count} atributos para receber <strong>+{choice.amount}</strong> cada.</>}
-                  >
-                    <div className="wz-abil">
-                      {ABILITY_KEYS.map((k) => {
-                        const excluded = (choice.exclude ?? []).includes(k);
-                        const chosen = !!racialAbilityBonuses[k];
-                        const maxed = !chosen && count >= choice.count;
-                        return (
-                          <button
-                            key={k}
-                            type="button"
-                            className="wz-abil__cell"
-                            aria-pressed={chosen}
-                            aria-label={`${ABILITY_LABELS[k]} +${choice.amount}`}
-                            disabled={excluded || maxed}
-                            onClick={() => {
-                              if (chosen) {
-                                const next = { ...racialAbilityBonuses };
-                                delete next[k];
-                                onChange({ racialAbilityBonuses: next });
-                              } else if (!maxed) {
-                                onChange({ racialAbilityBonuses: { ...racialAbilityBonuses, [k]: choice.amount } });
-                              }
-                            }}
-                          >
-                            <span className="wz-abil__k">{ABILITY_LABELS[k]}</span>
-                            <span className="wz-abil__v">{chosen ? `+${choice.amount}` : excluded ? "—" : "+0"}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </CodexSection>
-                );
-              })()}
-
-              {race.racialSkills && (() => {
-                const need = race.racialSkills.count;
-                return (
-                  <CodexSection
-                    act
-                    title="Perícias raciais"
-                    badge="Obrigatório"
-                    aside={<span className="wz-counter" data-done={selectedRacialSkills.length >= need ? "" : undefined}>{selectedRacialSkills.length}/{need}</span>}
-                    note={`Escolha ${need} perícias quaisquer.`}
-                  >
-                    <div className="wz-chips">
-                      {ALL_SKILLS.map((skill) => {
-                        const sel = selectedRacialSkills.includes(skill);
-                        const maxed = !sel && selectedRacialSkills.length >= need;
-                        return (
-                          <button
-                            key={skill}
-                            type="button"
-                            className="wz-chip"
-                            aria-pressed={sel}
-                            onClick={() => {
-                              if (sel) {
-                                onChange({ selectedRacialSkills: selectedRacialSkills.filter((s) => s !== skill) });
-                              } else if (!maxed) {
-                                onChange({ selectedRacialSkills: [...selectedRacialSkills, skill] });
-                              }
-                            }}
-                            disabled={maxed}
-                          >
-                            {skill}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </CodexSection>
-                );
-              })()}
-
-              <CodexSection
-                act
-                title="Nome do personagem"
-                badge="Obrigatório"
-                aside={<span className="wz-counter" data-done={charName.trim() ? "" : undefined}>{charName.trim() ? "Pronto" : "Vazio"}</span>}
-              >
-                <div className="cx-name">
-                  <input
+            <Block
+              title="Nome do personagem"
+              badge="Obrigatório"
+              aside={<Badge tone={charName.trim() ? "good" : "neutral"}>{charName.trim() ? "Pronto" : "Vazio"}</Badge>}
+            >
+              <div className="dfg-row">
+                <Field label="Como ele se chama?" htmlFor="race-name" className="dfg-grow">
+                  <Input
+                    id="race-name"
                     type="text"
-                    className="ui-input"
-                    aria-label="Nome do personagem"
                     value={charName}
                     onChange={(e) => onChange({ charName: e.target.value })}
                     placeholder={`Ex.: ${race.names.male[0]}`}
                     maxLength={60}
                   />
-                  <Button type="button" variant="secondary" icon="dice" onClick={pickRandomName}>
-                    Sortear
-                  </Button>
-                </div>
-                <div className="cx-sugg">
-                  {nameRow("Masculinos", race.names.male.slice(0, 10), charName, (n) => onChange({ charName: n }))}
-                  {nameRow("Femininos", race.names.female.slice(0, 10), charName, (n) => onChange({ charName: n }))}
-                  {race.names.family && nameRow(
-                    "Sobrenomes",
-                    race.names.family.slice(0, 8),
-                    charName,
-                    (n) => onChange({ charName: charName ? `${charName} ${n}` : n }),
-                  )}
-                </div>
-              </CodexSection>
+                </Field>
+                <Button variant="secondary" icon={<Dices />} onClick={pickRandomName}>Sortear nome</Button>
+              </div>
+              <NameRow label="Masculinos" names={race.names.male.slice(0, 10)} current={charName} onPick={(n) => onChange({ charName: n })} />
+              <NameRow label="Femininos" names={race.names.female.slice(0, 10)} current={charName} onPick={(n) => onChange({ charName: n })} />
+              {race.names.family && (
+                <NameRow
+                  label="Sobrenomes"
+                  names={race.names.family.slice(0, 8)}
+                  current={charName}
+                  onPick={(n) => onChange({ charName: charName ? `${charName} ${n}` : n })}
+                />
+              )}
+            </Block>
 
-              <CodexSection title="Traços raciais">
-                <ul className="cx-feats">
-                  {[...race.traits, ...(subrace?.traits ?? [])].map((t) => {
-                    const { name, detail } = splitTrait(t);
+            {race.subraces.length > 1 && (
+              <Block
+                title="Sub-raça"
+                badge="Obrigatório"
+                aside={<Counter n={subrace ? 1 : 0} of={1} />}
+              >
+                <div className="k-grid" style={{ "--k-min": "240px" } as React.CSSProperties}>
+                  {race.subraces.map((sub) => (
+                    <Pick key={sub.id} selected={selectedSubrace === sub.id} onClick={() => onChange({ subraceId: sub.id })}>
+                      <span className="k-h3">{sub.name}</span>
+                      <span className="k-text">{sub.description}</span>
+                      {formatBonuses(sub.bonus) && <Badge tone="accent">{formatBonuses(sub.bonus)}</Badge>}
+                    </Pick>
+                  ))}
+                </div>
+              </Block>
+            )}
+
+            {choice && (
+              <Block
+                title="Bônus à escolha"
+                badge="Obrigatório"
+                aside={<Counter n={chosenCount} of={choice.count} />}
+                note={<>Escolha {choice.count} atributos para receber <strong>+{choice.amount}</strong> cada.</>}
+              >
+                <div className="dfg-abil">
+                  {ABILITY_KEYS.map((k) => {
+                    const excluded = (choice.exclude ?? []).includes(k);
+                    const chosen = !!racialAbilityBonuses[k];
+                    const maxed = !chosen && chosenCount >= choice.count;
                     return (
-                      <li key={t} className="cx-feat">
-                        <div>
-                          <b>{name}</b>
-                          {detail && <span>{detail}</span>}
-                        </div>
-                      </li>
+                      <Chip
+                        key={k}
+                        on={chosen}
+                        disabled={excluded || maxed}
+                        aria-label={`${ABILITY_LABELS[k]} +${choice.amount}`}
+                        onClick={() => {
+                          if (chosen) {
+                            const next = { ...racialAbilityBonuses };
+                            delete next[k];
+                            onChange({ racialAbilityBonuses: next });
+                          } else if (!maxed) {
+                            onChange({ racialAbilityBonuses: { ...racialAbilityBonuses, [k]: choice.amount } });
+                          }
+                        }}
+                      >
+                        {ABILITY_LABELS[k]} {chosen ? `+${choice.amount}` : excluded ? "—" : ""}
+                      </Chip>
                     );
                   })}
-                </ul>
-              </CodexSection>
-
-              <CodexSection title="Idiomas">
-                <div className="wz-chips">
-                  {race.languages.filter((l) => !l.trim().startsWith("+")).map((l) => (
-                    <span key={l} className="wz-tag wz-tag--accent">{l}</span>
-                  ))}
-                  {(race.languageBonus ?? 0) + (subrace?.languages ?? 0) > 0 && (
-                    <span className="wz-tag">+{(race.languageBonus ?? 0) + (subrace?.languages ?? 0)} à escolha no passo Descrição</span>
-                  )}
                 </div>
-              </CodexSection>
+              </Block>
+            )}
+
+            {race.racialSkills && (
+              <Block
+                title="Perícias raciais"
+                badge="Obrigatório"
+                aside={<Counter n={selectedRacialSkills.length} of={need} />}
+                note={`Escolha ${need} perícias quaisquer.`}
+              >
+                <div className="dfg-chips">
+                  {ALL_SKILLS.map((skill) => {
+                    const sel = selectedRacialSkills.includes(skill);
+                    const maxed = !sel && selectedRacialSkills.length >= need;
+                    return (
+                      <Chip
+                        key={skill}
+                        on={sel}
+                        disabled={maxed}
+                        onClick={() => onChange({
+                          selectedRacialSkills: sel
+                            ? selectedRacialSkills.filter((s) => s !== skill)
+                            : [...selectedRacialSkills, skill],
+                        })}
+                      >
+                        {skill}
+                      </Chip>
+                    );
+                  })}
+                </div>
+              </Block>
+            )}
+
+            <Block
+              title="Bônus de atributo da raça"
+              note={!subrace && race.subraces.length > 1 ? "A sub-raça soma mais um bônus." : undefined}
+            >
+              <div className="dfg-minis">
+                {ABILITY_KEYS.map((k) => (
+                  <div key={k} className="dfg-mini" data-on={(total[k] ?? 0) > 0 || undefined}>
+                    <span>{ABILITY_LABELS[k]}</span>
+                    <b>{(total[k] ?? 0) > 0 ? `+${total[k]}` : "—"}</b>
+                  </div>
+                ))}
+              </div>
+            </Block>
+
+            <div className="dfg-cols">
+              <Block title="Traços de nascença">
+                <Feats items={[...race.traits, ...(subrace?.traits ?? [])].map((t) => splitTrait(t))} />
+              </Block>
+              <Block title="Idiomas" aside={<Languages size={18} aria-hidden />}>
+                <Tags items={race.languages.filter((l) => !l.trim().startsWith("+"))} tone="accent" />
+                {extraLangs > 0 && (
+                  <p className="k-small">+{extraLangs} à escolha na etapa Descrição.</p>
+                )}
+              </Block>
             </div>
-          </article>
+          </div>
         ) : (
-          <CodexEmpty glyph="sparkles" title="Escolha uma raça">
-            <p>
-              Cada raça dá bônus de atributo, deslocamento, idiomas e traços como visão no escuro.
-              Escolha uma das {RACES.length} ao lado para ver tudo aqui.
-            </p>
-          </CodexEmpty>
+          <Waiting icon={<Sparkles />} title="Escolha uma raça">
+            Cada raça muda bônus de atributo, deslocamento, idiomas e traços como visão no escuro.
+            Toque em uma das {RACES.length} acima para ver tudo aqui.
+          </Waiting>
         )}
-      </Codex>
+      </div>
     </div>
   );
 }
 
-function RaceHero({ race, subrace }: { race: Race; subrace?: Subrace }) {
-  const age = RACE_AGE[race.id];
+function NameRow({ label, names, current, onPick }: { label: string; names: string[]; current: string; onPick: (n: string) => void }) {
   return (
-    <CodexHero
-      emblem={<Glyph name={RACE_GLYPH[race.id] ?? "user"} size={76} on />}
-      kicker={race.rarity === "incomum" ? "Raça incomum" : "Raça comum"}
-      name={subrace && race.subraces.length > 1 ? subrace.name : race.name}
-      desc={race.description}
-      facts={[
-        { k: "Deslocamento", v: meters(subrace?.speed ?? race.speed) },
-        { k: "Tamanho", v: race.size },
-        ...(age ? [{ k: "Idade adulta", v: age.maturity }, { k: "Longevidade", v: age.lifespan }] : []),
-      ]}
-    />
-  );
-}
-
-/** Faixa dos seis atributos com o bônus total da raça (+ sub-raça + escolhas). */
-function AbilityBonuses({ race, subrace, chosen }: { race: Race; subrace?: Subrace; chosen: Partial<Record<AbilityKey, number>> }) {
-  const total: Partial<Record<AbilityKey, number>> = {};
-  for (const src of [race.baseBonus, subrace?.bonus ?? {}, chosen]) {
-    for (const [k, v] of Object.entries(src) as [AbilityKey, number][]) total[k] = (total[k] ?? 0) + v;
-  }
-  return (
-    <CodexSection title="Bônus de atributo" note={subrace || race.subraces.length <= 1 ? undefined : "A sub-raça soma mais um bônus."}>
-      <div className="wz-abil">
-        {ABILITY_KEYS.map((k) => (
-          <div key={k} className="wz-abil__cell" data-on={(total[k] ?? 0) > 0 || undefined}>
-            <span className="wz-abil__k">{ABILITY_LABELS[k]}</span>
-            <span className="wz-abil__v">{(total[k] ?? 0) > 0 ? `+${total[k]}` : "—"}</span>
-          </div>
-        ))}
-      </div>
-    </CodexSection>
-  );
-}
-
-function nameRow(label: string, names: string[], current: string, onPick: (n: string) => void) {
-  return (
-    <>
-      <span>{label}</span>
-      <div className="wz-chips">
+    <div className="dfg-namerow">
+      <span className="k-small">{label}</span>
+      <div className="dfg-chips">
         {names.map((n) => (
-          <button key={n} type="button" className="wz-chip wz-chip--sm" aria-pressed={current === n} onClick={() => onPick(n)}>
-            {n}
-          </button>
+          <Chip key={n} on={current === n} onClick={() => onPick(n)}>{n}</Chip>
         ))}
       </div>
-    </>
+    </div>
   );
 }

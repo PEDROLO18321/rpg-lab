@@ -1,6 +1,5 @@
-import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import { Icon } from "@/components/ui/Icon";
+import { Check, Infinity as InfinityIcon } from "lucide-react";
+import { ButtonLink, Button, Note, Panel } from "@/components/kit";
 import "./plans.css";
 
 // Só vitrine: nenhum limite é aplicado e nada é cobrado ainda.
@@ -31,84 +30,69 @@ const PLANS = [
 ];
 
 const INCLUDED = [
-  "Os seis sistemas", "Contas automáticas", "Dados 3D", "Área do Mestre",
-  "Fichas em PDF e JSON", "Mestre IA com a sua chave",
+  "Os seis sistemas", "Contas automáticas", "Dados 3D", "Mesas do mestre",
+  "Fichas em PDF e JSON", "Oráculo com a sua chave de IA",
 ];
 
 function Quota({ n, one, many }: { n: number; one: string; many: string }) {
   return (
-    <span className="plan__quota-cell">
+    <span className="pl-quota__cell">
       {n === Infinity
-        ? <><b aria-hidden>∞</b><span className="sr-only">Sem limite de</span></>
-        : <b>{n}</b>}
-      {" "}<span>{n === 1 ? one : many}</span>
+        ? <><b className="k-num" aria-hidden><InfinityIcon /></b><span className="sr-only">Sem limite de</span></>
+        : <b className="k-num">{n}</b>}
+      <span>{n === 1 ? one : many}</span>
     </span>
   );
 }
 
 function PlanDie({ faces }: { faces: Face[] }) {
   return (
-    <svg className="plan__die" viewBox="0 0 64 64" aria-hidden>
+    <svg className="pl-die" viewBox="0 0 64 64" aria-hidden>
       {faces.map(([points, opacity]) => <polygon key={points} points={points} fillOpacity={opacity} />)}
     </svg>
   );
 }
 
-/** Chamada para /planos na página inicial de quem já entrou. */
-export function PlansBanner() {
+export function Plans({ isAuthed }: { isAuthed: boolean }) {
   return (
-    <Card variant="highlight" padding="none" className="plans-cta">
-      <div className="plans-cta__text">
-        <h2 className="plans-cta__title">Conheça nossos planos</h2>
-        <p className="plans-cta__sub">Mais personagens e mais campanhas na mesma conta, para quem joga uma mesa ou mestra várias.</p>
-        <Button href="/planos" size="lg" className="home-cta" iconRight="arrowRight">Ver os planos</Button>
-      </div>
-      <ul className="plans-cta__dice">
-        {PLANS.map((p) => (
-          <li key={p.name}>
-            <PlanDie faces={p.die} />
-            <b>{p.name}</b>
-            <span>R$ {p.price}</span>
-          </li>
-        ))}
-      </ul>
-    </Card>
-  );
-}
-
-export function Plans({ isAuthed, heading: Heading }: { isAuthed: boolean; heading: "h2" | "h3" }) {
-  return (
-    <>
-      <div className="plans">
-        {PLANS.map((p) => (
-          <Card key={p.name} variant={p.name === "Prata" ? "highlight" : "default"} padding="lg" className={p.name === "Prata" ? "plan plan--featured grad-ring" : "plan"}>
-            <PlanDie faces={p.die} />
-            <div>
-              <Heading className="plan__name">{p.name}</Heading>
-              <p className="plan__pitch">{p.pitch}</p>
-            </div>
-            <p className="plan__price">
-              <span>R$</span> <b>{p.price}</b> <span>por mês</span>
-            </p>
-            <p className="plan__quota">
-              <Quota n={p.characters} one="personagem" many="personagens" />
-              {" "}<i>{p.joiner}</i>{" "}
-              <Quota n={p.campaigns} one="campanha" many="campanhas" />
-            </p>
-            {p.price === "0"
-              ? <Button href={isAuthed ? "/dashboard" : "/register"} size="lg" block>{isAuthed ? "Ir para o laboratório" : "Criar conta grátis"}</Button>
-              : <Button variant="secondary" size="lg" block disabled>Em breve</Button>}
-          </Card>
-        ))}
+    <div className="pl">
+      <div className="pl-grid">
+        {PLANS.map((p) => {
+          const featured = p.name === "Prata";
+          return (
+            <Panel key={p.name} as="article" tone={featured ? "ring" : "plain"} className={`pl-card${featured ? " pl-card--featured" : ""}`}>
+              <div className="pl-card__head">
+                <PlanDie faces={p.die} />
+                <div>
+                  <h3 className="k-h2">{p.name}</h3>
+                  <p className="k-small">{p.pitch}</p>
+                </div>
+              </div>
+              <p className="pl-price">
+                <span>R$</span><b className="k-num">{p.price}</b><span>/mês</span>
+              </p>
+              <p className="pl-quota">
+                <Quota n={p.characters} one="personagem" many="personagens" />
+                <i>{p.joiner}</i>
+                <Quota n={p.campaigns} one="campanha" many="campanhas" />
+              </p>
+              {p.price === "0"
+                ? <ButtonLink href={isAuthed ? "/dashboard" : "/register"} variant={featured ? "brand" : "primary"} size="lg" block>{isAuthed ? "Abrir o Salão" : "Começar de graça"}</ButtonLink>
+                : <Button variant="secondary" size="lg" block disabled>Em breve</Button>}
+            </Panel>
+          );
+        })}
       </div>
 
-      <div className="plans-all">
-        <p className="plans-all__title">Todos os planos têm</p>
-        <ul>{INCLUDED.map((t) => <li key={t}><Icon name="check" size={16} />{t}</li>)}</ul>
-      </div>
-      <p className="plans-note">
-        As quantidades valem para a conta toda, somando os sistemas. Call of Cthulhu e Cyberpunk RED ficam de fora: são conteúdo de fã, gratuitos e sem limite em qualquer plano. As assinaturas ainda não abriram: por enquanto, o uso é livre e sem limites.
-      </p>
-    </>
+      <Panel title="Em todos os planos" eyebrow="Sem recurso trancado" pad="normal">
+        <ul className="pl-incl">
+          {INCLUDED.map((t) => <li key={t}><Check aria-hidden />{t}</li>)}
+        </ul>
+      </Panel>
+
+      <Note>
+        Os limites valem para a conta toda, somando todos os sistemas. Call of Cthulhu e Cyberpunk RED ficam de fora da conta: são conteúdo de fã, gratuitos e sem limite em qualquer plano. As assinaturas ainda não abriram, então por enquanto o uso é livre.
+      </Note>
+    </div>
   );
 }

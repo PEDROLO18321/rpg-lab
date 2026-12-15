@@ -3,51 +3,40 @@ import { BrandLink } from "./BrandMark";
 import { SYSTEM_NAME, SYSTEM_ORDER } from "./systemArt";
 import "./site.css";
 
-// Rodapé único das páginas públicas (landing e guias de sistema). Os links de
-// conta mudam conforme a sessão; os de sistema sempre apontam para o guia.
+// Rodapé das páginas sem login. Em vez de colunas de links soltas, a marca
+// ocupa uma faixa própria e os seis guias viram uma fileira de etiquetas.
 export function SiteFooter({ isAuthed }: { isAuthed: boolean }) {
   return (
-    <footer className="sitefoot">
-      <div className="sitefoot__in">
-        <div className="sitefoot__grid">
-          <div className="sitefoot__brand">
+    <footer className="sf">
+      <div className="sf__in">
+        <div className="sf__top">
+          <div className="sf__brand">
             <BrandLink />
-            <p className="sitefoot__blurb">
-              Laboratório de fichas de RPG: crie, jogue e compartilhe personagens de vários sistemas, com as contas feitas pela ficha.
-            </p>
+            <p>Fichas que fazem as contas, mesas que cabem na aba do navegador e dados que rolam de verdade.</p>
           </div>
-
-          <nav aria-label="Sistemas">
-            <p className="sitefoot__title">Sistemas</p>
-            <ul className="sitefoot__list">
-              {SYSTEM_ORDER.map((id) => (
-                <li key={id}><Link href={`/system/${id}`}>{SYSTEM_NAME[id]}</Link></li>
-              ))}
-            </ul>
-          </nav>
-
-          <nav aria-label="Conta">
-            <p className="sitefoot__title">Conta</p>
-            <ul className="sitefoot__list">
-              {isAuthed ? (
-                <>
-                  <li><Link href="/dashboard">Laboratório</Link></li>
-                  <li><Link href="/dashboard/mapa">Mapa</Link></li>
-                </>
-              ) : (
-                <>
-                  <li><Link href="/login">Entrar</Link></li>
-                  <li><Link href="/register">Criar conta</Link></li>
-                </>
-              )}
-              <li><Link href="/planos">Planos</Link></li>
-            </ul>
+          <nav className="sf__cta" aria-label="Conta">
+            {isAuthed ? (
+              <Link href="/dashboard">Abrir o Salão</Link>
+            ) : (
+              <>
+                <Link href="/login">Entrar</Link>
+                <Link href="/register">Criar conta</Link>
+              </>
+            )}
+            <Link href="/planos">Planos</Link>
           </nav>
         </div>
 
-        <div className="sitefoot__bottom">
+        <nav className="sf__systems" aria-label="Guias dos sistemas">
+          <span className="sf__label">Guias</span>
+          {SYSTEM_ORDER.map((id) => (
+            <Link key={id} href={`/system/${id}`}>{SYSTEM_NAME[id]}</Link>
+          ))}
+        </nav>
+
+        <div className="sf__bottom">
           <span>© {new Date().getFullYear()} RPG Lab</span>
-          <span>Fichas, campanhas e dados para a sua mesa · <Link href="/licencas">Licenças</Link></span>
+          <Link href="/licencas">Licenças e atribuições</Link>
         </div>
       </div>
     </footer>

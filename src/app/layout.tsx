@@ -1,8 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Manrope, Unbounded } from "next/font/google";
 import { Providers } from "@/components/Providers";
 import { ArcaneBackdrop } from "@/components/backdrop/ArcaneBackdrop";
 import "./globals.css";
+import "@/components/kit/kit.css";
 
 // Manrope no texto corrido (legível em ficha densa); Unbounded em títulos e
 // números de destaque: geométrica e larga, não puxa para nenhum gênero.
@@ -23,6 +24,9 @@ export const metadata: Metadata = {
   description:
     "Laboratório digital de fichas de personagem para múltiplos sistemas de RPG. 5ª Edição (SRD, compatível com a 5ª edição), Call of Cthulhu, Tormenta 20, Cyberpunk RED, Star Wars: Além da Fronteira e muito mais.",
 };
+
+// Cor da barra do navegador no celular: a mesma do fundo (--bg).
+export const viewport: Viewport = { themeColor: "#080517", colorScheme: "dark" };
 
 export default function RootLayout({
   children,

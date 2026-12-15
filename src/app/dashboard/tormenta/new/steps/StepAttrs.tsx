@@ -1,5 +1,8 @@
 "use client";
 
+import type { CSSProperties } from "react";
+import { Dices, Minus, Plus } from "lucide-react";
+import { Badge, Button, Chip, IconButton, Meter, Orb, Panel, Segmented, Select } from "@/components/kit";
 import {
   ATTR_KEYS, ATTR_LABEL, ATTR_ABBR, pointBuyCost, POINT_BUY_COST, POINT_BUY_TOTAL, POINT_BUY_MIN, POINT_BUY_MAX,
   ROLL_TO_ATTR, SKILL_BY_ID, rollToAttr, roll4d6DropLowest, rollSetValid, skillBonus,
@@ -8,12 +11,7 @@ import {
 import { CLASS_BY_ID } from "@/lib/tormenta/classes";
 import { ZERO_ATTRS, type AttrMethod } from "@/lib/tormenta/creation";
 import type { WizardData } from "../CharacterWizard";
-import { Button } from "@/components/ui/Button";
-import { Icon } from "@/components/ui/Icon";
-import { StepHeading } from "@/components/creation/WizardShell";
-import { CodexSection, Glyph } from "@/components/creation/Codex";
-import { ATTR_GLYPH } from "./glyphs";
-import "./tormenta-steps.css";
+import { Bloco, Etapa } from "../forja-ui";
 
 interface Props {
   attrMethod: AttrMethod;
@@ -88,14 +86,12 @@ export function StepAttrs({ attrMethod, attrBases, attrRolls, attrRollAssign, fi
 
   function toggleClassSkill(id: string) {
     if (!cls) return;
-    const chosen = classSkillChoices.includes(id);
-    if (chosen) onChange({ classSkillChoices: classSkillChoices.filter((s) => s !== id) });
+    if (classSkillChoices.includes(id)) onChange({ classSkillChoices: classSkillChoices.filter((s) => s !== id) });
     else if (classSkillChoices.length < cls.skillChoiceCount) onChange({ classSkillChoices: [...classSkillChoices, id] });
   }
 
   function toggleIntSkill(id: string) {
-    const chosen = intBonusSkillChoices.includes(id);
-    if (chosen) onChange({ intBonusSkillChoices: intBonusSkillChoices.filter((s) => s !== id) });
+    if (intBonusSkillChoices.includes(id)) onChange({ intBonusSkillChoices: intBonusSkillChoices.filter((s) => s !== id) });
     else if (intBonusSkillChoices.length < intPicks) onChange({ intBonusSkillChoices: [...intBonusSkillChoices, id] });
   }
 
@@ -109,213 +105,134 @@ export function StepAttrs({ attrMethod, attrBases, attrRolls, attrRollAssign, fi
   const assignedCount = Object.keys(attrRollAssign).length;
 
   return (
-    <div className="wz-stack">
-      <StepHeading
-        kicker="Passo 5 · Atributos & Perícias"
-        title={<>Distribua os <em>Atributos</em></>}
-        lead={`No Tormenta 20 (Jogo do Ano) o número do atributo já é o bônus que você soma nos testes. Todos começam em 0: distribua ${POINT_BUY_TOTAL} pontos (valores de ${POINT_BUY_MIN} a ${POINT_BUY_MAX}; baixar para ${POINT_BUY_MIN} devolve 1 ponto) ou role os dados. Depois, escolha as perícias da classe e, se tiver Inteligência positiva, uma perícia extra por ponto.`}
-      />
+    <Etapa
+      titulo={<>Força, <span className="k-hl">talento</span> e treino</>}
+      lead={`Em Tormenta 20 o número do atributo já é o bônus que você soma nos testes. Todos começam em 0: gaste ${POINT_BUY_TOTAL} pontos (valores de ${POINT_BUY_MIN} a ${POINT_BUY_MAX}; baixar para ${POINT_BUY_MIN} devolve 1 ponto) ou role os dados. Depois escolha as perícias da classe e, com Inteligência positiva, uma perícia extra por ponto.`}
+    >
+      <Panel title="Como definir os atributos" pad="tight">
+        <div className="k-stack">
+          <Segmented<AttrMethod>
+            label="Método de distribuição"
+            value={attrMethod}
+            onChange={setMethod}
+            options={[{ id: "pontos", label: "Compra por pontos" }, { id: "rolagem", label: "Rolagem (4d6)" }]}
+          />
 
-      <div className="tat-layout">
-        <div className="tat-main">
-          <CodexSection title="Método de distribuição">
-            <div className="wz-seg" role="group" aria-label="Método de distribuição">
-              {(["pontos", "rolagem"] as AttrMethod[]).map((m) => (
-                <button key={m} type="button" className="wz-seg__btn" aria-pressed={attrMethod === m} onClick={() => setMethod(m)}>
-                  {m === "pontos" ? "Compra por pontos" : "Rolagem (4d6)"}
-                </button>
-              ))}
-            </div>
-            {attrMethod === "rolagem" && (
-              <>
-                <div className="tat-roll">
-                  <Button variant="primary" size="md" icon="dice" onClick={roll}>
-                    {attrRolls.length ? "Rolar de novo" : "Rolar atributos"}
-                  </Button>
-                  {attrRolls.map((v, i) => <span key={i} className="wz-tag wz-tag--accent">{sign(v)}</span>)}
-                </div>
-                <p className="cx-sec__note">
-                  Role 4d6 e descarte o menor, seis vezes. Conversão: {ROLL_TO_ATTR.map((r) => `${r.max >= 99 ? `${r.min}+` : r.min === 0 ? `até ${r.max}` : `${r.min}–${r.max}`} = ${sign(r.attr)}`).join(" · ")}. Se a soma ficar abaixo de 6, rerrola o menor. Distribua os valores como quiser.
-                </p>
-              </>
-            )}
-          </CodexSection>
-
-          {attrMethod === "pontos" && (
-            <div className="tat-budget" data-done={remaining === 0 || undefined} data-over={remaining < 0 || undefined}>
-              <div className="tat-budget__num">
-                <b>{remaining}</b>
-                <span>de {POINT_BUY_TOTAL} pontos restantes</span>
-              </div>
-              <div className="tat-budget__bar" role="img" aria-label={`${spent} de ${POINT_BUY_TOTAL} pontos gastos`}>
-                {Array.from({ length: POINT_BUY_TOTAL }, (_, i) => <i key={i} data-on={i < spent || undefined} />)}
-              </div>
-              <div className="tat-budget__costs">
+          {attrMethod === "pontos" ? (
+            <>
+              <Meter
+                label="Pontos restantes"
+                value={Math.max(0, remaining)}
+                max={POINT_BUY_TOTAL}
+                tone={remaining === 0 ? "good" : remaining < 0 ? "bad" : "accent"}
+                display={`${remaining} de ${POINT_BUY_TOTAL}`}
+                size="lg"
+              />
+              <div className="tf-costs" aria-label={`${spent} de ${POINT_BUY_TOTAL} pontos gastos`}>
                 <span>Custo por valor:</span>
-                {COST_VALUES.map((v) => (
-                  <span key={v} className="wz-tag">{sign(v)} → {POINT_BUY_COST[v]} pt</span>
-                ))}
+                {COST_VALUES.map((v) => <Badge key={v}>{sign(v)} custa {POINT_BUY_COST[v]}</Badge>)}
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="tf-rolls">
+                <Button variant="primary" icon={<Dices />} onClick={roll}>{attrRolls.length ? "Rolar de novo" : "Rolar os dados"}</Button>
+                {attrRolls.map((v, i) => <Badge key={i} tone="accent">{sign(v)}</Badge>)}
+              </div>
+              <p className="k-small">
+                Role 4d6 e descarte o menor, seis vezes. Conversão: {ROLL_TO_ATTR.map((r) => `${r.max >= 99 ? `${r.min}+` : r.min === 0 ? `até ${r.max}` : `${r.min}–${r.max}`} = ${sign(r.attr)}`).join(" · ")}. Se a soma ficar abaixo de 6, o menor valor é rerrolado. Distribua os resultados como quiser ({assignedCount}/6 atribuídos).
+              </p>
+            </>
+          )}
+        </div>
+      </Panel>
+
+      <div className="tf-attrs k-stagger">
+        {ATTR_KEYS.map((key, i) => {
+          const val = attrBases[key];
+          const racial = finalAttrs[key] - val;
+          const idx = attrRollAssign[key];
+          return (
+            <div key={key} className="tf-attr" style={{ "--i": i } as CSSProperties}>
+              <Orb label={ATTR_LABEL[key]} value={sign(finalAttrs[key])} mod={racial !== 0 ? `${sign(racial)} raça` : undefined} />
+              <div className="tf-attr__ctl">
+                {attrMethod === "pontos" ? (
+                  <>
+                    <IconButton label={`Diminuir ${ATTR_LABEL[key]}`} onClick={() => setAttr(key, -1)} disabled={val <= POINT_BUY_MIN}><Minus /></IconButton>
+                    <span className="tf-attr__base"><small>base</small>{sign(val)}</span>
+                    <IconButton
+                      label={`Aumentar ${ATTR_LABEL[key]}`}
+                      onClick={() => setAttr(key, 1)}
+                      disabled={val >= POINT_BUY_MAX || pointBuyCost({ ...attrBases, [key]: val + 1 }) > POINT_BUY_TOTAL}
+                    ><Plus /></IconButton>
+                  </>
+                ) : (
+                  <Select
+                    value={idx ?? ""}
+                    onChange={(e) => assign(key, e.target.value === "" ? null : Number(e.target.value))}
+                    disabled={attrRolls.length === 0}
+                    aria-label={`Valor rolado para ${ATTR_LABEL[key]}`}
+                  >
+                    <option value="">—</option>
+                    {attrRolls.map((v, n) => <option key={n} value={n} disabled={usedIdx.has(n) && idx !== n}>{sign(v)}</option>)}
+                  </Select>
+                )}
               </div>
             </div>
-          )}
+          );
+        })}
+      </div>
 
-          <div className="tat-attrs">
-            {ATTR_KEYS.map((key) => {
-              const val = attrBases[key];
-              const racial = finalAttrs[key] - val;
-              const idx = attrRollAssign[key];
-              const high = finalAttrs[key] >= 2;
-              return (
-                <div key={key} className="tat-attr" data-high={high || undefined}>
-                  <div className="tat-attr__top">
-                    <Glyph name={ATTR_GLYPH[key]} size={32} on={high} />
-                    <div className="tat-attr__id">
-                      <span className="tat-attr__short">{ATTR_ABBR[key]}</span>
-                      <span className="tat-attr__name">{ATTR_LABEL[key]}</span>
-                    </div>
-                  </div>
-
-                  <div className="tat-attr__final">
-                    <b>{sign(finalAttrs[key])}</b>
-                    <small>valor final</small>
-                  </div>
-
-                  <div className="tat-attr__ctl">
-                    {attrMethod === "pontos" ? (
-                      <>
-                        <button type="button" className="tat-attr__btn" onClick={() => setAttr(key, -1)} disabled={val <= POINT_BUY_MIN} aria-label={`Diminuir ${ATTR_LABEL[key]}`}>
-                          <span aria-hidden>−</span>
-                        </button>
-                        <span className="tat-attr__base"><small>base</small>{sign(val)}</span>
-                        <button type="button" className="tat-attr__btn" onClick={() => setAttr(key, 1)}
-                          disabled={val >= POINT_BUY_MAX || pointBuyCost({ ...attrBases, [key]: val + 1 }) > POINT_BUY_TOTAL}
-                          aria-label={`Aumentar ${ATTR_LABEL[key]}`}>
-                          <span aria-hidden>+</span>
-                        </button>
-                      </>
-                    ) : (
-                      <select className="ui-input" value={idx ?? ""} onChange={(e) => assign(key, e.target.value === "" ? null : Number(e.target.value))} disabled={attrRolls.length === 0}
-                        aria-label={`Valor rolado para ${ATTR_LABEL[key]}`}>
-                        <option value="">—</option>
-                        {attrRolls.map((v, i) => (
-                          <option key={i} value={i} disabled={usedIdx.has(i) && idx !== i}>{sign(v)}</option>
-                        ))}
-                      </select>
-                    )}
-                  </div>
-
-                  <div className="tat-attr__foot">
-                    {racial !== 0 && <span className="wz-tag wz-tag--accent">{sign(racial)} raça</span>}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {cls && fixedChoices.length > 0 && (
-            <CodexSection
-              act
-              title="Perícia fixa com escolha"
-              badge="Obrigatório"
-              aside={<span className="wz-counter" data-done={fixedDone === fixedChoices.length ? "" : undefined}>{fixedDone}/{fixedChoices.length}</span>}
-            >
-              <div className="tat-fixed">
-                {fixedChoices.map((f) => {
-                  const chosen = classFixedChoice[f];
+      {cls && fixedChoices.length > 0 && (
+        <Bloco titulo="Perícia fixa com escolha" atual={fixedDone} total={fixedChoices.length}>
+          <div className="k-stack">
+            {fixedChoices.map((f) => (
+              <div key={f} className="tf-chips">
+                <span className="k-small">Treine uma:</span>
+                {f.split("|").map((opt) => {
+                  const on = classFixedChoice[f] === opt;
+                  const taken = !on && (originSkillChoices.includes(opt) || classSkillChoices.includes(opt) || intBonusSkillChoices.includes(opt));
                   return (
-                    <div key={f} className="tat-fixed__row">
-                      <span>Escolha:</span>
-                      {f.split("|").map((opt) => {
-                        const on = chosen === opt;
-                        const taken = !on && (originSkillChoices.includes(opt) || classSkillChoices.includes(opt) || intBonusSkillChoices.includes(opt));
-                        return (
-                          <button key={opt} type="button" onClick={() => onChange({ classFixedChoice: { [f]: opt } })} disabled={taken} aria-pressed={on} className="wz-chip">
-                            {SKILL_BY_ID[opt]?.name ?? opt}
-                          </button>
-                        );
-                      })}
-                    </div>
+                    <Chip key={opt} on={on} disabled={taken} onClick={() => onChange({ classFixedChoice: { [f]: opt } })}>
+                      {SKILL_BY_ID[opt]?.name ?? opt}
+                    </Chip>
                   );
                 })}
               </div>
-            </CodexSection>
-          )}
-
-          {cls && (
-            <CodexSection
-              act
-              title={`Perícias de classe: escolha ${classPicks}`}
-              badge={cls.name}
-              aside={<span className="wz-counter" data-done={classSkillChoices.length === classPicks ? "" : undefined}>{classSkillChoices.length}/{classPicks} escolhidas</span>}
-              note="Bônus no 1º nível = metade do nível (0) + atributo + treino (+2 se treinada)."
-            >
-              <SkillGrid ids={cls.skillChoices} selected={classSkillChoices} allSelected={allSelected} max={classPicks} finalAttrs={finalAttrs} onToggle={toggleClassSkill} />
-            </CodexSection>
-          )}
-
-          {intPicks > 0 && (
-            <CodexSection
-              act
-              title={`Perícias extras por Inteligência: escolha ${intPicks}`}
-              badge="Obrigatório"
-              aside={<span className="wz-counter" data-done={intBonusSkillChoices.length === intPicks ? "" : undefined}>{intBonusSkillChoices.length}/{intPicks} escolhidas</span>}
-              note="Uma perícia extra por ponto de Inteligência final, de qualquer lista."
-            >
-              <SkillGrid ids={Object.keys(SKILL_BY_ID)} selected={intBonusSkillChoices} allSelected={allSelected} max={intPicks} finalAttrs={finalAttrs} onToggle={toggleIntSkill} />
-            </CodexSection>
-          )}
-
-          <CodexSection title="Já treinadas" note="Vêm da classe e da origem e não podem ser trocadas aqui.">
-            <div className="tdx-chipset">
-              {trainedNames.length === 0 && <span className="tdx-text tdx-text--subtle">Nenhuma</span>}
-              {trainedNames.map((n, i) => <span key={`${n}-${i}`} className="wz-tag wz-tag--accent">{n}</span>)}
-            </div>
-          </CodexSection>
-        </div>
-
-        <aside className="tat-side" aria-label="Resumo">
-          <div className="tat-sum">
-            <h4 className="tat-sum__title">Resumo</h4>
-
-            {attrMethod === "pontos" ? (
-              <div className="tat-sum__big" data-done={remaining === 0 || undefined} data-over={remaining < 0 || undefined}>
-                <span>Pontos restantes</span>
-                <b>{remaining}</b>
-              </div>
-            ) : (
-              <div className="tat-sum__big" data-done={assignedCount === 6 || undefined}>
-                <span>Valores atribuídos</span>
-                <b>{assignedCount}/6</b>
-              </div>
-            )}
-
-            <ul className="tat-sum__rows">
-              {ATTR_KEYS.map((k) => (
-                <li key={k}>
-                  <span>{ATTR_LABEL[k]}</span>
-                  <b>{sign(finalAttrs[k])}</b>
-                </li>
-              ))}
-            </ul>
-
-            {cls && (
-              <ul className="tat-sum__rows">
-                <li data-done={classSkillChoices.length === classPicks || undefined}>
-                  <span>Perícias de classe</span>
-                  <b>{classSkillChoices.length}/{classPicks}</b>
-                </li>
-                {intPicks > 0 && (
-                  <li data-done={intBonusSkillChoices.length === intPicks || undefined}>
-                    <span>Extras de Inteligência</span>
-                    <b>{intBonusSkillChoices.length}/{intPicks}</b>
-                  </li>
-                )}
-              </ul>
-            )}
+            ))}
           </div>
-        </aside>
-      </div>
-    </div>
+        </Bloco>
+      )}
+
+      {cls && (
+        <Bloco
+          titulo={`Perícias da classe: escolha ${classPicks}`}
+          atual={classSkillChoices.length}
+          total={classPicks}
+          nota="Bônus no 1º nível = metade do nível (0) + atributo + treino (+2 se treinada)."
+        >
+          <SkillGrid ids={cls.skillChoices} selected={classSkillChoices} allSelected={allSelected} max={classPicks} finalAttrs={finalAttrs} onToggle={toggleClassSkill} />
+        </Bloco>
+      )}
+
+      {intPicks > 0 && (
+        <Bloco
+          titulo={`Perícias extras de Inteligência: escolha ${intPicks}`}
+          atual={intBonusSkillChoices.length}
+          total={intPicks}
+          nota="Uma perícia extra por ponto de Inteligência final, de qualquer lista."
+        >
+          <SkillGrid ids={Object.keys(SKILL_BY_ID)} selected={intBonusSkillChoices} allSelected={allSelected} max={intPicks} finalAttrs={finalAttrs} onToggle={toggleIntSkill} />
+        </Bloco>
+      )}
+
+      <Bloco titulo="Já treinadas" nota="Vêm da classe e da origem e não podem ser trocadas aqui.">
+        <div className="tf-chips">
+          {trainedNames.length === 0 && <span className="k-text">Nenhuma ainda.</span>}
+          {trainedNames.map((n, i) => <Badge key={`${n}-${i}`} tone="accent">{n}</Badge>)}
+        </div>
+      </Bloco>
+    </Etapa>
   );
 }
 
@@ -323,23 +240,17 @@ function SkillGrid({ ids, selected, allSelected, max, finalAttrs, onToggle }: {
   ids: string[]; selected: string[]; allSelected: Set<string>; max: number; finalAttrs: TormentaAttrs; onToggle: (id: string) => void;
 }) {
   return (
-    <div className="tat-skills">
+    <div className="tf-skills">
       {ids.map((id) => {
         const s = SKILL_BY_ID[id];
         const sel = selected.includes(id);
         const locked = allSelected.has(id) && !sel;
-        const maxed = !sel && selected.length >= max;
         const bonus = s ? skillBonus(1, finalAttrs[s.attr], true) : 0;
         return (
-          <button key={id} type="button" className="tat-skill" aria-pressed={sel} onClick={() => onToggle(id)} disabled={maxed || locked}>
-            <span className="tat-skill__box" aria-hidden>{(sel || locked) && <Icon name="check" size={16} />}</span>
-            <span className="tat-skill__name">
-              {s?.name ?? id}
-              {locked && <small>já treinada</small>}
-            </span>
-            <span className="tat-skill__attr">{s ? ATTR_ABBR[s.attr] : ""}</span>
-            <span className="tat-skill__tot">{sign(bonus)}</span>
-          </button>
+          <Chip key={id} on={sel} disabled={(!sel && selected.length >= max) || locked} onClick={() => onToggle(id)}>
+            <span>{s?.name ?? id}{locked && " (já treinada)"}</span>
+            <small>{s ? ATTR_ABBR[s.attr] : ""} {sign(bonus)}</small>
+          </Chip>
         );
       })}
     </div>

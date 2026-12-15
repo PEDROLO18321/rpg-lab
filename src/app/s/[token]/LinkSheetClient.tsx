@@ -4,7 +4,10 @@
 // em qual campanha dele ela entra. Só aparecem campanhas do mesmo sistema — e o
 // servidor recusa de novo se alguém tentar outra.
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import type { CSSProperties, ReactNode } from "react";
+import { ButtonLink, Button, Note, Page, Panel, Pick, Monogram, Badge } from "@/components/kit";
+import { systemVars } from "@/components/ui/systemTheme";
+import type { PlaySystem } from "@/components/play/theme";
 import { useRouter } from "next/navigation";
 import { CAMPAIGN_PATH } from "@/lib/party/paths";
 
@@ -26,14 +29,6 @@ const MASTER_HOME: Record<string, string> = {
   cyberpunk: "/dashboard/cyberpunk/mestre",
 };
 
-const card: React.CSSProperties = {
-  width: "min(560px, 100%)",
-  background: "var(--surface)",
-  border: "1px solid var(--border)",
-  borderRadius: "var(--radius-xl)",
-  padding: 28,
-};
-
 export function LinkSheetClient({ token }: { token: string }) {
   const router = useRouter();
   const [target, setTarget] = useState<Target | null>(null);
@@ -48,10 +43,10 @@ export function LinkSheetClient({ token }: { token: string }) {
       .then(async (res) => {
         const data = await res.json().catch(() => ({}));
         if (!alive) return;
-        if (!res.ok) setLoadError(data.error ?? "Link inválido.");
+        if (!res.ok) setLoadError(data.error ?? "Esse link não é válido.");
         else setTarget(data);
       })
-      .catch(() => { if (alive) setLoadError("Não foi possível abrir o link."); });
+      .catch(() => { if (alive) setLoadError("Não conseguimos abrir o link. Confira a conexão e recarregue a página."); });
     return () => { alive = false; };
   }, [token]);
 
@@ -67,7 +62,7 @@ export function LinkSheetClient({ token }: { token: string }) {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError(data.error ?? "Não foi possível vincular a ficha.");
+        setError(data.error ?? "Não conseguimos ligar a ficha à mesa. Tente de novo.");
         return;
       }
       router.push(`${CAMPAIGN_PATH[target.system]}/${chosen}`);
@@ -76,120 +71,73 @@ export function LinkSheetClient({ token }: { token: string }) {
     }
   }
 
-  const shell = (children: React.ReactNode) => (
-    <main id="conteudo" style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
-      <div style={card}>{children}</div>
+  const shell = (children: ReactNode, system?: string) => (
+    <main id="conteudo" style={system ? systemVars(system as PlaySystem) : undefined}>
+      <Page width="narrow">
+        <Panel tone="ring" className="k-stack" style={{ "--k-gap": "var(--sp-4)" } as CSSProperties}>{children}</Panel>
+      </Page>
     </main>
   );
 
   if (loadError) {
     return shell(
       <>
-        <h1 style={{ fontFamily: "var(--font-title), serif", fontSize: "1.1rem", color: "var(--text)", marginBottom: 10 }}>
-          Link indisponível
-        </h1>
-        <p role="alert" style={{ fontSize: "0.86rem", color: "var(--text-muted)", lineHeight: 1.6, marginBottom: 20 }}>
-          {loadError}
-        </p>
-        <Link href="/dashboard" style={{ fontSize: "0.84rem", color: "var(--accent-light)", textDecoration: "none" }}>
-          ← Ir para meus sistemas
-        </Link>
+        <h1 className="k-h1">Link indisponível</h1>
+        <Note tone="bad">{loadError}</Note>
+        <div><ButtonLink href="/dashboard" variant="secondary">Ir para o Salão</ButtonLink></div>
       </>,
     );
   }
 
   if (!target) {
-    return shell(<p style={{ fontSize: "0.86rem", color: "var(--text-muted)" }}>Abrindo link…</p>);
+    return shell(<p className="k-text" role="status">Abrindo o link…</p>);
   }
 
   return shell(
     <>
-      <span className="section-label" style={{ display: "block", marginBottom: 8 }}>
-        {target.systemLabel}
-      </span>
-      <h1 style={{ fontFamily: "var(--font-title), serif", fontSize: "1.2rem", fontWeight: 700, color: "var(--text)", marginBottom: 6 }}>
-        {target.character.name}
-      </h1>
-      <p style={{ fontSize: "0.84rem", color: "var(--text-muted)", marginBottom: 22 }}>
-        Ficha de {target.character.ownerName}. Escolha a campanha que vai acompanhá-la.{" "}
+      <div className="k-row">
+        <Monogram name={target.character.name} src={target.character.portraitUrl} size={64} />
+        <div className="k-stack" style={{ "--k-gap": "4px" } as CSSProperties}>
+          <Badge tone="accent">{target.systemLabel}</Badge>
+          <h1 className="k-h1">{target.character.name}</h1>
+        </div>
+      </div>
+      <p className="k-text">
+        Ficha de {target.character.ownerName}. Escolha a mesa que vai acompanhá-la.{" "}
         {target.canEdit
-          ? <>Você será <strong>editor</strong>: pode ver e alterar a ficha.</>
-          : <>Você será <strong>visualizador</strong>: pode ver a ficha, sem alterar nada.</>}
+          ? <>Você entra como <strong>editor</strong>: pode ver e alterar a ficha.</>
+          : <>Você entra como <strong>visualizador</strong>: pode ver a ficha, sem alterar nada.</>}
       </p>
 
       {target.campaigns.length === 0 ? (
         <>
-          <p style={{ fontSize: "0.86rem", color: "var(--text-muted)", lineHeight: 1.6, marginBottom: 18 }}>
-            Você ainda não tem nenhuma campanha de <strong>{target.systemLabel}</strong>.
-            Crie uma no painel do mestre e volte a abrir este link.
-          </p>
-          <Link
-            href={MASTER_HOME[target.system]}
-            style={{
-              display: "inline-block", padding: "10px 16px",
-              border: "1px solid var(--border-accent)", borderRadius: "var(--radius-lg)",
-              color: "var(--accent-light)", fontSize: "0.84rem", fontWeight: 600, textDecoration: "none",
-            }}
-          >
-            Abrir painel do mestre
-          </Link>
+          <Note>
+            Você ainda não tem nenhuma mesa de <strong>{target.systemLabel}</strong>. Crie uma na área do mestre e volte a abrir este link.
+          </Note>
+          <div><ButtonLink href={MASTER_HOME[target.system]} variant="primary">Abrir as mesas do mestre</ButtonLink></div>
         </>
       ) : (
         <>
-          <fieldset style={{ border: "none", padding: 0, margin: "0 0 20px" }}>
-            <legend style={{ fontSize: "0.74rem", color: "var(--text-subtle)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 10 }}>
-              Suas campanhas de {target.systemLabel}
-            </legend>
-            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <fieldset className="k-stack" style={{ border: 0 }}>
+            <legend className="k-eyebrow" style={{ marginBottom: 12 }}>Suas mesas de {target.systemLabel}</legend>
+            <div className="k-grid" style={{ "--k-min": "220px" } as CSSProperties}>
               {target.campaigns.map((c) => (
-                <label
-                  key={c.id}
-                  style={{
-                    display: "flex", alignItems: "center", gap: 10,
-                    padding: "11px 14px",
-                    background: chosen === c.id ? "var(--accent-dim)" : "var(--surface-2)",
-                    border: `1px solid ${chosen === c.id ? "var(--border-accent)" : "var(--border)"}`,
-                    borderRadius: "var(--radius-lg)",
-                    cursor: "pointer", fontSize: "0.86rem", color: "var(--text)",
-                  }}
-                >
-                  <input
-                    type="radio"
-                    name="campanha"
-                    value={c.id}
-                    checked={chosen === c.id}
-                    onChange={() => setChosen(c.id)}
-                  />
-                  <span style={{ flex: 1 }}>{c.name}</span>
-                  {c.linked && (
-                    <span style={{ fontSize: "0.72rem", color: "var(--text-subtle)" }}>já vinculada</span>
-                  )}
-                </label>
+                <Pick key={c.id} selected={chosen === c.id} onClick={() => setChosen(c.id)}>
+                  <span className="k-h3">{c.name}</span>
+                  {c.linked && <span className="k-small">já recebeu esta ficha</span>}
+                </Pick>
               ))}
             </div>
           </fieldset>
 
-          {error && (
-            <p role="alert" style={{ fontSize: "0.82rem", color: "var(--danger)", marginBottom: 14 }}>{error}</p>
-          )}
+          {error && <Note tone="bad">{error}</Note>}
 
-          <button
-            onClick={link}
-            disabled={!chosen || busy}
-            style={{
-              width: "100%", padding: "11px 16px",
-              background: chosen ? "var(--accent-dim)" : "var(--surface-2)",
-              border: `1px solid ${chosen ? "var(--border-accent)" : "var(--border)"}`,
-              borderRadius: "var(--radius-lg)",
-              color: chosen ? "var(--accent-light)" : "var(--text-subtle)",
-              fontSize: "0.86rem", fontWeight: 700,
-              cursor: chosen && !busy ? "pointer" : "not-allowed",
-            }}
-          >
-            {busy ? "Vinculando…" : "Vincular à campanha"}
-          </button>
+          <Button variant="brand" size="lg" block onClick={link} disabled={!chosen || busy}>
+            {busy ? "Ligando à mesa…" : "Levar a ficha para esta mesa"}
+          </Button>
         </>
       )}
     </>,
+    target.system,
   );
 }

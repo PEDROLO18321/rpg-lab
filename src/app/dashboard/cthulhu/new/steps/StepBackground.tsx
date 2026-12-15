@@ -1,20 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { StepHeading } from "@/components/creation/WizardShell";
-import { CodexSection } from "@/components/creation/Codex";
+import { Badge, Field, Panel, Textarea } from "@/components/kit";
 import type { WizardData, BackgroundData } from "../CthulhuWizard";
-import "./cthulhu-steps.css";
+import "../forja.css";
 
-const FIELDS: { key: keyof BackgroundData; label: string; hint: string; rows?: number }[] = [
-  { key: "personalDescription", label: "Descrição Pessoal", hint: "Como seu investigador parece fisicamente? Qual sua personalidade?", rows: 2 },
-  { key: "ideology",            label: "Ideologia / Crenças", hint: "O que seu investigador acredita profundamente? Religião, política, filosofia?" },
-  { key: "significantPeople",   label: "Pessoas Significativas", hint: "Quem é mais importante para seu investigador e por quê?" },
-  { key: "meaningfulLocations", label: "Locais Importantes", hint: "Onde seu investigador se sente em paz, ou tem memórias marcantes?" },
-  { key: "treasuredPossessions",label: "Pertences Queridos", hint: "Que objeto seu investigador nunca abandonaria?" },
-  { key: "traits",              label: "Características", hint: "Um traço de personalidade marcante — maneirismo, hábito ou quirk." },
-  { key: "backstory",           label: "História", hint: "Brevemente: como chegou a ser investigador? O que o motiva?", rows: 4 },
-  { key: "injuries",            label: "Ferimentos e Cicatrizes", hint: "Feridas físicas ou traumas passados (opcional)." },
+const FIELDS: { key: keyof BackgroundData; label: string; hint: string; rows?: number; wide?: boolean }[] = [
+  { key: "personalDescription", label: "Aparência e jeito", hint: "Como ele se parece e como se comporta quando ninguém está olhando?", rows: 3, wide: true },
+  { key: "ideology",            label: "No que acredita", hint: "Fé, política, filosofia: a convicção que ele defenderia sob pressão." },
+  { key: "significantPeople",   label: "Quem importa", hint: "Pessoas que ele protegeria, e por quê." },
+  { key: "meaningfulLocations", label: "Lugares que marcaram", hint: "Onde ele se sente seguro, ou onde algo aconteceu." },
+  { key: "treasuredPossessions",label: "Objeto de estimação", hint: "A coisa que ele nunca deixaria para trás." },
+  { key: "traits",              label: "Mania ou marca registrada", hint: "Um hábito, um tique, uma frase que repete." },
+  { key: "backstory",           label: "Como chegou até aqui", hint: "Em poucas linhas: o que o levou a investigar o que os outros evitam?", rows: 5, wide: true },
+  { key: "injuries",            label: "Cicatrizes e traumas", hint: "Feridas do corpo ou da cabeça (opcional)." },
 ];
 
 interface Props {
@@ -31,34 +30,24 @@ export function StepBackground({ data, onChange }: Props) {
     onChange({ background: next });
   }
 
-  return (
-    <div className="wz-stack">
-      <StepHeading
-        kicker="Passo 3 · Antecedentes"
-        title={<em>Antecedentes</em>}
-        lead="Dê vida ao seu investigador. Todos os campos são opcionais, mas quanto mais você preencher, mais vivo o personagem ficará."
-      />
+  const filled = FIELDS.filter((f) => (bg[f.key] ?? "").trim()).length;
 
-      <div className="ct-bg">
-        {FIELDS.map(({ key, label, hint, rows }) => (
-          <div key={key} className="ct-bg__cell" data-wide={key === "backstory" || key === "personalDescription" || undefined}>
-            <CodexSection
-              title={label}
-              note={hint}
-              aside={(bg[key] ?? "").trim() ? <span className="wz-counter" data-done>escrito</span> : undefined}
-            >
-              <textarea
-                className="ui-input ct-textarea"
-                aria-label={label}
-                value={bg[key] ?? ""}
-                onChange={(e) => set(key, e.target.value)}
-                rows={rows ?? 2}
-                placeholder={hint}
-              />
-            </CodexSection>
-          </div>
+  return (
+    <Panel
+      eyebrow="Etapa 3"
+      title="O passado dele"
+      actions={<Badge tone={filled > 0 ? "accent" : "neutral"}>{filled}/{FIELDS.length} escritos</Badge>}
+    >
+      <p className="k-text" style={{ marginBottom: "var(--sp-5, 20px)" }}>
+        Nada aqui é obrigatório, mas é com esse material que o Guardião vai pressionar o investigador. Quanto mais específico, melhor.
+      </p>
+      <div className="cf-bg">
+        {FIELDS.map(({ key, label, hint, rows, wide }) => (
+          <Field key={key} label={label} htmlFor={`cf-bg-${key}`} hint={hint} className={wide ? "cf-bg__wide" : undefined}>
+            <Textarea id={`cf-bg-${key}`} value={bg[key] ?? ""} onChange={(e) => set(key, e.target.value)} rows={rows ?? 3} />
+          </Field>
         ))}
       </div>
-    </div>
+    </Panel>
   );
 }

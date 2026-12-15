@@ -1,15 +1,12 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import {
-  ROLES, SKILLS, SKILL_CATEGORIES, STATS, getSkillDef, type SkillCategory,
-} from "@/lib/cyberpunk/data";
+import { Plus } from "lucide-react";
+import { ROLES, SKILLS, SKILL_CATEGORIES, STATS, getSkillDef, type SkillCategory } from "@/lib/cyberpunk/data";
 import { RANGES } from "@/lib/cyberpunk/sheetInput";
-import { SheetShell } from "@/components/sheet/SheetShell";
-import { SheetSection } from "@/components/sheet/SheetSection";
 import { Stepper } from "@/components/ui/Stepper";
-import { Field } from "@/components/ui/Field";
-import { CP, PrimaryButton, inputStyle, labelStyle } from "../../ui";
+import { Button, Field, Input, Note, Panel, Select } from "@/components/kit";
+import { vars } from "../parts";
 import { skillLabel, type ArmorSlot, type TabProps } from "../sheetModel";
 
 // Cada passo do Stepper chama `patch` com debounce: a tela muda a cada toque e
@@ -19,17 +16,13 @@ const DEB = { debounce: true } as const;
 /** Rótulo em cima, controle embaixo: serve do campo de texto ao Stepper. */
 function EditField({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 6, padding: "10px 12px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", minWidth: 0 }}>
-      <span style={{ ...labelStyle, marginBottom: 0 }}>{label}</span>
+    <div className="cpx-edit">
+      <span className="cpx-edit__label">{label}</span>
       {children}
-      {hint && <span style={{ fontSize: "0.66rem", color: CP.textSubtle, lineHeight: 1.4 }}>{hint}</span>}
+      {hint && <span className="k-small">{hint}</span>}
     </div>
   );
 }
-
-const grid = (min: number) => ({
-  display: "grid", gridTemplateColumns: `repeat(auto-fill, minmax(min(${min}px, 100%), 1fr))`, gap: 10,
-}) as const;
 
 export function EditTab({ sh, patch }: TabProps) {
   // Nome em cópia local: gravar a cada tecla mandaria nome parcial e, apagado,
@@ -71,130 +64,124 @@ export function EditTab({ sh, patch }: TabProps) {
     return { cat, keys };
   }).filter((g) => g.keys.length > 0);
 
-  const left = (
-    <>
-      <SheetSection title="Identidade" accent>
-        <div style={grid(220)}>
-          <div style={{ minWidth: 0 }}>
-            <Field label="Nome" style={labelStyle}>
-              <input
-                value={name} maxLength={60} style={inputStyle}
-                onChange={(e) => setName(e.target.value)} onBlur={commitName}
-                onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
-              />
+  return (
+    <div className="k-split" style={vars({ "--k-aside": "360px" })}>
+      <div className="k-stack" style={vars({ "--k-gap": "var(--sp-6)" })}>
+        <Panel title="Identidade" eyebrow="Ajustes diretos">
+          <div className="k-grid" style={vars({ "--k-min": "220px" })}>
+            <Field label="Nome" htmlFor="cp-ed-name">
+              <Input id="cp-ed-name" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} onBlur={commitName}
+                onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />
             </Field>
-          </div>
-          <div style={{ minWidth: 0 }}>
-            <Field label="Papel" style={labelStyle}>
-              <select value={sh.role} onChange={(e) => patch({ role: e.target.value })} style={inputStyle}>
+            <Field label="Papel" htmlFor="cp-ed-role">
+              <Select id="cp-ed-role" value={sh.role} onChange={(e) => patch({ role: e.target.value })}>
                 {ROLES.map((r) => <option key={r.key} value={r.key}>{r.name}</option>)}
-              </select>
+              </Select>
             </Field>
-          </div>
-          <EditField label="Grau do papel">
-            <Stepper label="Grau do papel" value={sh.roleRank} min={RANGES.roleRank[0]} max={RANGES.roleRank[1]} onChange={(v) => patch({ roleRank: v }, DEB)} />
-          </EditField>
-        </div>
-      </SheetSection>
-
-      <SheetSection title="Atributos">
-        <p style={{ fontSize: "0.72rem", color: CP.textMuted, lineHeight: 1.5 }}>
-          Mudar um atributo não recalcula PV nem Humanidade: ajuste os máximos ao lado se for o caso.
-        </p>
-        <div style={grid(150)}>
-          {STATS.map((s) => (
-            <EditField key={s.key} label={`${s.short} · ${s.name}`}>
-              <Stepper label={s.name} value={sh[s.key]} min={RANGES.stat[0]} max={RANGES.stat[1]} onChange={(v) => patch({ [s.key]: v }, DEB)} />
+            <EditField label="Grau do papel">
+              <Stepper label="Grau do papel" value={sh.roleRank} min={RANGES.roleRank[0]} max={RANGES.roleRank[1]} onChange={(v) => patch({ roleRank: v }, DEB)} />
             </EditField>
-          ))}
-        </div>
-      </SheetSection>
+          </div>
+        </Panel>
 
-      <SheetSection title="Perícias">
-        <input
-          type="search" aria-label="Buscar perícia" placeholder="Buscar perícia…" value={query}
-          onChange={(e) => setQuery(e.target.value)} style={inputStyle}
-        />
-        {groups.map((g) => (
-          <div key={g.cat} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            <p style={{ fontSize: "0.66rem", fontWeight: 800, color: CP.accentLight, textTransform: "uppercase", letterSpacing: "0.08em" }}>{SKILL_CATEGORIES[g.cat]}</p>
-            <div style={grid(250)}>
-              {g.keys.map((key) => (
-                <EditField key={key} label={skillLabel(key)}>
-                  <Stepper
-                    label={skillLabel(key)} value={sh.skills[key] ?? 0}
-                    min={RANGES.skillLevel[0]} max={RANGES.skillLevel[1]} onChange={(v) => setSkill(key, v)}
-                  />
+        <Panel title="Atributos">
+          <div className="k-stack">
+            <Note>Mudar um atributo não recalcula HP nem Humanidade: ajuste os máximos ao lado se precisar.</Note>
+            <div className="k-grid" style={vars({ "--k-min": "160px" })}>
+              {STATS.map((s) => (
+                <EditField key={s.key} label={`${s.short} · ${s.name}`}>
+                  <Stepper label={s.name} value={sh[s.key]} min={RANGES.stat[0]} max={RANGES.stat[1]} onChange={(v) => patch({ [s.key]: v }, DEB)} />
                 </EditField>
               ))}
             </div>
           </div>
-        ))}
-      </SheetSection>
-    </>
+        </Panel>
+
+        <Panel title="Perícias">
+          <div className="k-stack">
+            <Input type="search" aria-label="Buscar perícia" placeholder="Buscar perícia…" value={query} onChange={(e) => setQuery(e.target.value)} />
+            {groups.length === 0 && <p className="k-small">Nenhuma perícia com esse nome.</p>}
+            {groups.map((g) => (
+              <div key={g.cat}>
+                <p className="cpx-group">{SKILL_CATEGORIES[g.cat]}</p>
+                <div className="k-grid" style={vars({ "--k-min": "250px" })}>
+                  {g.keys.map((key) => (
+                    <EditField key={key} label={skillLabel(key)}>
+                      <Stepper label={skillLabel(key)} value={sh.skills[key] ?? 0} min={RANGES.skillLevel[0]} max={RANGES.skillLevel[1]} onChange={(v) => setSkill(key, v)} />
+                    </EditField>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </Panel>
+      </div>
+
+      <div className="k-stack" style={vars({ "--k-gap": "var(--sp-6)" })}>
+        <Panel title="Vitais" tone="glow">
+          <div className="k-stack" style={vars({ "--k-gap": "var(--sp-3)" })}>
+            <EditField label="HP atual">
+              <Stepper label="HP atual" value={sh.hpCurrent} min={RANGES.hpCurrent[0]} max={Math.max(sh.hpMax, 0)} onChange={(v) => patch({ hpCurrent: v }, DEB)} />
+            </EditField>
+            <EditField label="HP máximo">
+              <Stepper label="HP máximo" value={sh.hpMax} min={1} max={RANGES.hpMax[1]} onChange={(v) => patch({ hpMax: v, hpCurrent: Math.min(sh.hpCurrent, v) }, DEB)} />
+            </EditField>
+            <EditField label="Humanidade atual" hint="Abaixo de zero é ciberpsicose.">
+              <Stepper label="Humanidade atual" value={sh.humanity} min={RANGES.humanity[0]} max={Math.max(sh.humanityMax, 0)} steps={[1, 5, 10]} onChange={(v) => patch({ humanity: v }, DEB)} />
+            </EditField>
+            <EditField label="Humanidade máxima">
+              <Stepper label="Humanidade máxima" value={sh.humanityMax} min={RANGES.humanityMax[0]} max={RANGES.humanityMax[1]} steps={[1, 5, 10]} onChange={(v) => patch({ humanityMax: v, humanity: Math.min(sh.humanity, v) }, DEB)} />
+            </EditField>
+            <EditField label="Sorte atual">
+              <Stepper label="Sorte atual" value={sh.luckCurrent} min={RANGES.luckCurrent[0]} max={RANGES.luckCurrent[1]} onChange={(v) => patch({ luckCurrent: v }, DEB)} />
+            </EditField>
+            <EditField label="Penalidade de salvaguarda" hint="Sobe 1 a cada vez que um ferimento mortal leva mais dano.">
+              <Stepper label="Penalidade de salvaguarda" value={sh.deathSavePenalty} min={RANGES.deathSavePenalty[0]} max={RANGES.deathSavePenalty[1]} onChange={(v) => patch({ deathSavePenalty: v }, DEB)} />
+            </EditField>
+          </div>
+        </Panel>
+
+        <Panel title="Recursos">
+          <div className="k-stack" style={vars({ "--k-gap": "var(--sp-3)" })}>
+            <EditField label="Eurobucks (eb)">
+              <Stepper label="Eurobucks" value={sh.eurobucks} min={RANGES.eurobucks[0]} max={RANGES.eurobucks[1]} steps={[10, 100, 1000]} onChange={(v) => patch({ eurobucks: v }, DEB)} />
+            </EditField>
+            <EditField label="Pontos de Melhoria (IP)">
+              <Stepper label="Pontos de melhoria" value={sh.improvementPoints} min={RANGES.improvementPoints[0]} max={RANGES.improvementPoints[1]} steps={[1, 10, 100]} onChange={(v) => patch({ improvementPoints: v }, DEB)} />
+            </EditField>
+            <EditField label="Reputação">
+              <Stepper label="Reputação" value={sh.reputation} min={RANGES.reputation[0]} max={RANGES.reputation[1]} onChange={(v) => patch({ reputation: v }, DEB)} />
+            </EditField>
+          </div>
+        </Panel>
+
+        <Panel title="Armadura (PA)">
+          <div className="k-stack" style={vars({ "--k-gap": "var(--sp-3)" })}>
+            {(["head", "body"] as const).map((slot) => {
+              const a = sh.armor[slot];
+              const word = slot === "head" ? "cabeça" : "corpo";
+              if (!a) {
+                return (
+                  <EditField key={slot} label={`PA da ${word}`}>
+                    <p className="k-small">Sem armadura neste local.</p>
+                    <div><Button size="sm" icon={<Plus />} onClick={() => addArmor(slot)}>Criar proteção</Button></div>
+                  </EditField>
+                );
+              }
+              return (
+                <div key={slot} className="k-stack" style={vars({ "--k-gap": "var(--sp-3)" })}>
+                  <EditField label={`PA atual · ${word} (${a.name})`}>
+                    <Stepper label={`PA atual ${word}`} value={a.sp} min={0} max={a.spMax} steps={[1]} onChange={(v) => setArmor(slot, { sp: v })} />
+                  </EditField>
+                  <EditField label={`PA máxima · ${word}`}>
+                    <Stepper label={`PA máxima ${word}`} value={a.spMax} min={0} max={20} steps={[1]} onChange={(v) => setArmor(slot, { spMax: v })} />
+                  </EditField>
+                </div>
+              );
+            })}
+          </div>
+        </Panel>
+      </div>
+    </div>
   );
-
-  const right = (
-    <>
-      <SheetSection title="Vitais" accent>
-        <EditField label="PV atuais">
-          <Stepper label="PV atuais" value={sh.hpCurrent} min={RANGES.hpCurrent[0]} max={Math.max(sh.hpMax, 0)} onChange={(v) => patch({ hpCurrent: v }, DEB)} />
-        </EditField>
-        <EditField label="PV máximos">
-          <Stepper label="PV máximos" value={sh.hpMax} min={1} max={RANGES.hpMax[1]} onChange={(v) => patch({ hpMax: v, hpCurrent: Math.min(sh.hpCurrent, v) }, DEB)} />
-        </EditField>
-        <EditField label="Humanidade atual" hint="Abaixo de zero é ciberpsicose.">
-          <Stepper label="Humanidade atual" value={sh.humanity} min={RANGES.humanity[0]} max={Math.max(sh.humanityMax, 0)} steps={[1, 5, 10]} onChange={(v) => patch({ humanity: v }, DEB)} />
-        </EditField>
-        <EditField label="Humanidade máxima">
-          <Stepper label="Humanidade máxima" value={sh.humanityMax} min={RANGES.humanityMax[0]} max={RANGES.humanityMax[1]} steps={[1, 5, 10]} onChange={(v) => patch({ humanityMax: v, humanity: Math.min(sh.humanity, v) }, DEB)} />
-        </EditField>
-        <EditField label="Sorte atual">
-          <Stepper label="Sorte atual" value={sh.luckCurrent} min={RANGES.luckCurrent[0]} max={RANGES.luckCurrent[1]} onChange={(v) => patch({ luckCurrent: v }, DEB)} />
-        </EditField>
-        <EditField label="Penalidade de salvaguarda" hint="Sobe 1 a cada vez que um ferimento mortal leva mais dano.">
-          <Stepper label="Penalidade de salvaguarda" value={sh.deathSavePenalty} min={RANGES.deathSavePenalty[0]} max={RANGES.deathSavePenalty[1]} onChange={(v) => patch({ deathSavePenalty: v }, DEB)} />
-        </EditField>
-      </SheetSection>
-
-      <SheetSection title="Recursos">
-        <EditField label="Eurodólares (eb)">
-          <Stepper label="Eurodólares" value={sh.eurobucks} min={RANGES.eurobucks[0]} max={RANGES.eurobucks[1]} steps={[10, 100, 1000]} onChange={(v) => patch({ eurobucks: v }, DEB)} />
-        </EditField>
-        <EditField label="Pontos de melhoria (IP)">
-          <Stepper label="Pontos de melhoria" value={sh.improvementPoints} min={RANGES.improvementPoints[0]} max={RANGES.improvementPoints[1]} steps={[1, 10, 100]} onChange={(v) => patch({ improvementPoints: v }, DEB)} />
-        </EditField>
-        <EditField label="Reputação">
-          <Stepper label="Reputação" value={sh.reputation} min={RANGES.reputation[0]} max={RANGES.reputation[1]} onChange={(v) => patch({ reputation: v }, DEB)} />
-        </EditField>
-      </SheetSection>
-
-      <SheetSection title="Armadura (PA)">
-        {(["head", "body"] as const).map((slot) => {
-          const a = sh.armor[slot];
-          const word = slot === "head" ? "cabeça" : "corpo";
-          if (!a) {
-            return (
-              <EditField key={slot} label={`PA ${word}`}>
-                <p style={{ fontSize: "0.76rem", color: CP.textSubtle }}>Sem armadura neste local.</p>
-                <div><PrimaryButton onClick={() => addArmor(slot)} style={{ padding: "6px 16px", minHeight: 32 }}>Adicionar</PrimaryButton></div>
-              </EditField>
-            );
-          }
-          return (
-            <div key={slot} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              <EditField label={`PA atual · ${word} (${a.name})`}>
-                <Stepper label={`PA atual ${word}`} value={a.sp} min={0} max={a.spMax} steps={[1]} onChange={(v) => setArmor(slot, { sp: v })} />
-              </EditField>
-              <EditField label={`PA máxima · ${word}`}>
-                <Stepper label={`PA máxima ${word}`} value={a.spMax} min={0} max={20} steps={[1]} onChange={(v) => setArmor(slot, { spMax: v })} />
-              </EditField>
-            </div>
-          );
-        })}
-      </SheetSection>
-    </>
-  );
-
-  return <SheetShell system="cyberpunk" left={left} right={right} />;
 }

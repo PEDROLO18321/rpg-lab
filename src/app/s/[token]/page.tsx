@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { LinkSheetClient } from "./LinkSheetClient";
 
-export const metadata = { title: "Vincular ficha à campanha · RPG Lab" };
+export const metadata = { title: "Receber ficha · RPG Lab" };
 
 export default async function SharePage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;

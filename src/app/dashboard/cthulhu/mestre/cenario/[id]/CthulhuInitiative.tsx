@@ -1,175 +1,132 @@
 "use client";
 
 import { useState } from "react";
-import type { CthulhuApi } from "@/lib/cthulhu/useCthulhuCampaign";
-import type { CthulhuCombatant } from "@/lib/cthulhu/cthulhuCampaignClient";
-import { CTHULHU_STATES, CTHULHU_STATE_BY_ID } from "@/lib/cthulhu/states";
-import "../../../cthulhu-responsive.css";
+import { ArrowDownUp, Plus, RotateCcw, SkipForward, Swords, Trash2, Zap } from "lucide-react";
+import { Button, Empty, Field, IconButton, Input, Panel } from "@/components/kit";
 import { InitiativeValue } from "@/components/party/InitiativeValue";
 import { parseJsonField } from "@/lib/characterTransfer";
+import { CTHULHU_STATES } from "@/lib/cthulhu/states";
+import type { CthulhuApi } from "@/lib/cthulhu/useCthulhuCampaign";
+import type { CthulhuCombatant } from "@/lib/cthulhu/cthulhuCampaignClient";
+import { ToolHead } from "@/components/mesa/MesaFrame";
+import { ConditionPicker, ConditionTags, VitalStepper } from "@/components/mesa/Vitals";
 
-const A = "var(--accent)";
-const ADIM = "var(--accent-dim)";
-const ABORD = "var(--border-accent)";
-
-const btnBase: React.CSSProperties = { height: 26, background: "transparent", border: "1px solid var(--border)", borderRadius: "var(--radius)", cursor: "pointer", fontSize: "0.72rem", fontWeight: 700, lineHeight: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 5px", color: "var(--text-muted)", transition: "all 0.15s" };
-const inputStyle: React.CSSProperties = { padding: "9px 12px", background: "var(--surface-2)", border: `1px solid ${ABORD}`, borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.86rem", width: "100%", boxSizing: "border-box" };
-
-function parseConditions(json: unknown): string[] {
+const parseConditions = (json: unknown): string[] => {
   const v = parseJsonField<unknown>(json, []);
   return Array.isArray(v) ? (v as string[]) : [];
-}
+};
+const OPTIONS = CTHULHU_STATES.map((s) => ({ id: s.id, name: s.name, desc: s.desc }));
+type Vital = "hp" | "san" | "mp";
 
 export function CthulhuInitiative({ api }: { api: CthulhuApi }) {
   const combatants = api.campaign.combatants;
-  const [name, setName] = useState("");
-  const [dexVal, setDexVal] = useState("");
-  const [hp, setHp] = useState("");
-  const [san, setSan] = useState("");
-  const [mp, setMp] = useState("");
+  const [f, setF] = useState({ name: "", dex: "", hp: "", san: "", mp: "" });
   const [isPlayer, setIsPlayer] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [round, setRound] = useState(1);
   const [condFor, setCondFor] = useState<string | null>(null);
+  const set = (p: Partial<typeof f>) => setF((c) => ({ ...c, ...p }));
 
   async function add() {
-    const trimmed = name.trim();
-    if (!trimmed) return;
-    const dex = dexVal !== "" ? Number(dexVal) : Math.floor(Math.random() * 70) + 30;
-    const hpNum = hp !== "" ? Number(hp) : null;
-    const sanNum = san !== "" ? Number(san) : null;
-    const mpNum = mp !== "" ? Number(mp) : null;
-    await api.addChild("combatants", { name: trimmed, dex, hp: hpNum, maxHp: hpNum, san: sanNum, maxSan: sanNum, mp: mpNum, maxMp: mpNum, conditions: [], isPlayer, order: combatants.length });
-    setName(""); setDexVal(""); setHp(""); setSan(""); setMp(""); setIsPlayer(false);
+    const name = f.name.trim();
+    if (!name) return;
+    const num = (v: string) => (v !== "" ? Number(v) : null);
+    const dex = f.dex !== "" ? Number(f.dex) : Math.floor(Math.random() * 70) + 30;
+    const hp = num(f.hp), san = num(f.san), mp = num(f.mp);
+    await api.addChild("combatants", { name, dex, hp, maxHp: hp, san, maxSan: san, mp, maxMp: mp, conditions: [], isPlayer, order: combatants.length });
+    setF({ name: "", dex: "", hp: "", san: "", mp: "" }); setIsPlayer(false);
   }
 
   function sortByDex() {
     const sorted = [...combatants].sort((a, b) => b.dex - a.dex);
-    for (let i = 0; i < sorted.length; i++) if (sorted[i].order !== i) api.editChild("combatants", sorted[i].id, { order: i });
+    sorted.forEach((c, i) => { if (c.order !== i) api.editChild("combatants", c.id, { order: i }); });
   }
-
   function nextTurn() {
     if (combatants.length === 0) return;
     if (activeId === null) { setActiveId(combatants[0].id); return; }
-    const idx = combatants.findIndex((c) => c.id === activeId);
-    const nextIdx = (idx + 1) % combatants.length;
-    if (nextIdx === 0) setRound((r) => r + 1);
-    setActiveId(combatants[nextIdx].id);
+    const next = (combatants.findIndex((c) => c.id === activeId) + 1) % combatants.length;
+    if (next === 0) setRound((r) => r + 1);
+    setActiveId(combatants[next].id);
   }
-
-  function adjust(c: CthulhuCombatant, field: "hp" | "san" | "mp", delta: number) {
-    if (c[field] === null) return;
+  function adjust(c: CthulhuCombatant, field: Vital, delta: number) {
+    const cur = c[field];
+    if (cur === null) return;
     const max = field === "hp" ? c.maxHp : field === "san" ? c.maxSan : c.maxMp;
-    let next = (c[field] as number) + delta;
-    next = Math.max(0, next);
+    let next = Math.max(0, cur + delta);
     if (max !== null) next = Math.min(max, next);
     api.editChild("combatants", c.id, { [field]: next });
   }
-  function toggleCondition(c: CthulhuCombatant, id: string) {
+  function toggle(c: CthulhuCombatant, id: string) {
     const cur = parseConditions(c.conditions);
-    const next = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id];
-    api.editChild("combatants", c.id, { conditions: next });
+    api.editChild("combatants", c.id, { conditions: cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id] });
   }
 
-  function vital(c: CthulhuCombatant, field: "hp" | "san" | "mp", label: string, baseColor: string) {
-    const cur = c[field];
-    const max = field === "hp" ? c.maxHp : field === "san" ? c.maxSan : c.maxMp;
-    if (cur === null || max === null) return null;
-    const pct = max > 0 ? Math.max(0, cur / max) : 0;
-    const color = field === "hp" ? (pct < 0.3 ? "#f87171" : pct < 0.6 ? "#fbbf24" : "#4ade80") : baseColor;
-    return (
-      <div style={{ display: "flex", alignItems: "center", gap: 3, flexShrink: 0 }}>
-        <span style={{ fontSize: "0.6rem", color: "var(--text-subtle)", marginRight: 2 }}>{label}</span>
-        <button onClick={() => adjust(c, field, -1)} style={{ ...btnBase, color, borderColor: `${color}44`, background: `${color}14`, width: 24 }}>−</button>
-        <div style={{ minWidth: 46, textAlign: "center" }}>
-          <p style={{ fontSize: "0.8rem", fontWeight: 700, color }}>{cur}/{max}</p>
-          <div style={{ height: 3, background: "var(--surface-2)", borderRadius: 2, marginTop: 2 }}><div style={{ height: "100%", width: `${pct * 100}%`, background: color, borderRadius: 2, transition: "width 0.3s" }} /></div>
-        </div>
-        <button onClick={() => adjust(c, field, 1)} style={{ ...btnBase, color, borderColor: `${color}44`, background: `${color}14`, width: 24 }}>+</button>
-      </div>
-    );
-  }
+  const vital = (c: CthulhuCombatant, field: Vital, label: string, tone: "auto" | "accent" | "mana") => {
+    const cur = c[field], max = field === "hp" ? c.maxHp : field === "san" ? c.maxSan : c.maxMp;
+    return cur === null || max === null ? null : <VitalStepper key={field} label={label} who={c.name} cur={cur} max={max} tone={tone} onStep={(d) => adjust(c, field, d)} />;
+  };
+  const active = combatants.find((c) => c.id === activeId);
 
   return (
-    <div>
-      <div style={{ display: "flex", gap: 16, marginBottom: 24, flexWrap: "wrap" }}>
-        <div style={{ flex: "1 1 420px", padding: "16px 20px", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: `1px solid ${ABORD}`, borderRadius: "var(--radius-xl)" }}>
-          <p style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--accent)", letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 10 }}>Adicionar à Ordem de Ação</p>
-          <div className="cth-initiative-add-grid" style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr 1fr", gap: 8, marginBottom: 10 }}>
-            <input value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()} placeholder="Ex: Cultista, Ghoul" style={inputStyle} />
-            <input type="number" value={dexVal} onChange={(e) => setDexVal(e.target.value)} placeholder="DEX" title="DEX (vazio = aleatório)" style={inputStyle} />
-            <input type="number" value={hp} onChange={(e) => setHp(e.target.value)} placeholder="PV" style={inputStyle} />
-            <input type="number" value={san} onChange={(e) => setSan(e.target.value)} placeholder="SAN" style={inputStyle} />
-            <input type="number" value={mp} onChange={(e) => setMp(e.target.value)} placeholder="PM" title="Pontos de Magia" style={inputStyle} />
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.82rem", color: "var(--text-muted)", cursor: "pointer" }}>
-              <input type="checkbox" checked={isPlayer} onChange={(e) => setIsPlayer(e.target.checked)} /> Investigador (PC)
-            </label>
-            <button onClick={add} disabled={!name.trim()} style={{ padding: "9px 20px", background: name.trim() ? "linear-gradient(135deg, var(--accent-light) 0%, var(--accent) 100%)" : "var(--surface-2)", color: name.trim() ? "var(--on-accent)" : "var(--text-muted)", border: "none", borderRadius: "var(--radius)", fontSize: "0.86rem", fontWeight: 700, cursor: name.trim() ? "pointer" : "not-allowed" }}>+ Adicionar</button>
-          </div>
-        </div>
-      </div>
+    <div className="mesa-tool">
+      <ToolHead title="Iniciativa" lead="A ordem de ação do combate. Mude o valor de DES de alguém para reposicioná-lo; ajuste PV, SAN e PM sem sair da cena." />
 
       {combatants.length > 0 && (
-        <div style={{ display: "flex", gap: 8, marginBottom: 16, flexWrap: "wrap", alignItems: "center" }}>
-          <button onClick={sortByDex} style={{ padding: "8px 16px", background: ADIM, color: A, border: `1px solid ${ABORD}`, borderRadius: "var(--radius)", fontSize: "0.82rem", fontWeight: 700, cursor: "pointer" }}>↕ Ordenar por DEX</button>
-          <button onClick={nextTurn} style={{ padding: "8px 16px", background: ADIM, color: A, border: `1px solid ${ABORD}`, borderRadius: "var(--radius)", fontSize: "0.82rem", fontWeight: 700, cursor: "pointer" }}>▶ Próxima Ação</button>
-          <span style={{ fontSize: "0.78rem", color: "var(--text-muted)", fontWeight: 700 }}>Rodada {round}</span>
-          <button onClick={() => { setActiveId(null); setRound(1); }} style={{ padding: "8px 14px", background: "transparent", color: "var(--text-subtle)", border: "1px solid var(--border)", borderRadius: "var(--radius)", fontSize: "0.82rem", cursor: "pointer", marginLeft: "auto" }}>Reiniciar rodadas</button>
+        <div className="mesa-round">
+          <div className="mesa-round__n"><small>Rodada</small><strong>{round}</strong></div>
+          <div className="mesa-round__now"><small>Agora</small><span>{active ? active.name : "Ninguém ainda"}</span></div>
+          <div className="k-row">
+            <Button variant="primary" icon={<SkipForward />} onClick={nextTurn}>{activeId === null ? "Começar" : "Próxima ação"}</Button>
+            <Button icon={<ArrowDownUp />} onClick={sortByDex}>Ordenar por DES</Button>
+            <Button variant="ghost" icon={<RotateCcw />} onClick={() => { setActiveId(null); setRound(1); }}>Zerar rodadas</Button>
+          </div>
         </div>
       )}
 
-      {combatants.length === 0 ? (
-        <p style={{ fontSize: "0.86rem", color: "var(--text-subtle)", textAlign: "center", padding: "40px 0" }}>Nenhum combatente. Adicione investigadores ou criaturas acima.</p>
-      ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          {combatants.map((c) => {
-            const isActive = c.id === activeId;
-            const conds = parseConditions(c.conditions);
-            return (
-              <div key={c.id} style={{ background: isActive ? ADIM : "var(--surface)", border: `1px solid ${isActive ? ABORD : "var(--border)"}`, borderRadius: "var(--radius-xl)", transition: "all 0.2s", overflow: "hidden" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "12px 14px", flexWrap: "wrap" }}>
-                  <div style={{ width: 8, height: 8, borderRadius: "50%", background: isActive ? "var(--accent)" : "transparent", border: `2px solid ${isActive ? "var(--accent)" : "var(--border)"}`, flexShrink: 0 }} />
-                  <div style={{ minWidth: 36, height: 36, borderRadius: "var(--radius)", background: isActive ? ADIM : c.isPlayer ? "rgba(99,179,237,0.1)" : "var(--surface-2)", border: `1px solid ${isActive ? ABORD : c.isPlayer ? "rgba(99,179,237,0.25)" : "var(--border)"}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", fontSize: "0.66rem", fontWeight: 700, color: isActive ? A : c.isPlayer ? "#63b3ed" : "var(--text-muted)", flexShrink: 0 }}>
-                    <span style={{ fontSize: "0.5rem", letterSpacing: "0.04em", opacity: 0.7 }}>DEX</span><InitiativeValue api={api} field="dex" combatant={c} />
-                  </div>
-                  <div style={{ flex: 1, minWidth: 90 }}>
-                    <p style={{ fontSize: "0.88rem", fontWeight: 700, color: isActive ? A : "var(--text)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.name}</p>
-                    <p style={{ fontSize: "0.68rem", color: "var(--text-subtle)" }}>{c.isPlayer ? "Investigador" : "Criatura/NPC"}</p>
-                  </div>
-                  {vital(c, "hp", "PV", "#4ade80")}
-                  {vital(c, "san", "SAN", "#a78bfa")}
-                  {vital(c, "mp", "PM", "#60a5fa")}
-                  <button onClick={() => setCondFor(condFor === c.id ? null : c.id)} title="Estados" style={{ ...btnBase, height: 30, padding: "0 10px", color: conds.length ? "#fbbf24" : "var(--text-muted)", borderColor: conds.length ? "#fbbf2444" : "var(--border)" }}>{conds.length || ""}</button>
-                  <button onClick={() => api.removeChild("combatants", c.id)} style={{ padding: "4px 8px", background: "transparent", color: "var(--text-subtle)", border: "none", cursor: "pointer", fontSize: "0.8rem", flexShrink: 0 }}>✕</button>
-                </div>
-
-                {conds.length > 0 && (
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 5, padding: "0 14px 10px 30px" }}>
-                    {conds.map((id) => {
-                      const st = CTHULHU_STATE_BY_ID[id]; if (!st) return null;
-                      return <span key={id} title={st.desc} style={{ display: "flex", alignItems: "center", gap: 4, padding: "2px 8px", background: "#fbbf241a", border: "1px solid #fbbf2455", borderRadius: "var(--radius-xs)", fontSize: "0.7rem", color: "#fbbf24", fontWeight: 700 }}>{st.name}<button onClick={() => toggleCondition(c, id)} style={{ background: "transparent", border: "none", color: "#fbbf24", cursor: "pointer", fontSize: "0.75rem", lineHeight: 1, padding: 0 }}>×</button></span>;
-                    })}
-                  </div>
-                )}
-
-                {condFor === c.id && (
-                  <div style={{ padding: "10px 14px 14px 30px", borderTop: "1px solid var(--border)" }}>
-                    <p style={{ fontSize: "0.68rem", fontWeight: 700, color: "var(--text-muted)", marginBottom: 8, textTransform: "uppercase", letterSpacing: "0.06em" }}>Aplicar / remover estado</p>
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
-                      {CTHULHU_STATES.map((st) => {
-                        const on = conds.includes(st.id);
-                        return <button key={st.id} title={st.desc} onClick={() => toggleCondition(c, st.id)} style={{ padding: "3px 9px", borderRadius: "var(--radius-xs)", fontSize: "0.7rem", fontWeight: 700, cursor: "pointer", background: on ? "#fbbf242a" : "var(--surface-2)", border: `1px solid ${on ? "#fbbf24" : "var(--border)"}`, color: on ? "#fbbf24" : "var(--text-muted)" }}>{st.name}</button>;
-                      })}
+      <div className="k-split" style={{ "--k-aside": "320px" } as React.CSSProperties}>
+        {combatants.length === 0 ? (
+          <Empty icon={<Swords />} title="Nenhum combatente em cena">Adicione investigadores e criaturas ao lado, ou leve uma criatura do bestiário direto para cá.</Empty>
+        ) : (
+          <div className="mesa-roster">
+            {combatants.map((c) => {
+              const conds = parseConditions(c.conditions);
+              return (
+                <div key={c.id} className="mesa-unit" data-active={c.id === activeId} data-side={c.isPlayer ? "pc" : "foe"}>
+                  <div className="mesa-unit__row">
+                    <div className="mesa-unit__init">DES<InitiativeValue api={api} field="dex" combatant={c} /></div>
+                    <div className="mesa-unit__who">
+                      <span className="mesa-unit__name">{c.name}</span>
+                      <span className="mesa-unit__kind">{c.isPlayer ? "Investigador" : "Criatura ou NPC"}</span>
+                    </div>
+                    <div className="mesa-unit__vitals">{vital(c, "hp", "PV", "auto")}{vital(c, "san", "SAN", "accent")}{vital(c, "mp", "PM", "mana")}</div>
+                    <div className="mesa-unit__tools">
+                      <Button size="sm" variant={conds.length ? "secondary" : "ghost"} icon={<Zap />} aria-expanded={condFor === c.id}
+                        aria-label={`Estados de ${c.name}`} onClick={() => setCondFor(condFor === c.id ? null : c.id)}>Estados{conds.length ? ` (${conds.length})` : ""}</Button>
+                      <IconButton size="sm" label={`Tirar ${c.name} da iniciativa`} onClick={() => api.removeChild("combatants", c.id)}><Trash2 /></IconButton>
                     </div>
                   </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
+                  <ConditionTags who={c.name} active={conds} options={OPTIONS} onToggle={(id) => toggle(c, id)} />
+                  {condFor === c.id && <ConditionPicker who={c.name} active={conds} options={OPTIONS} onToggle={(id) => toggle(c, id)} />}
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        <Panel title="Pôr em cena" eyebrow="Novo combatente">
+          <form className="k-stack" onSubmit={(e) => { e.preventDefault(); add(); }}>
+            <Field label="Nome" htmlFor="ini-nome"><Input id="ini-nome" value={f.name} placeholder="Ex.: Cultista, Carniçal" onChange={(e) => set({ name: e.target.value })} /></Field>
+            <div className="mesa-cols mesa-cols--3">
+              <Field label="DES" htmlFor="ini-dex" hint="Vazio sorteia"><Input id="ini-dex" numeric type="number" value={f.dex} onChange={(e) => set({ dex: e.target.value })} /></Field>
+              <Field label="PV" htmlFor="ini-pv"><Input id="ini-pv" numeric type="number" value={f.hp} onChange={(e) => set({ hp: e.target.value })} /></Field>
+              <Field label="SAN" htmlFor="ini-san"><Input id="ini-san" numeric type="number" value={f.san} onChange={(e) => set({ san: e.target.value })} /></Field>
+              <Field label="PM" htmlFor="ini-pm" hint="Pontos de magia"><Input id="ini-pm" numeric type="number" value={f.mp} onChange={(e) => set({ mp: e.target.value })} /></Field>
+            </div>
+            <label className="mesa-check"><input type="checkbox" checked={isPlayer} onChange={(e) => setIsPlayer(e.target.checked)} />É um investigador (jogador)</label>
+            <Button type="submit" variant="primary" icon={<Plus />} disabled={!f.name.trim()}>Adicionar à ordem</Button>
+          </form>
+        </Panel>
+      </div>
     </div>
   );
 }

@@ -1,18 +1,14 @@
 "use client";
 
-import { useRef } from "react";
+import { Dices } from "lucide-react";
 import { ROLES, ROLE_KITS, ROLE_SKILL_PACKAGES, STARTING_ROLE_RANK, getSkillDef, type RoleKey } from "@/lib/cyberpunk/data";
 import { CYBERWARE_MAP } from "@/lib/cyberpunk/cyberware";
 import { WEAPONS_MAP } from "@/lib/cyberpunk/weapons";
-import { Field } from "@/components/ui/Field";
-import { StepHeading } from "@/components/creation/WizardShell";
-import { Codex, CodexOption, CodexHero, CodexSection, Glyph, revealPage } from "@/components/creation/Codex";
-import { labelStyle } from "../../ui";
-import { statsForMethod, type WizardData } from "../wizardModel";
 import { randomCyberpunkName } from "@/lib/cyberpunk/names";
-import { Button } from "@/components/ui/Button";
-import { ROLE_GLYPH } from "./glyphs";
-import "./cyberpunk-steps.css";
+import { Badge, Button, Field, Input, Panel, Pick } from "@/components/kit";
+import { StepHead } from "../ForgeFrame";
+import { statsForMethod, type WizardData } from "../wizardModel";
+import { FALLBACK_ROLE_ICON, ROLE_ICON } from "./glyphs";
 
 interface Props {
   data: WizardData;
@@ -25,15 +21,18 @@ function skillName(key: string): string {
 }
 
 export function StepRole({ data, onChange }: Props) {
-  const pageRef = useRef<HTMLElement>(null);
-  // O papel já nasce escolhido (Solo), então a página nunca fica vazia.
+  // O papel já nasce escolhido (Solo), então o painel de detalhe nunca fica vazio.
   const role = ROLES.find((r) => r.key === data.role) ?? ROLES[0];
-  const nameOk = data.name.trim().length > 0;
+  const RoleIcon = ROLE_ICON[role.key] ?? FALLBACK_ROLE_ICON;
 
   function pick(key: RoleKey) {
     // Os d10 já rolados continuam valendo: o papel novo só troca a tabela lida.
-    onChange({ role: key, skills: data.method === "complete" ? data.skills : {}, choices: {}, kitSel: {}, stats: data.method === "complete" ? data.stats : statsForMethod(data, data.method, key) });
-    setTimeout(() => revealPage(pageRef.current), 60);
+    onChange({
+      role: key,
+      skills: data.method === "complete" ? data.skills : {},
+      choices: {}, kitSel: {},
+      stats: data.method === "complete" ? data.stats : statsForMethod(data, data.method, key),
+    });
   }
 
   const kit = ROLE_KITS[role.key];
@@ -44,87 +43,73 @@ export function StepRole({ data, onChange }: Props) {
   const kitCyber = kit.cyberware.map((c) => CYBERWARE_MAP[c.key]?.name).filter((n): n is string => !!n);
 
   return (
-    <div className="wz-stack cps">
-      <StepHeading
-        kicker="Passo 1 · Papel"
-        title={<>Nome e <em>papel</em></>}
-        lead="O papel define o que seu edgerunner faz melhor e dá uma habilidade exclusiva. Todo personagem inicial começa com Grau 4 nela."
+    <>
+      <StepHead
+        n={1} title="Nome e papel"
+        lead={`O papel diz o que seu edgerunner faz melhor e dá uma habilidade que só ele tem. Todo personagem novo começa no Grau ${STARTING_ROLE_RANK} dela.`}
       />
 
-      <CodexSection
-        act title="Nome do edgerunner" badge="Obrigatório"
-        aside={<span className="wz-counter" data-done={nameOk ? "" : undefined}>{nameOk ? "Nome definido" : "Falta o nome"}</span>}
-      >
-        <div className="cps-name">
-          <Field label="Nome do edgerunner" style={labelStyle}>
-            <input
-              className="ui-input"
-              value={data.name} maxLength={60} placeholder="Ex.: Ravi Okafor"
-              onChange={(e) => onChange({ name: e.target.value })}
-            />
+      <Panel title="Como as ruas te chamam?" actions={<Badge tone={data.name.trim() ? "good" : "bad"}>{data.name.trim() ? "Nome definido" : "Falta o nome"}</Badge>}>
+        <div className="cpf-inline">
+          <Field label="Nome do edgerunner" htmlFor="cp-forge-name">
+            <Input id="cp-forge-name" value={data.name} maxLength={60} placeholder="Ex.: Ravi Okafor" onChange={(e) => onChange({ name: e.target.value })} />
           </Field>
-          <Button type="button" variant="secondary" icon="dice" onClick={() => onChange({ name: randomCyberpunkName() })}>
-            Sortear
-          </Button>
+          <Button icon={<Dices />} onClick={() => onChange({ name: randomCyberpunkName() })}>Sortear nome</Button>
         </div>
-      </CodexSection>
+      </Panel>
 
-      <Codex
-        label="Papéis"
-        count={ROLES.length}
-        options={ROLES.map((r) => (
-          <CodexOption
-            key={r.key}
-            glyph={ROLE_GLYPH[r.key] ?? "user"}
-            name={r.name}
-            meta={r.abilityName}
-            selected={data.role === r.key}
-            onSelect={() => pick(r.key as RoleKey)}
-          />
-        ))}
-      >
-        <article key={role.key} ref={pageRef} className="cx-page" aria-label={role.name}>
-          <CodexHero
-            emblem={<Glyph name={ROLE_GLYPH[role.key] ?? "user"} size={76} on />}
-            kicker="Papel"
-            name={role.name}
-            desc={role.nameEn !== role.name ? role.nameEn : undefined}
-            facts={[
-              { k: "Habilidade", v: role.abilityName, accent: true },
-              { k: "Grau inicial", v: String(STARTING_ROLE_RANK) },
-            ]}
-          />
-          <div className="cx-body">
-            <CodexSection title="Habilidade de papel">
-              <ul className="cx-feats cx-feats--1">
-                <li className="cx-feat">
-                  <div>
-                    <b>{role.abilityName}</b>
-                    <span>{role.abilityShort}</span>
-                  </div>
-                </li>
-              </ul>
-            </CodexSection>
+      <div className="k-split" style={{ "--k-aside": "400px" } as React.CSSProperties}>
+        <div className="k-grid k-stagger" style={{ "--k-min": "230px", "--k-gap": "var(--sp-3)" } as React.CSSProperties} role="group" aria-label="Papéis">
+          {ROLES.map((r, i) => {
+            const Icon = ROLE_ICON[r.key] ?? FALLBACK_ROLE_ICON;
+            return (
+              <Pick key={r.key} selected={data.role === r.key} onClick={() => pick(r.key as RoleKey)} className="cpf-role" style={{ "--i": i } as React.CSSProperties}>
+                <span className="cpf-role__icon"><Icon aria-hidden /></span>
+                <span className="cpf-role__text">
+                  <span className="cpf-role__name">{r.name}</span>
+                  <span className="cpf-role__ability">{r.abilityName}</span>
+                </span>
+              </Pick>
+            );
+          })}
+        </div>
 
-            <CodexSection title="Perícias de destaque" note="As maiores do pacote fixo deste papel (métodos Streetrat e Edgerunner).">
-              <div className="wz-chips">
-                {topSkills.map(([k, lvl]) => (
-                  <span key={k} className="wz-tag wz-tag--accent">{skillName(k)} {lvl}</span>
-                ))}
+        <aside className="cpf-aside" aria-label={`Detalhes de ${role.name}`}>
+          <Panel tone="glow" as="div">
+            <div className="k-stack">
+              <div className="k-row">
+                <span className="cpf-role__icon" style={{ width: 52, height: 52 }}><RoleIcon aria-hidden /></span>
+                <div className="k-stack" style={{ "--k-gap": "2px" } as React.CSSProperties}>
+                  <span className="k-eyebrow">Papel</span>
+                  <h3 className="k-h2">{role.name}</h3>
+                </div>
               </div>
-            </CodexSection>
 
-            <CodexSection title="Kit inicial" note="Entra de graça nos métodos Streetrat e Edgerunner; você ajusta no passo de equipamento.">
-              <dl className="cx-dl">
+              <div>
+                <p className="k-field__label">Habilidade de papel</p>
+                <p className="k-h3" style={{ color: "var(--accent-light)", marginTop: 4 }}>{role.abilityName}</p>
+                <p className="k-text">{role.abilityShort}</p>
+              </div>
+
+              <div>
+                <p className="k-field__label">Perícias que mais pesam</p>
+                <div className="cpf-chips" style={{ marginTop: 6 }}>
+                  {topSkills.map(([k, lvl]) => <Badge key={k} tone="accent">{skillName(k)} {lvl}</Badge>)}
+                </div>
+                <p className="k-small" style={{ marginTop: 6 }}>Do pacote fixo dos métodos Streetrat e Edgerunner.</p>
+              </div>
+
+              <dl className="cpf-kv">
                 <dt>Armas</dt>
-                <dd>{kitWeapons.map((n) => <span key={n} className="wz-tag">{n}</span>)}</dd>
+                <dd className="cpf-chips">{kitWeapons.map((n) => <Badge key={n}>{n}</Badge>)}</dd>
                 <dt>Ciberware</dt>
-                <dd>{kitCyber.map((n) => <span key={n} className="wz-tag">{n}</span>)}</dd>
+                <dd className="cpf-chips">{kitCyber.map((n) => <Badge key={n}>{n}</Badge>)}</dd>
               </dl>
-            </CodexSection>
-          </div>
-        </article>
-      </Codex>
-    </div>
+              <p className="k-small">O kit entra de graça nos métodos Streetrat e Edgerunner; você ajusta na etapa de equipamento.</p>
+            </div>
+          </Panel>
+        </aside>
+      </div>
+    </>
   );
 }

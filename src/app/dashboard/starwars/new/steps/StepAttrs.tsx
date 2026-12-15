@@ -1,15 +1,13 @@
 "use client";
 
+import { Minus, Plus } from "lucide-react";
 import { ATTR_KEYS, ATTR_LABEL, ATTR_ABBR, ATTR_CREATION_POINTS, ATTR_CREATION_MAX_PER_ATTR, attrPointsRemaining, attrPointsSpent, type StarWarsAttrs } from "@/lib/starwars/data";
 import { SPECIES_BY_ID } from "@/lib/starwars/species";
 import { attributeDicePool } from "@/lib/starwars/creation";
 import { SKILLS } from "@/lib/starwars/skills";
+import { Badge, IconButton, Meter, Panel } from "@/components/kit";
 import type { WizardData } from "../CharacterWizard";
-import { StepHeading } from "@/components/creation/WizardShell";
-import { CodexSection, Glyph } from "@/components/creation/Codex";
-import { ATTR_GLYPH } from "./glyphs";
-import "../../starwars-responsive.css";
-import "./starwars-steps.css";
+import { StepTop } from "./StepTop";
 
 interface Props {
   attrBases: StarWarsAttrs;
@@ -18,7 +16,7 @@ interface Props {
   onChange: (p: Partial<WizardData>) => void;
 }
 
-function signed(n: number) { return n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "0"; }
+const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "0");
 
 export function StepAttrs({ attrBases, attrsFinal, speciesId, onChange }: Props) {
   const remaining = attrPointsRemaining(attrBases);
@@ -33,95 +31,59 @@ export function StepAttrs({ attrBases, attrsFinal, speciesId, onChange }: Props)
   }
 
   return (
-    <div className="wz-stack">
-      <StepHeading
-        kicker="Passo 4 · Atributos"
-        title={<>Distribua os <em>Atributos</em></>}
-        lead={`Distribua ${ATTR_CREATION_POINTS} pontos entre os 6 atributos, no máximo ${ATTR_CREATION_MAX_PER_ATTR} num só. O valor Final já inclui o modificador de ${species?.name ?? "espécie"} — pode ficar negativo. Regra de rolagem: valor 0 rola 2d20 e usa o menor; valor negativo rola (2 + |valor|) d20 e usa o menor; valor 1 rola 1d20 normal; valor 2 ou mais rola N d20 (N = valor) e usa o maior.`}
+    <div className="k-stack" style={{ "--k-gap": "var(--sp-6)" } as React.CSSProperties}>
+      <StepTop
+        step="Etapa 4 de 8"
+        title="Reparta seus pontos"
+        lead={`São ${ATTR_CREATION_POINTS} pontos entre os 6 atributos, com no máximo ${ATTR_CREATION_MAX_PER_ATTR} em cada um. O valor final já soma o ajuste de ${species?.name ?? "espécie"} e pode ficar negativo.`}
       />
 
-      <div className="sw-layout">
-        <div className="sw-main">
-          <div className="sw-budget" data-done={remaining === 0 || undefined}>
-            <div className="sw-budget__num">
-              <b>{remaining}</b>
-              <span>de {ATTR_CREATION_POINTS} pontos restantes</span>
-            </div>
-            <div className="sw-budget__bar" role="img" aria-label={`${spent} de ${ATTR_CREATION_POINTS} pontos usados`}>
-              {Array.from({ length: ATTR_CREATION_POINTS }, (_, i) => (
-                <i key={i} data-on={i < spent || undefined} />
-              ))}
-            </div>
-            <p className="sw-budget__state">{remaining === 0 ? "Todos os pontos distribuídos" : `${remaining} pontos restantes`}</p>
-          </div>
-
-          <div className="sw-attrs">
-            {ATTR_KEYS.map((k) => {
-              const bonus = attrsFinal[k] - attrBases[k];
-              const pool = attributeDicePool(attrsFinal[k]);
-              const label = ATTR_LABEL[k];
-              return (
-                <div key={k} className="sw-attr" data-high={attrBases[k] >= 3 || undefined}>
-                  <div className="sw-attr__top">
-                    <Glyph name={ATTR_GLYPH[k]} size={32} on={attrBases[k] >= 3} />
-                    <div className="sw-attr__id">
-                      <span className="sw-attr__short">{ATTR_ABBR[k]}</span>
-                      <span className="sw-attr__name">{label}</span>
-                    </div>
-                  </div>
-
-                  <div className="sw-attr__final">
-                    <b data-neg={attrsFinal[k] < 0 || undefined}>{attrsFinal[k]}</b>
-                    <span className="sw-attr__mod">{pool.dice}d20 {pool.take === "highest" ? "maior" : "menor"}</span>
-                  </div>
-
-                  <div className="sw-attr__ctl">
-                    <button type="button" className="sw-attr__btn" onClick={() => set(k, -1)} disabled={attrBases[k] <= 0} aria-label={`Diminuir ${label}`}>
-                      <span aria-hidden>−</span>
-                    </button>
-                    <span className="sw-attr__base"><small>base</small>{attrBases[k]}</span>
-                    <button type="button" className="sw-attr__btn" onClick={() => set(k, 1)} disabled={remaining <= 0 || attrBases[k] >= ATTR_CREATION_MAX_PER_ATTR} aria-label={`Aumentar ${label}`}>
-                      <span aria-hidden>+</span>
-                    </button>
-                  </div>
-
-                  <div className="sw-attr__foot">
-                    {bonus !== 0 && <span className={bonus > 0 ? "wz-tag wz-tag--accent" : "wz-tag"}>{signed(bonus)} espécie</span>}
-                  </div>
+      <div className="k-split" style={{ "--k-aside": "360px" } as React.CSSProperties}>
+        <div className="swf-attrs">
+          {ATTR_KEYS.map((k) => {
+            const bonus = attrsFinal[k] - attrBases[k];
+            const pool = attributeDicePool(attrsFinal[k]);
+            return (
+              <div key={k} className="swf-attr" data-high={attrBases[k] >= 3}>
+                <div className="swf-attr__id">
+                  <b>{ATTR_LABEL[k]} <span>({ATTR_ABBR[k]})</span></b>
+                  <span>{bonus !== 0 ? `${signed(bonus)} da espécie` : "sem ajuste da espécie"}</span>
                 </div>
-              );
-            })}
-          </div>
-
-          <CodexSection title="Perícias por atributo" note="Cada perícia usa de um a três atributos.">
-            <div className="sw-skillmap">
-              {ATTR_KEYS.map((k) => (
-                <div key={k} className="sw-skillmap__cell">
-                  <p className="sw-skillmap__k">{ATTR_ABBR[k]} · {ATTR_LABEL[k]}</p>
-                  <p className="sw-skillmap__v">{SKILLS.filter((s) => s.attrs.includes(k)).map((s) => s.name).join(", ")}</p>
+                <div className="swf-attr__ctl">
+                  <IconButton label={`Diminuir ${ATTR_LABEL[k]}`} onClick={() => set(k, -1)} disabled={attrBases[k] <= 0}><Minus /></IconButton>
+                  <span className="swf-attr__base" aria-label={`Base de ${ATTR_LABEL[k]}`}>{attrBases[k]}</span>
+                  <IconButton label={`Aumentar ${ATTR_LABEL[k]}`} onClick={() => set(k, 1)} disabled={remaining <= 0 || attrBases[k] >= ATTR_CREATION_MAX_PER_ATTR}><Plus /></IconButton>
                 </div>
-              ))}
-            </div>
-          </CodexSection>
+                <div className="swf-attr__final">
+                  <b data-neg={attrsFinal[k] < 0}>{attrsFinal[k]}</b>
+                  <span>{pool.dice}d20, o {pool.take === "highest" ? "maior" : "menor"}</span>
+                </div>
+              </div>
+            );
+          })}
         </div>
 
-        <aside className="sw-side" aria-label="Resumo">
-          <div className="sw-sum">
-            <h4 className="sw-sum__title">Resumo</h4>
-            <div className="sw-sum__points" data-done={remaining === 0 || undefined}>
-              <span>Pontos restantes</span>
-              <b>{remaining}</b>
-            </div>
-            <ul className="sw-sum__rows">
-              {ATTR_KEYS.map((k) => (
-                <li key={k} className="sw-sum__row">
-                  <span>{ATTR_ABBR[k]}</span>
-                  <small>{attrBases[k]} base</small>
-                  <b data-neg={attrsFinal[k] < 0 || undefined}>{attrsFinal[k]}</b>
-                </li>
-              ))}
+        <aside className="swf-aside" aria-label="Orçamento e regras">
+          <Panel tone={remaining === 0 ? "glow" : "plain"} title="Pontos" actions={<Badge tone={remaining === 0 ? "good" : "accent"}>{remaining === 0 ? "Tudo repartido" : `Faltam ${remaining}`}</Badge>}>
+            <Meter value={spent} max={ATTR_CREATION_POINTS} label="Gastos" display={`${spent} / ${ATTR_CREATION_POINTS}`} tone={remaining === 0 ? "good" : "accent"} />
+          </Panel>
+          <Panel title="Como o dado funciona">
+            <ul className="k-stack k-small" style={{ paddingLeft: "1.1em", margin: 0 }}>
+              <li>Valor 2 ou mais: rola N d20 e fica com o maior.</li>
+              <li>Valor 1: um d20 comum.</li>
+              <li>Valor 0: dois d20, fica com o menor.</li>
+              <li>Valor negativo: (2 + |valor|) d20, fica com o menor.</li>
             </ul>
-          </div>
+          </Panel>
+          <Panel title="Quem usa o quê">
+            <div className="swf-skillmap">
+              {ATTR_KEYS.map((k) => (
+                <p key={k} className="k-small">
+                  <strong style={{ color: "var(--text)" }}>{ATTR_ABBR[k]}</strong>: {SKILLS.filter((s) => s.attrs.includes(k)).map((s) => s.name).join(", ")}
+                </p>
+              ))}
+            </div>
+          </Panel>
         </aside>
       </div>
     </div>

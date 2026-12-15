@@ -1,16 +1,14 @@
 "use client";
 
+import { Pencil } from "lucide-react";
 import { STATS, STARTING_ROLE_RANK, getRole, getSkillDef } from "@/lib/cyberpunk/data";
 import { validateCompletePackage } from "@/lib/cyberpunk/creation";
-import { Button } from "@/components/ui/Button";
-import { Icon } from "@/components/ui/Icon";
-import { StepHeading } from "@/components/creation/WizardShell";
-import { CodexSection, Glyph } from "@/components/creation/Codex";
+import { Badge, Button, Note, Orb, Panel, Stat } from "@/components/kit";
+import { StepHead } from "../ForgeFrame";
 import { derived, equipmentBudget, equipmentCost, finalSkills, resolveEquipment, languageKey, type WizardData } from "../wizardModel";
-import { METHOD_GLYPH, ROLE_GLYPH, STAT_GLYPH } from "./glyphs";
-import "./cyberpunk-steps.css";
+import { FALLBACK_ROLE_ICON, ROLE_ICON } from "./glyphs";
 
-// Índices dos passos do assistente, para os botões "Editar".
+// Índices das etapas da Forja, para os botões "Mudar".
 const STEP = { role: 0, stats: 1, skills: 2, lifepath: 3, equip: 4 } as const;
 
 const METHOD_NAME = { complete: "Pacote Completo", edgerunner: "Edgerunner", streetrat: "Streetrat" } as const;
@@ -38,6 +36,7 @@ export function reviewProblems(data: WizardData): string[] {
 
 export function StepReview({ data, onEdit }: { data: WizardData; onEdit?: (step: number) => void }) {
   const role = getRole(data.role);
+  const RoleIcon = ROLE_ICON[data.role] ?? FALLBACK_ROLE_ICON;
   const problems = reviewProblems(data);
   const stats = data.stats;
   const d = stats ? derived(stats, data) : null;
@@ -47,111 +46,77 @@ export function StepReview({ data, onEdit }: { data: WizardData; onEdit?: (step:
   const lifeLine = [lp.origin, lp.language && `idioma ${lp.language}`, lp.personality, lp.goal].filter(Boolean).join(" · ");
 
   return (
-    <div className="wz-stack cps">
-      <StepHeading
-        kicker="Passo 6 · Revisão" title={<><em>Revisão</em> do edgerunner</>}
-        lead="Confira tudo antes de criar. Depois, qualquer coisa pode ser ajustada na ficha."
+    <>
+      <StepHead
+        n={6} title="Conferência"
+        lead="Dê uma última olhada. Depois de criada, a ficha continua editável em qualquer detalhe."
       />
 
       {problems.length > 0 && (
-        <div className="wz-callout wz-callout--danger">
-          <Icon name="alert" size={16} />
-          <div>
-            <p className="cps-cap cps-cap--danger">Ainda falta resolver</p>
-            <ul className="cps-review-list">{problems.map((p) => <li key={p}>{p}</li>)}</ul>
-          </div>
-        </div>
+        <Note tone="bad">
+          <b>Antes de forjar, resolva:</b>
+          <ul className="cpf-problems">{problems.map((p) => <li key={p}>{p}</li>)}</ul>
+        </Note>
       )}
 
-      <header className="cps-rv">
-        <div className="cps-rv__top">
-          <div className="cps-rv__id">
-            <span className="cps-rv__kicker">Ficha · Grau {STARTING_ROLE_RANK}</span>
-            <h3 className="cps-rv__name">
-              {data.name.trim() || <span className="cps-rv__noname">Sem nome</span>}
-            </h3>
-            <p className="cps-rv__sub">{role?.name} · {role?.abilityName}</p>
-            <EditButton step={STEP.role} label="nome e papel" onEdit={onEdit} />
+      <Panel tone="glow">
+        <div className="cpf-review-top">
+          <span className="cpf-role__icon" style={{ width: 64, height: 64 }}><RoleIcon aria-hidden /></span>
+          <div className="cpf-review-top__id">
+            <span className="k-eyebrow">Grau {STARTING_ROLE_RANK} · {METHOD_NAME[data.method]}</span>
+            <h3 className="cpf-review-top__name">{data.name.trim() || "Sem nome ainda"}</h3>
+            <p className="k-text">{role?.name} · {role?.abilityName}</p>
           </div>
-          <ul className="cps-crests">
-            <li className="cps-crest">
-              <Glyph name={ROLE_GLYPH[data.role] ?? "user"} size={64} on />
-              <span className="cps-crest__k">Papel</span>
-              <span className="cps-crest__v">{role?.name ?? "—"}</span>
-            </li>
-            <li className="cps-crest">
-              <Glyph name={METHOD_GLYPH[data.method] ?? "dice"} size={64} on />
-              <span className="cps-crest__k">Método</span>
-              <span className="cps-crest__v">{METHOD_NAME[data.method]}</span>
-            </li>
-          </ul>
+          <EditButton step={STEP.role} label="nome e papel" onEdit={onEdit} />
         </div>
-
         {stats && d && (
-          <dl className="cps-rv__stats">
-            <RvStat k="HP" v={String(d.hp)} accent />
-            <RvStat k="Humanidade" v={`${d.humanity}/${d.humanityMax}`} accent />
-            <RvStat k="Salvaguarda" v={String(stats.body)} />
-          </dl>
+          <div className="k-grid" style={{ "--k-min": "150px", marginTop: "var(--sp-5, 20px)" } as React.CSSProperties}>
+            <Stat accent label="HP" value={d.hp} />
+            <Stat accent label="Humanidade" value={`${d.humanity}/${d.humanityMax}`} />
+            <Stat label="Salvaguarda" value={stats.body} />
+          </div>
         )}
-      </header>
+      </Panel>
 
       {stats && (
-        <CodexSection title="Atributos" aside={<EditButton step={STEP.stats} label="atributos" onEdit={onEdit} />}>
-          <div className="cps-attrs">
-            {STATS.map((s) => (
-              <div key={s.key} className="cps-attr cps-attr--ro" data-high={stats[s.key] >= 6 ? "" : undefined}>
-                <span className="cps-attr__top">
-                  <Icon name={STAT_GLYPH[s.key] ?? "star"} size={20} />
-                  <span className="cps-attr__id">
-                    <span className="cps-attr__short">{s.short}</span>
-                    <span className="cps-attr__name">{s.name}</span>
-                  </span>
-                </span>
-                <b className="cps-attr__v">{stats[s.key]}</b>
-              </div>
-            ))}
+        <Panel title="Atributos" actions={<EditButton step={STEP.stats} label="atributos" onEdit={onEdit} />}>
+          <div className="cpf-orbs">
+            {STATS.map((s) => <Orb key={s.key} label={`${s.short} · ${s.name}`} value={stats[s.key]} />)}
           </div>
-        </CodexSection>
+        </Panel>
       )}
 
-      <CodexSection title={`Perícias (${skills.length})`} aside={<EditButton step={STEP.skills} label="perícias" onEdit={onEdit} />}>
-        <div className="wz-chips">
-          {skills.map(([k, v]) => <span key={k} className="wz-tag wz-tag--accent">{skillLabel(k)} {v}</span>)}
+      <Panel title={`Perícias (${skills.length})`} actions={<EditButton step={STEP.skills} label="perícias" onEdit={onEdit} />}>
+        <div className="cpf-chips">
+          {skills.map(([k, v]) => <Badge key={k} tone="accent">{skillLabel(k)} {v}</Badge>)}
         </div>
-      </CodexSection>
+      </Panel>
 
-      <CodexSection title="Equipamento" aside={<EditButton step={STEP.equip} label="equipamento" onEdit={onEdit} />}>
-        <p className="cps-review-line">
-          {eq.weapons.length} arma(s) · {eq.gear.length} item(ns) · {eq.cyberware.length} peça(s) de ciberware
-          {eq.armorHead || eq.armorBody || eq.shield ? " · armadura" : ""}
-        </p>
-      </CodexSection>
+      <div className="k-grid" style={{ "--k-min": "300px" } as React.CSSProperties}>
+        <Panel title="Equipamento" actions={<EditButton step={STEP.equip} label="equipamento" onEdit={onEdit} />}>
+          <div className="cpf-chips">
+            <Badge>{eq.weapons.length} arma(s)</Badge>
+            <Badge>{eq.gear.length} item(ns)</Badge>
+            <Badge>{eq.cyberware.length} peça(s) de ciberware</Badge>
+            {(eq.armorHead || eq.armorBody || eq.shield) && <Badge>armadura</Badge>}
+          </div>
+        </Panel>
 
-      {(lp.origin || lp.personality) && (
-        <CodexSection title="Caminho de vida" aside={<EditButton step={STEP.lifepath} label="caminho de vida" onEdit={onEdit} />}>
-          <p className="cps-review-line">{lifeLine}</p>
-        </CodexSection>
-      )}
-
-    </div>
+        {(lp.origin || lp.personality) && (
+          <Panel title="Passado" actions={<EditButton step={STEP.lifepath} label="passado" onEdit={onEdit} />}>
+            <p className="k-text">{lifeLine}</p>
+          </Panel>
+        )}
+      </div>
+    </>
   );
 }
 
 function EditButton({ step, label, onEdit }: { step: number; label: string; onEdit?: (step: number) => void }) {
   if (!onEdit) return null;
   return (
-    <Button variant="ghost" size="sm" icon="arrowLeft" aria-label={`Editar ${label}`} onClick={() => onEdit(step)}>
-      Editar
+    <Button variant="ghost" size="sm" icon={<Pencil />} aria-label={`Mudar ${label}`} onClick={() => onEdit(step)}>
+      Mudar
     </Button>
-  );
-}
-
-function RvStat({ k, v, accent }: { k: string; v: string; accent?: boolean }) {
-  return (
-    <div className="cps-rv__stat" data-accent={accent || undefined}>
-      <dt>{k}</dt>
-      <dd>{v}</dd>
-    </div>
   );
 }

@@ -1,8 +1,8 @@
 "use client";
 
+import { Pencil } from "lucide-react";
+import { Badge, Button, Monogram, Note, Orb, Panel, Stat } from "@/components/kit";
 import type { OrdemWizardData } from "../CharacterWizard";
-import { Intro } from "./StepAttrs";
-import "./ordem-steps.css";
 import {
   ATTR_KEYS, ATTR_ABBR, ATTR_LABEL, CLASS_BY_ID, SKILL_BY_ID,
   computeVitals, computeDefense, BASE_MOVEMENT,
@@ -14,17 +14,21 @@ import {
   type ConfiguredItem,
 } from "@/lib/ordem/modifications";
 import { buildTrainedSkills } from "@/lib/ordem/creation";
-import { RITUALS } from "@/lib/ordem/rituals";
+import { RITUALS, ELEMENT_LABEL_PT } from "@/lib/ordem/rituals";
 import { PARANORMAL_POWER_BY_ID } from "@/lib/ordem/abilities";
-import { CodexSection, Glyph } from "@/components/creation/Codex";
-import { Button } from "@/components/ui/Button";
-import type { IconName } from "@/components/ui/Icon";
-import { CLASS_GLYPH, ORIGIN_GLYPH } from "./glyphs";
+import { StepIntro } from "./parts";
 
 interface Props {
   data: OrdemWizardData;
-  /** Recebe o id do passo (a lista de passos muda com a classe, então índice não serve). */
+  /** Recebe o id da etapa (a lista muda com a classe, então índice não serve). */
   onEdit?: (stepId: string) => void;
+}
+
+const ROMAN_REVIEW = ["0", "I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
+function modSuffix(c: ConfiguredItem, cat: number): string {
+  const n = c.mods.length + c.curses.length;
+  if (n === 0) return "";
+  return ` · Cat. ${ROMAN_REVIEW[cat] ?? cat} (${n} mod.)`;
 }
 
 export function StepReview({ data, onEdit }: Props) {
@@ -45,199 +49,126 @@ export function StepReview({ data, onEdit }: Props) {
     }),
   ].reduce((a, b) => a + b, 0);
   const load = loadStatus(usedSpaces, data.attrs.for, bonusSpaces);
-  const hasEquip = data.weapons.length > 0 || data.protections.length > 0 || data.generalItems.length > 0;
   const pp = data.originId === "cultista-arrependido" && data.paranormalPowerId
     ? PARANORMAL_POWER_BY_ID[data.paranormalPowerId]
     : undefined;
 
-  const crests: { glyph: IconName; kind: string; name: string | undefined }[] = [
-    { glyph: ORIGIN_GLYPH[data.originId] ?? "user", kind: "Origem", name: origin?.name },
-    { glyph: (data.classId && CLASS_GLYPH[data.classId]) || "sword", kind: "Classe", name: cls?.name },
+  const gear: string[] = [
+    ...data.weapons.map((c) => { const w = WEAPON_BY_ID[c.id]; return `${w?.name ?? c.id}${modSuffix(c, w ? configuredCategory(w.category, c) : 0)}`; }),
+    ...data.protections.map((c) => { const p = PROTECTION_BY_ID[c.id]; return `${p?.name ?? c.id}${modSuffix(c, p ? configuredCategory(p.category, c) : 0)}`; }),
+    ...data.generalItems.map((c) => { const g = GENERAL_BY_ID[c.id]; return `${g?.name ?? c.id}${modSuffix(c, g ? configuredCategory(g.category, c) : 0)}`; }),
   ];
 
+  const edit = (stepId: string, label: string) =>
+    onEdit ? <Button variant="ghost" size="sm" icon={<Pencil />} aria-label={`Ajustar ${label}`} onClick={() => onEdit(stepId)}>Ajustar</Button> : undefined;
+
+  const concept: [string, string][] = ([
+    ["Aparência", data.background.appearance],
+    ["Personalidade", data.background.personality],
+    ["História", data.background.history],
+    ["Objetivo", data.background.objective],
+  ] as [string, string][]).filter(([, v]) => v.trim());
+
   return (
-    <div className="wz-stack">
-      <Intro
-        kicker="Dossiê do agente · Revisão"
-        title={<>Revisão do <em>Agente</em></>}
-        text="Confira seu agente antes de recrutá-lo. PV (Pontos de Vida), PE (Pontos de Esforço), Sanidade e Defesa já foram calculados para você."
+    <div className="k-stack of-step">
+      <StepIntro
+        eyebrow="Etapa · Resumo"
+        title="Conferindo o agente"
+        lead="Este é o agente como ele vai nascer, com PV, PE, Sanidade e Defesa já calculados. Se algo estiver errado, use Ajustar na seção para voltar à etapa."
       />
 
-      {/* Cabeçalho da ficha */}
-      <header className="os-rv-hero">
-        <div className="os-rv-hero__top">
-          <div className="os-rv-hero__id">
-            <span className="os-rv-hero__kicker">Ficha · NEX 5%</span>
-            <h3 className="os-rv-hero__name">
-              {data.name || <span className="os-rv-hero__noname">Sem nome</span>}
-            </h3>
-            <p className="os-rv-hero__sub">
-              {[cls?.name, origin?.name, "NEX 5%"].filter(Boolean).join(" · ")}
-            </p>
+      <Panel tone="glow">
+        <div className="of-hero">
+          <Monogram name={data.name || "?"} size={72} />
+          <div className="k-stack of-hero__id">
+            <span className="k-eyebrow">Ficha · NEX 5%</span>
+            <h3 className="k-h1">{data.name || "Agente sem nome"}</h3>
+            <div className="k-row">
+              {cls && <Badge tone="accent">{cls.name}</Badge>}
+              {origin && <Badge>{origin.name}</Badge>}
+            </div>
           </div>
-          <ul className="os-rv-crests">
-            {crests.map((c) => (
-              <li key={c.kind} className="os-rv-crest">
-                <Glyph name={c.glyph} size={64} on />
-                <span className="os-rv-crest__k">{c.kind}</span>
-                <span className="os-rv-crest__v">{c.name ?? "—"}</span>
-              </li>
-            ))}
-          </ul>
         </div>
-
-        <dl className="os-rv-stats">
-          <Vital k="pv" label="PV" value={vitals?.pvMax ?? 0} />
-          <Vital k="pe" label="PE" value={vitals?.peMax ?? 0} />
-          <Vital k="san" label="Sanidade" value={vitals?.sanMax ?? 0} />
-          <Vital k="def" label="Defesa" value={defense} />
-          <Vital k="mov" label="Deslocamento" value={`${BASE_MOVEMENT}m`} />
-          <Vital k="load" label="Carga" value={`${load.used}/${load.capacity}`} warn={load.overloaded} />
-        </dl>
-      </header>
-
-      {/* Atributos */}
-      <CodexSection title="Atributos" aside={<EditButton stepId="attrs" label="atributos" onEdit={onEdit} />}>
-        <div className="os-rv-attrs">
-          {ATTR_KEYS.map((k) => (
-            <div key={k} className="os-rv-attr">
-              <span className="os-rv-attr__k">{ATTR_ABBR[k]}</span>
-              <span className="os-rv-attr__v" data-zero={data.attrs[k] === 0 ? "" : undefined}>{data.attrs[k]}</span>
-              <span className="os-rv-attr__n">{ATTR_LABEL[k]}</span>
-            </div>
-          ))}
+        <div className="k-grid of-hero__stats" style={{ "--k-min": "110px" } as React.CSSProperties}>
+          <Stat label="PV" value={vitals?.pvMax ?? 0} accent />
+          <Stat label="PE" value={vitals?.peMax ?? 0} accent />
+          <Stat label="Sanidade" value={vitals?.sanMax ?? 0} accent />
+          <Stat label="Defesa" value={defense} />
+          <Stat label="Desloc." value={`${BASE_MOVEMENT}m`} />
+          <Stat label="Carga" value={`${load.used}/${load.capacity}`} />
         </div>
-      </CodexSection>
+      </Panel>
 
-      <div className="os-rv-two">
-        <div className="os-rv-col">
-          <CodexSection
-            title="Perícias treinadas"
-            badge={String(trained.length)}
-            aside={<EditButton stepId="skills" label="perícias" onEdit={onEdit} />}
-          >
-            <div className="wz-chips">
-              {trained.map((id) => (
-                <span key={id} className="wz-tag wz-tag--accent">{SKILL_BY_ID[id]?.name ?? id}</span>
-              ))}
+      <Panel title="Atributos" actions={edit("attrs", "nome e atributos")}>
+        <div className="of-orbs">
+          {ATTR_KEYS.map((k) => <Orb key={k} label={ATTR_LABEL[k]} value={data.attrs[k]} mod={ATTR_ABBR[k]} />)}
+        </div>
+      </Panel>
+
+      <div className="of-twocol">
+        <div className="k-stack">
+          <Panel title="Perícias treinadas" actions={<>{<Badge>{trained.length}</Badge>}{edit("skills", "perícias")}</>}>
+            <div className="of-chips">
+              {trained.map((id) => <Badge key={id} tone="accent">{SKILL_BY_ID[id]?.name ?? id}</Badge>)}
             </div>
-          </CodexSection>
+          </Panel>
 
-          {hasEquip && (
-            <CodexSection title="Equipamento" aside={<EditButton stepId="equipment" label="equipamento" onEdit={onEdit} />}>
-              <div className="wz-chips">
-                {data.weapons.map((c) => {
-                  const w = WEAPON_BY_ID[c.id];
-                  const cat = w ? configuredCategory(w.category, c) : 0;
-                  return <span key={c.id} className="wz-tag">{`${w?.name ?? c.id}${modSuffix(c, cat)}`}</span>;
-                })}
-                {data.protections.map((c) => {
-                  const p = PROTECTION_BY_ID[c.id];
-                  const cat = p ? configuredCategory(p.category, c) : 0;
-                  return <span key={c.id} className="wz-tag">{`${p?.name ?? c.id}${modSuffix(c, cat)}`}</span>;
-                })}
-                {data.generalItems.map((c) => {
-                  const g = GENERAL_BY_ID[c.id];
-                  const cat = g ? configuredCategory(g.category, c) : 0;
-                  return <span key={c.id} className="wz-tag">{`${g?.name ?? c.id}${modSuffix(c, cat)}`}</span>;
-                })}
-              </div>
-            </CodexSection>
+          {gear.length > 0 && (
+            <Panel title="Equipamento" actions={edit("equipment", "equipamento")}>
+              <ul className="k-list">
+                {gear.map((g, i) => <li key={i} className="k-list__item">{g}</li>)}
+              </ul>
+            </Panel>
           )}
         </div>
 
-        <div className="os-rv-col">
+        <div className="k-stack">
           {origin && (
-            <CodexSection
-              title="Poder de origem"
-              badge={origin.powerName}
-              aside={<EditButton stepId="origin" label="origem" onEdit={onEdit} />}
-            >
-              <ul className="cx-feats cx-feats--1">
-                <li className="cx-feat"><div><b>{origin.powerName}</b><span>{origin.powerDesc}</span></div></li>
-              </ul>
-            </CodexSection>
+            <Panel title={`Poder · ${origin.powerName}`} actions={edit("origin", "origem")}>
+              <p className="k-text">{origin.powerDesc}</p>
+            </Panel>
           )}
 
           {pp && (
-            <CodexSection title="Poder paranormal" badge={pp.name} aside={<EditButton stepId="origin" label="poder paranormal" onEdit={onEdit} />}>
-              <ul className="cx-feats cx-feats--1">
-                <li className="cx-feat"><div><b>{pp.name}</b><span>{pp.description}</span></div></li>
-              </ul>
-              <p className="os-rv-warn">Sanidade inicial reduzida à metade (Traços do Outro Lado).</p>
-            </CodexSection>
+            <Panel title={`Poder paranormal · ${pp.name}`} actions={edit("origin", "poder paranormal")}>
+              <div className="k-stack">
+                <p className="k-text">{pp.description}</p>
+                <Note>Sanidade inicial reduzida à metade (Traços do Outro Lado).</Note>
+              </div>
+            </Panel>
           )}
 
           {data.startingRituals.length > 0 && (
-            <CodexSection
-              title="Rituais iniciais"
-              badge={String(data.startingRituals.length)}
-              aside={<EditButton stepId="rituais" label="rituais" onEdit={onEdit} />}
-            >
-              <ul className="os-rv-rituals">
+            <Panel title="Rituais iniciais" actions={edit("rituais", "rituais")}>
+              <ul className="k-list">
                 {data.startingRituals.map((id) => {
                   const r = RITUALS.find((x) => x.id === id);
                   if (!r) return null;
                   return (
-                    <li key={id} className="os-review-ritual">
-                      <span className="os-review-ritual__n">{r.name}</span>
-                      <span className="os-review-ritual__el">{r.element}</span>
-                      <span className="os-review-ritual__m">{r.execution} · {r.range}</span>
+                    <li key={id} className="k-list__item">
+                      <span>{r.name}</span>
+                      <span className="k-small">{ELEMENT_LABEL_PT[r.element]} · {r.execution}</span>
                     </li>
                   );
                 })}
               </ul>
-            </CodexSection>
+            </Panel>
           )}
         </div>
       </div>
 
-      {/* Conceito */}
-      {Object.values(data.background).some((v) => v.trim()) && (
-        <CodexSection title="Conceito" aside={<EditButton stepId="background" label="conceito" onEdit={onEdit} />}>
-          <div className="os-rv-concept">
-            {data.background.appearance && <Quote k="Aparência" v={data.background.appearance} />}
-            {data.background.personality && <Quote k="Personalidade" v={data.background.personality} />}
-            {data.background.history && <Quote k="História" v={data.background.history} long />}
-            {data.background.objective && <Quote k="Objetivo" v={data.background.objective} />}
+      {concept.length > 0 && (
+        <Panel title="Conceito" actions={edit("background", "conceito")}>
+          <div className="of-concept-read">
+            {concept.map(([k, v]) => (
+              <div key={k} className="k-stack">
+                <span className="k-eyebrow">{k}</span>
+                <p className="k-text of-quote">{v}</p>
+              </div>
+            ))}
           </div>
-        </CodexSection>
+        </Panel>
       )}
-    </div>
-  );
-}
-
-const ROMAN_REVIEW = ["0", "I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
-function modSuffix(c: ConfiguredItem, cat: number): string {
-  const n = c.mods.length + c.curses.length;
-  if (n === 0) return "";
-  return ` · Cat ${ROMAN_REVIEW[cat] ?? cat} (${n} mod${n > 1 ? "s" : ""})`;
-}
-
-// Sem onEdit (revisão somente leitura) o botão simplesmente não existe.
-function EditButton({ stepId, label, onEdit }: { stepId: string; label: string; onEdit?: (stepId: string) => void }) {
-  if (!onEdit) return null;
-  return (
-    <Button variant="ghost" size="sm" icon="arrowLeft" aria-label={`Editar ${label}`} onClick={() => onEdit(stepId)}>
-      Editar
-    </Button>
-  );
-}
-
-function Vital({ k, label, value, warn }: { k: string; label: string; value: number | string; warn?: boolean }) {
-  return (
-    <div className="os-rv-stat" data-k={k} data-warn={warn ? "" : undefined}>
-      <dt>{label}</dt>
-      <dd>{value}</dd>
-    </div>
-  );
-}
-
-function Quote({ k, v, long }: { k: string; v: string; long?: boolean }) {
-  return (
-    <div className="os-rv-q" data-long={long ? "" : undefined}>
-      <span className="os-rv-q__k">{k}</span>
-      <blockquote className="cx-quote">{v}</blockquote>
     </div>
   );
 }

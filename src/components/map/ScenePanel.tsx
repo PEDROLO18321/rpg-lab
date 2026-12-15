@@ -1,8 +1,9 @@
 "use client";
 
-// Ajustes da cena aberta: nome, terreno ou imagem própria, tamanho e grade.
-import { useRef, useState } from "react";
-import { Button } from "@/components/ui/Button";
+// Ajustes da cena aberta: nome, fundo (terreno ou imagem sua), tamanho e grade.
+import { useRef, useState, type CSSProperties } from "react";
+import { Eraser, Grid3x3, ImagePlus, Trash2 } from "lucide-react";
+import { Button, Chip, Field, Input } from "@/components/kit";
 import { clamp, SIDE, TERRAINS, type MapBoard, type Terrain } from "@/lib/map/board";
 import type { MapScene } from "@/lib/map/service";
 
@@ -64,7 +65,7 @@ export function ScenePanel({ scene, onBoard, onRename, onImage, onDelete }: Prop
       await onImage(data);
       onBoard({ ...board, rows });
     } catch {
-      setError("Não deu para usar esta imagem. Tente um arquivo JPG, PNG ou WebP menor.");
+      setError("Esta imagem não serviu. Tente um JPG, PNG ou WebP menor.");
     } finally {
       setBusy(false);
     }
@@ -78,29 +79,27 @@ export function ScenePanel({ scene, onBoard, onRename, onImage, onDelete }: Prop
   }
 
   const size = (side: "cols" | "rows", label: string) => (
-    <label className="ui-field">
-      <span className="ui-field__label">{label}</span>
-      <input
-        key={board[side]} type="number" className="ui-input" min={SIDE.min} max={SIDE.max} defaultValue={board[side]}
+    <Field label={label} htmlFor={`mt-size-${side}`}>
+      <Input
+        id={`mt-size-${side}`} key={board[side]} type="number" min={SIDE.min} max={SIDE.max} defaultValue={board[side]}
         onBlur={(e) => resize(side, e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
       />
-    </label>
+    </Field>
   );
 
   return (
-    <div className="mapa-list mapa-scene">
-      <label className="ui-field">
-        <span className="ui-field__label">Nome da cena</span>
-        <input
-          key={scene.id} className="ui-input" defaultValue={scene.name} maxLength={80}
+    <div className="k-stack">
+      <Field label="Nome da cena" htmlFor="mt-scene-name">
+        <Input
+          id="mt-scene-name" key={scene.id} defaultValue={scene.name} maxLength={80}
           onBlur={(e) => { const name = e.target.value.trim(); if (name && name !== scene.name) onRename(name); }}
           onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
         />
-      </label>
+      </Field>
 
-      <section>
-        <h3>Fundo</h3>
-        <div className="mapa-terrains">
+      <section className="k-stack" style={{ "--k-gap": "var(--sp-2)" } as CSSProperties}>
+        <h3 className="k-eyebrow">Fundo do mapa</h3>
+        <div className="mt-terrains">
           {(Object.keys(TERRAINS) as Terrain[]).map((id) => (
             <button
               key={id} type="button" aria-pressed={!image && board.terrain === id} style={{ backgroundImage: `url(/mapa/${id}.webp)` }}
@@ -111,28 +110,27 @@ export function ScenePanel({ scene, onBoard, onRename, onImage, onDelete }: Prop
           ))}
         </div>
         <input ref={file} type="file" accept="image/*" hidden onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ""; }} />
-        <Button variant="secondary" icon="image" block loading={busy} onClick={() => file.current?.click()}>
-          {image ? "Trocar a imagem do mapa" : "Usar uma imagem de mapa"}
+        <Button block icon={<ImagePlus />} disabled={busy} onClick={() => file.current?.click()}>
+          {busy ? "Preparando a imagem…" : image ? "Trocar a imagem do mapa" : "Enviar imagem de mapa"}
         </Button>
-        {error && <p role="alert" className="ui-field__error">{error}</p>}
+        {error && <p role="alert" className="k-small" style={{ color: "var(--danger)" }}>{error}</p>}
       </section>
 
-      <section>
-        <h3>Grade</h3>
-        <div className="mapa-scene__sizes">
-          {size("cols", image ? "Quadrados na largura" : "Largura")}
+      <section className="k-stack" style={{ "--k-gap": "var(--sp-2)" } as CSSProperties}>
+        <h3 className="k-eyebrow">Tamanho e grade</h3>
+        <div className="mt-sizes">
+          {size("cols", image ? "Quadrados de largura" : "Largura")}
           {!image && size("rows", "Altura")}
         </div>
-        <label className="mapa-check">
-          <input type="checkbox" checked={board.grid} onChange={(e) => onBoard({ ...board, grid: e.target.checked })} />
-          Mostrar a grade
-        </label>
+        <div>
+          <Chip on={board.grid} onClick={() => onBoard({ ...board, grid: !board.grid })}><Grid3x3 aria-hidden />Grade {board.grid ? "visível" : "oculta"}</Chip>
+        </div>
       </section>
 
-      <footer className="mapa-scene__end">
-        {board.strokes.length > 0 && <Button variant="secondary" size="sm" icon="eraser" onClick={() => onBoard({ ...board, strokes: [] })}>Apagar desenhos</Button>}
-        <Button variant="danger" size="sm" icon="trash" onClick={onDelete}>Excluir cena</Button>
-      </footer>
+      <div className="k-row">
+        {board.strokes.length > 0 && <Button size="sm" icon={<Eraser />} onClick={() => onBoard({ ...board, strokes: [] })}>Limpar desenhos</Button>}
+        <Button variant="danger" size="sm" icon={<Trash2 />} onClick={onDelete}>Excluir esta cena</Button>
+      </div>
     </div>
   );
 }

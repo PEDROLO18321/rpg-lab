@@ -1,0 +1,118 @@
+/* Ficha do investigador (Call of Cthulhu). Prefixo cs- ; o resto vem do kit.
+   Só o que o kit não cobre: cartões de vital, linhas de perícia com barra,
+   histórico de testes por nível de sucesso, etiquetas de fobia/mania. */
+
+/* ── Cabeçalho ──────────────────────────────────────────────────────────── */
+.cs-head { display: flex; align-items: center; gap: var(--sp-5, 20px); flex-wrap: wrap; }
+.cs-head__id { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+.cs-head__tools { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+.cs-head__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); flex-wrap: wrap; margin-top: var(--sp-5, 20px); padding-top: var(--sp-4); border-top: 1px solid var(--border); }
+.cs-saving { font-size: var(--fs-12); font-weight: 700; color: var(--accent-light); }
+
+/* ── Vitais ─────────────────────────────────────────────────────────────── */
+.cs-vitals { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+.cs-vital { display: flex; flex-direction: column; gap: var(--sp-3); }
+.cs-vital__top { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.cs-vital__label { font-size: var(--fs-12); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); }
+.cs-vital__note { font-size: var(--fs-12); font-weight: 700; color: var(--danger); }
+.cs-vital__main { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.cs-vital__num { text-align: center; line-height: 1; }
+.cs-vital__cur { font-family: var(--font-title), sans-serif; font-size: 2rem; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.cs-vital__max { font-size: var(--fs-14); color: var(--text-muted); }
+.cs-vital__temp { font-size: var(--fs-14); font-weight: 800; color: var(--cyan); }
+.cs-vital__steps { display: flex; gap: 4px; }
+.cs-vital__tmp { display: flex; align-items: center; justify-content: center; gap: var(--sp-2); font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
+.cs-vital__tmp b { min-width: 20px; text-align: center; font-family: var(--font-title), sans-serif; font-size: var(--fs-14); color: var(--text); }
+.cs-vital[data-zero] { border-color: var(--danger-ring); }
+
+/* ── Colunas ────────────────────────────────────────────────────────────── */
+.cs-sticky { position: sticky; top: 84px; display: flex; flex-direction: column; gap: var(--sp-4); }
+@media (max-width: 960px) { .cs-sticky { position: static; } }
+.cs-col { display: flex; flex-direction: column; gap: var(--sp-6); min-width: 0; }
+.cs-orbs { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 124px), 1fr)); }
+.cs-hint { margin-bottom: var(--sp-3); }
+
+/* ── Perícias ───────────────────────────────────────────────────────────── */
+.cs-skills { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.cs-skill { display: flex; align-items: stretch; gap: 4px; border-radius: var(--r-md); border: 1px solid var(--border); background: rgba(8, 5, 23, 0.3); min-width: 0; transition: border-color var(--dur-fast), background var(--dur-fast); }
+.cs-skill[data-trained] { background: var(--accent-dim); }
+.cs-skill[data-marked] { border-color: var(--accent); }
+.cs-skill:hover { border-color: var(--border-accent); }
+.cs-mark { width: 40px; flex-shrink: 0; display: grid; place-items: center; border: 0; border-radius: var(--r-md) 0 0 var(--r-md); background: transparent; color: var(--text-subtle); cursor: pointer; }
+.cs-mark svg { width: 16px; height: 16px; opacity: 0.35; }
+.cs-mark[aria-pressed="true"] { color: var(--accent-light); }
+.cs-mark[aria-pressed="true"] svg { opacity: 1; }
+.cs-mark:hover { color: var(--text); }
+.cs-skill__roll { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--sp-3); align-items: baseline; padding: 8px 12px 8px 4px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 0 var(--r-md) var(--r-md) 0; }
+.cs-skill__name { font-size: var(--fs-14); font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-skill__pct { font-family: var(--font-title), sans-serif; font-weight: 700; font-size: var(--fs-16); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.cs-skill[data-trained] .cs-skill__pct { color: var(--accent-light); }
+.cs-skill__frac { grid-column: 1 / -1; display: flex; gap: var(--sp-3); font-size: var(--fs-12); color: var(--text-muted); }
+.cs-skill .k-meter { grid-column: 1 / -1; }
+.cs-skill .k-meter__track { height: 4px; }
+.cs-skill__edit { display: grid; grid-template-columns: minmax(0, 1fr) 72px; gap: var(--sp-3); align-items: center; padding: 6px 10px; }
+.cs-skill__edit .k-input { min-height: 36px; padding: 4px 6px; }
+
+.cs-group { display: flex; flex-direction: column; gap: var(--sp-2); margin-top: var(--sp-4); }
+.cs-group:first-of-type { margin-top: 0; }
+
+/* ── Linhas genéricas (armas, feitiços, derivados) ──────────────────────── */
+.cs-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+.cs-row { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md); border: 1px solid var(--border); background: rgba(8, 5, 23, 0.3); }
+.cs-row[data-on] { border-color: var(--border-accent); background: var(--accent-dim); }
+.cs-row__body { flex: 1 1 200px; min-width: 0; }
+.cs-row__title { font-size: var(--fs-14); font-weight: 700; color: var(--text); }
+.cs-row__meta { font-size: var(--fs-12); color: var(--text-muted); }
+.cs-row__meta b { color: var(--text); }
+.cs-row__desc { font-size: var(--fs-12); color: var(--text-subtle); margin-top: 2px; line-height: 1.45; }
+.cs-row__acts { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
+.cs-scroll { display: flex; flex-direction: column; gap: var(--sp-2); max-height: 360px; overflow-y: auto; padding-right: 4px; }
+.cs-formgrid { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
+.cs-formgrid .cs-wide { grid-column: 1 / -1; }
+.cs-stats { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr)); }
+.cs-weapons-pick { display: grid; gap: var(--sp-2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
+
+/* ── Mente ──────────────────────────────────────────────────────────────── */
+.cs-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.cs-tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px 2px 12px; border-radius: var(--radius-full); font-size: var(--fs-13); border: 1px solid var(--danger-ring); background: var(--danger-dim); color: var(--text); }
+.cs-tag[data-kind="mania"] { border-color: rgba(255, 200, 87, 0.35); background: rgba(255, 200, 87, 0.1); }
+.cs-tag button { width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--text-muted); cursor: pointer; }
+.cs-tag button:hover { color: var(--text); background: rgba(255, 255, 255, 0.08); }
+.cs-tag svg { width: 14px; height: 14px; }
+.cs-add { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
+.cs-add > * { flex: 1 1 150px; min-width: 0; }
+.cs-add > button { flex: 0 0 auto; }
+
+/* ── Histórico de testes ────────────────────────────────────────────────── */
+.cs-log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.cs-log li { padding: 8px 12px; border-radius: var(--r-md); border: 1px solid var(--border); background: rgba(8, 5, 23, 0.4); }
+.cs-log li:first-child { border-color: var(--border-accent); background: var(--accent-dim); }
+.cs-log__top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); }
+.cs-log__label { font-size: var(--fs-13); color: var(--text); min-width: 0; overflow-wrap: anywhere; }
+.cs-log__n { font-family: var(--font-title), sans-serif; font-weight: 700; font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.cs-log__lv { font-size: var(--fs-12); font-weight: 800; margin-top: 2px; }
+.cs-log__sub { font-size: var(--fs-12); color: var(--text-muted); margin-top: 2px; }
+.cs-log__reads { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.cs-log__reads span { font-size: var(--fs-12); padding: 1px 8px; border-radius: var(--r-sm); border: 1px solid var(--border); color: var(--text-muted); }
+.cs-log__reads [data-used] { color: var(--accent-light); border-color: var(--accent); font-weight: 700; }
+[data-lv="critico"] { color: var(--gold); }
+[data-lv="extremo"] { color: var(--green); }
+[data-lv="dificil"] { color: var(--cyan); }
+[data-lv="normal"] { color: var(--text); }
+[data-lv="falha"] { color: var(--text-muted); }
+[data-lv="desastre"] { color: var(--danger); }
+
+.cs-float { position: fixed; right: var(--sp-4); bottom: 88px; z-index: 60; width: min(340px, calc(100vw - 32px)); max-height: 50vh; overflow-y: auto; padding: var(--sp-3); border-radius: var(--r-lg); background: var(--glass-strong); border: 1px solid var(--border-accent); box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.8); backdrop-filter: blur(var(--glass-blur)); animation: k-pop 0.3s var(--ease-spring) both; }
+.cs-float__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--sp-2); }
+
+/* ── Perfil / retrato (Editar) ──────────────────────────────────────────── */
+.cs-ident { display: flex; gap: var(--sp-5, 20px); align-items: flex-start; flex-wrap: wrap; }
+.cs-ident__photo { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); }
+.cs-ident__fields { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: var(--sp-3); }
+
+.cs-dev-res { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+.cs-dev-res li { display: flex; justify-content: space-between; gap: var(--sp-3); flex-wrap: wrap; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md); border: 1px solid var(--border); font-size: var(--fs-14); color: var(--text-muted); }
+.cs-dev-res li[data-up] { border-color: var(--green-ring); background: var(--green-dim); color: var(--text); }
+.cs-dev-res b { color: var(--text); }
+
+@media (prefers-reduced-motion: reduce) { .cs-float { animation: none; } }

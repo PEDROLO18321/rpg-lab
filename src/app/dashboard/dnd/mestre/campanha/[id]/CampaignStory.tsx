@@ -1,26 +1,19 @@
 "use client";
 
 import { useState } from "react";
+import { Plus, ScrollText, Trash2, BookOpen } from "lucide-react";
+import { Badge, Button, Empty, Panel } from "@/components/kit";
 import type { DndApi } from "@/lib/dnd/useDndCampaign";
 import type { DndStory, DndGameSession } from "@/lib/dnd/dndCampaignClient";
-import { Field } from "@/components/ui/Field";
-
-const ACCENT = "var(--accent)";
-const ACCENT_LIGHT = "var(--accent-light)";
-const ACCENT_DIM = "var(--accent-dim)";
-const ACCENT_BORD = "var(--border-accent)";
+import { Fold, TextField, ToolHead } from "../../mesa-ui";
 
 const EMPTY_STORY: DndStory = { objective: "", purpose: "", generalHistory: "", currentArc: "", mainVillain: "" };
-
-const labelStyle: React.CSSProperties = { fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 4, display: "block" };
-const areaStyle: React.CSSProperties = { width: "100%", padding: "10px 12px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.86rem", lineHeight: 1.6, resize: "vertical", minHeight: 80, boxSizing: "border-box", fontFamily: "inherit" };
-const inputStyle: React.CSSProperties = { width: "100%", padding: "9px 12px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.86rem", boxSizing: "border-box", fontFamily: "inherit" };
 
 export function CampaignStory({ api }: { api: DndApi }) {
   const story = api.campaign.story ?? EMPTY_STORY;
   const sessions = api.campaign.sessions;
   const [draft, setDraft] = useState<DndStory>(story);
-  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
 
   const setField = (p: Partial<DndStory>) => setDraft((d) => ({ ...d, ...p }));
   const commit = (p: Partial<DndStory>) => api.patch({ story: p });
@@ -28,69 +21,52 @@ export function CampaignStory({ api }: { api: DndApi }) {
   async function addSession() {
     const number = sessions.length + 1;
     const s = await api.addChild<DndGameSession>("sessions", { number, name: `Sessão ${number}` });
-    setExpandedId(s.id);
+    setOpenId(s.id);
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 32 }}>
-      <section style={{ background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid var(--border)", borderRadius: "var(--radius-xl)", padding: "24px 28px" }}>
-        <h2 style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", marginBottom: 20, display: "flex", alignItems: "center", gap: 10 }}>
-          História da Campanha
-        </h2>
-        <div className="dnd-story-form-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 18 }}>
-          <div>
-            <Field label="Objetivo Principal" style={labelStyle}><textarea style={{ ...areaStyle, minHeight: 72 }} value={draft.objective} onChange={(e) => setField({ objective: e.target.value })} onBlur={(e) => commit({ objective: e.target.value })} placeholder="O que os heróis devem alcançar?" /></Field>
-          </div>
-          <div>
-            <Field label="Propósito / Tema" style={labelStyle}><textarea style={{ ...areaStyle, minHeight: 72 }} value={draft.purpose} onChange={(e) => setField({ purpose: e.target.value })} onBlur={(e) => commit({ purpose: e.target.value })} placeholder="Redenção, poder, sobrevivência..." /></Field>
-          </div>
-          <div>
-            <Field label="Vilão / Ameaça Principal" style={labelStyle}><textarea style={{ ...areaStyle, minHeight: 60 }} value={draft.mainVillain} onChange={(e) => setField({ mainVillain: e.target.value })} onBlur={(e) => commit({ mainVillain: e.target.value })} placeholder="Quem ou o que ameaça? Objetivos, recursos..." /></Field>
-          </div>
-          <div>
-            <Field label="Arco Atual" style={labelStyle}><textarea style={{ ...areaStyle, minHeight: 60 }} value={draft.currentArc} onChange={(e) => setField({ currentArc: e.target.value })} onBlur={(e) => commit({ currentArc: e.target.value })} placeholder="O que está acontecendo agora?" /></Field>
-          </div>
-          <div style={{ gridColumn: "1 / -1" }}>
-            <Field label="História Geral / Lore" style={labelStyle}><textarea style={{ ...areaStyle, minHeight: 120 }} value={draft.generalHistory} onChange={(e) => setField({ generalHistory: e.target.value })} onBlur={(e) => commit({ generalHistory: e.target.value })} placeholder="Contexto do mundo, eventos passados, facções, segredos..." /></Field>
-          </div>
-        </div>
-      </section>
+    <div className="mz-tool">
+      <ToolHead icon={<BookOpen />} title="Enredo da mesa" lead="A espinha dorsal da aventura. Cada campo salva sozinho quando você sai dele." />
 
-      <section>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
-          <h2 style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: 10 }}>
-            Sessões
-            {sessions.length > 0 && <span style={{ fontSize: "0.72rem", fontWeight: 700, color: ACCENT_LIGHT, background: ACCENT_DIM, border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius-xs)", padding: "2px 8px" }}>{sessions.length}</span>}
-          </h2>
-          <button onClick={addSession} style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 18px", background: `linear-gradient(135deg, ${ACCENT_LIGHT} 0%, ${ACCENT} 100%)`, color: "var(--on-accent)", border: "none", borderRadius: "var(--radius)", fontSize: "0.82rem", fontWeight: 700, cursor: "pointer" }}>+ Nova Sessão</button>
+      <Panel title="Premissa" eyebrow="Para você, mestre">
+        <div className="mz-cols">
+          <TextField label="Meta dos heróis" area rows={3} value={draft.objective} onChange={(v) => setField({ objective: v })} onCommit={(v) => commit({ objective: v })} placeholder="O que o grupo precisa alcançar para vencer?" />
+          <TextField label="Tema" area rows={3} value={draft.purpose} onChange={(v) => setField({ purpose: v })} onCommit={(v) => commit({ purpose: v })} placeholder="Redenção, poder, sobrevivência…" />
+          <TextField label="Antagonista" area rows={3} value={draft.mainVillain} onChange={(v) => setField({ mainVillain: v })} onCommit={(v) => commit({ mainVillain: v })} placeholder="Quem se opõe ao grupo, o que quer e com que meios." />
+          <TextField label="Arco em andamento" area rows={3} value={draft.currentArc} onChange={(v) => setField({ currentArc: v })} onCommit={(v) => commit({ currentArc: v })} placeholder="Onde a história está agora?" />
+          <TextField wide label="Panorama do mundo" area rows={6} value={draft.generalHistory} onChange={(v) => setField({ generalHistory: v })} onCommit={(v) => commit({ generalHistory: v })} placeholder="Passado, facções, segredos e tudo o que molda a mesa." />
         </div>
+      </Panel>
 
+      <Panel
+        title="Sessões"
+        actions={<>
+          {sessions.length > 0 && <Badge tone="accent">{sessions.length}</Badge>}
+          <Button size="sm" variant="primary" icon={<Plus />} onClick={addSession}>Nova sessão</Button>
+        </>}
+      >
         {sessions.length === 0 ? (
-          <div style={{ padding: "48px 24px", textAlign: "center", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px dashed var(--border)", borderRadius: "var(--radius-xl)" }}>
-            <p style={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>Nenhuma sessão ainda. Clique em <strong>+ Nova Sessão</strong>.</p>
-          </div>
+          <Empty icon={<ScrollText />} title="Nenhuma sessão registrada" action={<Button variant="primary" icon={<Plus />} onClick={addSession}>Registrar a primeira sessão</Button>}>
+            Cada sessão guarda o roteiro que você preparou e o resumo do que realmente aconteceu.
+          </Empty>
         ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            {sessions.map((s) => {
-              const isOpen = expandedId === s.id;
-              return (
-                <div key={s.id} style={{ background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: `1px solid ${isOpen ? ACCENT_BORD : "var(--border)"}`, borderRadius: "var(--radius-xl)", overflow: "hidden", transition: "border-color 0.2s" }}>
-                  <button onClick={() => setExpandedId(isOpen ? null : s.id)} style={{ width: "100%", display: "flex", alignItems: "center", gap: 14, padding: "14px 20px", background: "transparent", border: "none", cursor: "pointer", textAlign: "left" }}>
-                    <span style={{ width: 32, height: 32, borderRadius: "var(--radius)", background: ACCENT_DIM, border: `1px solid ${ACCENT_BORD}`, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "var(--font-title), serif", fontSize: "0.72rem", fontWeight: 900, color: ACCENT_LIGHT, flexShrink: 0 }}>{s.number}</span>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <p style={{ fontWeight: 700, fontSize: "0.9rem", color: "var(--text)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{s.name || `Sessão ${s.number}`}</p>
-                      {s.objective && <p style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{s.objective}</p>}
-                    </div>
-                    {s.sessionDate && <span style={{ fontSize: "0.72rem", color: "var(--text-subtle)", flexShrink: 0 }}>{s.sessionDate}</span>}
-                    <span style={{ color: "var(--text-subtle)", fontSize: "0.82rem", flexShrink: 0, transform: isOpen ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.22s" }}>▾</span>
-                  </button>
-                  {isOpen && <SessionEditor api={api} session={s} />}
-                </div>
-              );
-            })}
+          <div className="mz-folds">
+            {sessions.map((s) => (
+              <Fold
+                key={s.id}
+                open={openId === s.id}
+                onToggle={() => setOpenId(openId === s.id ? null : s.id)}
+                lead={<span className="mz-num" aria-hidden>{s.number}</span>}
+                title={s.name || `Sessão ${s.number}`}
+                sub={s.objective || undefined}
+                aside={s.sessionDate ? <Badge>{s.sessionDate}</Badge> : undefined}
+              >
+                <SessionEditor api={api} session={s} />
+              </Fold>
+            ))}
           </div>
         )}
-      </section>
+      </Panel>
     </div>
   );
 }
@@ -100,16 +76,16 @@ function SessionEditor({ api, session }: { api: DndApi; session: DndGameSession 
   const set = (p: Partial<DndGameSession>) => setS((c) => ({ ...c, ...p }));
   const commit = (p: Partial<DndGameSession>) => api.editChild("sessions", session.id, p);
   return (
-    <div style={{ padding: "0 20px 20px", borderTop: "1px solid var(--border)", paddingTop: 16, display: "flex", flexDirection: "column", gap: 14 }}>
-      <div className="dnd-story-form-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
-        <div><Field label="Nome da Sessão" style={labelStyle}><input style={inputStyle} value={s.name} onChange={(e) => set({ name: e.target.value })} onBlur={(e) => commit({ name: e.target.value })} /></Field></div>
-        <div><Field label="Data da Sessão" style={labelStyle}><input type="date" style={inputStyle} value={s.sessionDate} onChange={(e) => set({ sessionDate: e.target.value })} onBlur={(e) => commit({ sessionDate: e.target.value })} /></Field></div>
+    <div className="k-stack">
+      <div className="mz-cols">
+        <TextField label="Nome" value={s.name} onChange={(v) => set({ name: v })} onCommit={(v) => commit({ name: v })} />
+        <TextField label="Data" type="date" value={s.sessionDate} onChange={(v) => set({ sessionDate: v })} onCommit={(v) => commit({ sessionDate: v })} />
+        <TextField wide label="Objetivo da sessão" area rows={2} value={s.objective} onChange={(v) => set({ objective: v })} onCommit={(v) => commit({ objective: v })} placeholder="O que os jogadores devem conseguir hoje?" />
+        <TextField wide label="Roteiro" area rows={4} value={s.events} onChange={(v) => set({ events: v })} onCommit={(v) => commit({ events: v })} placeholder="Encontros, NPCs, locais e cenas planejadas." />
+        <TextField wide label="Resumo do que aconteceu" area rows={4} value={s.summary} onChange={(v) => set({ summary: v })} onCommit={(v) => commit({ summary: v })} placeholder="Decisões, reviravoltas, ganchos deixados." />
       </div>
-      <div><Field label="Objetivo da Sessão" style={labelStyle}><textarea style={{ ...areaStyle, minHeight: 60 }} value={s.objective} onChange={(e) => set({ objective: e.target.value })} onBlur={(e) => commit({ objective: e.target.value })} placeholder="O que os jogadores devem alcançar?" /></Field></div>
-      <div><Field label="Roteiro / O que vai acontecer" style={labelStyle}><textarea style={{ ...areaStyle, minHeight: 90 }} value={s.events} onChange={(e) => set({ events: e.target.value })} onBlur={(e) => commit({ events: e.target.value })} placeholder="Encontros, NPCs, locais, eventos planejados..." /></Field></div>
-      <div><Field label="Resumo (após a sessão)" style={labelStyle}><textarea style={{ ...areaStyle, minHeight: 80 }} value={s.summary} onChange={(e) => set({ summary: e.target.value })} onBlur={(e) => commit({ summary: e.target.value })} placeholder="O que aconteceu? Decisões importantes..." /></Field></div>
-      <div style={{ display: "flex", justifyContent: "flex-end" }}>
-        <button onClick={() => api.removeChild("sessions", session.id)} style={{ padding: "7px 16px", background: "rgba(220,60,60,0.1)", border: "1px solid rgba(220,60,60,0.3)", borderRadius: "var(--radius)", color: "#e06c6c", fontSize: "0.78rem", fontWeight: 700, cursor: "pointer" }}>Excluir Sessão</button>
+      <div className="k-row mz-end">
+        <Button size="sm" variant="danger" icon={<Trash2 />} onClick={() => api.removeChild("sessions", session.id)}>Excluir sessão</Button>
       </div>
     </div>
   );

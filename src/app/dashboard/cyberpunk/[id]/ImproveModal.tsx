@@ -1,27 +1,24 @@
 "use client";
 
 import { useState } from "react";
-import { LevelUpDone, LevelUpShell, LvChip, LvFeature, LvSection, type LevelGain } from "@/components/levelup/LevelUpShell";
+import { Minus, Plus, TrendingUp } from "lucide-react";
 import { SKILLS, getRole, getSkillDef } from "@/lib/cyberpunk/data";
 import { ipCost, ipCostRange, roleRankCost } from "@/lib/cyberpunk/rules";
+import { Button, Chip, Dialog, IconButton, Note, Stat } from "@/components/kit";
+import { vars } from "./parts";
 import { skillLabel, type TabProps } from "./sheetModel";
 
 const MAX = 10;
 
 function Step({ name, hint, from, to, canUp, onChange }: {
-  name: string;
-  hint: string;
-  from: number;
-  to: number;
-  canUp: boolean;
-  onChange: (to: number) => void;
+  name: string; hint: string; from: number; to: number; canUp: boolean; onChange: (to: number) => void;
 }) {
   return (
-    <div className="lv-step" data-up={to > from || undefined}>
-      <span className="lv-step__id"><b>{name}</b><small>{hint}</small></span>
-      <button type="button" onClick={() => onChange(to - 1)} disabled={to <= from} aria-label={`Diminuir ${name}`}>−</button>
-      <span className="lv-step__v">{to}</span>
-      <button type="button" onClick={() => onChange(to + 1)} disabled={!canUp} aria-label={`Aumentar ${name}`}>+</button>
+    <div className="cpx-step" data-up={to > from ? "true" : undefined}>
+      <span className="cpx-step__id"><b>{name}</b><span className="k-small">{hint}</span></span>
+      <IconButton size="sm" label={`Diminuir ${name}`} onClick={() => onChange(to - 1)} disabled={to <= from}><Minus /></IconButton>
+      <span className="cpx-step__v">{to}</span>
+      <IconButton size="sm" label={`Aumentar ${name}`} onClick={() => onChange(to + 1)} disabled={!canUp}><Plus /></IconButton>
     </div>
   );
 }
@@ -61,76 +58,72 @@ export function ImproveModal({ sh, patch, onClose }: Pick<TabProps, "sh" | "patc
 
   if (done) {
     return (
-      <LevelUpDone
-        system="cyberpunk"
-        kicker="Melhoria aplicada"
-        icon="trendingUp"
-        title={done.lines.length === 1 ? "1 melhoria" : `${done.lines.length} melhorias`}
-        gains={[{ label: "IP gasto", value: done.spent }, { label: "IP que sobrou", value: done.left }]}
-        onClose={onClose}
-      >
-        <ul className="lv-feats">{done.lines.map(([name, text]) => <LvFeature key={name} name={name}>{text}</LvFeature>)}</ul>
-      </LevelUpDone>
+      <Dialog open onClose={onClose} title="Evolução aplicada" footer={<Button variant="primary" onClick={onClose}>Voltar à ficha</Button>}>
+        <div className="k-stack">
+          <div className="k-grid" style={vars({ "--k-min": "140px" })}>
+            <Stat accent label="IP gasto" value={done.spent} />
+            <Stat label="IP que sobrou" value={done.left} />
+          </div>
+          <ul className="k-list">
+            {done.lines.map(([name, text]) => <li key={name} className="k-list__item"><b>{name}</b><span className="k-text">{text}</span></li>)}
+          </ul>
+        </div>
+      </Dialog>
     );
   }
 
-  const gains: LevelGain[] = [
-    { label: "IP disponível", value: left, delta: spent > 0 ? `de ${sh.improvementPoints}` : undefined },
-    { label: "IP a gastar", value: spent },
-  ];
   const nextRank = roleRankCost(rank + 1);
 
   return (
-    <LevelUpShell
-      system="cyberpunk"
-      kicker={`${role?.name ?? "Edgerunner"} · pontos de melhoria`}
-      title="Evoluir personagem"
-      icon="trendingUp"
-      gains={gains}
-      pending={spent === 0 ? "escolher o que melhorar" : null}
-      confirmLabel={spent > 0 ? `Gastar ${spent} IP` : "Gastar IP"}
-      canConfirm={spent > 0}
-      onConfirm={confirm}
-      onClose={onClose}
+    <Dialog
+      open onClose={onClose} size="lg" title="Evoluir com IP"
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose}>Cancelar</Button>
+          <Button variant="primary" icon={<TrendingUp />} onClick={confirm} disabled={spent === 0}>
+            {spent > 0 ? `Gastar ${spent} IP` : "Escolha o que melhorar"}
+          </Button>
+        </>
+      }
     >
-      {sh.improvementPoints === 0 && (
-        <p className="lv-note" data-warn>Você ainda não tem IP. O Mestre dá IP no fim da sessão; some na aba Ficha.</p>
-      )}
-
-      <LvSection title="Grau do papel" hint={role?.abilityShort}>
-        <Step
-          name={role?.abilityName ?? "Grau"}
-          hint={rank < MAX ? `Próximo grau: ${nextRank} IP` : "No máximo"}
-          from={sh.roleRank}
-          to={rank}
-          canUp={rank < MAX && left >= nextRank}
-          onChange={setRank}
-        />
-      </LvSection>
-
-      <LvSection title="Perícias" hint="Cada nível custa 20 IP vezes o nível novo. Nas perícias ×2, 40.">
-        <div className="lv-chips">
-          <LvChip on={!showAll} onClick={() => setShowAll(false)}>Treinadas</LvChip>
-          <LvChip on={showAll} onClick={() => setShowAll(true)}>Todas</LvChip>
+      <div className="k-stack" style={vars({ "--k-gap": "var(--sp-5, 20px)" })}>
+        <div className="k-grid" style={vars({ "--k-min": "140px" })}>
+          <Stat accent label="IP disponível" value={left} sub={spent > 0 ? `de ${sh.improvementPoints}` : undefined} />
+          <Stat label="IP a gastar" value={spent} />
         </div>
-        <div className="lv-grid lv-grid--scroll">
-          {keys.map((key) => {
-            const to = levels[key] ?? levelOf(key);
-            const cost = ipCost(to + 1, x2(key));
-            return (
-              <Step
-                key={key}
-                name={skillLabel(key)}
-                hint={to < MAX ? `Próximo: ${cost} IP${x2(key) ? " (×2)" : ""}` : "No máximo"}
-                from={levelOf(key)}
-                to={to}
-                canUp={to < MAX && left >= cost}
-                onChange={(v) => setLevel(key, v)}
-              />
-            );
-          })}
-        </div>
-      </LvSection>
-    </LevelUpShell>
+
+        {sh.improvementPoints === 0 && <Note>Você ainda não tem IP. O Mestre costuma dar IP no fim da sessão; anote no Painel ou em Ajustes.</Note>}
+
+        <section className="k-stack" aria-label="Grau do papel">
+          <h3 className="k-h3">Grau do papel</h3>
+          <p className="k-small">{role?.abilityShort}</p>
+          <Step
+            name={role?.abilityName ?? "Grau"} hint={rank < MAX ? `Próximo grau: ${nextRank} IP` : "No máximo"}
+            from={sh.roleRank} to={rank} canUp={rank < MAX && left >= nextRank} onChange={setRank}
+          />
+        </section>
+
+        <section className="k-stack" aria-label="Perícias">
+          <h3 className="k-h3">Perícias</h3>
+          <p className="k-small">Cada nível custa 20 IP vezes o nível novo; nas perícias ×2, o dobro.</p>
+          <div className="k-row">
+            <Chip on={!showAll} onClick={() => setShowAll(false)}>Treinadas</Chip>
+            <Chip on={showAll} onClick={() => setShowAll(true)}>Todas</Chip>
+          </div>
+          <div className="k-grid cpx-scroll" style={vars({ "--k-min": "260px", "--k-gap": "var(--sp-2)" })}>
+            {keys.map((key) => {
+              const to = levels[key] ?? levelOf(key);
+              const cost = ipCost(to + 1, x2(key));
+              return (
+                <Step
+                  key={key} name={skillLabel(key)} hint={to < MAX ? `Próximo: ${cost} IP${x2(key) ? " (×2)" : ""}` : "No máximo"}
+                  from={levelOf(key)} to={to} canUp={to < MAX && left >= cost} onChange={(v) => setLevel(key, v)}
+                />
+              );
+            })}
+          </div>
+        </section>
+      </div>
+    </Dialog>
   );
 }

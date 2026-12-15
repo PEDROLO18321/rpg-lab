@@ -1,19 +1,19 @@
 "use client";
 
-import { SystemHero } from "@/components/ui/SystemHero";
-import { CampaignTabs } from "@/components/ui/CampaignTabs";
-import { useState, use, type ReactNode } from "react";
+import { use, useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useSession } from "next-auth/react";
-import { DashboardNav } from "@/components/dashboard/DashboardNav";
-import { systemVars } from "@/components/ui/systemTheme";
+import {
+  ArrowLeft, BookMarked, BookOpen, CalendarDays, Gem, NotebookPen, Search,
+  Skull, Sparkles, Swords, Timer, UserRound, Users,
+} from "lucide-react";
+import { Badge, ButtonLink, Empty, Page, PageHead, Panel, Skeleton } from "@/components/kit";
 import { PartyTab } from "@/components/party/PartyTab";
 import { useStarWarsCampaign } from "@/lib/starwars/useStarWarsCampaign";
 import { StarWarsMasterDiceRoller } from "../../StarWarsMasterDiceRoller";
-import { SW } from "../../../ui";
-import Carregando from "@/components/ui/Carregando";
+import { DiceDrawer } from "@/components/mesa/DiceDrawer";
+import { MesaWorkspace, type MesaGroup } from "@/components/mesa/MesaWorkspace";
 
 const NpcCreator = dynamic(() => import("./NpcCreator").then((m) => m.NpcCreator));
 const StarWarsBestiary = dynamic(() => import("./StarWarsBestiary").then((m) => m.StarWarsBestiary));
@@ -23,93 +23,106 @@ const CampaignStory = dynamic(() => import("./CampaignStory").then((m) => m.Camp
 const CampaignItems = dynamic(() => import("./CampaignItems").then((m) => m.CampaignItems));
 const CampaignClues = dynamic(() => import("./CampaignClues").then((m) => m.CampaignClues));
 const CampaignClocks = dynamic(() => import("./CampaignClocks").then((m) => m.CampaignClocks));
+const CampaignAgenda = dynamic(() => import("./CampaignAgenda").then((m) => m.CampaignAgenda));
 const CampaignGenerators = dynamic(() => import("./CampaignGenerators").then((m) => m.CampaignGenerators));
 const StarWarsGuide = dynamic(() => import("./StarWarsGuide").then((m) => m.StarWarsGuide));
 
-type Tab = "story" | "items" | "npc" | "bestiary" | "initiative" | "clues" | "clocks" | "generators" | "notes" | "guide" | "party";
+type Tab = "initiative" | "notes" | "clocks" | "party" | "story" | "clues" | "agenda" | "bestiary" | "npc" | "items" | "generators" | "guide";
 
-function icon(d: string) {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d={d} />
-    </svg>
-  );
-}
-
-const TABS: { id: Tab; label: string; icon: ReactNode }[] = [
-  { id: "story",      label: "História",   icon: icon("M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z") },
-  { id: "npc",        label: "NPCs",       icon: icon("M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M12 7a4 4 0 1 0 0 0") },
-  { id: "bestiary",   label: "Bestiário",  icon: icon("M12 2 4 7v6c0 5 3.5 8.5 8 9 4.5-.5 8-4 8-9V7z M9 10h.01 M15 10h.01 M9 15c1 1 5 1 6 0") },
-  { id: "initiative", label: "Iniciativa", icon: icon("M12 2 15 8l6 1-5 5 1 7-6-3-6 3 1-7-5-5 6-1z") },
-  { id: "clues",      label: "Pistas",     icon: icon("M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M21 21l-4.35-4.35") },
-  { id: "clocks",     label: "Relógios",   icon: icon("M12 22a10 10 0 1 0 0-20 M12 12l5-3 M12 12V7") },
-  { id: "items",      label: "Itens",      icon: icon("M21 8 21 21 3 21 3 8 M1 3h22v5H1z M10 12h4") },
-  { id: "generators", label: "Geradores",  icon: icon("M5 3v4 M3 5h4 M6 17v4 M4 19h4 M13 3l3 6 6 1-5 5 1 7-5-3") },
-  { id: "notes",      label: "Notas",      icon: icon("M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M8 13h8 M8 17h8") },
-  { id: "party",      label: "Fichas de Jogadores", icon: icon("M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2 M9 7a4 4 0 1 0 0 0 M23 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75") },
-  { id: "guide",      label: "Guia",       icon: icon("M4 19.5A2.5 2.5 0 0 1 6.5 17H20 M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z") },
-];
-
-export default function StarWarsCampaignPage({ params }: { params: Promise<{ id: string }> }) {
+export default function StarWarsMesaPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const { data: session, status } = useSession();
+  const { status } = useSession();
   const router = useRouter();
   const { status: cStatus, api } = useStarWarsCampaign(id);
-  const [tab, setTab] = useState<Tab>("story");
+  const [tab, setTab] = useState<Tab>("initiative");
 
-  if (status === "unauthenticated") { router.push("/login"); return null; }
+  useEffect(() => { if (status === "unauthenticated") router.push("/login"); }, [status, router]);
 
-  if (status === "loading" || cStatus === "loading") {
+  if (status === "loading" || status === "unauthenticated" || cStatus === "loading") {
     return (
-      <main id="conteudo" style={{ minHeight: "100vh", background: "transparent", display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <Carregando />
-      </main>
+      <Page width="wide">
+        <Skeleton h={72} w="60%" />
+        <div className="k-ws"><Skeleton h={420} /><Skeleton h={420} /></div>
+      </Page>
     );
   }
 
   if (cStatus === "notfound" || !api) {
     return (
-      <div style={{ minHeight: "100vh", background: "transparent", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 16 }}>
-        <p style={{ color: "var(--text-muted)", fontSize: "1rem" }}>Campanha não encontrada.</p>
-        <Link href="/dashboard/starwars/mestre" style={{ color: SW.accentLight, fontSize: "0.86rem", textDecoration: "none" }}>
-          ← Voltar ao Painel do Mestre
-        </Link>
-      </div>
+      <Page width="narrow">
+        <Panel tone="ring">
+          <Empty
+            icon={<Search />}
+            title="Essa mesa não está aqui"
+            action={<ButtonLink href="/dashboard/starwars/mestre" variant="primary" icon={<ArrowLeft />}>Voltar às mesas</ButtonLink>}
+          >
+            Ela pode ter sido excluída ou pertencer a outra conta. Volte à lista para escolher uma das suas.
+          </Empty>
+        </Panel>
+      </Page>
     );
   }
 
   const c = api.campaign;
+  const when = c.nextSessionAt ? new Date(c.nextSessionAt).toLocaleString("pt-BR", { weekday: "short", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : null;
+
+  const groups: MesaGroup<Tab>[] = [
+    { label: "Sessão", tabs: [
+      { id: "initiative", label: "Iniciativa", icon: <Swords />, count: c.combatants.length },
+      { id: "notes", label: "Notas", icon: <NotebookPen /> },
+      { id: "clocks", label: "Relógios", icon: <Timer />, count: c.clocks.length },
+      { id: "party", label: "Jogadores", icon: <Users /> },
+    ] },
+    { label: "Mundo", tabs: [
+      { id: "story", label: "História", icon: <BookOpen />, count: c.sessions.length },
+      { id: "clues", label: "Pistas", icon: <Search />, count: c.clues.length },
+      { id: "agenda", label: "Agenda", icon: <CalendarDays /> },
+    ] },
+    { label: "Ameaças", tabs: [
+      { id: "bestiary", label: "Bestiário", icon: <Skull /> },
+      { id: "npc", label: "NPCs", icon: <UserRound />, count: c.npcs.length },
+    ] },
+    { label: "Tesouro", tabs: [
+      { id: "items", label: "Itens", icon: <Gem />, count: c.items.length },
+    ] },
+    { label: "Utilidades", tabs: [
+      { id: "generators", label: "Geradores", icon: <Sparkles /> },
+      { id: "guide", label: "Guia", icon: <BookMarked /> },
+    ] },
+  ];
+
+  const render = (tab: Tab): ReactNode => {
+    switch (tab) {
+      case "initiative": return <InitiativeTracker api={api} />;
+      case "notes": return <SessionNotes api={api} />;
+      case "clocks": return <CampaignClocks api={api} />;
+      case "party": return <PartyTab api={api} system="starwars" campaignId={id} accentColor="var(--accent)" />;
+      case "story": return <CampaignStory api={api} />;
+      case "clues": return <CampaignClues api={api} />;
+      case "agenda": return <CampaignAgenda api={api} />;
+      case "bestiary": return <StarWarsBestiary api={api} />;
+      case "npc": return <NpcCreator api={api} />;
+      case "items": return <CampaignItems api={api} />;
+      case "generators": return <CampaignGenerators api={api} />;
+      case "guide": return <StarWarsGuide />;
+    }
+  };
 
   return (
-    <div style={{ ...systemVars("starwars"), minHeight: "100vh", background: "transparent" }}>
-      <StarWarsMasterDiceRoller />
-      <DashboardNav
-        userName={session?.user?.name ?? session?.user?.email ?? "Mestre"}
-        systemName={c.name}
-        systemHref="/dashboard/starwars/mestre"
-        backLabel="Campanhas"
-        accentColor={SW.accent}
+    <Page width="wide">
+      <PageHead
+        eyebrow="Mesa · Star Wars"
+        title={c.name}
+        lead={when ? undefined : "Tudo o que você precisa durante a sessão fica nas abas ao lado."}
+        actions={<ButtonLink href="/dashboard/starwars/mestre" variant="ghost" icon={<ArrowLeft />}>Todas as mesas</ButtonLink>}
       />
-
-      <main id="conteudo" style={{ maxWidth: 1100, margin: "0 auto", padding: "36px 24px 80px" }}>
-        <SystemHero system="starwars" eyebrow={<>Star Wars · Mestre</>} title={c.name}>
-          <CampaignTabs tabs={TABS} value={tab} onChange={setTab} />
-        </SystemHero>
-
-        <div key={tab} className="mt-panel">
-          {tab === "story"      && <CampaignStory api={api} />}
-          {tab === "npc"        && <NpcCreator api={api} />}
-          {tab === "bestiary"   && <StarWarsBestiary api={api} />}
-          {tab === "initiative" && <InitiativeTracker api={api} />}
-          {tab === "clues"      && <CampaignClues api={api} />}
-          {tab === "clocks"     && <CampaignClocks api={api} />}
-          {tab === "items"      && <CampaignItems api={api} />}
-          {tab === "generators" && <CampaignGenerators api={api} />}
-          {tab === "notes"      && <SessionNotes api={api} />}
-          {tab === "party"      && <PartyTab api={api} system="starwars" campaignId={id} accentColor={SW.accent} />}
-          {tab === "guide"      && <StarWarsGuide />}
+      {when && (
+        <div className="swm-ws__facts">
+          <Badge tone="gold" icon={<CalendarDays />}>Próxima sessão: {when}</Badge>
         </div>
-      </main>
-    </div>
+      )}
+      <MesaWorkspace groups={groups} value={tab} onChange={setTab} label="Ferramentas da mesa" render={render} />
+      <DiceDrawer><StarWarsMasterDiceRoller /></DiceDrawer>
+    </Page>
   );
 }

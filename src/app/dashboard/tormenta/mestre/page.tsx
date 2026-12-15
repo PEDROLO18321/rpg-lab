@@ -1,14 +1,11 @@
 "use client";
 
-import { SystemHero } from "@/components/ui/SystemHero";
-import { Button } from "@/components/ui/Button";
-import { Icon } from "@/components/ui/Icon";
-import { useState, useEffect } from "react";
+import { useEffect, useId, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
-import { DashboardNav } from "@/components/dashboard/DashboardNav";
-import { systemVars } from "@/components/ui/systemTheme";
+import { ArrowRight, CalendarDays, Plus, ScrollText, Trash2 } from "lucide-react";
+import { Badge, Button, ButtonLink, Dialog, Empty, Field, IconButton, Input, Monogram, Page, PageHead, Panel } from "@/components/kit";
+import { DiceDrawer } from "@/components/mesa/DiceDrawer";
 import { MasterDiceRoller } from "./MasterDiceRoller";
 import {
   listCampaigns, lastCampaigns,
@@ -16,33 +13,27 @@ import {
   deleteCampaign,
   type TormentaCampaignSummary,
 } from "@/lib/tormenta/tormentaCampaignClient";
-import { Field } from "@/components/ui/Field";
 import Carregando from "@/components/ui/Carregando";
-
-const ACCENT = "var(--accent)";
-const ACCENT_LIGHT = "var(--accent-light)";
-const ACCENT_DIM = "var(--accent-dim)";
-const ACCENT_BORD = "var(--border-accent)";
+import "./mesa.css";
 
 export default function MestrePage() {
-  const { data: session, status } = useSession();
+  const { status } = useSession();
   const router = useRouter();
 
-  const [campaigns, setCampaigns] = useState<TormentaCampaignSummary[]>(lastCampaigns);
+  const [mesas, setMesas] = useState<TormentaCampaignSummary[]>(lastCampaigns);
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState("");
-  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+  const [toDelete, setToDelete] = useState<TormentaCampaignSummary | null>(null);
   const [busy, setBusy] = useState(false);
+  const nameId = useId();
 
   useEffect(() => {
     if (status === "unauthenticated") router.push("/login");
   }, [status, router]);
 
   useEffect(() => {
-    if (status === "authenticated") listCampaigns().then(setCampaigns).catch(() => setCampaigns([]));
+    if (status === "authenticated") listCampaigns().then(setMesas).catch(() => setMesas([]));
   }, [status]);
-
-  const userName = session?.user?.name ?? session?.user?.email ?? "Mestre";
 
   async function handleCreate() {
     const name = newName.trim();
@@ -58,292 +49,94 @@ export default function MestrePage() {
     }
   }
 
-  async function handleDelete(id: string) {
-    await deleteCampaign(id);
-    setCampaigns(await listCampaigns());
-    setConfirmDelete(null);
+  async function handleDelete() {
+    if (!toDelete || busy) return;
+    setBusy(true);
+    try {
+      await deleteCampaign(toDelete.id);
+      setMesas(await listCampaigns());
+      setToDelete(null);
+    } finally {
+      setBusy(false);
+    }
   }
 
-  if (status === "loading") {
-    return (
-      <main id="conteudo" style={{ minHeight: "100vh", background: "transparent", display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <Carregando />
-      </main>
-    );
-  }
+  if (status === "loading") return <Page><Carregando texto="Procurando suas mesas…" /></Page>;
 
   return (
-    <div style={{ ...systemVars("tormenta"), minHeight: "100vh", background: "transparent" }}>
-      <MasterDiceRoller />
-      <DashboardNav
-        userName={userName}
-        systemName="Tormenta 20"
-        systemHref="/dashboard/tormenta"
-        backLabel="Tormenta 20"
-        accentColor="#d92b34"
+    <Page>
+      <PageHead
+        eyebrow="Tormenta 20 · Mestre"
+        title="Suas mesas"
+        lead="Cada mesa é uma campanha com tudo à mão: enredo, combate, bestiário, NPCs e as fichas dos jogadores."
+        actions={<Button variant="primary" size="lg" icon={<Plus />} onClick={() => { setNewName(""); setCreating(true); }}>Nova mesa</Button>}
       />
 
-      <main id="conteudo" style={{ maxWidth: 900, margin: "0 auto", padding: "40px 24px 80px" }}>
-        <SystemHero
-          system="tormenta"
-          eyebrow={<>Tormenta 20 · Arton</>}
-          title={<>Painel do <span className="ui-hl">Mestre</span></>}
-          subtitle="Campanhas, rodadas, ameaças de Arton e as fichas do grupo num lugar só."
-          actions={<Button icon="plus" size="lg" onClick={() => { setCreating(true); setNewName(""); }}>Nova Campanha</Button>}
-        />
-
-        {/* Create campaign inline form */}
-        {creating && (
-          <div
-            style={{
-              marginBottom: 32,
-              padding: "24px 28px",
-              background: "var(--surface)",
-              border: `1px solid ${ACCENT_BORD}`,
-              borderRadius: "var(--radius-xl)",
-              display: "flex",
-              alignItems: "center",
-              gap: 12,
-              flexWrap: "wrap",
-            }}
-          >
-            <div style={{ flex: 1, minWidth: 220 }}>
-              <Field label="Nome da Campanha" style={{ display: "block", fontSize: "0.72rem", fontWeight: 700, color: ACCENT_LIGHT, letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 8 }}><input
-                autoFocus
-                value={newName}
-                onChange={(e) => setNewName(e.target.value)}
-                onKeyDown={(e) => { if (e.key === "Enter") handleCreate(); if (e.key === "Escape") setCreating(false); }}
-                placeholder="Ex: A Fúria da Tormenta"
-                style={{
-                  width: "100%",
-                  padding: "10px 14px",
-                  background: "var(--surface-2)",
-                  border: `1px solid ${ACCENT_BORD}`,
-                  borderRadius: "var(--radius)",
-                  color: "var(--text)",
-                  fontSize: "0.9rem",
-                  outline: "none",
-                  boxSizing: "border-box",
-                }}
-              /></Field>
-            </div>
-            <div style={{ display: "flex", gap: 8, alignSelf: "flex-end" }}>
-              <button
-                onClick={handleCreate}
-                disabled={!newName.trim()}
-                style={{
-                  padding: "10px 20px",
-                  background: newName.trim() ? `linear-gradient(135deg, ${ACCENT_LIGHT} 0%, ${ACCENT} 100%)` : "var(--surface-2)",
-                  color: newName.trim() ? "var(--on-accent)" : "var(--text-muted)",
-                  border: "none",
-                  borderRadius: "var(--radius)",
-                  fontSize: "0.86rem",
-                  fontWeight: 700,
-                  cursor: newName.trim() ? "pointer" : "not-allowed",
-                  transition: "opacity 0.2s",
-                }}
-              >
-                Criar
-              </button>
-              <button
-                onClick={() => setCreating(false)}
-                style={{
-                  padding: "10px 16px",
-                  background: "transparent",
-                  color: "var(--text-muted)",
-                  border: "1px solid var(--border)",
-                  borderRadius: "var(--radius)",
-                  fontSize: "0.86rem",
-                  cursor: "pointer",
-                }}
-              >
-                Cancelar
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Campaigns list */}
-        <section>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 20 }}>
-            <h2
-              style={{
-                fontFamily: "var(--font-title), serif",
-                fontSize: "0.92rem",
-                fontWeight: 700,
-                color: "var(--text)",
-                letterSpacing: "0.04em",
-              }}
-            >
-              Minhas Campanhas
-            </h2>
-            {campaigns.length > 0 && (
-              <span
-                style={{
-                  fontSize: "0.68rem",
-                  fontWeight: 700,
-                  color: ACCENT_LIGHT,
-                  background: ACCENT_DIM,
-                  border: `1px solid ${ACCENT_BORD}`,
-                  borderRadius: "var(--radius-full)",
-                  padding: "2px 8px",
-                }}
-              >
-                {campaigns.length}
-              </span>
-            )}
-          </div>
-
-          {campaigns.length === 0 ? (
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                textAlign: "center",
-                padding: "60px 24px",
-                background: "var(--surface)",
-                border: `1px dashed ${ACCENT_BORD}`,
-                borderRadius: "var(--radius-xl)",
-                gap: 12,
-              }}
-            >
-              <div
-                style={{
-                  width: 52, height: 52,
-                  borderRadius: "var(--radius-lg)",
-                  background: ACCENT_DIM,
-                  border: `1px solid ${ACCENT_BORD}`,
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                  color: ACCENT_LIGHT, marginBottom: 4,
-                }}
-              >
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
-                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
-                </svg>
+      {mesas.length === 0 ? (
+        <Empty
+          icon={<ScrollText />}
+          title="Sua primeira mesa começa aqui"
+          action={<Button variant="primary" icon={<Plus />} onClick={() => { setNewName(""); setCreating(true); }}>Criar mesa</Button>}
+        >
+          Dê um nome à campanha e você ganha um espaço de trabalho com todas as ferramentas do mestre.
+        </Empty>
+      ) : (
+        <div className="k-grid k-stagger mz-mesas">
+          {mesas.map((c, i) => (
+            <Panel key={c.id} tone="glow" className="mz-mesa" style={{ "--i": i } as React.CSSProperties}>
+              <div className="mz-mesa__top">
+                <Monogram name={c.name} size={52} />
+                <IconButton size="sm" label={`Excluir a mesa ${c.name}`} onClick={() => setToDelete(c)}><Trash2 /></IconButton>
               </div>
-              <h3 style={{ fontFamily: "var(--font-title), serif", fontSize: "1rem", fontWeight: 700, color: "var(--text)" }}>
-                Nenhuma campanha ainda
-              </h3>
-              <p style={{ fontSize: "0.84rem", color: "var(--text-muted)", maxWidth: 340, lineHeight: 1.65 }}>
-                Crie sua primeira campanha para acessar as ferramentas do Mestre — NPCs, iniciativa, notas e bestiário.
+              <h2 className="k-h2 mz-mesa__name">{c.name}</h2>
+              <div className="k-row">
+                <Badge>{c.counts.npcs} {c.counts.npcs === 1 ? "NPC" : "NPCs"}</Badge>
+                <Badge>{c.counts.combatants} em combate</Badge>
+                <Badge>{c.counts.sessions} {c.counts.sessions === 1 ? "sessão" : "sessões"}</Badge>
+              </div>
+              <p className="k-small mz-mesa__when">
+                <CalendarDays aria-hidden />
+                {c.nextSessionAt
+                  ? `Próxima sessão: ${new Date(c.nextSessionAt).toLocaleString("pt-BR", { weekday: "short", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}`
+                  : "Sem sessão marcada"}
               </p>
-              <button
-                onClick={() => setCreating(true)}
-                style={{
-                  marginTop: 8,
-                  padding: "9px 20px",
-                  background: ACCENT_DIM,
-                  color: ACCENT_LIGHT,
-                  border: `1px solid ${ACCENT_BORD}`,
-                  borderRadius: "var(--radius)",
-                  fontSize: "0.84rem",
-                  fontWeight: 700,
-                  cursor: "pointer",
-                  transition: "background 0.2s",
-                }}
-                onMouseEnter={(e) => (e.currentTarget.style.background = "var(--accent-glow)")}
-                onMouseLeave={(e) => (e.currentTarget.style.background = ACCENT_DIM)}
-              >
-                + Criar campanha
-              </button>
-            </div>
-          ) : (
-            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-              {campaigns.map((c) => (
-                <div
-                  key={c.id}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: 16,
-                    padding: "18px 24px",
-                    background: "var(--surface)",
-                    border: "1px solid var(--border)",
-                    borderRadius: "var(--radius-xl)",
-                    transition: "border-color 0.2s",
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.borderColor = ACCENT_BORD)}
-                  onMouseLeave={(e) => (e.currentTarget.style.borderColor = "var(--border)")}
-                >
-                  <div style={{ display: "flex", alignItems: "center", gap: 14, minWidth: 0 }}>
-                    <div
-                      style={{
-                        width: 40, height: 40, flexShrink: 0,
-                        borderRadius: "var(--radius)",
-                        background: ACCENT_DIM,
-                        border: `1px solid ${ACCENT_BORD}`,
-                        display: "flex", alignItems: "center", justifyContent: "center",
-                        color: ACCENT_LIGHT,
-                      }}
-                    >
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
-                        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
-                      </svg>
-                    </div>
-                    <div style={{ minWidth: 0 }}>
-                      <p style={{ fontSize: "0.92rem", fontWeight: 700, color: "var(--text)", marginBottom: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                        {c.name}
-                      </p>
-                      <p style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>
-                        {c.counts.npcs} NPC{c.counts.npcs !== 1 ? "s" : ""} · {c.counts.combatants} combatente{c.counts.combatants !== 1 ? "s" : ""}
-                      </p>
-                    </div>
-                  </div>
-                  <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
-                    <Link
-                      href={`/dashboard/tormenta/mestre/campanha/${c.id}`}
-                      style={{
-                        padding: "8px 16px",
-                        background: ACCENT_DIM,
-                        color: ACCENT_LIGHT,
-                        border: `1px solid ${ACCENT_BORD}`,
-                        borderRadius: "var(--radius)",
-                        fontSize: "0.82rem",
-                        fontWeight: 700,
-                        textDecoration: "none",
-                        transition: "background 0.2s",
-                        whiteSpace: "nowrap",
-                      }}
-                      onMouseEnter={(e) => (e.currentTarget.style.background = "var(--accent-glow)")}
-                      onMouseLeave={(e) => (e.currentTarget.style.background = ACCENT_DIM)}
-                    >
-                      Abrir →
-                    </Link>
-                    {confirmDelete === c.id ? (
-                      <div style={{ display: "flex", gap: 6 }}>
-                        <button
-                          onClick={() => handleDelete(c.id)}
-                          style={{ padding: "8px 12px", background: "rgba(239,68,68,0.15)", color: "var(--danger)", border: "1px solid rgba(239,68,68,0.3)", borderRadius: "var(--radius)", fontSize: "0.78rem", fontWeight: 700, cursor: "pointer" }}
-                        >
-                          Confirmar
-                        </button>
-                        <button
-                          onClick={() => setConfirmDelete(null)}
-                          style={{ padding: "8px 10px", background: "transparent", color: "var(--text-muted)", border: "1px solid var(--border)", borderRadius: "var(--radius)", fontSize: "0.78rem", cursor: "pointer" }}
-                        >
-                          ✕
-                        </button>
-                      </div>
-                    ) : (
-                      <button
-                        onClick={() => setConfirmDelete(c.id)}
-                        title="Excluir campanha"
-                        style={{ padding: "8px 10px", background: "transparent", color: "var(--text-subtle)", border: "1px solid var(--border)", borderRadius: "var(--radius)", fontSize: "0.78rem", cursor: "pointer", lineHeight: 1 }}
-                      >
-                        <Icon name="trash" size={16} />
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-      </main>
-    </div>
+              <ButtonLink href={`/dashboard/tormenta/mestre/campanha/${c.id}`} variant="secondary" block iconEnd={<ArrowRight />}>Abrir mesa</ButtonLink>
+            </Panel>
+          ))}
+        </div>
+      )}
+
+      <Dialog
+        open={creating}
+        onClose={() => setCreating(false)}
+        title="Nova mesa"
+        footer={<>
+          <Button variant="ghost" onClick={() => setCreating(false)}>Cancelar</Button>
+          <Button variant="primary" disabled={!newName.trim() || busy} onClick={handleCreate}>Criar mesa</Button>
+        </>}
+      >
+        <form onSubmit={(e) => { e.preventDefault(); handleCreate(); }}>
+          <Field label="Nome da campanha" htmlFor={nameId} hint="Dá para mudar os detalhes depois, dentro da mesa.">
+            <Input id={nameId} autoFocus value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Ex.: A coroa do rei afogado" />
+          </Field>
+        </form>
+      </Dialog>
+
+      <Dialog
+        open={!!toDelete}
+        onClose={() => setToDelete(null)}
+        title="Excluir esta mesa?"
+        footer={<>
+          <Button variant="ghost" onClick={() => setToDelete(null)}>Manter mesa</Button>
+          <Button variant="danger" icon={<Trash2 />} disabled={busy} onClick={handleDelete}>Excluir de vez</Button>
+        </>}
+      >
+        <p className="k-text">
+          “{toDelete?.name}” será apagada com seus NPCs, combatentes, sessões, pistas e relógios. Isso não pode ser desfeito.
+        </p>
+      </Dialog>
+
+      <DiceDrawer><MasterDiceRoller /></DiceDrawer>
+    </Page>
   );
 }

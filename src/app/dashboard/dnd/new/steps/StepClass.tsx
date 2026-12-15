@@ -1,15 +1,14 @@
 "use client";
 
 import { useRef } from "react";
+import { Sword } from "lucide-react";
 import { CLASSES } from "@/lib/dnd/classes";
 import type { DndClass } from "@/lib/dnd/classes";
-import type { WizardData } from "../CharacterWizard";
-import { StepHeading } from "@/components/creation/WizardShell";
-import { Codex, CodexOption, CodexHero, CodexSection, CodexEmpty, Glyph, revealPage } from "@/components/creation/Codex";
+import { Pick } from "@/components/kit";
 import { ClassDie } from "@/components/three/ClassDie";
-import { Icon } from "@/components/ui/Icon";
+import type { WizardData } from "../CharacterWizard";
+import { Block, Counter, Facts, Feats, Hero, Opt, OptionGrid, StepIntro, Tags, Waiting, revealDetail } from "../forge-ui";
 import { CLASS_GLYPH } from "./glyphs";
-import "./dnd-codex.css";
 
 const ABBR: Record<string, string> = {
   "Força": "FOR", "Destreza": "DES", "Constituição": "CON",
@@ -35,7 +34,7 @@ interface Props {
 }
 
 export function StepClass({ selected, subclassId, onChange }: Props) {
-  const pageRef = useRef<HTMLElement>(null);
+  const detailRef = useRef<HTMLDivElement>(null);
   const cls: DndClass | undefined = CLASSES.find((c) => c.id === selected);
 
   function selectClass(classId: string) {
@@ -44,40 +43,43 @@ export function StepClass({ selected, subclassId, onChange }: Props) {
     // O SRD traz uma subclasse por classe: já fica marcada.
     const onlySub = next && next.subclasses.length === 1 ? next.subclasses[0].id : "";
     onChange({ classId, subclassId: onlySub, selectedSkills: [] });
-    setTimeout(() => revealPage(pageRef.current), 60);
+    setTimeout(() => revealDetail(detailRef.current), 60);
   }
 
+  const ClassIcon = CLASS_GLYPH[selected ?? ""] ?? Sword;
+  const chosenSub = cls?.subclasses.find((s) => s.id === subclassId);
+
   return (
-    <div className="wz-stack">
-      <StepHeading
-        kicker="Passo 2 · Classe"
-        title={<>Escolha a <em>Classe</em> do seu personagem</>}
-        lead="A classe define seu papel, habilidades e progressão durante as aventuras."
+    <div className="dfg-step">
+      <StepIntro
+        title={<>O que ele faz <span className="k-hl">de melhor</span>?</>}
+        lead="A classe define o papel na mesa: dado de vida, proficiências, perícias e as habilidades que já valem no 1º nível."
       />
 
-      <Codex
-        label="Classes"
-        count={CLASSES.length}
-        options={CLASSES.map((c) => (
-          <CodexOption
+      <OptionGrid label="Classes">
+        {CLASSES.map((c) => (
+          <Opt
             key={c.id}
-            glyph={CLASS_GLYPH[c.id] ?? "sword"}
+            icon={CLASS_GLYPH[c.id] ?? Sword}
             name={c.name}
             meta={`d${c.hitDie} · ${c.primaryAbilities.map((a) => ABBR[a] ?? a).join(", ")}`}
             selected={selected === c.id}
             onSelect={() => selectClass(c.id)}
           />
         ))}
-      >
+      </OptionGrid>
+
+      <div ref={detailRef} className="dfg-detail">
         {cls ? (
-          <article key={cls.id} ref={pageRef} className="cx-page" aria-label={cls.name}>
-            <CodexHero
+          <div key={cls.id} className="dfg-detail__in">
+            <Hero
+              icon={ClassIcon}
               emblem={
                 <ClassDie
                   sides={cls.hitDie}
                   replay={cls.id}
                   size={96}
-                  fallback={<Glyph name={CLASS_GLYPH[cls.id] ?? "sword"} size={76} on />}
+                  fallback={<ClassIcon />}
                 />
               }
               kicker={cls.spellcasting ? "Classe conjuradora" : "Classe marcial"}
@@ -92,119 +94,69 @@ export function StepClass({ selected, subclassId, onChange }: Props) {
                   : { k: "Perícias", v: `${cls.skillCount} à escolha` },
               ]}
             />
-            <div className="cx-body">
-              <blockquote className="cx-quote">{cls.flavor}</blockquote>
 
-              {cls.subclasses.length > 0 && (
-                <SubclassPicker
-                  cls={cls}
-                  selectedId={subclassId ?? ""}
-                  onSelect={(id) => onChange({ subclassId: id })}
-                />
-              )}
+            <blockquote className="dfg-quote">{cls.flavor}</blockquote>
 
-              <CodexSection title="Habilidades de nível 1">
-                <ul className="cx-feats cx-feats--1">
-                  {level1Features(cls).map((f) => (
-                    <li key={f.key} className="cx-feat">
-                      <div>
-                        <b>{f.name}</b>
-                        {f.text && <span>{f.text}</span>}
-                      </div>
-                    </li>
+            {cls.subclasses.length > 0 && (
+              <Block
+                title="Subclasse"
+                badge={cls.subclassLevel && cls.subclassLevel > 1 ? `Entra no ${cls.subclassLevel}° nível` : "1° nível"}
+                aside={<Counter n={chosenSub ? 1 : 0} of={1} />}
+              >
+                <div className="k-grid" style={{ "--k-min": "240px" } as React.CSSProperties}>
+                  {cls.subclasses.map((sub) => (
+                    <Pick key={sub.id} selected={subclassId === sub.id} onClick={() => onChange({ subclassId: sub.id })}>
+                      <span className="k-h3">{sub.name}</span>
+                      <span className="k-text">{sub.description}</span>
+                    </Pick>
                   ))}
-                </ul>
-              </CodexSection>
-
-              <CodexSection title="Proficiências">
-                <dl className="cx-dl">
-                  <dt>Armaduras</dt>
-                  <dd>{tags(cls.armorProficiencies)}</dd>
-                  <dt>Armas</dt>
-                  <dd>{tags(cls.weaponProficiencies)}</dd>
-                  {cls.toolProficiencies.length > 0 && (
-                    <>
-                      <dt>Ferramentas</dt>
-                      <dd>{tags(cls.toolProficiencies)}</dd>
-                    </>
-                  )}
-                  <dt>Perícias</dt>
-                  <dd>
-                    {tags(cls.skillChoices)}
-                    <span className="dcx-hint">Escolha {cls.skillCount} no passo Atributos.</span>
-                  </dd>
-                </dl>
-              </CodexSection>
-
-              <CodexSection title="Equipamento inicial" note="As opções são escolhidas no passo Equipamento.">
-                <ul className="dcx-list">
-                  {cls.startingEquipment.map((eq) => <li key={eq}>{eq}</li>)}
-                </ul>
-              </CodexSection>
-            </div>
-          </article>
-        ) : (
-          <CodexEmpty glyph="sword" title="Escolha uma classe">
-            <p>
-              A classe decide o dado de vida, as proficiências, as perícias e as habilidades que o
-              personagem já tem no nível 1. Escolha uma das {CLASSES.length} ao lado.
-            </p>
-          </CodexEmpty>
-        )}
-      </Codex>
-    </div>
-  );
-}
-
-function tags(items: string[]) {
-  if (items.length === 0) return <span className="cx-dash">Nenhuma</span>;
-  return items.map((item) => <span key={item} className="wz-tag">{item}</span>);
-}
-
-function SubclassPicker({ cls, selectedId, onSelect }: {
-  cls: DndClass;
-  selectedId: string;
-  onSelect: (id: string) => void;
-}) {
-  const chosen = cls.subclasses.find((s) => s.id === selectedId);
-  return (
-    <CodexSection
-      act
-      title="Subclasse"
-      badge={cls.subclassLevel && cls.subclassLevel > 1 ? `Entra no ${cls.subclassLevel}° nível` : "1° nível"}
-      aside={<span className="wz-counter" data-done={chosen ? "" : undefined}>{chosen ? "Escolhida" : "0/1"}</span>}
-    >
-      <div className="dcx-picks">
-        {cls.subclasses.map((sub) => (
-          <button
-            key={sub.id}
-            type="button"
-            className="wz-choice"
-            aria-pressed={selectedId === sub.id}
-            onClick={() => onSelect(sub.id)}
-          >
-            <span className="wz-choice__check" aria-hidden><Icon name="check" size={16} /></span>
-            <span className="wz-choice__title">{sub.name}</span>
-            <span className="wz-choice__desc">{sub.description}</span>
-          </button>
-        ))}
-      </div>
-      {chosen && chosen.features.length > 0 && (
-        <div key={chosen.id} className="dcx-subfeats">
-          <p className="dcx-subfeats__k">O que {chosen.name} traz ao subir de nível</p>
-          <ul className="dcx-levels">
-            {chosen.features.map(parseFeature).map((f) => (
-              <li key={f.key}>
-                <span className="dcx-levels__lv">{f.level}º</span>
-                <div>
-                  <b>{f.name}</b>
-                  {f.text && <span>{f.text}</span>}
                 </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </CodexSection>
+                {chosenSub && chosenSub.features.length > 0 && (
+                  <div key={chosenSub.id} className="dfg-levels">
+                    <p className="k-eyebrow">{chosenSub.name} ao longo dos níveis</p>
+                    <ul className="dfg-feats">
+                      {chosenSub.features.map(parseFeature).map((f) => (
+                        <li key={f.key} className="dfg-feat">
+                          <span className="dfg-feat__tag">{f.level}º</span>
+                          <div><b>{f.name}</b>{f.text && <span>{f.text}</span>}</div>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </Block>
+            )}
+
+            <div className="dfg-cols">
+              <Block title="Habilidades do 1º nível">
+                <Feats items={level1Features(cls).map((f) => ({ key: f.key, name: f.name, text: f.text }))} />
+              </Block>
+
+              <Block title="Proficiências" note={`Das perícias abaixo, escolha ${cls.skillCount} na etapa Atributos.`}>
+                <Facts
+                  items={[
+                    { k: "Armaduras", v: <Tags items={cls.armorProficiencies} /> },
+                    { k: "Armas", v: <Tags items={cls.weaponProficiencies} /> },
+                    ...(cls.toolProficiencies.length > 0 ? [{ k: "Ferramentas", v: <Tags items={cls.toolProficiencies} /> }] : []),
+                    { k: "Perícias possíveis", v: <Tags items={cls.skillChoices} /> },
+                  ]}
+                />
+              </Block>
+            </div>
+
+            <Block title="Equipamento inicial" note="As opções de cada linha são escolhidas na etapa Equipamento.">
+              <ul className="dfg-bullets">
+                {cls.startingEquipment.map((eq) => <li key={eq}>{eq}</li>)}
+              </ul>
+            </Block>
+          </div>
+        ) : (
+          <Waiting icon={<Sword />} title="Escolha uma classe">
+            A classe decide o dado de vida, as proficiências, as perícias e as habilidades do 1º nível.
+            Toque em uma das {CLASSES.length} acima.
+          </Waiting>
+        )}
+      </div>
+    </div>
   );
 }

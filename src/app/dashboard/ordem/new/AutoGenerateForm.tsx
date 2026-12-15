@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { ArrowLeft, Loader2, Sparkles } from "lucide-react";
 import { CLASSES, NEX_VALUES, computeVitals, computeDefense, type ClassId } from "@/lib/ordem/data";
 import { emptyProgression } from "@/lib/ordem/leveling";
 import { generateLevel1Build, pickNexUpgrade, type OrdemSnapshot } from "@/lib/ordem/autoGenerate";
-import { Field } from "@/components/ui/Field";
-import { GenerateShell } from "@/components/creation/GenerateShell";
-import { forgePhases, minDelay } from "@/components/creation/forgePhases";
+import { minDelay } from "@/components/creation/forgePhases";
+import { Page, PageHead, Panel, Field, Input, Select, Button, Note } from "@/components/kit";
+import "./ordem-forge.css";
 
 interface Props {
   onBack: () => void;
@@ -39,7 +40,7 @@ export function AutoGenerateForm({ onBack }: Props) {
         body: JSON.stringify(build),
       });
       const createJson = await createRes.json();
-      if (!createRes.ok) throw new Error(createJson.error ?? "Não deu para gerar o agente agora. Confira sua conexão e tente de novo.");
+      if (!createRes.ok) throw new Error(createJson.error ?? "O sorteio não deu certo. Veja sua conexão e tente de novo.");
       const id: string = createJson.id;
 
       if (nex > 5) {
@@ -61,7 +62,7 @@ export function AutoGenerateForm({ onBack }: Props) {
         while (snapshot.nex < nex) {
           const result = pickNexUpgrade(snapshot);
           if (!result) break;
-          setDetail(`NEX ${result.next.nex}% de ${nex}%`);
+          setDetail(`Exposição em ${result.next.nex}% (meta: ${nex}%)`);
           const patchRes = await fetch(`/api/ordem/characters/${id}`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
@@ -69,7 +70,7 @@ export function AutoGenerateForm({ onBack }: Props) {
           });
           if (!patchRes.ok) {
             const j = await patchRes.json().catch(() => ({}));
-            throw new Error(j.error ?? `Não deu para subir o agente até NEX ${result.next.nex}%. Tente de novo.`);
+            throw new Error(j.error ?? `A subida até o NEX ${result.next.nex}% falhou. Tente sortear de novo.`);
           }
           snapshot = result.next;
         }
@@ -78,63 +79,51 @@ export function AutoGenerateForm({ onBack }: Props) {
       await shown;
       router.push(`/dashboard/ordem/${id}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Não deu para gerar o agente agora. Confira sua conexão e tente de novo.");
+      setError(err instanceof Error ? err.message : "O sorteio não deu certo. Veja sua conexão e tente de novo.");
       setLoading(false);
     }
   }
 
   return (
-    <GenerateShell
-      system="ordem"
-      eyebrow="Ordem Paranormal"
-      lead="Escolha o NEX e, se quiser, o nome e a classe. A Ordo Realitas recruta um agente completo pelas regras do livro e o faz avançar até a exposição pedida."
-      noun="agente"
-      cta="Recrutar Agente"
-      phases={forgePhases("ordem", nex > 5)}
-      loading={loading}
-      detail={detail}
-      error={error}
-      onBack={onBack}
-      onGenerate={generate}
-    >
-      <div className="gen__field">
-        <Field label={<>NEX <small>· Nível de Exposição Paranormal</small></>} className="gen__label"><select
-          className="ui-input"
-          value={nex}
-          onChange={(e) => setNex(Number(e.target.value))}
-          disabled={loading}
-        >
-          {NEX_VALUES.map((v) => (
-            <option key={v} value={v}>{v}%</option>
-          ))}
-        </select></Field>
-      </div>
+    <Page width="narrow">
+      <PageHead
+        eyebrow="Forja · Sorteio"
+        title="Sortear um agente"
+        lead="Defina até onde o agente já foi no Outro Lado. Nome e classe são opcionais: o que ficar em branco o sorteio decide."
+        actions={<Button variant="ghost" icon={<ArrowLeft />} onClick={onBack} disabled={loading}>Voltar às opções</Button>}
+      />
 
-      <div className="gen__field">
-        <Field label={<>Nome <small>· opcional</small></>} className="gen__label"><input
-          className="ui-input"
-          type="text"
-          placeholder="Deixe em branco para sortear"
-          value={charName}
-          onChange={(e) => setCharName(e.target.value)}
-          disabled={loading}
-          maxLength={60}
-        /></Field>
-      </div>
-
-      <div className="gen__field">
-        <Field label={<>Classe <small>· opcional</small></>} className="gen__label"><select
-          className="ui-input"
-          value={classId}
-          onChange={(e) => setClassId(e.target.value)}
-          disabled={loading}
-        >
-          <option value="">Aleatória</option>
-          {CLASSES.map((c) => (
-            <option key={c.id} value={c.id}>{c.name}</option>
-          ))}
-        </select></Field>
-      </div>
-    </GenerateShell>
+      {loading ? (
+        <Panel tone="glow" className="of-forging">
+          <div role="status" aria-live="polite" className="k-stack of-forging__body">
+            <Loader2 className="of-spin" aria-hidden />
+            <h2 className="k-h2">Forjando o seu agente…</h2>
+            <p className="k-text">Atributos, origem, perícias e equipamento estão sendo montados pelas regras. Não feche esta tela.</p>
+            {detail && <span className="k-eyebrow">{detail}</span>}
+          </div>
+        </Panel>
+      ) : (
+        <Panel tone="ring">
+          <div className="k-stack">
+            <Field label="NEX (Nível de Exposição Paranormal)" htmlFor="of-nex" hint="Em 5% o agente é um recruta; mais alto, ele já tem trilha, poderes e rituais.">
+              <Select id="of-nex" value={nex} onChange={(e) => setNex(Number(e.target.value))}>
+                {NEX_VALUES.map((v) => <option key={v} value={v}>{v}%</option>)}
+              </Select>
+            </Field>
+            <Field label="Nome (opcional)" htmlFor="of-name" hint="Em branco, um nome é sorteado.">
+              <Input id="of-name" type="text" maxLength={60} placeholder="Como o agente se chama?" value={charName} onChange={(e) => setCharName(e.target.value)} />
+            </Field>
+            <Field label="Classe (opcional)" htmlFor="of-class">
+              <Select id="of-class" value={classId} onChange={(e) => setClassId(e.target.value)}>
+                <option value="">Qualquer uma</option>
+                {CLASSES.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </Select>
+            </Field>
+            {error && <Note tone="bad">{error}</Note>}
+            <Button variant="primary" size="lg" icon={<Sparkles />} onClick={generate}>Sortear agente</Button>
+          </div>
+        </Panel>
+      )}
+    </Page>
   );
 }

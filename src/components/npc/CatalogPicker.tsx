@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Icon } from "@/components/ui/Icon";
+import { Plus } from "lucide-react";
+import { Input, Select } from "@/components/kit";
 import type { CatalogEntry } from "./model";
 
 const SHOWN = 40;
@@ -26,18 +27,18 @@ export function CatalogPicker<T extends CatalogEntry>({ entries, label, onPick }
   }, [entries, query, type]);
 
   return (
-    <div className="npc-catalog">
-      <div className="npc-catalog__filters">
-        <input className="ui-input" type="search" value={query} onChange={(e) => { setQuery(e.target.value); setLast(""); }} onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }} placeholder="Buscar por nome…" aria-label={`Buscar: ${label}`} />
-        <select className="ui-input" value={type} onChange={(e) => setType(e.target.value)} aria-label="Tipo">
+    <div className="np-catalog">
+      <div className="np-catalog__filters">
+        <Input type="search" value={query} onChange={(e) => { setQuery(e.target.value); setLast(""); }} onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }} placeholder="Digite um nome…" aria-label={`Buscar em ${label}`} />
+        <Select value={type} onChange={(e) => setType(e.target.value)} aria-label="Filtrar por tipo">
           <option value="">Todos os tipos</option>
           {types.map((t) => <option key={t}>{t}</option>)}
-        </select>
+        </Select>
       </div>
-      <p className="npc-catalog__status" role="status">
-        {last ? `${last} foi para a ficha.` : found.length > SHOWN ? `${found.length} resultados. Os ${SHOWN} primeiros estão na lista.` : `${found.length} ${found.length === 1 ? "resultado" : "resultados"}`}
+      <p className="np-catalog__status" role="status">
+        {last ? `${last} entrou na ficha.` : found.length > SHOWN ? `${found.length} resultados; a lista mostra os ${SHOWN} primeiros.` : `${found.length} ${found.length === 1 ? "resultado" : "resultados"}`}
       </p>
-      <ul className="npc-catalog__list" aria-label={label}>
+      <ul className="np-catalog__list" aria-label={label}>
         {found.slice(0, SHOWN).map((e, i) => (
           <li key={`${e.name}-${i}`}>
             <button type="button" onClick={() => { onPick(e); setLast(e.name); }}>
@@ -46,7 +47,7 @@ export function CatalogPicker<T extends CatalogEntry>({ entries, label, onPick }
                 <small>{[e.type, e.detail].filter(Boolean).join(" · ")}</small>
               </span>
               {e.attack?.damage && <em>{e.attack.damage}</em>}
-              <Icon name="plus" size={16} />
+              <Plus aria-hidden />
             </button>
           </li>
         ))}

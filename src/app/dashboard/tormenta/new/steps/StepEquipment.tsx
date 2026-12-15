@@ -1,13 +1,10 @@
 "use client";
 
-import { Icon } from "@/components/ui/Icon";
-import { StepHeading } from "@/components/creation/WizardShell";
-import { CodexSection } from "@/components/creation/Codex";
+import { Check } from "lucide-react";
 import { CLASS_BY_ID } from "@/lib/tormenta/classes";
 import { WEAPONS, ARMORS, DEFAULT_STARTING_KIT, STARTING_MONEY_DICE } from "@/lib/tormenta/items";
 import type { WizardData } from "../CharacterWizard";
-import { OptionButton } from "./OptionButton";
-import "./tormenta-steps.css";
+import { Bloco, Escolha, Etapa, Grade } from "../forja-ui";
 
 interface Props {
   classId: string | null;
@@ -28,74 +25,51 @@ export function StepEquipment({ classId, weaponId, armorId, shieldId, onChange }
   const shieldOptions = hasEscudo ? ARMORS.filter((a) => a.category === "escudo") : [];
 
   return (
-    <div className="wz-stack">
-      <StepHeading
-        kicker="Passo 7 · Equipamento"
-        title={<>Escolha seu <em>Equipamento</em></>}
-        lead="Todo personagem sabe usar armas simples e armaduras leves. Escolha sua arma inicial e, se proficiente, uma armadura e/ou escudo."
-      />
-
-      <CodexSection title="Kit padrão e dinheiro" note={`Dinheiro inicial: ${STARTING_MONEY_DICE} T$ (rolado ao criar).`}>
-        <ul className="teq-checks">
+    <Etapa
+      titulo={<>O que vai na <span className="k-hl">mochila</span>?</>}
+      lead="Todo personagem sabe usar armas simples e armaduras leves. Escolha a arma inicial e, se a classe tiver proficiência, uma armadura e um escudo."
+    >
+      <Bloco titulo="Kit de aventureiro" nota={`Dinheiro inicial: ${STARTING_MONEY_DICE} T$, rolado quando o herói é criado.`}>
+        <ul className="tf-chips" style={{ listStyle: "none", padding: 0, margin: 0 }}>
           {DEFAULT_STARTING_KIT.map((item) => (
-            <li key={item} className="teq-check">
-              <span className="teq-check__icon" aria-hidden><Icon name="check" size={16} /></span>
-              {item}
-            </li>
+            <li key={item} className="k-badge k-badge--good"><Check aria-hidden />{item}</li>
           ))}
         </ul>
-      </CodexSection>
+      </Bloco>
 
-      <CodexSection
-        act
-        title="Arma inicial"
-        badge="Obrigatório"
-        aside={<span className="wz-counter" data-done={weaponId ? "" : undefined}>{weaponId ? "Escolhida" : "0/1"}</span>}
-      >
-        <div className="tdx-picks">
+      <Bloco titulo="Arma inicial" atual={weaponId ? 1 : 0} total={1}>
+        <Grade min={200}>
           {weaponOptions.map((w) => (
-            <OptionButton
+            <Escolha
               key={w.id}
               on={weaponId === w.id}
               onClick={() => onChange({ weaponId: w.id })}
-              title={w.name}
+              titulo={w.name}
               meta={`${w.damage} ${w.damageType ?? ""} · crítico ${w.critical}${w.range ? ` · ${w.range}` : ""}`}
             />
           ))}
-        </div>
-      </CodexSection>
+        </Grade>
+      </Bloco>
 
-      <CodexSection title="Armadura" badge="Opcional">
-        <div className="tdx-picks">
-          <OptionButton on={!armorId} onClick={() => onChange({ armorId: "" })} title="Nenhuma" />
+      <Bloco titulo="Armadura" opcional>
+        <Grade min={200}>
+          <Escolha on={!armorId} onClick={() => onChange({ armorId: "" })} titulo="Sem armadura" />
           {armorOptions.map((a) => (
-            <OptionButton
-              key={a.id}
-              on={armorId === a.id}
-              onClick={() => onChange({ armorId: a.id })}
-              title={a.name}
-              meta={`+${a.defenseBonus} Defesa · penalidade ${a.armorPenalty}`}
-            />
+            <Escolha key={a.id} on={armorId === a.id} onClick={() => onChange({ armorId: a.id })} titulo={a.name} meta={`+${a.defenseBonus} Defesa · penalidade ${a.armorPenalty}`} />
           ))}
-        </div>
-      </CodexSection>
+        </Grade>
+      </Bloco>
 
       {hasEscudo && (
-        <CodexSection title="Escudo" badge="Opcional">
-          <div className="tdx-picks">
-            <OptionButton on={!shieldId} onClick={() => onChange({ shieldId: "" })} title="Nenhum" />
+        <Bloco titulo="Escudo" opcional>
+          <Grade min={200}>
+            <Escolha on={!shieldId} onClick={() => onChange({ shieldId: "" })} titulo="Sem escudo" />
             {shieldOptions.map((s) => (
-              <OptionButton
-                key={s.id}
-                on={shieldId === s.id}
-                onClick={() => onChange({ shieldId: s.id })}
-                title={s.name}
-                meta={`+${s.defenseBonus} Defesa · penalidade ${s.armorPenalty}`}
-              />
+              <Escolha key={s.id} on={shieldId === s.id} onClick={() => onChange({ shieldId: s.id })} titulo={s.name} meta={`+${s.defenseBonus} Defesa · penalidade ${s.armorPenalty}`} />
             ))}
-          </div>
-        </CodexSection>
+          </Grade>
+        </Bloco>
       )}
-    </div>
+    </Etapa>
   );
 }

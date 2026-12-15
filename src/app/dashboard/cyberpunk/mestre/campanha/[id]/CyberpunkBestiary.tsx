@@ -1,14 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
+import { Check, Search, Skull, Swords, UserPlus } from "lucide-react";
+import { Badge, Button, Chip, Empty, Field, Input, Panel, Stat } from "@/components/kit";
 import type { CyberpunkApi } from "@/lib/cyberpunk/useCyberpunkCampaign";
 import { BESTIARY, THREAT_LABEL, bestiaryToNpcDraft, type ThreatTier } from "@/lib/cyberpunk/bestiary";
 import { STATS } from "@/lib/cyberpunk/data";
 import { skillLabel } from "../../../[id]/sheetModel";
-import { CP, SectionTitle, inputStyle, pillBtn } from "../../../ui";
-import "../../../cyberpunk-responsive.css";
+import { Fold, ToolHead } from "./mesa-parts";
+
+// Fora do componente: a aleatoriedade roda em handlers, não no render.
+function rollD10() { return Math.floor(Math.random() * 10) + 1; }
+
+const TIER_TONE = { mook: "neutral", lieutenant: "accent", miniboss: "gold", boss: "bad" } as const;
 
 export function CyberpunkBestiary({ api }: { api: CyberpunkApi }) {
+  const uid = useId();
   const [tier, setTier] = useState<ThreatTier | "todos">("todos");
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<string | null>(null);
@@ -27,62 +34,70 @@ export function CyberpunkBestiary({ api }: { api: CyberpunkApi }) {
   async function addCombat(key: string) {
     const e = BESTIARY.find((b) => b.key === key);
     if (!e) return;
-    await api.addChild("combatants", { name: e.name, initiative: e.stats.ref + Math.floor(Math.random() * 10) + 1, hp: e.hp, maxHp: e.hp, spHead: e.spHead, spBody: e.spBody, isPlayer: false, conditions: [], order: api.campaign.combatants.length });
+    await api.addChild("combatants", { name: e.name, initiative: e.stats.ref + rollD10(), hp: e.hp, maxHp: e.hp, spHead: e.spHead, spBody: e.spBody, isPlayer: false, conditions: [], order: api.campaign.combatants.length });
     setDone(key);
     setTimeout(() => setDone(null), 2000);
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-      <SectionTitle eyebrow="Bestiário" title="Capangas e chefes" desc="Modelos de ameaça criados pelo RPG Lab: as perícias já mostram atributo + nível, é só somar 1d10. As fichas oficiais de NPCs estão no livro básico." />
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <input aria-label="Buscar" value={q} placeholder="Buscar…" onChange={(e) => setQ(e.target.value)} style={{ ...inputStyle, flex: "1 1 180px", width: "auto" }} />
-        {(["todos", "mook", "lieutenant", "miniboss", "boss"] as const).map((t) => (
-          <button key={t} type="button" aria-pressed={tier === t} onClick={() => setTier(t)} style={{ ...pillBtn, minHeight: 36, color: tier === t ? CP.accentLight : "var(--text-muted)", borderColor: tier === t ? CP.accentBord : "var(--border)", background: tier === t ? CP.accentDim : "var(--surface)" }}>
-            {t === "todos" ? "Todos" : THREAT_LABEL[t]}
-          </button>
-        ))}
-      </div>
+    <div className="cpm-tool">
+      <ToolHead
+        icon={<Skull />}
+        title="Bestiário"
+        lead="Capangas, tenentes e chefes prontos. As perícias já vêm como atributo + nível: some 1d10 e pronto. As fichas oficiais estão no livro básico."
+      />
 
-      {list.map((b) => {
-        const isOpen = open === b.key;
-        return (
-          <div key={b.key} style={{ background: CP.panel, border: `1px solid ${isOpen ? CP.accentBord : CP.panelBorder}`, borderRadius: "var(--radius-xl)", overflow: "hidden" }}>
-            <button type="button" onClick={() => setOpen(isOpen ? null : b.key)} aria-expanded={isOpen} style={{ width: "100%", minHeight: 48, display: "flex", alignItems: "center", gap: 12, padding: "10px 16px", background: "transparent", border: "none", cursor: "pointer", textAlign: "left", color: "var(--text)", fontFamily: "inherit" }}>
-              <span style={{ flex: 1, minWidth: 0 }}>
-                <b>{b.name}</b>
-                <span style={{ display: "block", fontSize: "0.72rem", color: CP.textMuted }}>{THREAT_LABEL[b.tier]} · HP {b.hp} · PA {b.spHead}/{b.spBody}</span>
-              </span>
-              <span aria-hidden style={{ transform: isOpen ? "rotate(180deg)" : "none" }}>▾</span>
-            </button>
-            {isOpen && (
-              <div style={{ padding: "12px 16px 16px", borderTop: "1px solid var(--border)", display: "flex", flexDirection: "column", gap: 10 }}>
-                <div className="cp-bestiary-grid" style={{ display: "grid", gridTemplateColumns: "repeat(9, 1fr)", gap: 6 }}>
-                  {STATS.filter((s) => s.key !== "luck").map((s) => (
-                    <div key={s.key} style={{ textAlign: "center", padding: "6px 2px", background: CP.accentDim, borderRadius: "var(--radius)" }}>
-                      <div style={{ fontSize: "0.6rem", fontWeight: 800, color: CP.accentLight }}>{s.short}</div>
-                      <b>{b.stats[s.key as Exclude<typeof s.key, "luck">]}</b>
-                    </div>
-                  ))}
-                </div>
-                <p style={{ fontSize: "0.8rem" }}>Gravemente ferido abaixo de <b>{b.seriousThreshold}</b> · Salvaguarda <b>{b.deathSave}</b> · {b.armorName}{b.armorPenalty ? ` (${b.armorPenalty} REF/DES/MOV)` : ""}</p>
-                <p style={{ fontSize: "0.8rem" }}><b>Armas:</b> {b.weapons.map((w) => `${w.name} ${w.damage}${w.poor ? " (ruim)" : ""}`).join(" · ")}</p>
-                {b.roleAbility && <p style={{ fontSize: "0.8rem" }}><b>{b.roleAbility.name}:</b> Grau {b.roleAbility.rank}</p>}
-                <p style={{ fontSize: "0.76rem", color: "var(--text-muted)", lineHeight: 1.7 }}><b>Perícias:</b> {Object.entries(b.skillBases).map(([k, v]) => `${skillLabel(k)} ${v}`).join(" · ")}</p>
-                {b.gear.length > 0 && <p style={{ fontSize: "0.76rem", color: "var(--text-muted)" }}><b>Equipamento:</b> {b.gear.join(", ")}</p>}
-                {b.cyberware.length > 0 && <p style={{ fontSize: "0.76rem", color: "var(--text-muted)" }}><b>Ciberware:</b> {b.cyberware.join(", ")}</p>}
-                {b.programs && <p style={{ fontSize: "0.76rem", color: CP.neon }}><b>Programas:</b> {b.programs.join(", ")}</p>}
-                <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-                  <button type="button" style={pillBtn} onClick={() => addNpc(b.key)}>+ Aos NPCs</button>
-                  <button type="button" style={pillBtn} onClick={() => addCombat(b.key)}>+ À iniciativa</button>
-                  {done === b.key && <span style={{ fontSize: "0.76rem", color: CP.success }}>✓ Adicionado</span>}
-                </div>
-              </div>
-            )}
+      <Panel pad="tight">
+        <div className="k-stack">
+          <Field label="Buscar" htmlFor={`${uid}-q`}>
+            <Input id={`${uid}-q`} type="search" value={q} placeholder="Nome da ameaça" onChange={(e) => setQ(e.target.value)} />
+          </Field>
+          <div className="k-row" role="group" aria-label="Nível de ameaça">
+            {(["todos", "mook", "lieutenant", "miniboss", "boss"] as const).map((t) => (
+              <Chip key={t} on={tier === t} onClick={() => setTier(t)}>{t === "todos" ? "Todas" : THREAT_LABEL[t]}</Chip>
+            ))}
           </div>
-        );
-      })}
-      {list.length === 0 && <p style={{ color: CP.textSubtle, fontSize: "0.86rem" }}>Nada encontrado.</p>}
+        </div>
+      </Panel>
+
+      <p className="k-small" role="status">{list.length} de {BESTIARY.length} ameaças</p>
+
+      {list.length === 0 ? (
+        <Panel><Empty icon={<Search />} title="Nenhuma ameaça encontrada">Limpe a busca ou escolha “Todas” no nível de ameaça.</Empty></Panel>
+      ) : (
+        <div className="cpm-stack">
+          {list.map((b) => (
+            <Fold
+              key={b.key}
+              open={open === b.key}
+              onToggle={() => setOpen(open === b.key ? null : b.key)}
+              title={b.name}
+              sub={`HP ${b.hp} · PA ${b.spHead}/${b.spBody}`}
+              aside={<>
+                {done === b.key && <Badge tone="good" icon={<Check />}>Adicionado</Badge>}
+                <Badge tone={TIER_TONE[b.tier]}>{THREAT_LABEL[b.tier]}</Badge>
+                <Button size="sm" icon={<Swords />} onClick={() => addCombat(b.key)}>Pôr em cena</Button>
+              </>}
+            >
+              <div className="cpm-statrow">
+                {STATS.filter((s) => s.key !== "luck").map((s) => (
+                  <Stat key={s.key} label={s.short} value={b.stats[s.key as Exclude<typeof s.key, "luck">]} accent />
+                ))}
+              </div>
+              <p className="k-text">Gravemente ferido abaixo de <strong>{b.seriousThreshold}</strong> · Salvaguarda <strong>{b.deathSave}</strong> · {b.armorName}{b.armorPenalty ? ` (${b.armorPenalty} REF/DES/MOV)` : ""}</p>
+              <div className="cpm-block"><span className="cpm-label">Armas</span><p className="k-text">{b.weapons.map((w) => `${w.name} ${w.damage}${w.poor ? " (ruim)" : ""}`).join(" · ")}</p></div>
+              {b.roleAbility && <p className="k-text"><strong>{b.roleAbility.name}:</strong> Grau {b.roleAbility.rank}</p>}
+              <div className="cpm-block"><span className="cpm-label">Perícias</span><p className="k-text">{Object.entries(b.skillBases).map(([k, v]) => `${skillLabel(k)} ${v}`).join(" · ")}</p></div>
+              {b.gear.length > 0 && <div className="cpm-block"><span className="cpm-label">Equipamento</span><p className="k-text">{b.gear.join(", ")}</p></div>}
+              {b.cyberware.length > 0 && <div className="cpm-block"><span className="cpm-label">Ciberware</span><p className="k-text">{b.cyberware.join(", ")}</p></div>}
+              {b.programs && <div className="cpm-block"><span className="cpm-label">Programas</span><p className="k-text">{b.programs.join(", ")}</p></div>}
+              <div className="k-row">
+                <Button icon={<UserPlus />} onClick={() => addNpc(b.key)}>Guardar como NPC</Button>
+              </div>
+            </Fold>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

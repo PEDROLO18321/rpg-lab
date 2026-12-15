@@ -5,8 +5,7 @@ import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { authError } from "@/components/auth/errors";
-import { Button } from "@/components/ui/Button";
-import { Icon } from "@/components/ui/Icon";
+import { Button, Note } from "@/components/kit";
 
 const LENGTH = 6;
 const RESEND_SECONDS = 60;
@@ -66,22 +65,22 @@ export function VerifyEmail({ email, password, callbackUrl, onBack }: {
     setWait(RESEND_SECONDS);
     // Entrar sem código faz o servidor mandar outro.
     const result = await signIn("credentials", { email, password, redirect: false });
-    if (result?.code === "email_not_verified") setNotice("Enviamos um código novo. O anterior não vale mais.");
+    if (result?.code === "email_not_verified") setNotice("Mandamos um código novo. O anterior deixou de valer.");
     else setError(authError(result?.code));
   }
 
   return (
     <AuthShell
-      title="Confirme seu email"
-      subtitle={<>Enviamos um código de 6 dígitos para <b>{email}</b>. Se não achar, veja o spam.</>}
-      footer={<>Email errado? <button type="button" onClick={onBack}>Voltar</button></>}
+      title="Falta só um código"
+      subtitle={<>Enviamos seis dígitos para <b>{email}</b>. Não chegou? Olhe a caixa de spam.</>}
+      footer={<>Digitou o e-mail errado? <button type="button" onClick={onBack}>Voltar e corrigir</button></>}
     >
-      <form onSubmit={(e) => { e.preventDefault(); verify(code); }} className="auth__form">
-        {notice && <div role="status" className="ui-alert ui-alert--success"><Icon name="check" size={16} />{notice}</div>}
-        {error && <div role="alert" className="ui-alert"><Icon name="alert" size={16} />{error}</div>}
+      <form onSubmit={(e) => { e.preventDefault(); verify(code); }} className="au__form">
+        {notice && <Note tone="good">{notice}</Note>}
+        {error && <Note tone="bad">{error}</Note>}
 
         {/* Um campo só por trás das seis casas: colar e o preenchimento automático do celular funcionam. */}
-        <div className="auth-code">
+        <div className="au-code">
           <input
             aria-label="Código de 6 dígitos"
             value={code}
@@ -96,11 +95,11 @@ export function VerifyEmail({ email, password, callbackUrl, onBack }: {
           ))}
         </div>
 
-        <Button type="submit" size="lg" block loading={loading} disabled={code.length < LENGTH}>
-          {loading ? "Conferindo…" : "Confirmar"}
+        <Button type="submit" variant="brand" size="lg" block disabled={code.length < LENGTH || loading}>
+          {loading ? "Conferindo…" : "Confirmar código"}
         </Button>
         <Button variant="ghost" block onClick={resend} disabled={wait > 0 || loading}>
-          {wait > 0 ? `Reenviar código em ${wait}s` : "Reenviar código"}
+          {wait > 0 ? `Pedir outro código em ${wait}s` : "Pedir outro código"}
         </Button>
       </form>
     </AuthShell>

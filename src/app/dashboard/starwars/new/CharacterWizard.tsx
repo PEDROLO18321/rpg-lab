@@ -8,7 +8,6 @@ import { CLASS_BY_ID } from "@/lib/starwars/classes";
 import { attrPointsRemaining, type AttrKey, type StarWarsAttrs, type Path } from "@/lib/starwars/data";
 import { finalAttrs, trainedSkillCount, planetSkillNeedsChoice } from "@/lib/starwars/creation";
 import { getClassAbilities } from "@/lib/starwars/powers/registry";
-import { SW } from "../ui";
 import { StepSpecies } from "./steps/StepSpecies";
 import { StepPlanet } from "./steps/StepPlanet";
 import { StepPath } from "./steps/StepPath";
@@ -17,12 +16,6 @@ import { StepAttrs } from "./steps/StepAttrs";
 import { StepSkills } from "./steps/StepSkills";
 import { StepDesc } from "./steps/StepDesc";
 import { StepReview } from "./steps/StepReview";
-import "../starwars-responsive.css";
-
-export const ACCENT       = SW.accent;
-export const ACCENT_LIGHT = SW.accentLight;
-export const ACCENT_DIM   = SW.accentDim;
-export const ACCENT_BORD  = SW.accentBord;
 
 const STEPS = [
   { id: "species", label: "Espécie",  num: "01" },
@@ -98,33 +91,33 @@ export function CharacterWizard() {
   // o rodapé diz ao jogador o que falta em vez de só travar o botão.
   const pending = useMemo<string | null>(() => {
     if (step === 0) {
-      if (!species) return "escolher a espécie";
-      if (!data.charName?.trim()) return "dar um nome ao personagem";
+      if (!species) return "escolher uma espécie";
+      if (!data.charName?.trim()) return "batizar o personagem";
       if (species.attrFreeChoice) {
         const hc = data.humanChoice ?? DEFAULT_HUMAN_CHOICE;
         if (hc.plus2.length !== species.attrFreeChoice.plus2
           || hc.plus1.length !== species.attrFreeChoice.plus1
-          || hc.minus1.length !== species.attrFreeChoice.minus1) return "distribuir os atributos livres";
+          || hc.minus1.length !== species.attrFreeChoice.minus1) return "repartir os atributos livres";
       }
       return null;
     }
     if (step === 1) {
-      if (!data.planetId) return "escolher o planeta";
-      if (planetSkillNeedsChoice(data.planetId) && !data.planetSkillChoice) return "escolher a perícia do +5";
+      if (!data.planetId) return "escolher um planeta";
+      if (planetSkillNeedsChoice(data.planetId) && !data.planetSkillChoice) return "decidir onde cai o +5";
       return null;
     }
     if (step === 2) {
-      if (!cls) return "escolher a classe";
+      if (!cls) return "escolher uma classe";
       const firstAbilities = getClassAbilities(cls.id).filter((a) => a.level === 1);
-      if (firstAbilities.length > 1 && !data.classAbilityChoice) return "escolher a habilidade de nível 1";
+      if (firstAbilities.length > 1 && !data.classAbilityChoice) return "escolher a habilidade inicial";
       return null;
     }
     if (step === 3) {
       const left = attrPointsRemaining(data.attrBases ?? DEFAULT_ATTRS);
-      return left === 0 ? null : "distribuir todos os pontos de atributo";
+      return left === 0 ? null : "gastar todos os pontos de atributo";
     }
-    if (step === 4) return (data.skillChoices?.length ?? 0) === skillCount ? null : "escolher as perícias";
-    if (step === 5) return data.pathId ? null : "escolher o Caminho";
+    if (step === 4) return (data.skillChoices?.length ?? 0) === skillCount ? null : "completar a cota de perícias";
+    if (step === 5) return data.pathId ? null : "escolher um Caminho";
     return null;
   }, [step, data, species, cls, skillCount]);
   const canAdvance = pending === null;
@@ -139,10 +132,10 @@ export function CharacterWizard() {
         body: JSON.stringify(data),
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error ?? "Erro ao salvar");
+      if (!res.ok) throw new Error(json.error ?? "Não foi possível criar o personagem. Tente de novo.");
       router.push(`/dashboard/starwars/${json.id}`);
     } catch (err) {
-      setSaveError(err instanceof Error ? err.message : "Erro ao salvar");
+      setSaveError(err instanceof Error ? err.message : "Não foi possível criar o personagem. Tente de novo.");
       setSaving(false);
     }
   }
@@ -151,7 +144,7 @@ export function CharacterWizard() {
   return (
     <WizardShell
       system="starwars"
-      title="Novo Personagem"
+      title="Forja de personagem"
       steps={STEPS}
       step={step}
       onStep={setStep}
@@ -160,7 +153,7 @@ export function CharacterWizard() {
       wide
       onBack={back}
       onNext={next}
-      finishLabel="Criar Personagem"
+      finishLabel="Criar personagem"
       saving={saving}
       saveError={saveError}
       onFinish={finish}

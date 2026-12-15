@@ -1,9 +1,9 @@
 "use client";
 
-// Bolinha ao lado da ficha vinculada: abre, pede o valor e põe o personagem na
+// Pílula da ficha vinculada: abre, pede o valor e leva o personagem à ordem de
 // iniciativa. Se ele já está lá, mostra o valor atual e o próximo envio o troca.
 import { useRef, useState } from "react";
-import { Icon } from "@/components/ui/Icon";
+import { Check, Swords, X } from "lucide-react";
 import { placeInInitiative, type InitiativeApi } from "./initiative";
 import "./party.css";
 
@@ -62,27 +62,27 @@ export function AddToInitiative({ api, system, accent, sheet, suggest }: Props) 
           ...(sheet.id && { characterId: sheet.id }), name: sheet.name, isPlayer: !!sheet.id, conditions: [], order: combatants.length,
         });
       }
-      setMessage(`${sheet.name} está na iniciativa com ${number}.`);
+      setMessage(`${sheet.name} entrou na ordem de combate com ${number}.`);
       close();
     } catch {
-      setError("Não foi possível salvar. Tente de novo.");
+      setError("Não salvou. Confira a conexão e tente de novo.");
     } finally {
       setBusy(false);
     }
   }
 
-  const action = current ? "Mudar iniciativa" : "Adicionar à iniciativa";
+  const action = current ? "Alterar iniciativa" : "Levar ao combate";
 
   return (
     <form
-      className="to-init"
+      className="pt-init"
       data-step={step}
-      style={{ "--to-init": accent } as React.CSSProperties}
+      style={{ "--pt-init": accent } as React.CSSProperties}
       onSubmit={submit}
     >
       {step === "value" && (
         <input
-          className="to-init__value"
+          className="pt-init__value"
           type="number"
           inputMode="numeric"
           required
@@ -101,24 +101,24 @@ export function AddToInitiative({ api, system, accent, sheet, suggest }: Props) 
       <button
         ref={buttonRef}
         type="submit"
-        className="to-init__btn"
+        className="pt-init__btn"
         aria-expanded={step !== "closed"}
         aria-label={step === "value" ? undefined : `${action}: ${sheet.name}`}
         onKeyDown={onKeyDown}
         title={step === "closed" ? action : undefined}
       >
         {step !== "value" && (
-          <span className="to-init__ball">{currentValue ?? <Icon name={message ? "check" : "sword"} size={20} />}</span>
+          <span className="pt-init__ball">{currentValue ?? (message ? <Check aria-hidden /> : <Swords aria-hidden />)}</span>
         )}
-        {step !== "closed" && <span className="to-init__text">{step === "open" ? action : busy ? "Salvando…" : "Salvar"}</span>}
+        {step !== "closed" && <span className="pt-init__text">{step === "open" ? action : busy ? "Salvando…" : "Confirmar"}</span>}
       </button>
       {step !== "closed" && (
-        <button type="button" className="to-init__close" aria-label="Cancelar" onClick={close}>
-          <Icon name="close" size={16} />
+        <button type="button" className="pt-init__close" aria-label="Cancelar" onClick={close}>
+          <X aria-hidden />
         </button>
       )}
       <span role="status" className="sr-only">{message}</span>
-      {error && <span role="alert" className="to-init__error">{error}</span>}
+      {error && <span role="alert" className="pt-init__error">{error}</span>}
     </form>
   );
 }

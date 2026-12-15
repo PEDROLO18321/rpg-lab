@@ -1,9 +1,12 @@
 "use client";
 
 import { useState, useCallback, useRef } from "react";
-import { DashboardNav } from "@/components/dashboard/DashboardNav";
+import {
+  BookOpen, Brain, Camera, Check, Crosshair, Dices, Download, Minus, Plus, RotateCcw,
+  Save, TrendingUp, Trash2, X,
+} from "lucide-react";
 import { saveSheet } from "@/lib/saveSheet";
-import { ExportJsonButton } from "@/components/dashboard/ExportJsonButton";
+import { safeFileName, parseJsonField } from "@/lib/characterTransfer";
 import {
   SKILLS, ATTR_ABBR, ATTR_LABELS, OCCUPATIONS, WEAPONS,
   getSkillBase, half, fifth, calcDamageBonus, calcCorpo,
@@ -12,30 +15,21 @@ import {
 } from "@/lib/cthulhu/data";
 import { CTHULHU_STATES, CTHULHU_STATE_BY_ID } from "@/lib/cthulhu/states";
 import { RollToast, type DiceFxRoll } from "@/components/three/DiceRollFx";
-import { PlayShell, PlayVitals, PlayChips, PlayAlert } from "@/components/play/PlayShell";
-import { PlayCard } from "@/components/play/PlayCard";
-import { VitalBar } from "@/components/play/VitalBar";
-import { StatChip } from "@/components/play/StatChip";
-import { RollHistory } from "@/components/play/RollHistory";
 import { DicePanel } from "@/components/play/DicePanel";
-import { ActiveConditionChips } from "@/components/play/ConditionPicker";
 import { PLAY_THEME } from "@/components/play/theme";
-import { Icon } from "@/components/ui/Icon";
-import { SheetHeader, SheetProgressBtn } from "@/components/sheet/SheetHeader";
-import { SheetShell, SheetVitals } from "@/components/sheet/SheetShell";
-import { SheetSection } from "@/components/sheet/SheetSection";
-import { SheetSaveBar } from "@/components/sheet/SheetSaveBar";
-import type { PlayRollEntry, RollTone } from "@/components/play/types";
-import { parseJsonField } from "@/lib/characterTransfer";
-import { LevelUpDone, LevelUpShell, LvFeature, LvSection } from "@/components/levelup/LevelUpShell";
-import "../cthulhu-responsive.css";
-import { summarizeOutcome } from "@/lib/items/custom";
 import { CustomItemsPanel } from "@/components/items/CustomItemsPanel";
-
-const ACCENT       = "#8fd14f";
-const ACCENT_LIGHT  = "#b6e37e";
-const ACCENT_DIM   = "rgba(143,209,79,0.12)";
-const ACCENT_BORD  = "rgba(143,209,79,0.28)";
+import { ShareSheetButton } from "@/components/party/ShareSheetButton";
+import { useSheetAccess } from "@/components/party/SheetAccess";
+import { summarizeOutcome } from "@/lib/items/custom";
+import {
+  Badge, Button, Chip, Dialog, Empty, Field, IconButton, Input, Meter, Monogram, Note,
+  Orb, Page, Panel, Segmented, Select, Stat, Tabs, Textarea,
+} from "@/components/kit";
+import {
+  GRIMOIRE_CATALOG, MANIAS_LIST, PHOBIAS_LIST,
+  type CthulhuSpell, type InsanityData,
+} from "./grimorio";
+import "./ficha.css";
 
 const ATTR_KEYS: AttrKey[] = ["for", "con", "tam", "des", "apa", "int", "pod", "edu"];
 
@@ -62,15 +56,6 @@ type Sheet = {
 
 type DevResult = { id: string; name: string; from: number; roll: number; improved: boolean; gain: number; to: number };
 
-const LEVEL_COLOR: Record<string, string> = {
-  critico:  "#d4af37",
-  extremo:  "#8fd14f",
-  dificil:  "#b6e37e",
-  normal:   "#6f8f4f",
-  falha:    "#9aa0a6",
-  desastre: "#c03030",
-};
-
 type RollEntry =
   | { kind: "check"; label: string; check: SkillCheck; dice?: PercentileRoll }
   | { kind: "damage"; label: string; segments: { label?: string; total: number; expr: string; rolls: number[] }[] }
@@ -80,10 +65,31 @@ type Character = { id: string; name: string; portraitUrl: string | null; customI
 
 interface Props { character: Character; }
 
+type Mode = "ficha" | "jogar" | "editar";
+type PlayTab = "testes" | "combate" | "mente" | "magia" | "bolsa";
+
+const BG_LABELS: Record<string, string> = {
+  personalDescription:  "Aparência e jeito",
+  ideology:             "No que acredita",
+  significantPeople:    "Quem importa",
+  meaningfulLocations:  "Lugares que marcaram",
+  treasuredPossessions: "Objeto de estimação",
+  traits:               "Mania ou marca registrada",
+  backstory:            "Como chegou até aqui",
+  injuries:             "Cicatrizes e traumas",
+};
+
+const STATUS_LABEL: Record<InsanityData["status"], string> = {
+  normal: "Lúcido",
+  temp_insane: "Insano (temporário)",
+  indef_insane: "Insano (indefinido)",
+};
+
 export function SheetClient({ character }: Props) {
   const s = character.cthulhuSheet;
+  const access = useSheetAccess();
 
-  // ── Editable state ──
+  // ── Estado editável ──
   const [name,       setName]       = useState(character.name);
   const [occupation, setOccupation] = useState(s.occupation ?? "");
   const [age,        setAge]        = useState(s.age ?? 25);
@@ -107,7 +113,8 @@ export function SheetClient({ character }: Props) {
   const [skillPoints, setSkillPoints] = useState<Record<string, number>>(() => parseJsonField<Record<string, number>>(s.skills, {}));
   const [marked, setMarked] = useState<string[]>(() => parseJsonField<string[]>(s.skillChecks, []));
 
-  const [mode, setMode] = useState<"ficha" | "jogar" | "editar">("ficha");
+  const [mode, setMode] = useState<Mode>("ficha");
+  const [playTab, setPlayTab] = useState<PlayTab>("testes");
   const editMode = mode === "editar";
   const [saving,   setSaving]   = useState(false);
   const [saved,    setSaved]    = useState(false);
@@ -127,16 +134,8 @@ export function SheetClient({ character }: Props) {
   const attrsFull: CthulhuAttrs = { ...attrs, sorte: luck };
   const pmMax = Math.floor(attrs.pod / 5);
 
-  // `states` guarda as condições ativas (CTHULHU_STATES). Mora aqui, junto de
-  // fobias e manias, porque a CthulhuSheet não tem coluna de condições — e o
-  // que está em jogo é a mesma coisa: o estado do investigador na cena.
-  type InsanityData = { sessionLoss: number; status: "normal" | "temp_insane" | "indef_insane"; phobias: string[]; manias: string[]; notes: string; states?: string[] };
-  const PHOBIAS_LIST = ["Acrofobia (alturas)", "Agorafobia (espaços abertos)", "Aracnofobia (aranhas)", "Claustrofobia (espaços fechados)", "Cinofobia (cães)", "Entomofobia (insetos)", "Hematofobia (sangue)", "Hidrofobia (água profunda)", "Necrofobia (cadáveres)", "Noctifobia (escuridão)", "Ofidiofobia (cobras)", "Talassofobia (oceano profundo)", "Xenofobia (estranhos/alienígenas)", "Medo de fogo", "Medo de sons estranhos", "Medo de símbolos do Mythos"];
-  const MANIAS_LIST  = ["Ablutomania (lavagem compulsiva)", "Aritmomania (contar objetos)", "Bibliofilia (coletar livros)", "Cleptomania (roubar)", "Dipsomania (beber álcool)", "Fascínio por fogo", "Fascínio por símbolos ocultos", "Grafofilia (escrever compulsivamente)", "Hipocondria", "Obsessão por datas e horários", "Obsessão por um Grande Antigo", "Paranoia generalizada", "Sadismo", "Xenofilia (fascínio por estranhos)"];
   const parseInsanity = (): InsanityData => parseJsonField<InsanityData>(s.insanityData, { sessionLoss: 0, status: "normal", phobias: [], manias: [], notes: "", states: [] });
   const [insanity, setInsanityRaw] = useState<InsanityData>(parseInsanity);
-  const [phobiaInput, setPhobiaInput] = useState("");
-  const [maniaInput, setManiaInput] = useState("");
 
   function setInsanity(patch: Partial<InsanityData>) {
     const next = { ...insanity, ...patch };
@@ -161,83 +160,9 @@ export function SheetClient({ character }: Props) {
     setInsanity({ [field]: insanity[field].filter((t) => t !== value) });
   }
 
-  type CthulhuSpell = { id: string; name: string; mpCost: number; sanCost: string; castingTime: string; notes: string };
-  const parseSpells = (): CthulhuSpell[] => parseJsonField<CthulhuSpell[]>(s.spellsData, []);
-  const [spells, setSpellsRaw] = useState<CthulhuSpell[]>(parseSpells);
+  const [spells, setSpellsRaw] = useState<CthulhuSpell[]>(() => parseJsonField<CthulhuSpell[]>(s.spellsData, []));
   const [spellOpen, setSpellOpen] = useState<"closed" | "manual" | "grimoire">("closed");
   const [spellForm, setSpellForm] = useState<Omit<CthulhuSpell, "id">>({ name: "", mpCost: 1, sanCost: "1", castingTime: "1 rodada", notes: "" });
-
-  const GRIMOIRE_CATALOG: Omit<CthulhuSpell, "id">[] = [
-    { name: "Alerta", mpCost: 1, sanCost: "0", castingTime: "5 rodadas", notes: "1 PM por pedra. Conjurador é alertado se alguma pedra for movida." },
-    { name: "Banimento de Yde Etad", mpCost: 7, sanCost: "1D4", castingTime: "1 hora+", notes: "Requer 3+ conjuradores (múltiplo de 3). Banir inteligência transdimensional. Teste resistido POD." },
-    { name: "Canção de Hastur", mpCost: 4, sanCost: "1D4/rodada", castingTime: "3 rodadas", notes: "1D4 PM/rodada. Visível apenas quando Aldebaran estiver visível. 1D6 dano/rodada ao alvo." },
-    { name: "Cântico de Thoth", mpCost: 10, sanCost: "1D4", castingTime: "30 minutos", notes: "Concede dado de bônus em tarefa intelectual específica." },
-    { name: "Causar Cegueira", mpCost: 8, sanCost: "2D6", castingTime: "1 dia", notes: "Cegueira permanente. Teste resistido POD. Pode ser revertido com Curar Cegueira." },
-    { name: "Curar Cegueira", mpCost: 8, sanCost: "0", castingTime: "1 dia", notes: "Reverte cegueira se olhos/nervos ópticos intactos. Teste resistido POD." },
-    { name: "Consumir Semblante", mpCost: 10, sanCost: "1D20", castingTime: "vários dias", notes: "10 PM a cada 6h + 5 POD permanente. Assume aparência de pessoa morta à vontade." },
-    { name: "Contactar Abissal", mpCost: 3, sanCost: "1D3", castingTime: "5-10 rodadas", notes: "Deve ser conjurado à beira do oceano/mar." },
-    { name: "Contactar Carniçal", mpCost: 5, sanCost: "1D3", castingTime: "5-10 rodadas", notes: "Perto de cemitérios/criptas antigos. Melhor em noites de lua." },
-    { name: "Contactar Chthoniano", mpCost: 5, sanCost: "1D3", castingTime: "5-10 rodadas", notes: "Em local com atividade vulcânica/sísmica recente." },
-    { name: "Contactar Cão de Tíndalos", mpCost: 7, sanCost: "1D3", castingTime: "5-10 rodadas", notes: "Vem automaticamente. Não há como negociar — o cão está faminto." },
-    { name: "Contactar Coisa-Rato", mpCost: 2, sanCost: "1D3", castingTime: "5-10 rodadas", notes: "Perto de local infestado por Coisas-Rato." },
-    { name: "Contactar Espíritos dos Mortos", mpCost: 3, sanCost: "1D3", castingTime: "5-10 rodadas", notes: "Tenda de lençóis brancos perto de rio, jarras d'água. Rolar soma dos PM × 5 em d100." },
-    { name: "Contactar Gnoph-Keh", mpCost: 6, sanCost: "1D3", castingTime: "5-10 rodadas", notes: "Desertos congelados próximos ao Polo Norte. Requer Canto bem-sucedido + efígie de gelo." },
-    { name: "Contactar Habitante da Areia", mpCost: 3, sanCost: "1D3", castingTime: "5-10 rodadas", notes: "Em deserto adequado (Saara, sudoeste dos EUA, Arábia, Austrália)." },
-    { name: "Contactar Mi-Go", mpCost: 8, sanCost: "1D3", castingTime: "5-10 rodadas", notes: "No topo ou base de montanha alta minerada/visitada por Mi-Go." },
-    { name: "Contactar Pólipo Voador", mpCost: 9, sanCost: "1D3", castingTime: "5-10 rodadas", notes: "Requer abertura/duto para as cidades subterrâneas dos pólipos." },
-    { name: "Contactar Prole-Estelar de Cthulhu", mpCost: 6, sanCost: "1D3", castingTime: "5-10 rodadas", notes: "À beira-mar, perto de posto avançado de abissais ou sobre R'lyeh." },
-    { name: "Contactar Ser Ancestral", mpCost: 3, sanCost: "1D3", castingTime: "5-10 rodadas", notes: "Sul da Cordilheira Mesoatlântica ou fossas oceânicas próximas da Antártida." },
-    { name: "Contactar Serviçal dos Deuses Exteriores", mpCost: 14, sanCost: "1D6", castingTime: "5-10 rodadas", notes: "Estrelas visíveis. Requer sacrifício de sangue. Pode transmitir um feitiço ao custo de 1D8 SAN." },
-    { name: "Contactar Yithiano", mpCost: 4, sanCost: "1D3", castingTime: "5-10 rodadas", notes: "Só funciona se mente Yithiana estiver a ≤150 km. Responde se curioso/alarmado." },
-    { name: "Criar Barreira de Naach-Tith", mpCost: 0, sanCost: "1D10", castingTime: "1 minuto", notes: "PM variável: cada PM = 3D10 FOR para barreira esférica de 100m, dura 1D4+4 horas." },
-    { name: "Criar Névoa de R'lyeh", mpCost: 2, sanCost: "0", castingTime: "instantâneo", notes: "Névoa densa oval (3×3×4,5m) por 1D6+4 rodadas." },
-    { name: "Criar Zumbi", mpCost: 16, sanCost: "1D6", castingTime: "1 semana", notes: "Líquido ritual sobre cadáver, matura 1 semana. Zumbi apodrece gradualmente." },
-    { name: "Decomposição Verde", mpCost: 15, sanCost: "2D8", castingTime: "1 dia", notes: "Também perde 10 POD. Entrega folha verde ao alvo. Teste resistido POD. Apodrecimento em 7 dias." },
-    { name: "Deformação Corporal de Gorgoroth", mpCost: 6, sanCost: "2D6", castingTime: "1D6+4 minutos", notes: "Também perde 5 POD. Muda forma física do conjurador permanentemente até reconjurar." },
-    { name: "Devastar", mpCost: 3, sanCost: "1", castingTime: "1 rodada", notes: "Incapacita alvo a ≤10m por 1D6 rodadas. Teste resistido POD." },
-    { name: "Dissolver a Carne", mpCost: 5, sanCost: "1D6", castingTime: "5 rodadas", notes: "Carne viva: 5 PM por 15 TAM. Carne morta: 1 PM por 15 TAM. 1D4 dano por 15 TAM." },
-    { name: "Dominação", mpCost: 1, sanCost: "1", castingTime: "instantâneo", notes: "Controla alvo a ≤10m por 1 rodada. Teste resistido POD. Reconjurável sem limite." },
-    { name: "Encantar Apito", mpCost: 5, sanCost: "1D6", castingTime: "1 semana", notes: "Apito de prata encantado convoca Byakhee. Requer rituais noturnos ao longo da semana." },
-    { name: "Encantar Faca", mpCost: 10, sanCost: "1D6", castingTime: "1 semana", notes: "Faca ritual que inflige dano máximo em criaturas do Mythos. Eficaz apenas em mãos do criador." },
-    { name: "Encantar Flautas", mpCost: 4, sanCost: "1D3", castingTime: "1 hora", notes: "Flautas especiais tocadas harmoniosamente podem suprimir/estimular ações de criaturas do Mythos." },
-    { name: "Encantar Livro", mpCost: 0, sanCost: "variável", castingTime: "variável", notes: "PM variável. Imprime feitiços e conhecimento do Mythos em livro. Custo depende do conteúdo." },
-    { name: "Enevoar Memória", mpCost: 10, sanCost: "1D2", castingTime: "1 rodada", notes: "Apaga memória de evento específico do alvo. Teste resistido POD. Efeito permanente." },
-    { name: "Enfeitiçar Vítima", mpCost: 2, sanCost: "1D6", castingTime: "1 hora", notes: "Alvo entorpecido após contato físico breve. Teste resistido POD. Dura INT horas." },
-    { name: "Encarquilhar", mpCost: 0, sanCost: "metade do PM gasto", castingTime: "1 rodada", notes: "PM variável: cada PM inflige 1 ponto de dano ao alvo. Teste resistido POD para metade." },
-    { name: "Espelho de Tarkhun Atep", mpCost: 5, sanCost: "1", castingTime: "1 rodada", notes: "Projeta imagem ilusória em espelho visto pelo alvo a qualquer distância." },
-    { name: "Feitiço de Morte", mpCost: 24, sanCost: "3D10", castingTime: "1 rodada", notes: "Alvo pega fogo espontaneamente. 1D6 dano na primeira rodada, 1D10 nas seguintes. Teste resistido POD." },
-    { name: "Gorgolejo das Profundezas", mpCost: 8, sanCost: "1D6", castingTime: "1 rodada", notes: "Pulmões do alvo enchem de água salgada. Afogamento em CON rodadas. Teste resistido POD." },
-    { name: "Implantar Medo", mpCost: 12, sanCost: "1D6", castingTime: "1 rodada", notes: "Alvo foge em pânico para local que considera seguro por 1D6 horas. Teste resistido POD." },
-    { name: "Invocar/Vincular Byakhee", mpCost: 0, sanCost: "1D10", castingTime: "variável", notes: "PM variável. Requer apito encantado e Convocar Hastur. Aldebaran visível." },
-    { name: "Invocar/Vincular Cria Negra", mpCost: 5, sanCost: "1D6", castingTime: "1D6 horas", notes: "Convoca e tenta controlar uma Cria Negra. Falha no vínculo = criatura livre e hostil." },
-    { name: "Invocar/Vincular Espreitador Dimensional", mpCost: 8, sanCost: "1D6", castingTime: "1D6 horas", notes: "Convoca Espreitador Dimensional para servir. Requer testes resistidos de POD para vincular." },
-    { name: "Invocar/Vincular Horror Caçador", mpCost: 6, sanCost: "1D6", castingTime: "1 hora", notes: "Conjura Horror Caçador para perseguir alvo específico. Persegue até matar ou ser dispensado." },
-    { name: "Invocar/Vincular Noitesguio", mpCost: 4, sanCost: "1D4", castingTime: "30 minutos", notes: "Convoca Noitesguio como espião ou mensageiro. Criaturas pequenas e furtivas do Mythos." },
-    { name: "Invocar/Vincular Vampiro de Fogo", mpCost: 7, sanCost: "1D6", castingTime: "1 hora", notes: "Conjura Vampiro de Fogo. Existe apenas em altas temperaturas; desaparece no frio." },
-    { name: "Invocar/Vincular Vampiro Estelar", mpCost: 6, sanCost: "1D4", castingTime: "1 hora", notes: "Invisível até sugar sangue. Vínculo falho = ataca o conjurador primeiro." },
-    { name: "Maldição da Casca Pútrida", mpCost: 5, sanCost: "10", castingTime: "1 rodada", notes: "Ilusão de apodrecimento físico no alvo visível a todos. −1D10 SAN por rodada. POD resistido." },
-    { name: "Maldição Pavorosa de Azathoth", mpCost: 4, sanCost: "1D6", castingTime: "1 rodada", notes: "Drena 3D6 POD permanente do alvo. Teste resistido POD. Alvo reduzido a POD 0 = morto." },
-    { name: "Mau Olhado", mpCost: 10, sanCost: "1D4", castingTime: "1 rodada", notes: "Sorte do alvo reduzida à metade (arredonda para baixo) até o amanhecer seguinte." },
-    { name: "Onda do Oblívio", mpCost: 30, sanCost: "1D8", castingTime: "1D6 horas", notes: "Gera onda oceânica devastadora. Conjurador deve estar na água. Dano em área massivo." },
-    { name: "Palavras de Poder", mpCost: 3, sanCost: "1D6", castingTime: "10 minutos", notes: "Grupo de ouvintes acredita em qualquer afirmação do conjurador por 1D3 dias. POD resistido." },
-    { name: "Pó de Ibn-Ghazi", mpCost: 1, sanCost: "0", castingTime: "1 rodada", notes: "Torna criaturas e objetos invisíveis visíveis por 10 batimentos cardíacos. 1 dose por PM." },
-    { name: "Pó de Suleiman", mpCost: 10, sanCost: "0", castingTime: "1 rodada", notes: "3 doses. Cada dose inflige 1D20 dano a seres de origem extraterrestre ou transdimensional." },
-    { name: "Proteger a Carne", mpCost: 0, sanCost: "1D4", castingTime: "5 rodadas", notes: "PM variável: cada PM concede 1D6 de armadura contra ataques físicos não-mágicos." },
-    { name: "Punho de Yog-Sothoth", mpCost: 0, sanCost: "1D6", castingTime: "1 rodada", notes: "PM variável: cada PM = 2D10 FOR de força telecinética. Empurra e derruba alvos a ≤30m." },
-    { name: "Rajada Mental", mpCost: 10, sanCost: "1D3", castingTime: "1 rodada", notes: "Inflige −5 SAN permanente ao alvo e causa insanidade temporária. Teste resistido POD." },
-    { name: "Repartir o Ka", mpCost: 10, sanCost: "2D10", castingTime: "1 semana por órgão", notes: "Remove órgão vital do próprio corpo (coração, olhos, etc.) e esconde. Torna-se invulnerável naquela área. Perde 5 POD por órgão." },
-    { name: "Ressequir Membro", mpCost: 8, sanCost: "1D6", castingTime: "1 rodada", notes: "Murcha braço ou perna do alvo permanentemente. −2D10 CON permanente. Teste resistido POD." },
-    { name: "Ressurreição", mpCost: 3, sanCost: "1D10", castingTime: "1 hora", notes: "Reduz cadáver a sais cristalinos, ou reverte o processo se os sais existirem. Corpo deve estar intacto." },
-    { name: "Símbolo Ancestral", mpCost: 0, sanCost: "0", castingTime: "1 hora", notes: "Custa 10 POD permanente (não PM). Barreira que impede passagem de servos dos Grandes Antigos." },
-    { name: "Símbolo Vermelho de Shudde M'ell", mpCost: 3, sanCost: "1D8", castingTime: "3 rodadas", notes: "Símbolo ativo causa 1D3 dano/rodada em 10m e 1 dano em 30m. PM por rodada mantido." },
-    { name: "Símbolo Vooriano", mpCost: 5, sanCost: "1D4", castingTime: "1 hora", notes: "Símbolo gravado causa 1D10 SAN a quem o vê. Guardião determina condições exatas." },
-    { name: "Sugestão Mental", mpCost: 5, sanCost: "1D3", castingTime: "1 rodada", notes: "Compele alvo a executar sugestão por INT rodadas. Cada 5 PM extras = 1D3 SAN a mais ao custo." },
-    { name: "Transferência Mental", mpCost: 10, sanCost: "1D10", castingTime: "1D6 horas", notes: "Troca corpos permanentemente com o alvo. Custa 5 POD permanente. Alvo morre se resistir." },
-    { name: "Troca de Mentes", mpCost: 0, sanCost: "1D3", castingTime: "1 hora", notes: "PM variável. Troca temporária de consciência com alvo que deve ter afeição pelo conjurador." },
-    { name: "Criar Portal", mpCost: 0, sanCost: "1/uso", castingTime: "1D6 horas", notes: "PM variável (mín. 10). Porta permanente entre dois locais. Pode ser de mão única ou dupla." },
-    { name: "Encontrar Portal", mpCost: 1, sanCost: "1D3", castingTime: "5 minutos", notes: "Revela portais ativos num raio de INT metros. Indica direção e distância de cada um." },
-    { name: "Vislumbrar Portal", mpCost: 3, sanCost: "1D3", castingTime: "1 rodada", notes: "Espia através de portal ativo como se estivesse do outro lado, sem passar fisicamente." },
-  ];
 
   function saveSpells(next: CthulhuSpell[]) {
     setSpellsRaw(next);
@@ -318,7 +243,7 @@ export function SheetClient({ character }: Props) {
     await saveSheet(`/api/cthulhu/characters/${character.id}`, updates).finally(() => setSaving(false));
   }, [character.id]);
 
-  // ── Vital changes (temp absorbs damage first, D&D-style) ──
+  // ── Vitais: o temporário absorve o dano antes do valor atual ──
   function changeVital(
     delta: number,
     cur: number, setCur: (n: number) => void, curKey: string,
@@ -349,7 +274,7 @@ export function SheetClient({ character }: Props) {
     patchSheet({ luck: next });
   }
 
-  // ── Portrait upload ──
+  // ── Retrato ──
   function onPickPhoto(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -370,14 +295,14 @@ export function SheetClient({ character }: Props) {
     reader.readAsDataURL(file);
   }
 
-  // ── Weapon management ──
+  // ── Armas ──
   function toggleSheetWeapon(id: string) {
     const next = weaponIds.includes(id) ? weaponIds.filter((w) => w !== id) : [...weaponIds, id];
     setWeaponIds(next);
     patchSheet({ weapons: next });
   }
 
-  // ── Development phase ──
+  // ── Melhoria de perícias ──
   function toggleMark(id: string) {
     const next = marked.includes(id) ? marked.filter((m) => m !== id) : [...marked, id];
     setMarked(next);
@@ -402,7 +327,9 @@ export function SheetClient({ character }: Props) {
     patchSheet({ skills: nextPoints, skillChecks: [] });
   }
 
-  // ── Save edits ──
+  const closeDev = useCallback(() => setDevOpen(false), []);
+
+  // ── Gravar edições ──
   async function saveEdits() {
     // Os valores atuais não passam dos novos máximos.
     const current = {
@@ -427,8 +354,8 @@ export function SheetClient({ character }: Props) {
     setSanCurrent(current.sanCurrent);
     setPmCurrent(current.pmCurrent);
     setWeaponPickerOpen(false);
-    // Fica no Editar e confirma, como os outros quatro: sair sozinho da aba
-    // deixava o usuário sem saber se gravou, e obrigava a voltar para conferir.
+    // Fica no Editar e confirma: sair sozinho da aba deixava o usuário sem
+    // saber se gravou, e obrigava a voltar para conferir.
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   }
@@ -440,481 +367,304 @@ export function SheetClient({ character }: Props) {
     setSkillPoints((p) => ({ ...p, [id]: Math.max(0, (total || 0) - base) }));
   }
 
-  const sanPct = Math.max(0, Math.min(100, (sanCurrent / sanMax) * 100));
-  const pvPct  = Math.max(0, Math.min(100, (pvCurrent  / pvMax)  * 100));
+  const sessionLimit = Math.floor(sanMax / 5);
+  const mythosTotal = allSkills.find((sk) => sk.id === "mythos")?.total ?? 0;
 
-  const sanColor = sanPct > 60 ? ACCENT : sanPct > 30 ? "#ffc857" : "#c03030";
-  const pvColor  = pvPct  > 60 ? ACCENT : pvPct  > 30 ? "#ffc857" : "#c03030";
-
-  // Blocos que a Ficha e o Jogar mostram iguais. São constantes e não
+  // Blocos que a Ficha, o Jogar e o Editar mostram iguais. São constantes e não
   // componentes: um componente declarado aqui remontaria a cada render e os
   // campos de texto perderiam o foco no meio da digitação.
 
-  const blocoFeiticos = (
-    <>
-          <div style={{ fontSize: "0.72rem", color: "var(--text-subtle)", marginBottom: 12, lineHeight: 1.5 }}>
-            Feitiços aprendidos durante o jogo (de tomos, cultistas, entidades). Cada conjuração consome PM e pode custar Sanidade.
-          </div>
-          {spells.length > 0 && (
-            <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 14 }}>
-              {spells.map((sp) => {
-                const mythosTotal = allSkills.find((sk) => sk.id === "mythos")?.total ?? 0;
-                return (
-                  <div key={sp.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 14px", background: "var(--surface-2)", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius)" }}>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: "0.86rem", fontWeight: 700, color: ACCENT_LIGHT }}>{sp.name}</div>
-                      <div style={{ fontSize: "0.68rem", color: "var(--text-muted)", marginTop: 2 }}>
-                        <span style={{ marginRight: 10 }}>PM: <b style={{ color: "var(--text)" }}>{sp.mpCost}</b></span>
-                        <span style={{ marginRight: 10 }}>SAN: <b style={{ color: "var(--danger)" }}>−{sp.sanCost}</b></span>
-                        <span>Tempo: <b style={{ color: "var(--text)" }}>{sp.castingTime}</b></span>
-                      </div>
-                      {sp.notes && <div style={{ fontSize: "0.72rem", color: "var(--text-subtle)", marginTop: 3 }}>{sp.notes}</div>}
-                    </div>
-                    <button
-                      onClick={() => { rollCheck(`Conjurar · ${sp.name} (Mythos ${mythosTotal}%)`, mythosTotal); }}
-                      style={{ ...pillBtn, color: ACCENT_LIGHT, borderColor: ACCENT_BORD, background: ACCENT_DIM }}
-                      title={`Rolar Mythos ${mythosTotal}% para conjurar`}
-                    >
-                      <Icon name="dice" size={16} className="sheet-ic" />Conjurar
-                    </button>
-                    <button
-                      onClick={() => removeSpell(sp.id)}
-                      style={{ ...pillBtn, color: "#e06c6c", borderColor: "rgba(220,60,60,0.3)", background: "rgba(220,60,60,0.08)", fontSize: "0.72rem" }}
-                    >
-                      ×
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-          {spells.length === 0 && !spellOpen && (
-            <p style={{ fontSize: "0.82rem", color: "var(--text-subtle)", marginBottom: 12 }}>
-              Nenhum feitiço aprendido ainda. Aprenda durante o jogo ao ler tomos ou contactar entidades.
-            </p>
-          )}
-          {spellOpen === "grimoire" && (
-            <div style={{ padding: "14px", background: "var(--surface-2)", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius)", display: "flex", flexDirection: "column", gap: 10 }}>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 4 }}>
-                <span style={{ fontSize: "0.78rem", fontWeight: 700, color: ACCENT_LIGHT, fontFamily: "var(--font-title), serif" }}>Grimório — Feitiços Canônicos</span>
-                <button onClick={() => setSpellOpen("closed")} style={{ ...pillBtn, fontSize: "0.72rem" }}>Fechar</button>
-              </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: 340, overflowY: "auto" }}>
-                {GRIMOIRE_CATALOG.map((entry) => {
-                  const already = spells.some((sp) => sp.name === entry.name);
-                  return (
-                    <div key={entry.name} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 12px", background: already ? ACCENT_DIM : "var(--surface)", border: `1px solid ${already ? ACCENT_BORD : "var(--border)"}`, borderRadius: "var(--radius)" }}>
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontSize: "0.82rem", fontWeight: 700, color: already ? ACCENT_LIGHT : "var(--text)" }}>{entry.name}</div>
-                        <div style={{ fontSize: "0.65rem", color: "var(--text-muted)", marginTop: 1 }}>
-                          PM: <b>{entry.mpCost}</b> · SAN: <b style={{ color: "var(--danger)" }}>−{entry.sanCost}</b> · {entry.castingTime}
-                        </div>
-                        {entry.notes && <div style={{ fontSize: "0.65rem", color: "var(--text-subtle)", marginTop: 1, lineHeight: 1.4 }}>{entry.notes}</div>}
-                      </div>
-                      <button
-                        onClick={() => learnFromGrimoire(entry)}
-                        disabled={already}
-                        style={{ ...pillBtn, fontSize: "0.72rem", opacity: already ? 0.5 : 1, cursor: already ? "default" : "pointer", color: already ? "var(--text-muted)" : ACCENT_LIGHT, borderColor: already ? "var(--border)" : ACCENT_BORD, background: already ? "transparent" : ACCENT_DIM }}
-                      >
-                        {already ? "Aprendido" : "+ Aprender"}
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-          {spellOpen === "manual" && (
-            <div style={{ padding: "14px", background: "var(--surface-2)", border: `1px solid ${ACCENT_BORD}`, borderRadius: "var(--radius)", display: "flex", flexDirection: "column", gap: 12 }}>
-              <div className="cth-spell-form-grid" style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr", gap: 10 }}>
-                <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: "0.7rem", color: "var(--text-muted)" }}>
-                  Nome do Feitiço
-                  <input value={spellForm.name} onChange={(e) => setSpellForm((f) => ({ ...f, name: e.target.value }))} placeholder="Ex: Chamar Cthulhu" style={{ ...editInput }} />
-                </label>
-                <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: "0.7rem", color: "var(--text-muted)" }}>
-                  Custo PM
-                  <input type="number" min={0} value={spellForm.mpCost} onChange={(e) => setSpellForm((f) => ({ ...f, mpCost: Math.max(0, Number(e.target.value)) }))} style={{ ...editInput }} />
-                </label>
-                <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: "0.7rem", color: "var(--text-muted)" }}>
-                  Perda SAN
-                  <input value={spellForm.sanCost} onChange={(e) => setSpellForm((f) => ({ ...f, sanCost: e.target.value }))} placeholder="Ex: 1d6" style={{ ...editInput }} />
-                </label>
-                <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: "0.7rem", color: "var(--text-muted)" }}>
-                  Tempo
-                  <input value={spellForm.castingTime} onChange={(e) => setSpellForm((f) => ({ ...f, castingTime: e.target.value }))} placeholder="Ex: 1 rodada" style={{ ...editInput }} />
-                </label>
-              </div>
-              <label style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: "0.7rem", color: "var(--text-muted)" }}>
-                Notas / Efeito
-                <textarea value={spellForm.notes} onChange={(e) => setSpellForm((f) => ({ ...f, notes: e.target.value }))} placeholder="Descrição do efeito, requisitos especiais..." rows={2} style={{ ...editInput, resize: "vertical", lineHeight: 1.5 }} />
-              </label>
-              <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-                <button onClick={() => setSpellOpen("closed")} style={{ ...pillBtn }}>Cancelar</button>
-                <button onClick={addSpell} style={{ ...pillBtn, background: ACCENT, color: "var(--on-accent)", border: "none" }}>Adicionar Feitiço</button>
-              </div>
-            </div>
-          )}
-          {spellOpen === "closed" && (
-            <div style={{ display: "flex", gap: 8 }}>
-              <button onClick={() => setSpellOpen("grimoire")} style={{ ...pillBtn, padding: "7px 16px", color: ACCENT_LIGHT, borderColor: ACCENT_BORD, background: ACCENT_DIM }}><Icon name="book" size={16} className="sheet-ic" />Do Grimório</button>
-              <button onClick={() => setSpellOpen("manual")} style={{ ...pillBtn, padding: "7px 16px" }}>+ Personalizado</button>
-            </div>
-          )}
-    </>
+  const blocoCaracteristicas = (
+    <div className="cs-orbs">
+      {ATTR_KEYS.map((k) => {
+        const v = attrs[k];
+        return (
+          <Orb
+            key={k}
+            label={ATTR_ABBR[k]}
+            value={v}
+            mod={`½ ${half(v)} · ⅕ ${fifth(v)}`}
+            title={`Rolar ${ATTR_LABELS[k]} (${v}%)`}
+            onClick={() => rollCheck(`${ATTR_LABELS[k]} (${v}%)`, v)}
+          />
+        );
+      })}
+    </div>
   );
 
-  const blocoInsanidade = (
-    <>
-          {(() => {
-            const threshold = Math.floor(sanMax / 5);
-            const statusColor = insanity.status === "normal" ? ACCENT : insanity.status === "temp_insane" ? "#fbbf24" : "#f87171";
-            const statusLabel = insanity.status === "normal" ? "Normal" : insanity.status === "temp_insane" ? "Temporariamente Insano" : "Indefinidamente Insano";
-            return (
-              <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-                {/* Status + session loss */}
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 14, alignItems: "center", justifyContent: "space-between" }}>
-                  <span style={{ fontSize: "0.72rem", fontWeight: 700, color: statusColor, background: `${statusColor}22`, border: `1px solid ${statusColor}44`, borderRadius: "var(--radius-xs)", padding: "4px 12px" }}>
-                    {statusLabel}
-                  </span>
-                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <span style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>Perda sessão:</span>
-                    <span style={{ fontSize: "0.9rem", fontWeight: 700, color: insanity.sessionLoss >= threshold ? "#f87171" : "var(--text)" }}>{insanity.sessionLoss}</span>
-                    <span style={{ fontSize: "0.68rem", color: "var(--text-subtle)" }}>/ {threshold} (SAN/5)</span>
-                    {insanity.sessionLoss >= threshold && <span style={{ fontSize: "0.68rem", color: "var(--danger)" }}>— LIMITE</span>}
-                  </div>
-                  <button onClick={() => setInsanity({ sessionLoss: 0, status: "normal" })} title="Resetar para nova sessão" style={{ ...pillBtn, fontSize: "0.7rem" }}><Icon name="reset" size={16} className="sheet-ic" />Nova Sessão</button>
-                </div>
-                {/* Manual loss input */}
-                <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                  <span style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>Lançar perda manual:</span>
-                  {[1, 2, 3, 5, 8].map((n) => (
-                    <button key={n} onClick={() => sanLost(n)} style={{ ...pillBtn, fontSize: "0.72rem", padding: "3px 10px" }}>−{n} SAN</button>
-                  ))}
-                </div>
-                {/* Status override */}
-                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                  {(["normal", "temp_insane", "indef_insane"] as const).map((s) => {
-                    const c = s === "normal" ? ACCENT : s === "temp_insane" ? "#fbbf24" : "#f87171";
-                    const l = s === "normal" ? "Normal" : s === "temp_insane" ? "Temp. Insano" : "Indef. Insano";
-                    return (
-                      <button key={s} onClick={() => setInsanity({ status: s })} style={{ padding: "5px 12px", borderRadius: "var(--radius)", border: `1px solid ${insanity.status === s ? c : "var(--border)"}`, background: insanity.status === s ? `${c}22` : "transparent", color: insanity.status === s ? c : "var(--text-muted)", cursor: "pointer", fontSize: "0.76rem", fontWeight: 700 }}>
-                        {l}
-                      </button>
-                    );
-                  })}
-                </div>
-                {/* Phobias */}
-                <div>
-                  <div style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 8 }}>Fobias</div>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 8 }}>
-                    {insanity.phobias.map((p) => (
-                      <span key={p} style={{ display: "flex", alignItems: "center", gap: 4, padding: "3px 10px", background: "rgba(248,113,113,0.1)", border: "1px solid rgba(248,113,113,0.28)", borderRadius: "var(--radius-xs)", fontSize: "0.75rem", color: "#fca5a5" }}>
-                        {p}
-                        <button onClick={() => removeTag("phobias", p)} style={{ background: "transparent", border: "none", color: "var(--danger)", cursor: "pointer", fontSize: "0.8rem", padding: 0 }}>×</button>
-                      </span>
-                    ))}
-                  </div>
-                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                    <select value="" onChange={(e) => addTag("phobias", e.target.value)} style={{ flex: "1 1 140px", minWidth: 0, padding: "7px 10px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text-muted)", fontSize: "0.82rem" }}>
-                      <option value="">Escolher fobia...</option>
-                      {PHOBIAS_LIST.filter((p) => !insanity.phobias.includes(p)).map((p) => <option key={p} value={p}>{p}</option>)}
-                    </select>
-                    <input value={phobiaInput} onChange={(e) => setPhobiaInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { addTag("phobias", phobiaInput); setPhobiaInput(""); } }} placeholder="Fobia personalizada..." style={{ padding: "7px 10px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.82rem", flex: "1 1 140px", minWidth: 0 }} />
-                    <button onClick={() => { addTag("phobias", phobiaInput); setPhobiaInput(""); }} style={{ ...pillBtn }}>+</button>
-                  </div>
-                </div>
-                {/* Manias */}
-                <div>
-                  <div style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 8 }}>Manias</div>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 8 }}>
-                    {insanity.manias.map((m) => (
-                      <span key={m} style={{ display: "flex", alignItems: "center", gap: 4, padding: "3px 10px", background: "rgba(251,191,36,0.1)", border: "1px solid rgba(251,191,36,0.28)", borderRadius: "var(--radius-xs)", fontSize: "0.75rem", color: "#fde68a" }}>
-                        {m}
-                        <button onClick={() => removeTag("manias", m)} style={{ background: "transparent", border: "none", color: "#fbbf24", cursor: "pointer", fontSize: "0.8rem", padding: 0 }}>×</button>
-                      </span>
-                    ))}
-                  </div>
-                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                    <select value="" onChange={(e) => addTag("manias", e.target.value)} style={{ flex: "1 1 140px", minWidth: 0, padding: "7px 10px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text-muted)", fontSize: "0.82rem" }}>
-                      <option value="">Escolher mania...</option>
-                      {MANIAS_LIST.filter((m) => !insanity.manias.includes(m)).map((m) => <option key={m} value={m}>{m}</option>)}
-                    </select>
-                    <input value={maniaInput} onChange={(e) => setManiaInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { addTag("manias", maniaInput); setManiaInput(""); } }} placeholder="Mania personalizada..." style={{ padding: "7px 10px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.82rem", flex: "1 1 140px", minWidth: 0 }} />
-                    <button onClick={() => { addTag("manias", maniaInput); setManiaInput(""); }} style={{ ...pillBtn }}>+</button>
-                  </div>
-                </div>
-                {/* Notes */}
-                <div>
-                  <div style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 6 }}>Notas de Insanidade</div>
-                  <textarea value={insanity.notes} onChange={(e) => setInsanity({ notes: e.target.value })} placeholder="Episódios, alucinações, traumas..." style={{ width: "100%", padding: "10px 12px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)", color: "var(--text)", fontSize: "0.84rem", lineHeight: 1.6, resize: "vertical", minHeight: 70, boxSizing: "border-box", fontFamily: "inherit" }} />
-                </div>
-              </div>
-            );
-          })()}
-    </>
-  );
+  const renderSkill = (sk: (typeof allSkills)[number]) => {
+    const isMarked = marked.includes(sk.id);
+    return (
+      <li key={sk.id} className="cs-skill" data-trained={sk.added > 0 || undefined} data-marked={isMarked || undefined}>
+        <button
+          type="button"
+          className="cs-mark"
+          aria-pressed={isMarked}
+          aria-label={`Marcar ${sk.name} como usada com sucesso`}
+          title={isMarked ? "Desmarcar" : "Usada com sucesso nesta sessão"}
+          onClick={() => toggleMark(sk.id)}
+        >
+          <Check aria-hidden />
+        </button>
+        <button type="button" className="cs-skill__roll" title={`Rolar ${sk.name}`} onClick={() => rollCheck(`${sk.name} (${sk.total}%)`, sk.total)}>
+          <span className="cs-skill__name">{sk.name}</span>
+          <span className="cs-skill__pct">{sk.total}%</span>
+          <span className="cs-skill__frac"><span>½ {half(sk.total)}</span><span>⅕ {fifth(sk.total)}</span></span>
+          <Meter value={Math.min(sk.total, 100)} max={100} />
+        </button>
+      </li>
+    );
+  };
 
-  const blocoEquipamento = (
+  const blocoPericias = editMode ? (
     <>
-            {editMode ? (
-              <textarea
-                value={equipmentText}
-                onChange={(e) => setEquipmentText(e.target.value)}
-                rows={5}
-                placeholder={"Lanterna elétrica\nKit de primeiros socorros\nCâmera fotográfica\n..."}
-                style={{ ...editInput, width: "100%", resize: "vertical", lineHeight: 1.6, boxSizing: "border-box" }}
-              />
-            ) : (
-              <pre style={{ fontSize: "0.84rem", color: "var(--text-muted)", lineHeight: 1.7, margin: 0, fontFamily: "inherit", whiteSpace: "pre-wrap" }}>
-                {equipmentText.trim()}
-              </pre>
-            )}
+      <p className="k-small cs-hint">Informe o valor total de cada perícia; o sistema calcula quanto veio de pontos acima da base.</p>
+      <ul className="cs-skills">
+        {allSkills.map((sk) => (
+          <li key={sk.id} className="cs-skill cs-skill__edit">
+            <label htmlFor={`sk-${sk.id}`}>
+              <span className="cs-skill__name" style={{ display: "block" }}>{sk.name}</span>
+              <span className="k-small">base {sk.base}%</span>
+            </label>
+            <Input
+              id={`sk-${sk.id}`} numeric type="number" min={0} max={99} value={sk.total}
+              onChange={(e) => setSkillTotal(sk.id, sk.base, parseInt(e.target.value))}
+            />
+          </li>
+        ))}
+      </ul>
+    </>
+  ) : (
+    <>
+      <p className="k-small cs-hint">
+        Toque numa perícia para testar. O quadrinho à esquerda marca as que deram certo na sessão
+        {marked.length > 0 && <b style={{ color: "var(--accent-light)" }}> ({marked.length} {marked.length > 1 ? "marcadas" : "marcada"})</b>}
+        ; elas entram na melhoria de perícias.
+      </p>
+      {allSkills.some((sk) => sk.added > 0) && (
+        <div className="cs-group">
+          <span className="k-eyebrow">Treinadas</span>
+          <ul className="cs-skills">{allSkills.filter((sk) => sk.added > 0).map(renderSkill)}</ul>
+        </div>
+      )}
+      <div className="cs-group">
+        <span className="k-eyebrow">Valor base</span>
+        <ul className="cs-skills">{allSkills.filter((sk) => sk.added === 0).map(renderSkill)}</ul>
+      </div>
     </>
   );
 
   const blocoArmas = (
-    <>
-            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              {equipped.map((w) => {
-                const skillTot = getSkillBase(SKILLS.find((sk) => sk.id === w.skillId)!, attrs.edu, attrs.des) + (skillPoints[w.skillId] ?? 0);
+    <div className="k-stack">
+      {equipped.length === 0 && <p className="k-text">Nenhuma arma na ficha.</p>}
+      <ul className="cs-rows">
+        {equipped.map((w) => {
+          const skillTot = getSkillBase(SKILLS.find((sk) => sk.id === w.skillId)!, attrs.edu, attrs.des) + (skillPoints[w.skillId] ?? 0);
+          return (
+            <li key={w.id} className="cs-row">
+              <div className="cs-row__body">
+                <div className="cs-row__title">{w.name}</div>
+                <div className="cs-row__meta">
+                  {w.skillName} <b>{skillTot}%</b> · dano {w.damage}{w.addDB ? "+DX" : ""}{w.halfDB ? "+½DX" : ""} · {w.range}
+                </div>
+              </div>
+              <div className="cs-row__acts">
+                {editMode ? (
+                  <Button size="sm" variant="danger" icon={<Trash2 />} onClick={() => toggleSheetWeapon(w.id)}>Tirar da ficha</Button>
+                ) : (
+                  <>
+                    <Button size="sm" icon={<Crosshair />} onClick={() => rollCheck(`Ataque · ${w.name} (${skillTot}%)`, skillTot)}>Atacar</Button>
+                    <Button size="sm" variant="primary" icon={<Dices />} onClick={() => rollDamage(w)}>Dano</Button>
+                  </>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      {editMode && (
+        <>
+          <div>
+            <Button size="sm" variant="secondary" icon={weaponPickerOpen ? <X /> : <Plus />} onClick={() => setWeaponPickerOpen((o) => !o)} aria-expanded={weaponPickerOpen}>
+              {weaponPickerOpen ? "Fechar a lista" : "Incluir arma"}
+            </Button>
+          </div>
+          {weaponPickerOpen && (
+            <div className="k-stack">
+              {(["corpo", "arremesso", "pistola", "rifle", "espingarda"] as const).map((cat) => {
+                const list = WEAPONS.filter((w) => w.category === cat && !weaponIds.includes(w.id));
+                if (!list.length) return null;
+                const catLabel: Record<string, string> = { corpo: "Corpo a corpo", arremesso: "Arremesso", pistola: "Pistolas", rifle: "Rifles", espingarda: "Espingardas" };
                 return (
-                  <div key={w.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)" }}>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: "0.84rem", fontWeight: 600, color: "var(--text)" }}>{w.name}</div>
-                      <div style={{ fontSize: "0.68rem", color: "var(--text-subtle)" }}>
-                        {w.skillName} {skillTot}% · dano {w.damage}{w.addDB ? "+DX" : ""}{w.halfDB ? "+½DX" : ""} · {w.range}
-                      </div>
+                  <div key={cat} className="k-stack" style={{ "--k-gap": "var(--sp-2)" } as React.CSSProperties}>
+                    <span className="k-eyebrow">{catLabel[cat]}</span>
+                    <div className="cs-weapons-pick">
+                      {list.map((w) => (
+                        <button key={w.id} type="button" className="k-pick" onClick={() => toggleSheetWeapon(w.id)}>
+                          <span className="cs-row__title">{w.name}</span>
+                          <span className="cs-row__meta">{w.damage}{w.addDB ? "+DX" : ""}{w.halfDB ? "+½DX" : ""} · {w.range}</span>
+                        </button>
+                      ))}
                     </div>
-                    {editMode ? (
-                      <button onClick={() => toggleSheetWeapon(w.id)} style={{ ...pillBtn, color: "#e06c6c", borderColor: "rgba(220,60,60,0.3)", background: "rgba(220,60,60,0.08)" }}>
-                        × Remover
-                      </button>
-                    ) : (
-                      <>
-                        <button onClick={() => rollCheck(`Ataque · ${w.name} (${skillTot}%)`, skillTot)} style={pillBtn}>
-                          <Icon name="target" size={16} className="sheet-ic" />Atacar
-                        </button>
-                        <button onClick={() => rollDamage(w)} style={{ ...pillBtn, color: "#e0b94e", borderColor: "rgba(224,185,78,0.4)" }}>
-                          <Icon name="dice" size={16} className="sheet-ic" />Dano
-                        </button>
-                      </>
-                    )}
                   </div>
                 );
               })}
-              {editMode && (
-                <div style={{ marginTop: 8 }}>
-                  <button
-                    onClick={() => setWeaponPickerOpen((o) => !o)}
-                    style={{ ...pillBtn, color: ACCENT_LIGHT, borderColor: ACCENT_BORD, background: ACCENT_DIM, padding: "7px 16px" }}
-                  >
-                    {weaponPickerOpen ? "Fechar lista" : "+ Adicionar arma"}
-                  </button>
-                  {weaponPickerOpen && (
-                    <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 14 }}>
-                      {(["corpo", "arremesso", "pistola", "rifle", "espingarda"] as const).map((cat) => {
-                        const list = WEAPONS.filter((w) => w.category === cat && !weaponIds.includes(w.id));
-                        if (!list.length) return null;
-                        const catLabel: Record<string, string> = { corpo: "Corpo a Corpo", arremesso: "Arremesso", pistola: "Pistolas", rifle: "Rifles", espingarda: "Espingardas" };
-                        return (
-                          <div key={cat}>
-                            <div style={{ fontSize: "0.68rem", fontWeight: 700, color: ACCENT, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 5 }}>{catLabel[cat]}</div>
-                            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 5 }}>
-                              {list.map((w) => (
-                                <button
-                                  key={w.id}
-                                  onClick={() => toggleSheetWeapon(w.id)}
-                                  style={{ textAlign: "left", padding: "7px 10px", background: "var(--glass)", backdropFilter: "blur(var(--glass-blur))", border: "1px solid rgba(255,255,255,0.07)", borderRadius: "var(--radius)", cursor: "pointer" }}
-                                >
-                                  <div style={{ fontSize: "0.8rem", fontWeight: 500, color: "var(--text)" }}>{w.name}</div>
-                                  <div style={{ fontSize: "0.66rem", color: "var(--text-subtle)", marginTop: 1 }}>
-                                    {w.damage}{w.addDB ? "+DX" : ""}{w.halfDB ? "+½DX" : ""} · {w.range}
-                                  </div>
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              )}
             </div>
-    </>
+          )}
+        </>
+      )}
+    </div>
   );
 
-  const blocoPericias = (
-    <>
-          <div style={{ fontSize: "0.72rem", color: "var(--text-subtle)", marginBottom: 10, lineHeight: 1.5 }}>
-            {editMode
-              ? "Modo edição: ajuste o valor total de cada perícia."
-              : <>Clique para rolar. Marque <b style={{ color: ACCENT_LIGHT }}>◼</b> a perícia ao ter sucesso — na Fase de Desenvolvimento elas podem subir 1D10. {marked.length > 0 && <span style={{ color: ACCENT_LIGHT }}>({marked.length} marcada{marked.length > 1 ? "s" : ""})</span>}</>}
-          </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(250px, 100%), 1fr))", gap: 4 }}>
-            {allSkills.map((sk) => {
-              const isMarked = marked.includes(sk.id);
-              if (editMode) {
-                return (
-                  <div key={sk.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 10px" }}>
-                    <span style={{ flex: 1, fontSize: "0.78rem", color: "var(--text-muted)" }}>{sk.name}</span>
-                    <input
-                      type="number" min={0} max={99} value={sk.total}
-                      onChange={(e) => setSkillTotal(sk.id, sk.base, parseInt(e.target.value))}
-                      style={{ ...editInput, width: 64, textAlign: "center" }}
-                    />
-                    <span style={{ fontSize: "0.8125rem", color: "var(--text-subtle)" }}>base {sk.base}</span>
-                  </div>
-                );
-              }
+  const blocoFeiticos = (
+    <div className="k-stack">
+      <p className="k-small">
+        Feitiços aprendidos em tomos, com cultistas ou com entidades. Cada conjuração gasta PM e pode custar Sanidade.
+      </p>
+      {spells.length === 0 && spellOpen === "closed" && (
+        <p className="k-text">Nenhum feitiço aprendido ainda.</p>
+      )}
+      {spells.length > 0 && (
+        <ul className="cs-rows">
+          {spells.map((sp) => (
+            <li key={sp.id} className="cs-row">
+              <div className="cs-row__body">
+                <div className="cs-row__title">{sp.name}</div>
+                <div className="cs-row__meta">PM <b>{sp.mpCost}</b> · SAN <b style={{ color: "var(--danger)" }}>−{sp.sanCost}</b> · {sp.castingTime}</div>
+                {sp.notes && <div className="cs-row__desc">{sp.notes}</div>}
+              </div>
+              <div className="cs-row__acts">
+                <Button size="sm" variant="primary" icon={<Dices />} title={`Rolar Mythos ${mythosTotal}% para conjurar`} onClick={() => rollCheck(`Conjurar · ${sp.name} (Mythos ${mythosTotal}%)`, mythosTotal)}>Conjurar</Button>
+                <IconButton size="sm" label={`Esquecer ${sp.name}`} onClick={() => removeSpell(sp.id)}><X /></IconButton>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {spellOpen === "grimoire" && (
+        <Panel as="div" pad="tight" title="Grimório" actions={<Button size="sm" variant="ghost" onClick={() => setSpellOpen("closed")}>Fechar</Button>}>
+          <div className="cs-scroll">
+            {GRIMOIRE_CATALOG.map((entry) => {
+              const already = spells.some((sp) => sp.name === entry.name);
               return (
-                <div
-                  key={sk.id}
-                  style={{
-                    display: "flex", alignItems: "center", gap: 6, padding: "6px 8px",
-                    background: sk.added > 0 ? ACCENT_DIM : "transparent",
-                    border: `1px solid ${isMarked ? ACCENT_BORD : sk.added > 0 ? "rgba(143,209,79,0.15)" : "transparent"}`,
-                    borderRadius: "var(--radius-xs)",
-                  }}
-                >
-                  <button
-                    onClick={() => toggleMark(sk.id)}
-                    title={isMarked ? "Desmarcar" : "Marcar como usada com sucesso"}
-                    style={{ background: "none", border: "none", cursor: "pointer", fontSize: "0.78rem", color: isMarked ? ACCENT_LIGHT : "var(--text-subtle)", padding: "0 2px" }}
-                  >
-                    {isMarked ? "◼" : "◻"}
-                  </button>
-                  <button
-                    onClick={() => rollCheck(`${sk.name} (${sk.total}%)`, sk.total)}
-                    title={`Rolar teste de ${sk.name}`}
-                    className="cth-skill-roll-row"
-                    style={{ flex: 1, minWidth: 0, textAlign: "left", cursor: "pointer", background: "none", border: "none", display: "flex", alignItems: "center", gap: 8, padding: "2px 0" }}
-                  >
-                    <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: "0.85rem", color: sk.added > 0 ? "var(--text)" : "var(--text-muted)" }}>{sk.name}</span>
-                    <span style={{ fontSize: "0.9rem", fontWeight: 700, color: sk.added > 0 ? ACCENT_LIGHT : "var(--text-subtle)" }}>{sk.total}%</span>
-                    <span style={{ fontSize: "0.8125rem", color: "var(--text-muted)", minWidth: 36, textAlign: "right" }}>½ {half(sk.total)}</span>
-                    <span aria-hidden style={{ color: "var(--text-subtle)", lineHeight: 0 }}><Icon name="dice" size={16} /></span>
-                  </button>
+                <div key={entry.name} className="cs-row" data-on={already || undefined}>
+                  <div className="cs-row__body">
+                    <div className="cs-row__title">{entry.name}</div>
+                    <div className="cs-row__meta">PM <b>{entry.mpCost}</b> · SAN <b style={{ color: "var(--danger)" }}>−{entry.sanCost}</b> · {entry.castingTime}</div>
+                    {entry.notes && <div className="cs-row__desc">{entry.notes}</div>}
+                  </div>
+                  <Button size="sm" variant={already ? "ghost" : "secondary"} disabled={already} icon={already ? <Check /> : <Plus />} onClick={() => learnFromGrimoire(entry)}>
+                    {already ? "Já sabe" : "Aprender"}
+                  </Button>
                 </div>
               );
             })}
           </div>
-    </>
+        </Panel>
+      )}
+
+      {spellOpen === "manual" && (
+        <Panel as="div" pad="tight" title="Feitiço próprio">
+          <div className="cs-formgrid">
+            <Field label="Nome" htmlFor="sp-name" className="cs-wide">
+              <Input id="sp-name" value={spellForm.name} onChange={(e) => setSpellForm((f) => ({ ...f, name: e.target.value }))} placeholder="Ex.: Chamar o que dorme" />
+            </Field>
+            <Field label="Custo em PM" htmlFor="sp-mp">
+              <Input id="sp-mp" type="number" min={0} value={spellForm.mpCost} onChange={(e) => setSpellForm((f) => ({ ...f, mpCost: Math.max(0, Number(e.target.value)) }))} />
+            </Field>
+            <Field label="Perda de SAN" htmlFor="sp-san">
+              <Input id="sp-san" value={spellForm.sanCost} onChange={(e) => setSpellForm((f) => ({ ...f, sanCost: e.target.value }))} placeholder="Ex.: 1d6" />
+            </Field>
+            <Field label="Tempo" htmlFor="sp-time">
+              <Input id="sp-time" value={spellForm.castingTime} onChange={(e) => setSpellForm((f) => ({ ...f, castingTime: e.target.value }))} placeholder="Ex.: 1 rodada" />
+            </Field>
+            <Field label="Efeito e requisitos" htmlFor="sp-notes" className="cs-wide">
+              <Textarea id="sp-notes" rows={2} value={spellForm.notes} onChange={(e) => setSpellForm((f) => ({ ...f, notes: e.target.value }))} placeholder="O que faz, o que exige…" />
+            </Field>
+          </div>
+          <div className="k-row k-row--end" style={{ marginTop: "var(--sp-3)" }}>
+            <Button variant="ghost" onClick={() => setSpellOpen("closed")}>Cancelar</Button>
+            <Button variant="primary" onClick={addSpell} disabled={!spellForm.name.trim()}>Guardar feitiço</Button>
+          </div>
+        </Panel>
+      )}
+
+      {spellOpen === "closed" && (
+        <div className="k-row">
+          <Button size="sm" variant="secondary" icon={<BookOpen />} onClick={() => setSpellOpen("grimoire")}>Abrir o grimório</Button>
+          <Button size="sm" variant="ghost" icon={<Plus />} onClick={() => setSpellOpen("manual")}>Feitiço próprio</Button>
+        </div>
+      )}
+    </div>
   );
 
-  const blocoAtributos = (
-    <>
-            {ATTR_KEYS.map((k) => {
-              const v = attrs[k];
-              if (editMode) {
-                return (
-                  <div key={k} style={{ display: "flex", alignItems: "center", gap: 10, padding: "6px 6px", borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
-                    <span style={{ width: 40, fontSize: "0.74rem", fontWeight: 700, color: ACCENT_LIGHT }}>{ATTR_ABBR[k]}</span>
-                    <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: "0.8rem", color: "var(--text-muted)" }}>{ATTR_LABELS[k]}</span>
-                    <input type="number" min={0} max={99} value={v} onChange={(e) => setAttr(k, parseInt(e.target.value))} style={{ ...editInput, width: 70, textAlign: "center" }} />
-                  </div>
-                );
-              }
-              return (
-                <button
-                  key={k}
-                  className="cth-attr-roll-row"
-                  onClick={() => rollCheck(`${ATTR_LABELS[k]} (${v}%)`, v)}
-                  title={`Rolar teste de ${ATTR_LABELS[k]}`}
-                  style={{
-                    width: "100%", textAlign: "left", cursor: "pointer", background: "transparent",
-                    display: "flex", alignItems: "center", gap: 10, padding: "8px 6px",
-                    borderBottom: "1px solid rgba(255,255,255,0.05)", borderTop: "none", borderLeft: "none", borderRight: "none",
-                    borderRadius: 4,
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.background = ACCENT_DIM)}
-                  onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
-                >
-                  <span style={{ width: 40, fontSize: "0.8125rem", fontWeight: 700, color: ACCENT_LIGHT }}>{ATTR_ABBR[k]}</span>
-                  <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: "0.85rem", color: "var(--text-muted)" }}>{ATTR_LABELS[k]}</span>
-                  <span style={{ fontSize: "1.1rem", fontWeight: 800, fontFamily: "var(--font-title), serif", color: "var(--text)", minWidth: 32, textAlign: "right" }}>{v}</span>
-                  <span style={{ fontSize: "0.8125rem", color: "var(--text-muted)", minWidth: 36, textAlign: "right" }}>½ {half(v)}</span>
-                  <span style={{ fontSize: "0.8125rem", color: "var(--text-muted)", minWidth: 36, textAlign: "right" }}>⅕ {fifth(v)}</span>
-                  <span aria-hidden style={{ color: "var(--text-subtle)", flexShrink: 0, lineHeight: 0 }}><Icon name="dice" size={16} /></span>
-                </button>
-              );
-            })}
-    </>
+  const blocoMente = (
+    <div className="k-stack">
+      <div className="k-row k-row--between">
+        <Badge tone={insanity.status === "normal" ? "good" : insanity.status === "temp_insane" ? "gold" : "bad"} icon={<Brain />}>{STATUS_LABEL[insanity.status]}</Badge>
+        <span className="k-text">
+          Perdido na sessão: <b className="k-num" style={{ color: insanity.sessionLoss >= sessionLimit ? "var(--danger)" : "var(--text)" }}>{insanity.sessionLoss}</b> / {sessionLimit}
+          {insanity.sessionLoss >= sessionLimit && " (limite atingido)"}
+        </span>
+        <Button size="sm" variant="ghost" icon={<RotateCcw />} title="Zera a perda e volta ao estado lúcido" onClick={() => setInsanity({ sessionLoss: 0, status: "normal" })}>Nova sessão</Button>
+      </div>
+
+      <div className="k-field">
+        <span className="k-field__label">Registrar perda de Sanidade</span>
+        <div className="k-row">
+          {[1, 2, 3, 5, 8].map((n) => <Button key={n} size="sm" onClick={() => sanLost(n)}>−{n} SAN</Button>)}
+        </div>
+      </div>
+
+      <div className="k-field">
+        <span className="k-field__label">Estado mental</span>
+        <Segmented
+          label="Estado mental"
+          value={insanity.status}
+          onChange={(v) => setInsanity({ status: v })}
+          options={[{ id: "normal", label: "Lúcido" }, { id: "temp_insane", label: "Temporário" }, { id: "indef_insane", label: "Indefinido" }]}
+        />
+      </div>
+
+      <TagBox kind="fobia" title="Fobias" items={insanity.phobias} suggestions={PHOBIAS_LIST} onAdd={(v) => addTag("phobias", v)} onRemove={(v) => removeTag("phobias", v)} />
+      <TagBox kind="mania" title="Manias" items={insanity.manias} suggestions={MANIAS_LIST} onAdd={(v) => addTag("manias", v)} onRemove={(v) => removeTag("manias", v)} />
+
+      <Field label="Diário de insanidade" htmlFor="ins-notes">
+        <Textarea id="ins-notes" value={insanity.notes} onChange={(e) => setInsanity({ notes: e.target.value })} placeholder="Surtos, alucinações, traumas…" />
+      </Field>
+    </div>
   );
 
   const blocoEstados = (
-    <>
-                <p style={{ fontSize: "0.72rem", color: "var(--text-subtle)", margin: "16px 0 8px", lineHeight: 1.5 }}>
-                  <b style={{ color: ACCENT_LIGHT }}>Estados.</b> Clique para aplicar ou remover.
-                </p>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
-                  {CTHULHU_STATES.map((st) => {
-                    const ativo = states.includes(st.id);
-                    return (
-                      <button
-                        key={st.id}
-                        onClick={() => toggleState(st.id)}
-                        aria-pressed={ativo}
-                        title={st.desc}
-                        style={{
-                          padding: "4px 10px", borderRadius: "var(--radius-xs)", cursor: "pointer", fontFamily: "inherit",
-                          fontSize: "0.72rem", fontWeight: ativo ? 700 : 400,
-                          background: ativo ? "rgba(192,48,48,0.16)" : "var(--surface-2)",
-                          border: `1px solid ${ativo ? "#c03030" : "var(--border)"}`,
-                          color: ativo ? "#e07070" : "var(--text-muted)",
-                        }}
-                      >
-                        {st.name}
-                      </button>
-                    );
-                  })}
-                </div>
-                {states.length > 0 && (
-                  <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 10 }}>
-                    {states.map((id) => {
-                      const st = CTHULHU_STATE_BY_ID[id];
-                      if (!st) return null;
-                      return (
-                        <p key={id} style={{ fontSize: "0.7rem", color: "var(--text-muted)", lineHeight: 1.45 }}>
-                          <b style={{ color: "#e07070" }}>{st.name}:</b> {st.desc}
-                        </p>
-                      );
-                    })}
-                  </div>
-                )}
-    </>
+    <div className="k-stack">
+      <p className="k-small">Toque para aplicar ou tirar um estado.</p>
+      <div className="k-row" style={{ "--k-gap": "6px" } as React.CSSProperties}>
+        {CTHULHU_STATES.map((st) => (
+          <Chip key={st.id} on={states.includes(st.id)} title={st.desc} onClick={() => toggleState(st.id)}>{st.name}</Chip>
+        ))}
+      </div>
+      {states.map((id) => {
+        const st = CTHULHU_STATE_BY_ID[id];
+        if (!st) return null;
+        return <p key={id} className="k-small"><b style={{ color: "var(--text)" }}>{st.name}:</b> {st.desc}</p>;
+      })}
+    </div>
   );
 
   const blocoDadosExtras = (
-    <>
-                <p style={{ fontSize: "0.72rem", color: "var(--text-subtle)", marginBottom: 8, lineHeight: 1.5 }}>
-                  <b style={{ color: ACCENT_LIGHT }}>Dados de bônus e penalidade.</b> Um dado de dezenas a mais por nível:
-                  o bônus fica com a menor leitura, a penalidade com a maior. Vale para os testes desta ficha até você zerar.
-                </p>
-                <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
-                  {[-2, -1, 0, 1, 2].map((v) => {
-                    const ativo = diceMod === v;
-                    const cor = v > 0 ? ACCENT : v < 0 ? "#c03030" : "var(--text-subtle)";
-                    return (
-                      <button
-                        key={v}
-                        onClick={() => setDiceMod(v)}
-                        aria-pressed={ativo}
-                        title={v === 0 ? "Sem dados extras" : v > 0 ? `${v} dado(s) de bônus` : `${-v} dado(s) de penalidade`}
-                        style={{
-                          padding: "6px 14px", borderRadius: "var(--radius)", cursor: "pointer", fontFamily: "inherit",
-                          fontSize: "0.78rem", fontWeight: 700,
-                          background: ativo ? `${cor}22` : "var(--surface-2)",
-                          border: `1px solid ${ativo ? cor : "var(--border)"}`,
-                          color: ativo ? cor : "var(--text-muted)",
-                        }}
-                      >
-                        {v === 0 ? "Normal" : v > 0 ? `+${v} bônus` : `${-v} penal.`}
-                      </button>
-                    );
-                  })}
-                </div>
-    </>
+    <div className="k-field">
+      <span className="k-field__label">Dados de bônus e penalidade</span>
+      <Segmented
+        label="Dados de bônus ou penalidade"
+        value={String(diceMod)}
+        onChange={(v) => setDiceMod(Number(v))}
+        options={[
+          { id: "-2", label: "−2" }, { id: "-1", label: "−1" }, { id: "0", label: "Normal" }, { id: "1", label: "+1" }, { id: "2", label: "+2" },
+        ]}
+      />
+      <span className="k-field__hint">Cada nível soma um dado de dezenas: o bônus fica com a menor leitura, a penalidade com a maior. Vale para todos os testes até você zerar.</span>
+    </div>
   );
 
   const painelDados = (
@@ -926,577 +676,525 @@ export function SheetClient({ character }: Props) {
     />
   );
 
-  /** Adaptador do log do Cthulhu para o histórico comum: preserva o nível de
-   *  sucesso e as leituras dos dados de bônus, que são a mecânica da casa. */
-  const historico: PlayRollEntry[] = log.map((e) => {
-    if (e.kind === "check") {
-      const c = e.check;
-      const leituras = e.dice && e.dice.readings.length > 1 ? ` [${e.dice.readings.join(", ")}]` : "";
-      return {
-        id: e.id, label: e.label, total: c.roll,
-        detail: `${CHECK_LABELS[c.level]}${leituras}`,
-        tone: (c.level === "critico" ? "crit" : c.level === "desastre" ? "fumble" : c.success ? "success" : "fail") as RollTone,
-        badge: c.success ? "✓" : "✗",
-      };
-    }
-    if (e.kind === "damage") {
-      return {
-        id: e.id, label: e.label,
-        total: e.segments.reduce((a, sg) => a + sg.total, 0),
-        detail: e.segments.map((sg) => `${sg.label ? sg.label + " " : ""}${sg.total} (${sg.expr})`).join(" · "),
-      };
-    }
-    return { id: e.id, label: e.label, total: e.total, detail: `${e.expr} → [${e.rolls.join(", ")}]` };
-  });
+  const blocoPertences = editMode ? (
+    <Textarea
+      aria-label="Equipamento e posses"
+      value={equipmentText}
+      onChange={(e) => setEquipmentText(e.target.value)}
+      rows={6}
+      placeholder={"Lanterna elétrica\nKit de primeiros socorros\nCâmera fotográfica\n..."}
+    />
+  ) : equipmentText.trim() ? (
+    <pre className="cf-pre" style={{ margin: 0, whiteSpace: "pre-wrap", font: "inherit", color: "var(--text-muted)", lineHeight: 1.7 }}>{equipmentText.trim()}</pre>
+  ) : (
+    <p className="k-text">Nada anotado. Use o modo Editar para listar pertences.</p>
+  );
 
-  const bgLabels: Record<string, string> = {
-    personalDescription:  "Descrição Pessoal",
-    ideology:             "Ideologia / Crenças",
-    significantPeople:    "Pessoas Significativas",
-    meaningfulLocations:  "Locais Importantes",
-    treasuredPossessions: "Pertences Queridos",
-    traits:               "Características",
-    backstory:            "História",
-    injuries:             "Ferimentos e Cicatrizes",
-  };
+  const bgEntries = Object.entries(background).filter(([, v]) => v);
+  const blocoPassado = editMode ? (
+    <div className="cs-formgrid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))" }}>
+      {Object.keys(BG_LABELS).map((k) => (
+        <Field key={k} label={BG_LABELS[k]} htmlFor={`bg-${k}`}>
+          <Textarea id={`bg-${k}`} rows={3} value={editBg[k] ?? ""} onChange={(e) => setEditBg((prev) => ({ ...prev, [k]: e.target.value }))} />
+        </Field>
+      ))}
+    </div>
+  ) : bgEntries.length > 0 ? (
+    <div className="cs-formgrid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))" }}>
+      {bgEntries.map(([k, v]) => (
+        <div key={k}>
+          <span className="k-field__label">{BG_LABELS[k] ?? k}</span>
+          <p className="k-text" style={{ marginTop: 4, whiteSpace: "pre-wrap" }}>{v}</p>
+        </div>
+      ))}
+    </div>
+  ) : (
+    <p className="k-text">Passado em branco. Preencha no modo Editar.</p>
+  );
 
-  return (
-    <div style={{ minHeight: "100vh", background: "transparent" }}>
-      <DashboardNav
-        userName={character.user?.name ?? "Investigador"}
-        systemName="Call of Cthulhu"
-        systemHref="/dashboard/cthulhu/jogador"
-        backLabel="Investigadores"
-        accentColor={ACCENT}
-        shareCharacterId={character.id}
+  const blocoDerivados = (
+    <div className="cs-stats">
+      <Stat label="Dano extra" value={calcDamageBonus(attrsFull)} />
+      <Stat label="Corpo" value={calcCorpo(attrsFull)} />
+      <Stat label="Movimento" value={mov} />
+      <Stat label="PM máximo" value={pmMax} />
+      <Stat label="PV máximo" value={pvMax} />
+      <Stat label="SAN máxima" value={sanMax} />
+    </div>
+  );
+
+  const alertas = (
+    <>
+      {pvCurrent === 0 && (
+        <Note tone="bad">
+          <b>Inconsciente.</b> Primeiros Socorros estabilizam; sem socorro, o Guardião pede um teste de CON a cada rodada.
+        </Note>
+      )}
+      {insanity.status !== "normal" && (
+        <Note tone="bad">
+          <b>{STATUS_LABEL[insanity.status]}.</b> Enquanto durar, o Guardião conduz as reações do investigador. Fobias e manias estão na aba Mente.
+        </Note>
+      )}
+    </>
+  );
+
+  const vitais = (
+    <div className="cs-vitals k-stagger">
+      <VitalCard
+        index={0} label="Pontos de Vida" tone="auto" cur={pvCurrent} max={pvMax} temp={pvTemp}
+        note={pvCurrent === 0 ? "Inconsciente" : undefined}
+        onDelta={(d) => changeVital(d, pvCurrent, setPvCurrent, "pvCurrent", pvTemp, setPvTemp, "pvTemp", pvMax)}
+        onTemp={(d) => changeTemp(d, pvTemp, setPvTemp, "pvTemp")}
       />
+      <VitalCard
+        index={1} label="Sanidade" tone="auto" cur={sanCurrent} max={sanMax} temp={sanTemp}
+        onDelta={(d) => { if (d < 0) sanLost(-d); changeVital(d, sanCurrent, setSanCurrent, "sanCurrent", sanTemp, setSanTemp, "sanTemp", sanMax); }}
+        onTemp={(d) => changeTemp(d, sanTemp, setSanTemp, "sanTemp")}
+        onRoll={() => rollCheck(`Teste de Sanidade (${sanCurrent}%)`, sanCurrent)}
+      />
+      <VitalCard
+        index={2} label="Pontos de Magia" tone="mana" cur={pmCurrent} max={pmMax} temp={pmTemp}
+        onDelta={(d) => changeVital(d, pmCurrent, setPmCurrent, "pmCurrent", pmTemp, setPmTemp, "pmTemp", pmMax)}
+        onTemp={(d) => changeTemp(d, pmTemp, setPmTemp, "pmTemp")}
+      />
+      <VitalCard
+        index={3} label="Sorte" tone="accent" cur={luck} max={99} steps={[1, 5]}
+        onDelta={adjustLuck}
+        onRoll={() => rollCheck(`Sorte (${luck}%)`, luck)}
+      />
+    </div>
+  );
 
-      <div className="no-print" style={{ maxWidth: 1100, margin: "0 auto", padding: "14px 24px 0" }}>
-        <SheetHeader
-          system="cthulhu"
-          portraitUrl={portrait}
-          initials={name.split(" ").slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join("") || "CoC"}
-          name={name}
-          subtitle={[occ?.name ?? occupation ?? "Sem ocupação", age ? `${age} anos` : "Idade desconhecida", eraLabel].join(" · ")}
-          mode={mode}
-          onMode={(m) => setMode(m as "ficha" | "jogar" | "editar")}
-          progression={
-            // O CoC não sobe de nível: o equivalente é a Fase de Desenvolvimento,
-            // que converte em perícia o que foi usado com sucesso na sessão.
-            <SheetProgressBtn onClick={() => { setDevOpen(true); setDevResults(null); }} title="Fase de Desenvolvimento">
-              Desenvolvimento
-            </SheetProgressBtn>
-          }
-          status={saving ? <span style={{ fontSize: "0.74rem", color: "var(--accent-light)" }}>Salvando…</span> : null}
-          actions={
-            <ExportJsonButton exportUrl={`/api/cthulhu/characters/${character.id}/export`} characterName={character.name} systemSlug="cthulhu" />
-          }
+  const cabecalho = (
+    <Panel as="article" tone="ring">
+      <div className="cs-head">
+        <Monogram name={name} src={portrait} size={76} />
+        <div className="cs-head__id">
+          <span className="k-eyebrow">Investigador · Call of Cthulhu</span>
+          <h1 className="k-h1">{name}</h1>
+          <div className="k-row">
+            <Badge tone="accent">{occ?.name ?? (occupation || "Sem ocupação")}</Badge>
+            <Badge>{age ? `${age} anos` : "Idade desconhecida"}</Badge>
+            <Badge>{eraLabel}</Badge>
+            {states.map((id) => CTHULHU_STATE_BY_ID[id] && <Badge key={id} tone="bad">{CTHULHU_STATE_BY_ID[id].name}</Badge>)}
+          </div>
+        </div>
+        <div className="cs-head__tools">
+          {saving && <span className="cs-saving" role="status">Gravando…</span>}
+          <Button variant="secondary" icon={<TrendingUp />} onClick={() => { setDevOpen(true); setDevResults(null); }}>Melhoria de perícias</Button>
+          {!access?.editor && <ShareSheetButton characterId={character.id} />}
+          <ExportButton characterId={character.id} characterName={character.name} />
+        </div>
+      </div>
+      <div className="cs-head__bar">
+        <Tabs
+          label="Modo da ficha"
+          value={mode}
+          onChange={setMode}
+          items={[{ id: "ficha", label: "Ficha" }, { id: "jogar", label: "Jogar" }, { id: "editar", label: "Editar" }]}
         />
       </div>
+    </Panel>
+  );
 
-      <main id="conteudo" style={{ maxWidth: 1100, margin: "0 auto", padding: "18px 24px 80px", display: "flex", flexDirection: "column", gap: 24 }}>
-        {mode === "jogar" ? (
-          <PlayShell
-            system="cthulhu"
-            band={
-              <>
-                <PlayVitals>
-                  <VitalBar
-                    label="Pontos de Vida" color={pvColor} cur={pvCurrent} max={pvMax} temp={pvTemp}
-                    onDelta={(d) => changeVital(d, pvCurrent, setPvCurrent, "pvCurrent", pvTemp, setPvTemp, "pvTemp", pvMax)}
-                    onTemp={(t) => changeTemp(t - pvTemp, pvTemp, setPvTemp, "pvTemp")}
-                    note={pvCurrent === 0 ? "Inconsciente" : undefined}
-                    warn={pvCurrent === 0}
-                  />
-                  <VitalBar
-                    label="Sanidade" color={sanColor} cur={sanCurrent} max={sanMax} temp={sanTemp}
-                    onDelta={(d) => { if (d < 0) sanLost(-d); changeVital(d, sanCurrent, setSanCurrent, "sanCurrent", sanTemp, setSanTemp, "sanTemp", sanMax); }}
-                    onTemp={(t) => changeTemp(t - sanTemp, sanTemp, setSanTemp, "sanTemp")}
-                    onRoll={() => rollCheck(`Teste de Sanidade (${sanCurrent}%)`, sanCurrent)}
-                  />
-                  <VitalBar
-                    label="Pontos de Magia" color={ACCENT} cur={pmCurrent} max={pmMax} temp={pmTemp}
-                    onDelta={(d) => changeVital(d, pmCurrent, setPmCurrent, "pmCurrent", pmTemp, setPmTemp, "pmTemp", pmMax)}
-                    onTemp={(t) => changeTemp(t - pmTemp, pmTemp, setPmTemp, "pmTemp")}
-                  />
-                  <VitalBar
-                    label="Sorte" color="var(--text-subtle)" cur={luck} max={99} bigStep={5}
-                    onDelta={adjustLuck}
-                    onRoll={() => rollCheck(`Sorte (${luck}%)`, luck)}
-                  />
-                </PlayVitals>
+  // ── Corpo por modo ──
+  let corpo: React.ReactNode;
 
-                <PlayChips>
-                  <StatChip label="MOV" value={mov} />
-                  <StatChip label="Dano Extra" value={calcDamageBonus(attrsFull)} />
-                  <StatChip label="Corpo" value={calcCorpo(attrsFull)} />
-                  <StatChip label="Era" value={eraLabel} />
-                  <StatChip label="Perda sessão" value={`${insanity.sessionLoss}/${Math.floor(sanMax / 5)}`} warn={insanity.sessionLoss >= Math.floor(sanMax / 5)} title="Sanidade perdida nesta sessão · limite SAN/5" />
-                </PlayChips>
-
-                {(pvCurrent === 0 || insanity.status !== "normal") && (
-                  <PlayAlert
-                    title={<><Icon name={pvCurrent === 0 ? "skull" : "brain"} size={16} className="sheet-ic" />{pvCurrent === 0 ? "Inconsciente — sem Pontos de Vida" : insanity.status === "temp_insane" ? "Temporariamente Insano" : "Indefinidamente Insano"}</>}
-                    tone={insanity.status === "temp_insane" && pvCurrent > 0 ? "warn" : "danger"}
-                  >
-                    <p style={{ fontSize: "0.74rem", color: "var(--text-muted)", lineHeight: 1.5 }}>
-                      {pvCurrent === 0
-                        ? "Investigador caído. Primeiros Socorros estabilizam; sem socorro, o Guardião pede teste de CON a cada rodada."
-                        : "Enquanto durar a insanidade, o Guardião conduz as reações do investigador. Fobias e manias abaixo."}
-                    </p>
-                  </PlayAlert>
-                )}
-
-                <ActiveConditionChips
-                  all={CTHULHU_STATES.map((st) => ({ id: st.id, name: st.name, desc: st.desc }))}
-                  active={states}
-                  onRemove={toggleState}
-                />
-              </>
-            }
-            left={
-              <>
-                <PlayCard title="Atributos">{blocoAtributos}</PlayCard>
-                <PlayCard title="Perícias">{blocoPericias}</PlayCard>
-                {equipped.length > 0 && <PlayCard title="Armas">{blocoArmas}</PlayCard>}
-                <CustomItemsPanel characterId={character.id} initial={character.customItems}
-                  onRoll={(o, label) => pushLog({ kind: "raw", label, total: o.total, expr: o.formula, rolls: summarizeOutcome(o).dice })} />
-                <PlayCard title="Feitiços Conhecidos" collapsible defaultOpen={spells.length > 0}>{blocoFeiticos}</PlayCard>
-                {equipmentText.trim() && <PlayCard title="Equipamento e Posses" collapsible>{blocoEquipamento}</PlayCard>}
-              </>
-            }
-            right={
-              <>
-                <PlayCard title="Rolagem de Dados" accent>
-                  {blocoDadosExtras}
-                  <div style={{ marginTop: 14 }}>{painelDados}</div>
-                </PlayCard>
-
-                <PlayCard title="Histórico">
-                  <RollHistory log={historico} onClear={() => setLog([])} />
-                </PlayCard>
-
-                <PlayCard title="Estados">{blocoEstados}</PlayCard>
-
-                <PlayCard title="Insanidade" collapsible defaultOpen={insanity.status !== "normal"}>
-                  {blocoInsanidade}
-                </PlayCard>
-              </>
-            }
+  if (mode === "jogar") {
+    const aba: Record<PlayTab, React.ReactNode> = {
+      testes: (
+        <div className="cs-col">
+          <Panel title="Características">{blocoCaracteristicas}</Panel>
+          <Panel title="Perícias">{blocoPericias}</Panel>
+        </div>
+      ),
+      combate: (
+        <div className="cs-col">
+          <Panel title="Armas" eyebrow="Atacar e causar dano">{blocoArmas}</Panel>
+          <Panel title="Estados">{blocoEstados}</Panel>
+          <Panel title="Valores derivados">{blocoDerivados}</Panel>
+        </div>
+      ),
+      mente: <Panel title="Mente e Sanidade">{blocoMente}</Panel>,
+      magia: <Panel title="Feitiços conhecidos">{blocoFeiticos}</Panel>,
+      bolsa: (
+        <div className="cs-col">
+          <Panel title="Equipamento e posses">{blocoPertences}</Panel>
+          <CustomItemsPanel
+            characterId={character.id} initial={character.customItems}
+            onRoll={(o, label) => pushLog({ kind: "raw", label, total: o.total, expr: o.formula, rolls: summarizeOutcome(o).dice })}
           />
-        ) : (
-        <>
-        {/* Identidade — só no modo Editar: no modo Ficha quem mostra nome,
-            ocupação, era e retrato é o cabeçalho comum, acima. */}
-        {editMode && (
-          <SheetSection title="Identidade">
-            <div style={{ display: "flex", gap: 16, alignItems: "flex-start", flexWrap: "wrap" }}>
-              <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
-                <div style={{ width: 90, height: 90, borderRadius: "var(--radius-lg)", border: `1px solid ${ACCENT_BORD}`, background: "var(--surface-2)", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  {portrait
-                    // eslint-disable-next-line @next/next/no-img-element
-                    ? <img src={portrait} alt="Retrato" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                    : <span style={{ fontSize: "0.62rem", color: "var(--text-subtle)", textAlign: "center", padding: 6 }}>Sem foto</span>}
-                </div>
-                <input ref={fileRef} type="file" accept="image/*" onChange={onPickPhoto} style={{ display: "none" }} />
-                <button onClick={() => fileRef.current?.click()} style={{ ...pillBtn, fontSize: "0.68rem", padding: "3px 10px" }}>Trocar foto</button>
-                {portrait && <button onClick={() => setPortrait(null)} style={{ ...pillBtn, fontSize: "0.68rem", padding: "3px 10px", color: "#e06c6c" }}>Remover</button>}
+        </div>
+      ),
+    };
+    corpo = (
+      <>
+        {alertas}
+        <div className="k-split" style={{ "--k-aside": "360px" } as React.CSSProperties}>
+          <div className="cs-col">
+            <Tabs
+              label="Seções da mesa"
+              value={playTab}
+              onChange={setPlayTab}
+              items={[
+                { id: "testes", label: "Testes", icon: <Dices /> },
+                { id: "combate", label: "Combate", icon: <Crosshair /> },
+                { id: "mente", label: "Mente", icon: <Brain /> },
+                { id: "magia", label: "Magia", icon: <BookOpen /> },
+                { id: "bolsa", label: "Bolsa" },
+              ]}
+            />
+            {aba[playTab]}
+          </div>
+          <div className="cs-sticky">
+            <Panel tone="glow" title="Dados">
+              <div className="k-stack">
+                {blocoDadosExtras}
+                {painelDados}
               </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 8, flex: 1, minWidth: 220 }}>
-                <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nome" style={editInput} />
-                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                  <select value={occupation} onChange={(e) => setOccupation(e.target.value)} style={{ ...editInput, flex: 1 }}>
+            </Panel>
+            <Panel title="Últimos testes" actions={log.length > 0 && <Button size="sm" variant="ghost" onClick={() => setLog([])}>Limpar</Button>}>
+              {log.length === 0 ? <p className="k-text">Nada rolado ainda. Toque numa característica ou perícia.</p> : <RollLog log={log} max={6} />}
+            </Panel>
+          </div>
+        </div>
+      </>
+    );
+  } else if (mode === "editar") {
+    corpo = (
+      <>
+        <Panel title="Identidade" eyebrow="Quem é o investigador">
+          <div className="cs-ident">
+            <div className="cs-ident__photo">
+              <Monogram name={name} src={portrait} size={96} />
+              <input ref={fileRef} type="file" accept="image/*" onChange={onPickPhoto} hidden aria-label="Escolher retrato" />
+              <Button size="sm" icon={<Camera />} onClick={() => fileRef.current?.click()}>Trocar retrato</Button>
+              {portrait && <Button size="sm" variant="ghost" onClick={() => setPortrait(null)}>Tirar retrato</Button>}
+            </div>
+            <div className="cs-ident__fields">
+              <Field label="Nome" htmlFor="ed-name"><Input id="ed-name" value={name} onChange={(e) => setName(e.target.value)} /></Field>
+              <div className="cs-formgrid">
+                <Field label="Ocupação" htmlFor="ed-occ" className="cs-wide">
+                  <Select id="ed-occ" value={occupation} onChange={(e) => setOccupation(e.target.value)}>
                     <option value="">Sem ocupação</option>
                     {OCCUPATIONS.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
-                  </select>
-                  <select value={era} onChange={(e) => setEra(e.target.value as "1920s" | "modern")} style={{ ...editInput, width: 130 }}>
+                  </Select>
+                </Field>
+                <Field label="Era" htmlFor="ed-era">
+                  <Select id="ed-era" value={era} onChange={(e) => setEra(e.target.value as "1920s" | "modern")}>
                     <option value="1920s">Anos 1920</option>
                     <option value="modern">Moderno</option>
-                  </select>
-                  <input type="number" min={15} max={90} value={age} onChange={(e) => setAge(Math.max(0, parseInt(e.target.value) || 0))} style={{ ...editInput, width: 80 }} />
-                </div>
+                  </Select>
+                </Field>
+                <Field label="Idade" htmlFor="ed-age">
+                  <Input id="ed-age" type="number" min={15} max={90} numeric value={age} onChange={(e) => setAge(Math.max(0, parseInt(e.target.value) || 0))} />
+                </Field>
               </div>
             </div>
-          </SheetSection>
-        )}
+          </div>
+        </Panel>
 
-        {/* A Ficha usa a mesma grade da área de Jogar: faixa de vitais em
-            largura cheia, depois coluna larga (o que o investigador faz) e
-            coluna estreita (a mesa). Trocar de aba não reposiciona nada. */}
-        <SheetShell
-          system="cthulhu"
-          band={
-            <SheetVitals>
-          <Tracker
-            label="Pontos de Vida"
-            current={pvCurrent} temp={pvTemp} max={pvMax} pct={pvPct} barColor={pvColor}
-            onDelta={(d) => changeVital(d, pvCurrent, setPvCurrent, "pvCurrent", pvTemp, setPvTemp, "pvTemp", pvMax)}
-            onTemp={(d) => changeTemp(d, pvTemp, setPvTemp, "pvTemp")}
-          />
-          <Tracker
-            label="Sanidade"
-            current={sanCurrent} temp={sanTemp} max={sanMax} pct={sanPct} barColor={sanColor}
-            onDelta={(d) => { if (d < 0) sanLost(-d); changeVital(d, sanCurrent, setSanCurrent, "sanCurrent", sanTemp, setSanTemp, "sanTemp", sanMax); }}
-            onTemp={(d) => changeTemp(d, sanTemp, setSanTemp, "sanTemp")}
-            onRoll={() => rollCheck(`Teste de Sanidade (${sanCurrent}%)`, sanCurrent)}
-          />
-          <Tracker
-            label="Pontos de Magia"
-            current={pmCurrent} temp={pmTemp} max={pmMax} pct={pmMax ? Math.max(0, (pmCurrent / pmMax) * 100) : 0} barColor={ACCENT}
-            onDelta={(d) => changeVital(d, pmCurrent, setPmCurrent, "pmCurrent", pmTemp, setPmTemp, "pmTemp", pmMax)}
-            onTemp={(d) => changeTemp(d, pmTemp, setPmTemp, "pmTemp")}
-          />
-          <Tracker
-            label="Sorte"
-            current={luck} max={99} pct={luck} barColor="var(--text-subtle)"
-            onDelta={(d) => adjustLuck(d > 0 ? 5 : -5)}
-            stepLabel="±5"
-            onRoll={() => rollCheck(`Sorte (${luck}%)`, luck)}
-          />
-            </SheetVitals>
-          }
-          left={
-            <>
-              <SheetSection title="Atributos">
-                {blocoAtributos}
-              </SheetSection>
-
-              <SheetSection title="Perícias">
-                {blocoPericias}
-              </SheetSection>
-
-              {(equipped.length > 0 || editMode) && (
-                <SheetSection title="Armas">
-                  {blocoArmas}
-                </SheetSection>
-              )}
-
-              <SheetSection title="Feitiços Conhecidos">
-                {blocoFeiticos}
-              </SheetSection>
-            </>
-          }
-          right={
-            <>
-              <SheetSection title="Dados Secundários">
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0", borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
-              <span style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>Dano Extra</span>
-              <span style={{ fontSize: "1rem", fontWeight: 700, color: ACCENT_LIGHT }}>{calcDamageBonus(attrsFull)}</span>
-            </div>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0", borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
-              <span style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>Corpo</span>
-              <span style={{ fontSize: "1rem", fontWeight: 700, color: ACCENT_LIGHT }}>{calcCorpo(attrsFull)}</span>
-            </div>
-            <EditableStat label="MOV"        value={mov}    editMode={editMode} onChange={(n) => setMov(Math.max(0, n))} />
-            <EditableStat label="PV Máximo"  value={pvMax}  editMode={editMode} onChange={(n) => setPvMax(Math.max(1, n))} />
-            <EditableStat label="SAN Máximo" value={sanMax} editMode={editMode} onChange={(n) => setSanMax(Math.max(0, Math.min(99, n)))} />
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0" }}>
-              <span style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>PM Máximo</span>
-              <span style={{ fontSize: "1rem", fontWeight: 700, color: ACCENT_LIGHT }}>{pmMax}</span>
-            </div>
-              </SheetSection>
-
-              {/* A mesa só faz sentido fora da edição: rolar no meio de um
-                  formulário meio preenchido dá número que não vale nada. */}
-              {mode === "ficha" && (
-                <>
-                  <SheetSection title="Dados e Rolagem">
-                    {blocoDadosExtras}
-                    {painelDados}
-                  </SheetSection>
-
-                  <SheetSection title="Estados">
-                    {blocoEstados}
-                  </SheetSection>
-                </>
-              )}
-
-              <SheetSection title="Insanidade">
-                {blocoInsanidade}
-              </SheetSection>
-
-              {(equipmentText.trim() || editMode) && (
-                <SheetSection title="Equipamento e Posses">
-                  {blocoEquipamento}
-                </SheetSection>
-              )}
-            </>
-          }
-          full={
-            (Object.keys(background).length > 0 || editMode) ? (
-              <SheetSection title="Antecedentes">
-            {editMode ? (
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(280px, 100%), 1fr))", gap: 14 }}>
-                {Object.keys(bgLabels).map((k) => (
-                  <label key={k} style={{ display: "flex", flexDirection: "column", gap: 5 }}>
-                    <span style={{ fontSize: "0.68rem", fontWeight: 700, color: ACCENT, textTransform: "uppercase", letterSpacing: "0.06em" }}>{bgLabels[k]}</span>
-                    <textarea
-                      value={editBg[k] ?? ""}
-                      onChange={(e) => setEditBg((prev) => ({ ...prev, [k]: e.target.value }))}
-                      rows={3}
-                      style={{ ...editInput, resize: "vertical", lineHeight: 1.5 }}
-                    />
-                  </label>
+        <div className="k-split" style={{ "--k-aside": "380px" } as React.CSSProperties}>
+          <div className="cs-col">
+            <Panel title="Características" eyebrow="Valores em %">
+              <div className="cs-formgrid">
+                {ATTR_KEYS.map((k) => (
+                  <Field key={k} label={`${ATTR_ABBR[k]} · ${ATTR_LABELS[k]}`} htmlFor={`at-${k}`}>
+                    <Input id={`at-${k}`} numeric type="number" min={0} max={99} value={attrs[k]} onChange={(e) => setAttr(k, parseInt(e.target.value))} />
+                  </Field>
                 ))}
               </div>
+            </Panel>
+            <Panel title="Perícias">{blocoPericias}</Panel>
+            <Panel title="Armas">{blocoArmas}</Panel>
+            <Panel title="Feitiços conhecidos">{blocoFeiticos}</Panel>
+          </div>
+          <div className="cs-col">
+            <Panel title="Máximos e movimento">
+              <div className="cs-formgrid">
+                <Field label="Movimento" htmlFor="ed-mov"><Input id="ed-mov" numeric type="number" value={mov} onChange={(e) => setMov(Math.max(0, parseInt(e.target.value) || 0))} /></Field>
+                <Field label="PV máximo" htmlFor="ed-pv"><Input id="ed-pv" numeric type="number" value={pvMax} onChange={(e) => setPvMax(Math.max(1, parseInt(e.target.value) || 0))} /></Field>
+                <Field label="SAN máxima" htmlFor="ed-san"><Input id="ed-san" numeric type="number" value={sanMax} onChange={(e) => setSanMax(Math.max(0, Math.min(99, parseInt(e.target.value) || 0)))} /></Field>
+                <Stat label="PM máximo" value={pmMax} sub="POD ÷ 5" />
+              </div>
+            </Panel>
+            <Panel title="Mente e Sanidade">{blocoMente}</Panel>
+            <Panel title="Equipamento e posses">{blocoPertences}</Panel>
+          </div>
+        </div>
+
+        <Panel title="Passado">{blocoPassado}</Panel>
+
+        <div className="k-dock">
+          <span className="k-small">Os valores atuais são recortados ao novo máximo.</span>
+          <Button variant="primary" icon={saved ? <Check /> : <Save />} onClick={saveEdits} disabled={saving}>
+            {saving ? "Gravando…" : saved ? "Gravado" : "Gravar alterações"}
+          </Button>
+        </div>
+      </>
+    );
+  } else {
+    corpo = (
+      <>
+        {alertas}
+        <div className="k-split" style={{ "--k-aside": "380px" } as React.CSSProperties}>
+          <div className="cs-col">
+            <Panel title="Características" eyebrow="Toque para testar">{blocoCaracteristicas}</Panel>
+            <Panel title="Perícias">{blocoPericias}</Panel>
+            {equipped.length > 0 && <Panel title="Armas">{blocoArmas}</Panel>}
+            <Panel title="Feitiços conhecidos">{blocoFeiticos}</Panel>
+            {bgEntries.length > 0 && <Panel title="Passado">{blocoPassado}</Panel>}
+          </div>
+          <div className="cs-col">
+            <Panel title="Valores derivados">{blocoDerivados}</Panel>
+            <Panel title="Dados" tone="glow">
+              <div className="k-stack">{blocoDadosExtras}{painelDados}</div>
+            </Panel>
+            <Panel title="Estados">{blocoEstados}</Panel>
+            <Panel title="Mente e Sanidade">{blocoMente}</Panel>
+            {equipmentText.trim() && <Panel title="Equipamento e posses">{blocoPertences}</Panel>}
+          </div>
+        </div>
+      </>
+    );
+  }
+
+  return (
+    <Page width="wide">
+      {cabecalho}
+      {vitais}
+      {corpo}
+
+      <Dialog
+        open={devOpen}
+        onClose={closeDev}
+        title="Melhoria de perícias"
+        footer={
+          devResults === null ? (
+            <>
+              <Button variant="ghost" onClick={closeDev}>Agora não</Button>
+              <Button variant="primary" icon={<Dices />} disabled={marked.length === 0} onClick={runDevelopment}>Rolar a melhoria</Button>
+            </>
+          ) : (
+            <Button variant="primary" onClick={closeDev}>Fechar</Button>
+          )
+        }
+      >
+        {devResults === null ? (
+          <div className="k-stack">
+            <p className="k-text">Entre uma sessão e outra, cada perícia marcada rola 1d100. Se o resultado passar do valor atual, a perícia sobe 1d10 pontos.</p>
+            {marked.length === 0 ? (
+              <Empty icon={<TrendingUp />} title="Nenhuma perícia marcada">Volte à ficha e marque, com o quadrinho à esquerda, as perícias que deram certo na sessão.</Empty>
             ) : (
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(280px, 100%), 1fr))", gap: 16 }}>
-                {Object.entries(background).filter(([, v]) => v).map(([k, v]) => (
-                  <div key={k}>
-                    <div style={{ fontSize: "0.7rem", fontWeight: 700, color: ACCENT, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 4 }}>
-                      {bgLabels[k] ?? k}
-                    </div>
-                    <p style={{ fontSize: "0.84rem", color: "var(--text-muted)", lineHeight: 1.7, margin: 0 }}>{v}</p>
-                  </div>
-                ))}
-              </div>
-            )}
-              </SheetSection>
-            ) : null
-          }
-        />
-
-        {/* Barra de salvar, a mesma dos outros quatro sistemas. Aqui ela só
-            aparece no Editar porque a Ficha do Cthulhu grava sozinha a cada
-            alteração de vital — não há nada pendente para confirmar. */}
-        {editMode && (
-          <SheetSaveBar
-            onSave={saveEdits}
-            saving={saving}
-            saved={saved}
-            hint="Os valores atuais são recortados ao novo máximo"
-          />
-        )}
-        </>
-        )}
-      </main>
-
-      {devOpen && devResults === null && (
-        <LevelUpShell
-          system="cthulhu"
-          kicker="Entre uma sessão e outra"
-          title="Fase de desenvolvimento"
-          icon="trendingUp"
-          pending={marked.length === 0 ? "marcar na ficha as perícias usadas com sucesso" : null}
-          confirmLabel="Rolar desenvolvimento"
-          canConfirm={marked.length > 0}
-          onConfirm={runDevelopment}
-          onClose={() => setDevOpen(false)}
-        >
-          <p className="lv-note">Cada perícia marcada rola <b>1d100</b>. Se passar do valor atual, ela sobe <b>1d10</b> pontos.</p>
-          {marked.length > 0 && (
-            <LvSection title={marked.length === 1 ? "1 perícia marcada" : `${marked.length} perícias marcadas`}>
-              <ul className="lv-feats">
+              <ul className="cs-dev-res">
                 {marked.map((id) => {
                   const sk = SKILLS.find((x) => x.id === id);
                   if (!sk) return null;
                   const value = getSkillBase(sk, attrs.edu, attrs.des) + (skillPoints[id] ?? 0);
-                  return <LvFeature key={id} name={sk.name}>Hoje {value}%</LvFeature>;
+                  return <li key={id}><b>{sk.name}</b><span>hoje {value}%</span></li>;
                 })}
               </ul>
-            </LvSection>
-          )}
-        </LevelUpShell>
-      )}
-      {devOpen && devResults !== null && (
-        <LevelUpDone
-          system="cthulhu"
-          kicker="Fase de desenvolvimento"
-          icon="trendingUp"
-          title={devResults.some((r) => r.improved)
-            ? `${devResults.filter((r) => r.improved).length} de ${devResults.length} ${devResults.length === 1 ? "perícia subiu" : "perícias subiram"}`
-            : "Nada subiu desta vez"}
-          onClose={() => setDevOpen(false)}
-        >
-          <ul className="lv-feats">
-            {devResults.map((r) => (
-              <LvFeature key={r.id} name={r.name} muted={!r.improved}>
-                {r.improved ? `${r.from}% → ${r.to}% (+${r.gain}). ` : `Continua em ${r.from}%. `}Saiu {r.roll} no dado.
-              </LvFeature>
-            ))}
-          </ul>
-        </LevelUpDone>
-      )}
+            )}
+          </div>
+        ) : (
+          <div className="k-stack">
+            <p className="k-h3">
+              {devResults.some((r) => r.improved)
+                ? `${devResults.filter((r) => r.improved).length} de ${devResults.length} ${devResults.length === 1 ? "perícia subiu" : "perícias subiram"}`
+                : "Nada subiu desta vez"}
+            </p>
+            <ul className="cs-dev-res">
+              {devResults.map((r) => (
+                <li key={r.id} data-up={r.improved || undefined}>
+                  <b>{r.name}</b>
+                  <span>{r.improved ? `${r.from}% → ${r.to}% (+${r.gain})` : `segue em ${r.from}%`} · saiu {r.roll}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </Dialog>
 
-      {mode !== "jogar" && <RollPanel log={log} onClear={() => setLog([])} />}
+      {mode !== "jogar" && mode !== "editar" && log.length > 0 && (
+        <div className="cs-float" role="log" aria-label="Testes recentes">
+          <div className="cs-float__head">
+            <span className="k-eyebrow">Testes</span>
+            <Button size="sm" variant="ghost" onClick={() => setLog([])}>Limpar</Button>
+          </div>
+          <RollLog log={log} max={4} />
+        </div>
+      )}
       {mode === "jogar" && (
         <RollToast roll={fxRoll} color={PLAY_THEME.cthulhu.accent} edgeColor={PLAY_THEME.cthulhu.accentLight} emissive={PLAY_THEME.cthulhu.dieEmissive} />
       )}
-    </div>
+    </Page>
   );
 }
 
-// ─── Sub-components ───────────────────────────────────────────────────────────
+// ─── Peças de módulo (nunca dentro do componente: remontariam a cada render) ──
 
-function Tracker({
-  label, current, temp = 0, max, pct, barColor, onDelta, onTemp, stepLabel, onRoll,
+function VitalCard({
+  label, cur, max, temp = 0, tone, steps = [1], note, index, onDelta, onTemp, onRoll,
 }: {
-  label: string; current: number; temp?: number; max: number; pct: number;
-  barColor: string; onDelta: (d: number) => void; onTemp?: (d: number) => void;
-  stepLabel?: string; onRoll?: () => void;
+  label: string; cur: number; max: number; temp?: number;
+  tone: "auto" | "mana" | "accent"; steps?: number[]; note?: string; index: number;
+  /** Recebe a variação (com sinal), não o valor final. */
+  onDelta: (delta: number) => void;
+  /** Também recebe a variação dos pontos temporários. */
+  onTemp?: (delta: number) => void;
+  onRoll?: () => void;
 }) {
-  const step = stepLabel === "±5" ? 5 : 1;
+  const down = [...steps].sort((a, b) => b - a);
+  const up = [...steps].sort((a, b) => a - b);
   return (
-    <div className="vital-card">
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
-        <span className="vital-card__label">
-          {label}
-        </span>
-        {onRoll && (
-          <button onClick={onRoll} title={`Rolar teste de ${label}`} aria-label={`Rolar teste de ${label}`} style={{ background: "none", border: "none", cursor: "pointer", padding: 4, lineHeight: 0, color: "var(--text-muted)" }}><Icon name="dice" size={16} /></button>
-        )}
-      </div>
-      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-        <button onClick={() => onDelta(-step)} style={btnStyle}>−</button>
-        <div style={{ flex: 1, textAlign: "center" }}>
-          <span className="vital-card__num" style={{ color: "var(--text)" }}>{current}</span>
-          {temp > 0 && <span style={{ fontSize: "0.9rem", fontWeight: 800, color: "#5aa9e6" }}> +{temp}</span>}
-          <span className="vital-card__max"> / {max}</span>
+    <Panel as="div" pad="tight" className="cs-vital" style={{ "--i": index } as React.CSSProperties}>
+      <div data-zero={cur === 0 || undefined} className="cs-vital" style={{ gap: "var(--sp-3)" }}>
+        <div className="cs-vital__top">
+          <span className="cs-vital__label">{label}</span>
+          <span className="k-row" style={{ gap: 4 }}>
+            {note && <span className="cs-vital__note">{note}</span>}
+            {onRoll && <IconButton size="sm" label={`Rolar teste de ${label}`} onClick={onRoll}><Dices /></IconButton>}
+          </span>
         </div>
-        <button onClick={() => onDelta(step)} style={btnStyle}>+</button>
-      </div>
-      <div className="vital-card__bar">
-        <div style={{ width: `${pct}%`, background: barColor }} />
-      </div>
-      {onTemp ? (
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 8 }}>
-          <span style={{ fontSize: "0.62rem", color: "var(--text-subtle)", textTransform: "uppercase", letterSpacing: "0.05em" }}>Temp.</span>
-          <button onClick={() => onTemp(-1)} style={miniBtn}>−</button>
-          <span style={{ fontSize: "0.8rem", fontWeight: 700, color: temp > 0 ? "#5aa9e6" : "var(--text-subtle)", minWidth: 16, textAlign: "center" }}>{temp}</span>
-          <button onClick={() => onTemp(1)} style={miniBtn}>+</button>
+        <div className="cs-vital__main">
+          <span className="cs-vital__steps">
+            {down.map((n) => <IconButton key={n} size="sm" label={`${label} menos ${n}`} onClick={() => onDelta(-n)} disabled={cur <= 0 && temp <= 0}>{n === 1 ? <Minus /> : <span className="k-num" style={{ fontSize: 12 }}>−{n}</span>}</IconButton>)}
+          </span>
+          <span className="cs-vital__num">
+            <span className="cs-vital__cur">{cur}</span>
+            {temp > 0 && <span className="cs-vital__temp"> +{temp}</span>}
+            <span className="cs-vital__max"> / {max}</span>
+          </span>
+          <span className="cs-vital__steps">
+            {up.map((n) => <IconButton key={n} size="sm" label={`${label} mais ${n}`} onClick={() => onDelta(n)}>{n === 1 ? <Plus /> : <span className="k-num" style={{ fontSize: 12 }}>+{n}</span>}</IconButton>)}
+          </span>
         </div>
-      ) : (
-        stepLabel && <div style={{ fontSize: "0.66rem", color: "var(--text-subtle)", textAlign: "center", marginTop: 6 }}>{stepLabel}</div>
-      )}
-    </div>
-  );
-}
-
-function EditableStat({ label, value, editMode, onChange }: { label: string; value: number; editMode: boolean; onChange: (n: number) => void }) {
-  return (
-    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0", borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
-      <span style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>{label}</span>
-      {editMode ? (
-        <input type="number" value={value} onChange={(e) => onChange(parseInt(e.target.value) || 0)} style={{ ...editInput, width: 70, textAlign: "center" }} />
-      ) : (
-        <span style={{ fontSize: "1rem", fontWeight: 700, color: ACCENT_LIGHT }}>{value}</span>
-      )}
-    </div>
-  );
-}
-
-const editInput: React.CSSProperties = {
-  background: "var(--surface-2)", border: "1px solid var(--border)", borderRadius: "var(--radius)",
-  padding: "7px 10px", color: "var(--text)", fontSize: "0.86rem", outline: "none",
-};
-
-const miniBtn: React.CSSProperties = {
-  width: 22, height: 22, borderRadius: 5, background: "var(--surface-2)", border: "1px solid var(--border)",
-  color: "var(--text-muted)", cursor: "pointer", fontSize: "0.8rem", display: "flex", alignItems: "center", justifyContent: "center",
-};
-
-const btnStyle: React.CSSProperties = {
-  width: 30, height: 30, borderRadius: "50%",
-  background: "var(--surface-2)", border: "1px solid var(--border)",
-  color: "var(--text-muted)", cursor: "pointer",
-  fontSize: "1rem", display: "flex", alignItems: "center", justifyContent: "center",
-};
-
-const pillBtn: React.CSSProperties = {
-  flexShrink: 0, padding: "5px 12px", borderRadius: "var(--radius-full)",
-  background: "var(--surface)", border: "1px solid var(--border)",
-  color: "var(--text)", cursor: "pointer", fontSize: "0.74rem", fontWeight: 700,
-  whiteSpace: "nowrap",
-};
-
-function RollPanel({ log, onClear }: { log: RollEntry[]; onClear: () => void }) {
-  if (!log.length) return null;
-  return (
-    <div style={{
-      position: "fixed", right: 18, bottom: 18, zIndex: 60,
-      width: 320, maxWidth: "calc(100vw - 36px)",
-      background: "rgba(12,14,20,0.97)", backdropFilter: "blur(14px)",
-      border: "1px solid var(--border)", borderRadius: "var(--radius-xl)",
-      boxShadow: "0 12px 40px rgba(0,0,0,0.5)", overflow: "hidden",
-    }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "10px 14px", borderBottom: "1px solid var(--border)", background: "var(--surface-2)" }}>
-        <span style={{ fontSize: "0.72rem", fontWeight: 700, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.06em" }}>Rolagens</span>
-        <button onClick={onClear} style={{ background: "none", border: "none", color: "var(--text-subtle)", cursor: "pointer", fontSize: "0.72rem" }}>limpar</button>
-      </div>
-      <div style={{ maxHeight: 340, overflowY: "auto", padding: "8px 10px", display: "flex", flexDirection: "column", gap: 6 }}>
-        {log.map((e, i) => <RollRow key={i} entry={e} latest={i === 0} />)}
-      </div>
-    </div>
-  );
-}
-
-function RollRow({ entry, latest }: { entry: RollEntry; latest: boolean }) {
-  const base: React.CSSProperties = {
-    padding: "8px 10px", borderRadius: "var(--radius)",
-    background: latest ? "rgba(143,209,79,0.08)" : "var(--surface)",
-    border: `1px solid ${latest ? "rgba(143,209,79,0.25)" : "rgba(255,255,255,0.05)"}`,
-  };
-  if (entry.kind === "check") {
-    const c = entry.check;
-    const color = LEVEL_COLOR[c.level];
-    return (
-      <div style={base}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
-          <span style={{ fontSize: "0.76rem", color: "var(--text)", flex: 1 }}>{entry.label}</span>
-          <span style={{ fontSize: "1.15rem", fontWeight: 800, fontFamily: "var(--font-title), serif", color }}>{c.roll}</span>
-        </div>
-        <div style={{ fontSize: "0.7rem", fontWeight: 700, color, marginTop: 2 }}>
-          {CHECK_LABELS[c.level]} {c.success ? "✓" : "✗"}
-        </div>
-        {/* Com dados extras, mostra as leituras possíveis e qual valeu — sem
-            isso o jogador não vê o bônus agindo. */}
-        {entry.dice && entry.dice.readings.length > 1 && (
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginTop: 4 }}>
-            {entry.dice.readings.map((r, i) => {
-              const usado = r === c.roll;
-              return (
-                <span
-                  key={i}
-                  style={{
-                    fontSize: "0.68rem", padding: "1px 7px", borderRadius: "var(--radius-xs)",
-                    background: usado ? "rgba(143,209,79,0.18)" : "var(--surface-2)",
-                    border: `1px solid ${usado ? "rgba(143,209,79,0.45)" : "var(--border)"}`,
-                    color: usado ? ACCENT_LIGHT : "var(--text-subtle)",
-                    fontWeight: usado ? 700 : 400,
-                  }}
-                >
-                  {r}{usado ? " ✓" : ""}
-                </span>
-              );
-            })}
+        <Meter value={cur} max={max} tone={tone} />
+        {onTemp && (
+          <div className="cs-vital__tmp">
+            Temporários
+            <IconButton size="sm" label={`${label} temporário menos 1`} onClick={() => onTemp(-1)}><Minus /></IconButton>
+            <b>{temp}</b>
+            <IconButton size="sm" label={`${label} temporário mais 1`} onClick={() => onTemp(1)}><Plus /></IconButton>
           </div>
         )}
       </div>
-    );
-  }
-  if (entry.kind === "damage") {
-    return (
-      <div style={base}>
-        <div style={{ fontSize: "0.76rem", color: "var(--text)", marginBottom: 4 }}>{entry.label}</div>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-          {entry.segments.map((sg, i) => (
-            <span key={i} style={{ fontSize: "0.74rem", color: "var(--text-muted)" }}>
-              {sg.label ? `${sg.label}: ` : ""}
-              <b style={{ color: "#e0b94e", fontSize: "0.95rem" }}>{sg.total}</b>
-              <span style={{ color: "var(--text-subtle)" }}> ({sg.expr})</span>
+    </Panel>
+  );
+}
+
+function TagBox({ kind, title, items, suggestions, onAdd, onRemove }: {
+  kind: "fobia" | "mania"; title: string; items: string[]; suggestions: string[];
+  onAdd: (v: string) => void; onRemove: (v: string) => void;
+}) {
+  const [text, setText] = useState("");
+  const add = () => { onAdd(text); setText(""); };
+  return (
+    <div className="k-field">
+      <span className="k-field__label">{title}</span>
+      {items.length > 0 && (
+        <div className="cs-tags">
+          {items.map((t) => (
+            <span key={t} className="cs-tag" data-kind={kind}>
+              {t}
+              <button type="button" aria-label={`Remover ${t}`} onClick={() => onRemove(t)}><X aria-hidden /></button>
             </span>
           ))}
         </div>
+      )}
+      <div className="cs-add">
+        <Select value="" aria-label={`Escolher ${kind} da lista`} onChange={(e) => onAdd(e.target.value)}>
+          <option value="">Escolher da lista…</option>
+          {suggestions.filter((p) => !items.includes(p)).map((p) => <option key={p} value={p}>{p}</option>)}
+        </Select>
+        <Input
+          value={text} aria-label={`${title}: texto livre`} placeholder={kind === "fobia" ? "Outra fobia…" : "Outra mania…"}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter") add(); }}
+        />
+        <IconButton label={`Adicionar ${kind}`} onClick={add}><Plus /></IconButton>
       </div>
-    );
-  }
-  return (
-    <div style={base}>
-      <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
-        <span style={{ fontSize: "0.76rem", color: "var(--text)" }}>{entry.label}</span>
-        <span style={{ fontSize: "1.05rem", fontWeight: 800, color: "#e0b94e" }}>{entry.total}</span>
-      </div>
-      <div style={{ fontSize: "0.68rem", color: "var(--text-subtle)" }}>{entry.expr} → [{entry.rolls.join(", ")}]</div>
     </div>
+  );
+}
+
+function RollLog({ log, max }: { log: (RollEntry & { id: number })[]; max: number }) {
+  return (
+    <ol className="cs-log">
+      {log.slice(0, max).map((e) => {
+        if (e.kind === "check") {
+          const c = e.check;
+          return (
+            <li key={e.id}>
+              <div className="cs-log__top">
+                <span className="cs-log__label">{e.label}</span>
+                <span className="cs-log__n" data-lv={c.level}>{c.roll}</span>
+              </div>
+              <div className="cs-log__lv" data-lv={c.level}>{CHECK_LABELS[c.level]} {c.success ? "· sucesso" : "· falha"}</div>
+              {/* Com dados extras, mostra as leituras possíveis e qual valeu:
+                  sem isso o jogador não vê o bônus agindo. */}
+              {e.dice && e.dice.readings.length > 1 && (
+                <div className="cs-log__reads">
+                  {e.dice.readings.map((r, i) => <span key={i} data-used={r === c.roll || undefined}>{r}</span>)}
+                </div>
+              )}
+            </li>
+          );
+        }
+        if (e.kind === "damage") {
+          return (
+            <li key={e.id}>
+              <div className="cs-log__top">
+                <span className="cs-log__label">{e.label}</span>
+                <span className="cs-log__n" style={{ color: "var(--gold)" }}>{e.segments.reduce((a, sg) => a + sg.total, 0)}</span>
+              </div>
+              <div className="cs-log__sub">{e.segments.map((sg) => `${sg.label ? sg.label + " " : ""}${sg.total} (${sg.expr})`).join(" · ")}</div>
+            </li>
+          );
+        }
+        return (
+          <li key={e.id}>
+            <div className="cs-log__top">
+              <span className="cs-log__label">{e.label}</span>
+              <span className="cs-log__n" style={{ color: "var(--gold)" }}>{e.total}</span>
+            </div>
+            <div className="cs-log__sub">{e.expr} → [{e.rolls.join(", ")}]</div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function ExportButton({ characterId, characterName }: { characterId: string; characterName: string }) {
+  const [state, setState] = useState<"idle" | "loading" | "error">("idle");
+  const editor = useSheetAccess()?.editor;
+
+  async function handleClick() {
+    setState("loading");
+    try {
+      const res = await fetch(`/api/cthulhu/characters/${characterId}/export`);
+      if (!res.ok) throw new Error("Erro ao exportar");
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${safeFileName(characterName)}.cthulhu.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      setState("idle");
+    } catch {
+      setState("error");
+      setTimeout(() => setState("idle"), 2000);
+    }
+  }
+
+  if (editor) return null; // só o dono exporta
+  return (
+    <Button variant={state === "error" ? "danger" : "ghost"} icon={<Download />} onClick={handleClick} disabled={state === "loading"}>
+      {state === "loading" ? "Gerando…" : state === "error" ? "Não deu certo, tente de novo" : "Baixar JSON"}
+    </Button>
   );
 }

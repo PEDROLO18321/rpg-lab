@@ -7,8 +7,8 @@
 import { useState } from "react";
 import { rollExpression, type RollOutcome } from "@/lib/dice/expression";
 import { ITEM_LIMITS, cleanRolls, exprError, newId, summarizeOutcome, type ItemRoll } from "@/lib/items/custom";
-import { Icon } from "@/components/ui/Icon";
-import "@/components/ui/ui.css";
+import { Dices, Plus, X } from "lucide-react";
+import { Button, IconButton, Input } from "@/components/kit";
 import "./items.css";
 
 const LABEL_SUGGESTIONS = ["Dano", "Dano crítico", "Ataque", "Cura", "Efeito"];
@@ -17,30 +17,28 @@ export function RollsEditor({ value, onChange, idPrefix }: { value: ItemRoll[]; 
   const set = (id: string, p: Partial<ItemRoll>) => onChange(value.map((r) => (r.id === id ? { ...r, ...p } : r)));
   const listId = `${idPrefix}-labels`;
   return (
-    <div className="irolls-editor">
+    <div className="it-editor">
       <datalist id={listId}>{LABEL_SUGGESTIONS.map((l) => <option key={l} value={l} />)}</datalist>
       {value.map((r, i) => {
         const err = r.expr.trim() ? exprError(r.expr) : null;
         return (
-          <div key={r.id} className="irolls-editor__row">
-            <input className="ui-input" list={listId} aria-label={`Nome da rolagem ${i + 1}`} placeholder="Dano" maxLength={ITEM_LIMITS.label}
+          <div key={r.id} className="it-editor__row">
+            <Input list={listId} aria-label={`Nome da rolagem ${i + 1}`} placeholder="Dano" maxLength={ITEM_LIMITS.label}
               value={r.label} onChange={(e) => set(r.id, { label: e.target.value })} />
-            <input className="ui-input irolls-editor__expr" aria-label={`Dados da rolagem ${i + 1}`} placeholder="2d6+3" maxLength={ITEM_LIMITS.expr}
+            <Input className="it-editor__expr" aria-label={`Dados da rolagem ${i + 1}`} placeholder="2d6+3" maxLength={ITEM_LIMITS.expr}
               aria-invalid={err ? true : undefined} value={r.expr} onChange={(e) => set(r.id, { expr: e.target.value })} />
-            <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" aria-label={`Remover rolagem ${i + 1}`} onClick={() => onChange(value.filter((x) => x.id !== r.id))}>
-              <Icon name="close" size={16} />
-            </button>
-            {err && <p className="irolls-editor__err" role="alert">{err}</p>}
+            <IconButton label={`Remover rolagem ${i + 1}`} size="sm" onClick={() => onChange(value.filter((x) => x.id !== r.id))}><X /></IconButton>
+            {err && <p className="it-editor__err" role="alert">{err}</p>}
           </div>
         );
       })}
       {value.length < ITEM_LIMITS.rolls && (
-        <button type="button" className="ui-btn ui-btn--secondary ui-btn--sm irolls-editor__add"
+        <Button size="sm" className="it-editor__add" icon={<Plus />}
           onClick={() => onChange([...value, { id: newId("r"), label: value.length === 0 ? "Dano" : "", expr: "" }])}>
-          + Rolagem
-        </button>
+          Nova rolagem
+        </Button>
       )}
-      <p className="irolls-editor__hint">Notação da mesa de dados: 2d6+3, 1d8+1d6, 4d6kh3, d%.</p>
+      <p className="k-small">Escreva como na mesa: 2d6+3, 1d8+1d6, 4d6kh3, d%.</p>
     </div>
   );
 }
@@ -75,21 +73,21 @@ export function RollButtons({ rolls, itemName, onRoll }: {
   }
 
   return (
-    <div className="irolls">
-      <div className="irolls__buttons">
+    <div className="it-rolls">
+      <div className="it-rolls__btns">
         {valid.map((r) => (
-          <button key={r.id} type="button" className="irolls__btn" onClick={() => roll(r)} title={`Rolar ${r.expr}`}>
-            <Icon name="dice" size={16} />
+          <button key={r.id} type="button" className="it-rolls__btn" onClick={() => roll(r)} title={`Rolar ${r.expr}`}>
+            <Dices aria-hidden />
             <span>{r.label}</span>
             <small>{r.expr}</small>
           </button>
         ))}
       </div>
       {last && (
-        <p key={last.key} className="irolls__result" aria-live="polite">
-          <span className="irolls__label">{last.label}</span>
+        <p key={last.key} className="it-rolls__out" aria-live="polite">
+          <span className="it-rolls__label">{last.label}</span>
           <strong>{last.total}</strong>
-          <span className="irolls__detail">{last.formula} → {last.detail}</span>
+          <span className="it-rolls__detail">{last.formula} → {last.detail}</span>
         </p>
       )}
     </div>
@@ -111,17 +109,17 @@ export function CampaignItemRolls({ itemId, itemName, rolls, onSave }: {
   const dirty = JSON.stringify(rollsToSave(draft)) !== JSON.stringify(saved) || draft.some((r) => r.expr.trim() === "");
   const invalid = rollsInvalid(draft);
   return (
-    <div className="irolls-campaign">
-      <span className="irolls-campaign__title">Rolagens</span>
+    <div className="it-campaign">
+      <span className="k-eyebrow">Rolagens do item</span>
       <RollButtons rolls={saved} itemName={itemName} />
       <RollsEditor value={draft} onChange={setDraft} idPrefix={`cr-${itemId}`} />
       {dirty && (
-        <div className="irolls-campaign__actions">
-          <button type="button" className="ui-btn ui-btn--ghost ui-btn--sm" onClick={() => setDraft(saved)}>Desfazer</button>
-          <button type="button" className="ui-btn ui-btn--primary ui-btn--sm" disabled={invalid}
+        <div className="it-campaign__acts">
+          <Button size="sm" variant="ghost" onClick={() => setDraft(saved)}>Descartar</Button>
+          <Button size="sm" variant="primary" disabled={invalid}
             onClick={() => { const next = rollsToSave(draft); onSave(next); setDraft(next); }}>
-            Salvar rolagens
-          </button>
+            Gravar rolagens
+          </Button>
         </div>
       )}
     </div>

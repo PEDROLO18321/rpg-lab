@@ -1,11 +1,14 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { PLAY_THEME, type PlaySystem } from "@/components/play/theme";
-import { Button } from "@/components/ui/Button";
+import { ArrowRight } from "lucide-react";
+import { Badge, ButtonLink, Empty, Panel, Stat } from "@/components/kit";
+import { Telescope } from "lucide-react";
 import { PublicBar } from "@/components/ui/PublicBar";
-import { GuideBackdrop } from "@/components/three/GuideBackdrop";
 import { SiteFooter } from "@/components/ui/SiteFooter";
+import "./guide.css";
 import { FanFooterFor } from "@/components/ui/FanNotices";
 import { SYSTEM_ART } from "@/components/ui/systemArt";
 import { systemVars } from "@/components/ui/systemTheme";
@@ -406,193 +409,76 @@ export default async function SystemPage({
   const sys = SYSTEMS[id];
   if (!sys) notFound();
 
-  return sys.wiki ? (
-    <WikiPage id={id as PlaySystem} sys={sys} />
-  ) : (
-    <PlaceholderPage sys={sys} />
-  );
+  return sys.wiki ? <WikiPage id={id as PlaySystem} sys={sys} /> : <PlaceholderPage sys={sys} />;
 }
 
-/* ─── Wiki Page (D&D and future full systems) ────────────── */
-
+/** Guia em quatro blocos: capa, ficha rápida, leitura com sumário e convite final. */
 function WikiPage({ id, sys }: { id: PlaySystem; sys: SystemData }) {
   const w = sys.wiki!;
-  // Fonte única de cor do sistema: o tema muda e o guia acompanha.
-  const accent = PLAY_THEME[id].accent;
-  const orb = PLAY_THEME[id].glow;
+  const theme = PLAY_THEME[id];
 
   return (
-    <div style={{ ...systemVars(id), minHeight: "100vh", position: "relative", overflow: "hidden" }}>
-
-      {/* Holofote na cor do sistema; aurora, estrelas e grade vêm do fundo global. */}
-      <div aria-hidden style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 0 }}>
-        <div style={{ position: "absolute", width: "60%", height: "60%", top: "-10%", left: "-10%", borderRadius: "50%", background: `radial-gradient(ellipse, ${orb} 0%, transparent 70%)`, animation: "orb-a 22s ease-in-out infinite" }} />
-        <div style={{ position: "absolute", width: "45%", height: "45%", top: "35%", right: "-12%", borderRadius: "50%", background: `radial-gradient(ellipse, ${orb} 0%, transparent 65%)`, opacity: 0.7, animation: "orb-b 28s ease-in-out infinite" }} />
-      </div>
-
-      <GuideBackdrop system={id} />
-
+    <div className="sg" style={systemVars(id)}>
       <PublicBar>
-        <Button href="/" variant="ghost" size="sm" icon="arrowLeft">Início</Button>
-        <Button href="/dashboard" variant="secondary" size="sm">Ver sistemas</Button>
+        <ButtonLink href="/" variant="ghost" size="sm">Início</ButtonLink>
+        <ButtonLink href="/dashboard" variant="secondary" size="sm">Abrir o Salão</ButtonLink>
       </PublicBar>
 
-      {/* ── Hero ── */}
-      <header style={{
-        position: "relative", zIndex: 1,
-        padding: "72px 28px",
-        borderBottom: `1px solid ${accent}33`,
-      }}>
-        <div className="syshero">
-          <div className="syshero__text">
-            <span className="ui-badge ui-badge--accent">Guia do sistema</span>
-
-            <h1 style={{
-              fontFamily: "var(--font-title), serif",
-              fontSize: "clamp(1.7rem, 5vw, 3.2rem)",
-              fontWeight: 800, color: "var(--text)", lineHeight: 1.1, margin: 0,
-              overflowWrap: "anywhere", letterSpacing: "-0.01em",
-              textShadow: `0 4px 40px ${orb}`,
-            }}>
-              {sys.name}
-            </h1>
-
-            <p style={{ fontSize: "var(--fs-18)", color: "var(--accent-light)", fontWeight: 600, margin: 0 }}>
-              {sys.tagline}
-            </p>
-
-            <p style={{ fontSize: "var(--fs-16)", color: "var(--text-muted)", lineHeight: 1.8, maxWidth: 560, margin: 0 }}>
-              {w.intro}
-            </p>
-
-            <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 8 }}>
-              <Button href={sys.ctaHref} size="lg" iconRight="arrowRight">Criar personagem</Button>
-              <Button href="#conteudo" variant="secondary" size="lg">Ler o guia</Button>
+      <main id="conteudo" className="sg__main">
+        {/* Capa: arte em faixa larga com o título sobreposto */}
+        <header className="sg-cover">
+          <Image src={SYSTEM_ART[id]} alt={`Arte do sistema ${sys.name}`} fill priority sizes="(max-width: 1180px) 100vw, 1180px" className="sg-cover__img" />
+          <div className="sg-cover__shade" aria-hidden style={{ background: `radial-gradient(70% 90% at 0% 100%, ${theme.glow}, transparent 70%)` }} />
+          <div className="sg-cover__body">
+            <Badge tone="accent">Guia do sistema</Badge>
+            <h1 className="sg-cover__title">{sys.name}</h1>
+            <p className="sg-cover__tag">{sys.tagline}</p>
+            <div className="k-row">
+              <ButtonLink href={sys.ctaHref} variant="primary" size="lg" iconEnd={<ArrowRight />}>Criar personagem</ButtonLink>
+              <ButtonLink href="#leitura" variant="secondary" size="lg">Ler o guia</ButtonLink>
             </div>
           </div>
+        </header>
 
-          <div className="syshero__art" style={{ boxShadow: `0 24px 80px ${orb}, 0 0 0 1px ${accent}55` }}>
-            <Image src={SYSTEM_ART[id]} alt={`Arte do sistema ${sys.name}`} fill priority sizes="(max-width: 900px) 280px, 400px" style={{ objectFit: "cover" }} />
-          </div>
-        </div>
-      </header>
+        <p className="sg__intro">{w.intro}</p>
 
-      {/* ── Body ── */}
-      <main id="conteudo" style={{ position: "relative", zIndex: 1, maxWidth: 960, margin: "0 auto", padding: "64px 28px 100px" }}>
-
-        {/* First section + sidebar: 2 columns */}
-        <div className="sys-sidebar-grid" style={{ display: "grid", gridTemplateColumns: "1fr 260px", gap: 48, alignItems: "start", marginBottom: 56 }}>
-          <article>
-            <h2 style={{
-              fontFamily: "var(--font-title), serif",
-              fontSize: "var(--fs-18)", fontWeight: 700, color: "var(--text)",
-              marginBottom: 20, paddingBottom: 12,
-              borderBottom: `1px solid ${accent}55`,
-            }}>
-              {w.sections[0].title}
-            </h2>
-            <div style={{ fontSize: "var(--fs-16)", color: "var(--text-muted)", lineHeight: 1.8 }}>
-              {w.sections[0].body.split("\n\n").map((para, i) => (
-                <p key={i} style={{ marginBottom: 16, whiteSpace: "pre-line" }}>{para}</p>
-              ))}
-            </div>
-            {w.sections[0].highlight && (
-              <blockquote style={{
-                margin: "24px 0 0", padding: "14px 20px",
-                borderLeft: `3px solid ${accent}`, background: `${accent}14`,
-                borderRadius: "0 var(--radius) var(--radius) 0",
-                fontSize: "0.88rem", color: "var(--text-muted)", fontStyle: "italic", lineHeight: 1.75,
-              }}>
-                {w.sections[0].highlight}
-              </blockquote>
-            )}
-          </article>
-
-          {/* Sidebar */}
-          <aside className="sys-sidebar-aside" style={{ position: "sticky", top: 100 }}>
-            <div style={{ background: "var(--glass-strong)", backdropFilter: "blur(var(--glass-blur))", WebkitBackdropFilter: "blur(var(--glass-blur))", border: `1px solid ${accent}55`, borderRadius: "var(--radius-lg)", overflow: "hidden", boxShadow: `0 20px 50px -24px ${orb}` }}>
-              <div style={{ padding: "12px 18px", background: `${accent}18`, borderBottom: `1px solid ${accent}22` }}>
-                <span style={{ fontSize: "0.72rem", fontWeight: 700, color: accent, letterSpacing: "0.08em", textTransform: "uppercase" }}>
-                  Ficha rápida
-                </span>
-              </div>
-              <div style={{ padding: "6px 0" }}>
-                {w.quickFacts.map((f) => (
-                  <div key={f.label} style={{
-                    display: "grid", gridTemplateColumns: "1fr 1fr",
-                    gap: 8, padding: "10px 18px",
-                    borderBottom: "1px solid var(--border)", fontSize: "0.8rem",
-                  }}>
-                    <span style={{ color: "var(--text-subtle)", fontWeight: 500 }}>{f.label}</span>
-                    <span style={{ color: "var(--text)", fontWeight: 600, textAlign: "right" }}>{f.value}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <Link href="/dashboard" style={{
-              display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
-              marginTop: 16, padding: "10px 18px",
-              fontSize: "0.82rem", fontWeight: 600, color: "var(--text-muted)",
-              textDecoration: "none",
-              border: "1px solid var(--border-hover)", borderRadius: "var(--radius)", background: "var(--glass)",
-            }}>
-              Ver todos os sistemas
-            </Link>
-          </aside>
-        </div>
-
-        {/* Remaining sections: full width */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 56 }}>
-          {w.sections.slice(1).map((sec) => (
-            <article key={sec.title}>
-              <h2 style={{
-                fontFamily: "var(--font-title), serif",
-                fontSize: "var(--fs-18)", fontWeight: 700, color: "var(--text)",
-                marginBottom: 20, paddingBottom: 12,
-                borderBottom: `1px solid ${accent}55`,
-              }}>
-                {sec.title}
-              </h2>
-              <div style={{ fontSize: "var(--fs-16)", color: "var(--text-muted)", lineHeight: 1.8 }}>
-                {sec.body.split("\n\n").map((para, i) => (
-                  <p key={i} style={{ marginBottom: 16, whiteSpace: "pre-line" }}>{para}</p>
-                ))}
-              </div>
-              {sec.highlight && (
-                <blockquote style={{
-                  margin: "24px 0 0", padding: "14px 20px",
-                  borderLeft: `3px solid ${accent}`, background: `${accent}14`,
-                  borderRadius: "0 var(--radius) var(--radius) 0",
-                  fontSize: "0.88rem", color: "var(--text-muted)", fontStyle: "italic", lineHeight: 1.75,
-                }}>
-                  {sec.highlight}
-                </blockquote>
-              )}
-              {sec.link && (
-                <p style={{ margin: "16px 0 0", fontSize: "var(--fs-16)" }}>
-                  <Link href={sec.link.href} style={{ color: "var(--accent-light)", fontWeight: 600 }}>{sec.link.label}</Link>
-                </p>
-              )}
-            </article>
+        {/* Ficha rápida em fileira de números */}
+        <section aria-label="Ficha rápida" className="sg-facts k-stagger">
+          {w.quickFacts.map((f, i) => (
+            <div key={f.label} style={{ "--i": i } as CSSProperties}><Stat label={f.label} value={<span className="sg-facts__v">{f.value}</span>} /></div>
           ))}
+        </section>
 
-          {/* CTA */}
-          <div style={{
-            marginTop: 8, padding: "32px 28px",
-            background: `radial-gradient(ellipse 80% 120% at 50% 0%, ${orb}, transparent 70%), var(--glass-strong)`, border: `1px solid ${accent}55`,
-            boxShadow: `0 30px 80px -30px ${orb}`,
-            borderRadius: "var(--radius-xl)", textAlign: "center",
-            display: "flex", flexDirection: "column", alignItems: "center", gap: 16,
-          }}>
-            <p style={{ fontSize: "1rem", fontWeight: 600, color: "var(--text)", margin: 0 }}>
-              Pronto para criar seu personagem?
-            </p>
-            <p style={{ fontSize: "0.85rem", color: "var(--text-muted)", margin: 0 }}>
-              A ficha digital cuida dos cálculos. Você cuida da história.
-            </p>
-            <Button href={sys.ctaHref} size="lg" iconRight="arrowRight">Criar personagem</Button>
+        {/* Leitura: sumário fixo à esquerda, seções numeradas à direita */}
+        <div id="leitura" className="sg-read">
+          <nav className="sg-toc" aria-label="Neste guia">
+            <span className="k-eyebrow">Neste guia</span>
+            <ol>
+              {w.sections.map((sec, i) => <li key={sec.title}><a href={`#sec-${i}`}>{sec.title}</a></li>)}
+            </ol>
+          </nav>
+
+          <div className="sg-sections">
+            {w.sections.map((sec, i) => (
+              <Panel key={sec.title} as="article" id={`sec-${i}`} className="sg-sec">
+                <span className="sg-sec__n k-num" aria-hidden>{String(i + 1).padStart(2, "0")}</span>
+                <h2 className="k-h2">{sec.title}</h2>
+                <div className="sg-sec__text">
+                  {sec.body.split("\n\n").map((para, j) => <p key={j}>{para}</p>)}
+                </div>
+                {sec.highlight && <blockquote className="sg-sec__quote">{sec.highlight}</blockquote>}
+                {sec.link && <Link href={sec.link.href} className="sg-sec__link">{sec.link.label} <ArrowRight aria-hidden /></Link>}
+              </Panel>
+            ))}
           </div>
         </div>
+
+        <Panel tone="glow" className="sg-final">
+          <h2 className="k-h2">Pronto para sentar à mesa?</h2>
+          <p className="k-text">A ficha cuida das contas. Você cuida da história.</p>
+          <ButtonLink href={sys.ctaHref} variant="primary" size="lg" iconEnd={<ArrowRight />}>Criar personagem</ButtonLink>
+        </Panel>
+
         <FanFooterFor system={id} />
       </main>
 
@@ -601,57 +487,20 @@ function WikiPage({ id, sys }: { id: PlaySystem; sys: SystemData }) {
   );
 }
 
-/* ─── Placeholder (sistemas sem wiki ainda) ──────────────── */
+/* ─── Sistemas sem guia completo ainda ───────────────────── */
 
 function PlaceholderPage({ sys }: { sys: SystemData }) {
-  const accent = sys.accentColor;
   return (
-    <div style={{
-      minHeight: "100vh", position: "relative",
-      overflow: "hidden", display: "flex", flexDirection: "column",
-      alignItems: "center", justifyContent: "center", padding: "80px 28px",
-    }}>
-      {/* Orbs */}
-      <div aria-hidden style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
-        <div style={{ position:"absolute", width:"70%", height:"70%", top:"5%", left:"-10%", borderRadius:"50%", background:`radial-gradient(ellipse, ${sys.orbColor} 0%, transparent 70%)`, animation:"orb-a 22s ease-in-out infinite" }} />
-        <div style={{ position:"absolute", width:"60%", height:"60%", top:"20%", right:"-15%", borderRadius:"50%", background:`radial-gradient(ellipse, ${sys.orbColor} 0%, transparent 65%)`, animation:"orb-b 28s ease-in-out infinite" }} />
-        <div style={{ position:"absolute", width:"50%", height:"50%", bottom:"5%", left:"30%", borderRadius:"50%", background:`radial-gradient(ellipse, ${sys.orbColor} 0%, transparent 60%)`, animation:"orb-c 19s ease-in-out infinite" }} />
-      </div>
-
-      {/* Grid */}
-      <div aria-hidden style={{ position:"absolute", inset:0, pointerEvents:"none", opacity:0.016, backgroundImage:"linear-gradient(rgba(255,255,255,1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,1) 1px,transparent 1px)", backgroundSize:"72px 72px" }} />
-
-      {/* Back */}
-      <div style={{ position:"absolute", top:24, left:28, zIndex:10 }}>
-        <Link href="/" style={{ display:"inline-flex", alignItems:"center", gap:6, fontSize:"0.82rem", color:"var(--text-muted)", textDecoration:"none", padding:"6px 14px", border:"1px solid var(--border)", borderRadius:"var(--radius)", background:"var(--surface)" }}>
-          ← Início
-        </Link>
-      </div>
-
-      {/* Content */}
-      <div style={{ maxWidth:560, textAlign:"center", position:"relative", zIndex:1, display:"flex", flexDirection:"column", alignItems:"center", gap:24 }}>
-        <div style={{ display:"inline-flex", alignItems:"center", padding:"5px 16px", background:`${accent}18`, border:`1px solid ${accent}44`, borderRadius:"var(--radius-full)" }}>
-          <span style={{ fontSize:"0.7rem", fontWeight:700, color:accent, letterSpacing:"0.1em", textTransform:"uppercase" }}>Em breve</span>
-        </div>
-
-        <h1 style={{ fontFamily:"var(--font-title), serif", fontSize:"clamp(2rem, 5vw, 3.2rem)", fontWeight:700, color:"var(--text)", lineHeight:1.1, margin:0 }}>
-          {sys.name}
-        </h1>
-
-        <div style={{ width:48, height:2, background:`linear-gradient(90deg, transparent, ${accent}, transparent)`, borderRadius:2 }} />
-
-        <p style={{ fontSize:"1rem", color:"var(--text-muted)", lineHeight:1.85, fontStyle:"italic", borderLeft:`2px solid ${accent}66`, paddingLeft:20, textAlign:"left", margin:0 }}>
-          {sys.lore}
-        </p>
-
-        <p style={{ fontSize:"0.78rem", color:"var(--text-subtle)", marginTop:8 }}>
-          Suporte completo chegando em breve. Fique de olho nas atualizações.
-        </p>
-
-        <Link href="/dashboard" style={{ marginTop:8, padding:"11px 28px", fontSize:"0.9rem", fontWeight:600, color:"#0b0620", background:`linear-gradient(135deg, ${accent}ee 0%, ${accent} 100%)`, textDecoration:"none", borderRadius:"var(--radius)", display:"inline-block" }}>
-          Ver sistemas disponíveis
-        </Link>
-      </div>
-    </div>
+    <>
+      <PublicBar>
+        <ButtonLink href="/" variant="ghost" size="sm">Início</ButtonLink>
+      </PublicBar>
+      <main id="conteudo" className="sg__main">
+        <Empty icon={<Telescope />} title={sys.name} action={<ButtonLink href="/dashboard" variant="primary">Abrir o Salão</ButtonLink>}>
+          {sys.lore} O guia completo deste sistema ainda está em preparo.
+        </Empty>
+      </main>
+      <SiteFooter isAuthed={false} />
+    </>
   );
 }

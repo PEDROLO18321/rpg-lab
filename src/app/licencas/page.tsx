@@ -1,8 +1,6 @@
 import type { ReactNode } from "react";
 import { auth } from "@/lib/auth";
-import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { ButtonLink, Page, PageHead, Panel } from "@/components/kit";
 import { PublicBar } from "@/components/ui/PublicBar";
 import { SiteFooter } from "@/components/ui/SiteFooter";
 import { ChaosiumFanNotice, OrdemLicenseNotice, RtgHomebrewNotice } from "@/components/ui/FanNotices";
@@ -90,8 +88,8 @@ const CONTEUDO: { id: string; title: string; body: ReactNode }[] = [
 ];
 
 const FONTES: { name: string; license: string }[] = [
-  { name: "Inter", license: "SIL Open Font License 1.1" },
-  { name: "Cinzel", license: "SIL Open Font License 1.1" },
+  { name: "Manrope", license: "SIL Open Font License 1.1" },
+  { name: "Unbounded", license: "SIL Open Font License 1.1" },
 ];
 
 const BIBLIOTECAS: { name: string; license: string }[] = [
@@ -122,52 +120,65 @@ function LicenseList({ items }: { items: { name: string; license: string }[] }) 
   );
 }
 
+const ATALHOS = [
+  { href: "#srd-5e", label: "5ª Edição" },
+  { href: "#call-of-cthulhu", label: "Call of Cthulhu" },
+  { href: "#cyberpunk-red", label: "Cyberpunk RED" },
+  { href: "#ordem-paranormal", label: "Ordem Paranormal" },
+  { href: "#lic-fontes", label: "Fontes" },
+  { href: "#lic-bibliotecas", label: "Bibliotecas" },
+];
+
 export default async function LicencasPage() {
   const session = await auth();
   const isAuthed = !!session?.user;
 
   return (
-    <div style={{ minHeight: "100vh" }}>
+    <>
       <PublicBar>
-        <Button href={isAuthed ? "/dashboard" : "/login"} variant="secondary" size="sm">{isAuthed ? "Laboratório" : "Entrar"}</Button>
+        <ButtonLink href={isAuthed ? "/dashboard" : "/login"} variant="secondary" size="sm">{isAuthed ? "Abrir o Salão" : "Entrar"}</ButtonLink>
       </PublicBar>
-      <main id="conteudo" className="lic">
-        <PageHeader
-          align="center"
-          eyebrow="Licenças"
-          title="Atribuições e licenças"
-          subtitle="De onde vem o conteúdo de regras do RPG Lab e o que mais usamos para construí-lo."
-        />
+      <main id="conteudo">
+        <Page width="narrow">
+          <PageHead
+            eyebrow="Licenças"
+            title="De onde vem cada regra"
+            lead="Aqui estão as atribuições do conteúdo de regras do RPG Lab, das fontes e das bibliotecas de código aberto que usamos."
+          />
+          <nav className="lic-nav" aria-label="Nesta página">
+            {ATALHOS.map((a) => <a key={a.href} href={a.href} className="lic-nav__a">{a.label}</a>)}
+          </nav>
 
-        <section className="lic-sec" aria-labelledby="lic-conteudo">
-          <h2 id="lic-conteudo" className="lic-sec__title">Conteúdo de regras</h2>
-          {CONTEUDO.map((c) => (
-            <Card key={c.id} padding="lg" className="lic-card">
-              <h3 id={c.id} className="lic-card__title">{c.title}</h3>
-              {c.body}
-            </Card>
-          ))}
-        </section>
+          <section className="lic-sec" aria-labelledby="lic-conteudo">
+            <h2 id="lic-conteudo" className="k-h2">Conteúdo de regras</h2>
+            {CONTEUDO.map((c) => (
+              <Panel key={c.id} className="lic-card">
+                <h3 id={c.id} className="k-h3 lic-card__title">{c.title}</h3>
+                {c.body}
+              </Panel>
+            ))}
+          </section>
 
-        <section className="lic-sec" aria-labelledby="lic-fontes">
-          <h2 id="lic-fontes" className="lic-sec__title">Fontes</h2>
-          <Card padding="lg" className="lic-card">
-            <LicenseList items={FONTES} />
-            <p>
-              Texto completo da licença: <a href={OFL_URL}>SIL Open Font License 1.1</a>.
-            </p>
-          </Card>
-        </section>
+          <section className="lic-sec" aria-labelledby="lic-fontes">
+            <h2 id="lic-fontes" className="k-h2">Fontes</h2>
+            <Panel className="lic-card">
+              <LicenseList items={FONTES} />
+              <p>
+                Texto completo da licença: <a href={OFL_URL}>SIL Open Font License 1.1</a>.
+              </p>
+            </Panel>
+          </section>
 
-        <section className="lic-sec" aria-labelledby="lic-bibliotecas">
-          <h2 id="lic-bibliotecas" className="lic-sec__title">Bibliotecas de código aberto</h2>
-          <Card padding="lg" className="lic-card">
-            <LicenseList items={BIBLIOTECAS} />
-            <p>Cada biblioteca pertence aos seus autores e segue a licença indicada.</p>
-          </Card>
-        </section>
+          <section className="lic-sec" aria-labelledby="lic-bibliotecas">
+            <h2 id="lic-bibliotecas" className="k-h2">Bibliotecas de código aberto</h2>
+            <Panel className="lic-card">
+              <LicenseList items={BIBLIOTECAS} />
+              <p>Cada biblioteca pertence aos seus autores e segue a licença indicada.</p>
+            </Panel>
+          </section>
+        </Page>
       </main>
       <SiteFooter isAuthed={isAuthed} />
-    </div>
+    </>
   );
 }
