@@ -25,6 +25,7 @@ const PUBLICAS = [
 
 /** Rotas que exigem sessão. `:id` é trocado pelo personagem do sistema. */
 const PRIVADAS = [
+  { nome: "inicio", url: "/" },
   { nome: "laboratorio", url: "/dashboard" },
   { nome: "escolha-de-papel", url: "/dashboard/dnd" },
   { nome: "lista-dnd", url: "/dashboard/dnd/jogador" },
@@ -54,6 +55,8 @@ const PRIVADAS = [
  */
 async function ateEquipamento(page: Page) {
   await page.goto("/dashboard/cyberpunk/new");
+  // Clique antes da hidratação se perde, e a espera pelo campo estoura.
+  await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: /Forjar passo a passo/ }).click();
   await page.getByPlaceholder("Ex.: Ravi Okafor").fill("Teste Responsivo");
   const proximo = page.getByRole("button", { name: /^Seguir/ });
@@ -162,15 +165,19 @@ for (const L of LARGURAS) {
   test.describe(`${L.nome}px`, () => {
     test.use({ viewport: { width: L.largura, height: L.altura } });
 
-    for (const rota of PUBLICAS) {
-      test(`${rota.nome}: nada vaza da tela`, async ({ page }) => {
-        await page.goto(rota.url);
-        await page.waitForLoadState("networkidle");
-        const v = await vazamentos(page);
-        expect(v.fora, `elementos fora da viewport em ${rota.url}:\n${relato(v)}`).toEqual([]);
-        expect(v.scrollW, `rolagem horizontal em ${rota.url}`).toBeLessThanOrEqual(v.limite + 1);
-      });
-    }
+    test.describe("sem login", () => {
+      // Com sessão, "/" é outra página: o início da conta.
+      test.use({ storageState: { cookies: [], origins: [] } });
+      for (const rota of PUBLICAS) {
+        test(`${rota.nome}: nada vaza da tela`, async ({ page }) => {
+          await page.goto(rota.url);
+          await page.waitForLoadState("networkidle");
+          const v = await vazamentos(page);
+          expect(v.fora, `elementos fora da viewport em ${rota.url}:\n${relato(v)}`).toEqual([]);
+          expect(v.scrollW, `rolagem horizontal em ${rota.url}`).toBeLessThanOrEqual(v.limite + 1);
+        });
+      }
+    });
 
     test("criar-cyberpunk, passo Equipamento (loja e carrinho): nada vaza da tela", async ({ page }) => {
       await ateEquipamento(page);

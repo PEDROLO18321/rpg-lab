@@ -1,3 +1,4 @@
+import { useDndEdition } from "@/lib/dnd/edition";
 import type { AbilityKey } from "@/lib/dnd/races";
 import type { WeaponEntry } from "@/lib/dnd/items";
 
@@ -101,6 +102,7 @@ function Title({ children }: { children: React.ReactNode }) {
 // Folha de impressão: só aparece no @media print (classe .print-only). Preto
 // sobre branco, em três páginas: números do jogo, história e magias.
 export function DndPrintSheet(props: Props) {
+  const edition = useDndEdition();
   const {
     characterName, playerName, raceName, classDisplay, level, backgroundName, alignmentLabel, xp,
     scores, profBonus, proficientSaves, proficientSkills, expertiseSkills,
@@ -144,7 +146,7 @@ export function DndPrintSheet(props: Props) {
       <div className="dp-sheet">
         <header className="dp-head">
           <div>
-            <div className="dp-label">RPG Lab · 5ª Edição (SRD)</div>
+            <div className="dp-label">RPG Lab · {edition.name}</div>
             <h1>{characterName}</h1>
           </div>
           <div className="dp-head__side">

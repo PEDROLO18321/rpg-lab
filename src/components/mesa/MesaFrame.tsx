@@ -2,16 +2,19 @@
 
 import { Compass, Home, Map as MapIcon } from "lucide-react";
 import { ButtonLink, Empty, Skeleton, Stat, cx } from "@/components/kit";
+import { SheetBalloon } from "@/components/backdrop/BattleBalloon";
 import type { ReactNode } from "react";
 import "./mesa.css";
 
-/** Esqueleto enquanto a mesa chega do servidor. */
+/** Esqueleto enquanto a mesa chega do servidor, com o balão da batalha por cima. */
 export function MesaLoading() {
   return (
-    <div className="k-page k-page--wide" aria-busy="true" aria-label="Abrindo a mesa">
+    <div className="k-page k-page--wide bb-page" aria-busy="true">
+      <span role="status" className="sr-only">Abrindo a mesa…</span>
       <Skeleton h={28} w="40%" />
       <Skeleton h={72} />
       <div className="k-ws"><Skeleton h={360} /><Skeleton h={360} /></div>
+      <div className="bb-page__spot"><SheetBalloon table /></div>
     </div>
   );
 }

@@ -1,0 +1,25 @@
+/* Balão de carregamento com a batalha em miniatura (prefixo bb-). */
+.bb { position: relative; width: min(100%, 340px); padding: var(--sp-2) var(--sp-2) var(--sp-3); border: 1px solid var(--border-accent); border-radius: 22px; background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 7%, var(--surface)), var(--surface)); box-shadow: 0 24px 60px -20px #000, 0 0 50px -20px var(--accent-glow); animation: bb-pop 0.4s var(--ease-out) both, bb-float 4.5s 0.4s ease-in-out infinite; }
+/* Rabicho da fala. */
+.bb::after { content: ""; position: absolute; left: 38px; bottom: -10px; width: 18px; height: 18px; transform: rotate(45deg) skew(12deg, 12deg); background: var(--surface); border: solid var(--border-accent); border-width: 0 1px 1px 0; border-bottom-right-radius: 4px; }
+.bb__window { position: relative; aspect-ratio: 2 / 1; overflow: hidden; border-radius: 16px; background: radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--accent) 12%, #05070c), #05070c 70%); }
+.live-backdrop.bb__scene { position: absolute; z-index: 0; }
+.bb__line { min-height: 2.7em; margin: var(--sp-3) var(--sp-3) var(--sp-2); display: grid; place-items: center; text-align: center; font-size: var(--fs-14); font-weight: 700; line-height: 1.35; color: var(--text); animation: k-rise 0.35s var(--ease-out) both; }
+.bb__bar { position: relative; z-index: 1; display: block; height: 3px; margin: 0 var(--sp-4); overflow: hidden; border-radius: 2px; background: var(--border-hover); }
+.bb__bar::after { content: ""; display: block; width: 35%; height: 100%; border-radius: 2px; background: var(--accent); animation: bb-run 1.4s ease-in-out infinite; }
+@keyframes bb-pop { from { opacity: 0; transform: scale(0.85) translateY(10px); } }
+@keyframes bb-float { 50% { transform: translateY(-5px); } }
+@keyframes bb-run { from { transform: translateX(-110%); } to { transform: translateX(300%); } }
+
+.bb-cover { position: fixed; inset: 0; z-index: 1200; display: grid; place-items: center; padding: var(--sp-4); background: rgba(3, 4, 8, 0.82); animation: k-fade 0.25s 120ms both; }
+/* Abrindo a ficha: o balão por cima dos blocos que marcam o lugar do conteúdo. */
+.bb-page { position: relative; }
+.bb-page > .bb-page__spot { position: absolute; inset: 0; z-index: 1; display: flex; justify-content: center; align-items: flex-start; padding-top: clamp(40px, 14vh, 140px); animation: k-fade 0.3s 150ms both; }
+@media (prefers-reduced-motion: reduce) { .bb, .bb__line { animation: none; } .bb__bar::after { width: 100%; animation: none; opacity: 0.6; } }
+/* No sorteio em tela estreita ele se deita, para a ficha não sair da tela. */
+@media (max-width: 900px) {
+  .fg-load .bb { width: 100%; display: grid; grid-template-columns: 148px minmax(0, 1fr); column-gap: var(--sp-2); padding-bottom: var(--sp-2); }
+  .fg-load .bb__window { grid-row: span 2; }
+  .fg-load .bb__line { margin: 0 var(--sp-2); font-size: var(--fs-13); }
+  .fg-load .bb__bar { align-self: center; margin: 0 var(--sp-3); }
+}

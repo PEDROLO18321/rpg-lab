@@ -6,7 +6,7 @@
 .lic-card { display: flex; flex-direction: column; gap: var(--sp-4); font-size: var(--fs-14); line-height: var(--lh-body); color: var(--text-muted); }
 .lic-card__title { scroll-margin-top: 96px; }
 .lic-card a { color: var(--accent-light); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
-.lic-quote { margin: 0; padding: var(--sp-4) var(--sp-6); border-left: 3px solid var(--accent); background: rgba(8, 5, 23, 0.5); border-radius: 0 var(--r-md) var(--r-md) 0; color: var(--text); }
+.lic-quote { margin: 0; padding: var(--sp-4) var(--sp-6); border-left: 3px solid var(--accent); background: rgba(5, 7, 12, 0.5); border-radius: 0 var(--r-md) var(--r-md) 0; color: var(--text); }
 .lic-list { list-style: none; display: flex; flex-direction: column; }
 .lic-list li { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--sp-2); padding: var(--sp-2) 0; border-bottom: 1px solid var(--border); }
 .lic-list li:last-child { border-bottom: none; }

@@ -5,7 +5,7 @@
 .or-pick span { font-size: var(--fs-13); line-height: 1.4; color: var(--text-muted); }
 .or-sys { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .or-sys .k-chip { min-height: 40px; }
-.or-sys i { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+.or-sys i { width: 10px; height: 10px; border-radius: 50%; background: var(--accent);  }
 .or-side { position: sticky; top: 76px; display: flex; flex-direction: column; gap: var(--sp-4); }
 .or-check { display: flex; align-items: center; gap: var(--sp-2); min-height: 32px; font-size: var(--fs-14); color: var(--text); cursor: pointer; }
 .or-check input { width: 18px; height: 18px; accent-color: var(--accent); }

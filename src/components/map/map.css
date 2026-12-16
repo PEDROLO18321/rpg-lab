@@ -2,9 +2,9 @@
 
 /* ── Cartão de mesa na lista ────────────────────────────────────────────── */
 .mt-pick { display: flex; flex-direction: column; padding: 0 !important; overflow: hidden; }
-.mt-pick__art { position: relative; display: grid; place-items: center; height: 120px; background: var(--grad-arcane); }
+.mt-pick__art { position: relative; display: grid; place-items: center; height: 120px; background: var(--accent); }
 .mt-pick__art img { object-fit: cover; object-position: center 25%; opacity: 0.85; }
-.mt-pick__art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 30%, rgba(8, 5, 23, 0.85)); }
+.mt-pick__art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 30%, rgba(5, 7, 12, 0.85)); }
 .mt-pick__art--free { background: url(/mapa/masmorra.webp) center / 300px; }
 .mt-pick__art--free svg { position: relative; z-index: 1; width: 44px; height: 44px; padding: 10px; color: var(--accent-light); background: var(--glass-strong); border: 1px solid var(--border-accent); border-radius: var(--r-md); }
 .mt-pick__body { display: flex; flex-direction: column; gap: 4px; padding: var(--sp-4); }
@@ -19,33 +19,57 @@
 
 .mt-work { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--sp-4); height: max(540px, calc(100dvh - 230px)); }
 .mt-work[data-closed] { grid-template-columns: minmax(0, 1fr); }
-.mt-stage { position: relative; min-width: 0; min-height: 0; overflow: hidden; border: 1px solid var(--border-accent); border-radius: var(--r-lg); box-shadow: 0 0 60px -28px var(--accent-glow); background: #06040f; }
+.mt-stage { position: relative; min-width: 0; min-height: 0; overflow: hidden; border: 1px solid var(--border-accent); border-radius: var(--r-lg);  background: #06040f; }
 .mt-center { display: grid; place-items: center; min-height: 360px; }
 
-.mt-side { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; min-height: 0; padding: var(--sp-3); overflow: hidden; background: var(--glass); border: 1px solid var(--border); border-radius: var(--r-lg); backdrop-filter: blur(var(--glass-blur, 16px)); }
+.mt-side { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; min-height: 0; padding: var(--sp-3); overflow: hidden; background: var(--glass); border: 1px solid var(--border); border-radius: var(--r-lg); }
 .mt-side__body { flex: 1; min-height: 0; overflow-y: auto; padding-right: 2px; }
 .mt-side .k-tabs { align-self: stretch; overflow-x: auto; }
 
 /* ── Tabuleiro ──────────────────────────────────────────────────────────── */
 .mt-board, .mt-view { position: absolute; inset: 0; }
-.mt-view { overflow: clip; touch-action: none; user-select: none; cursor: grab; background: radial-gradient(circle at 50% 40%, #150f2e, #05030d 78%); }
+.mt-view { overflow: clip; touch-action: none; user-select: none; cursor: grab; background: radial-gradient(circle at 50% 40%, #141a26, #07090f 78%); }
 .mt-view:active { cursor: grabbing; }
 .mt-view:not([data-tool="move"]) { cursor: crosshair; }
 .mt-world { position: absolute; top: 0; left: 0; transform-origin: 0 0; background-size: 512px; border-radius: 4px; box-shadow: 0 0 0 2px #000, 0 24px 80px rgba(0, 0, 0, 0.8); }
 .mt-world__image, .mt-world__grid, .mt-strokes { position: absolute; inset: 0; width: 100%; height: 100%; }
 .mt-world__image { border-radius: inherit; }
 .mt-world__grid { pointer-events: none; background: linear-gradient(90deg, rgba(0, 0, 0, 0.42) 1px, rgba(255, 255, 255, 0.1) 1px 2px, transparent 2px) 0 0 / 64px 64px, linear-gradient(rgba(0, 0, 0, 0.42) 1px, rgba(255, 255, 255, 0.1) 1px 2px, transparent 2px) 0 0 / 64px 64px; }
-.mt-strokes { overflow: visible; }
+.mt-strokes { overflow: visible; pointer-events: none; }
 .mt-strokes polyline { fill: none; stroke-width: 0.11; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0.03px 0.05px rgba(0, 0, 0, 0.9)); }
-.mt-view[data-tool="erase"] polyline { stroke-width: 0.2; cursor: pointer; }
-.mt-view[data-tool="erase"] polyline:hover { opacity: 0.45; }
-.mt-ruler { z-index: 8; pointer-events: none; }
+.mt-view[data-tool="erase"] polyline { stroke-width: 0.2; pointer-events: stroke; }
+.mt-view[data-tool="erase"] .mt-shapes > * { pointer-events: visiblePainted; }
+.mt-view[data-tool="erase"] [data-erase] { cursor: pointer; }
+.mt-view[data-tool="erase"] [data-erase]:hover { opacity: 0.45; }
+.mt-shapes { overflow: hidden; }
+.mt-shapes > * { fill-opacity: 0.6; stroke-width: 0.07; }
+.mt-ruler { z-index: 8; }
 .mt-ruler line { stroke: #fff; stroke-width: 0.06; stroke-dasharray: 0.2 0.14; stroke-linecap: round; filter: drop-shadow(0 0 0.06px #000); }
-.mt-ruler__label { position: absolute; z-index: 9; padding: 4px 10px; font-size: 14px; font-weight: 700; white-space: nowrap; color: #fff; pointer-events: none; background: rgba(8, 5, 23, 0.94); border: 1px solid var(--border-accent); border-radius: 999px; transform: translate(-50%, calc(-100% - 40px)) scale(var(--label)); }
+.mt-ruler__label { position: absolute; z-index: 9; padding: 4px 10px; font-size: 14px; font-weight: 700; white-space: nowrap; color: #fff; pointer-events: none; background: rgba(5, 7, 12, 0.94); border: 1px solid var(--border-accent); border-radius: 999px; transform: translate(-50%, calc(-100% - 40px)) scale(var(--label)); }
+
+/* ── Objetos de cenário ─────────────────────────────────────────────────── */
+.mt-object { position: absolute; z-index: 1; cursor: grab; outline: none; transition: left var(--dur-fast), top var(--dur-fast); }
+.mt-object[data-flat] { z-index: 0; }
+.mt-object:active { transition: none; }
+.mt-object > span { position: absolute; top: 50%; left: 50%; pointer-events: none; }
+.mt-object:is([aria-pressed="true"], :focus-visible) > span { outline: 2px dashed #fff; outline-offset: 2px; border-radius: 4px; }
+.mt-object [data-spin] { position: absolute; bottom: calc(100% + 10px); left: 50%; display: grid; place-items: center; width: 30px; height: 30px; color: var(--on-accent); cursor: grab; pointer-events: auto; background: var(--accent); border: 2px solid #1d1a26; border-radius: 50%; transform: translateX(-50%) scale(var(--label)); transform-origin: bottom; }
+.mt-object [data-spin] svg { width: 16px; height: 16px; }
+.mt-object__angle { position: absolute; top: 50%; left: 50%; padding: 4px 10px; font-size: 14px; font-weight: 700; color: #fff; pointer-events: none; background: rgba(5, 7, 12, 0.94); border-radius: 999px; transform: translate(-50%, -50%) scale(var(--label)); }
+.mt-art { display: block; width: 100%; height: 100%; overflow: visible; }
+
+/* ── Pisos e paredes ────────────────────────────────────────────────────── */
+.mt-floors { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.mt-floor { position: absolute; background-size: 512px; }
+.mt-view[data-tool="erase"] .mt-floor { pointer-events: auto; }
+/* Acima do que é chão (tapete, lago) e abaixo do resto. */
+.mt-walls { z-index: 1; }
+.mt-view[data-tool="erase"] .mt-walls [data-erase] { pointer-events: all; }
+.mt-view[data-tool="erase"] .mt-walls [data-erase]:hover { opacity: 1; fill: rgba(248, 113, 113, 0.6); }
 
 /* ── Peças ──────────────────────────────────────────────────────────────── */
-.mt-token { position: absolute; z-index: 2; display: grid; place-items: center; cursor: grab; outline: none; transition: left var(--dur-fast), top var(--dur-fast); }
-.mt-token[data-kind="marker"], .mt-token[data-kind="item"], .mt-token[data-kind="clue"] { z-index: 1; }
+.mt-token { position: absolute; z-index: 3; display: grid; place-items: center; cursor: grab; outline: none; transition: left var(--dur-fast), top var(--dur-fast); }
+.mt-token[data-kind="marker"], .mt-token[data-kind="item"], .mt-token[data-kind="clue"] { z-index: 2; }
 .mt-token[aria-pressed="true"] { z-index: 5; }
 .mt-token:active { transition: none; }
 .mt-token__face { display: grid; place-items: center; width: calc(100% - 8px); height: calc(100% - 8px); overflow: hidden; font-family: var(--font-title), sans-serif; font-size: calc(17px * var(--size)); font-weight: 700; line-height: 1; color: #fff; background: radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--token) 55%, #1a1233), #0a0618 85%); border: 3px solid var(--token); border-radius: 50%; box-shadow: 0 0 14px -2px var(--token), 0 5px 12px rgba(0, 0, 0, 0.7); }
@@ -56,12 +80,17 @@
 .mt-token[data-down] .mt-token__face { filter: grayscale(1) brightness(0.55); }
 .mt-token__life { position: absolute; bottom: 1px; width: 76%; height: 7px; overflow: hidden; background: #0a0618; border: 1px solid #000; border-radius: 4px; }
 .mt-token__life i { display: block; height: 100%; background: linear-gradient(90deg, #34d399, #6ee7b7); }
-.mt-token__name { position: absolute; top: 100%; max-width: 150px; padding: 1px 8px; overflow: hidden; font-size: 13px; font-weight: 700; line-height: 1.4; white-space: nowrap; text-overflow: ellipsis; color: #fff; pointer-events: none; background: rgba(8, 5, 23, 0.88); border-radius: 999px; transform: scale(var(--label)); transform-origin: top; }
+.mt-token__name { position: absolute; top: 100%; max-width: 150px; padding: 1px 8px; overflow: hidden; font-size: 13px; font-weight: 700; line-height: 1.4; white-space: nowrap; text-overflow: ellipsis; color: #fff; pointer-events: none; background: rgba(5, 7, 12, 0.88); border-radius: 999px; transform: scale(var(--label)); transform-origin: top; }
 .mt-token:is([data-kind="marker"], [data-kind="item"], [data-kind="clue"]):not(:hover, :focus-visible, [aria-pressed="true"]) .mt-token__name { display: none; }
 
 /* ── Controles sobre o tabuleiro ────────────────────────────────────────── */
-.mt-float { position: absolute; z-index: 10; display: flex; align-items: center; gap: 2px; padding: 4px; background: var(--glass-strong); border: 1px solid var(--border-accent); border-radius: var(--r-md); backdrop-filter: blur(14px); box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.7); }
+.mt-float { position: absolute; z-index: 10; display: flex; align-items: center; gap: 2px; padding: 4px; background: var(--glass-strong); border: 1px solid var(--border-accent); border-radius: var(--r-md); box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.7); }
 .mt-dock { bottom: var(--sp-3); left: 50%; transform: translateX(-50%); max-width: calc(100% - 16px); padding: 5px 8px; overflow-x: auto; border-radius: 999px; scrollbar-width: none; }
+.mt-options { bottom: 70px; left: 50%; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); width: max-content; max-width: calc(100% - 16px); padding: 6px 8px; transform: translateX(-50%); }
+.mt-swatches { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.mt-swatches button { width: 34px; height: 34px; cursor: pointer; background-size: 130px; border: 2px solid transparent; border-radius: var(--r-sm); }
+.mt-swatches button:focus-visible { outline: 2px solid var(--accent-light); outline-offset: 1px; }
+.mt-swatches [aria-pressed="true"] { border-color: #1d1a26; box-shadow: 0 0 0 2px var(--accent-light); }
 .mt-dock hr { flex-shrink: 0; width: 1px; height: 22px; margin: 0 4px; border: 0; background: var(--border-hover); }
 .mt-zoom { top: var(--sp-3); right: var(--sp-3); }
 .mt-zoom output { min-width: 46px; font-size: var(--fs-13); font-variant-numeric: tabular-nums; text-align: center; color: var(--text-muted); }
@@ -73,7 +102,7 @@
 .mt-tool--sm svg { width: 16px; height: 16px; }
 .mt-tool:hover:not(:disabled) { color: var(--text); background: rgba(255, 255, 255, 0.08); }
 .mt-tool:focus-visible { outline: 2px solid var(--accent-light); outline-offset: -2px; }
-.mt-tool[aria-pressed="true"] { color: var(--on-accent); background: var(--accent); box-shadow: 0 0 16px -2px var(--accent-glow); }
+.mt-tool[aria-pressed="true"] { color: var(--on-accent); background: var(--accent);  }
 .mt-tool:disabled { opacity: 0.4; cursor: default; }
 
 .mt-dice { top: var(--sp-3); left: var(--sp-3); flex-wrap: wrap; max-width: calc(100% - 190px); }
@@ -86,18 +115,19 @@
 .mt-colors { display: flex; }
 .mt-colors button { display: grid; place-items: center; width: 28px; height: 36px; cursor: pointer; background: none; border: 0; border-radius: var(--r-sm); }
 .mt-colors span { width: 18px; height: 18px; border-radius: 50%; }
-.mt-colors [aria-pressed="true"] span { box-shadow: 0 0 0 2px #0b0620, 0 0 0 4px var(--text); }
+.mt-colors [aria-pressed="true"] span { box-shadow: 0 0 0 2px #14110a, 0 0 0 4px var(--text); }
 
 /* ── Rosto usado na lista e no cartão da peça ───────────────────────────── */
 .mt-face { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; overflow: hidden; font-family: var(--font-title), sans-serif; font-size: var(--fs-13); font-weight: 700; color: #fff; background: color-mix(in srgb, var(--token) 30%, #120b2b); border: 2px solid var(--token); border-radius: 50%; }
 .mt-face:is([data-kind="marker"], [data-kind="item"], [data-kind="clue"]) { border-radius: var(--r-sm); }
 .mt-face img { width: 100%; height: 100%; object-fit: cover; }
 .mt-face svg { width: 20px; height: 20px; }
+.mt-thumb { display: block; width: 100%; height: 76px; padding: 12px; pointer-events: none; background: #39404f; border: 1px solid var(--border); border-radius: var(--r-md); }
 
 /* ── Painel lateral: peças ──────────────────────────────────────────────── */
 .mt-cats { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-3); }
 .mt-group + .mt-group { margin-top: var(--sp-4); }
-.mt-group h3 { margin-bottom: 6px; font-size: var(--fs-12); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-subtle); }
+.mt-group h3 { margin-bottom: 6px; font-size: var(--fs-12); font-weight: 600; color: var(--text-subtle); }
 .mt-entries { display: grid; gap: 2px; }
 .mt-entry { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; padding: 6px; cursor: grab; border-radius: var(--r-md); transition: background var(--dur-fast); }
 .mt-entry:hover { background: rgba(255, 255, 255, 0.06); }
@@ -116,8 +146,8 @@
 .mt-terrains { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .mt-terrains button { position: relative; aspect-ratio: 1; overflow: hidden; cursor: pointer; background-size: 150px; border: 2px solid transparent; border-radius: var(--r-md); }
 .mt-terrains button:focus-visible { outline: 2px solid var(--accent-light); outline-offset: 2px; }
-.mt-terrains span { position: absolute; inset: auto 0 0; padding: 2px 0; font-size: var(--fs-12); line-height: 1.3; color: #fff; background: rgba(8, 5, 23, 0.85); }
-.mt-terrains [aria-pressed="true"] { border-color: var(--accent-light); box-shadow: 0 0 14px -2px var(--accent-glow); }
+.mt-terrains span { position: absolute; inset: auto 0 0; padding: 2px 0; font-size: var(--fs-12); line-height: 1.3; color: #fff; background: rgba(5, 7, 12, 0.85); }
+.mt-terrains [aria-pressed="true"] { border-color: var(--accent-light);  }
 .mt-sizes { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--sp-3); }
 
 /* ── Painel lateral: peça escolhida ─────────────────────────────────────── */
@@ -125,15 +155,23 @@
 .mt-piece__id > div { flex: 1; min-width: 0; }
 .mt-piece__name { width: 100%; padding: 2px 6px; margin-left: -6px; font: inherit; font-size: var(--fs-16); font-weight: 700; color: var(--text); background: transparent; border: 1px solid transparent; border-radius: var(--r-sm); }
 .mt-piece__name:hover { border-color: var(--border-hover); }
-.mt-piece__name:focus { background: rgba(8, 5, 23, 0.6); border-color: var(--accent); outline: none; }
+.mt-piece__name:focus { background: rgba(5, 7, 12, 0.6); border-color: var(--accent); outline: none; }
 .mt-piece__title { font-size: var(--fs-16); font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
 .mt-piece__life { display: flex; align-items: center; gap: 4px; }
 .mt-piece__life > span:first-child { flex: 1; font-size: var(--fs-13); font-weight: 700; color: var(--text-muted); }
 .mt-piece__life input { appearance: textfield; width: 56px; }
 .mt-piece__life input::-webkit-inner-spin-button { appearance: none; }
+.mt-sizer { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-14); color: var(--text-muted); }
+.mt-sizer > span { flex: 1; }
+.mt-sizer output { min-width: 28px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; color: var(--text); }
+/* Altura fixa na linha: sem isso o desenho alto estica a caixa e cobre os botões. */
+.mt-preview { display: grid; grid-template-rows: minmax(0, 1fr); height: 160px; padding: var(--sp-4); border: 1px solid var(--border); border-radius: var(--r-md); background: #39404f; }
 .mt-piece__text { max-height: 160px; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 @media (max-width: 900px) {
+  .mt-options { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+  .mt-options > *, .mt-swatches button { flex-shrink: 0; }
+  .mt-swatches { flex-wrap: nowrap; }
   .mt-work { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(420px, 62dvh) auto; height: auto; }
   .mt-side { max-height: 520px; }
   .mt-entries:not([data-tiles]) { grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); }
@@ -141,4 +179,4 @@
   .mt-terrains { grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); }
 }
 @media (pointer: coarse) { .mt-tool--sm { width: 40px; height: 40px; } }
-@media (prefers-reduced-motion: reduce) { .mt-dice svg { animation: none; } .mt-token { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .mt-dice svg { animation: none; } .mt-token, .mt-object { transition: none; } }

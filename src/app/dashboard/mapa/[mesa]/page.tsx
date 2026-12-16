@@ -1,5 +1,5 @@
-import { notFound, redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
+import { notFound } from "next/navigation";
+import { requireFeature } from "@/lib/access/viewer";
 import { Page, PageHead } from "@/components/kit";
 import { TableClient } from "@/components/map/TableClient";
 import { FanFooterFor } from "@/components/ui/FanNotices";
@@ -9,9 +9,8 @@ import "@/components/map/map.css";
 export const metadata = { title: "Mapa tático · RPG Lab" };
 
 export default async function MesaPage({ params }: { params: Promise<{ mesa: string }> }) {
-  const session = await auth();
-  if (!session?.user?.id) redirect("/login");
-  const table = await getTable((await params).mesa, session.user.id);
+  const viewer = await requireFeature("mapa");
+  const table = await getTable((await params).mesa, viewer.id, viewer.allowed);
   if (!table) notFound();
 
   return (

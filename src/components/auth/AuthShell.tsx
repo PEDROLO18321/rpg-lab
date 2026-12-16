@@ -30,7 +30,7 @@ export function AuthShell({ title, subtitle, footer, mode, children }: Props) {
       <div className="au__brand"><BrandLink size={38} /></div>
 
       <div className="au__stage">
-        <Panel tone="ring" pad="none" className="au__card">
+        <Panel pad="none" className="au__card">
           {mode && (
             <nav className="k-tabs au__tabs" aria-label="Entrar ou criar conta">
               <Link href="/login" className="k-tab" aria-current={mode === "login" ? "page" : undefined}>Entrar</Link>

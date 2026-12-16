@@ -1,14 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
-import { authedSystemContext } from "@/lib/apiAuth";
+import { authedSystemContext, dndEdition } from "@/lib/apiAuth";
 import { createCharacter } from "@/lib/dnd/characterService";
+import { bookFor } from "@/lib/dnd/bookFor";
 
 export async function POST(req: NextRequest) {
-  const ctx = await authedSystemContext("dnd");
+  const edition = dndEdition(req);
+  const ctx = await authedSystemContext(edition);
   if (!ctx.ok) return NextResponse.json({ error: ctx.error }, { status: ctx.status });
 
   try {
     const body = await req.json();
-    const result = await createCharacter({ ...body, userId: ctx.userId, systemId: ctx.systemId });
+    const result = await createCharacter({ ...body, userId: ctx.userId, systemId: ctx.systemId }, bookFor(edition));
     if (!result.ok) {
       return NextResponse.json({ error: result.error }, { status: result.status });
     }

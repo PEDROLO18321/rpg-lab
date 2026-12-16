@@ -129,6 +129,27 @@ const WARLOCK_SLOTS: { count: number; slotLevel: number }[] = [
   /*20*/ { count: 4, slotLevel: 5 },
 ];
 
+/** Conjurador de 1/3 (Cavaleiro Arcano e Trapaceiro Arcano): começa no 3° nível. */
+const THIRD_CASTER_SLOTS: number[][] = [
+  [], [], [2], [3], [3], [3], [4, 2], [4, 2], [4, 2], [4, 3],
+  [4, 3], [4, 3], [4, 3, 2], [4, 3, 2], [4, 3, 2], [4, 3, 3], [4, 3, 3], [4, 3, 3], [4, 3, 3, 1], [4, 3, 3, 1],
+];
+
+const THIRD_CASTERS: Record<string, string> = {
+  "guerreiro/cavaleiro arcano": "cavaleiro-arcano",
+  "ladino/trapaceiro arcano": "trapaceiro-arcano",
+};
+
+/**
+ * Id que manda na conjuração: quase sempre o da classe; nas duas subclasses que
+ * conjuram numa classe marcial, um id próprio, aceito pelas funções de magia.
+ */
+export function casterId(classId: string, subclass?: string | null): string {
+  return THIRD_CASTERS[`${classId}/${(subclass ?? "").trim().toLowerCase()}`] ?? classId;
+}
+
+export const isThirdCaster = (id: string) => Object.values(THIRD_CASTERS).includes(id);
+
 const FULL_CASTERS = new Set(["bardo", "clerigo", "druida", "feiticeiro", "mago"]);
 const HALF_CASTERS = new Set(["paladino", "patrulheiro"]);
 
@@ -141,6 +162,7 @@ export function getMaxSlots(classId: string, level: number): Record<string, numb
   let table: number[] | undefined;
   if (FULL_CASTERS.has(classId)) table = FULL_CASTER_SLOTS[lv - 1];
   else if (HALF_CASTERS.has(classId)) table = HALF_CASTER_SLOTS[lv - 1];
+  else if (isThirdCaster(classId)) table = THIRD_CASTER_SLOTS[lv - 1];
   else if (classId === "bruxo") {
     const w = WARLOCK_SLOTS[lv - 1];
     return { [String(w.slotLevel)]: w.count };
@@ -165,10 +187,16 @@ const CANTRIPS_KNOWN: Record<string, [number, number, number]> = {
 };
 
 export function cantripsKnownAt(classId: string, level: number): number {
+  if (isThirdCaster(classId)) {
+    if (level < 3) return 0;
+    return (classId === "trapaceiro-arcano" ? 3 : 2) + (level >= 10 ? 1 : 0);
+  }
   const p = CANTRIPS_KNOWN[classId];
   if (!p) return 0;
   return level >= 10 ? p[2] : level >= 4 ? p[1] : p[0];
 }
+
+const THIRD_SPELLS_KNOWN = [0, 0, 3, 4, 4, 4, 5, 6, 6, 7, 8, 8, 9, 10, 10, 11, 11, 11, 12, 13];
 
 /** Magias conhecidas por nível (classes "known"; índice 0 = nível 1). */
 const SPELLS_KNOWN: Record<string, number[]> = {
@@ -176,6 +204,8 @@ const SPELLS_KNOWN: Record<string, number[]> = {
   feiticeiro:   [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 12, 13, 13, 14, 14, 15, 15, 15, 15],
   bruxo:        [2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15],
   patrulheiro:  [0, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11],
+  "cavaleiro-arcano":  THIRD_SPELLS_KNOWN,
+  "trapaceiro-arcano": THIRD_SPELLS_KNOWN,
 };
 
 export function spellsKnownAt(classId: string, level: number): number {
@@ -248,9 +278,13 @@ export function resolveSubclass(cls: DndClass | undefined, stored: string | null
   return findSubclass(cls, stored);
 }
 
+/** A ficha ainda não tem subclasse, chegou no nível dela e o livro traz mais de uma. */
+export const needsSubclass = (cls: DndClass, level: number, stored: string | null | undefined) =>
+  !stored?.trim() && level >= (cls.subclassLevel ?? 99) && cls.subclasses.length > 1;
+
 /** Características de classe (e da subclasse) ganhas ao chegar em `level`. */
-export function classFeaturesAt(classId: string, level: number, subclass?: string | null): LevelFeature[] {
-  const cls = CLASSES.find((c) => c.id === classId);
+export function classFeaturesAt(classId: string, level: number, subclass?: string | null, classes: DndClass[] = CLASSES): LevelFeature[] {
+  const cls = classes.find((c) => c.id === classId);
   if (!cls) return [];
   const sc = resolveSubclass(cls, subclass);
   const out: LevelFeature[] = [];
@@ -330,6 +364,7 @@ export interface LevelUpPlan {
  * @param totalLevel - nível total do personagem; omita em personagens de classe única
  * @param subclass - subclasse gravada na ficha (nome ou id), para trocar as
  *   características genéricas pelas reais
+ * @param book - livro de regras da edição; sem ele, vale o SRD
  */
 export function buildLevelUpPlan(
   classId: string,
@@ -337,23 +372,25 @@ export function buildLevelUpPlan(
   classLevel: number,
   hitDie: number,
   totalLevel?: number,
-  subclass?: string | null
+  subclass?: string | null,
+  book: { classes: DndClass[]; raceFeatures: Record<string, Record<number, LevelFeature[]>> } = { classes: CLASSES, raceFeatures: RACE_LEVEL_FEATURES },
 ): LevelUpPlan | null {
+  const caster = casterId(classId, subclass);
   const totalLv = totalLevel ?? classLevel;
   if (totalLv >= MAX_LEVEL) return null;
   const newClassLevel = classLevel + 1;
   const newTotalLevel = totalLv + 1;
 
-  const prevSlots = getMaxSlots(classId, classLevel);
-  const newSlots  = getMaxSlots(classId, newClassLevel);
+  const prevSlots = getMaxSlots(caster, classLevel);
+  const newSlots  = getMaxSlots(caster, newClassLevel);
   const slotsGained: Record<string, number> = {};
   for (const [lvl, n] of Object.entries(newSlots)) {
     const gain = n - (prevSlots[lvl] ?? 0);
     if (gain > 0) slotsGained[lvl] = gain;
   }
   const raceFeatures: LevelFeature[] = [
-    ...(RACE_LEVEL_FEATURES[raceKey]?.[newTotalLevel] ?? []),
-    ...(raceKey.includes("/") ? RACE_LEVEL_FEATURES[raceKey.split("/")[0]]?.[newTotalLevel] ?? [] : []),
+    ...(book.raceFeatures[raceKey]?.[newTotalLevel] ?? []),
+    ...(raceKey.includes("/") ? book.raceFeatures[raceKey.split("/")[0]]?.[newTotalLevel] ?? [] : []),
   ];
 
   return {
@@ -366,14 +403,14 @@ export function buildLevelUpPlan(
     profBonusBefore:  proficiencyBonus(totalLv),
     profBonusAfter:   proficiencyBonus(newTotalLevel),
     asi:              hasAsiAt(classId, newClassLevel),
-    classFeatures:    classFeaturesAt(classId, newClassLevel, subclass),
+    classFeatures:    classFeaturesAt(classId, newClassLevel, subclass, book.classes),
     raceFeatures,
     newMaxSlots:      newSlots,
     slotsGained,
-    cantripsBefore:      cantripsKnownAt(classId, classLevel),
-    cantripsAfter:       cantripsKnownAt(classId, newClassLevel),
-    spellsKnownBefore:   spellsKnownAt(classId, classLevel),
-    spellsKnownAfter:    spellsKnownAt(classId, newClassLevel),
+    cantripsBefore:      cantripsKnownAt(caster, classLevel),
+    cantripsAfter:       cantripsKnownAt(caster, newClassLevel),
+    spellsKnownBefore:   spellsKnownAt(caster, classLevel),
+    spellsKnownAfter:    spellsKnownAt(caster, newClassLevel),
     xpThreshold: XP_THRESHOLDS[newTotalLevel],
   };
 }
@@ -420,7 +457,7 @@ export const MULTICLASS_SKILL: Record<string, "class" | "any"> = {
 };
 
 // Tipo de conjurador para os espaços combinados.
-const MULTICLASS_CASTER: Record<string, "full" | "half" | "pact" | "none"> = {
+const MULTICLASS_CASTER: Record<string, "full" | "half" | "third" | "pact" | "none"> = {
   bardo:       "full",
   clerigo:     "full",
   druida:      "full",
@@ -433,12 +470,14 @@ const MULTICLASS_CASTER: Record<string, "full" | "half" | "pact" | "none"> = {
   guerreiro:   "none",
   ladino:      "none",
   monge:       "none",
+  "cavaleiro-arcano":  "third",
+  "trapaceiro-arcano": "third",
 };
 
 /**
  * Espaços de magia de um personagem multiclassado. Soma o nível inteiro dos
- * conjuradores completos e metade (para baixo) do paladino e do patrulheiro e
- * consulta a tabela de conjurador multiclasse (igual à de conjurador completo).
+ * conjuradores completos, metade (para baixo) do paladino e do patrulheiro e um
+ * terço do Cavaleiro Arcano e do Trapaceiro Arcano (ver casterId) e consulta a tabela de conjurador multiclasse (igual à de conjurador completo).
  * Se só uma classe tem Conjuração, vale a tabela dela. A Magia de Pacto do
  * bruxo não entra na soma: seus espaços são somados à parte, no nível do pacto
  * (eles voltam num descanso curto; os outros, no longo).
@@ -453,7 +492,7 @@ export function getMulticlassSlots(
   }
   const casters = classes.filter((c) => {
     const t = MULTICLASS_CASTER[c.classId];
-    return t === "full" || t === "half";
+    return t === "full" || t === "half" || t === "third";
   });
   let out: Record<string, number> = {};
   if (casters.length === 1) {
@@ -461,7 +500,8 @@ export function getMulticlassSlots(
   } else if (casters.length > 1) {
     let effectiveCasterLevel = 0;
     for (const { classId, level } of casters) {
-      effectiveCasterLevel += MULTICLASS_CASTER[classId] === "full" ? level : Math.floor(level / 2);
+      const t = MULTICLASS_CASTER[classId];
+      effectiveCasterLevel += t === "full" ? level : Math.floor(level / (t === "half" ? 2 : 3));
     }
     const table = effectiveCasterLevel > 0 ? FULL_CASTER_SLOTS[Math.min(effectiveCasterLevel, 20) - 1] : undefined;
     table?.forEach((n, i) => { if (n > 0) out[String(i + 1)] = n; });
@@ -551,6 +591,12 @@ export interface Feat {
   srdName?: string;
   /** Atributos mínimos exigidos. */
   prerequisite?: Partial<Record<AbilityKey, number>>;
+  /** Exigência que a ficha não confere sozinha (proficiência, saber conjurar…). */
+  prereqNote?: string;
+  /** Atributos que podem receber +1: com um só é automático; com vários, o jogador escolhe. */
+  abilityBonus?: AbilityKey[];
+  /** PV máximo a mais por nível de personagem. */
+  hpPerLevel?: number;
   description: string;
   /** Benefícios, um por linha, gravados como característica da ficha. */
   benefits: string[];
@@ -570,17 +616,37 @@ export const FEATS: Feat[] = [
   },
 ];
 
-const ABILITY_NAMES: Record<AbilityKey, string> = {
+export const ABILITY_NAMES: Record<AbilityKey, string> = {
   str: "Força", dex: "Destreza", con: "Constituição",
   int: "Inteligência", wis: "Sabedoria", cha: "Carisma",
 };
 
 /** Texto do pré-requisito de um talento ("Força 13"), ou "" sem pré-requisito. */
 export function featPrereqLabel(feat: Feat): string {
-  return (Object.entries(feat.prerequisite ?? {}) as [AbilityKey, number][])
-    .map(([k, v]) => `${ABILITY_NAMES[k]} ${v}`)
-    .join(", ");
+  return [
+    ...(Object.entries(feat.prerequisite ?? {}) as [AbilityKey, number][]).map(([k, v]) => `${ABILITY_NAMES[k]} ${v}`),
+    ...(feat.prereqNote ? [feat.prereqNote] : []),
+  ].join(", ");
 }
+
+/**
+ * +1 de atributo que vem com o talento. Com uma opção só, ela entra sozinha; com
+ * várias, vale a escolhida. Valor já em 20 não sobe.
+ */
+export function featIncrease(
+  feat: Feat,
+  scores: Record<AbilityKey, number>,
+  chosen?: Partial<Record<AbilityKey, number>>,
+): { increase: Partial<Record<AbilityKey, number>>; error: string | null } {
+  const options = (feat.abilityBonus ?? []).filter((k) => (scores[k] ?? 0) < ABILITY_MAX);
+  if (options.length === 0) return { increase: {}, error: null };
+  const key = feat.abilityBonus!.length === 1 ? options[0] : options.find((k) => (chosen?.[k] ?? 0) > 0);
+  return key ? { increase: { [key]: 1 }, error: null } : { increase: {}, error: `Escolha o atributo que ${feat.name} aumenta.` };
+}
+
+/** PV a mais por nível vindos dos talentos já escolhidos. */
+export const featHpPerLevel = (feats: Feat[], names: string[] = []) =>
+  feats.reduce((sum, x) => sum + (names.includes(x.name) ? x.hpPerLevel ?? 0 : 0), 0);
 
 /** Erro se o personagem não puder pegar o talento; null se puder. */
 export function checkFeatPrereq(

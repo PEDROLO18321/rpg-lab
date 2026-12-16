@@ -47,13 +47,15 @@ interface Props {
    */
   mod?: number;
   onModChange?: (value: number) => void;
+  /** Tudo numa faixa só, em vez de empilhado (D&D). */
+  row?: boolean;
 }
 
 type Advantage = "normal" | "advantage" | "disadvantage";
 
 export function DicePanel({
   theme, features = {}, onRoll, sidesList = DICE_SIDES, defaultSides = 20,
-  mod: modProp, onModChange,
+  mod: modProp, onModChange, row = false,
 }: Props) {
   const [sides, setSides] = useState(defaultSides);
   const [qty, setQty] = useState(1);
@@ -108,7 +110,7 @@ export function DicePanel({
   const rollLabel = `${useQty ? qty : 1}d${sides === 100 ? "%" : sides}${mod !== 0 ? (mod > 0 ? `+${mod}` : mod) : ""}`;
 
   return (
-    <div className="play-dice">
+    <div className={row ? "play-dice play-dice--row" : "play-dice"}>
       <div className="play-dice__faces" role="group" aria-label="Escolha o dado">
         {sidesList.map((d) => (
           <button
@@ -127,7 +129,7 @@ export function DicePanel({
       <div className="play-dice__stage">
         <RollResultDie
           sides={sides}
-          size={112}
+          size={row ? 72 : 112}
           roll={last && last.dice === sides ? last : null}
           color={theme.accent}
           edgeColor={theme.accentLight}
@@ -135,7 +137,7 @@ export function DicePanel({
           resultColor={theme.dieResult}
           fallback={
             <DieSvg
-              sides={sides} active size={104}
+              sides={sides} active size={row ? 64 : 104}
               accent={theme.accent} accentLight={theme.accentLight} accentDim={theme.accentDim}
               result={last && last.dice === sides ? last.total : null}
             />
@@ -185,7 +187,7 @@ export function DicePanel({
         )}
       </div>
 
-      <Button variant="primary" size="lg" block icon={<Dices aria-hidden />} onClick={roll}>
+      <Button variant="primary" size={row ? undefined : "lg"} block={!row} icon={<Dices aria-hidden />} onClick={roll}>
         Rolar {rollLabel}
       </Button>
     </div>

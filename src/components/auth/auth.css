@@ -1,17 +1,11 @@
-/* Entrada e cadastro: coluna centrada sobre o fundo arcano. Um anel de dado
-   gira devagar atrás do cartão. Nada aqui pinta a página inteira. */
+/* Entrada e cadastro: coluna centrada no fundo liso do tema público. Nada aqui pinta a página inteira. */
 .au { position: relative; overflow-x: clip; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: var(--sp-6) var(--sp-4) var(--sp-12); gap: var(--sp-6); }
 .au__brand { animation: k-rise 0.5s var(--ease-out) both; }
 .au__stage { position: relative; isolation: isolate; width: 100%; max-width: 440px; margin: auto 0; display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-4); }
-.au__stage::before {
-  content: ""; position: absolute; z-index: -1; left: 50%; top: 34%; width: 640px; height: 640px; max-width: 160vw; transform: translate(-50%, -50%);
-  opacity: 0.14; pointer-events: none; animation: au-spin 90s linear infinite;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23dcc8ff' stroke-width='0.2' stroke-linejoin='round'%3E%3Cpath d='M12 2.5 20.5 7.5v9L12 21.5 3.5 16.5v-9z'/%3E%3Cpath d='M12 7.5 16.5 15h-9z'/%3E%3Cpath d='M12 2.5v5M20.5 7.5 16.5 15M3.5 7.5 7.5 15M7.5 15 12 21.5 16.5 15'/%3E%3C/svg%3E") center / contain no-repeat;
-}
-@keyframes au-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
-.au__card { overflow: hidden; background: var(--glass-strong); box-shadow: 0 30px 80px -24px rgba(4, 2, 16, 0.9), 0 0 70px -24px var(--accent-glow-lg); animation: k-pop 0.6s var(--ease-spring) both; }
-.au__tabs { border-radius: 0; border-width: 0 0 1px; background: rgba(8, 5, 23, 0.5); padding: var(--sp-2); }
-.au__tabs .k-tab { flex: 1; justify-content: center; }
+.au__card { overflow: hidden; background: var(--glass-strong); }
+.au__tabs { border-radius: 0; border-width: 0 0 1px; background: rgba(5, 7, 12, 0.5); padding: var(--sp-2); }
+.au__tabs .k-tab { flex: 1; justify-content: center; border-radius: var(--r-sm); }
+.au__tabs .k-tab[aria-current="page"] { color: var(--text); background: var(--surface-3); box-shadow: none; }
 .au__body { display: flex; flex-direction: column; gap: var(--sp-6); padding: var(--sp-6); }
 .au__head { display: flex; flex-direction: column; gap: var(--sp-2); }
 .au__title { font-size: clamp(1.4rem, 5vw, 1.8rem); }
@@ -30,9 +24,8 @@
 .au-code span {
   display: grid; place-items: center; height: 60px; border-radius: var(--r-md);
   font-family: var(--font-title), sans-serif; font-size: var(--fs-22); font-weight: 700; color: var(--text);
-  background: rgba(8, 5, 23, 0.55); border: 1px solid var(--border-hover);
+  background: rgba(5, 7, 12, 0.55); border: 1px solid var(--border-hover);
   transition: border-color var(--dur-fast), box-shadow var(--dur-fast), transform var(--dur-base) var(--ease-spring);
 }
-.au-code input:focus ~ span[data-next] { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim), 0 0 22px -4px var(--accent-glow); transform: translateY(-3px); }
+.au-code input:focus ~ span[data-next] { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); transform: translateY(-3px); }
 @media (max-width: 400px) { .au-code span { height: 52px; } .au__body { padding: var(--sp-4); } }
-@media (prefers-reduced-motion: reduce) { .au__stage::before { animation: none; } }

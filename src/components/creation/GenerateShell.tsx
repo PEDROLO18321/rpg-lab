@@ -7,12 +7,13 @@ import { systemVars } from "@/components/ui/systemTheme";
 import { Button, Note, Page, Panel } from "@/components/kit";
 import { ForgeLoader } from "./ForgeLoader";
 import type { ForgePhase } from "./forgePhases";
+import type { ForgeRun } from "./useForge";
 import "./forge.css";
 
 // Forja automática dos seis sistemas: à esquerda, o que o gerador faz em cada
 // etapa; à direita, os ajustes do sorteio. Enquanto gera, a espera cobre a tela.
 export function GenerateShell({
-  system, eyebrow, lead, noun, cta, phases, loading, detail, error, onBack, onGenerate, children,
+  system, eyebrow, lead, noun, cta, phases, run, error, onBack, onGenerate, children,
 }: {
   system: PlaySystem;
   eyebrow: string;
@@ -20,13 +21,13 @@ export function GenerateShell({
   noun: string;
   cta: string;
   phases: ForgePhase[];
-  loading: boolean;
-  detail?: string | null;
+  run: ForgeRun | null;
   error: string | null;
   onBack: () => void;
   onGenerate: () => void;
   children: ReactNode;
 }) {
+  const loading = run !== null;
   return (
     <Page className="fg-gen" style={systemVars(system)}>
       <div>
@@ -73,7 +74,7 @@ export function GenerateShell({
         </Panel>
       </div>
 
-      {loading && <ForgeLoader system={system} noun={noun} phases={phases} detail={detail} />}
+      {run && <ForgeLoader system={system} noun={noun} phases={phases} run={run} />}
     </Page>
   );
 }

@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { canEditSheet } from "@/lib/party/access";
 import { SPELLS } from "@/lib/dnd/spells";
+import { bookFor } from "@/lib/dnd/bookFor";
 
 /** Adiciona uma magia do catálogo à ficha. Body: { spellId: string } */
 export async function POST(
@@ -17,6 +18,7 @@ export async function POST(
     where: { id },
     select: {
       userId: true,
+      system: { select: { slug: true } },
       dndSheet: { select: { id: true, spells: { select: { spellName: true } } } },
     },
   });
@@ -26,7 +28,7 @@ export async function POST(
   if (!character.dndSheet) return NextResponse.json({ error: "No sheet" }, { status: 404 });
 
   const body = await req.json().catch(() => ({}));
-  const spell = SPELLS.find((s) => s.id === body.spellId);
+  const spell = [...SPELLS, ...bookFor(character.system.slug).extraSpells].find((s) => s.id === body.spellId);
   if (!spell) return NextResponse.json({ error: "Magia não encontrada." }, { status: 400 });
 
   const known = new Set(character.dndSheet.spells.map((s) => s.spellName.toLowerCase()));

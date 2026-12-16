@@ -5,6 +5,7 @@ import type { Prisma } from "../../../generated/prisma/client";
 import { ownedCampaign } from "@/lib/campaign/ownership";
 import type { SystemKey } from "@/lib/campaign/registry";
 import { KEY_BY_SLUG } from "@/lib/party/service";
+import type { Feature } from "@/lib/access/features";
 import { cleanBoard, type MapBoard } from "./board";
 
 /** Endereço da mesa sem campanha. */
@@ -27,8 +28,8 @@ export interface MapTable {
   sheets: OwnSheet[];
 }
 
-/** Campanhas do usuário e quantas cenas cada uma tem; "livre" é a mesa avulsa. */
-export async function listTables(userId: string) {
+/** Campanhas dos sistemas liberados e quantas cenas cada uma tem; "livre" é a mesa avulsa. */
+export async function listTables(userId: string, allowed: Feature[]) {
   const [campaigns, free] = await Promise.all([
     prisma.campaign.findMany({
       where: { ownerId: userId },
@@ -41,17 +42,17 @@ export async function listTables(userId: string) {
     free,
     campaigns: campaigns.flatMap((c) => {
       const system = KEY_BY_SLUG[c.system.slug];
-      return system ? [{ id: c.id, name: c.name, system, scenes: c._count.mapScenes }] : [];
+      return system && allowed.includes(system) ? [{ id: c.id, name: c.name, system, scenes: c._count.mapScenes }] : [];
     }),
   };
 }
 
-export async function getTable(mesa: string, userId: string): Promise<MapTable | null> {
+export async function getTable(mesa: string, userId: string, allowed: Feature[]): Promise<MapTable | null> {
   const campaign = mesa === FREE_TABLE ? null : await prisma.campaign.findFirst({
     where: { id: mesa, ownerId: userId },
     select: { name: true, systemId: true, system: { select: { slug: true } } },
   });
-  if (mesa !== FREE_TABLE && !campaign) return null;
+  if (mesa !== FREE_TABLE && !(campaign && allowed.includes(KEY_BY_SLUG[campaign.system.slug]))) return null;
 
   const [scenes, sheets] = await Promise.all([
     prisma.mapScene.findMany({
@@ -75,7 +76,7 @@ export async function getTable(mesa: string, userId: string): Promise<MapTable |
     current: [...scenes].sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())[0]?.id ?? null,
     sheets: sheets.flatMap((s) => {
       const system = KEY_BY_SLUG[s.system.slug];
-      return system ? [{ id: s.id, name: s.name, portrait: s.portraitUrl, system }] : [];
+      return system && allowed.includes(system) ? [{ id: s.id, name: s.name, portrait: s.portraitUrl, system }] : [];
     }),
   };
 }

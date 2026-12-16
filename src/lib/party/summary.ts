@@ -448,12 +448,15 @@ interface Builder {
   include?: Row;
 }
 
+const DND: Builder = {
+  relation: "dndSheet",
+  build: fromDnd,
+  include: { classes: { orderBy: { level: "desc" } }, skills: true },
+};
+
 const BUILDERS: Record<SystemKey, Builder> = {
-  dnd: {
-    relation: "dndSheet",
-    build: fromDnd,
-    include: { classes: { orderBy: { level: "desc" } }, skills: true },
-  },
+  dnd: DND,
+  dnd5: DND,
   tormenta: { relation: "tormentaSheet", build: fromTormenta },
   cthulhu: { relation: "cthulhuSheet", build: fromCthulhu },
   ordem: { relation: "ordemSheet", build: fromOrdem },

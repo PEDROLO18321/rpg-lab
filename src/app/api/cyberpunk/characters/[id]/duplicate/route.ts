@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { canUseSystemOf } from "@/lib/access/viewer";
 import { jsonIn } from "@/lib/characterTransfer";
 
 export async function POST(
@@ -16,7 +17,7 @@ export async function POST(
     include: { cyberpunkSheet: true },
   });
   if (!original) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (original.userId !== session.user.id)
+  if (original.userId !== session.user.id || !(await canUseSystemOf(id, session.user.id)))
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   const s = original.cyberpunkSheet;

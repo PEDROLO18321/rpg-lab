@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { parseJsonField } from "@/lib/characterTransfer";
 import type { PlaySystem } from "@/components/play/theme";
-import { RACES } from "@/lib/dnd/races";
+import { OTHER_SUBRACE_NAMES, RACES } from "@/lib/dnd/races";
 import { CLASSES } from "@/lib/dnd/classes";
 import { RACE_BY_ID as TORMENTA_RACE } from "@/lib/tormenta/races";
 import { CLASS_BY_ID as TORMENTA_CLASS } from "@/lib/tormenta/classes";
@@ -52,9 +52,9 @@ const SHEETS = {
 
 type Row = Awaited<ReturnType<typeof query>>[number];
 
-function query(userId: string, system: PlaySystem | undefined, take: number | undefined) {
+function query(userId: string, systems: PlaySystem[], take: number | undefined) {
   return prisma.character.findMany({
-    where: { userId, ...(system ? { system: { slug: SYSTEM_COPY[system].slug } } : {}) },
+    where: { userId, system: { slug: { in: systems.map((s) => SYSTEM_COPY[s].slug) } } },
     select: { id: true, name: true, portraitUrl: true, updatedAt: true, system: { select: { slug: true } }, ...SHEETS },
     orderBy: { updatedAt: "desc" },
     take,
@@ -63,14 +63,15 @@ function query(userId: string, system: PlaySystem | undefined, take: number | un
 
 function describe(system: PlaySystem, c: Row): Pick<CharacterSummary, "line" | "tag" | "vitals"> {
   switch (system) {
-    case "dnd": {
+    case "dnd":
+    case "dnd5": {
       const s = c.dndSheet;
       const first = s?.classes?.[0];
       // A ficha guarda slugs ("anao/colina", "guerreiro"); o cartão mostra o nome.
       const [raceId, subId] = (s?.race ?? "").split("/");
       const race = RACES.find((r) => r.id === raceId);
-      const sub = race?.subraces.find((x) => x.id === subId);
-      const raceLabel = race ? (sub ? `${race.name} (${sub.name})` : race.name) : (s?.race ?? null);
+      const sub = race?.subraces.find((x) => x.id === subId)?.name ?? OTHER_SUBRACE_NAMES[subId];
+      const raceLabel = race ? (sub ? `${race.name} (${sub})` : race.name) : (s?.race ?? null);
       const cls = CLASSES.find((x) => x.id === first?.className)?.name ?? first?.className ?? null;
       return { line: join([raceLabel, cls]), tag: `Nível ${first?.level ?? s?.level ?? 1}`, vitals: [] };
     }
@@ -123,9 +124,9 @@ function describe(system: PlaySystem, c: Row): Pick<CharacterSummary, "line" | "
   }
 }
 
-/** Personagens do usuário (mais recentes primeiro), de um sistema ou de todos. */
-export async function loadCharacterSummaries(userId: string, opts: { system?: PlaySystem; take?: number } = {}): Promise<CharacterSummary[]> {
-  const rows = await query(userId, opts.system, opts.take);
+/** Personagens do usuário nestes sistemas, dos mais recentes para os mais antigos. */
+export async function loadCharacterSummaries(userId: string, systems: PlaySystem[], take?: number): Promise<CharacterSummary[]> {
+  const rows = await query(userId, systems, take);
   const out: CharacterSummary[] = [];
   for (const c of rows) {
     const system = systemFromSlug(c.system.slug);

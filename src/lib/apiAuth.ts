@@ -4,22 +4,30 @@
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getSystemId } from "@/lib/campaign/ownership";
+import { systemFromSlug } from "@/components/dashboard/systemCopy";
+import { BLOCKED_MESSAGE, canUseSystemOf, getViewer } from "@/lib/access/viewer";
 
-export type SystemSlug = "dnd" | "tormenta20" | "ordem" | "cthulhu" | "starwars" | "cyberpunk";
+export type SystemSlug = "dnd" | "dnd5" | "tormenta20" | "ordem" | "cthulhu" | "starwars" | "cyberpunk";
 
 export type AuthedContext =
   | { ok: true; userId: string; systemId: string }
   | { ok: false; error: string; status: number };
 
-/** Sessão + id do sistema, ambos resolvidos no servidor. */
+/** As duas edições de 5ª edição usam as mesmas rotas; `?system=dnd5` diz qual é. */
+export const dndEdition = (req: Request): SystemSlug =>
+  new URL(req.url).searchParams.get("system") === "dnd5" ? "dnd5" : "dnd";
+
+/** Sessão, permissão e id do sistema, todos resolvidos no servidor. */
 export async function authedSystemContext(slug: SystemSlug): Promise<AuthedContext> {
-  const session = await auth();
-  if (!session?.user?.id) return { ok: false, error: "Unauthorized", status: 401 };
+  const viewer = await getViewer();
+  if (!viewer) return { ok: false, error: "Unauthorized", status: 401 };
+  const system = systemFromSlug(slug);
+  if (!system || !viewer.can(system)) return { ok: false, error: BLOCKED_MESSAGE, status: 403 };
 
   const systemId = await getSystemId(slug);
   if (!systemId) return { ok: false, error: "Sistema não encontrado.", status: 500 };
 
-  return { ok: true, userId: session.user.id, systemId };
+  return { ok: true, userId: viewer.id, systemId };
 }
 
 export type OwnedCharacter =
@@ -37,6 +45,7 @@ export async function authedCharacter(characterId: string): Promise<OwnedCharact
   });
   if (!character) return { ok: false, error: "Not found", status: 404 };
   if (character.userId !== session.user.id) return { ok: false, error: "Forbidden", status: 403 };
+  if (!(await canUseSystemOf(characterId, session.user.id))) return { ok: false, error: BLOCKED_MESSAGE, status: 403 };
 
   return { ok: true, userId: session.user.id };
 }

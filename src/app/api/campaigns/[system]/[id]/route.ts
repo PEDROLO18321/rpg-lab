@@ -6,7 +6,7 @@ type Params = { params: Promise<{ system: string; id: string }> };
 
 export async function GET(_req: NextRequest, { params }: Params) {
   const { system, id } = await params;
-  const g = await guardSystem(system);
+  const g = await guardSystem(system, id);
   if (!g.ok) return g.response;
 
   const campaign = await campaigns.getCampaign(g.system, id, g.userId);
@@ -16,7 +16,7 @@ export async function GET(_req: NextRequest, { params }: Params) {
 
 export async function PATCH(req: NextRequest, { params }: Params) {
   const { system, id } = await params;
-  const g = await guardSystem(system);
+  const g = await guardSystem(system, id);
   if (!g.ok) return g.response;
 
   const body = await req.json().catch(() => ({}));
@@ -27,7 +27,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
 
 export async function DELETE(_req: NextRequest, { params }: Params) {
   const { system, id } = await params;
-  const g = await guardSystem(system);
+  const g = await guardSystem(system, id);
   if (!g.ok) return g.response;
 
   const ok = await campaigns.deleteCampaign(id, g.userId);

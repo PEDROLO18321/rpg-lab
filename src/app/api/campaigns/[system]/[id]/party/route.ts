@@ -8,7 +8,7 @@ type Params = { params: Promise<{ system: string; id: string }> };
 
 export async function GET(req: NextRequest, { params }: Params) {
   const { system, id } = await params;
-  const g = await guardSystem(system);
+  const g = await guardSystem(system, id);
   if (!g.ok) return g.response;
 
   const result = await listParty(g.system, id, g.userId, req.nextUrl.searchParams.get("seen")?.split(",") ?? []);

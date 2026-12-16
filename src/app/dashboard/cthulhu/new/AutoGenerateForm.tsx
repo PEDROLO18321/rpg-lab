@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { ArrowLeft, Sparkles } from "lucide-react";
 import { OCCUPATIONS } from "@/lib/cthulhu/data";
 import { generateInvestigator } from "@/lib/cthulhu/autoGenerate";
+import { forgePreview } from "@/lib/cthulhu/forgePreview";
 import { Button, Field, Input, Note, Page, PageHead, Panel, Segmented, Select } from "@/components/kit";
 import { ForgeLoader } from "@/components/creation/ForgeLoader";
-import { forgePhases, minDelay } from "@/components/creation/forgePhases";
+import { forgePhases } from "@/components/creation/forgePhases";
+import { useForge, type ForgeTell } from "@/components/creation/useForge";
 import "./forja.css";
 
 interface Props {
@@ -15,39 +16,29 @@ interface Props {
 }
 
 export function AutoGenerateForm({ onBack }: Props) {
-  const router = useRouter();
   const [charName, setCharName] = useState("");
   const [occupationId, setOccupationId] = useState("");
   const [era, setEra] = useState<"1920s" | "modern">("1920s");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const phases = forgePhases("cthulhu", false);
+  const { run, error, loading, start } = useForge(phases);
 
-  async function generate() {
-    setLoading(true);
-    setError(null);
-    const shown = minDelay();
-    try {
-      const build = generateInvestigator({
-        charName: charName.trim() || undefined,
-        occupationId: occupationId || undefined,
-        era,
-      });
+  async function generate(tell: ForgeTell) {
+    const build = generateInvestigator({
+      charName: charName.trim() || undefined,
+      occupationId: occupationId || undefined,
+      era,
+    });
+    tell.show(forgePreview(build));
 
-      const res = await fetch("/api/cthulhu/characters", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(build),
-      });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error ?? "Erro ao gerar investigador");
-      await shown;
-      router.push(`/dashboard/cthulhu/${json.id}`);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Erro ao gerar investigador");
-      setLoading(false);
-    }
+    const res = await fetch("/api/cthulhu/characters", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(build),
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.error ?? "Erro ao gerar investigador");
+    return `/dashboard/cthulhu/${json.id}`;
   }
 
   return (
@@ -75,7 +66,7 @@ export function AutoGenerateForm({ onBack }: Props) {
         </Panel>
 
         <Panel as="div" tone="glow" title="O que fixar antes de rolar">
-          <form className="k-stack" onSubmit={(e) => { e.preventDefault(); generate(); }}>
+          <form className="k-stack" onSubmit={(e) => { e.preventDefault(); start(generate, "Erro ao gerar investigador"); }}>
             <Field label="Nome" htmlFor="cg-name" hint="Vazio: o sorteio escolhe um.">
               <Input id="cg-name" value={charName} onChange={(e) => setCharName(e.target.value)} disabled={loading} maxLength={60} placeholder="Ex.: Henry Armitage" />
             </Field>
@@ -102,7 +93,7 @@ export function AutoGenerateForm({ onBack }: Props) {
         </Panel>
       </div>
 
-      {loading && <ForgeLoader system="cthulhu" noun="investigador" phases={phases} />}
+      {run && <ForgeLoader system="cthulhu" noun="investigador" phases={phases} run={run} />}
     </Page>
   );
 }

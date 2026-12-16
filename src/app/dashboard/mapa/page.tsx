@@ -1,8 +1,7 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
 import { Map as MapIcon } from "lucide-react";
-import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
+import { requireFeature } from "@/lib/access/viewer";
 import { Note, Page, PageHead, PanelLink } from "@/components/kit";
 import { SYSTEM_ART, SYSTEM_NAME } from "@/components/ui/systemArt";
 import { systemVars } from "@/components/ui/systemTheme";
@@ -14,9 +13,8 @@ export const metadata = { title: "Mapa tático · RPG Lab" };
 const scenes = (n: number) => (n === 0 ? "Nenhuma cena criada" : n === 1 ? "1 cena" : `${n} cenas`);
 
 export default async function MapasPage() {
-  const session = await auth();
-  if (!session?.user?.id) redirect("/login");
-  const { campaigns, free } = await listTables(session.user.id);
+  const viewer = await requireFeature("mapa");
+  const { campaigns, free } = await listTables(viewer.id, viewer.allowed);
 
   return (
     <Page>

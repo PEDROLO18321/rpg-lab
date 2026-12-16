@@ -4,7 +4,7 @@
 // quais sub-recursos existem e quais campos cada um aceita. Essa variação é
 // dado, não código — fica toda aqui, e as rotas/cliente são genéricos.
 
-export type SystemKey = "dnd" | "tormenta" | "ordem" | "cthulhu" | "starwars" | "cyberpunk";
+export type SystemKey = "dnd" | "dnd5" | "tormenta" | "ordem" | "cthulhu" | "starwars" | "cyberpunk";
 
 export interface ResourceConfig {
   /** Delegate do PrismaClient, ex.: prisma.dndNpc. */
@@ -38,33 +38,36 @@ const SESSION_FIELDS = ["number", "name", "objective", "events", "summary", "ses
 const CLUE_FIELDS = ["title", "content", "source", "discovered", "sessionId"];
 const CLOCK_FIELDS = ["name", "segments", "filled", "kind", "notes"];
 
-export const CAMPAIGNS: Record<SystemKey, CampaignConfig> = {
-  dnd: {
-    slug: "dnd",
-    label: "5ª Edição (SRD)",
-    storyRelation: "dndStory",
-    storyFields: ["objective", "purpose", "generalHistory", "currentArc", "mainVillain"],
-    counts: ["npcs", "combatants", "sessions"],
-    resources: {
-      npcs: {
-        delegate: "dndNpc", relation: "dndNpcs", orderBy: BY_CREATED,
-        fields: ["name", "age", "race", "role", "alignment", "trait", "appearance", "notes",
-          "hp", "ac", "str", "dex", "con", "int", "wis", "cha", "attacks", "items"],
-      },
-      combatants: {
-        delegate: "dndCombatant", relation: "dndCombatants", orderBy: BY_ORDER,
-        fields: ["characterId", "name", "initiative", "hp", "maxHp", "tempHp", "ac",
-          "conditions", "concentration", "isPlayer", "order"],
-      },
-      sessions: { delegate: "dndGameSession", relation: "dndSessions", orderBy: BY_NUMBER, fields: SESSION_FIELDS },
-      items: {
-        delegate: "dndCampaignItem", relation: "dndItems",
-        fields: ["name", "description", "type", "rarity", "sessionId", "rolls"],
-      },
-      clues: { delegate: "dndClue", relation: "dndClues", orderBy: BY_CREATED, fields: CLUE_FIELDS },
-      clocks: { delegate: "dndClock", relation: "dndClocks", orderBy: BY_CREATED, fields: CLOCK_FIELDS },
+const DND: CampaignConfig = {
+  slug: "dnd",
+  label: "5ª Edição (SRD)",
+  storyRelation: "dndStory",
+  storyFields: ["objective", "purpose", "generalHistory", "currentArc", "mainVillain"],
+  counts: ["npcs", "combatants", "sessions"],
+  resources: {
+    npcs: {
+      delegate: "dndNpc", relation: "dndNpcs", orderBy: BY_CREATED,
+      fields: ["name", "age", "race", "role", "alignment", "trait", "appearance", "notes",
+        "hp", "ac", "str", "dex", "con", "int", "wis", "cha", "attacks", "items"],
     },
+    combatants: {
+      delegate: "dndCombatant", relation: "dndCombatants", orderBy: BY_ORDER,
+      fields: ["characterId", "name", "initiative", "hp", "maxHp", "tempHp", "ac",
+        "conditions", "concentration", "isPlayer", "order"],
+    },
+    sessions: { delegate: "dndGameSession", relation: "dndSessions", orderBy: BY_NUMBER, fields: SESSION_FIELDS },
+    items: {
+      delegate: "dndCampaignItem", relation: "dndItems",
+      fields: ["name", "description", "type", "rarity", "sessionId", "rolls"],
+    },
+    clues: { delegate: "dndClue", relation: "dndClues", orderBy: BY_CREATED, fields: CLUE_FIELDS },
+    clocks: { delegate: "dndClock", relation: "dndClocks", orderBy: BY_CREATED, fields: CLOCK_FIELDS },
   },
+};
+
+export const CAMPAIGNS: Record<SystemKey, CampaignConfig> = {
+  dnd: DND,
+  dnd5: { ...DND, slug: "dnd5", label: "D&D 5" },
 
   tormenta: {
     slug: "tormenta20",

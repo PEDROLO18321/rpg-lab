@@ -6,7 +6,7 @@ import { Check, ChevronDown, Wand2 } from "lucide-react";
 import { getSpellsForClass, SCHOOL_COLORS } from "@/lib/dnd/spells";
 import { SPELLCASTING } from "@/lib/dnd/spellcasting";
 import type { Spell } from "@/lib/dnd/spells";
-import { CLASSES } from "@/lib/dnd/classes";
+import { useBook } from "@/lib/dnd/bookContext";
 import { Empty, Stat } from "@/components/kit";
 import type { WizardData } from "../CharacterWizard";
 import { Block, Counter, StepIntro } from "../forge-ui";
@@ -26,10 +26,11 @@ const intro = (
 );
 
 export function StepSpells({ classId, selectedCantrips, selectedSpells, onChange }: Props) {
+  const { classes, extraSpells } = useBook();
   const config  = classId ? SPELLCASTING[classId] : null;
-  const cls     = CLASSES.find((c) => c.id === classId);
-  const cantrips = classId ? getSpellsForClass(classId, 0)  : [];
-  const spells1  = classId ? getSpellsForClass(classId, 1)  : [];
+  const cls     = classes.find((c) => c.id === classId);
+  const cantrips = classId ? getSpellsForClass(classId, 0, extraSpells)  : [];
+  const spells1  = classId ? getSpellsForClass(classId, 1, extraSpells)  : [];
 
   if (!config) {
     return (

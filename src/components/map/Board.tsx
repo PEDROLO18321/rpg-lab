@@ -3,16 +3,24 @@
 // O tabuleiro: câmera (arrastar, roda e pinça), peças, desenhos e régua. Só
 // desenha e traduz gestos; quem guarda e salva é a TableClient.
 import { useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type DragEvent, type KeyboardEvent, type PointerEvent, type Ref } from "react";
-import { Maximize, Minus, Plus } from "lucide-react";
-import { clamp, distanceLabel, inside, MAX_POINTS, type MapBoard, type MapToken, type Point } from "@/lib/map/board";
+import { Maximize, Minus, Plus, RotateCw } from "lucide-react";
+import {
+  addWalls, around, circleArea, clamp, distanceLabel, inside, MAX_POINTS, squareArea, wallAreas,
+  type Area, type MapBoard, type MapFloor, type MapShape, type MapToken, type Point, type Terrain, type WallStyle,
+} from "@/lib/map/board";
+import { angleOf, artSides, objectId, OBJECTS, turnTo, type MapObject } from "@/lib/map/objects";
 import type { Entry } from "./content";
 import { Face } from "./Face";
+import { ObjectArt } from "./objectArt";
+import { Walls } from "./wallArt";
 
 /** Lado do quadrado, em pixels, com zoom de 100%. */
 const CELL = 64;
 export const DRAG_TYPE = "application/x-rpglab-mapa";
 
-export type Tool = "move" | "draw" | "room" | "erase" | "measure";
+export type Tool = "move" | "floor" | "wall" | "square" | "circle" | "draw" | "erase" | "measure";
+/** Material das ferramentas Piso e Parede. */
+export interface Brush { terrain: Terrain; wall: WallStyle; /** Piso novo já nasce cercado. */ walled: boolean }
 export interface BoardHandle { center: () => Point }
 
 interface Camera extends Point { zoom: number }
@@ -26,6 +34,9 @@ interface Props {
   meters: number;
   tool: Tool;
   color: string;
+  /** Quadrados e círculos novos saem pintados por dentro. */
+  filled: boolean;
+  brush: Brush;
   selected: string | null;
   onSelect: (id: string | null) => void;
   onChange: (board: MapBoard) => void;
@@ -36,11 +47,20 @@ type Gesture =
   | { type: "pan"; from: Point; camera: Camera; moved: boolean }
   | { type: "pinch"; gap: number; middle: Point; camera: Camera }
   | { type: "token"; token: MapToken; from: Point; start: Point; moved: boolean }
-  | { type: "draw" | "room" | "measure"; start: Point }
+  | { type: "spin"; token: MapToken }
+  | { type: "draw" | "floor" | "wall" | "square" | "circle" | "measure"; start: Point }
   | { type: "erase" };
 
 /** O que aparece enquanto o dedo ou o mouse ainda está abaixado. */
-interface Live { token?: Point & { id: string }; points?: number[]; ruler?: [Point, Point] }
+interface Live {
+  token?: Point & { id: string };
+  spin?: { id: string; angle: number };
+  points?: number[];
+  shape?: Omit<MapShape, "id">;
+  floor?: Area;
+  walls?: Area[];
+  ruler?: [Point, Point];
+}
 
 const zoomAt = (c: Camera, at: Point, zoom: number): Camera => {
   const next = clamp(zoom, 0.15, 3);
@@ -48,26 +68,49 @@ const zoomAt = (c: Camera, at: Point, zoom: number): Camera => {
 };
 
 function fitCamera(el: HTMLElement, cols: number, rows: number): Camera {
-  // A barra de ferramentas flutua embaixo: o mapa se enquadra acima dela.
+  // As ferramentas e suas opções flutuam embaixo: o mapa se enquadra acima delas.
   const w = el.clientWidth;
-  const h = el.clientHeight - 64;
+  const h = el.clientHeight - 112;
   const zoom = clamp(Math.min((w - 16) / (cols * CELL), (h - 24) / (rows * CELL)), 0.15, 1.5);
   return { zoom, x: (w - cols * CELL * zoom) / 2, y: (h - rows * CELL * zoom) / 2 };
 }
 
-/** Sala: retângulo preso às linhas da grade. Sem altura ou largura, vira uma parede. */
-function roomPoints(a: Point, b: Point) {
-  const [x1, y1, x2, y2] = [a.x, a.y, b.x, b.y].map(Math.round);
-  return x1 === x2 || y1 === y2 ? [x1, y1, x2, y2] : [x1, y1, x2, y1, x2, y2, x1, y2, x1, y1];
+/** A textura acompanha a grade do mapa, e não a área: dois pisos iguais emendam. */
+const Floor = ({ floor: { x, y, w, h, terrain }, id }: { floor: Omit<MapFloor, "id">; id?: string }) => (
+  <div
+    className="mt-floor" data-erase={id}
+    style={{
+      left: x * CELL, top: y * CELL, width: w * CELL, height: h * CELL,
+      backgroundImage: `url(/mapa/${terrain}.webp)`, backgroundPosition: `${-x * CELL}px ${-y * CELL}px`,
+    }}
+  />
+);
+
+/** Giro do desenho; a sombra desvira, para a luz continuar vindo do mesmo lado. */
+function spun(angle: number) {
+  const a = (angle * Math.PI) / 180;
+  return {
+    transform: `translate(-50%, -50%) rotate(${angle}deg)`,
+    "--sx": `${2 * Math.cos(a) + 5 * Math.sin(a)}px`, "--sy": `${5 * Math.cos(a) - 2 * Math.sin(a)}px`,
+  } as CSSProperties;
 }
 
-export function Board({ ref, board, image, entries, meters, tool, color, selected, onSelect, onChange, onDropEntry }: Props) {
+function Shape({ shape: s, id }: { shape: Omit<MapShape, "id">; id?: string }) {
+  const paint = { "data-erase": id, fill: s.filled ? s.color : "none", stroke: s.color };
+  return s.kind === "circle"
+    ? <ellipse cx={s.x + s.w / 2} cy={s.y + s.h / 2} rx={s.w / 2} ry={s.h / 2} {...paint} />
+    : <rect x={s.x} y={s.y} width={s.w} height={s.h} {...paint} />;
+}
+
+export function Board({ ref, board, image, entries, meters, tool, color, filled, brush, selected, onSelect, onChange, onDropEntry }: Props) {
   const view = useRef<HTMLDivElement>(null);
   const gesture = useRef<Gesture | null>(null);
   const pointers = useRef(new Map<number, Point>());
   const [camera, setCamera] = useState<Camera | null>(null);
   const [live, setLive] = useState<Live>({});
   const { cols, rows } = board;
+  /** Piso não se cerca com portas. */
+  const solidWall = brush.wall === "porta" ? "pedra" : brush.wall;
 
   // Enquadra ao abrir e quando o mapa muda de tamanho.
   useEffect(() => {
@@ -111,12 +154,35 @@ export function Board({ ref, board, image, entries, meters, tool, color, selecte
     setCamera((c) => c && zoomAt(c, { x: el.clientWidth / 2, y: el.clientHeight / 2 }, c.zoom * factor));
   };
   const moveToken = (token: MapToken, to: Point) =>
-    onChange({ ...board, tokens: board.tokens.map((t) => (t.id === token.id ? { ...t, ...inside(to, t.size, board) } : t)) });
+    onChange({ ...board, tokens: board.tokens.map((t) => (t.id === token.id ? { ...t, ...inside(to, t.size, board, t.h) } : t)) });
 
+  /** A borracha apaga o cenário inteiro; personagens e marcadores, não. */
   function eraseAt(e: PointerEvent) {
-    const id = document.elementsFromPoint(e.clientX, e.clientY).map((el) => el.getAttribute("data-stroke")).find(Boolean);
-    if (id) onChange({ ...board, strokes: board.strokes.filter((s) => s.id !== id) });
+    const id = document.elementsFromPoint(e.clientX, e.clientY).map((el) => el.getAttribute("data-erase")).find(Boolean);
+    const keep = (x: { id: string }) => x.id !== id;
+    if (!id) return;
+    onChange({
+      ...board, strokes: board.strokes.filter(keep), shapes: board.shapes.filter(keep), tokens: board.tokens.filter(keep),
+      floors: board.floors.filter(keep), walls: board.walls.filter(keep),
+    });
   }
+
+  function areaLive(kind: "floor" | "wall" | "square" | "circle", from: Point, to: Point): Live {
+    if (kind === "wall") return { walls: wallAreas(from, to, board, brush.wall === "porta") };
+    if (kind !== "floor") return shapeLive(kind, from, to);
+    const floor = squareArea(from, to, board);
+    return { floor, ...(brush.walled && { walls: around(floor) }) };
+  }
+
+  const shapeLive = (kind: MapShape["kind"], from: Point, to: Point): Live => {
+    const area = (kind === "circle" ? circleArea : squareArea)(from, to, board);
+    const middle = { x: area.x + area.w / 2, y: area.y + area.h / 2 };
+    return {
+      shape: { kind, color, filled, ...area },
+      // O raio aparece medido: é o que se confere numa área de magia.
+      ...(kind === "circle" && { ruler: [middle, { x: area.x + area.w, y: middle.y }] }),
+    };
+  };
 
   function onPointerDown(e: PointerEvent<HTMLDivElement>) {
     if (!camera || e.button === 2) return;
@@ -136,7 +202,9 @@ export function Board({ ref, board, image, entries, meters, tool, color, selecte
     const id = (e.target as Element).closest("[data-token]")?.getAttribute("data-token");
     const token = board.tokens.find((t) => t.id === id);
 
-    if (e.button === 1 || (tool === "move" && !token)) {
+    if (token && tool === "move" && (e.target as Element).closest("[data-spin]")) {
+      gesture.current = { type: "spin", token };
+    } else if (e.button === 1 || (tool === "move" && !token)) {
       gesture.current = { type: "pan", from: at, camera, moved: e.button === 1 };
     } else if (tool === "move" && token) {
       onSelect(token.id);
@@ -146,7 +214,7 @@ export function Board({ ref, board, image, entries, meters, tool, color, selecte
       eraseAt(e);
     } else if (tool !== "move") {
       gesture.current = { type: tool, start: square };
-      setLive(tool === "draw" ? { points: [square.x, square.y] } : {});
+      setLive(tool === "draw" ? { points: [square.x, square.y] } : tool === "measure" ? {} : areaLive(tool, square, square));
     }
   }
 
@@ -170,17 +238,23 @@ export function Board({ ref, board, image, entries, meters, tool, color, selecte
         setCamera({ ...g.camera, x: g.camera.x + at.x - g.from.x, y: g.camera.y + at.y - g.from.y });
       } else {
         const { token } = g;
-        const half = token.size / 2;
+        const middle = (p: Point) => ({ x: p.x + token.size / 2, y: p.y + token.h / 2 });
         const to = { x: token.x + square.x - g.start.x, y: token.y + square.y - g.start.y };
-        const target = inside(to, token.size, board);
-        setLive({ token: { id: token.id, ...to }, ruler: [{ x: token.x + half, y: token.y + half }, { x: target.x + half, y: target.y + half }] });
+        setLive({
+          token: { id: token.id, ...to },
+          ...(token.kind !== "object" && { ruler: [middle(token), middle(inside(to, token.size, board))] }),
+        });
       }
     } else if (g.type === "erase") {
       eraseAt(e);
     } else if (g.type === "measure") {
       setLive({ ruler: [g.start, square] });
-    } else if (g.type === "room") {
-      setLive({ points: roomPoints(g.start, square) });
+    } else if (g.type === "spin") {
+      const { id, x, y, size, h } = g.token;
+      const angle = (Math.atan2(square.y - y - h / 2, square.x - x - size / 2) * 180) / Math.PI + 90;
+      setLive({ spin: { id, angle: (Math.round(angle / 15) * 15 + 360) % 360 } });
+    } else if (g.type !== "draw") {
+      setLive(areaLive(g.type, g.start, square));
     } else {
       setLive((l) => {
         const p = l.points ?? [];
@@ -199,10 +273,22 @@ export function Board({ ref, board, image, entries, meters, tool, color, selecte
     if (g.type === "measure") return; // a medida fica até a próxima
     if (g.type === "pan" && !g.moved) onSelect(null);
     if (g.type === "token" && g.moved && live.token) moveToken(g.token, live.token);
-    if ((g.type === "draw" || g.type === "room") && live.points && live.points.length >= 4) {
+    if (g.type === "spin" && live.spin) {
+      const spin = turnTo(g.token, live.spin.angle);
+      onChange({ ...board, tokens: board.tokens.map((t) => (t.id === g.token.id ? { ...t, ...spin, ...inside(spin, spin.size, board, spin.h) } : t)) });
+    }
+    if (g.type === "draw" && live.points && live.points.length >= 4) {
       const points = live.points.map((n) => Math.round(n * 100) / 100);
       onChange({ ...board, strokes: [...board.strokes, { id: crypto.randomUUID(), color, points }] });
     }
+    if ((g.type === "square" || g.type === "circle") && live.shape) {
+      onChange({ ...board, shapes: [...board.shapes, { id: crypto.randomUUID(), ...live.shape }] });
+    }
+    if (g.type === "floor" && live.floor) {
+      const next = { ...board, floors: [...board.floors, { id: crypto.randomUUID(), terrain: brush.terrain, ...live.floor }] };
+      onChange(brush.walled ? addWalls(next, around(live.floor), solidWall) : next);
+    }
+    if (g.type === "wall" && live.walls) onChange(addWalls(board, live.walls, brush.wall));
     setLive({});
   }
 
@@ -224,7 +310,7 @@ export function Board({ ref, board, image, entries, meters, tool, color, selecte
   }
 
   const zoom = camera?.zoom ?? 1;
-  const ruler = tool === "measure" || live.token ? live.ruler : undefined;
+  const ruler = tool === "measure" || live.token || live.shape ? live.ruler : undefined;
 
   return (
     <div className="mt-board">
@@ -245,11 +331,21 @@ export function Board({ ref, board, image, entries, meters, tool, color, selecte
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- mapa enviado, em data-URL */}
           {image && <img className="mt-world__image" src={image} alt="" draggable={false} />}
+          <div className="mt-floors">
+            {board.floors.map((x) => <Floor key={x.id} id={x.id} floor={x} />)}
+            {live.floor && <Floor floor={{ ...live.floor, terrain: brush.terrain }} />}
+          </div>
+          {/* Embaixo da grade, para os quadrados pintados continuarem contáveis. */}
+          <svg className="mt-strokes mt-shapes" viewBox={`0 0 ${cols} ${rows}`} aria-hidden>
+            {board.shapes.map((s) => <Shape key={s.id} id={s.id} shape={s} />)}
+            {live.shape && <Shape shape={live.shape} />}
+          </svg>
           {board.grid && <div className="mt-world__grid" aria-hidden />}
+          <Walls walls={board.walls} live={(live.walls ?? []).map((a) => ({ ...a, style: live.floor ? solidWall : brush.wall }))} cols={cols} rows={rows} />
 
           <svg className="mt-strokes" viewBox={`0 0 ${cols} ${rows}`} aria-hidden>
             {board.strokes.map((s) => (
-              <polyline key={s.id} data-stroke={s.id} points={s.points.join(" ")} stroke={s.color} />
+              <polyline key={s.id} data-erase={s.id} points={s.points.join(" ")} stroke={s.color} />
             ))}
             {live.points && <polyline points={live.points.join(" ")} stroke={color} />}
           </svg>
@@ -257,6 +353,23 @@ export function Board({ ref, board, image, entries, meters, tool, color, selecte
           {board.tokens.map((t) => {
             const entry = entries.get(t.ref);
             const at = live.token?.id === t.id ? live.token : t;
+            const object = t.kind === "object" ? objectId(t.ref) : null;
+            if (object) {
+              const { w, h } = artSides(t);
+              return (
+                <div
+                  key={t.id} role="button" tabIndex={0} data-token={t.id} data-erase={t.id} data-flat={(OBJECTS[object] as MapObject).flat}
+                  aria-pressed={selected === t.id} aria-label={t.name} className="mt-object" onKeyDown={(e) => onTokenKey(e, t)}
+                  style={{ left: at.x * CELL, top: at.y * CELL, width: t.size * CELL, height: t.h * CELL }}
+                >
+                  <span style={{ width: w * CELL, height: h * CELL, ...spun(live.spin?.id === t.id ? live.spin.angle : angleOf(t)) }}>
+                    <ObjectArt id={object} w={w} h={h} />
+                    {selected === t.id && tool === "move" && <i data-spin title="Arraste para girar"><RotateCw aria-hidden /></i>}
+                  </span>
+                  {live.spin?.id === t.id && <output className="mt-object__angle">{live.spin.angle}°</output>}
+                </div>
+              );
+            }
             // Ficha vinculada manda a vida ao vivo; as outras peças têm a própria.
             const { hp, hpMax } = t.kind === "hero" && entry?.hpMax ? entry : t;
             const down = !!hpMax && (hp ?? 0) <= 0;

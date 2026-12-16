@@ -18,7 +18,7 @@
 .stp__btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .stp__input {
   width: 100%; height: 36px; box-sizing: border-box; text-align: center;
-  background: radial-gradient(100% 120% at 50% 0%, var(--accent-dim), transparent 70%), rgba(8, 5, 23, 0.6);
+  background: rgba(5, 7, 12, 0.6);
   border: 1px solid var(--border-accent, var(--border)); border-radius: var(--radius);
   color: var(--accent-light, var(--text)); font-family: var(--font-title), sans-serif; font-size: 1.05rem; font-weight: 700;
 }

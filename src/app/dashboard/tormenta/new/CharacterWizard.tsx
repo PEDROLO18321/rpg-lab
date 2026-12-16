@@ -3,6 +3,7 @@
 import { ForjaFrame, type ResumoLinha } from "./ForjaFrame";
 import { useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { BattleBalloon } from "@/components/backdrop/BattleBalloon";
 import { RACE_BY_ID } from "@/lib/tormenta/races";
 import { CLASS_BY_ID } from "@/lib/tormenta/classes";
 import { ORIGIN_BY_ID } from "@/lib/tormenta/origins";
@@ -283,6 +284,7 @@ export function CharacterWizard() {
       {stepId === "review" && (
         <StepReview data={data} onEdit={setStep} />
       )}
+      {saving && <BattleBalloon system="tormenta" float />}
     </ForjaFrame>
   );
 }

@@ -4,6 +4,7 @@ import { useId, useMemo, useState } from "react";
 import { Bug, Plus, Search } from "lucide-react";
 import { Badge, Button, Dialog, Empty, Field, Input, Note, Orb, Panel, Select, Stat } from "@/components/kit";
 import { MONSTERS, MONSTER_TYPES, CR_ORDER, type Monster, type MonsterType } from "@/lib/dnd/monsters";
+import { useBook } from "@/lib/dnd/bookContext";
 import type { DndApi } from "@/lib/dnd/useDndCampaign";
 import { ToolHead } from "../../mesa-ui";
 
@@ -44,6 +45,8 @@ const ATTR_KEYS: { key: "str" | "dex" | "con" | "int" | "wis" | "cha"; label: st
 ];
 
 export function Bestiary({ api }: { api: DndApi }) {
+  const { extraMonsters } = useBook();
+  const all = useMemo(() => [...MONSTERS, ...extraMonsters], [extraMonsters]);
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState<MonsterType | "">("");
   const [crFilter, setCrFilter] = useState("Todos");
@@ -54,7 +57,7 @@ export function Bestiary({ api }: { api: DndApi }) {
   const ids = { q: useId(), t: useId(), cr: useId(), hp: useId(), init: useId() };
 
   const filtered = useMemo(() => {
-    let list = MONSTERS;
+    let list = all;
 
     if (typeFilter) list = list.filter((m) => m.type === typeFilter);
 
@@ -79,7 +82,7 @@ export function Bestiary({ api }: { api: DndApi }) {
     }
 
     return [...list].sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
-  }, [search, typeFilter, crFilter, hpFilter]);
+  }, [all, search, typeFilter, crFilter, hpFilter]);
 
   function open(m: Monster) { setSelected(m); setInitValue(""); setAddedCount(0); }
 
@@ -99,7 +102,7 @@ export function Bestiary({ api }: { api: DndApi }) {
 
   return (
     <div className="mz-tool">
-      <ToolHead icon={<Bug />} title="Bestiário" lead={`${MONSTERS.length} criaturas do SRD 5.1. Filtre, abra a ficha e mande para o combate com um clique.`} />
+      <ToolHead icon={<Bug />} title="Bestiário" lead={`${all.length} criaturas${extraMonsters.length ? "" : " do SRD 5.1"}. Filtre, abra a ficha e mande para o combate com um clique.`} />
 
       <Panel pad="tight">
         <div className="mz-filters mz-filters--wide">

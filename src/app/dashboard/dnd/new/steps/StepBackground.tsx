@@ -3,12 +3,11 @@
 import { useId, useRef } from "react";
 import { Scroll } from "lucide-react";
 import {
-  BACKGROUNDS,
   CUSTOM_BACKGROUND_ID,
   CUSTOM_BACKGROUND_TOOLS,
-  CUSTOM_BACKGROUND_EQUIPMENT,
 } from "@/lib/dnd/backgrounds";
 import type { Background, CustomBackgroundInput } from "@/lib/dnd/backgrounds";
+import { useBook } from "@/lib/dnd/bookContext";
 import { ALL_SKILLS } from "@/lib/dnd/skillsData";
 import { Chip, Field, Input, Textarea } from "@/components/kit";
 import type { WizardData } from "../CharacterWizard";
@@ -27,7 +26,8 @@ const EMPTY_CUSTOM: CustomBackgroundInput = {
 
 export function StepBackground({ selected, customBackground, onChange }: Props) {
   const detailRef = useRef<HTMLDivElement>(null);
-  const bg: Background | undefined = BACKGROUNDS.find((b) => b.id === selected);
+  const { backgrounds } = useBook();
+  const bg: Background | undefined = backgrounds.find((b) => b.id === selected);
   const isCustom = selected === CUSTOM_BACKGROUND_ID;
   const CustomIcon = BACKGROUND_GLYPH[CUSTOM_BACKGROUND_ID] ?? Scroll;
   const BgIcon = BACKGROUND_GLYPH[selected ?? ""] ?? Scroll;
@@ -49,7 +49,7 @@ export function StepBackground({ selected, customBackground, onChange }: Props) 
       />
 
       <OptionGrid label="Antecedentes">
-        {BACKGROUNDS.map((b) => (
+        {backgrounds.map((b) => (
           <Opt
             key={b.id}
             icon={BACKGROUND_GLYPH[b.id] ?? Scroll}
@@ -107,22 +107,6 @@ export function StepBackground({ selected, customBackground, onChange }: Props) 
               <p className="k-text">{bg.featureDesc}</p>
             </Block>
 
-            <Block title="Ideias de personalidade" note="Só inspiração. Você escolhe ou escreve as suas na etapa Descrição.">
-              <div className="dfg-cols">
-                <TraitList label="Traços" items={bg.personalityTraits} />
-                <TraitList label="Ideais" items={bg.ideals} />
-                <TraitList label="Vínculos" items={bg.bonds} />
-                <TraitList label="Fraquezas" items={bg.flaws} />
-              </div>
-            </Block>
-
-            {bg.startingEquipment.length > 0 && (
-              <Block title="Equipamento inicial">
-                <ul className="dfg-bullets">
-                  {bg.startingEquipment.map((eq) => <li key={eq}>{eq}</li>)}
-                </ul>
-              </Block>
-            )}
           </div>
         ) : (
           <Waiting icon={<Scroll />} title="Escolha um antecedente">
@@ -224,24 +208,6 @@ function CustomBackgroundForm({ value, onChange }: {
           />
         </Field>
       </Block>
-
-      <Block title="Equipamento inicial" note="Traço, ideal, vínculo e fraqueza você escreve na etapa Descrição.">
-        <ul className="dfg-bullets">
-          {CUSTOM_BACKGROUND_EQUIPMENT.map((eq) => <li key={eq}>{eq}</li>)}
-        </ul>
-      </Block>
     </>
-  );
-}
-
-function TraitList({ label, items }: { label: string; items: string[] }) {
-  if (items.length === 0) return null;
-  return (
-    <div className="k-stack" style={{ "--k-gap": "6px" } as React.CSSProperties}>
-      <p className="k-eyebrow">{label}</p>
-      <ul className="dfg-bullets">
-        {items.map((item, i) => <li key={i}>{item}</li>)}
-      </ul>
-    </div>
   );
 }

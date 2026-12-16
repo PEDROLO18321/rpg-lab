@@ -4,16 +4,16 @@ import { useState } from "react";
 import dynamic from "next/dynamic";
 import { BookOpen, Dices, PenLine, Printer } from "lucide-react";
 import { parseJsonField } from "@/lib/characterTransfer";
-import { RACES } from "@/lib/dnd/races";
-import { CLASSES } from "@/lib/dnd/classes";
-import { BACKGROUNDS, backgroundLabel } from "@/lib/dnd/backgrounds";
+import { useBook } from "@/lib/dnd/bookContext";
+import { backgroundLabel } from "@/lib/dnd/backgrounds";
 import { SPELLCASTING } from "@/lib/dnd/spellcasting";
 import type { SpellcastingConfig } from "@/lib/dnd/spellcasting";
+import { useDndEdition } from "@/lib/dnd/edition";
 import { saveSheet } from "@/lib/saveSheet";
 import type { AbilityKey } from "@/lib/dnd/races";
 import { WEAPONS } from "@/lib/dnd/items";
-import { proficiencyBonus, getMaxSlots, getMulticlassSlots } from "@/lib/dnd/leveling";
-import { Badge, Button, Monogram, Page, Panel, Tabs } from "@/components/kit";
+import { casterId, isThirdCaster, proficiencyBonus, getMaxSlots, getMulticlassSlots } from "@/lib/dnd/leveling";
+import { Button, Monogram, Page, Panel, Tabs } from "@/components/kit";
 import { DeleteCharacterButton } from "@/components/dashboard/DeleteCharacterButton";
 import { ExportJsonButton } from "@/components/dashboard/ExportJsonButton";
 import { ShareSheetButton } from "@/components/party/ShareSheetButton";
@@ -69,6 +69,8 @@ function parseSlots(raw: unknown, maxPerLevel: Record<string, number>): SlotStat
 export function SheetClient({ characterId, characterName, sheet: initial, notes, portraitUrl, userName, customItems }: Props) {
   const [mode, setMode] = useState<"ficha" | "jogar" | "editar">("ficha");
   const editor = useSheetAccess()?.editor;
+  const edition = useDndEdition();
+  const book = useBook();
   const desc = parseDesc(notes);
 
   // Mutable play-state
@@ -102,21 +104,21 @@ export function SheetClient({ characterId, characterName, sheet: initial, notes,
 
   // Lib data
   const [raceId, subraceId] = (initial.race ?? "").split("/");
-  const race    = RACES.find((r) => r.id === raceId);
+  const race    = book.races.find((r) => r.id === raceId);
   const subrace = race?.subraces.find((s) => s.id === subraceId);
   const clsEntry = initial.classes[0];
-  const cls = CLASSES.find((c) => c.id === clsEntry?.className);
-  const bg  = BACKGROUNDS.find((b) => b.id === initial.background);
+  const cls = book.classes.find((c) => c.id === clsEntry?.className);
+  const bg  = book.backgrounds.find((b) => b.id === initial.background);
   // Nome gravado pode ser id do catálogo, id de antecedente que saiu do catálogo ou o
   // nome de um antecedente personalizado.
-  const bgName = backgroundLabel(initial.background);
+  const bgName = bg?.name ?? backgroundLabel(initial.background);
   const raceName = race ? (subrace ? `${race.name} (${subrace.name})` : race.name) : (initial.race ?? "—");
 
   // Exibição de classe(s): "Guerreiro 3 / Mago 2" para multiclasse, "Guerreiro" para única
   const classDisplay = initial.classes.length > 1
     ? initial.classes
         .map((c) => {
-          const cl = CLASSES.find((x) => x.id === c.className);
+          const cl = book.classes.find((x) => x.id === c.className);
           return `${cl?.name ?? c.className} ${c.level}`;
         })
         .join(" / ")
@@ -133,13 +135,14 @@ export function SheetClient({ characterId, characterName, sheet: initial, notes,
 
   // Espaços de magia: multiclasse usa tabela combinada (PHB p.165)
   const maxSlots: Record<string, number> = initial.classes.length > 1
-    ? getMulticlassSlots(initial.classes.map((c) => ({ classId: c.className, level: c.level })))
-    : (clsEntry?.className ? getMaxSlots(clsEntry.className, initial.level) : {});
+    ? getMulticlassSlots(initial.classes.map((c) => ({ classId: casterId(c.className, c.subclass), level: c.level })))
+    : (clsEntry?.className ? getMaxSlots(casterId(clsEntry.className, clsEntry.subclass), initial.level) : {});
 
   // Para spellConfig: encontra a primeira classe conjuradora
   const casterEntry = initial.classes.find((c) => {
-    return SPELLCASTING[c.className] || Object.keys(getMaxSlots(c.className, c.level)).length > 0;
+    return SPELLCASTING[c.className] || Object.keys(getMaxSlots(casterId(c.className, c.subclass), c.level)).length > 0;
   });
+  const thirdCaster = !!casterEntry && isThirdCaster(casterId(casterEntry.className, casterEntry.subclass));
   const spellConfig: SpellcastingConfig | null = casterEntry?.className
     ? SPELLCASTING[casterEntry.className] ??
       (Object.keys(maxSlots).length > 0
@@ -147,8 +150,8 @@ export function SheetClient({ characterId, characterName, sheet: initial, notes,
             cantripsKnown: 0,
             spellsKnown: 0,
             spellSlots1st: maxSlots["1"] ?? 0,
-            ability: HALF_CASTER_ABILITY[casterEntry.className] ?? "Sabedoria",
-            type: "prepare",
+            ability: thirdCaster ? "Inteligência" : HALF_CASTER_ABILITY[casterEntry.className] ?? "Sabedoria",
+            type: thirdCaster ? "known" : "prepare",
           }
         : null)
     : null;
@@ -190,7 +193,7 @@ export function SheetClient({ characterId, characterName, sheet: initial, notes,
   const slotsUsedCountPrint = Object.fromEntries(
     Object.entries(slotsUsed).map(([lvl, arr]) => [lvl, arr.filter(Boolean).length])
   );
-  const hitDieSidesPrint = parseInt((initial.hitDice ?? "d8").replace(/\d*d/, "")) || 8;
+  const hitDieSidesPrint = parseInt((initial.hitDice ?? "d8").replace(/\d*d/i, "")) || 8;
 
   function patchSheet(data: Record<string, unknown>) {
     return saveSheet(`/api/dnd/characters/${characterId}/sheet`, data);
@@ -205,37 +208,34 @@ export function SheetClient({ characterId, characterName, sheet: initial, notes,
   return (
     <>
       <Page width="wide" className="no-print">
-        <Panel tone="glow" pad="normal" as="div">
+        <div className="dsh-bar">
+          <Tabs items={tabs} value={mode} onChange={setMode} label="Modos da ficha" />
+          <div className="dsh-bar__actions">
+            {initial.classes.length > 0 && (
+              <LevelUpButton
+                characterId={characterId}
+                classes={initial.classes}
+                raceKey={initial.race ?? ""}
+                currentLevel={initial.level}
+                scores={scores}
+                knownSpellNames={spells.map((s) => s.spellName)}
+              />
+            )}
+            {!editor && <ShareSheetButton characterId={characterId} />}
+            <Button variant="secondary" icon={<Printer />} onClick={() => window.print()}>Imprimir</Button>
+          </div>
+        </div>
+
+        {/* Na aba Ficha, o cabeçalho é o da própria ficha. */}
+        {mode !== "ficha" && (
           <div className="dsh-hero">
-            <Monogram name={characterName} src={portraitUrl} size={92} />
+            <Monogram name={characterName} src={portraitUrl} size={64} />
             <div className="dsh-hero__text">
-              <span className="k-eyebrow">Ficha · 5ª Edição</span>
               <h1 className="k-h1">{characterName}</h1>
-              <p className="k-lead">{[raceName, classDisplay, bgName].filter(Boolean).join(" · ")}</p>
-              <div className="k-row">
-                <Badge tone="accent">Nível {initial.level}</Badge>
-                <Badge>{ALIGNMENT_LABELS[initial.alignment ?? ""] ?? "Sem alinhamento"}</Badge>
-                <Badge tone="gold">{initial.xp} XP</Badge>
-              </div>
-            </div>
-            <div className="dsh-hero__actions">
-              {initial.classes.length > 0 && (
-                <LevelUpButton
-                  characterId={characterId}
-                  classes={initial.classes}
-                  raceKey={initial.race ?? ""}
-                  currentLevel={initial.level}
-                  scores={scores}
-                  knownSpellNames={spells.map((s) => s.spellName)}
-                />
-              )}
-              {!editor && <ShareSheetButton characterId={characterId} />}
-              <Button variant="secondary" icon={<Printer />} onClick={() => window.print()}>Imprimir</Button>
+              <p className="k-text">{[raceName, classDisplay, bgName, `nível ${initial.level}`].filter(Boolean).join(" · ")}</p>
             </div>
           </div>
-        </Panel>
-
-        <Tabs items={tabs} value={mode} onChange={setMode} label="Modos da ficha" />
+        )}
 
         {mode === "editar" ? (
           <SheetEdit
@@ -264,16 +264,20 @@ export function SheetClient({ characterId, characterName, sheet: initial, notes,
             race={race}
             subrace={subrace}
             cls={cls}
+            classDisplay={classDisplay}
             bg={bg}
             bgName={bgName}
             desc={desc}
             portraitUrl={portraitUrl}
             proficientSaves={proficientSaves}
             proficientSkills={proficientSkills}
+            expertiseSkills={expertiseSkills}
             hpCurrent={hpCurrent}
             hpTemp={hpTemp}
-            gp={gp}
+            coins={{ cp, sp, ep, gp, pp }}
             equipment={equipment}
+            spells={spells}
+            casting={isCaster ? { ability: spellAbility, dc: spellSaveDCPrint, hit: spellAttackBonusPrint, maxSlots } : null}
           />
         ) : (
           <PlayMode
@@ -312,7 +316,7 @@ export function SheetClient({ characterId, characterName, sheet: initial, notes,
         <Panel title="Gerenciar personagem" pad="tight" eyebrow="Fora do jogo">
           <div className="k-row k-row--between">
             <ExportJsonButton exportUrl={`/api/dnd/characters/${characterId}/export`} characterName={characterName} systemSlug="dnd" />
-            <div><DeleteCharacterButton characterId={characterId} characterName={characterName} /></div>
+            <div><DeleteCharacterButton characterId={characterId} characterName={characterName} redirectTo={edition.base} /></div>
           </div>
         </Panel>
       </Page>

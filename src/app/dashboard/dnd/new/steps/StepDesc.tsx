@@ -4,7 +4,7 @@ import { Fragment, useId } from "react";
 import { Dices } from "lucide-react";
 import { resolveBackground } from "@/lib/dnd/backgrounds";
 import type { CustomBackgroundInput } from "@/lib/dnd/backgrounds";
-import { RACES } from "@/lib/dnd/races";
+import { useBook } from "@/lib/dnd/bookContext";
 import { randomPhysical, pick } from "@/lib/dnd/physicalTraits";
 import { STANDARD_LANGUAGES, EXOTIC_LANGUAGES, ALIGNMENTS } from "@/lib/dnd/descOptions";
 import { Button, Chip, Field, IconButton, Input, Pick, Textarea } from "@/components/kit";
@@ -36,8 +36,9 @@ const PHYSICAL: { key: PhysicalKey; label: string; placeholder: string }[] = [
 ];
 
 export function StepDesc({ backgroundId, customBackground, raceId, subraceId, desc, selectedLanguages, onChange }: Props) {
-  const bg      = resolveBackground(backgroundId, customBackground);
-  const race    = raceId ? RACES.find((r) => r.id === raceId) : null;
+  const book    = useBook();
+  const bg      = resolveBackground(backgroundId, customBackground, book.backgrounds);
+  const race    = raceId ? book.races.find((r) => r.id === raceId) : null;
   const subrace = subraceId ? race?.subraces.find((s) => s.id === subraceId) : null;
   const totalLanguages = (bg?.languages ?? 0) + (subrace?.languages ?? 0) + (race?.languageBonus ?? 0);
 

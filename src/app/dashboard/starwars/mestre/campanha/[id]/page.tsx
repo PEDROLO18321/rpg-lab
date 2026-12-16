@@ -8,10 +8,11 @@ import {
   ArrowLeft, BookMarked, BookOpen, CalendarDays, Gem, NotebookPen, Search,
   Skull, Sparkles, Swords, Timer, UserRound, Users,
 } from "lucide-react";
-import { Badge, ButtonLink, Empty, Page, PageHead, Panel, Skeleton } from "@/components/kit";
+import { Badge, ButtonLink, Empty, Page, PageHead, Panel } from "@/components/kit";
 import { PartyTab } from "@/components/party/PartyTab";
 import { useStarWarsCampaign } from "@/lib/starwars/useStarWarsCampaign";
 import { StarWarsMasterDiceRoller } from "../../StarWarsMasterDiceRoller";
+import { MesaLoading } from "@/components/mesa/MesaFrame";
 import { DiceDrawer } from "@/components/mesa/DiceDrawer";
 import { MesaWorkspace, type MesaGroup } from "@/components/mesa/MesaWorkspace";
 
@@ -39,12 +40,7 @@ export default function StarWarsMesaPage({ params }: { params: Promise<{ id: str
   useEffect(() => { if (status === "unauthenticated") router.push("/login"); }, [status, router]);
 
   if (status === "loading" || status === "unauthenticated" || cStatus === "loading") {
-    return (
-      <Page width="wide">
-        <Skeleton h={72} w="60%" />
-        <div className="k-ws"><Skeleton h={420} /><Skeleton h={420} /></div>
-      </Page>
-    );
+    return <MesaLoading />;
   }
 
   if (cStatus === "notfound" || !api) {

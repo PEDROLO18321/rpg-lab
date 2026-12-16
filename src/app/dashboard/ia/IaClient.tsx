@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowRight, Check, Copy, Dices, ExternalLink, RotateCcw, ScrollText, Send, Sparkles, Square, User } from "lucide-react";
 import { Badge, Button, Chip, Field, Input, Note, Page, PageHead, Panel, Pick, Select, Textarea } from "@/components/kit";
-import { SYSTEM_NAME, SYSTEM_ORDER } from "@/components/ui/systemArt";
+import { SYSTEM_NAME } from "@/components/ui/systemArt";
 import { systemVars } from "@/components/ui/systemTheme";
 import type { PlaySystem } from "@/components/play/theme";
 import { IA_FOCOS, IA_MODES, montaPrimeiraMensagem, montaSistema, rolaDado, type IaMode } from "@/lib/ia/prompts";
@@ -79,10 +79,10 @@ const ICONE_MODO: Record<IaMode, ReactNode> = {
   campanha: <ScrollText aria-hidden />, personagem: <User aria-hidden />, aventura: <Dices aria-hidden />,
 };
 
-export function IaClient() {
+export function IaClient({ systems }: { systems: PlaySystem[] }) {
   const [cfg, setCfg] = useState<Config>({ provider: "anthropic", model: IA_PROVIDERS[0].modelos[0], apiKey: "", lembrar: false });
   const [mode, setMode] = useState<IaMode>("campanha");
-  const [system, setSystem] = useState<PlaySystem>("dnd");
+  const [system, setSystem] = useState<PlaySystem>(systems[0] ?? "dnd");
   const [foco, setFoco] = useState("");
   const [detalhes, setDetalhes] = useState("");
   const [jogador, setJogador] = useState("");
@@ -247,7 +247,7 @@ export function IaClient() {
 
       <Panel eyebrow="Passo 2" title="Com as regras de qual sistema?">
         <div className="or-sys" role="group" aria-label="Sistema">
-          {SYSTEM_ORDER.map((id) => (
+          {systems.map((id) => (
             <Chip key={id} on={system === id} style={systemVars(id)} onClick={() => setSystem(id)}>
               <i aria-hidden />{SYSTEM_NAME[id]}
             </Chip>

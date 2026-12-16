@@ -2,9 +2,9 @@
 
 // Ajustes da cena aberta: nome, fundo (terreno ou imagem sua), tamanho e grade.
 import { useRef, useState, type CSSProperties } from "react";
-import { Eraser, Grid3x3, ImagePlus, Trash2 } from "lucide-react";
+import { BrickWall, Eraser, Grid3x3, ImagePlus, Trash2 } from "lucide-react";
 import { Button, Chip, Field, Input } from "@/components/kit";
-import { clamp, SIDE, TERRAINS, type MapBoard, type Terrain } from "@/lib/map/board";
+import { addWalls, around, clamp, SIDE, TERRAINS, type MapBoard, type Terrain } from "@/lib/map/board";
 import type { MapScene } from "@/lib/map/service";
 
 /** Teto do texto da imagem; o servidor recusa acima de 2,5 milhões. */
@@ -125,10 +125,11 @@ export function ScenePanel({ scene, onBoard, onRename, onImage, onDelete }: Prop
         <div>
           <Chip on={board.grid} onClick={() => onBoard({ ...board, grid: !board.grid })}><Grid3x3 aria-hidden />Grade {board.grid ? "visível" : "oculta"}</Chip>
         </div>
+        <Button block icon={<BrickWall />} onClick={() => onBoard(addWalls(board, around({ x: 0, y: 0, w: board.cols, h: board.rows }), "pedra"))}>Cercar o mapa com parede</Button>
       </section>
 
       <div className="k-row">
-        {board.strokes.length > 0 && <Button size="sm" icon={<Eraser />} onClick={() => onBoard({ ...board, strokes: [] })}>Limpar desenhos</Button>}
+        {board.strokes.length + board.shapes.length > 0 && <Button size="sm" icon={<Eraser />} onClick={() => onBoard({ ...board, strokes: [], shapes: [] })}>Limpar desenhos</Button>}
         <Button variant="danger" size="sm" icon={<Trash2 />} onClick={onDelete}>Excluir esta cena</Button>
       </div>
     </div>

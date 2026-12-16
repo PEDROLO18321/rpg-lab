@@ -14,8 +14,8 @@ import { makeDiceGeometry } from "./diceGeometry";
  * Importe apenas via ClassDie.tsx (dynamic, ssr off, tier-gated).
  */
 
-// Literais da paleta Nexus Arcano: o three.js não lê variável CSS.
-const GOLD = { color: "#b388ff", emissive: "#2a1166", metalness: 0.5, roughness: 0.34 } as const;
+// Literais da paleta: o three.js não lê variável CSS.
+const GOLD = { color: "#f5a524", emissive: "#3a2506", metalness: 0.5, roughness: 0.34 } as const;
 
 function OrbToDie({ sides, replay }: { sides: number; replay: string }) {
   const sphere = useRef<THREE.Mesh>(null);
@@ -48,7 +48,7 @@ function OrbToDie({ sides, replay }: { sides: number; replay: string }) {
     const d = die.current;
     if (d) {
       d.visible = k > 0.015;
-      d.scale.setScalar(Math.max(0.0001, k * 0.8));
+      d.scale.setScalar(Math.max(0.0001, k * 0.72));
       d.rotation.y += dt * (0.5 + (1 - k) * 7);
       d.rotation.x += dt * (0.2 + (1 - k) * 3.5);
     }
@@ -77,7 +77,7 @@ export default function ClassDieScene({ sides, replay, size }: { sides: number; 
       >
         <ambientLight intensity={0.65} />
         <directionalLight position={[2.5, 4, 3]} intensity={1.3} />
-        <pointLight position={[-2, 1, 2]} intensity={0.45} color="#3ee6ff" />
+        <pointLight position={[-2, 1, 2]} intensity={0.45} color="#8fb4d8" />
         <OrbToDie sides={sides} replay={replay} />
       </Canvas>
     </div>

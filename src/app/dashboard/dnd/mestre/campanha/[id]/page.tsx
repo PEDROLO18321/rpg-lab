@@ -8,11 +8,12 @@ import { BookMarked, BookOpen, Bug, CalendarDays, Drama, Hourglass, KeyRound, No
 import { Badge, ButtonLink, Empty, Page, PageHead } from "@/components/kit";
 import { PartyTab } from "@/components/party/PartyTab";
 import { useDndCampaign } from "@/lib/dnd/useDndCampaign";
+import { useDndEdition } from "@/lib/dnd/edition";
 import { DiceDrawer } from "@/components/mesa/DiceDrawer";
 import { MesaWorkspace, type MesaGroup } from "@/components/mesa/MesaWorkspace";
 import { MasterDiceRoller } from "../../MasterDiceRoller";
 import { ToolHead } from "../../mesa-ui";
-import Carregando from "@/components/ui/Carregando";
+import { MesaLoading } from "@/components/mesa/MesaFrame";
 
 const NpcCreator = dynamic(() => import("./NpcCreator").then((m) => m.NpcCreator));
 const InitiativeTracker = dynamic(() => import("./InitiativeTracker").then((m) => m.InitiativeTracker));
@@ -32,6 +33,7 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
   const { id } = use(params);
   const { status } = useSession();
   const router = useRouter();
+  const edition = useDndEdition();
   const { status: cStatus, api } = useDndCampaign(id);
   const [tab, setTab] = useState<Tab>("story");
 
@@ -42,7 +44,7 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
   if (status === "unauthenticated") return null;
 
   if (status === "loading" || cStatus === "loading") {
-    return <Page><Carregando texto="Abrindo a mesa…" /></Page>;
+    return <MesaLoading />;
   }
 
   if (cStatus === "notfound" || !api) {
@@ -51,7 +53,7 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
         <Empty
           icon={<Map />}
           title="Essa mesa não existe"
-          action={<ButtonLink href="/dashboard/dnd/mestre" variant="primary">Ver todas as mesas</ButtonLink>}
+          action={<ButtonLink href={`${edition.base}/mestre`} variant="primary">Ver todas as mesas</ButtonLink>}
         >
           O link pode estar errado ou a mesa foi excluída. Volte à lista para abrir outra.
         </Empty>
@@ -104,7 +106,7 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
       case "party": return (
           <div className="mz-tool">
             <ToolHead icon={<Users />} title="Jogadores" lead="As fichas dos personagens que entraram na mesa, com vitais e atributos à vista." />
-            <PartyTab api={api} system="dnd" campaignId={id} accentColor="#f5a524" />
+            <PartyTab api={api} system={edition.id} campaignId={id} accentColor="#f5a524" />
           </div>
         );
     }
@@ -113,7 +115,7 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
   return (
     <Page width="wide">
       <PageHead
-        eyebrow="5ª Edição (SRD) · Mesa"
+        eyebrow={`${edition.name} · Mesa`}
         title={c.name}
         lead={
           <span className="k-row">
@@ -124,7 +126,7 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
             {c.clues.length > 0 && <Badge tone="good">{revealed}/{c.clues.length} pistas reveladas</Badge>}
           </span>
         }
-        actions={<ButtonLink href="/dashboard/dnd/mestre" variant="ghost" size="sm">Todas as mesas</ButtonLink>}
+        actions={<ButtonLink href={`${edition.base}/mestre`} variant="ghost" size="sm">Todas as mesas</ButtonLink>}
       />
 
       <MesaWorkspace groups={groups} value={tab} onChange={setTab} label="Ferramentas da mesa" render={render} />

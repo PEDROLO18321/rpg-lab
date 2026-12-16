@@ -47,7 +47,7 @@ export default function RegisterPage() {
         setError(authError(result.code));
         return;
       }
-      router.push("/dashboard");
+      router.push("/");
       router.refresh();
     } finally {
       setLoading(false);
@@ -55,7 +55,7 @@ export default function RegisterPage() {
   }
 
   if (verifying) {
-    return <VerifyEmail email={form.email} password={form.password} callbackUrl="/dashboard" onBack={() => setVerifying(false)} />;
+    return <VerifyEmail email={form.email} password={form.password} callbackUrl="/" onBack={() => setVerifying(false)} />;
   }
 
   return (

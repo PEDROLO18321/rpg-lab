@@ -61,7 +61,7 @@ export interface DndClass {
   spellcastingAbility: string | null;
 }
 
-const f = (level: number, name: string, description: string, extra?: Pick<ClassFeature, "subclass" | "scaling">): ClassFeature =>
+export const f = (level: number, name: string, description: string, extra?: Pick<ClassFeature, "subclass" | "scaling">): ClassFeature =>
   ({ level, name, description, ...extra });
 
 const ALL_SKILL_NAMES = [
@@ -75,7 +75,7 @@ const EXTRA_ATTACK = "Quando você usa a ação de Ataque, faz dois ataques no l
 const EVASION = "Quando um efeito permite um teste de resistência de Destreza para receber só metade do dano, passar no teste anula todo o dano e falhar reduz o dano à metade.";
 const LANDS_STRIDE = "Terreno difícil não mágico não custa movimento extra, e plantas não mágicas não atrasam nem ferem você. Você tem vantagem em testes de resistência contra plantas criadas ou controladas por magia para prender, como as da magia enredar.";
 
-function sub(s: Omit<Subclass, "features"> & { levelFeatures: ClassFeature[] }): Subclass {
+export function sub(s: Omit<Subclass, "features"> & { levelFeatures: ClassFeature[] }): Subclass {
   return { ...s, features: s.levelFeatures.map((x) => `${x.name} (${x.level}°) — ${x.description}`) };
 }
 

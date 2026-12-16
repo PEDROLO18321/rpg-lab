@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { FeatureGate } from "@/components/access/FeatureGate";
 import { RtgHomebrewFooter } from "@/components/ui/FanNotices";
 
 // Toda página de Cyberpunk RED usa material da R. Talsorian sob a Homebrew
@@ -6,7 +7,7 @@ import { RtgHomebrewFooter } from "@/components/ui/FanNotices";
 export default function CyberpunkLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      {children}
+      <FeatureGate feature="cyberpunk">{children}</FeatureGate>
       <RtgHomebrewFooter />
     </>
   );

@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, Loader2, Swords } from "lucide-react";
+import { BattleBalloon } from "@/components/backdrop/BattleBalloon";
 import { Page, PageHead, Button, Note } from "@/components/kit";
 import "./ordem-forge.css";
 import {
@@ -234,6 +235,7 @@ export function CharacterWizard() {
           </Button>
         )}
       </div>
+      {saving && <BattleBalloon system="ordem" float />}
     </Page>
   );
 }

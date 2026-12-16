@@ -7,6 +7,7 @@
     "build": "prisma generate && prisma migrate deploy && next build",
     "migrate:deploy": "prisma migrate deploy",
     "start": "next start",
+    "ver": "next build && next start",
     "lint": "eslint",
     "seed": "tsx prisma/seed.ts",
     "test": "vitest run",

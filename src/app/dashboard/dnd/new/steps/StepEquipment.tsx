@@ -1,7 +1,7 @@
 "use client";
 
 import { Backpack, Check } from "lucide-react";
-import { CLASSES }     from "@/lib/dnd/classes";
+import { useBook } from "@/lib/dnd/bookContext";
 import { resolveBackground } from "@/lib/dnd/backgrounds";
 import type { CustomBackgroundInput } from "@/lib/dnd/backgrounds";
 import { parseEquipmentLine, isCurrencyItem, parseCurrencyItem } from "@/lib/dnd/equipmentParser";
@@ -22,8 +22,9 @@ interface Props {
 }
 
 export function StepEquipment({ classId, backgroundId, customBackground, equipmentChoices, onChange }: Props) {
-  const cls = CLASSES.find((c) => c.id === classId);
-  const bg  = resolveBackground(backgroundId, customBackground);
+  const book = useBook();
+  const cls = book.classes.find((c) => c.id === classId);
+  const bg  = resolveBackground(backgroundId, customBackground, book.backgrounds);
 
   // Várias mudanças de uma vez (trocar a opção limpa as sub-escolhas antigas)
   // vão num único patch: patches em sequência partiriam do mesmo estado antigo.

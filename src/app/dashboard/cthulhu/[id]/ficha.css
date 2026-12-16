@@ -13,7 +13,7 @@
 .cs-vitals { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
 .cs-vital { display: flex; flex-direction: column; gap: var(--sp-3); }
 .cs-vital__top { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
-.cs-vital__label { font-size: var(--fs-12); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); }
+.cs-vital__label { font-size: var(--fs-12); font-weight: 600; color: var(--text-muted); }
 .cs-vital__note { font-size: var(--fs-12); font-weight: 700; color: var(--danger); }
 .cs-vital__main { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
 .cs-vital__num { text-align: center; line-height: 1; }
@@ -21,7 +21,7 @@
 .cs-vital__max { font-size: var(--fs-14); color: var(--text-muted); }
 .cs-vital__temp { font-size: var(--fs-14); font-weight: 800; color: var(--cyan); }
 .cs-vital__steps { display: flex; gap: 4px; }
-.cs-vital__tmp { display: flex; align-items: center; justify-content: center; gap: var(--sp-2); font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
+.cs-vital__tmp { display: flex; align-items: center; justify-content: center; gap: var(--sp-2); font-size: var(--fs-12); font-weight: 600; color: var(--text-muted); }
 .cs-vital__tmp b { min-width: 20px; text-align: center; font-family: var(--font-title), sans-serif; font-size: var(--fs-14); color: var(--text); }
 .cs-vital[data-zero] { border-color: var(--danger-ring); }
 
@@ -34,7 +34,7 @@
 
 /* ── Perícias ───────────────────────────────────────────────────────────── */
 .cs-skills { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
-.cs-skill { display: flex; align-items: stretch; gap: 4px; border-radius: var(--r-md); border: 1px solid var(--border); background: rgba(8, 5, 23, 0.3); min-width: 0; transition: border-color var(--dur-fast), background var(--dur-fast); }
+.cs-skill { display: flex; align-items: stretch; gap: 4px; border-radius: var(--r-md); border: 1px solid var(--border); background: rgba(5, 7, 12, 0.3); min-width: 0; transition: border-color var(--dur-fast), background var(--dur-fast); }
 .cs-skill[data-trained] { background: var(--accent-dim); }
 .cs-skill[data-marked] { border-color: var(--accent); }
 .cs-skill:hover { border-color: var(--border-accent); }
@@ -58,7 +58,7 @@
 
 /* ── Linhas genéricas (armas, feitiços, derivados) ──────────────────────── */
 .cs-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
-.cs-row { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md); border: 1px solid var(--border); background: rgba(8, 5, 23, 0.3); }
+.cs-row { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md); border: 1px solid var(--border); background: rgba(5, 7, 12, 0.3); }
 .cs-row[data-on] { border-color: var(--border-accent); background: var(--accent-dim); }
 .cs-row__body { flex: 1 1 200px; min-width: 0; }
 .cs-row__title { font-size: var(--fs-14); font-weight: 700; color: var(--text); }
@@ -85,7 +85,7 @@
 
 /* ── Histórico de testes ────────────────────────────────────────────────── */
 .cs-log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.cs-log li { padding: 8px 12px; border-radius: var(--r-md); border: 1px solid var(--border); background: rgba(8, 5, 23, 0.4); }
+.cs-log li { padding: 8px 12px; border-radius: var(--r-md); border: 1px solid var(--border); background: rgba(5, 7, 12, 0.4); }
 .cs-log li:first-child { border-color: var(--border-accent); background: var(--accent-dim); }
 .cs-log__top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); }
 .cs-log__label { font-size: var(--fs-13); color: var(--text); min-width: 0; overflow-wrap: anywhere; }
@@ -102,7 +102,7 @@
 [data-lv="falha"] { color: var(--text-muted); }
 [data-lv="desastre"] { color: var(--danger); }
 
-.cs-float { position: fixed; right: var(--sp-4); bottom: 88px; z-index: 60; width: min(340px, calc(100vw - 32px)); max-height: 50vh; overflow-y: auto; padding: var(--sp-3); border-radius: var(--r-lg); background: var(--glass-strong); border: 1px solid var(--border-accent); box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.8); backdrop-filter: blur(var(--glass-blur)); animation: k-pop 0.3s var(--ease-spring) both; }
+.cs-float { position: fixed; right: var(--sp-4); bottom: 88px; z-index: 60; width: min(340px, calc(100vw - 32px)); max-height: 50vh; overflow-y: auto; padding: var(--sp-3); border-radius: var(--r-lg); background: var(--glass-strong); border: 1px solid var(--border-accent); box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.8); animation: k-pop 0.3s var(--ease-spring) both; }
 .cs-float__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--sp-2); }
 
 /* ── Perfil / retrato (Editar) ──────────────────────────────────────────── */

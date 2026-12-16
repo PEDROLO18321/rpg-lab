@@ -1,17 +1,16 @@
 "use client";
 
 // ─── 5ª Edição — modo Jogar ──────────────────────────────────────────────────
-// Mesa do jogador: vitais e condições no alto, o que o personagem faz numa
-// coluna de abas (combate, perícias, magias, mochila) e a mesa (dados,
-// histórico, descanso, moedas) sempre à vista ao lado.
+// Tudo em linhas de ponta a ponta, sem colunas: no alto, a mesa (vida, defesa,
+// dados, histórico, condições e descanso); embaixo, uma aba por assunto, com uma
+// linha para cada ataque, atributo, perícia, espaço de magia ou item.
 
 import React, { useState, useRef } from "react";
-import { Backpack, Bed, Check, Coffee, Dices, Moon, Minus, Plus, RotateCcw, Skull, Sparkles, Swords, Target, Trash2, Zap } from "lucide-react";
-import { ABILITY_LABELS } from "@/lib/dnd/races";
-import { CLASSES } from "@/lib/dnd/classes";
-import { BACKGROUNDS } from "@/lib/dnd/backgrounds";
+import { Backpack, Bed, Check, Coffee, Dices, Moon, Minus, Plus, RotateCcw, Sparkles, Swords, Target, Trash2, Zap } from "lucide-react";
+import type { DndClass } from "@/lib/dnd/classes";
+import type { Background } from "@/lib/dnd/backgrounds";
 import { ALL_PHB_ITEMS, WEAPONS } from "@/lib/dnd/items";
-import { proficiencyBonus } from "@/lib/dnd/leveling";
+import { ABILITY_NAMES, proficiencyBonus } from "@/lib/dnd/leveling";
 import { activateOnKey } from "@/lib/a11y";
 import type { AbilityKey } from "@/lib/dnd/races";
 import type { SpellcastingConfig } from "@/lib/dnd/spellcasting";
@@ -23,7 +22,7 @@ import { DicePanel, type DiceResult } from "@/components/play/DicePanel";
 import { PLAY_THEME, hpColor } from "@/components/play/theme";
 import type { PlayRollEntry } from "@/components/play/types";
 import { rollDie } from "@/components/dice/DieSvg";
-import { Badge, Button, Chip, Dialog, Empty, Field, IconButton, Note, Orb, Panel, Stat, Tabs } from "@/components/kit";
+import { Badge, Button, Chip, Dialog, Empty, IconButton, Panel, Stat, Tabs } from "@/components/kit";
 import type { RollOutcome } from "@/lib/dice/expression";
 import { summarizeOutcome } from "@/lib/items/custom";
 import { CustomItemsPanel } from "@/components/items/CustomItemsPanel";
@@ -38,8 +37,8 @@ interface PlayProps {
   characterId: string;
   sheet: SheetRow;
   scores: Record<AbilityKey, number>;
-  cls: ReturnType<typeof CLASSES.find>;
-  bg: ReturnType<typeof BACKGROUNDS.find>;
+  cls: DndClass | undefined;
+  bg: Background | undefined;
   proficientSaves: string[];
   proficientSkills: Set<string>;
   expertiseSkills: Set<string>;
@@ -117,7 +116,7 @@ export function PlayMode({
   const [quickActionItemIds, setQuickActionItemIds] = useState<Set<string>>(new Set());
 
   const PROF_BONUS = proficiencyBonus(sheet.level);
-  const hitDie = parseInt((sheet.hitDice ?? "d8").replace(/\d*d/, "")) || 8;
+  const hitDie = parseInt((sheet.hitDice ?? "d8").replace(/\d*d/i, "")) || 8;
   const totalHitDice = sheet.level;
   const availableHitDice = totalHitDice - hitDiceUsed;
   const isDying = hpCurrent <= 0;
@@ -346,8 +345,6 @@ export function PlayMode({
     setFxRoll(entry);
   }
 
-  const proficientList = Object.entries(SKILL_MAP).filter(([skill]) => proficientSkills.has(skill));
-
   const abas = [
     { id: "combate" as const, label: "Combate", icon: <Swords /> },
     { id: "pericias" as const, label: "Perícias", icon: <Target /> },
@@ -357,9 +354,9 @@ export function PlayMode({
 
   return (
     <div className="k-stack" style={{ "--k-gap": "var(--sp-5, 20px)" } as React.CSSProperties}>
-      {/* Vitais */}
-      <Panel tone="glow" pad="tight">
-        <div className="k-stack">
+      {/* A mesa: o que serve a qualquer cena, sempre à vista. */}
+      <div className="dl">
+        <Line label="Pontos de Vida">
           <VitalBar
             label="Pontos de Vida" color={hpBarColor} cur={hpCurrent} max={sheet.hpMax} temp={hpTemp} bigStep={5}
             onDelta={(d) => (d < 0 ? applyDamage(-d) : applyHeal(d))}
@@ -367,304 +364,248 @@ export function PlayMode({
             note={isDying ? "Inconsciente" : undefined}
             warn={isDying}
           />
-          <div className="k-grid" style={{ "--k-min": "110px", "--k-gap": "var(--sp-3)" } as React.CSSProperties}>
-            <Stat label="Armadura" value={sheet.armorClass} />
-            <Stat label="Iniciativa" value={signed(sheet.initiative)} />
-            <Stat label="Deslocamento" value={`${String(sheet.speed).replace(".", ",")} m`} />
-            <Stat
-              label="Inspiração" value={inspiration ? "Com" : "Sem"} accent={inspiration}
-              onClick={() => { const v = !inspiration; setInspiration(v); patchSheet({ inspiration: v }); }}
-              title="Alternar inspiração"
-            />
-          </div>
-          <div className="k-row k-row--between">
-            <span className="k-small">Condições ativas: {conditions.length === 0 ? "nenhuma" : conditions.join(", ")}</span>
-            <Button size="sm" variant="ghost" icon={<RotateCcw />} onClick={() => setConfirmRestore(true)}>Restaurar tudo</Button>
-          </div>
-        </div>
-      </Panel>
+        </Line>
 
-      {isDying && (
-        <Panel tone="ring" pad="tight" title="Inconsciente: testes contra a morte" actions={<Skull aria-hidden />}>
-          <div className="k-row">
-            <span className="ds-pips" aria-label={`${dsSuccess} sucessos`}>
-              <b className="ds-good">Sucessos</b>
-              {[0, 1, 2].map((i) => <i key={i} data-on={i < dsSuccess || undefined} data-kind="good" />)}
-            </span>
-            <span className="ds-pips" aria-label={`${dsFailure} falhas`}>
-              <b className="ds-bad">Falhas</b>
-              {[0, 1, 2].map((i) => <i key={i} data-on={i < dsFailure || undefined} data-kind="bad" />)}
-            </span>
-            <Button variant="danger" icon={<Dices />} onClick={rollDeathSave}>Rolar teste contra a morte</Button>
-            {dsSuccess >= 3 && <Badge tone="good">Estabilizado</Badge>}
-            {dsFailure >= 3 && <Badge tone="bad">Morto</Badge>}
+        {isDying && (
+          <Line label="Contra a morte" tone="bad">
+          <span className="ds-pips" aria-label={`${dsSuccess} sucessos`}>
+            <b className="ds-good">Sucessos</b>
+            {[0, 1, 2].map((i) => <i key={i} data-on={i < dsSuccess || undefined} data-kind="good" />)}
+          </span>
+          <span className="ds-pips" aria-label={`${dsFailure} falhas`}>
+            <b className="ds-bad">Falhas</b>
+            {[0, 1, 2].map((i) => <i key={i} data-on={i < dsFailure || undefined} data-kind="bad" />)}
+          </span>
+          <Button variant="danger" icon={<Dices />} onClick={rollDeathSave}>Rolar teste contra a morte</Button>
+          {dsSuccess >= 3 && <Badge tone="good">Estabilizado</Badge>}
+          {dsFailure >= 3 && <Badge tone="bad">Morto</Badge>}
+          </Line>
+        )}
+
+        <Line label="Defesa">
+          <Stat label="Armadura" value={sheet.armorClass} />
+          <Stat label="Iniciativa" value={signed(sheet.initiative)} />
+          <Stat label="Deslocamento" value={`${String(sheet.speed).replace(".", ",")} m`} />
+          <Chip on={inspiration} title="Alternar inspiração" onClick={() => { const v = !inspiration; setInspiration(v); patchSheet({ inspiration: v }); }}>
+            {inspiration ? <Check /> : null}Inspiração
+          </Chip>
+          <span className="dl-push"><Button size="sm" variant="ghost" icon={<RotateCcw />} onClick={() => setConfirmRestore(true)}>Restaurar tudo</Button></span>
+        </Line>
+
+        <Line label="Dados">
+          <DicePanel row theme={PLAY_THEME.dnd} features={{ qty: true, pickMode: true, advantage: true }} onRoll={handleDiceRoll} />
+        </Line>
+
+        <Line label="Histórico">
+          <RollHistory log={historico} onClear={() => setRollHistory([])} />
+        </Line>
+
+        <Line label="Condições" hint="Toque para marcar ou tirar">
+          <div className="k-row" role="group" aria-label="Condições" style={{ "--k-gap": "6px" } as React.CSSProperties}>
+            {CONDITIONS.map((c) => <Chip key={c} on={conditions.includes(c)} onClick={() => toggleCondition(c)}>{c}</Chip>)}
           </div>
-        </Panel>
+        </Line>
+
+        <Line label="Descanso" hint={`Dados de vida ${availableHitDice}/${totalHitDice} (d${hitDie})`}>
+          {restMode === "none" && (
+            <>
+              <Button size="sm" variant="secondary" icon={<Coffee />} onClick={() => setRestMode("short")} disabled={availableHitDice === 0 || isDying}>Curto · 1 hora</Button>
+              <Button size="sm" variant="secondary" icon={<Moon />} onClick={() => setRestMode("confirm-long")} disabled={isDying && hpCurrent === 0}>Longo · 8 horas</Button>
+            </>
+          )}
+          {restMode === "short" && (
+            <>
+              <span className="k-text">Quantos dados de vida gastar? Cada um cura d{hitDie} {signed(conMod)}.</span>
+              <IconButton label="Menos um dado" size="sm" onClick={() => setRestHitDice(Math.max(1, restHitDice - 1))}><Minus /></IconButton>
+              <b className="k-num">{Math.min(restHitDice, availableHitDice)}</b>
+              <IconButton label="Mais um dado" size="sm" onClick={() => setRestHitDice(Math.min(availableHitDice, restHitDice + 1))}><Plus /></IconButton>
+              <Button size="sm" variant="primary" icon={<Bed />} onClick={doShortRest}>Descansar</Button>
+              <Button size="sm" variant="ghost" onClick={() => setRestMode("none")}>Cancelar</Button>
+            </>
+          )}
+          {restMode === "confirm-long" && (
+            <>
+              <span className="k-text">Devolve todos os PV e metade dos dados de vida (mínimo 1){isCaster ? " e todos os espaços de magia" : ""}.</span>
+              <Button size="sm" variant="primary" icon={<Moon />} onClick={doLongRest}>Confirmar descanso</Button>
+              <Button size="sm" variant="ghost" onClick={() => setRestMode("none")}>Cancelar</Button>
+            </>
+          )}
+        </Line>
+      </div>
+
+      <Tabs items={abas} value={aba} onChange={setAba} label="Seções do modo Jogar" />
+
+      {/* O que o personagem faz */}
+      {aba === "combate" && (
+        <>
+          <Rows title="Ações">
+            <RollRow bonus={dexMod} name="Iniciativa" meta="Destreza" onRoll={() => quickRoll("Iniciativa", dexMod)} />
+            {weaponAttacks.map((atk) => (
+              <RollRow
+                key={atk.id} bonus={atk.atkMod} name={atk.name} meta={`Ataque · ${atk.w.damageType}`}
+                onRoll={() => quickRoll(`Ataque — ${atk.name}`, atk.atkMod)}
+                damage={damageText(atk.w.damage, atk.dmgMod)} onDamage={() => rollWeaponDamage(atk.name, atk.w.damage, atk.dmgMod)}
+              />
+            ))}
+            {equipment.filter((e) => quickActionItemIds.has(e.id)).map((e) => {
+              const w = WEAPONS.find((x) => x.name.toLowerCase() === e.itemName.toLowerCase());
+              const atkAttr: AbilityKey = itemAtkAttr[e.id] ?? (w?.finesse ? (scores.str >= scores.dex ? "str" : "dex") : w?.ranged ? "dex" : "str");
+              const atkBonus = mod(scores[atkAttr]) + PROF_BONUS;
+              return (
+                <RollRow
+                  key={e.id} bonus={atkBonus} name={<>{e.itemName}<Zap className="ds-inline-ic" aria-label="Ação rápida" /></>} meta={`Ataque com ${ABILITY_NAMES[atkAttr]}`}
+                  onRoll={() => quickRoll(`Ataque — ${e.itemName}`, atkBonus)}
+                  damage={w && damageText(w.damage, mod(scores[atkAttr]))} onDamage={() => w && rollWeaponDamage(e.itemName, w.damage, mod(scores[atkAttr]))}
+                />
+              );
+            })}
+            {isCaster && <RollRow bonus={spellAttackBonus} name="Ataque mágico" meta={`CD ${spellSaveDC}`} onRoll={() => quickRoll("Ataque Mágico", spellAttackBonus)} />}
+          </Rows>
+
+          <Rows title="Atributos">
+            {ABILITIES.map((k) => (
+              <RollRow key={k} bonus={mod(scores[k])} name={ABILITY_NAMES[k]} meta={`Valor ${scores[k]}`} onRoll={() => quickRoll(`Teste de ${ABILITY_NAMES[k]}`, mod(scores[k]))} />
+            ))}
+          </Rows>
+        </>
       )}
 
-      <div className="k-split" style={{ "--k-aside": "380px" } as React.CSSProperties}>
-        {/* O que o personagem faz */}
-        <div className="k-stack">
-          <Tabs items={abas} value={aba} onChange={setAba} label="Seções do modo Jogar" />
+      {aba === "pericias" && (
+        <Rows title="Perícias">
+          {Object.entries(SKILL_MAP).map(([skill, abilityKey]) => {
+            const prof = proficientSkills.has(skill);
+            const expert = expertiseSkills.has(skill);
+            const bonus = mod(scores[abilityKey]) + (expert ? PROF_BONUS * 2 : prof ? PROF_BONUS : 0);
+            return <RollRow key={skill} on={prof} bonus={bonus} name={skill} meta={`${ABILITY_NAMES[abilityKey]}${expert ? " · especialista" : prof ? " · treinada" : ""}`} onRoll={() => quickRoll(skill, bonus)} />;
+          })}
+        </Rows>
+      )}
 
-          {aba === "combate" && (
-            <>
-              <Panel title="Ações rápidas" pad="tight">
-                <div className="k-row">
-                  <Button size="sm" variant="secondary" icon={<Target />} onClick={() => quickRoll("Iniciativa", dexMod)}>Iniciativa {signed(dexMod)}</Button>
-                  {weaponAttacks.map((atk) => (
-                    <span key={atk.id} className="ds-pair">
-                      <Button size="sm" variant="secondary" icon={<Swords />} onClick={() => quickRoll(`Ataque — ${atk.name}`, atk.atkMod)}>{atk.name} {signed(atk.atkMod)}</Button>
-                      <Button size="sm" variant="ghost" title={`Rolar dano: ${atk.w.damage}${atk.dmgMod >= 0 ? "+" : ""}${atk.dmgMod} ${atk.w.damageType}`} onClick={() => rollWeaponDamage(atk.name, atk.w.damage, atk.dmgMod)}>{atk.w.damage}</Button>
-                    </span>
-                  ))}
-                  {equipment.filter((e) => quickActionItemIds.has(e.id)).map((e) => {
-                    const w = WEAPONS.find((x) => x.name.toLowerCase() === e.itemName.toLowerCase());
-                    const atkAttr: AbilityKey = itemAtkAttr[e.id] ?? (w?.finesse ? (scores.str >= scores.dex ? "str" : "dex") : w?.ranged ? "dex" : "str");
-                    const atkBonus = mod(scores[atkAttr]) + PROF_BONUS;
-                    return (
-                      <span key={e.id} className="ds-pair">
-                        <Button size="sm" variant="secondary" icon={<Zap />} onClick={() => quickRoll(`Ataque — ${e.itemName}`, atkBonus)}>{e.itemName} {signed(atkBonus)}</Button>
-                        {w && <Button size="sm" variant="ghost" title={`Dano: ${w.damage}${signed(mod(scores[atkAttr]))} ${w.damageType}`} onClick={() => rollWeaponDamage(e.itemName, w.damage, mod(scores[atkAttr]))}>{w.damage}</Button>}
-                      </span>
-                    );
-                  })}
-                  {isCaster && (
-                    <Button size="sm" variant="secondary" icon={<Sparkles />} onClick={() => quickRoll("Ataque Mágico", spellAttackBonus)}>Magia {signed(spellAttackBonus)} · CD {spellSaveDC}</Button>
-                  )}
-                </div>
-                {proficientList.length > 0 && (
-                  <p className="k-small">Perícias treinadas ficam na aba Perícias, a um toque.</p>
-                )}
-              </Panel>
-
-              <Panel title="Atributos" pad="tight" eyebrow="Toque para testar">
-                <div className="ds-orbs">
-                  {ABILITIES.map((k) => (
-                    <Orb
-                      key={k}
-                      label={ABILITY_SHORT[k]}
-                      value={scores[k]}
-                      mod={signed(mod(scores[k]))}
-                      onClick={() => quickRoll(`Teste de ${ABILITY_LABELS[k]}`, mod(scores[k]))}
-                      title={`Rolar teste de ${ABILITY_LABELS[k]}`}
-                    />
-                  ))}
-                </div>
-              </Panel>
-            </>
-          )}
-
-          {aba === "pericias" && (
-            <Panel title="Perícias" pad="tight" eyebrow="Toque para rolar um d20">
-              <ul className="ds-rows ds-rows--2 ds-rows--btn">
-                {Object.entries(SKILL_MAP).map(([skill, abilityKey]) => {
-                  const prof = proficientSkills.has(skill);
-                  const expert = expertiseSkills.has(skill);
-                  const bonus = mod(scores[abilityKey]) + (expert ? PROF_BONUS * 2 : prof ? PROF_BONUS : 0);
+      {aba === "magias" && isCaster && spellConfig && (
+        <div className="dl">
+          <Line label="Conjuração" hint={spellAbility !== spellConfig.ability ? `Padrão da classe: ${spellConfig.ability}` : undefined}>
+            <select
+              className="k-input dl-select"
+              aria-label="Habilidade de conjuração"
+              value={spellAbility}
+              onChange={(e) => { setSpellAbility(e.target.value); patchSheet({ spellAbility: e.target.value }); }}
+            >
+              {["Inteligência", "Sabedoria", "Carisma"].map((a) => <option key={a} value={a}>{a}</option>)}
+            </select>
+            <Stat label="CD" value={spellSaveDC} accent />
+            <Stat label="Ataque" value={signed(spellAttackBonus)} />
+            <Stat label="Modificador" value={signed(mod(scores[spellAbilityKey]))} />
+          </Line>
+          {Object.entries(maxSlots).map(([level, max]) => {
+            const slots = slotsUsed[level] ?? Array.from({ length: max }, () => false);
+            return (
+              <Line key={level} label={`Nível ${level}`} hint={`${max - slots.filter(Boolean).length} de ${max} espaços`}>
+                {Array.from({ length: max }).map((_, i) => {
+                  const used = slots[i] ?? false;
                   return (
-                    <li key={skill} data-prof={prof || undefined}>
-                      <button type="button" onClick={() => quickRoll(skill, bonus)}>
-                        <span>{expert ? "◆◆" : prof ? "◆" : "◇"} {skill} <small>{ABILITY_SHORT[abilityKey]}</small></span>
-                        <b className="k-num">{signed(bonus)}</b>
-                      </button>
-                    </li>
+                    <button
+                      key={i}
+                      type="button"
+                      className="ds-slot"
+                      data-used={used || undefined}
+                      aria-pressed={!used}
+                      aria-label={`Espaço ${i + 1} do nível ${level}: ${used ? "gasto" : "disponível"}`}
+                      onClick={() => toggleSlot(level, i)}
+                    />
                   );
                 })}
-              </ul>
-            </Panel>
-          )}
+              </Line>
+            );
+          })}
+          <Line label="Grimório">
+            <SpellbookPanel characterId={characterId} classId={cls?.id ?? null} spells={spells} onSpellAdded={(spell) => setSpells([...spells, spell])} />
+          </Line>
+        </div>
+      )}
 
-          {aba === "magias" && isCaster && spellConfig && (
-            <>
-              <Panel title="Espaços de magia" pad="tight">
-                <div className="k-stack">
-                  <div className="k-row">
-                    <Field label="Habilidade de conjuração" htmlFor="spell-ability">
-                      <select
-                        id="spell-ability"
-                        className="k-input"
-                        value={spellAbility}
-                        onChange={(e) => { setSpellAbility(e.target.value); patchSheet({ spellAbility: e.target.value }); }}
+      {aba === "mochila" && (
+        <>
+          <div className="dl">
+            <Line label="Moedas"><CurrencyBox values={{ cp, sp, ep, gp, pp }} onChange={applyCoins} /></Line>
+          </div>
+          <Panel
+            title="Mochila"
+            pad="tight"
+            actions={<Button size="sm" variant="primary" icon={<Plus />} onClick={() => setShowItemPicker(true)}>Adicionar item</Button>}
+          >
+            {equipment.length === 0 ? (
+              <Empty icon={<Backpack />} title="Mochila vazia">Abra o catálogo e guarde o que o personagem carrega.</Empty>
+            ) : (
+              <div className="k-stack" style={{ "--k-gap": "var(--sp-2)" } as React.CSSProperties}>
+                {equipment.map((item) => {
+                  const w = WEAPONS.find((x) => x.name.toLowerCase() === item.itemName.toLowerCase());
+                  const catalogItem = ALL_PHB_ITEMS.find((i) => i.name.toLowerCase() === item.itemName.toLowerCase());
+                  const isExpanded = expandedItemId === item.id;
+                  const isQuick = quickActionItemIds.has(item.id);
+                  const defaultAtk: AbilityKey = w?.finesse ? (scores.str >= scores.dex ? "str" : "dex") : w?.ranged ? "dex" : "str";
+                  const atkAttr: AbilityKey = itemAtkAttr[item.id] ?? defaultAtk;
+                  const atkBonus = mod(scores[atkAttr]) + PROF_BONUS;
+                  return (
+                    <div key={item.id} className="ds-item" data-on={item.equipped || undefined}>
+                      <div
+                        className="ds-item__row"
+                        role="button"
+                        tabIndex={0}
+                        aria-expanded={isExpanded}
+                        onKeyDown={activateOnKey(() => setExpandedItemId(isExpanded ? null : item.id))}
+                        onClick={() => setExpandedItemId(isExpanded ? null : item.id)}
                       >
-                        {["Inteligência", "Sabedoria", "Carisma"].map((a) => <option key={a} value={a}>{a}</option>)}
-                      </select>
-                    </Field>
-                    <Stat label="CD" value={spellSaveDC} accent />
-                    <Stat label="Ataque" value={signed(spellAttackBonus)} />
-                    <Stat label="Mod." value={signed(mod(scores[spellAbilityKey]))} />
-                  </div>
-                  {spellAbility !== spellConfig.ability && <p className="k-small">Padrão da classe: {spellConfig.ability}.</p>}
-                  {Object.entries(maxSlots).map(([level, max]) => {
-                    const slots = slotsUsed[level] ?? Array.from({ length: max }, () => false);
-                    return (
-                      <div key={level} className="ds-slotrow">
-                        <b>Nível {level}</b>
-                        <span className="k-row">
-                          {Array.from({ length: max }).map((_, i) => {
-                            const used = slots[i] ?? false;
-                            return (
-                              <button
-                                key={i}
-                                type="button"
-                                className="ds-slot"
-                                data-used={used || undefined}
-                                aria-pressed={!used}
-                                aria-label={`Espaço ${i + 1} do nível ${level}: ${used ? "gasto" : "disponível"}`}
-                                onClick={() => toggleSlot(level, i)}
-                              />
-                            );
-                          })}
+                        <Chip on={item.equipped} onClick={(e) => { e.stopPropagation(); toggleEquipped(item); }} title={item.equipped ? "Equipado: toque para guardar" : "Toque para equipar"}>
+                          {item.equipped ? <Check /> : null}{item.equipped ? "Equipado" : "Guardado"}
+                        </Chip>
+                        <span className="ds-grow">
+                          <b>{item.itemName}{isQuick && <Zap className="ds-inline-ic" aria-label="Ação rápida" />}</b>
+                          {w && <span className="ds-meta">{w.damage} {w.damageType} · {w.category.includes("dist") ? "à distância" : "corpo a corpo"}{w.finesse ? " · acuidade" : ""}{w.range ? ` · ${w.range} m` : ""}</span>}
                         </span>
-                        <span className="k-small">{max - slots.filter(Boolean).length}/{max}</span>
+                        {item.quantity > 1 && <Badge>×{item.quantity}</Badge>}
+                        <IconButton label={`Remover ${item.itemName}`} size="sm" onClick={(e) => { e.stopPropagation(); removeItem(item.id); }}><Trash2 /></IconButton>
                       </div>
-                    );
-                  })}
-                </div>
-              </Panel>
-              <Panel title="Grimório" pad="tight">
-                <SpellbookPanel characterId={characterId} classId={cls?.id ?? null} spells={spells} onSpellAdded={(spell) => setSpells([...spells, spell])} />
-              </Panel>
-            </>
-          )}
-
-          {aba === "mochila" && (
-            <>
-              <CustomItemsPanel characterId={characterId} initial={customItems} onRoll={rollItem} catalog="dnd" />
-              <Panel
-                title="Mochila"
-                pad="tight"
-                actions={<Button size="sm" variant="primary" icon={<Plus />} onClick={() => setShowItemPicker(true)}>Adicionar item</Button>}
-              >
-                {equipment.length === 0 ? (
-                  <Empty icon={<Backpack />} title="Mochila vazia">Abra o catálogo e guarde o que o personagem carrega.</Empty>
-                ) : (
-                  <div className="k-stack" style={{ "--k-gap": "var(--sp-2)" } as React.CSSProperties}>
-                    {equipment.map((item) => {
-                      const w = WEAPONS.find((x) => x.name.toLowerCase() === item.itemName.toLowerCase());
-                      const catalogItem = ALL_PHB_ITEMS.find((i) => i.name.toLowerCase() === item.itemName.toLowerCase());
-                      const isExpanded = expandedItemId === item.id;
-                      const isQuick = quickActionItemIds.has(item.id);
-                      const defaultAtk: AbilityKey = w?.finesse ? (scores.str >= scores.dex ? "str" : "dex") : w?.ranged ? "dex" : "str";
-                      const atkAttr: AbilityKey = itemAtkAttr[item.id] ?? defaultAtk;
-                      const atkBonus = mod(scores[atkAttr]) + PROF_BONUS;
-                      return (
-                        <div key={item.id} className="ds-item" data-on={item.equipped || undefined}>
-                          <div
-                            className="ds-item__row"
-                            role="button"
-                            tabIndex={0}
-                            aria-expanded={isExpanded}
-                            onKeyDown={activateOnKey(() => setExpandedItemId(isExpanded ? null : item.id))}
-                            onClick={() => setExpandedItemId(isExpanded ? null : item.id)}
-                          >
-                            <Chip on={item.equipped} onClick={(e) => { e.stopPropagation(); toggleEquipped(item); }} title={item.equipped ? "Equipado: toque para guardar" : "Toque para equipar"}>
-                              {item.equipped ? <Check /> : null}{item.equipped ? "Equipado" : "Guardado"}
-                            </Chip>
-                            <span className="ds-grow">
-                              <b>{item.itemName}{isQuick && <Zap className="ds-inline-ic" aria-label="Ação rápida" />}</b>
-                              {w && <span className="ds-meta">{w.damage} {w.damageType} · {w.category.includes("dist") ? "à distância" : "corpo a corpo"}{w.finesse ? " · acuidade" : ""}{w.range ? ` · ${w.range} m` : ""}</span>}
-                            </span>
-                            {item.quantity > 1 && <Badge>×{item.quantity}</Badge>}
-                            <IconButton label={`Remover ${item.itemName}`} size="sm" onClick={(e) => { e.stopPropagation(); removeItem(item.id); }}><Trash2 /></IconButton>
+                      {isExpanded && (
+                        <div className="ds-item__more">
+                          <div className="k-row">
+                            {catalogItem?.group && <Badge>Tipo: {catalogItem.group}</Badge>}
+                            {w && <Badge>Dano: {w.damage} {w.damageType}</Badge>}
+                            {w && <Badge>{w.category}</Badge>}
+                            {catalogItem?.cost && <Badge tone="gold">{catalogItem.cost}</Badge>}
                           </div>
-                          {isExpanded && (
-                            <div className="ds-item__more">
-                              <div className="k-row">
-                                {catalogItem?.group && <Badge>Tipo: {catalogItem.group}</Badge>}
-                                {w && <Badge>Dano: {w.damage} {w.damageType}</Badge>}
-                                {w && <Badge>{w.category}</Badge>}
-                                {catalogItem?.cost && <Badge tone="gold">{catalogItem.cost}</Badge>}
-                              </div>
-                              <p className="k-text">{item.description || "Sem descrição registrada."}</p>
-                              <div className="k-row" role="group" aria-label="Atributo de ataque">
-                                <span className="k-small">Ataca com</span>
-                                {ABILITIES.map((k) => (
-                                  <Chip key={k} on={atkAttr === k} onClick={() => setItemAtkAttr((prev) => ({ ...prev, [item.id]: k }))}>{ABILITY_SHORT[k]}</Chip>
-                                ))}
-                                <span className="k-small">bônus {signed(atkBonus)}</span>
-                              </div>
-                              <div>
-                                <Button
-                                  size="sm"
-                                  variant={isQuick ? "primary" : "secondary"}
-                                  icon={<Zap />}
-                                  onClick={() => {
-                                    const next = new Set(quickActionItemIds);
-                                    if (next.has(item.id)) next.delete(item.id); else next.add(item.id);
-                                    setQuickActionItemIds(next);
-                                  }}
-                                >
-                                  {isQuick ? "Tirar das ações rápidas" : "Pôr nas ações rápidas"}
-                                </Button>
-                              </div>
-                            </div>
-                          )}
+                          <p className="k-text">{item.description || "Sem descrição registrada."}</p>
+                          <div className="k-row" role="group" aria-label="Atributo de ataque">
+                            <span className="k-small">Ataca com</span>
+                            {ABILITIES.map((k) => (
+                              <Chip key={k} on={atkAttr === k} onClick={() => setItemAtkAttr((prev) => ({ ...prev, [item.id]: k }))}>{ABILITY_SHORT[k]}</Chip>
+                            ))}
+                            <span className="k-small">bônus {signed(atkBonus)}</span>
+                          </div>
+                          <div>
+                            <Button
+                              size="sm"
+                              variant={isQuick ? "primary" : "secondary"}
+                              icon={<Zap />}
+                              onClick={() => {
+                                const next = new Set(quickActionItemIds);
+                                if (next.has(item.id)) next.delete(item.id); else next.add(item.id);
+                                setQuickActionItemIds(next);
+                              }}
+                            >
+                              {isQuick ? "Tirar das ações rápidas" : "Pôr nas ações rápidas"}
+                            </Button>
+                          </div>
                         </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </Panel>
-            </>
-          )}
-        </div>
-
-        {/* A mesa */}
-        <div className="k-stack">
-          <Panel title="Dados" tone="ring" pad="tight">
-            <DicePanel theme={PLAY_THEME.dnd} features={{ qty: true, pickMode: true, advantage: true }} onRoll={handleDiceRoll} />
-          </Panel>
-
-          <Panel title="Histórico" pad="tight">
-            <RollHistory log={historico} onClear={() => setRollHistory([])} />
-          </Panel>
-
-          <Panel title="Condições" pad="tight" eyebrow="Toque para marcar ou tirar">
-            <div className="k-row" role="group" aria-label="Condições">
-              {CONDITIONS.map((c) => <Chip key={c} on={conditions.includes(c)} onClick={() => toggleCondition(c)}>{c}</Chip>)}
-            </div>
-          </Panel>
-
-          <Panel title="Descanso" pad="tight" eyebrow={`Dados de vida ${availableHitDice}/${totalHitDice} (d${hitDie})`}>
-            {restMode === "none" && (
-              <div className="k-row">
-                <Button variant="secondary" icon={<Coffee />} onClick={() => setRestMode("short")} disabled={availableHitDice === 0 || isDying}>Curto · 1 hora</Button>
-                <Button variant="primary" icon={<Moon />} onClick={() => setRestMode("confirm-long")} disabled={isDying && hpCurrent === 0}>Longo · 8 horas</Button>
-              </div>
-            )}
-            {restMode === "short" && (
-              <div className="k-stack">
-                <p className="k-text">Quantos dados de vida gastar? Cada um cura d{hitDie} {signed(conMod)}.</p>
-                <div className="k-row">
-                  <IconButton label="Menos um dado" size="sm" onClick={() => setRestHitDice(Math.max(1, restHitDice - 1))}><Minus /></IconButton>
-                  <b className="k-num">{Math.min(restHitDice, availableHitDice)}</b>
-                  <IconButton label="Mais um dado" size="sm" onClick={() => setRestHitDice(Math.min(availableHitDice, restHitDice + 1))}><Plus /></IconButton>
-                </div>
-                <div className="k-row">
-                  <Button variant="primary" icon={<Bed />} onClick={doShortRest}>Descansar</Button>
-                  <Button variant="ghost" onClick={() => setRestMode("none")}>Cancelar</Button>
-                </div>
-              </div>
-            )}
-            {restMode === "confirm-long" && (
-              <div className="k-stack">
-                <Note>
-                  Descanso longo devolve todos os PV e metade dos dados de vida (mínimo 1){isCaster ? " e todos os espaços de magia" : ""}.
-                </Note>
-                <div className="k-row">
-                  <Button variant="primary" icon={<Moon />} onClick={doLongRest}>Confirmar descanso</Button>
-                  <Button variant="ghost" onClick={() => setRestMode("none")}>Cancelar</Button>
-                </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             )}
           </Panel>
-
-          <Panel title="Moedas" pad="tight">
-            <CurrencyBox values={{ cp, sp, ep, gp, pp }} onChange={applyCoins} />
-          </Panel>
-        </div>
-      </div>
+          <div className="dl-own"><CustomItemsPanel characterId={characterId} initial={customItems} onRoll={rollItem} catalog="dnd" /></div>
+        </>
+      )}
 
       <RollToast roll={fxRoll} />
 
@@ -687,3 +628,45 @@ export function PlayMode({
     </div>
   );
 }
+
+// ── Linhas ──────────────────────────────────────────────────────────────────
+
+/** Uma faixa da mesa: o nome à esquerda e o conteúdo correndo para a direita. */
+function Line({ label, hint, tone, children }: { label: string; hint?: string; tone?: "bad"; children: React.ReactNode }) {
+  return (
+    <section className="dl-line" data-tone={tone}>
+      <div className="dl-line__label"><h3>{label}</h3>{hint && <small>{hint}</small>}</div>
+      <div className="dl-line__body">{children}</div>
+    </section>
+  );
+}
+
+/** Lista com uma rolagem por linha. */
+function Rows({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="dl">
+      <div className="dl-head"><h3>{title}</h3><small>Toque na linha para rolar</small></div>
+      <ul className="dl-rows">{children}</ul>
+    </section>
+  );
+}
+
+function RollRow({ bonus, name, meta, on, onRoll, damage, onDamage }: {
+  bonus: number; name: React.ReactNode; meta: string; on?: boolean; onRoll: () => void;
+  /** Dano já com o modificador; ganha um botão próprio no fim da linha. */
+  damage?: string; onDamage?: () => void;
+}) {
+  return (
+    <li className="dl-roll" data-on={on || undefined}>
+      <button type="button" className="dl-roll__main" onClick={onRoll}>
+        <b className="dl-roll__bonus">{signed(bonus)}</b>
+        <span className="dl-roll__name">{name}</span>
+        <span className="dl-roll__meta">{meta}</span>
+        <Dices className="dl-roll__die" aria-hidden />
+      </button>
+      {damage && <Button size="sm" variant="secondary" icon={<Swords />} title="Rolar dano" onClick={onDamage}>Dano {damage}</Button>}
+    </li>
+  );
+}
+
+const damageText = (dice: string, bonus: number) => `${dice}${bonus ? signed(bonus) : ""}`;

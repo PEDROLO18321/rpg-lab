@@ -11,48 +11,47 @@ html { scroll-behavior: smooth; }
 
 /* ── Tokens ─────────────────────────────────────────────────────────────── */
 :root {
-  /* ── Paleta "Nexus Arcano" ──────────────────────────────────────────────
-     Base índigo-noite, acento violeta arcano e três cores de energia
-     (magenta, ciano, ouro) que aparecem em gradientes, halos e destaques.
-     Neutra de gênero: serve fantasia, horror, ficção científica e cyberpunk. */
+  /* ── Paleta ─────────────────────────────────────────────────────────────
+     Grafite com âmbar, superfícies lisas e bordas finas. Neutra de gênero:
+     dentro de um sistema só o acento muda (components/ui/systemTheme.ts). */
+
+  /* Títulos na mesma família do texto; Unbounded (--font-brand) é só da marca. */
+  --font-title: var(--font-body);
 
   /* Backgrounds */
-  --bg:          #080517;
-  --bg-alt:      #0c0822;
-  --surface:     #120d2b;
-  --surface-2:   #181236;
-  --surface-3:   #201844;
+  --bg:          #07090f;
+  --bg-alt:      #0b0f19;
+  --surface:     #10151f;
+  --surface-2:   #151c28;
+  --surface-3:   #1b2435;
 
-  /* Vidro: superfícies translúcidas sobre o fundo animado. */
-  --glass:        rgba(20, 14, 48, 0.58);
-  --glass-strong: rgba(16, 11, 40, 0.82);
-  --glass-blur:   18px;
+  /* Superfície de painel e de camada por cima dele. */
+  --glass:        #10151f;
+  --glass-strong: #0d1119;
 
   /* Borders */
-  --border:        rgba(190, 170, 255, 0.10);
-  --border-hover:  rgba(190, 170, 255, 0.24);
-  --border-accent: rgba(179, 136, 255, 0.38);
+  --border:        rgba(255, 255, 255, 0.08);
+  --border-hover:  rgba(255, 255, 255, 0.16);
+  --border-accent: rgba(245, 165, 36, 0.4);
 
   /* Text */
-  --text:         #f4f1ff;
-  --text-muted:   #b3abd6;
+  --text:         #eef2f7;
+  --text-muted:   #a3afc0;
   /* ≥ 4.5:1 no pior fundo (--surface-3). Ver tests/contraste.test.ts. */
-  --text-subtle:  #9188bd;
+  --text-subtle:  #8394aa;
 
-  /* Accent – violeta arcano */
-  --accent:            #b388ff;
-  --accent-light:      #dcc8ff;
-  --accent-dim:        rgba(179, 136, 255, 0.12);
-  --accent-glow:       rgba(179, 136, 255, 0.30);
-  --accent-glow-lg:    rgba(179, 136, 255, 0.48);
+  /* Accent – âmbar */
+  --accent:            #f5a524;
+  --accent-light:      #ffc55c;
+  --accent-dim:        rgba(245, 165, 36, 0.1);
+  /* Sem halo: o acento aparece em texto, borda e preenchimento. */
+  --accent-glow:       transparent;
+  --accent-glow-lg:    transparent;
 
-  /* Energias: cores de destaque fixas, independentes do sistema. */
-  --magenta:   #ff4fa3;
-  --cyan:      #3ee6ff;
-  --gold:      #ffc857;
-  --grad-arcane: linear-gradient(120deg, #ff4fa3 0%, #b388ff 45%, #3ee6ff 100%);
-  --grad-ember:  linear-gradient(120deg, #ffc857 0%, #ff4fa3 100%);
-  --grad-border: linear-gradient(135deg, rgba(255, 79, 163, 0.7), rgba(179, 136, 255, 0.5) 45%, rgba(62, 230, 255, 0.7));
+  /* Cores de destaque fixas, independentes do sistema. */
+  --magenta:   #f472b6;
+  --cyan:      #5cc8e8;
+  --gold:      #ffc55c;
 
   /* Status */
   --green:      #4ade80;
@@ -101,9 +100,9 @@ html { scroll-behavior: smooth; }
   --r-xl: 24px;
 
   /* Elevação: base = só borda; elevado = sombra suave; destaque = halo do accent. */
-  --elev-1: 0 1px 2px rgba(4, 2, 16, 0.4);
-  --elev-2: 0 10px 30px rgba(4, 2, 16, 0.5);
-  --elev-3: 0 18px 50px rgba(4, 2, 16, 0.6), 0 0 40px var(--accent-glow);
+  --elev-1: 0 1px 2px rgba(3, 4, 8, 0.4);
+  --elev-2: 0 10px 30px rgba(3, 4, 8, 0.5);
+  --elev-3: 0 18px 50px rgba(3, 4, 8, 0.6), 0 0 0 1px var(--border);
 
   /* Movimento. */
   --dur-fast: 150ms;
@@ -113,7 +112,7 @@ html { scroll-behavior: smooth; }
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   /* Texto sobre fundo --accent. O sistema pode trocar (Tormenta usa branco). */
-  --on-accent: #0b0620;
+  --on-accent: #1a1003;
 
   /* Destrutivo: vermelho semântico fixo, independente do accent do sistema
      (Tormenta é vermelha e "excluir" não pode parecer a ação principal). */
@@ -163,22 +162,22 @@ body {
 ::-webkit-scrollbar       { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: var(--bg); }
 ::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 8px; border: 2px solid var(--bg); }
-::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, var(--magenta), var(--accent), var(--cyan)); }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 /* Controles nativos no tema escuro e na cor do sistema. Os campos com estilo
    inline (`outline: none`) ganham o anel de foco pelo box-shadow, que o inline
    não define. */
 :root { color-scheme: dark; }
-::selection { background: var(--accent-glow-lg, rgba(179, 136, 255, 0.48)); color: #fff; }
+::selection { background: rgba(245, 165, 36, 0.4); color: #fff; }
 input[type="checkbox"], input[type="radio"], input[type="range"], progress { accent-color: var(--accent); }
 :where(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus-visible {
-  box-shadow: 0 0 0 3px var(--accent-dim), 0 0 18px -6px var(--accent-glow);
+  box-shadow: 0 0 0 3px var(--accent-dim);
 }
 select option { background: var(--surface-2); color: var(--text); }
 
-/* Fundo da página: base sólida. O espetáculo (aurora, estrelas, círculo
-   arcano) fica no <ArcaneBackdrop />, fixo atrás de tudo. */
+/* Fundo da página: base sólida. O brilho do topo fica no
+   <ArcaneBackdrop />, fixo atrás de tudo. */
 body { background: var(--bg); }
 @media print { body { background: #fff; } }
 
@@ -289,16 +288,6 @@ button:disabled { cursor: not-allowed; }
     opacity: 0.8;
     visibility: visible;
   }
-}
-
-/* ══ Nexus Arcano: utilitários globais ═════════════════════════════════════ */
-
-/* Vidro: cartão translúcido que deixa a aurora do fundo respirar por trás. */
-.glass {
-  background: var(--glass);
-  border: 1px solid var(--border);
-  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
 }
 
 /* ══ Transição entre páginas (View Transitions API) ════════════════════════

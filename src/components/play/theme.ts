@@ -7,7 +7,9 @@
 // não funciona. Então este objeto é a fonte de verdade, e o PlayShell projeta
 // os mesmos valores como custom properties para o CSS inline consumir.
 
-export type PlaySystem = "dnd" | "tormenta" | "ordem" | "starwars" | "cthulhu" | "cyberpunk";
+/** Todos os sistemas, na ordem de exibição. `dnd5` depende de liberação (lib/access). */
+export const ALL_SYSTEMS = ["dnd", "dnd5", "cthulhu", "ordem", "tormenta", "cyberpunk", "starwars"] as const;
+export type PlaySystem = (typeof ALL_SYSTEMS)[number];
 
 export interface PlayTheme {
   /** Cor principal: bordas ativas, botões de ação. */
@@ -28,17 +30,20 @@ export interface PlayTheme {
   temp: string;
 }
 
+// Âmbar vibrante: combina com o violeta do fundo sem cair no dourado fosco.
+const DND_THEME: PlayTheme = {
+  accent: "#f5a524",
+  accentLight: "#ffcf6b",
+  accentDim: "rgba(245,165,36,0.14)",
+  accentBorder: "rgba(245,165,36,0.36)",
+  glow: "rgba(245,165,36,0.32)",
+  dieEmissive: "#3a2506",
+  temp: "#4fc3f7",
+};
+
 export const PLAY_THEME: Record<PlaySystem, PlayTheme> = {
-  // Âmbar vibrante: combina com o violeta do fundo sem cair no dourado fosco.
-  dnd: {
-    accent: "#f5a524",
-    accentLight: "#ffcf6b",
-    accentDim: "rgba(245,165,36,0.14)",
-    accentBorder: "rgba(245,165,36,0.36)",
-    glow: "rgba(245,165,36,0.32)",
-    dieEmissive: "#3a2506",
-    temp: "#4fc3f7",
-  },
+  dnd: DND_THEME,
+  dnd5: DND_THEME,
   tormenta: {
     accent: "#d92b34",
     accentLight: "#ff7b80",

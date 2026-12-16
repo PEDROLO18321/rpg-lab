@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { CLASSES } from "@/lib/starwars/classes";
 import { generateLevel1Build, pickLevelUpBody, type AutoLevelState } from "@/lib/starwars/autoGenerate";
 import { Field, Input, Select } from "@/components/kit";
 import { GenerateShell } from "@/components/creation/GenerateShell";
-import { forgePhases, minDelay } from "@/components/creation/forgePhases";
+import { forgePhases } from "@/components/creation/forgePhases";
+import { useForge, type ForgeTell } from "@/components/creation/useForge";
+import { forgePreview } from "@/lib/starwars/forgePreview";
 
 // Teto de nível pra geração automática: CLASS_LEVEL_CAP (nível máximo de uma
 // única classe). Personagens gerados automaticamente não multiclassam nem
@@ -20,53 +21,47 @@ interface Props {
 }
 
 export function AutoGenerateForm({ onBack }: Props) {
-  const router = useRouter();
   const [level, setLevel] = useState(1);
   const [charName, setCharName] = useState("");
   const [classId, setClassId] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [detail, setDetail] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
-  async function generate() {
-    setLoading(true);
-    setError(null);
-    setDetail(null);
-    const shown = minDelay();
-    try {
-      const build = generateLevel1Build({ charName: charName.trim() || undefined, classId: classId || undefined });
+  const phases = forgePhases("starwars", level > 1);
+  const { run, error, start } = useForge(phases);
+  const loading = run !== null;
 
-      const createRes = await fetch("/api/starwars/characters", {
+  async function generate(tell: ForgeTell) {
+    const build = generateLevel1Build({ charName: charName.trim() || undefined, classId: classId || undefined });
+    tell.show(forgePreview(build, level));
+
+    const createRes = await fetch("/api/starwars/characters", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(build.payload),
+    });
+    const createJson = await createRes.json();
+    if (!createRes.ok) throw new Error(createJson.error ?? "Não foi possível gerar o personagem. Tente de novo.");
+    const id: string = createJson.id;
+
+    let state: AutoLevelState = build.initialLevelState;
+    const raised: string[] = [];
+    while (state.levelInClass < level) {
+      const { body, nextState } = pickLevelUpBody(build.classId, state);
+      tell.detail(`${nextState.levelInClass} de ${level}`);
+      const res = await fetch(`/api/starwars/characters/${id}/levelup`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(build.payload),
+        body: JSON.stringify(body),
       });
-      const createJson = await createRes.json();
-      if (!createRes.ok) throw new Error(createJson.error ?? "Não foi possível gerar o personagem. Tente de novo.");
-      const id: string = createJson.id;
-
-      let state: AutoLevelState = build.initialLevelState;
-      while (state.levelInClass < level) {
-        const { body, nextState } = pickLevelUpBody(build.classId, state);
-        setDetail(`Subindo: nível ${nextState.levelInClass} de ${level}`);
-        const res = await fetch(`/api/starwars/characters/${id}/levelup`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
-        });
-        if (!res.ok) {
-          const j = await res.json().catch(() => ({}));
-          throw new Error(j.error ?? `Falhou ao subir para o nível ${nextState.levelInClass}.`);
-        }
-        state = nextState;
+      if (!res.ok) {
+        const j = await res.json().catch(() => ({}));
+        throw new Error(j.error ?? `Falhou ao subir para o nível ${nextState.levelInClass}.`);
       }
-
-      await shown;
-      router.push(`/dashboard/starwars/${id}`);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Não foi possível gerar o personagem. Tente de novo.");
-      setLoading(false);
+      state = nextState;
+      const up = [body.mandatoryAttrKey, body.milestoneAttrKey].filter((k): k is string => typeof k === "string");
+      if (up.length > 0) { raised.push(...up); tell.show(forgePreview(build, level, raised)); }
     }
+
+    return `/dashboard/starwars/${id}`;
   }
 
   return (
@@ -76,12 +71,11 @@ export function AutoGenerateForm({ onBack }: Props) {
       lead="Defina até que nível o personagem deve chegar. O gerador cria o nível 1 pelas regras de Além da Fronteira e sobe um nível por vez até lá."
       noun="personagem"
       cta="Gerar personagem"
-      phases={forgePhases("starwars", level > 1)}
-      loading={loading}
-      detail={detail}
+      phases={phases}
+      run={run}
       error={error}
       onBack={onBack}
-      onGenerate={generate}
+      onGenerate={() => start(generate, "Não foi possível gerar o personagem. Tente de novo.")}
     >
       <Field label="Nível final" hint={`De 1 a ${MAX_AUTO_LEVEL}`} htmlFor="sw-gen-level">
         <Input

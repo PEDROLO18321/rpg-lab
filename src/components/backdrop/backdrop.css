@@ -1,69 +1,22 @@
-/* Fundo arcano: camadas fixas atrás de tudo, sem capturar o mouse. */
+/* Fundo fixo atrás de tudo, sem capturar o mouse. */
 .arcane-backdrop {
-  position: fixed; inset: 0; z-index: -1;
-  pointer-events: none; overflow: hidden;
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background:
-    radial-gradient(120% 80% at 50% 120%, #1a0f3d 0%, transparent 60%),
-    radial-gradient(90% 70% at 50% -20%, #12093a 0%, transparent 70%),
+    radial-gradient(70% 45% at 50% 0%, color-mix(in srgb, var(--tint) 11%, transparent), transparent 100%),
+    radial-gradient(55% 60% at 0% 100%, color-mix(in srgb, var(--tint) 8%, transparent), transparent 100%),
+    radial-gradient(45% 55% at 100% 62%, color-mix(in srgb, color-mix(in oklab, var(--tint), #4f7dff 65%) 9%, transparent), transparent 100%),
     var(--bg);
 }
 
-/* Regra de desempenho: aqui só se anima `transform`, que a placa de vídeo move
-   sem redesenhar. Nada de filter, mask ou mix-blend-mode sobre camada animada:
-   recalculados a cada quadro, eles derrubavam a página de 60 para 20 fps. */
-
-/* ── 1. Aurora ─────────────────────────────────────────────────────────── */
-.ab-aurora { position: absolute; inset: -20%; opacity: 0.72; }
-.ab-blob { position: absolute; border-radius: 50%; will-change: transform; }
-.ab-blob--a { width: 70vmax; height: 70vmax; left: -12%; top: -18%; background: radial-gradient(closest-side, color-mix(in srgb, #ff4fa3 62%, transparent) 0%, color-mix(in srgb, #ff4fa3 40%, transparent) 28%, color-mix(in srgb, #ff4fa3 16%, transparent) 58%, color-mix(in srgb, #ff4fa3 4%, transparent) 82%, transparent 100%); animation: ab-drift-a 26s ease-in-out infinite alternate; }
-.ab-blob--b { width: 76vmax; height: 76vmax; right: -16%; top: -2%; background: radial-gradient(closest-side, color-mix(in srgb, var(--tint) 62%, transparent) 0%, color-mix(in srgb, var(--tint) 40%, transparent) 28%, color-mix(in srgb, var(--tint) 16%, transparent) 58%, color-mix(in srgb, var(--tint) 4%, transparent) 82%, transparent 100%); animation: ab-drift-b 32s ease-in-out infinite alternate; }
-.ab-blob--c { width: 64vmax; height: 64vmax; left: 14%; bottom: -28%; background: radial-gradient(closest-side, color-mix(in srgb, #3ee6ff 62%, transparent) 0%, color-mix(in srgb, #3ee6ff 40%, transparent) 28%, color-mix(in srgb, #3ee6ff 16%, transparent) 58%, color-mix(in srgb, #3ee6ff 4%, transparent) 82%, transparent 100%); opacity: 0.7; animation: ab-drift-c 38s ease-in-out infinite alternate; }
-.ab-blob--d { width: 40vmax; height: 40vmax; right: 10%; bottom: -6%; background: radial-gradient(closest-side, color-mix(in srgb, #ffc857 62%, transparent) 0%, color-mix(in srgb, #ffc857 40%, transparent) 28%, color-mix(in srgb, #ffc857 16%, transparent) 58%, color-mix(in srgb, #ffc857 4%, transparent) 82%, transparent 100%); opacity: 0.35; animation: ab-drift-d 22s ease-in-out infinite alternate; }
-
-@keyframes ab-drift-a { to { transform: translate(18vw, 12vh) scale(1.15); } }
-@keyframes ab-drift-b { to { transform: translate(-22vw, 18vh) scale(0.9); } }
-@keyframes ab-drift-c { to { transform: translate(14vw, -16vh) scale(1.2); } }
-@keyframes ab-drift-d { to { transform: translate(-16vw, -10vh) scale(1.3); } }
-
-/* ── 2. Estrelas ───────────────────────────────────────────────────────── */
-.ab-stars { position: absolute; inset: 0; }
-
-/* ── 3. Círculo arcano: dois anéis, cada um um SVG que gira inteiro ────── */
-.ab-circle {
-  position: absolute; left: 50%; top: 50%;
-  width: min(118vmin, 1100px); height: min(118vmin, 1100px);
-  margin: calc(min(118vmin, 1100px) / -2) 0 0 calc(min(118vmin, 1100px) / -2);
-  opacity: 0.14; font-family: serif; will-change: transform;
-  animation: ab-spin 140s linear infinite;
-}
-.ab-circle--rev { animation-duration: 95s; animation-direction: reverse; }
-.ab-circle__seal { opacity: 0.45; }
-@keyframes ab-spin { to { transform: rotate(360deg); } }
-
-/* ── 4. Horizonte em grade (parado: a máscara só é cara em movimento) ──────── */
-.ab-horizon {
-  position: absolute; left: -50%; right: -50%; bottom: -10%; height: 55vh;
-  background-image:
-    linear-gradient(rgba(179, 136, 255, 0.22) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(179, 136, 255, 0.22) 1px, transparent 1px);
-  background-size: 64px 64px;
-  transform: perspective(420px) rotateX(62deg);
-  transform-origin: 50% 100%;
-  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent 75%);
-  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent 75%);
-  opacity: 0.35;
-}
-
-/* ── 5. Vinheta e granulado ────────────────────────────────────────────── */
-.ab-vignette { position: absolute; inset: 0; background: radial-gradient(ellipse 85% 75% at 50% 45%, transparent 40%, rgba(4, 2, 14, 0.78) 100%); }
-.ab-grain {
-  position: absolute; inset: 0; opacity: 0.035;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-}
-
-/* Aparelho fraco: tudo parado. */
-.arcane-backdrop[data-tier="off"] :is(.ab-blob, .ab-circle) { animation: none; }
-
-@media (prefers-reduced-motion: reduce) {
-  .ab-blob, .ab-circle { animation: none !important; }
-}
+/* Fundos animados (LiveBackdrop), acima da névoa e atrás da página. */
+.live-backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.live-backdrop canvas { display: block; width: 100%; height: 100%; }
+.creation-backdrop canvas { opacity: 0.3; }
+.sky-backdrop canvas { opacity: 0.42; }
+.home-sky canvas { opacity: 0.5; }
+/* Um escuro em volta das letras soltas segura a leitura quando algo passa atrás. */
+.home-sky ~ main :is(h1, h2, p):not(.mh-steps *) { text-shadow: 0 0 6px #000, 0 0 14px #000; }
+.live-toggle { position: fixed; right: var(--sp-4); bottom: var(--sp-4); z-index: 40; display: grid; place-items: center; width: 40px; height: 40px; color: var(--text-muted); cursor: pointer; background: rgba(5, 7, 12, 0.8); border: 1px solid var(--border-hover); border-radius: 50%; transition: color var(--dur-fast), border-color var(--dur-fast); }
+.live-toggle:hover { color: var(--accent-light); border-color: var(--border-accent); }
+.live-toggle svg { width: 16px; height: 16px; }
+@media (max-width: 768px) { .creation-backdrop canvas { opacity: 0.15; } .sky-backdrop canvas { opacity: 0.26; } }

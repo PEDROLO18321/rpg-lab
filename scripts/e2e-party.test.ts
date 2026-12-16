@@ -99,11 +99,11 @@ async function systemId(slug: string) {
 }
 
 /** Ficha realista por sistema, criada direto no banco — o alvo do teste é o vínculo. */
-async function criaFicha(system: SystemKey, userId: string): Promise<string> {
+async function criaFicha(system: (typeof SISTEMAS)[number], userId: string): Promise<string> {
   const sid = await systemId(CAMPAIGNS[system].slug);
   const base = { userId, systemId: sid, name: `Herói ${system} ${MARCA}` };
 
-  const sheets: Record<SystemKey, any> = {
+  const sheets: Record<(typeof SISTEMAS)[number], any> = {
     dnd: {
       dndSheet: {
         create: {
@@ -311,7 +311,7 @@ describe("3 · o mestre cria campanha e vincula", () => {
 });
 
 describe("4 · a ficha aparece na aba do mestre, legível e completa", () => {
-  const esperado: Record<SystemKey, { vitais: string[]; trechoNoSubtitulo: string; pericia: string }> = {
+  const esperado: Record<(typeof SISTEMAS)[number], { vitais: string[]; trechoNoSubtitulo: string; pericia: string }> = {
     dnd: { vitais: ["PV"], trechoNoSubtitulo: "Anão", pericia: "Atletismo" },
     tormenta: { vitais: ["PV", "PM"], trechoNoSubtitulo: "Humano", pericia: "Atletismo" },
     cthulhu: { vitais: ["PV", "Sanidade"], trechoNoSubtitulo: "Antiquário", pericia: "Avaliação" },

@@ -7,6 +7,7 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { CAMPAIGNS, type SystemKey } from "@/lib/campaign/registry";
 import { ownedCampaign } from "@/lib/campaign/ownership";
+import { BLOCKED_MESSAGE, canUseSystemOf } from "@/lib/access/viewer";
 import { toPartySheet, partyInclude, sheetTable, type PartySheet } from "@/lib/party/summary";
 
 export const OTHER_SYSTEM_MESSAGE =
@@ -120,6 +121,7 @@ export async function resolveShare(token: string, viewerId: string): Promise<Par
     },
   });
   if (!character || !character.isPublic) return fail("Link inválido ou desativado.", 404);
+  if (!(await canUseSystemOf(character.id, viewerId))) return fail(BLOCKED_MESSAGE, 403);
 
   const system = KEY_BY_SLUG[character.system.slug];
   if (!system) return fail("Sistema não reconhecido.", 500);
@@ -169,6 +171,7 @@ export async function linkToCampaign(
     select: { id: true, isPublic: true, shareCanEdit: true, systemId: true, system: { select: { slug: true } } },
   });
   if (!character || !character.isPublic) return fail("Link inválido ou desativado.", 404);
+  if (!(await canUseSystemOf(character.id, viewerId))) return fail(BLOCKED_MESSAGE, 403);
 
   const campaign = await prisma.campaign.findUnique({
     where: { id: campaignId },

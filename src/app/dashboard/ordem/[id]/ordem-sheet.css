@@ -41,7 +41,7 @@
 .ox-feats li { display: flex; gap: var(--sp-3); align-items: flex-start; }
 .ox-feats li > .k-badge { flex-shrink: 0; margin-top: 2px; }
 .ox-feats li[data-locked] { opacity: 0.55; }
-.ox-gear { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-4); border-radius: var(--r-lg); border: 1px solid var(--border); background: rgba(8, 5, 23, 0.35); min-width: 0; }
+.ox-gear { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-4); border-radius: var(--r-lg); border: 1px solid var(--border); background: rgba(5, 7, 12, 0.35); min-width: 0; }
 .ox-gear__acts { margin-top: var(--sp-1, 4px); }
 .ox-notes { margin: 0; padding-left: 18px; }
 .ox-curse { color: var(--ox-el, var(--text)); border-color: var(--ox-el, var(--border-hover)); }
@@ -51,7 +51,7 @@
 .ox-cond svg { width: 13px; height: 13px; }
 
 /* Rituais */
-.ox-elgroup { border-radius: var(--r-md); border: 1px solid var(--border); border-left: 3px solid var(--ox-el, var(--border)); background: rgba(8, 5, 23, 0.35); overflow: hidden; }
+.ox-elgroup { border-radius: var(--r-md); border: 1px solid var(--border); border-left: 3px solid var(--ox-el, var(--border)); background: rgba(5, 7, 12, 0.35); overflow: hidden; }
 .ox-elgroup__head, .ox-ritual__head { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: 44px; padding: 0 var(--sp-4); border: 0; background: transparent; color: var(--text); font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
 .ox-elgroup__head svg { width: 16px; height: 16px; transition: transform var(--dur-base); }
 .ox-elgroup__head[aria-expanded="true"] svg { transform: rotate(180deg); }
@@ -78,7 +78,7 @@
 .ox-lv-sec { display: flex; flex-direction: column; gap: var(--sp-3); }
 .ox-lv-gains { display: grid; gap: var(--sp-3); grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
 .ox-lv-gain { padding: var(--sp-3); border-radius: var(--r-md); border: 1px solid var(--border-accent); background: var(--accent-dim); text-align: center; }
-.ox-lv-gain dt { font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
+.ox-lv-gain dt { font-size: var(--fs-12); font-weight: 600; color: var(--text-muted); }
 .ox-lv-gain dd { margin: 4px 0 0; display: flex; justify-content: center; align-items: baseline; gap: 6px; font-size: 1.4rem; }
 .ox-lv-gain small { font-size: var(--fs-13); font-weight: 800; color: var(--green); }
 .ox-lv-attrs { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }

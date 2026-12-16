@@ -3,6 +3,7 @@
 // editor. Apagar, duplicar, exportar e compartilhar continuam exclusivos do dono.
 import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { canUseSystemOf } from "@/lib/access/viewer";
 
 const editorOf = (userId: string) => ({
   campaignCharacters: { some: { canEdit: true, campaign: { ownerId: userId } } },
@@ -12,10 +13,11 @@ const editorOf = (userId: string) => ({
 export const openableBy = (userId: string) => ({ OR: [{ userId }, editorOf(userId)] });
 
 /**
- * Confere se o usuário pode gravar na ficha e anota de que lado veio a mudança,
+ * Confere se o usuário pode gravar na ficha (e usar o sistema dela) e anota de que lado veio a mudança,
  * para o outro lado ser avisado (ver SheetAccess). Chame em toda rota que grava.
  */
 export async function canEditSheet(characterId: string, ownerId: string, userId: string): Promise<boolean> {
+  if (!(await canUseSystemOf(characterId, userId))) return false;
   const editedAt = new Date();
   if (ownerId === userId) {
     // Depois da resposta: o dono não espera por uma anotação que só o mestre usa.

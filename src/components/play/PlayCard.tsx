@@ -11,11 +11,9 @@ import "@/components/sheet/sheet.css";
 
 /** Rótulo de subseção dentro de um bloco. */
 export const playLabelStyle: React.CSSProperties = {
-  fontSize: "0.75rem",
-  fontWeight: 800,
+  fontSize: "0.8125rem",
+  fontWeight: 600,
   color: "var(--text-muted)",
-  textTransform: "uppercase",
-  letterSpacing: "0.1em",
   marginBottom: 8,
 };
 

@@ -5,17 +5,22 @@
 // escolhida. Todo movimento é salvo sozinho.
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { Dices, Eraser, Map as MapIcon, MousePointer2, PanelRight, Pencil, Plus, Ruler, Square, Undo2, X } from "lucide-react";
-import { Badge, Button, Empty, Note, Skeleton, Tabs } from "@/components/kit";
+import { BrickWall, Circle, Dices, Eraser, Map as MapIcon, MousePointer2, PaintBucket, PaintRoller, PanelRight, Pencil, Plus, Ruler, Square, Undo2, X } from "lucide-react";
+import { Badge, Button, Chip, Empty, Note, Skeleton, Tabs } from "@/components/kit";
 import { systemVars } from "@/components/ui/systemTheme";
 import type { SystemKey } from "@/lib/campaign/registry";
-import { cleanBoard, COLORS, freeSpot, MAX_TOKENS, uniqueName, type MapBoard, type MapToken, type Point, type Terrain } from "@/lib/map/board";
+import {
+  cleanBoard, COLORS, freeSpot, inside, MAX_TOKENS, TERRAINS, uniqueName, WALL_STYLES,
+  type MapBoard, type MapToken, type Point, type Terrain, type WallStyle,
+} from "@/lib/map/board";
+import { angleOf, turnTo } from "@/lib/map/objects";
 import type { MapScene, MapTable } from "@/lib/map/service";
-import { Board, type BoardHandle, type Tool } from "./Board";
+import { Board, type BoardHandle, type Brush, type Tool } from "./Board";
 import { Colors } from "./Colors";
 import { KIND_COLOR, useContent } from "./content";
 import { ContentPanel, type ContentTab } from "./ContentPanel";
 import { MapDice } from "./MapDice";
+import { ObjectCard } from "./ObjectCard";
 import { ScenePanel } from "./ScenePanel";
 import { TokenCard } from "./TokenCard";
 import { callMaps, useAutosave } from "./useAutosave";
@@ -23,14 +28,17 @@ import "./map.css";
 
 const TOOLS: { id: Tool; icon: ReactNode; label: string }[] = [
   { id: "move", icon: <MousePointer2 aria-hidden />, label: "Mover e selecionar" },
+  { id: "floor", icon: <PaintRoller aria-hidden />, label: "Piso" },
+  { id: "wall", icon: <BrickWall aria-hidden />, label: "Parede" },
+  { id: "square", icon: <Square aria-hidden />, label: "Quadrado" },
+  { id: "circle", icon: <Circle aria-hidden />, label: "Círculo" },
   { id: "draw", icon: <Pencil aria-hidden />, label: "Desenho livre" },
-  { id: "room", icon: <Square aria-hidden />, label: "Sala ou parede" },
   { id: "erase", icon: <Eraser aria-hidden />, label: "Borracha" },
   { id: "measure", icon: <Ruler aria-hidden />, label: "Régua" },
 ];
 
 const FIRST_TERRAIN: Record<SystemKey, Terrain> = {
-  dnd: "masmorra", tormenta: "grama", cthulhu: "madeira", ordem: "asfalto", starwars: "metal", cyberpunk: "asfalto",
+  dnd: "masmorra", dnd5: "masmorra", tormenta: "grama", cthulhu: "madeira", ordem: "asfalto", starwars: "metal", cyberpunk: "asfalto",
 };
 const SAVE_TEXT = { saved: "Tudo salvo", saving: "Salvando…", error: "Não salvou" };
 
@@ -45,6 +53,8 @@ export function TableClient({ table }: { table: MapTable }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [tool, setTool] = useState<Tool>("move");
   const [color, setColor] = useState<string>(COLORS[5]);
+  const [filled, setFilled] = useState(true);
+  const [brush, setBrush] = useState<Brush>({ terrain: "grama", wall: "pedra", walled: false });
   const [dice, setDice] = useState(false);
   const [panelOpen, setPanelOpen] = useState(true);
   const [side, setSide] = useState<"content" | "scene" | "piece">("content");
@@ -89,11 +99,16 @@ export function TableClient({ table }: { table: MapTable }) {
     queue(open.id, last);
   }
 
+  const edit = (id: string, data: Partial<MapToken>) =>
+    // Uma peça que cresce na borda volta para dentro do mapa.
+    open && change(cleanBoard({ ...open.board, tokens: open.board.tokens.map((t) => (t.id === id ? { ...t, ...data } : t)) }));
+
   // Na janela inteira: depois de arrastar uma peça, o foco pode estar em qualquer lugar.
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     if ((e.target as Element).closest?.("input, textarea, select")) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); undo(); }
     if (e.key === "Escape") setSelected(null);
+    if (e.key.toLowerCase() === "r" && !e.ctrlKey && !e.metaKey && token?.kind === "object") edit(token.id, turnTo(token, angleOf(token) + 90));
   });
   useEffect(() => {
     const listen = (e: KeyboardEvent) => onKey(e);
@@ -107,6 +122,8 @@ export function TableClient({ table }: { table: MapTable }) {
     const entry = byRef.get(ref);
     if (!open || !entry) return;
     const size = entry.size ?? 1;
+    const h = entry.h ?? size;
+    const object = entry.kind === "object";
     const near = at ?? board.current?.center() ?? { x: 0, y: 0 };
     const here = open.board.tokens.find((t) => t.ref === ref);
     // Cada personagem é um só: arrastar de novo traz a peça que já está na mesa.
@@ -118,24 +135,27 @@ export function TableClient({ table }: { table: MapTable }) {
       return;
     }
     if (open.board.tokens.length >= MAX_TOKENS) { setError(`Esta cena já chegou ao limite de ${MAX_TOKENS} peças. Tire alguma para colocar outra.`); return; }
+    const corner = { x: near.x - size / 2, y: near.y - h / 2 };
+    // Objeto e peça não disputam lugar: o herói anda no tapete e o baú fica em cima dele.
+    const sameLayer = { ...open.board, tokens: open.board.tokens.filter((t) => (t.kind === "object") === object) };
     const added: MapToken = {
-      id: crypto.randomUUID(), kind: entry.kind, ref, size,
-      name: uniqueName(open.board, entry.name), detail: entry.detail.slice(0, 200),
-      ...freeSpot(open.board, { x: near.x - size / 2, y: near.y - size / 2 }, size),
+      id: crypto.randomUUID(), kind: entry.kind, ref, size, h, turn: 0, tilt: 0,
+      name: object ? entry.name : uniqueName(open.board, entry.name), detail: entry.detail.slice(0, 200),
+      ...(object && at ? inside(corner, size, open.board, h) : freeSpot(sameLayer, corner, size, h)),
       color: KIND_COLOR[entry.kind], hp: entry.hp ?? null, hpMax: entry.hpMax ?? null,
     };
     change({ ...open.board, tokens: [...open.board.tokens, added] });
-    select(added.id);
+    // Cenário se monta em sequência: a gaveta continua na lista de objetos.
+    if (object) setSelected(added.id);
+    else select(added.id);
     setTool("move");
   }
 
-  const edit = (id: string, data: Partial<MapToken>) =>
-    // Uma peça que cresce na borda volta para dentro do mapa.
-    open && change(cleanBoard({ ...open.board, tokens: open.board.tokens.map((t) => (t.id === id ? { ...t, ...data } : t)) }));
-
   function duplicate(t: MapToken) {
     if (!open || open.board.tokens.length >= MAX_TOKENS) return;
-    const copy = { ...t, id: crypto.randomUUID(), name: uniqueName(open.board, t.name), ...freeSpot(open.board, t, t.size) };
+    const object = t.kind === "object";
+    const sameLayer = { ...open.board, tokens: open.board.tokens.filter((x) => (x.kind === "object") === object) };
+    const copy = { ...t, id: crypto.randomUUID(), name: object ? t.name : uniqueName(open.board, t.name), ...freeSpot(sameLayer, t, t.size, t.h) };
     change({ ...open.board, tokens: [...open.board.tokens, copy] });
     select(copy.id);
   }
@@ -237,17 +257,39 @@ export function TableClient({ table }: { table: MapTable }) {
           <div className="mt-stage">
             <Board
               key={open.id} ref={board} board={open.board} image={open.image} entries={byRef} meters={table.system === "cyberpunk" ? 2 : 1.5}
-              tool={tool} color={color} selected={selected} onSelect={select} onChange={change} onDropEntry={place}
+              tool={tool} color={color} filled={filled} brush={brush} selected={selected} onSelect={select} onChange={change} onDropEntry={place}
             />
 
             {dice && <MapDice />}
-            {open.board.tokens.length === 0 && <p className="mt-tip">Arraste uma peça da gaveta até aqui, ou toque nela para colocar no centro.</p>}
+            {open.board.tokens.length === 0 && tool === "move" && <p className="mt-tip">Arraste uma peça da gaveta até aqui, ou toque nela para colocar no centro.</p>}
+
+            {["floor", "wall", "draw", "square", "circle"].includes(tool) && (
+              <div className="mt-float mt-options" role="group" aria-label="Opções da ferramenta">
+                {tool === "floor" && (
+                  <>
+                    <div className="mt-swatches">
+                      {(Object.keys(TERRAINS) as Terrain[]).map((id) => (
+                        <button
+                          key={id} type="button" aria-pressed={brush.terrain === id} aria-label={TERRAINS[id]} title={TERRAINS[id]}
+                          style={{ backgroundImage: `url(/mapa/${id}.webp)` }} onClick={() => setBrush({ ...brush, terrain: id })}
+                        />
+                      ))}
+                    </div>
+                    <Chip on={brush.walled} onClick={() => setBrush({ ...brush, walled: !brush.walled })}><BrickWall aria-hidden />Com parede em volta</Chip>
+                  </>
+                )}
+                {tool === "wall" && (Object.keys(WALL_STYLES) as WallStyle[]).map((id) => (
+                  <Chip key={id} on={brush.wall === id} onClick={() => setBrush({ ...brush, wall: id })}>{WALL_STYLES[id]}</Chip>
+                ))}
+                {tool !== "floor" && tool !== "wall" && <Colors value={color} onChange={setColor} />}
+                {(tool === "square" || tool === "circle") && <Chip on={filled} onClick={() => setFilled(!filled)}><PaintBucket aria-hidden />Preenchido</Chip>}
+              </div>
+            )}
 
             <div className="mt-float mt-dock" role="toolbar" aria-label="Ferramentas do mapa">
               {TOOLS.map((t) => (
                 <button key={t.id} type="button" className="mt-tool" aria-pressed={tool === t.id} aria-label={t.label} title={t.label} onClick={() => setTool(t.id)}>{t.icon}</button>
               ))}
-              {(tool === "draw" || tool === "room") && <><hr /><Colors value={color} onChange={setColor} /></>}
               <hr />
               <button type="button" className="mt-tool" aria-label="Desfazer" title="Desfazer (Ctrl+Z)" disabled={past.length === 0} onClick={undo}><Undo2 aria-hidden /></button>
               <button type="button" className="mt-tool" aria-pressed={dice} aria-label="Bandeja de dados" title="Bandeja de dados" onClick={() => setDice(!dice)}><Dices aria-hidden /></button>
@@ -270,7 +312,14 @@ export function TableClient({ table }: { table: MapTable }) {
                     onImage={(image) => setImage(open, image)} onDelete={() => removeScene(open)}
                   />
                 )}
-                {view === "piece" && token && (
+                {view === "piece" && token?.kind === "object" && (
+                  <ObjectCard
+                    token={token} onEdit={(data) => edit(token.id, data)} onDuplicate={() => duplicate(token)}
+                    onClose={() => { setSelected(null); setSide("content"); }}
+                    onRemove={() => change({ ...open.board, tokens: open.board.tokens.filter((t) => t.id !== token.id) })}
+                  />
+                )}
+                {view === "piece" && token && token.kind !== "object" && (
                   <TokenCard
                     key={token.id} token={token} entry={byRef.get(token.ref)}
                     onEdit={(data) => edit(token.id, data)} onDuplicate={() => duplicate(token)}

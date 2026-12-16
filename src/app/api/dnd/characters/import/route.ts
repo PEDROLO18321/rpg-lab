@@ -1,6 +1,7 @@
 import { cleanCustomItems } from "@/lib/items/custom";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { dndEdition } from "@/lib/apiAuth";
 import { readImportRequest, handleImportError } from "@/lib/characterImport";
 import { ImportError, LIMITS, intIn, numOr, strOrNull, boolOr, toJsonFieldOrNull } from "@/lib/characterTransfer";
 import { MAX_LEVEL } from "@/lib/dnd/leveling";
@@ -20,7 +21,7 @@ function rows(v: unknown, field: string): Record<string, unknown>[] {
 export async function POST(req: NextRequest) {
   try {
     const { userId, systemId, character: char, sheet: s } = await readImportRequest(req, {
-      slug: "dnd",
+      slug: dndEdition(req),
       format: FORMAT,
       label: "5ª Edição (SRD)",
     });

@@ -7,7 +7,7 @@ type Params = { params: Promise<{ system: string; id: string; characterId: strin
 
 export async function DELETE(_req: NextRequest, { params }: Params) {
   const { system, id, characterId } = await params;
-  const g = await guardSystem(system);
+  const g = await guardSystem(system, id);
   if (!g.ok) return g.response;
 
   const result = await unlinkFromCampaign(id, characterId, g.userId);

@@ -6,7 +6,7 @@ type Params = { params: Promise<{ system: string; id: string; resource: string }
 
 export async function POST(req: NextRequest, { params }: Params) {
   const { system, id, resource } = await params;
-  const g = await guardSystem(system);
+  const g = await guardSystem(system, id);
   if (!g.ok) return g.response;
 
   const body = await req.json().catch(() => ({}));

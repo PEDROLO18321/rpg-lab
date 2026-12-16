@@ -1,13 +1,15 @@
 "use client";
 
 import { useRef } from "react";
-import { Dices, Sparkles, Languages } from "lucide-react";
-import { RACES, ABILITY_LABELS, formatBonuses } from "@/lib/dnd/races";
+import { Dices, Sparkles } from "lucide-react";
+import { useBook } from "@/lib/dnd/bookContext";
+import { ABILITY_LABELS, formatBonuses } from "@/lib/dnd/races";
 import type { Race, Subrace, AbilityKey } from "@/lib/dnd/races";
 import { ALL_SKILLS } from "@/lib/dnd/skillsData";
 import { Badge, Button, Chip, Field, Input, Pick } from "@/components/kit";
 import type { WizardData } from "../CharacterWizard";
-import { Block, Counter, Feats, Hero, Opt, OptionGrid, StepIntro, Tags, Waiting, revealDetail } from "../forge-ui";
+import { Block, Counter, Feats, Hero, Opt, OptionGrid, StepIntro, Waiting, revealDetail } from "../forge-ui";
+import { splitTrait } from "../../_ficha/model";
 import { RACE_GLYPH } from "./glyphs";
 
 const ABILITY_KEYS: AbilityKey[] = ["str", "dex", "con", "int", "wis", "cha"];
@@ -43,12 +45,6 @@ function meters(n: number) {
   return `${n.toLocaleString("pt-BR")} m`;
 }
 
-/** "Transe (meditação 4h)" → nome e detalhe separados. */
-function splitTrait(t: string): { name: string; text?: string } {
-  const m = t.match(/^(.*?)\s*\((.*)\)\s*$/);
-  return m ? { name: m[1], text: m[2] } : { name: t };
-}
-
 interface Props {
   selected:              string | null;
   selectedSubrace:       string | null;
@@ -61,12 +57,13 @@ interface Props {
 export function StepRace({ selected, selectedSubrace, charName, racialAbilityBonuses, selectedRacialSkills, onChange }: Props) {
   const detailRef = useRef<HTMLDivElement>(null);
 
-  const race: Race | undefined = RACES.find((r) => r.id === selected);
+  const { races } = useBook();
+  const race: Race | undefined = races.find((r) => r.id === selected);
   const subrace: Subrace | undefined = race?.subraces.find((s) => s.id === selectedSubrace);
 
   function selectRace(raceId: string) {
     if (raceId === selected) return;
-    const r = RACES.find((x) => x.id === raceId)!;
+    const r = races.find((x) => x.id === raceId)!;
     onChange({
       raceId,
       subraceId: r.subraces.length === 1 ? r.subraces[0].id : "",
@@ -85,15 +82,7 @@ export function StepRace({ selected, selectedSubrace, charName, racialAbilityBon
   const choice = race?.abilityBonusChoices;
   const chosenCount = Object.keys(racialAbilityBonuses).length;
   const need = race?.racialSkills?.count ?? 0;
-  const extraLangs = (race?.languageBonus ?? 0) + (subrace?.languages ?? 0);
 
-  // Bônus total (raça + sub-raça + escolhas) por atributo, para a faixa de resumo.
-  const total: Partial<Record<AbilityKey, number>> = {};
-  if (race) {
-    for (const src of [race.baseBonus, subrace?.bonus ?? {}, racialAbilityBonuses]) {
-      for (const [k, v] of Object.entries(src) as [AbilityKey, number][]) total[k] = (total[k] ?? 0) + v;
-    }
-  }
   const age = race ? RACE_AGE[race.id] : undefined;
 
   return (
@@ -104,7 +93,7 @@ export function StepRace({ selected, selectedSubrace, charName, racialAbilityBon
       />
 
       <OptionGrid label="Raças">
-        {RACES.map((r) => (
+        {races.map((r) => (
           <Opt
             key={r.id}
             icon={RACE_GLYPH[r.id] ?? Sparkles}
@@ -245,36 +234,14 @@ export function StepRace({ selected, selectedSubrace, charName, racialAbilityBon
               </Block>
             )}
 
-            <Block
-              title="Bônus de atributo da raça"
-              note={!subrace && race.subraces.length > 1 ? "A sub-raça soma mais um bônus." : undefined}
-            >
-              <div className="dfg-minis">
-                {ABILITY_KEYS.map((k) => (
-                  <div key={k} className="dfg-mini" data-on={(total[k] ?? 0) > 0 || undefined}>
-                    <span>{ABILITY_LABELS[k]}</span>
-                    <b>{(total[k] ?? 0) > 0 ? `+${total[k]}` : "—"}</b>
-                  </div>
-                ))}
-              </div>
+            <Block title="Traços de nascença">
+              <Feats items={[...race.traits, ...(subrace?.traits ?? [])].map((t) => splitTrait(t))} />
             </Block>
-
-            <div className="dfg-cols">
-              <Block title="Traços de nascença">
-                <Feats items={[...race.traits, ...(subrace?.traits ?? [])].map((t) => splitTrait(t))} />
-              </Block>
-              <Block title="Idiomas" aside={<Languages size={18} aria-hidden />}>
-                <Tags items={race.languages.filter((l) => !l.trim().startsWith("+"))} tone="accent" />
-                {extraLangs > 0 && (
-                  <p className="k-small">+{extraLangs} à escolha na etapa Descrição.</p>
-                )}
-              </Block>
-            </div>
           </div>
         ) : (
           <Waiting icon={<Sparkles />} title="Escolha uma raça">
             Cada raça muda bônus de atributo, deslocamento, idiomas e traços como visão no escuro.
-            Toque em uma das {RACES.length} acima para ver tudo aqui.
+            Toque em uma das {races.length} acima para ver tudo aqui.
           </Waiting>
         )}
       </div>

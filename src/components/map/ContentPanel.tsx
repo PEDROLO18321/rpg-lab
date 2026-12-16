@@ -2,30 +2,39 @@
 
 // Gaveta de peças da mesa. Arrastar solta onde você quiser; tocar põe no centro da tela.
 import { useState, type CSSProperties, type ReactNode } from "react";
-import { Check, MapPin, Package, Skull, User, Users } from "lucide-react";
+import { Check, MapPin, Package, Skull, TreePine, User, Users } from "lucide-react";
 import { Chip, Input } from "@/components/kit";
+import { objectId } from "@/lib/map/objects";
 import { DRAG_TYPE } from "./Board";
 import { KIND_COLOR, type Entry } from "./content";
 import { Face } from "./Face";
+import { ObjectArt } from "./objectArt";
 
-export type ContentTab = "hero" | "npc" | "beast" | "item" | "marker";
+export type ContentTab = "hero" | "npc" | "beast" | "item" | "object" | "marker";
 
 const TABS: { id: ContentTab; label: string; icon: ReactNode; empty: string }[] = [
   { id: "hero", label: "Heróis", icon: <Users aria-hidden />, empty: "Nenhum herói por aqui. Crie um personagem ou peça o link de compartilhamento de uma ficha." },
   { id: "npc", label: "NPCs", icon: <User aria-hidden />, empty: "Sem NPCs ainda. Eles nascem na Mesa desta campanha, na aba de NPCs." },
   { id: "beast", label: "Bestiário", icon: <Skull aria-hidden />, empty: "Abrindo o bestiário…" },
   { id: "item", label: "Itens e pistas", icon: <Package aria-hidden />, empty: "Nada aqui ainda. Itens e pistas são cadastrados na Mesa desta campanha." },
+  { id: "object", label: "Objetos", icon: <TreePine aria-hidden />, empty: "" },
   { id: "marker", label: "Marcadores", icon: <MapPin aria-hidden />, empty: "" },
 ];
 
 /** A aba sai da origem da peça; quem já está na iniciativa fica junto dos NPCs. */
 const TAB_OF: Record<string, ContentTab> = {
-  hero: "hero", npc: "npc", foe: "npc", beast: "beast", item: "item", clue: "item", marker: "marker",
+  hero: "hero", npc: "npc", foe: "npc", beast: "beast", item: "item", clue: "item", marker: "marker", object: "object",
 };
 
 const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 /** Bestiários passam de 300 criaturas: a lista mostra o começo e a busca acha o resto. */
 const PAGE = 60;
+
+function EntryFace({ entry: e }: { entry: Entry }) {
+  const object = objectId(e.ref);
+  if (object) return <span className="mt-thumb"><ObjectArt id={object} w={e.size ?? 1} h={e.h ?? 1} /></span>;
+  return <span className="mt-face" data-kind={e.kind}><Face name={e.name} portrait={e.portrait} icon={e.icon} /></span>;
+}
 
 interface Props {
   entries: Entry[];
@@ -39,7 +48,7 @@ interface Props {
 
 export function ContentPanel({ entries, hasCampaign, tab, onTab, placed, onPlace }: Props) {
   const [search, setSearch] = useState("");
-  const tabs = TABS.filter((t) => hasCampaign || t.id === "hero" || t.id === "marker");
+  const tabs = TABS.filter((t) => hasCampaign || t.id === "hero" || t.id === "object" || t.id === "marker");
   const all = entries.filter((e) => TAB_OF[e.ref.split(":")[0]] === tab);
   const found = all.filter((e) => plain(`${e.name} ${e.detail}`).includes(plain(search.trim())));
   const shown = found.slice(0, PAGE);
@@ -61,7 +70,7 @@ export function ContentPanel({ entries, hasCampaign, tab, onTab, placed, onPlace
       {[...new Set(shown.map((e) => e.group))].map((group) => (
         <section key={group} className="mt-group">
           <h3>{group}</h3>
-          <div className="mt-entries" data-tiles={tab === "marker" || undefined}>
+          <div className="mt-entries" data-tiles={tab === "marker" || tab === "object" || undefined}>
             {shown.filter((e) => e.group === group).map((e) => (
               // `div` e não `button`: o Firefox não arrasta botões.
               <div
@@ -72,7 +81,7 @@ export function ContentPanel({ entries, hasCampaign, tab, onTab, placed, onPlace
                 onKeyDown={(ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); onPlace(e.ref); } }}
                 onDragStart={(ev) => { ev.dataTransfer.setData(DRAG_TYPE, e.ref); ev.dataTransfer.effectAllowed = "copy"; }}
               >
-                <span className="mt-face" data-kind={e.kind}><Face name={e.name} portrait={e.portrait} icon={e.icon} /></span>
+                <EntryFace entry={e} />
                 <span className="mt-entry__text"><b>{e.name}</b>{e.detail && <small>{e.detail}</small>}</span>
                 {e.kind === "hero" && placed.has(e.ref) && <Check aria-label="Já está no mapa" size={16} />}
               </div>

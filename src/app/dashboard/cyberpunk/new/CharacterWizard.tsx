@@ -10,6 +10,7 @@ import { StepSkills, skillsStepValid } from "./steps/StepSkills";
 import { StepLifepath } from "./steps/StepLifepath";
 import { StepEquipment } from "./steps/StepEquipment";
 import { StepReview, reviewProblems } from "./steps/StepReview";
+import { BattleBalloon } from "@/components/backdrop/BattleBalloon";
 import { COMPLETE_STAT_POINTS } from "@/lib/cyberpunk/data";
 
 const STEPS: ForgeStep[] = [
@@ -95,6 +96,7 @@ export function CharacterWizard() {
       {step === 3 && <StepLifepath data={data} onChange={patch} />}
       {step === 4 && <StepEquipment data={data} onChange={patch} />}
       {step === 5 && <StepReview data={data} onEdit={setStep} />}
+      {saving && <BattleBalloon system="cyberpunk" float />}
     </ForgeFrame>
   );
 }

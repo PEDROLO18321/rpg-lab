@@ -16,8 +16,8 @@
 .cf-trail button:not(:disabled):hover { border-color: var(--border-accent); color: var(--text); }
 .cf-trail__n { width: 26px; height: 26px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; font-family: var(--font-title), sans-serif; font-size: 12px; background: rgba(255, 255, 255, 0.06); }
 .cf-trail__n svg { width: 14px; height: 14px; }
-.cf-trail [data-state="current"] { color: var(--text); border-color: var(--accent); background: radial-gradient(circle at 0% 50%, var(--accent-dim), transparent 70%), var(--glass); }
-.cf-trail [data-state="current"] .cf-trail__n { color: var(--on-accent); background: linear-gradient(135deg, var(--accent-light), var(--accent)); }
+.cf-trail [data-state="current"] { color: var(--text); border-color: var(--accent); background: var(--glass); }
+.cf-trail [data-state="current"] .cf-trail__n { color: var(--on-accent); background: var(--accent); }
 .cf-trail [data-state="done"] .cf-trail__n { color: var(--on-accent); background: var(--green); }
 
 .cf-stage { display: flex; flex-direction: column; gap: var(--sp-6); animation: k-rise 0.4s var(--ease-out) both; }
@@ -26,9 +26,9 @@
 
 /* ── Fichas de rolagem das características ──────────────────────────────── */
 .cf-tiles { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 148px), 1fr)); }
-.cf-tile { position: relative; display: flex; flex-direction: column; gap: 4px; padding: var(--sp-4); min-width: 0; border-radius: var(--r-lg); border: 1px dashed var(--border-hover); background: rgba(8, 5, 23, 0.35); }
-.cf-tile[data-filled] { border-style: solid; border-color: var(--border-accent); background: radial-gradient(circle at 100% 0%, var(--accent-dim), transparent 65%), var(--glass); }
-.cf-tile__abbr { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-light); }
+.cf-tile { position: relative; display: flex; flex-direction: column; gap: 4px; padding: var(--sp-4); min-width: 0; border-radius: var(--r-lg); border: 1px dashed var(--border-hover); background: rgba(5, 7, 12, 0.35); }
+.cf-tile[data-filled] { border-style: solid; border-color: var(--border-accent); background: var(--glass); }
+.cf-tile__abbr { font-size: var(--fs-12); font-weight: 600; color: var(--accent-light); }
 .cf-tile__name { font-size: var(--fs-12); color: var(--text-muted); }
 .cf-tile__val { font-family: var(--font-title), sans-serif; font-weight: 700; font-size: 1.9rem; line-height: 1.1; color: var(--text); font-variant-numeric: tabular-nums; }
 .cf-tile__val[data-rolling] { animation: cf-flicker 0.18s steps(2) infinite; color: var(--accent-light); }
@@ -47,9 +47,9 @@
 .cf-occ__pts { font-size: var(--fs-12); color: var(--text-muted); }
 
 /* ── Orçamento de pontos (fixo sob o topo enquanto distribui) ───────────── */
-.cf-budget { position: sticky; top: 64px; z-index: 30; display: grid; gap: var(--sp-3); grid-template-columns: repeat(3, minmax(0, 1fr)); padding: var(--sp-3); border-radius: var(--r-lg); background: var(--glass-strong); border: 1px solid var(--border-accent); backdrop-filter: blur(var(--glass-blur)); }
+.cf-budget { position: sticky; top: 64px; z-index: 30; display: grid; gap: var(--sp-3); grid-template-columns: repeat(3, minmax(0, 1fr)); padding: var(--sp-3); border-radius: var(--r-lg); background: var(--glass-strong); border: 1px solid var(--border-accent); }
 .cf-budget > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.cf-budget__k { font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
+.cf-budget__k { font-size: var(--fs-12); font-weight: 600; color: var(--text-muted); }
 .cf-budget__v { font-family: var(--font-title), sans-serif; font-size: 1.25rem; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
 .cf-budget [data-done] .cf-budget__v { color: var(--green); }
 .cf-budget [data-bad] .cf-budget__v { color: var(--danger); }
@@ -57,7 +57,7 @@
 
 /* ── Linhas de perícia ──────────────────────────────────────────────────── */
 .cf-skills { display: grid; gap: var(--sp-2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
-.cf-skill { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px var(--sp-3); align-items: center; padding: var(--sp-2) var(--sp-3); border-radius: var(--r-md); border: 1px solid var(--border); background: rgba(8, 5, 23, 0.3); }
+.cf-skill { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px var(--sp-3); align-items: center; padding: var(--sp-2) var(--sp-3); border-radius: var(--r-md); border: 1px solid var(--border); background: rgba(5, 7, 12, 0.3); }
 .cf-skill[data-on] { border-color: var(--border-accent); background: var(--accent-dim); }
 .cf-skill__name { font-size: var(--fs-14); font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
 .cf-skill__base { display: block; font-size: var(--fs-12); font-weight: 400; color: var(--text-subtle); }

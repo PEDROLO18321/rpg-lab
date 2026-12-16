@@ -1,8 +1,6 @@
 import { prisma } from "@/lib/prisma";
-import { RACES } from "./races";
-import { CLASSES } from "./classes";
+import { SRD_BOOK, type DndBook } from "./book";
 import {
-  BACKGROUNDS,
   CUSTOM_BACKGROUND_ID,
   buildCustomBackground,
   validateCustomBackground,
@@ -19,12 +17,15 @@ import {
   XP_THRESHOLDS,
   buildLevelUpPlan,
   averageHpGain,
+  casterId,
+  isThirdCaster,
   validateAsi,
   spellChoicesOnLevelUp,
   maxSpellLevelAt,
   resolveSubclass,
-  FEATS,
   checkFeatPrereq,
+  featHpPerLevel,
+  featIncrease,
   PACT_BOONS,
   PACT_BOON_LEVEL,
   INVOCATIONS,
@@ -113,7 +114,7 @@ export type CreateCharacterResult =
 
 // ── Criação ──────────────────────────────────────────────────────────────────
 
-export async function createCharacter(input: CreateCharacterInput): Promise<CreateCharacterResult> {
+export async function createCharacter(input: CreateCharacterInput, book: DndBook = SRD_BOOK): Promise<CreateCharacterResult> {
   const {
     userId, systemId, charName, raceId, subraceId, classId, subclassId, backgroundId,
     abilityBases, selectedSkills, desc, equipmentChoices, selectedCantrips, selectedSpells,
@@ -127,9 +128,9 @@ export async function createCharacter(input: CreateCharacterInput): Promise<Crea
     return { ok: false, error: "Atributos incompletos.", status: 400 };
   }
 
-  const race = RACES.find((r) => r.id === raceId);
+  const race = book.races.find((r) => r.id === raceId);
   const subrace = race?.subraces.find((s) => s.id === subraceId);
-  const cls = CLASSES.find((c) => c.id === classId);
+  const cls = book.classes.find((c) => c.id === classId);
   if (!race || !cls) {
     return { ok: false, error: "Raça ou classe inválida.", status: 400 };
   }
@@ -178,7 +179,7 @@ export async function createCharacter(input: CreateCharacterInput): Promise<Crea
   }
   const bg = isCustomBg && customBackground
     ? buildCustomBackground(customBackground)
-    : BACKGROUNDS.find((b) => b.id === backgroundId);
+    : book.backgrounds.find((b) => b.id === backgroundId);
   if (!bg) return { ok: false, error: "Antecedente inválido.", status: 400 };
 
   const notesData = {
@@ -189,8 +190,9 @@ export async function createCharacter(input: CreateCharacterInput): Promise<Crea
   const notes = JSON.stringify(notesData);
 
   const allSelectedSpellIds = [...(selectedCantrips ?? []), ...(selectedSpells ?? [])];
+  const spellList = [...SPELLS, ...book.extraSpells];
   const resolvedSpells = allSelectedSpellIds
-    .map((id) => SPELLS.find((s) => s.id === id))
+    .map((id) => spellList.find((s) => s.id === id))
     .filter((s): s is Spell => !!s);
 
   const ec: Record<string, string> = equipmentChoices ?? {};
@@ -236,7 +238,7 @@ export async function createCharacter(input: CreateCharacterInput): Promise<Crea
           speed:     subrace?.speed ?? race.speed,
           armorClass:   ac,
           initiative:   dexMod,
-          spellAbility: cls.spellcastingAbility ?? null,
+          spellAbility: cls.spellcastingAbility ?? (isThirdCaster(casterId(classId, subclassObj?.name)) ? "Inteligência" : null),
           gp: startingCurrency.gp ?? 0,
           sp: startingCurrency.sp ?? 0,
           cp: startingCurrency.cp ?? 0,
@@ -317,7 +319,7 @@ export interface LevelUpOnceOptions {
   hpRoll?: number;
   asi?: Partial<Record<AbilityKey, number>>;
   newSpells?: string[];
-  /** Talento no lugar da Melhoria de Valor de Atributo (id em FEATS). */
+  /** Talento no lugar da Melhoria de Valor de Atributo (id em `feats` do livro). */
   feat?: string;
   /** Dádiva do Pacto, obrigatória ao chegar no 3° nível de bruxo. */
   pactBoon?: PactBoonId;
@@ -366,12 +368,12 @@ export type LevelUpOnceResult =
   | LevelUpOnceSuccess
   | { ok: false; error: string; status: number };
 
-export function levelUpCharacterOnce(sheet: SheetSnapshot, opts: LevelUpOnceOptions): LevelUpOnceResult {
-  const cls = CLASSES.find((c) => c.id === sheet.classId);
+export function levelUpCharacterOnce(sheet: SheetSnapshot, opts: LevelUpOnceOptions, book: DndBook = SRD_BOOK): LevelUpOnceResult {
+  const cls = book.classes.find((c) => c.id === sheet.classId);
   if (!cls) return { ok: false, error: "Classe do personagem não reconhecida.", status: 400 };
   if (sheet.level >= MAX_LEVEL) return { ok: false, error: "Nível máximo (20) já alcançado.", status: 400 };
 
-  const plan = buildLevelUpPlan(cls.id, sheet.race ?? "", sheet.classLevel, cls.hitDie, sheet.level, sheet.subclass);
+  const plan = buildLevelUpPlan(cls.id, sheet.race ?? "", sheet.classLevel, cls.hitDie, sheet.level, sheet.subclass, book);
   if (!plan) return { ok: false, error: "Nível máximo já alcançado.", status: 400 };
 
   const currentScores: Record<AbilityKey, number> = {
@@ -389,13 +391,16 @@ export function levelUpCharacterOnce(sheet: SheetSnapshot, opts: LevelUpOnceOpti
     hpDie = averageHpGain(cls.hitDie);
   }
 
-  const asiIncreases: Partial<Record<AbilityKey, number>> = {};
-  const feat = plan.asi && opts.feat ? FEATS.find((x) => x.id === opts.feat) : undefined;
+  let asiIncreases: Partial<Record<AbilityKey, number>> = {};
+  const feat = plan.asi && opts.feat ? book.feats.find((x) => x.id === opts.feat) : undefined;
   if (opts.feat && !plan.asi) return { ok: false, error: "Este nível não dá Melhoria de Valor de Atributo nem talento.", status: 400 };
   if (opts.feat && !feat) return { ok: false, error: "Talento desconhecido.", status: 400 };
   if (feat) {
     const err = checkFeatPrereq(feat, currentScores, sheet.feats ?? []);
     if (err) return { ok: false, error: err, status: 400 };
+    const bonus = featIncrease(feat, currentScores, opts.asi);
+    if (bonus.error) return { ok: false, error: bonus.error, status: 400 };
+    asiIncreases = bonus.increase;
   } else if (plan.asi) {
     const raw = opts.asi ?? {};
     for (const k of ABILITIES) {
@@ -420,22 +425,27 @@ export function levelUpCharacterOnce(sheet: SheetSnapshot, opts: LevelUpOnceOpti
   const conModAfter  = mod(newScores.con);
   const subclass      = resolveSubclass(cls, sheet.subclass);
   const extraHp       = (sheet.race === `anao/${HILL_DWARF_ID}` ? 1 : 0)
-                      + (cls.id === "feiticeiro" && subclass?.id === DRACONIC_ID ? 1 : 0);
+                      + (cls.id === "feiticeiro" && subclass?.id === DRACONIC_ID ? 1 : 0)
+                      + featHpPerLevel(book.feats, sheet.feats)
+                      // Talento novo vale também para os níveis que o personagem já tem.
+                      + (feat?.hpPerLevel ?? 0) * plan.totalLevelAfter;
   const hpGain        = Math.max(1, hpDie + conModAfter) + extraHp;
   const retroactiveHp = (conModAfter - conModBefore) * plan.fromLevel;
   const newHpMax = sheet.hpMax + hpGain + retroactiveHp;
 
-  const choices    = spellChoicesOnLevelUp(cls.id, plan.newLevel);
-  const classKey   = spellClassKey(cls.id);
-  const maxSpellLv = maxSpellLevelAt(cls.id, plan.newLevel);
+  const caster     = casterId(cls.id, sheet.subclass);
+  const choices    = spellChoicesOnLevelUp(caster, plan.newLevel);
+  const classKey   = spellClassKey(caster);
+  const maxSpellLv = maxSpellLevelAt(caster, plan.newLevel);
 
+  const spellList = [...SPELLS, ...book.extraSpells];
   const requestedIds = opts.newSpells ?? [];
   const newSpellRows: Spell[] = [];
   const known = new Set(sheet.knownSpellNames);
   let cantripCount = 0;
   let spellCount   = 0;
   for (const sid of requestedIds) {
-    const sp = SPELLS.find((s) => s.id === sid);
+    const sp = spellList.find((s) => s.id === sid);
     if (!sp) return { ok: false, error: `Magia desconhecida: ${sid}`, status: 400 };
     if (!sp.classes.includes(classKey)) {
       return { ok: false, error: `${sp.name} não pertence à lista da sua classe.`, status: 400 };

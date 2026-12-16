@@ -6,18 +6,20 @@ import { useEffect, useRef, useState } from "react";
 import { Copy, Eye, MoreHorizontal, Trash2 } from "lucide-react";
 import { Badge, Button, Dialog, IconButton, Meter, Monogram, Note } from "@/components/kit";
 import type { PlaySystem } from "@/components/play/theme";
+import { SYSTEM_NAME } from "@/components/ui/systemArt";
 import { systemVars } from "@/components/ui/systemTheme";
 import { LinkPending } from "./LinkPending";
 import type { CharacterSummary } from "./characterSummaries";
 import "./dash.css";
 
 const SHORT: Record<PlaySystem, string> = {
-  dnd: "5ª Edição", tormenta: "Tormenta 20", cthulhu: "Cthulhu", ordem: "Ordem", cyberpunk: "Cyberpunk", starwars: "Star Wars",
+  dnd: "5ª Edição", dnd5: SYSTEM_NAME.dnd5, tormenta: "Tormenta 20", cthulhu: "Cthulhu", ordem: "Ordem", cyberpunk: "Cyberpunk", starwars: "Star Wars",
 };
 
 // Cartão de personagem do Salão, da base e da lista. Substitui os seis cartões
 // por sistema: o que muda entre eles (texto e vitais) já vem pronto no resumo.
-// As rotas seguem o padrão /api/<sistema>/characters/<id>.
+// As rotas seguem o padrão /api/<sistema>/characters/<id>; as duas edições de
+// 5ª edição dividem a mesma.
 
 export function CharacterTile({ c, showSystem }: { c: CharacterSummary; showSystem?: boolean }) {
   const router = useRouter();
@@ -28,7 +30,7 @@ export function CharacterTile({ c, showSystem }: { c: CharacterSummary; showSyst
   const menuRef = useRef<HTMLDivElement>(null);
 
   const href = `/dashboard/${c.system}/${c.id}`;
-  const api = `/api/${c.system}/characters/${c.id}`;
+  const api = `/api/${c.system === "dnd5" ? "dnd" : c.system}/characters/${c.id}`;
 
   useEffect(() => {
     if (!menu) return;

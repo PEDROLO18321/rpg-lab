@@ -7,6 +7,8 @@ import { useParty } from "@/components/party/useParty";
 import { SYSTEM_NAME } from "@/components/ui/systemArt";
 import type { SystemKey } from "@/lib/campaign/registry";
 import { COLORS, type TokenKind } from "@/lib/map/board";
+import type { Monster } from "@/lib/dnd/monsters";
+import { OBJECTS } from "@/lib/map/objects";
 import type { MapTable } from "@/lib/map/service";
 import type { MapIcon } from "./Face";
 
@@ -23,14 +25,15 @@ export interface Entry {
   icon?: MapIcon;
   hp?: number;
   hpMax?: number;
-  /** Lado em quadrados. */
+  /** Lado em quadrados; `h` só quando a altura é outra. */
   size?: number;
+  h?: number;
   /** Ficha completa, quando quem está na mesa pode abri-la. */
   href?: string;
 }
 
 export const KIND_COLOR: Record<TokenKind, string> = {
-  hero: COLORS[0], beast: COLORS[1], npc: COLORS[2], item: COLORS[3], clue: COLORS[4], marker: COLORS[5],
+  hero: COLORS[0], beast: COLORS[1], npc: COLORS[2], item: COLORS[3], clue: COLORS[4], marker: COLORS[5], object: COLORS[5],
 };
 
 const marker = (id: string, name: string, icon: MapIcon, kind: TokenKind = "marker", group = "Cenário"): Entry =>
@@ -46,6 +49,9 @@ const MARKERS: Entry[] = [
   marker("ponto", "Ponto de interesse", "mapPin"), marker("luz", "Luz", "lightbulb"),
 ];
 
+const SCENERY = Object.entries(OBJECTS).map(([id, o]): Entry =>
+  ({ ref: `object:${id}`, kind: "object", group: o.group, name: o.name, detail: "", size: o.w, h: o.h }));
+
 // ── Bestiário ────────────────────────────────────────────────────────────────
 
 const SIDES: Record<string, number> = { Grande: 2, Enorme: 3, Imenso: 4, Colossal: 4 };
@@ -54,9 +60,15 @@ const beast = (id: string, name: string, detail: string, hp: number, size?: stri
   ({ ref: `beast:${id}`.slice(0, 80), kind: "beast", group: "Bestiário", name, detail, hp, hpMax: hp, size: SIDES[size ?? ""] ?? 1 });
 
 // Cada bestiário é grande: só desce quando a aba Criaturas é aberta.
+const dndBeast = (m: Monster) => beast(m.id, m.name, `ND ${m.cr} · ${m.type}`, m.hp, m.size);
+const dndBeasts = async () => (await import("@/lib/dnd/monsters")).MONSTERS.map(dndBeast);
+
 const BESTIARY: Record<SystemKey, () => Promise<Entry[]>> = {
-  dnd: async () => (await import("@/lib/dnd/monsters")).MONSTERS
-    .map((m) => beast(m.id, m.name, `ND ${m.cr} · ${m.type}`, m.hp, m.size)),
+  dnd: dndBeasts,
+  dnd5: async () => [
+    ...await dndBeasts(),
+    ...(await import("@/lib/dnd/complete/monsters")).EXTRA_MONSTERS.map(dndBeast),
+  ],
   tormenta: async () => (await import("@/lib/tormenta/bestiary")).BESTIARY
     .map((m) => beast(m.id, m.nome, `ND ${m.ndTexto} · ${m.tipo}`, m.pv, m.tamanho)),
   cthulhu: async () => (await import("@/lib/cthulhu/bestiary")).BESTIARY
@@ -153,7 +165,7 @@ export function useContent({ id, system, sheets }: MapTable, withBestiary: boole
         ref: `hero:${s.id}`, kind: "hero", group: "Suas fichas", name: s.name, detail: SYSTEM_NAME[s.system],
         portrait: s.portrait, href: `/dashboard/${s.system}/${s.id}`,
       })),
-      ...campaign, ...beasts, ...MARKERS,
+      ...campaign, ...beasts, ...MARKERS, ...SCENERY,
     ];
   }, [party, sheets, campaign, beasts, system]);
 }

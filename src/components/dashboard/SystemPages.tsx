@@ -1,14 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BookOpen, Crown, Map as MapIcon, Plus, Sparkles } from "lucide-react";
+import { BookOpen, Crown, Plus, Sparkles } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { Badge, ButtonLink, Empty, Page, PageHead, Panel } from "@/components/kit";
+import { requireFeature } from "@/lib/access/viewer";
+import { ButtonLink, Empty, Page, PageHead } from "@/components/kit";
 import { SYSTEM_ART, SYSTEM_NAME } from "@/components/ui/systemArt";
 import type { PlaySystem } from "@/components/play/theme";
 import { CharacterTile } from "./CharacterTile";
 import { Roster } from "./Roster";
+import { Section } from "./Section";
 import { loadCharacterSummaries } from "./characterSummaries";
 import { SYSTEM_COPY } from "./systemCopy";
+import { ToolLinks } from "./ToolLinks";
 import "./dash.css";
 
 // As duas telas por sistema que antes eram "Jogador ou Mestre" e uma lista:
@@ -23,8 +26,9 @@ const isFuture = (d: Date) => d.getTime() > Date.now();
 
 export async function SystemBase({ system, userId }: { system: PlaySystem; userId: string }) {
   const copy = SYSTEM_COPY[system];
+  const viewer = await requireFeature(system);
   const [characters, mesas] = await Promise.all([
-    loadCharacterSummaries(userId, { system }),
+    loadCharacterSummaries(userId, [system]),
     prisma.campaign.findMany({
       where: { ownerId: userId, system: { slug: copy.slug } },
       select: { id: true, name: true, nextSessionAt: true },
@@ -39,82 +43,66 @@ export async function SystemBase({ system, userId }: { system: PlaySystem; userI
     <Page>
       <section className="ds-hero">
         <Image src={SYSTEM_ART[system]} alt="" fill priority sizes="(max-width: 1180px) 100vw, 1180px" className="ds-hero__img" />
-        <div className="ds-hero__shade" aria-hidden />
         <div className="ds-hero__body">
-          <PageHead
-            eyebrow={copy.edition}
-            title={SYSTEM_NAME[system]}
-            lead={copy.pitch}
-            actions={
-              <>
-                <ButtonLink href={createHref} size="lg" icon={<Plus />}>{copy.create}</ButtonLink>
-                <ButtonLink href={`/system/${system}`} variant="secondary" size="lg" icon={<BookOpen />}>Guia do sistema</ButtonLink>
-              </>
-            }
-          />
+          <small>{copy.edition}</small>
+          <h1>{SYSTEM_NAME[system]}</h1>
+          <p>{copy.pitch}</p>
+          <div className="k-row">
+            <ButtonLink href={createHref} variant="primary" size="lg" icon={<Plus />}>{copy.create}</ButtonLink>
+            <ButtonLink href={copy.guideHref} variant="secondary" size="lg" icon={<BookOpen />}>Guia do sistema</ButtonLink>
+          </div>
         </div>
       </section>
 
-      <div className="k-split ds-aside-360">
-        <Panel
-          eyebrow="Personagens"
+      <div className="ds-cols">
+        <Section
           title={`Seus ${copy.nounPlural}`}
-          actions={characters.length > featured.length ? (
-            <ButtonLink href={`/dashboard/${system}/jogador`} variant="ghost" size="sm">Ver todos ({characters.length})</ButtonLink>
-          ) : characters.length > 0 ? (
-            <ButtonLink href={`/dashboard/${system}/jogador`} variant="ghost" size="sm">Abrir lista</ButtonLink>
-          ) : undefined}
+          action={characters.length > 0 && (
+            <ButtonLink href={`/dashboard/${system}/jogador`} variant="ghost" size="sm">
+              {characters.length > featured.length ? `Ver todos (${characters.length})` : "Abrir lista"}
+            </ButtonLink>
+          )}
         >
           {characters.length === 0 ? (
             <Empty
               icon={<Sparkles />}
               title={`Seu primeiro ${copy.noun} começa aqui`}
-              action={<ButtonLink href={createHref} size="lg" icon={<Plus />}>{copy.create}</ButtonLink>}
+              action={<ButtonLink href={createHref} variant="primary" size="lg" icon={<Plus />}>{copy.create}</ButtonLink>}
             >
               A Forja guia você passo a passo, gera um {copy.noun} pronto ou importa uma ficha exportada.
             </Empty>
           ) : (
-            <div className="k-grid k-stagger ds-min-250">
-              {featured.map((c, i) => (
-                <div key={c.id} style={{ ["--i" as string]: i }}><CharacterTile c={c} /></div>
-              ))}
-              <Link href={createHref} className="ds-newtile" style={{ ["--i" as string]: featured.length }}>
+            <div className="k-grid ds-min-250">
+              {featured.map((c) => <CharacterTile key={c.id} c={c} />)}
+              <Link href={createHref} className="ds-newtile">
                 <span className="ds-newtile__plus"><Plus aria-hidden /></span>
                 {copy.create}
               </Link>
             </div>
           )}
-        </Panel>
+        </Section>
 
-        <div className="k-stack">
-          <Panel tone="glow" eyebrow={`Como ${copy.master}`} title="Mesas">
-            <div className="k-stack">
-              {mesas.length === 0 ? (
-                <p className="k-text">Você ainda não conduz nenhuma Mesa. Abra uma para guardar NPCs, pistas, combates e a agenda das sessões.</p>
-              ) : (
-                <div className="k-list">
-                  {mesas.map((m) => (
-                    <Link key={m.id} href={copy.mesaHref(m.id)} className="k-list__item ds-mesa">
-                      <span className="ds-mesa__name">{m.name}</span>
-                      {m.nextSessionAt && isFuture(m.nextSessionAt) && (
-                        <Badge tone="gold">{SESSION_FORMAT.format(m.nextSessionAt)}</Badge>
-                      )}
+        <div className="ds-side">
+          <Section title={`Mesas como ${copy.master}`}>
+            {mesas.length === 0 ? (
+              <p className="k-text">Você ainda não conduz nenhuma Mesa. Abra uma para guardar NPCs, pistas, combates e a agenda das sessões.</p>
+            ) : (
+              <ul className="ds-lines">
+                {mesas.map((m) => (
+                  <li key={m.id}>
+                    <Link href={copy.mesaHref(m.id)}>
+                      <span><b>{m.name}</b><small>{m.nextSessionAt && isFuture(m.nextSessionAt) ? SESSION_FORMAT.format(m.nextSessionAt) : "Sem sessão marcada"}</small></span>
                     </Link>
-                  ))}
-                </div>
-              )}
-              <ButtonLink href={`/dashboard/${system}/mestre`} variant={mesas.length ? "secondary" : "primary"} block icon={<Crown />}>
-                {mesas.length ? "Todas as Mesas" : "Abrir uma Mesa"}
-              </ButtonLink>
-            </div>
-          </Panel>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <ButtonLink href={`/dashboard/${system}/mestre`} variant="secondary" block icon={<Crown />}>
+              {mesas.length ? "Todas as Mesas" : "Abrir uma Mesa"}
+            </ButtonLink>
+          </Section>
 
-          <Panel title="Fora da ficha" eyebrow="Ferramentas">
-            <div className="k-stack">
-              <ButtonLink href="/dashboard/mapa" variant="ghost" block icon={<MapIcon />}>Mapa tático</ButtonLink>
-              <ButtonLink href="/dashboard/ia" variant="ghost" block icon={<Sparkles />}>Oráculo</ButtonLink>
-            </div>
-          </Panel>
+          <ToolLinks allowed={viewer.allowed} />
         </div>
       </div>
     </Page>
@@ -123,20 +111,20 @@ export async function SystemBase({ system, userId }: { system: PlaySystem; userI
 
 export async function SystemRoster({ system, userId }: { system: PlaySystem; userId: string }) {
   const copy = SYSTEM_COPY[system];
-  const characters = await loadCharacterSummaries(userId, { system });
+  await requireFeature(system);
+  const characters = await loadCharacterSummaries(userId, [system]);
   const createHref = `/dashboard/${system}/new`;
 
   return (
     <Page>
       <PageHead
-        eyebrow={SYSTEM_NAME[system]}
         title={`Seus ${copy.nounPlural}`}
         lead={characters.length > 0
           ? `Toque numa ficha para jogar. Duplique para testar uma variação ou exclua o que não usa mais.`
           : `Aqui ficam todos os seus ${copy.nounPlural} de ${SYSTEM_NAME[system]}.`}
-        actions={characters.length > 0 ? <ButtonLink href={createHref} icon={<Plus />}>{copy.create}</ButtonLink> : undefined}
+        actions={characters.length > 0 ? <ButtonLink href={createHref} variant="primary" size="lg" icon={<Plus />}>{copy.create}</ButtonLink> : undefined}
       />
-      <Roster items={characters} createHref={createHref} createLabel={copy.create} noun={copy.noun} nounPlural={copy.nounPlural} />
+      <Roster items={characters} create={{ href: createHref, label: copy.create }} noun={copy.noun} nounPlural={copy.nounPlural} />
     </Page>
   );
 }

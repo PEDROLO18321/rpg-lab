@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { ArrowRight, Hammer, Wand2, FileUp } from "lucide-react";
 import { Badge, Page, PageHead } from "@/components/kit";
 import { ImportJsonForm } from "@/components/dashboard/ImportJsonForm";
+import { useDndEdition } from "@/lib/dnd/edition";
 import { CharacterWizard } from "./CharacterWizard";
 import { AutoGenerateForm } from "./AutoGenerateForm";
 import "./forge.css";
@@ -39,16 +40,17 @@ const WAYS: { id: Exclude<Mode, "choice">; icon: ReactNode; tag: string; title: 
 
 export function NewCharacterEntry() {
   const [mode, setMode] = useState<Mode>("choice");
+  const edition = useDndEdition();
 
   if (mode === "manual") return <CharacterWizard />;
   if (mode === "auto") return <AutoGenerateForm onBack={() => setMode("choice")} />;
   if (mode === "import")
     return (
       <ImportJsonForm
-        systemLabel="5ª Edição (SRD)"
+        systemLabel={edition.name}
         expectedFormat="rpglab.dnd.v1"
-        importUrl="/api/dnd/characters/import"
-        redirectBase="/dashboard/dnd"
+        importUrl={`/api/dnd/characters/import?system=${edition.id}`}
+        redirectBase={edition.base}
         system="dnd"
         onBack={() => setMode("choice")}
       />
@@ -57,7 +59,7 @@ export function NewCharacterEntry() {
   return (
     <Page>
       <PageHead
-        eyebrow="Forja · 5ª Edição (SRD)"
+        eyebrow={`Forja · ${edition.name}`}
         title={<>Quem vai entrar na <span className="k-hl">aventura</span>?</>}
         lead="Escolha como o personagem nasce. Em qualquer caminho, a ficha final segue as regras do sistema."
       />

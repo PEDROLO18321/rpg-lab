@@ -22,7 +22,7 @@ export function BrandLink({ size = 34 }: { size?: number }) {
   return (
     <Link href="/" className="brandlink" aria-label="RPG Lab, ir para o início">
       <BrandMark size={size} />
-      <span className="brandlink__word">RPG<b className="k-hl">Lab</b></span>
+      <span className="brandlink__word">RPG<b>Lab</b></span>
     </Link>
   );
 }

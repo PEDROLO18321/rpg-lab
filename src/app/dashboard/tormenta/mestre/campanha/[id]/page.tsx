@@ -12,7 +12,7 @@ import { DiceDrawer } from "@/components/mesa/DiceDrawer";
 import { MesaWorkspace, type MesaGroup } from "@/components/mesa/MesaWorkspace";
 import { MasterDiceRoller } from "../../MasterDiceRoller";
 import { ToolHead } from "../../mesa-ui";
-import Carregando from "@/components/ui/Carregando";
+import { MesaLoading } from "@/components/mesa/MesaFrame";
 
 const NpcCreator = dynamic(() => import("./NpcCreator").then((m) => m.NpcCreator));
 const InitiativeTracker = dynamic(() => import("./InitiativeTracker").then((m) => m.InitiativeTracker));
@@ -42,7 +42,7 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
   if (status === "unauthenticated") return null;
 
   if (status === "loading" || cStatus === "loading") {
-    return <Page><Carregando texto="Abrindo a mesa…" /></Page>;
+    return <MesaLoading />;
   }
 
   if (cStatus === "notfound" || !api) {

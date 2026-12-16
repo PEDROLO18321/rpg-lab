@@ -62,15 +62,21 @@ export function Workspace<T extends string>({ items, value, onChange, label, chi
 export function Dialog({ open, onClose, title, children, footer, size }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; footer?: ReactNode; size?: "lg" }) {
   const id = useId();
   const box = useRef<HTMLDivElement>(null);
+  // Só ao abrir: quem usa costuma passar um `onClose` novo a cada tecla, e refazer isto
+  // tiraria o foco do campo no meio da digitação.
   useEffect(() => {
     if (!open) return;
     const prev = document.activeElement as HTMLElement | null;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
-    document.addEventListener("keydown", onKey);
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    box.current?.focus();
-    return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = overflow; prev?.focus?.(); };
+    if (!box.current?.contains(prev)) box.current?.focus();
+    return () => { document.body.style.overflow = overflow; prev?.focus?.(); };
+  }, [open]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
   }, [open, onClose]);
   if (!open || typeof document === "undefined") return null;
   return createPortal(

@@ -1,5 +1,5 @@
 import type { StaticImageData } from "next/image";
-import type { PlaySystem } from "@/components/play/theme";
+import { ALL_SYSTEMS, type PlaySystem } from "@/components/play/theme";
 
 import dndImg       from "@/assets/systems/D&D.webp";
 import tormentaImg  from "@/assets/systems/Tormenta.webp";
@@ -12,6 +12,7 @@ import cyberpunkImg from "@/assets/systems/Cyberpunk.webp";
 // rodapé liam cada um a sua cópia.
 export const SYSTEM_ART: Record<PlaySystem, StaticImageData> = {
   dnd: dndImg,
+  dnd5: dndImg,
   tormenta: tormentaImg,
   cthulhu: cthulhuImg,
   ordem: ordemImg,
@@ -21,6 +22,7 @@ export const SYSTEM_ART: Record<PlaySystem, StaticImageData> = {
 
 export const SYSTEM_NAME: Record<PlaySystem, string> = {
   dnd: "5ª Edição (SRD)",
+  dnd5: "D&D 5",
   cthulhu: "Call of Cthulhu",
   ordem: "Ordem Paranormal",
   tormenta: "Tormenta 20",
@@ -28,5 +30,5 @@ export const SYSTEM_NAME: Record<PlaySystem, string> = {
   starwars: "Star Wars: Além da Fronteira",
 };
 
-/** Ordem de exibição nas telas públicas. */
-export const SYSTEM_ORDER: PlaySystem[] = ["dnd", "cthulhu", "ordem", "tormenta", "cyberpunk", "starwars"];
+/** Sistemas das telas públicas: todos, menos o que depende de liberação. */
+export const SYSTEM_ORDER = ALL_SYSTEMS.filter((s) => s !== "dnd5");

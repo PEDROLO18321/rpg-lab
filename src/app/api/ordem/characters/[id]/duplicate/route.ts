@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { canUseSystemOf } from "@/lib/access/viewer";
 import { jsonIn } from "@/lib/characterTransfer";
 
 export async function POST(
@@ -16,7 +17,7 @@ export async function POST(
     include: { ordemSheet: true },
   });
   if (!original) return NextResponse.json({ error: "Não encontramos esse agente. Ele pode ter sido excluído." }, { status: 404 });
-  if (original.userId !== session.user.id)
+  if (original.userId !== session.user.id || !(await canUseSystemOf(id, session.user.id)))
     return NextResponse.json({ error: "Esse agente pertence a outra pessoa." }, { status: 403 });
 
   const s = original.ordemSheet;

@@ -56,6 +56,15 @@ export interface Race {
   fixedSkills?: string[];
 }
 
+/** Sub-raças fora do SRD, para mostrar o nome em fichas que guardam só o id. */
+export const OTHER_SUBRACE_NAMES: Record<string, string> = {
+  "anao-montanha": "Anão da Montanha",
+  "elfo-floresta": "Elfo da Floresta",
+  drow: "Elfo Negro (Drow)",
+  "halfling-robusto": "Halfling Robusto",
+  "gnomo-floresta": "Gnomo da Floresta",
+};
+
 export const RACES: Race[] = [
   {
     id: "anao",

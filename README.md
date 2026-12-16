@@ -122,8 +122,14 @@ cp .env.example .env
 
 ```bash
 npx prisma migrate dev   # cria as tabelas
-npm run seed              # cadastra os seis sistemas no banco
+npm run seed              # cadastra os sistemas e a conta principal no banco
 ```
+
+O seed cria a conta principal **Publicus**, com a senha de `PUBLICUS_PASSWORD` no
+`.env`. Ela entra digitando `Publicus` no lugar do e-mail, tem acesso a tudo e é a
+única que abre **Permissões**, onde se liga ou desliga cada sistema e ferramenta por
+usuário. O padrão (tudo liberado, menos a opção D&D 5) está em
+`src/lib/access/features.ts`.
 
 ### 5. Rodar o servidor de desenvolvimento
 
@@ -141,7 +147,7 @@ Abra [http://localhost:3000](http://localhost:3000).
 | `npm run build` | Gera o cliente Prisma e cria o build de produção |
 | `npm run start` | Roda o build de produção |
 | `npm run lint` | ESLint |
-| `npm run seed` | Cadastra os seis sistemas no banco (o catálogo de regras vive em `src/lib/`, não no banco). Só faz *upsert*: rodar de novo é seguro |
+| `npm run seed` | Cadastra os sistemas e a conta Publicus no banco (o catálogo de regras vive em `src/lib/`, não no banco). Só faz *upsert*: rodar de novo é seguro |
 | `npm run migrate:deploy` | Aplica as migrations pendentes — passo separado do build (ver `docs/ARQUITETURA.md` §12) |
 | `npx prisma generate` | Regera o cliente do Prisma — necessário sempre que `prisma/schema.prisma` mudar |
 | `npm test` | 406 testes de regra (Vitest), sem banco nem servidor |

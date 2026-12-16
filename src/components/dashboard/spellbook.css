@@ -4,7 +4,7 @@
 .spb-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); flex-wrap: wrap; }
 .spb-count { display: inline-flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-13); font-weight: 700; color: var(--text-muted); }
 .spb-groups { display: flex; flex-direction: column; gap: var(--sp-2); }
-.spb-group { border: 1px solid var(--border); border-radius: var(--r-md); background: rgba(8, 5, 23, 0.35); overflow: hidden; transition: border-color var(--dur-base); }
+.spb-group { border: 1px solid var(--border); border-radius: var(--r-md); background: rgba(5, 7, 12, 0.35); overflow: hidden; transition: border-color var(--dur-base); }
 .spb-group[data-open] { border-color: var(--border-accent); }
 .spb-group__btn { width: 100%; min-height: 44px; display: flex; align-items: center; gap: var(--sp-2); padding: 0 var(--sp-3); cursor: pointer; background: none; border: 0; font: inherit; color: var(--text); text-align: left; }
 .spb-group__btn:hover { background: rgba(255, 255, 255, 0.03); }
@@ -18,9 +18,9 @@
 .spb-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 .spb-spell__name { flex: 1; min-width: 0; font-size: var(--fs-14); font-weight: 600; overflow-wrap: anywhere; }
 .spb-spell__school { font-size: var(--fs-12); color: var(--text-subtle); }
-.spb-card { margin: 4px 0 var(--sp-2) var(--sp-3); padding: var(--sp-3) var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-3); border-radius: var(--r-sm); background: rgba(8, 5, 23, 0.5); border: 1px solid var(--border); border-left: 3px solid var(--accent); animation: spb-in 0.25s var(--ease-out); }
+.spb-card { margin: 4px 0 var(--sp-2) var(--sp-3); padding: var(--sp-3) var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-3); border-radius: var(--r-sm); background: rgba(5, 7, 12, 0.5); border: 1px solid var(--border); border-left: 3px solid var(--accent); animation: spb-in 0.25s var(--ease-out); }
 .spb-facts { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: var(--sp-3); }
-.spb-facts dt { font-size: var(--fs-12); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-subtle); }
+.spb-facts dt { font-size: var(--fs-12); font-weight: 600; color: var(--text-subtle); }
 .spb-facts dd { margin: 2px 0 0; font-size: var(--fs-13); color: var(--text); }
 .spb-flags { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
 .spb-desc { font-size: var(--fs-13); line-height: 1.6; color: var(--text-muted); white-space: pre-line; }
@@ -34,8 +34,8 @@
 .spb-search .k-input { padding-left: 40px; }
 .spb-check { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-13); color: var(--text-muted); cursor: pointer; min-height: 32px; }
 .spb-pick { list-style: none; margin: 0; padding: 0; max-height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
-.spb-pick__item { width: 100%; min-height: 44px; display: flex; align-items: center; gap: var(--sp-3); padding: 0 var(--sp-3); cursor: pointer; font: inherit; text-align: left; color: var(--text); background: rgba(8, 5, 23, 0.4); border: 1px solid var(--border); border-radius: var(--r-md); transition: border-color var(--dur-fast), transform var(--dur-fast); }
-.spb-pick__item:hover:not(:disabled) { border-color: var(--border-accent); transform: translateX(2px); }
+.spb-pick__item { width: 100%; min-height: 44px; display: flex; align-items: center; gap: var(--sp-3); padding: 0 var(--sp-3); cursor: pointer; font: inherit; text-align: left; color: var(--text); background: rgba(5, 7, 12, 0.4); border: 1px solid var(--border); border-radius: var(--r-md); transition: border-color var(--dur-fast), transform var(--dur-fast); }
+.spb-pick__item:hover:not(:disabled) { border-color: var(--border-accent); }
 .spb-pick__item:disabled { opacity: 0.55; cursor: wait; }
 .spb-pick__lvl { min-width: 28px; text-align: center; font-family: var(--font-title), sans-serif; font-weight: 700; font-size: var(--fs-12); color: var(--accent-light); }
 .spb-pick__name { flex: 1; font-size: var(--fs-14); font-weight: 600; }

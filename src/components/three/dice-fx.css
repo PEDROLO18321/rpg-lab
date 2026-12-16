@@ -29,8 +29,7 @@
   display: flex; align-items: center; gap: var(--sp-3); max-width: calc(100vw - 32px);
   padding: 10px 22px 10px 12px; pointer-events: none;
   background: var(--glass-strong); border: 1px solid var(--border-accent); border-radius: var(--radius-full);
-  backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3);
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55), 0 0 28px -6px var(--accent-glow);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
   animation: dfx-in 0.3s var(--ease-out) both;
 }
 .dfx-toast[data-phase="exit"] { animation: dfx-out 0.35s ease-out both; }
@@ -38,10 +37,10 @@
 .dfx-toast[data-kind="fumble"] { border-color: var(--danger); box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55), 0 0 34px var(--danger-ring); }
 .dfx-toast__icon { display: grid; place-items: center; width: 40px; height: 40px; color: var(--accent-light); }
 .dfx-toast__text { display: flex; flex-direction: column; min-width: 0; }
-.dfx-toast__label { font-size: var(--fs-12); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dfx-toast__label { font-size: var(--fs-12); font-weight: 600; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dfx-toast__wait { font-size: var(--fs-14); font-weight: 700; color: var(--text-subtle); }
 .dfx-toast__total { font-size: var(--fs-22); text-shadow: none; color: var(--text); }
-.dfx-toast__total small { margin-left: 8px; font-family: var(--font-body), sans-serif; font-size: var(--fs-12); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; vertical-align: middle; }
+.dfx-toast__total small { margin-left: 8px; font-family: var(--font-body), sans-serif; font-size: var(--fs-12); font-weight: 600; vertical-align: middle; }
 @keyframes dfx-in { from { opacity: 0; transform: translate(-50%, 16px) scale(0.96); } to { opacity: 1; transform: translate(-50%, 0); } }
 @keyframes dfx-out { to { opacity: 0; transform: translate(-50%, 10px); } }
 

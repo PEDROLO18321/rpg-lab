@@ -7,7 +7,7 @@
 .tfi-saving { font-size: var(--fs-12); color: var(--text-subtle); }
 
 .tfi-vitals { display: grid; gap: var(--sp-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
-.tfi-vital { display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-4); border-radius: var(--r-lg); background: rgba(8, 5, 23, 0.4); border: 1px solid var(--border); min-width: 0; }
+.tfi-vital { display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-4); border-radius: var(--r-lg); background: rgba(5, 7, 12, 0.4); border: 1px solid var(--border); min-width: 0; }
 .tfi-vital__btns { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
 .tfi-vital__btns .k-btn { flex: 1 1 56px; }
 .tfi-vital__temp { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-12); color: var(--text-subtle); }
@@ -17,16 +17,16 @@
 .tfi-orbs { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 104px), 1fr)); }
 
 .tfi-skills { display: grid; gap: var(--sp-2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
-.tfi-skill { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); min-height: 40px; padding: 6px 12px; border-radius: var(--r-md); border: 1px solid var(--border); background: rgba(8, 5, 23, 0.35); color: var(--text-muted); font: inherit; font-size: var(--fs-13); text-align: left; min-width: 0; }
+.tfi-skill { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); min-height: 40px; padding: 6px 12px; border-radius: var(--r-md); border: 1px solid var(--border); background: rgba(5, 7, 12, 0.35); color: var(--text-muted); font: inherit; font-size: var(--fs-13); text-align: left; min-width: 0; }
 .tfi-skill > span:first-child { overflow-wrap: anywhere; }
 .tfi-skill[data-on] { color: var(--accent-light); border-color: var(--border-accent); background: var(--accent-dim); font-weight: 700; }
 .tfi-skill b { font-family: var(--font-title), sans-serif; color: var(--text); flex-shrink: 0; }
 button.tfi-skill { cursor: pointer; transition: transform var(--dur-fast), border-color var(--dur-fast); }
-button.tfi-skill:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--border-accent); }
+button.tfi-skill:hover:not(:disabled) { border-color: var(--border-accent); }
 button.tfi-skill:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .tfi-cards { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); align-items: start; }
-.tfi-card { display: flex; flex-direction: column; gap: 4px; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md); background: rgba(8, 5, 23, 0.4); border: 1px solid var(--border); min-width: 0; }
+.tfi-card { display: flex; flex-direction: column; gap: 4px; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md); background: rgba(5, 7, 12, 0.4); border: 1px solid var(--border); min-width: 0; }
 .tfi-card__name { font-weight: 700; font-size: var(--fs-14); color: var(--text); }
 .tfi-card__meta { font-size: var(--fs-12); color: var(--text-subtle); }
 .tfi-card__text { font-size: var(--fs-13); line-height: 1.5; color: var(--text-muted); }
@@ -56,7 +56,7 @@ button.tfi-skill:disabled { opacity: 0.45; cursor: not-allowed; }
 .tfi-aside { display: flex; flex-direction: column; gap: var(--sp-4); min-width: 0; }
 
 .tfi-edit-id { display: flex; gap: var(--sp-6); flex-wrap: wrap; align-items: flex-start; }
-.tfi-portrait { width: 120px; height: 120px; border-radius: var(--r-lg); border: 1px solid var(--border-accent); background: rgba(8, 5, 23, 0.5); overflow: hidden; display: grid; place-items: center; font-size: var(--fs-12); color: var(--text-subtle); text-align: center; }
+.tfi-portrait { width: 120px; height: 120px; border-radius: var(--r-lg); border: 1px solid var(--border-accent); background: rgba(5, 7, 12, 0.5); overflow: hidden; display: grid; place-items: center; font-size: var(--fs-12); color: var(--text-subtle); text-align: center; }
 .tfi-portrait img { width: 100%; height: 100%; object-fit: cover; }
 .tfi-hidden { display: none; }
 .tfi-danger { display: flex; justify-content: flex-end; }

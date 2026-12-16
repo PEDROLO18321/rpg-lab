@@ -1,41 +1,55 @@
-import { auth } from "@/lib/auth";
+import { ShieldCheck } from "lucide-react";
+import { getViewer } from "@/lib/access/viewer";
 import { ButtonLink } from "@/components/kit";
+import { HomeSky, SkyBackdrop } from "@/components/backdrop/SkyBackdrop";
 import { Landing } from "@/components/home/Landing";
+import { MemberHome } from "@/components/home/MemberHome";
 import { SignOutButton } from "@/components/home/SignOutButton";
 import { PublicBar } from "@/components/ui/PublicBar";
 import { SiteFooter } from "@/components/ui/SiteFooter";
 
-const LINKS = [
-  { href: "#o-que-e", label: "O que é" },
+const VISITOR_LINKS = [
   { href: "#sistemas", label: "Sistemas" },
-  { href: "#como", label: "Como funciona" },
+  { href: "#recursos", label: "Recursos" },
   { href: "#demo", label: "Demonstração" },
   { href: "#planos", label: "Planos" },
 ];
 
+const MEMBER_LINKS = [
+  { href: "#sistemas", label: "Sistemas" },
+  { href: "#seus", label: "Personagens e mesas" },
+  { href: "#ferramentas", label: "Ferramentas" },
+  { href: "/planos", label: "Planos" },
+];
+
+// Uma rota, duas páginas: sem login, a apresentação; com login, o início da conta.
 export default async function HomePage() {
-  const session = await auth();
-  const isAuthed = !!session?.user;
-  const name = session?.user?.name?.trim();
-  const firstName = name ? name.split(/\s+/)[0] : null;
+  const viewer = await getViewer();
+
+  if (viewer) {
+    return (
+      <>
+        <HomeSky />
+        <PublicBar links={MEMBER_LINKS}>
+          {viewer.isMaster && <ButtonLink href="/dashboard/permissoes" variant="ghost" size="sm" icon={<ShieldCheck />}>Permissões</ButtonLink>}
+          <SignOutButton />
+          <ButtonLink href="/dashboard" variant="secondary" size="sm">Salão</ButtonLink>
+        </PublicBar>
+        <MemberHome userId={viewer.id} firstName={(viewer.name?.trim() || viewer.email).split(/[\s@]/)[0]} allowed={viewer.allowed} />
+        <SiteFooter isAuthed />
+      </>
+    );
+  }
 
   return (
     <>
-      <PublicBar links={LINKS}>
-        {isAuthed ? (
-          <>
-            <SignOutButton />
-            <ButtonLink href="/dashboard" variant="primary" size="sm">Abrir o Salão</ButtonLink>
-          </>
-        ) : (
-          <>
-            <ButtonLink href="/login" variant="ghost" size="sm">Entrar</ButtonLink>
-            <ButtonLink href="/register" variant="brand" size="sm">Criar conta</ButtonLink>
-          </>
-        )}
+      <SkyBackdrop system="all" />
+      <PublicBar links={VISITOR_LINKS}>
+        <ButtonLink href="/login" variant="ghost" size="sm">Entrar</ButtonLink>
+        <ButtonLink href="/register" variant="primary" size="sm">Criar conta</ButtonLink>
       </PublicBar>
-      <Landing isAuthed={isAuthed} firstName={firstName} />
-      <SiteFooter isAuthed={isAuthed} />
+      <Landing />
+      <SiteFooter isAuthed={false} />
     </>
   );
 }

@@ -22,6 +22,7 @@ interface Target {
 /** Onde fica o painel do mestre de cada sistema. */
 const MASTER_HOME: Record<string, string> = {
   dnd: "/dashboard/dnd/mestre",
+  dnd5: "/dashboard/dnd5/mestre",
   tormenta: "/dashboard/tormenta/mestre",
   cthulhu: "/dashboard/cthulhu/mestre",
   ordem: "/dashboard/ordem/mestre",

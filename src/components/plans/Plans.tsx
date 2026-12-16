@@ -60,7 +60,7 @@ export function Plans({ isAuthed }: { isAuthed: boolean }) {
         {PLANS.map((p) => {
           const featured = p.name === "Prata";
           return (
-            <Panel key={p.name} as="article" tone={featured ? "ring" : "plain"} className={`pl-card${featured ? " pl-card--featured" : ""}`}>
+            <Panel key={p.name} as="article" className={`pl-card${featured ? " pl-card--featured" : ""}`}>
               <div className="pl-card__head">
                 <PlanDie faces={p.die} />
                 <div>
@@ -77,14 +77,14 @@ export function Plans({ isAuthed }: { isAuthed: boolean }) {
                 <Quota n={p.campaigns} one="campanha" many="campanhas" />
               </p>
               {p.price === "0"
-                ? <ButtonLink href={isAuthed ? "/dashboard" : "/register"} variant={featured ? "brand" : "primary"} size="lg" block>{isAuthed ? "Abrir o Salão" : "Começar de graça"}</ButtonLink>
+                ? <ButtonLink href={isAuthed ? "/dashboard" : "/register"} variant="primary" size="lg" block>{isAuthed ? "Abrir o Salão" : "Começar de graça"}</ButtonLink>
                 : <Button variant="secondary" size="lg" block disabled>Em breve</Button>}
             </Panel>
           );
         })}
       </div>
 
-      <Panel title="Em todos os planos" eyebrow="Sem recurso trancado" pad="normal">
+      <Panel title="Em todos os planos" pad="normal">
         <ul className="pl-incl">
           {INCLUDED.map((t) => <li key={t}><Check aria-hidden />{t}</li>)}
         </ul>

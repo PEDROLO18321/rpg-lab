@@ -2,86 +2,101 @@
 
 import type { ReactNode } from "react";
 import { ArrowLeft, ArrowRight, Check, Hammer, type LucideIcon } from "lucide-react";
-import { Badge, Button, Note, Page, PageHead, Panel, Pick } from "@/components/kit";
+import { Badge, Button, Note, Page, Panel, Pick, Segmented } from "@/components/kit";
 import "./forge.css";
 
-// Peças da Forja de personagem. A moldura (trilha de etapas + barra de ações) e
+// Peças da Forja de personagem. A moldura (escolhas à esquerda, ficha à direita) e
 // os blocos que as oito etapas repetem moram aqui; cada etapa só decide o que
 // mostrar dentro deles.
 
 export interface ForgeStep { id: string; label: string }
+export type ForgeView = "escolhas" | "ficha";
 
 export function ForgeFrame({
-  steps, step, onStep, canAdvance, pending, onBack, onNext,
-  title, finishLabel, saving, saveError, onFinish, children,
+  steps, step, reach, onStep, canAdvance, pending, onBack, onNext,
+  finishLabel, saving, saveError, onFinish, view, onView, sheet, children,
 }: {
   steps: readonly ForgeStep[];
   step: number;
+  /** Última etapa que já pode ser aberta. */
+  reach: number;
   onStep: (i: number) => void;
   canAdvance: boolean;
   /** O que falta nesta etapa; aparece na barra de ações. */
   pending: string | null;
   onBack: () => void;
   onNext: () => void;
-  title: string;
   finishLabel: string;
   saving: boolean;
   saveError: string | null;
   onFinish: () => void;
+  /** Em telas estreitas só cabe um lado por vez. */
+  view: ForgeView;
+  onView: (v: ForgeView) => void;
+  sheet: ReactNode;
   children: ReactNode;
 }) {
   const last = step === steps.length - 1;
   return (
-    <Page width="wide">
-      <PageHead
-        eyebrow={`Forja · etapa ${step + 1} de ${steps.length}`}
-        title={title}
-        lead="Monte o personagem etapa por etapa. Nada é gravado até você confirmar na revisão."
-      />
+    <Page width="wide" className="dfg-page">
+      <div className="dfg-switch">
+        <Segmented<ForgeView>
+          label="O que ver"
+          value={view}
+          onChange={onView}
+          options={[{ id: "escolhas", label: "Escolhas" }, { id: "ficha", label: "Ficha" }]}
+        />
+      </div>
+      <div className="dfg-work" data-view={view}>
+        <div className="dfg-choices">
+          <nav aria-label="Etapas da Forja">
+            <ol className="dfg-rail">
+              {steps.map((s, i) => {
+                const state = i === step ? "now" : i <= reach ? "done" : "todo";
+                return (
+                  <li key={s.id} className="dfg-rail__li">
+                    <button
+                      type="button"
+                      className="dfg-rail__btn"
+                      data-state={state}
+                      disabled={i > reach}
+                      aria-label={`${i + 1}. ${s.label}`}
+                      aria-current={i === step ? "step" : undefined}
+                      onClick={() => onStep(i)}
+                    >
+                      <span className="dfg-rail__n">{state === "done" ? <Check aria-hidden /> : i + 1}</span>
+                      <span className="dfg-rail__label">{s.label}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          </nav>
 
-      <nav aria-label="Etapas da Forja">
-        <ol className="dfg-rail">
-          {steps.map((s, i) => {
-            const state = i < step ? "done" : i === step ? "now" : "todo";
-            return (
-              <li key={s.id} className="dfg-rail__li">
-                <button
-                  type="button"
-                  className="dfg-rail__btn"
-                  data-state={state}
-                  disabled={i > step}
-                  aria-current={i === step ? "step" : undefined}
-                  onClick={() => onStep(i)}
-                >
-                  <span className="dfg-rail__n">{state === "done" ? <Check aria-hidden /> : i + 1}</span>
-                  <span className="dfg-rail__label">{s.label}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
+          <div key={step} className="dfg-stage">{children}</div>
 
-      <div key={step} className="dfg-stage">{children}</div>
+          {saveError && <Note tone="bad">{saveError}</Note>}
 
-      {saveError && <Note tone="bad">{saveError}</Note>}
+          <div className="k-dock dfg-dock">
+            <Button variant="ghost" icon={<ArrowLeft />} onClick={onBack} disabled={step === 0 || saving}>
+              Etapa anterior
+            </Button>
+            <span className="dfg-dock__hint" aria-live="polite">
+              {pending ? <>Falta: <strong>{pending}</strong></> : last ? "Tudo pronto para criar." : "Etapa completa."}
+            </span>
+            {last ? (
+              <Button variant="brand" icon={<Hammer />} onClick={onFinish} disabled={!canAdvance || saving}>
+                {saving ? "Forjando…" : finishLabel}
+              </Button>
+            ) : (
+              <Button variant="primary" iconEnd={<ArrowRight />} onClick={onNext} disabled={!canAdvance}>
+                Próxima etapa
+              </Button>
+            )}
+          </div>
+        </div>
 
-      <div className="k-dock dfg-dock">
-        <Button variant="ghost" icon={<ArrowLeft />} onClick={onBack} disabled={step === 0 || saving}>
-          Etapa anterior
-        </Button>
-        <span className="dfg-dock__hint" aria-live="polite">
-          {pending ? <>Falta: <strong>{pending}</strong></> : last ? "Tudo pronto para criar." : "Etapa completa."}
-        </span>
-        {last ? (
-          <Button variant="brand" icon={<Hammer />} onClick={onFinish} disabled={!canAdvance || saving}>
-            {saving ? "Forjando…" : finishLabel}
-          </Button>
-        ) : (
-          <Button variant="primary" iconEnd={<ArrowRight />} onClick={onNext} disabled={!canAdvance}>
-            Próxima etapa
-          </Button>
-        )}
+        <aside className="dfg-sheet" aria-label="Ficha ao vivo">{sheet}</aside>
       </div>
     </Page>
   );
@@ -91,8 +106,8 @@ export function ForgeFrame({
 export function StepIntro({ title, lead }: { title: ReactNode; lead: ReactNode }) {
   return (
     <div className="dfg-intro">
-      <h2 className="k-h1">{title}</h2>
-      <p className="k-lead">{lead}</p>
+      <h1 className="k-h1">{title}</h1>
+      <p className="k-text">{lead}</p>
     </div>
   );
 }
@@ -139,7 +154,7 @@ export function Hero({ icon: Icon, emblem, kicker, name, desc, facts }: {
         <span className="dfg-hero__icon" aria-hidden={emblem ? undefined : true}>{emblem ?? <Icon />}</span>
         <div className="k-stack" style={{ "--k-gap": "6px" } as React.CSSProperties}>
           <span className="k-eyebrow">{kicker}</span>
-          <h3 className="k-h1">{name}</h3>
+          <h2 className="k-h1 dfg-hero__name">{name}</h2>
           {desc && <p className="k-text">{desc}</p>}
         </div>
       </div>

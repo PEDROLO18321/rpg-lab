@@ -5,6 +5,7 @@ import { BookOpen, ChevronDown, Search, Sparkles } from "lucide-react";
 import { Badge, Button, Dialog, Input, Note } from "@/components/kit";
 import { SPELLS, SCHOOL_COLORS, spellClassKey } from "@/lib/dnd/spells";
 import type { Spell } from "@/lib/dnd/spells";
+import { useBook } from "@/lib/dnd/bookContext";
 import "./spellbook.css";
 
 export interface SpellRow {
@@ -24,7 +25,7 @@ function levelLabel(level: number): string {
 }
 
 /** Detalhes completos: catálogo por nome; fallback nos campos salvos. */
-function resolveDetails(row: SpellRow): {
+function resolveDetails(row: SpellRow, all: Spell[]): {
   school: string | null;
   castingTime: string | null;
   range: string | null;
@@ -35,7 +36,7 @@ function resolveDetails(row: SpellRow): {
   concentration: boolean;
   higherLevels: string | null;
 } {
-  const cat = SPELLS.find((s) => s.name.toLowerCase() === row.spellName.toLowerCase());
+  const cat = all.find((s) => s.name.toLowerCase() === row.spellName.toLowerCase());
   return {
     school: cat?.school ?? row.school,
     castingTime: cat?.castingTime ?? row.castingTime,
@@ -66,6 +67,8 @@ export function SpellbookPanel({
   spells: SpellRow[];
   onSpellAdded: (spell: SpellRow) => void;
 }) {
+  const { extraSpells } = useBook();
+  const allSpells = useMemo(() => [...SPELLS, ...extraSpells], [extraSpells]);
   const [openGroups, setOpenGroups] = useState<Set<number>>(() => new Set());
   const [openSpellId, setOpenSpellId] = useState<string | null>(null);
   const [addStage, setAddStage] = useState<"idle" | "warn" | "pick">("idle");
@@ -93,13 +96,13 @@ export function SpellbookPanel({
   const classKey = classId ? spellClassKey(classId) : null;
   const pickList = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return SPELLS.filter((s) => {
+    return allSpells.filter((s) => {
       if (knownNames.has(s.name.toLowerCase())) return false;
       if (onlyClass && classKey && !s.classes.includes(classKey)) return false;
       if (q && !s.name.toLowerCase().includes(q)) return false;
       return true;
     }).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name));
-  }, [search, onlyClass, classKey, knownNames]);
+  }, [allSpells, search, onlyClass, classKey, knownNames]);
 
   async function addSpell(spell: Spell) {
     if (adding) return;
@@ -164,7 +167,7 @@ export function SpellbookPanel({
                   <ul className="spb-list">
                     {list.map((row) => {
                       const expanded = openSpellId === row.id;
-                      const d = resolveDetails(row);
+                      const d = resolveDetails(row, allSpells);
                       const tint = SCHOOL_COLORS[d.school ?? ""] ?? "var(--accent)";
                       return (
                         <li key={row.id}>

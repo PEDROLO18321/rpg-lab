@@ -3,22 +3,28 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { Home, Map, Sparkles, LogOut, Menu, X, ChevronRight, Gem, ArrowLeft } from "lucide-react";
-import { PLAY_THEME, type PlaySystem } from "@/components/play/theme";
-import { SYSTEM_NAME, SYSTEM_ORDER } from "@/components/ui/systemArt";
-import { BrandMark } from "@/components/ui/BrandMark";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import Image from "next/image";
+import { ArrowLeft, ChevronDown, ChevronRight, LogOut, Menu, ShieldCheck, X } from "lucide-react";
+import { SYSTEM_COPY } from "@/components/dashboard/systemCopy";
+import { Button, ButtonLink, IconButton } from "@/components/kit";
+import { ALL_SYSTEMS, type PlaySystem } from "@/components/play/theme";
+import { BrandLink } from "@/components/ui/BrandMark";
+import { SYSTEM_ART, SYSTEM_NAME } from "@/components/ui/systemArt";
 import { systemVars } from "@/components/ui/systemTheme";
+import { useScrolled } from "@/components/ui/useScrolled";
+import type { Feature } from "@/lib/access/features";
 import "./shell.css";
 
 // Casca de toda a área logada (/dashboard/**):
-//  - barra lateral fixa no desktop ("Nexo"): Salão, os seis sistemas, ferramentas e conta;
-//  - gaveta no celular, aberta pelo botão da barra superior;
-//  - barra superior com trilha (de onde vim / onde estou), derivada da URL;
-//  - modo foco nos assistentes de criação (/new): sem barra lateral, só a saída.
+//  - barra do topo igual à do início: marca, seções, menu dos sistemas e conta, só
+//    com o que a conta pode usar ("Permissões" aparece para a conta principal);
+//  - gaveta no celular com os mesmos destinos;
+//  - trilha (de onde vim / onde estou) logo abaixo, derivada da URL;
+//  - modo foco nos assistentes de criação (/new): sem navegação, só a saída.
 // Dentro de /dashboard/<sistema>/**, a subárvore inteira ganha a cor do sistema.
 
-const SYSTEMS = new Set<string>(SYSTEM_ORDER);
+const SYSTEMS = new Set<string>(ALL_SYSTEMS);
 
 const SEGMENT_LABEL: Record<string, string> = {
   jogador: "Personagens",
@@ -29,7 +35,18 @@ const SEGMENT_LABEL: Record<string, string> = {
   cenario: "Mesa",
   mapa: "Mapa tático",
   ia: "Oráculo",
+  permissoes: "Permissões",
 };
+
+const SECTIONS = [
+  { href: "/", label: "Início" },
+  { href: "/dashboard", label: "Salão" },
+];
+const TOOLS: { href: string; label: string; feature?: Feature }[] = [
+  { href: "/dashboard/mapa", label: "Mapa tático", feature: "mapa" },
+  { href: "/dashboard/ia", label: "Oráculo", feature: "oraculo" },
+  { href: "/planos", label: "Planos" },
+];
 
 interface Crumb { label: string; href: string }
 
@@ -54,33 +71,31 @@ function crumbsFor(pathname: string): Crumb[] {
   return out;
 }
 
-export function AppShell({ userName, children }: { userName: string; children: ReactNode }) {
+export function AppShell({ userName, allowed, isMaster, children }: { userName: string; allowed: Feature[]; isMaster: boolean; children: ReactNode }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const [systemsOpen, setSystemsOpen] = useState(false);
+  const systemsRef = useRef<HTMLDivElement>(null);
+  const scrolled = useScrolled(8);
 
   const sys = pathname.split("/")[2];
   const system = SYSTEMS.has(sys) ? (sys as PlaySystem) : null;
   const focus = /\/new(\/|$)/.test(pathname);
   const crumbs = crumbsFor(pathname);
 
-  // Fecha a gaveta ao navegar.
+  // Fecha a gaveta e o menu ao navegar.
   const [lastPath, setLastPath] = useState(pathname);
-  if (lastPath !== pathname) { setLastPath(pathname); setOpen(false); }
+  if (lastPath !== pathname) { setLastPath(pathname); setOpen(false); setSystemsOpen(false); }
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    if (!open && !systemsOpen) return;
+    const close = () => { setOpen(false); setSystemsOpen(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
+    const onDown = (e: PointerEvent) => { if (!systemsRef.current?.contains(e.target as Node)) setSystemsOpen(false); };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
+    document.addEventListener("pointerdown", onDown);
+    return () => { document.removeEventListener("keydown", onKey); document.removeEventListener("pointerdown", onDown); };
+  }, [open, systemsOpen]);
 
   const themed = (system ? systemVars(system) : {}) as CSSProperties;
 
@@ -98,85 +113,76 @@ export function AppShell({ userName, children }: { userName: string; children: R
     );
   }
 
-  const nav = (
-    <nav className="sh-nav" aria-label="Navegação principal">
-      <Link href="/dashboard" className="sh-brand" aria-label="RPG Lab — Salão">
-        <BrandMark size={34} />
-        <span className="sh-brand__name">RPG Lab</span>
-      </Link>
-
-      <div className="sh-group">
-        <NavLink href="/dashboard" exact pathname={pathname} icon={<Home aria-hidden />}>Salão</NavLink>
-      </div>
-
-      <div className="sh-group">
-        <span className="sh-group__label">Sistemas</span>
-        {SYSTEM_ORDER.map((s) => (
-          <NavLink key={s} href={`/dashboard/${s}`} pathname={pathname}
-            icon={<span className="sh-dot" style={{ background: PLAY_THEME[s].accent, boxShadow: `0 0 10px ${PLAY_THEME[s].glow}` }} aria-hidden />}>
-            {SYSTEM_NAME[s]}
-          </NavLink>
-        ))}
-      </div>
-
-      <div className="sh-group">
-        <span className="sh-group__label">Ferramentas</span>
-        <NavLink href="/dashboard/mapa" pathname={pathname} icon={<Map aria-hidden />}>Mapa tático</NavLink>
-        <NavLink href="/dashboard/ia" pathname={pathname} icon={<Sparkles aria-hidden />}>Oráculo</NavLink>
-      </div>
-
-      <div className="sh-account">
-        <Link href="/planos" className="sh-plan"><Gem aria-hidden />Planos</Link>
-        <div className="sh-user">
-          <span className="sh-user__avatar" aria-hidden>{(userName.trim()[0] ?? "?").toUpperCase()}</span>
-          <span className="sh-user__name" title={userName}>{userName}</span>
-          <button type="button" className="sh-user__out" onClick={() => signOut({ callbackUrl: "/login" })} aria-label="Sair da conta" title="Sair da conta">
-            <LogOut aria-hidden />
-          </button>
-        </div>
-      </div>
-    </nav>
+  const isHere = (href: string) => (href === "/dashboard" ? pathname === href : pathname.startsWith(href) && href !== "/");
+  const link = ({ href, label }: { href: string; label: string }) => (
+    <Link key={href} href={href} className="sh-link" aria-current={isHere(href) ? "page" : undefined}>{label}</Link>
   );
+  const tools = TOOLS.filter((t) => !t.feature || allowed.includes(t.feature));
+  const systemLinks = ALL_SYSTEMS.filter((s) => allowed.includes(s)).map((s) => (
+    <Link key={s} href={`/dashboard/${s}`} className="sh-sys" aria-current={s === system ? "page" : undefined} style={systemVars(s)}>
+      <Image src={SYSTEM_ART[s]} alt="" width={80} height={80} />
+      <span><b>{SYSTEM_NAME[s]}</b><small>{SYSTEM_COPY[s].edition}</small></span>
+    </Link>
+  ));
+  const leave = () => signOut({ callbackUrl: "/" });
 
   return (
     <div className="sh" style={themed}>
-      <aside className="sh-side">{nav}</aside>
+      <header className="sh-top" data-scrolled={scrolled || undefined}>
+        <div className="sh-top__in">
+          <BrandLink size={30} />
+          <nav className="sh-nav" aria-label="Navegação principal">
+            {SECTIONS.map(link)}
+            {systemLinks.length > 0 && (
+              <div ref={systemsRef} className="sh-systems">
+                <button type="button" className="sh-link" aria-expanded={systemsOpen} aria-current={system ? "page" : undefined} onClick={() => setSystemsOpen((o) => !o)}>
+                  Sistemas<ChevronDown aria-hidden />
+                </button>
+                {systemsOpen && <div className="sh-systems__panel">{systemLinks}</div>}
+              </div>
+            )}
+            {tools.map(link)}
+          </nav>
+          <div className="sh-user">
+            <span className="sh-user__name" title={userName}>{userName}</span>
+            {isMaster && <ButtonLink href="/dashboard/permissoes" variant="ghost" size="sm" className="sh-user__out" icon={<ShieldCheck />}>Permissões</ButtonLink>}
+            <Button variant="ghost" size="sm" className="sh-user__out" icon={<LogOut />} onClick={leave}>Sair</Button>
+            <IconButton label="Abrir menu" className="sh-burger" aria-expanded={open} onClick={() => setOpen(true)}><Menu /></IconButton>
+          </div>
+        </div>
+      </header>
 
       <div className={`sh-drawer${open ? " is-open" : ""}`} aria-hidden={!open}>
         <div className="sh-drawer__veil" role="presentation" onClick={() => setOpen(false)} />
         <div className="sh-drawer__panel" role="dialog" aria-modal="true" aria-label="Menu">
-          <button type="button" className="k-iconbtn sh-drawer__close" onClick={() => setOpen(false)} aria-label="Fechar menu"><X /></button>
-          {open && nav}
+          <IconButton label="Fechar menu" className="sh-drawer__close" onClick={() => setOpen(false)}><X /></IconButton>
+          {open && (
+            <>
+              {SECTIONS.map(link)}
+              {tools.map(link)}
+              {isMaster && link({ href: "/dashboard/permissoes", label: "Permissões" })}
+              {systemLinks.length > 0 && <span className="sh-drawer__label">Sistemas</span>}
+              {systemLinks}
+              <div className="sh-drawer__out"><Button variant="secondary" block icon={<LogOut />} onClick={leave}>Sair da conta</Button></div>
+            </>
+          )}
         </div>
       </div>
 
-      <div className="sh-body">
-        <header className="sh-top" data-scrolled={scrolled || undefined}>
-          <button type="button" className="k-iconbtn sh-burger" onClick={() => setOpen(true)} aria-label="Abrir menu" aria-expanded={open}><Menu /></button>
-          <ol className="sh-crumbs" aria-label="Você está em">
-            {crumbs.map((c, i) => {
-              const last = i === crumbs.length - 1;
-              return (
-                <li key={c.href} className={last ? "is-current" : undefined}>
-                  {i > 0 && <ChevronRight aria-hidden className="sh-crumbs__sep" />}
-                  {last ? <span aria-current="page">{c.label}</span> : <Link href={c.href}>{c.label}</Link>}
-                </li>
-              );
-            })}
-          </ol>
-        </header>
-        <main id="conteudo" className="sh-main">{children}</main>
-      </div>
+      {crumbs.length > 1 && (
+        <ol className="sh-crumbs" aria-label="Você está em">
+          {crumbs.map((c, i) => {
+            const last = i === crumbs.length - 1;
+            return (
+              <li key={c.href} className={last ? "is-current" : undefined}>
+                {i > 0 && <ChevronRight aria-hidden className="sh-crumbs__sep" />}
+                {last ? <span aria-current="page">{c.label}</span> : <Link href={c.href}>{c.label}</Link>}
+              </li>
+            );
+          })}
+        </ol>
+      )}
+      <main id="conteudo" className="sh-main">{children}</main>
     </div>
-  );
-}
-
-function NavLink({ href, pathname, exact, icon, children }: { href: string; pathname: string; exact?: boolean; icon: ReactNode; children: ReactNode }) {
-  const active = exact ? pathname === href : pathname === href || pathname.startsWith(href + "/");
-  return (
-    <Link href={href} className="sh-link" aria-current={active ? "page" : undefined}>
-      <span className="sh-link__icon">{icon}</span>
-      <span className="sh-link__text">{children}</span>
-    </Link>
   );
 }

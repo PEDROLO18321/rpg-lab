@@ -1,8 +1,7 @@
-import { RACES } from "./races";
+import { SRD_BOOK, type DndBook } from "./book";
 import type { Race, Subrace, AbilityKey } from "./races";
-import { CLASSES } from "./classes";
 import type { DndClass } from "./classes";
-import { BACKGROUNDS, CUSTOM_BACKGROUND_ID, CUSTOM_BACKGROUND_TOOLS, buildCustomBackground } from "./backgrounds";
+import { CUSTOM_BACKGROUND_ID, CUSTOM_BACKGROUND_TOOLS, buildCustomBackground } from "./backgrounds";
 import type { Background, CustomBackgroundInput } from "./backgrounds";
 import { parseEquipmentLine } from "./equipmentParser";
 import { getWeaponList } from "./equipmentData";
@@ -14,9 +13,9 @@ import { ALL_SKILLS } from "./skillsData";
 import { randomPhysical, pick } from "./physicalTraits";
 import {
   buildLevelUpPlan,
+  casterId,
   spellChoicesOnLevelUp,
   maxSpellLevelAt,
-  FEATS,
   checkFeatPrereq,
   PACT_BOONS,
   PACT_BOON_LEVEL,
@@ -96,12 +95,12 @@ function buildEquipmentChoices(cls: DndClass, bg: Background): Record<string, st
   return choices;
 }
 
-function pickSpellSelection(classId: string): { selectedCantrips: string[]; selectedSpells: string[] } {
+function pickSpellSelection(classId: string, extra: Spell[]): { selectedCantrips: string[]; selectedSpells: string[] } {
   const config = SPELLCASTING[classId];
   if (!config) return { selectedCantrips: [], selectedSpells: [] };
   return {
-    selectedCantrips: sampleDistinct(getSpellsForClass(classId, 0), config.cantripsKnown).map((s) => s.id),
-    selectedSpells:   sampleDistinct(getSpellsForClass(classId, 1), config.spellsKnown).map((s) => s.id),
+    selectedCantrips: sampleDistinct(getSpellsForClass(classId, 0, extra), config.cantripsKnown).map((s) => s.id),
+    selectedSpells:   sampleDistinct(getSpellsForClass(classId, 1, extra), config.spellsKnown).map((s) => s.id),
   };
 }
 
@@ -156,13 +155,13 @@ export interface AutoGenerateOptions {
 }
 
 /** Monta o payload de criação (nível 1) com todas as escolhas sorteadas. */
-export function generateLevel1Build(opts: AutoGenerateOptions): Omit<CreateCharacterInput, "userId" | "systemId"> {
-  const cls = (opts.classId && CLASSES.find((c) => c.id === opts.classId)) || pick(CLASSES);
-  const race = pick(RACES);
+export function generateLevel1Build(opts: AutoGenerateOptions, book: DndBook = SRD_BOOK): Omit<CreateCharacterInput, "userId" | "systemId"> {
+  const cls = (opts.classId && book.classes.find((c) => c.id === opts.classId)) || pick(book.classes);
+  const race = pick(book.races);
   const subrace = race.subraces.length > 0 ? pick(race.subraces) : undefined;
-  // Metade das vezes o Acólito, metade um antecedente personalizado.
-  const customBackground = Math.random() < 0.5 ? pickCustomBackground() : undefined;
-  const bg: Background = customBackground ? buildCustomBackground(customBackground) : pick(BACKGROUNDS);
+  // O personalizado concorre de igual para igual com cada antecedente do livro.
+  const customBackground = Math.random() < 1 / (book.backgrounds.length + 1) ? pickCustomBackground() : undefined;
+  const bg: Background = customBackground ? buildCustomBackground(customBackground) : pick(book.backgrounds);
   const subclassId = cls.subclasses.length > 0 ? pick(cls.subclasses).id : undefined;
 
   const abilityBases = distributeAbilities(cls);
@@ -183,7 +182,7 @@ export function generateLevel1Build(opts: AutoGenerateOptions): Omit<CreateChara
     selectedRacialSkills = sampleDistinct(pool, race.racialSkills.count);
   }
 
-  const { selectedCantrips, selectedSpells } = pickSpellSelection(cls.id);
+  const { selectedCantrips, selectedSpells } = pickSpellSelection(cls.id, book.extraSpells);
   const charName = opts.charName?.trim() || pick([...race.names.male, ...race.names.female]);
 
   return {
@@ -237,17 +236,18 @@ function pickNewSpells(
   classId: string,
   choices: { cantrips: number; spells: number },
   maxSpellLv: number,
-  known: Set<string>
+  known: Set<string>,
+  extra: Spell[],
 ): string[] {
   const result: string[] = [];
   if (choices.cantrips > 0) {
-    const pool = getSpellsForClass(classId, 0).filter((s) => !known.has(s.name.toLowerCase()));
+    const pool = getSpellsForClass(classId, 0, extra).filter((s) => !known.has(s.name.toLowerCase()));
     result.push(...sampleDistinct(pool, choices.cantrips).map((s) => s.id));
   }
   if (choices.spells > 0) {
     const pool: Spell[] = [];
     for (let lv = 1; lv <= Math.max(1, maxSpellLv); lv++) {
-      pool.push(...getSpellsForClass(classId, lv).filter((s) => !known.has(s.name.toLowerCase())));
+      pool.push(...getSpellsForClass(classId, lv, extra).filter((s) => !known.has(s.name.toLowerCase())));
     }
     result.push(...sampleDistinct(pool, choices.spells).map((s) => s.id));
   }
@@ -264,10 +264,11 @@ export interface AutoLevelResult {
 }
 
 /** Progride `start` até `targetLevel`, tudo em memória (nenhuma chamada ao banco). */
-export function buildAutoLevelPlan(start: SheetSnapshot, targetLevel: number): AutoLevelResult {
-  const cls = CLASSES.find((c) => c.id === start.classId);
+export function buildAutoLevelPlan(start: SheetSnapshot, targetLevel: number, book: DndBook = SRD_BOOK): AutoLevelResult {
+  const cls = book.classes.find((c) => c.id === start.classId);
   if (!cls) throw new Error("Classe inválida para geração automática.");
 
+  const caster = casterId(cls.id, start.subclass);
   let snapshot = start;
   let lastUpdate: LevelUpOnceSuccess["sheetUpdate"] | null = null;
   const allNewFeatures: { name: string; source: string; description: string }[] = [];
@@ -275,7 +276,7 @@ export function buildAutoLevelPlan(start: SheetSnapshot, targetLevel: number): A
   const allNewSkills: string[] = [];
 
   while (snapshot.level < targetLevel) {
-    const plan = buildLevelUpPlan(cls.id, snapshot.race, snapshot.classLevel, cls.hitDie, snapshot.level, snapshot.subclass);
+    const plan = buildLevelUpPlan(cls.id, snapshot.race, snapshot.classLevel, cls.hitDie, snapshot.level, snapshot.subclass, book);
     if (!plan) break;
 
     const currentScores: Record<AbilityKey, number> = {
@@ -286,12 +287,12 @@ export function buildAutoLevelPlan(start: SheetSnapshot, targetLevel: number): A
     // Sem espaço para a melhoria, tenta um talento.
     let feat: string | undefined;
     if (asi && Object.keys(asi).length === 0) {
-      feat = FEATS.find((f) => !checkFeatPrereq(f, currentScores, snapshot.feats ?? []))?.id;
+      feat = book.feats.find((f) => (f.abilityBonus?.length ?? 0) <= 1 && !f.prereqNote && !checkFeatPrereq(f, currentScores, snapshot.feats ?? []))?.id;
       if (feat) asi = undefined;
     }
-    const choices = spellChoicesOnLevelUp(cls.id, plan.newLevel);
-    const maxSpellLv = maxSpellLevelAt(cls.id, plan.newLevel);
-    const newSpells = pickNewSpells(cls.id, choices, maxSpellLv, snapshot.knownSpellNames);
+    const choices = spellChoicesOnLevelUp(caster, plan.newLevel);
+    const maxSpellLv = maxSpellLevelAt(caster, plan.newLevel);
+    const newSpells = pickNewSpells(caster, choices, maxSpellLv, snapshot.knownSpellNames, book.extraSpells);
 
     let pactBoon: PactBoonId | undefined;
     let invocations: string[] | undefined;
@@ -299,7 +300,7 @@ export function buildAutoLevelPlan(start: SheetSnapshot, targetLevel: number): A
       if (plan.newLevel === PACT_BOON_LEVEL && !snapshot.pactBoon) pactBoon = pick(PACT_BOONS).id;
       const toLearn = invocationsKnownAt(plan.newLevel) - invocationsKnownAt(plan.fromLevel);
       if (toLearn > 0) {
-        const names = [...snapshot.knownSpellNames, ...newSpells.map((id) => SPELLS.find((sp) => sp.id === id)?.name.toLowerCase() ?? "")];
+        const names = [...snapshot.knownSpellNames, ...newSpells.map((id) => [...SPELLS, ...book.extraSpells].find((sp) => sp.id === id)?.name.toLowerCase() ?? "")];
         const ctx = {
           warlockLevel: plan.newLevel,
           pactBoon: pactBoon ?? snapshot.pactBoon ?? null,
@@ -311,7 +312,7 @@ export function buildAutoLevelPlan(start: SheetSnapshot, targetLevel: number): A
       }
     }
 
-    const result = levelUpCharacterOnce(snapshot, { hpMode: "average", asi, feat, newSpells, pactBoon, invocations });
+    const result = levelUpCharacterOnce(snapshot, { hpMode: "average", asi, feat, newSpells, pactBoon, invocations }, book);
     if (!result.ok) break; // defensivo — não deve ocorrer com escolhas geradas automaticamente
 
     snapshot = result.newSheet;

@@ -1,0 +1,47 @@
+"use client";
+
+import { useState } from "react";
+import { DICE_SIDES, DieSvg, rollDie } from "@/components/dice/DieSvg";
+import { PLAY_THEME } from "@/components/play/theme";
+import { RollResultDie, type DiceFxRoll } from "@/components/three/DiceRollFx";
+
+// Rolagem rápida do início: um toque, um dado, o mesmo 3D das fichas.
+
+const DIE = PLAY_THEME.dnd;
+const nameOf = (sides: number) => (sides === 100 ? "d%" : `d${sides}`);
+
+export function QuickRoll() {
+  const [roll, setRoll] = useState<DiceFxRoll | null>(null);
+  const sides = roll?.dice ?? 20;
+
+  function throwDie(s: number) {
+    const total = rollDie(s);
+    setRoll({ id: (roll?.id ?? 0) + 1, label: nameOf(s), dice: s, total, isCrit: s === 20 && total === 20, isFumble: s === 20 && total === 1 });
+  }
+
+  return (
+    <div className="mh-roll">
+      <div className="mh-roll__die">
+        <RollResultDie
+          sides={sides}
+          size={150}
+          roll={roll}
+          color={DIE.accent}
+          edgeColor={DIE.accentLight}
+          emissive={DIE.dieEmissive}
+          resultColor={DIE.dieResult}
+          fallback={<DieSvg sides={sides} active size={120} result={roll?.total} />}
+        />
+      </div>
+      <div className="mh-roll__side">
+        <b>Rolagem rápida</b>
+        <small>Toque num dado para rolar.</small>
+        <div className="mh-roll__dice" role="group" aria-label="Dados">
+          {DICE_SIDES.map((s) => (
+            <button key={s} type="button" data-on={roll?.dice === s || undefined} onClick={() => throwDie(s)}>{nameOf(s)}</button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

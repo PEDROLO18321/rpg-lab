@@ -20,6 +20,10 @@ export const IA_SYSTEMS: Record<PlaySystem, { name: string; regras: string }> = 
     name: "5ª edição (regras do SRD 5.1)",
     regras: "Teste = d20 + modificador contra CD. Seis atributos (FOR, DES, CON, INT, SAB, CAR), classes e níveis 1–20, magias por espaço. Use só conteúdo do SRD 5.1, sem nomes de marca, cenários oficiais ou personagens de livros publicados.",
   },
+  dnd5: {
+    name: "5ª edição completa",
+    regras: "Teste = d20 + modificador contra CD. Seis atributos (FOR, DES, CON, INT, SAB, CAR), classes e níveis 1–20, magias por espaço. Opções publicadas além do SRD podem ser citadas pelo nome, sem transcrever nem parafrasear de perto o texto dos livros.",
+  },
   cthulhu: {
     name: "Call of Cthulhu 7ª edição",
     regras: "Teste = d100 igual ou abaixo da perícia; sucesso normal, difícil (½) e extremo (⅕). Sanidade cai diante do Mito. Investigadores frágeis: horror e investigação, não combate. Não copie texto dos livros da Chaosium nem as estatísticas oficiais de criaturas: descreva com palavras próprias e crie ameaças originais.",

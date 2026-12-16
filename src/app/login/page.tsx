@@ -8,6 +8,7 @@ import { AuthShell } from "@/components/auth/AuthShell";
 import { authError } from "@/components/auth/errors";
 import { VerifyEmail } from "@/components/auth/VerifyEmail";
 import { Button, Field, Input, Note, Skeleton } from "@/components/kit";
+import { isMaster } from "@/lib/access/features";
 
 function LoginForm() {
   const router = useRouter();
@@ -51,6 +52,9 @@ function LoginForm() {
     }
   }
 
+  // O campo só aceita e-mail. A única exceção é a conta principal, que entra com o nome.
+  const asMaster = isMaster(form.email.trim().toLowerCase()) && form.password !== "";
+
   if (verifying) {
     return <VerifyEmail email={form.email} password={form.password} callbackUrl={callbackUrl} onBack={() => setVerifying(false)} />;
   }
@@ -62,7 +66,7 @@ function LoginForm() {
       subtitle="Entre para abrir suas fichas e continuar de onde parou."
       footer={<>Primeira vez por aqui? <Link href="/register">Crie sua conta grátis</Link></>}
     >
-      <form onSubmit={handleSubmit} className="au__form">
+      <form onSubmit={handleSubmit} className="au__form" noValidate={asMaster}>
         {error && <Note tone="bad">{error}</Note>}
         <Field label="E-mail" htmlFor="login-email">
           <Input

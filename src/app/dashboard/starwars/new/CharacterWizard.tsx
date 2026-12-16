@@ -1,5 +1,6 @@
 "use client";
 
+import { BattleBalloon } from "@/components/backdrop/BattleBalloon";
 import { WizardShell } from "@/components/creation/WizardShell";
 import { useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -195,6 +196,7 @@ export function CharacterWizard() {
       {step === 7 && (
         <StepReview data={data} attrsFinal={attrsFinal} skillCount={skillCount} onEdit={setStep} />
       )}
+      {saving && <BattleBalloon system="starwars" float />}
     </WizardShell>
   );
 }

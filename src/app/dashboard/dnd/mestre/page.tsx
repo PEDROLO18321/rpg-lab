@@ -7,12 +7,8 @@ import { ArrowRight, CalendarDays, Plus, ScrollText, Trash2 } from "lucide-react
 import { Badge, Button, ButtonLink, Dialog, Empty, Field, IconButton, Input, Monogram, Page, PageHead, Panel } from "@/components/kit";
 import { DiceDrawer } from "@/components/mesa/DiceDrawer";
 import { MasterDiceRoller } from "./MasterDiceRoller";
-import {
-  listCampaigns, lastCampaigns,
-  createCampaign,
-  deleteCampaign,
-  type DndCampaignSummary,
-} from "@/lib/dnd/dndCampaignClient";
+import { dndClients, type DndCampaignSummary } from "@/lib/dnd/dndCampaignClient";
+import { useDndEdition } from "@/lib/dnd/edition";
 import Carregando from "@/components/ui/Carregando";
 import "./mesa.css";
 
@@ -20,7 +16,10 @@ export default function MestrePage() {
   const { status } = useSession();
   const router = useRouter();
 
-  const [mesas, setMesas] = useState<DndCampaignSummary[]>(lastCampaigns);
+  const edition = useDndEdition();
+  const client = dndClients[edition.id];
+
+  const [mesas, setMesas] = useState<DndCampaignSummary[]>(client.lastCampaigns);
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState("");
   const [toDelete, setToDelete] = useState<DndCampaignSummary | null>(null);
@@ -32,18 +31,18 @@ export default function MestrePage() {
   }, [status, router]);
 
   useEffect(() => {
-    if (status === "authenticated") listCampaigns().then(setMesas).catch(() => setMesas([]));
-  }, [status]);
+    if (status === "authenticated") client.listCampaigns().then(setMesas).catch(() => setMesas([]));
+  }, [status, client]);
 
   async function handleCreate() {
     const name = newName.trim();
     if (!name || busy) return;
     setBusy(true);
     try {
-      const id = await createCampaign(name);
+      const id = await client.createCampaign(name);
       setNewName("");
       setCreating(false);
-      router.push(`/dashboard/dnd/mestre/campanha/${id}`);
+      router.push(`${edition.base}/mestre/campanha/${id}`);
     } finally {
       setBusy(false);
     }
@@ -53,8 +52,8 @@ export default function MestrePage() {
     if (!toDelete || busy) return;
     setBusy(true);
     try {
-      await deleteCampaign(toDelete.id);
-      setMesas(await listCampaigns());
+      await client.deleteCampaign(toDelete.id);
+      setMesas(await client.listCampaigns());
       setToDelete(null);
     } finally {
       setBusy(false);
@@ -66,7 +65,7 @@ export default function MestrePage() {
   return (
     <Page>
       <PageHead
-        eyebrow="5ª Edição (SRD) · Mestre"
+        eyebrow={`${edition.name} · Mestre`}
         title="Suas mesas"
         lead="Cada mesa é uma campanha com tudo à mão: enredo, combate, bestiário, NPCs e as fichas dos jogadores."
         actions={<Button variant="primary" size="lg" icon={<Plus />} onClick={() => { setNewName(""); setCreating(true); }}>Nova mesa</Button>}
@@ -100,7 +99,7 @@ export default function MestrePage() {
                   ? `Próxima sessão: ${new Date(c.nextSessionAt).toLocaleString("pt-BR", { weekday: "short", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}`
                   : "Sem sessão marcada"}
               </p>
-              <ButtonLink href={`/dashboard/dnd/mestre/campanha/${c.id}`} variant="secondary" block iconEnd={<ArrowRight />}>Abrir mesa</ButtonLink>
+              <ButtonLink href={`${edition.base}/mestre/campanha/${c.id}`} variant="secondary" block iconEnd={<ArrowRight />}>Abrir mesa</ButtonLink>
             </Panel>
           ))}
         </div>

@@ -1,10 +1,12 @@
 "use client";
 
-import { ForgeFrame } from "./forge-ui";
-import { useState, useMemo, useEffect } from "react";
+import { ForgeFrame, type ForgeView } from "./forge-ui";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { RACES } from "@/lib/dnd/races";
-import { CLASSES } from "@/lib/dnd/classes";
+import { BattleBalloon } from "@/components/backdrop/BattleBalloon";
+import { useDndEdition } from "@/lib/dnd/edition";
+import type { DndBook } from "@/lib/dnd/book";
+import { useBook } from "@/lib/dnd/bookContext";
 import { CUSTOM_BACKGROUND_ID, resolveBackground, validateCustomBackground } from "@/lib/dnd/backgrounds";
 import type { CustomBackgroundInput } from "@/lib/dnd/backgrounds";
 import { ALL_SKILLS } from "@/lib/dnd/skillsData";
@@ -19,8 +21,10 @@ import { StepEquipment } from "./steps/StepEquipment";
 import { StepSpells } from "./steps/StepSpells";
 import { StepReview } from "./steps/StepReview";
 import { SPELLCASTING } from "@/lib/dnd/spellcasting";
+import { CharacterSheet, type SheetPart } from "../_ficha/CharacterSheet";
+import { draftSheet } from "../_ficha/model";
 
-const STEPS = [
+const STEPS: { id: SheetPart | "review"; label: string }[] = [
   { id: "race",       label: "Raça"        },
   { id: "class",      label: "Classe"      },
   { id: "background", label: "Antecedente" },
@@ -71,10 +75,10 @@ export interface WizardData {
  * O que ainda falta na etapa (texto da barra de ações) ou null quando dá para avançar.
  * É a regra de avanço: "Próxima etapa" só libera com null.
  */
-function missing(step: number, data: Partial<WizardData>): string | null {
+function missing(step: number, data: Partial<WizardData>, book: DndBook): string | null {
   if (step === 0) {
     if (!data.raceId) return "escolher a raça";
-    const race = RACES.find((r) => r.id === data.raceId);
+    const race = book.races.find((r) => r.id === data.raceId);
     if ((race?.subraces.length ?? 0) > 1 && !data.subraceId) return "escolher a sub-raça";
     if (race?.abilityBonusChoices) {
       const chosen = Object.keys(data.racialAbilityBonuses ?? {}).length;
@@ -88,7 +92,7 @@ function missing(step: number, data: Partial<WizardData>): string | null {
   }
   if (step === 1) {
     if (!data.classId) return "escolher a classe";
-    const cls = CLASSES.find((c) => c.id === data.classId);
+    const cls = book.classes.find((c) => c.id === data.classId);
     if ((cls?.subclasses?.length ?? 0) > 0 && !data.subclassId) return "escolher a subclasse";
     return null;
   }
@@ -100,7 +104,7 @@ function missing(step: number, data: Partial<WizardData>): string | null {
     return null;
   }
   if (step === 3) {
-    const cls = CLASSES.find((c) => c.id === data.classId);
+    const cls = book.classes.find((c) => c.id === data.classId);
     if (Object.keys(data.abilityBases ?? {}).length !== 6) return "distribuir os atributos";
     if ((data.selectedSkills?.length ?? 0) < (cls?.skillCount ?? 1)) return "escolher as perícias da classe";
     return null;
@@ -109,8 +113,8 @@ function missing(step: number, data: Partial<WizardData>): string | null {
   if (step === 5) {
     // Equipamento inicial obrigatório: toda escolha (e sub-escolha) preenchida
     const choices = data.equipmentChoices ?? {};
-    const cls = CLASSES.find((c) => c.id === data.classId);
-    const bg  = resolveBackground(data.backgroundId, data.customBackground);
+    const cls = book.classes.find((c) => c.id === data.classId);
+    const bg  = resolveBackground(data.backgroundId, data.customBackground, book.backgrounds);
     const sources: [string, string[]][] = [
       ["cls", cls?.startingEquipment ?? []],
       ["bg",  bg?.startingEquipment ?? []],
@@ -142,15 +146,36 @@ function missing(step: number, data: Partial<WizardData>): string | null {
   return null;
 }
 
+/** Trocar classe, antecedente ou raça derruba as escolhas que dependiam deles. */
+function dropStale(prev: Partial<WizardData>, next: Partial<WizardData>): Partial<WizardData> {
+  const out = { ...next };
+  const changed = (k: keyof WizardData) => prev[k] !== undefined && prev[k] !== next[k];
+  const dropGear = (prefix: string) => {
+    out.equipmentChoices = Object.fromEntries(Object.entries(out.equipmentChoices ?? {}).filter(([k]) => !k.startsWith(prefix)));
+  };
+  if (changed("classId")) {
+    out.selectedCantrips = [];
+    out.selectedSpells = [];
+    dropGear("cls_");
+  }
+  if (changed("backgroundId")) dropGear("bg_");
+  if (changed("raceId") || changed("backgroundId")) out.selectedLanguages = [];
+  return out;
+}
+
 export function CharacterWizard() {
-  const router  = useRouter();
+  const router = useRouter();
+  const edition = useDndEdition();
   const [step,  setStep]  = useState(0);
+  const [visited, setVisited] = useState(0);
+  const [view, setView] = useState<ForgeView>("escolhas");
+  const sheetRef = useRef<HTMLDivElement>(null);
   const [data,  setData]  = useState<Partial<WizardData>>({});
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
   function patch(partial: Partial<WizardData>) {
-    setData((prev) => ({
+    setData((prev) => dropStale(prev, {
       ...prev,
       ...partial,
       // deep-merge nested objects so individual fields don't reset
@@ -159,8 +184,16 @@ export function CharacterWizard() {
     }));
   }
 
+  // Ao trocar de etapa, as escolhas voltam ao topo e a ficha rola até a parte
+  // que aquela etapa preenche (raça, classe e antecedente ficam no cabeçalho).
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    const box = sheetRef.current?.parentElement;
+    if (!box) return;
+    const part = step >= 3 ? box.querySelector<HTMLElement>(".fx-sec[data-now]") : null;
+    const top = part ? part.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 12 : 0;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    box.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
   }, [step]);
 
   // Pré-carrega o 3D do dado de vida (passo Classe) assim que o assistente
@@ -169,24 +202,37 @@ export function CharacterWizard() {
     import("@/components/three/ClassDieScene");
   }, []);
 
-  function next() { setStep((s) => Math.min(s + 1, STEPS.length - 1)); }
-  function back() { setStep((s) => Math.max(s - 1, 0)); }
+  function go(i: number) {
+    setStep(i);
+    setVisited((v) => Math.max(v, i));
+    setView("escolhas");
+  }
+  const next = () => go(Math.min(step + 1, STEPS.length - 1));
+  const back = () => go(Math.max(step - 1, 0));
 
-  const pending = useMemo(() => missing(step, data), [step, data]);
+  const book = useBook();
+  const pending = useMemo(() => missing(step, data, book), [step, data, book]);
   const canAdvance = pending === null;
+  // Dá para pular para qualquer etapa já vista, desde que nada antes dela falte.
+  const firstGap = STEPS.findIndex((_, i) => missing(i, data, book) !== null);
+  const reach = Math.max(step, firstGap === -1 ? visited : Math.min(visited, firstGap));
+  const attrsSeen = visited >= 3;
+  const sheet = useMemo(() => draftSheet(data, attrsSeen, book), [data, attrsSeen, book]);
+  const part = STEPS[step].id;
+  const indexOf = (p: SheetPart) => STEPS.findIndex((s) => s.id === p);
 
   async function finish() {
     setSaving(true);
     setSaveError(null);
     try {
-      const res = await fetch("/api/dnd/characters", {
+      const res = await fetch(`/api/dnd/characters?system=${edition.id}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Não deu para criar o personagem agora. Tente de novo em instantes.");
-      router.push(`/dashboard/dnd/${json.id}`);
+      router.push(`${edition.base}/${json.id}`);
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : "Não deu para criar o personagem agora. Tente de novo em instantes.");
       setSaving(false);
@@ -198,16 +244,26 @@ export function CharacterWizard() {
     <ForgeFrame
       steps={STEPS}
       step={step}
-      onStep={setStep}
+      reach={reach}
+      onStep={go}
       canAdvance={canAdvance}
       pending={pending}
       onBack={back}
       onNext={next}
-      title={data.charName?.trim() || "Novo personagem"}
       finishLabel="Criar personagem"
       saving={saving}
       saveError={saveError}
       onFinish={finish}
+      view={view}
+      onView={(v) => { setView(v); window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior }); }}
+      sheet={
+        <div ref={sheetRef}>
+          <CharacterSheet
+            model={sheet}
+            live={{ part: part === "review" ? null : part, canEdit: (p) => indexOf(p) <= reach, onEdit: (p) => go(indexOf(p)) }}
+          />
+        </div>
+      }
     >
       {step === 0 && (
         <StepRace
@@ -275,8 +331,9 @@ export function CharacterWizard() {
         />
       )}
       {step === 7 && (
-        <StepReview data={data} onEdit={setStep} />
+        <StepReview data={data} sheet={sheet} onEdit={go} />
       )}
+      {saving && <BattleBalloon system={edition.id} float />}
     </ForgeFrame>
   );
 }

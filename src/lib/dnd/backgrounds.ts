@@ -184,10 +184,10 @@ export const LEGACY_BACKGROUND_NAMES: Record<string, string> = {
  * Acha o antecedente de uma ficha ou do assistente. `personalizado` usa as
  * escolhas do jogador; ids antigos voltam `undefined` (use `backgroundLabel`).
  */
-export function resolveBackground(id: string | null | undefined, custom?: CustomBackgroundInput | null): Background | undefined {
+export function resolveBackground(id: string | null | undefined, custom?: CustomBackgroundInput | null, list: Background[] = BACKGROUNDS): Background | undefined {
   if (!id) return undefined;
   if (id === CUSTOM_BACKGROUND_ID) return custom ? buildCustomBackground(custom) : CUSTOM_BACKGROUND_PLACEHOLDER;
-  return BACKGROUNDS.find((b) => b.id === id);
+  return list.find((b) => b.id === id);
 }
 
 /** Nome para exibir: catálogo, nome antigo ou o próprio texto gravado. */

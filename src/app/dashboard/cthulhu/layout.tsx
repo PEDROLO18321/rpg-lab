@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { FeatureGate } from "@/components/access/FeatureGate";
 import { ChaosiumFanFooter } from "@/components/ui/FanNotices";
 
 // Toda página de Call of Cthulhu usa material da Chaosium sob a Fan Material
@@ -6,7 +7,7 @@ import { ChaosiumFanFooter } from "@/components/ui/FanNotices";
 export default function CthulhuLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      {children}
+      <FeatureGate feature="cthulhu">{children}</FeatureGate>
       <ChaosiumFanFooter />
     </>
   );

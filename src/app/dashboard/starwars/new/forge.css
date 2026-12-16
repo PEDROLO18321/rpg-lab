@@ -1,7 +1,7 @@
 /* Forja de Star Wars: peças que o kit não cobre (catálogo + detalhe, orçamento de atributos). */
 
 .swf-top { display: flex; flex-direction: column; gap: var(--sp-2); margin-bottom: var(--sp-6); }
-.swf-top__step { font-size: var(--fs-12); font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent-light); }
+.swf-top__step { font-size: var(--fs-12); font-weight: 600; color: var(--accent-light); }
 
 /* Catálogo à esquerda, ficha da opção à direita (acompanha a rolagem no desktop). */
 .swf-browse { display: grid; gap: var(--sp-6); grid-template-columns: minmax(0, 1fr) minmax(0, 400px); align-items: start; }
@@ -20,11 +20,11 @@
 
 .swf-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); margin: 0; }
 .swf-facts > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.swf-facts dt { font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-subtle); }
+.swf-facts dt { font-size: var(--fs-12); font-weight: 600; color: var(--text-subtle); }
 .swf-facts dd { margin: 0; font-size: var(--fs-14); color: var(--text); overflow-wrap: anywhere; }
 
 .swf-six { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--sp-2); }
-.swf-six > div { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--sp-2) 0; border-radius: var(--r-md); border: 1px solid var(--border); background: rgba(8, 5, 23, 0.35); }
+.swf-six > div { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--sp-2) 0; border-radius: var(--r-md); border: 1px solid var(--border); background: rgba(5, 7, 12, 0.35); }
 .swf-six small { font-size: 11px; font-weight: 800; letter-spacing: 0.1em; color: var(--text-subtle); }
 .swf-six b { font-family: var(--font-title), sans-serif; font-size: var(--fs-16); color: var(--text-muted); }
 .swf-six [data-sign="pos"] { border-color: var(--border-accent); background: var(--accent-dim); }

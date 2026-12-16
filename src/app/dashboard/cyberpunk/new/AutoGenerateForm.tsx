@@ -1,52 +1,45 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { ArrowLeft, Dices } from "lucide-react";
 import { ROLES, type RoleKey } from "@/lib/cyberpunk/data";
 import { generateEdgerunner, type CreationMethod } from "@/lib/cyberpunk/autoGenerate";
+import { forgePreview } from "@/lib/cyberpunk/forgePreview";
 import { Button, Field, Input, Note, Page, PageHead, Panel, Select } from "@/components/kit";
+import { ForgeLoader } from "@/components/creation/ForgeLoader";
+import { forgePhases } from "@/components/creation/forgePhases";
+import { useForge, type ForgeTell } from "@/components/creation/useForge";
 import "./forge.css";
 
 interface Props {
   onBack: () => void;
 }
 
-// Pausa curta só para o sorteio não parecer um clique perdido.
-const pause = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+const PHASES = forgePhases("cyberpunk", false);
 
 export function AutoGenerateForm({ onBack }: Props) {
-  const router = useRouter();
   const [charName, setCharName] = useState("");
   const [role, setRole] = useState<RoleKey | "">("");
   const [method, setMethod] = useState<CreationMethod>("streetrat");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  async function generate() {
-    setLoading(true);
-    setError(null);
-    const shown = pause(1100);
-    try {
-      const build = generateEdgerunner({
-        name: charName.trim() || undefined,
-        role: role || undefined,
-        method,
-      });
+  const { run, error, loading, start } = useForge(PHASES);
 
-      const res = await fetch("/api/cyberpunk/characters", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(build),
-      });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error ?? "O sorteio não pôde ser salvo. Tente de novo.");
-      await shown;
-      router.push(`/dashboard/cyberpunk/${json.id}`);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "O sorteio não pôde ser salvo. Tente de novo.");
-      setLoading(false);
-    }
+  async function generate(tell: ForgeTell) {
+    const build = generateEdgerunner({
+      name: charName.trim() || undefined,
+      role: role || undefined,
+      method,
+    });
+    tell.show(forgePreview(build));
+
+    const res = await fetch("/api/cyberpunk/characters", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(build),
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.error ?? "O sorteio não pôde ser salvo. Tente de novo.");
+    return `/dashboard/cyberpunk/${json.id}`;
   }
 
   return (
@@ -81,12 +74,14 @@ export function AutoGenerateForm({ onBack }: Props) {
           {error && <Note tone="bad">{error}</Note>}
 
           <div className="k-row k-row--end">
-            <Button variant="primary" size="lg" icon={<Dices />} onClick={generate} disabled={loading}>
+            <Button variant="primary" size="lg" icon={<Dices />} onClick={() => start(generate, "O sorteio não pôde ser salvo. Tente de novo.")} disabled={loading}>
               {loading ? "Sorteando…" : "Sortear edgerunner"}
             </Button>
           </div>
         </div>
       </Panel>
+
+      {run && <ForgeLoader system="cyberpunk" noun="edgerunner" phases={PHASES} run={run} />}
     </Page>
   );
 }

@@ -13,9 +13,12 @@ import {
   MULTICLASS_PROFICIENCIES,
   checkMulticlassPrereqs,
   averageHpGain,
+  casterId,
+  featHpPerLevel,
+  featIncrease,
+  needsSubclass,
   proficiencyBonus,
   MULTICLASS_SKILL,
-  FEATS,
   checkFeatPrereq,
   featPrereqLabel,
   PACT_BOONS,
@@ -34,7 +37,7 @@ import {
 import type { LevelFeature } from "@/lib/dnd/leveling";
 import { SPELLS, spellClassKey } from "@/lib/dnd/spells";
 import { SPELLCASTING } from "@/lib/dnd/spellcasting";
-import { CLASSES } from "@/lib/dnd/classes";
+import { useBook } from "@/lib/dnd/bookContext";
 import { ABILITY_LABELS } from "@/lib/dnd/races";
 import type { AbilityKey } from "@/lib/dnd/races";
 
@@ -181,6 +184,11 @@ function LevelUpModal({
     return () => { alive = false; };
   }, [characterId]);
 
+  const [featAttr,   setFeatAttr]   = useState<AbilityKey | null>(null);
+  const [subclassId, setSubclassId] = useState<string | null>(null);
+  const book = useBook();
+  const allSpells = useMemo(() => [...SPELLS, ...book.extraSpells], [book]);
+
   const isMulticlassMode = targetClassEntryId === null;
 
   // Classe/plano para o caminho de subida de nível
@@ -189,20 +197,25 @@ function LevelUpModal({
     [classes, targetClassEntryId]
   );
   const targetCls = useMemo(
-    () => (targetEntry ? CLASSES.find((c) => c.id === targetEntry.className) : null),
-    [targetEntry]
+    () => (targetEntry ? book.classes.find((c) => c.id === targetEntry.className) : null),
+    [targetEntry, book]
   );
+  // Subclasse: a gravada ou a escolhida agora, quando o livro traz mais de uma.
+  const storedSubclass = ctx?.classes.find((c) => c.id === targetEntry?.id)?.subclass ?? null;
+  const askSubclass = !!ctx && !!targetEntry && !!targetCls && needsSubclass(targetCls, targetEntry.level + 1, storedSubclass);
+  const subclass = storedSubclass ?? targetCls?.subclasses.find((s) => s.id === subclassId)?.name ?? null;
+  const caster = targetCls ? casterId(targetCls.id, subclass) : "";
   const plan = useMemo(() => {
     if (!targetEntry || !targetCls) return null;
-    const subclass = ctx?.classes.find((c) => c.id === targetEntry.id)?.subclass ?? null;
-    return buildLevelUpPlan(targetCls.id, raceKey, targetEntry.level, targetCls.hitDie, currentLevel, subclass);
-  }, [targetEntry, targetCls, raceKey, currentLevel, ctx]);
+    return buildLevelUpPlan(targetCls.id, raceKey, targetEntry.level, targetCls.hitDie, currentLevel, subclass, book);
+  }, [targetEntry, targetCls, raceKey, currentLevel, subclass, book]);
 
   // Nova classe (multiclasse)
   const newCls = useMemo(
-    () => (newClassId ? CLASSES.find((c) => c.id === newClassId) : null),
-    [newClassId]
+    () => (newClassId ? book.classes.find((c) => c.id === newClassId) : null),
+    [newClassId, book]
   );
+  const askNewSubclass = !!newCls && needsSubclass(newCls, 1, null);
   const prereqError = useMemo(
     () => (newClassId ? checkMulticlassPrereqs(newClassId, scores, classes.map((c) => c.className)) : null),
     [newClassId, scores, classes]
@@ -224,33 +237,33 @@ function LevelUpModal({
   const newCantripOptions = useMemo(() => {
     if (!newClassId || !newClsSpellCfg) return [];
     const ck = spellClassKey(newClassId);
-    return SPELLS.filter((s) => s.level === 0 && s.classes.includes(ck) && !known.has(s.name.toLowerCase()));
-  }, [newClassId, newClsSpellCfg, known]);
+    return allSpells.filter((s) => s.level === 0 && s.classes.includes(ck) && !known.has(s.name.toLowerCase()));
+  }, [newClassId, newClsSpellCfg, known, allSpells]);
   const newSpellOptions = useMemo(() => {
     if (!newClassId || !newClsSpellCfg || newClsSpellCfg.type !== "known") return [];
     const ck = spellClassKey(newClassId);
-    return SPELLS.filter(
+    return allSpells.filter(
       (s) => s.level >= 1 && s.level <= 1 && s.classes.includes(ck) && !known.has(s.name.toLowerCase())
     ).sort((a, b) => a.name.localeCompare(b.name));
-  }, [newClassId, newClsSpellCfg, known]);
+  }, [newClassId, newClsSpellCfg, known, allSpells]);
 
   // Magias da classe existente (subida normal)
   const choices = useMemo(
-    () => (plan && targetCls ? spellChoicesOnLevelUp(targetCls.id, plan.newLevel) : { cantrips: 0, spells: 0 }),
-    [plan, targetCls]
+    () => (plan && targetCls ? spellChoicesOnLevelUp(caster, plan.newLevel) : { cantrips: 0, spells: 0 }),
+    [plan, targetCls, caster]
   );
-  const existingClassKey = targetCls ? spellClassKey(targetCls.id) : "";
-  const maxSpellLv = plan && targetCls ? maxSpellLevelAt(targetCls.id, plan.newLevel) : 0;
+  const existingClassKey = spellClassKey(caster);
+  const maxSpellLv = plan && targetCls ? maxSpellLevelAt(caster, plan.newLevel) : 0;
   const cantripOptions = useMemo(
-    () => SPELLS.filter((s) => s.level === 0 && s.classes.includes(existingClassKey) && !known.has(s.name.toLowerCase())),
-    [existingClassKey, known]
+    () => allSpells.filter((s) => s.level === 0 && s.classes.includes(existingClassKey) && !known.has(s.name.toLowerCase())),
+    [existingClassKey, known, allSpells]
   );
   const spellOptions = useMemo(
     () =>
-      SPELLS.filter(
+      allSpells.filter(
         (s) => s.level >= 1 && s.level <= maxSpellLv && s.classes.includes(existingClassKey) && !known.has(s.name.toLowerCase())
       ).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name)),
-    [existingClassKey, known, maxSpellLv]
+    [existingClassKey, known, maxSpellLv, allSpells]
   );
 
   function rollHitDie() {
@@ -262,7 +275,7 @@ function LevelUpModal({
   const isWarlockUp = !isMulticlassMode && targetCls?.id === "bruxo" && !!plan;
   const needPact = isWarlockUp && plan!.newLevel === PACT_BOON_LEVEL && !ctx?.pactBoon;
   const needInv = isWarlockUp ? Math.max(0, invocationsKnownAt(plan!.newLevel) - invocationsKnownAt(plan!.fromLevel)) : 0;
-  const pickedSpellNames = SPELLS.filter((sp) => pickedCantrips.has(sp.id) || pickedSpells.has(sp.id)).map((sp) => sp.name);
+  const pickedSpellNames = allSpells.filter((sp) => pickedCantrips.has(sp.id) || pickedSpells.has(sp.id)).map((sp) => sp.name);
   const invCtx = {
     warlockLevel: plan?.newLevel ?? 0,
     pactBoon: ctx?.pactBoon ?? pactBoon,
@@ -271,7 +284,9 @@ function LevelUpModal({
   const invOptions = INVOCATIONS.filter((inv) => !(ctx?.invocations ?? []).includes(inv.id));
 
   const useFeat = !!plan?.asi && asiOrFeat === "feat";
-  const asiIncreases: Partial<Record<AbilityKey, number>> = {};
+  const feat = useFeat ? book.feats.find((x) => x.id === featId) : undefined;
+  const featBonus = feat ? featIncrease(feat, scores, featAttr ? { [featAttr]: 1 } : undefined) : null;
+  const asiIncreases: Partial<Record<AbilityKey, number>> = { ...featBonus?.increase };
   if (plan?.asi && !useFeat) {
     if (asiMode === "two" && asiPick) asiIncreases[asiPick] = 2;
     if (asiMode === "oneone" && asiPick && asiPick2 && asiPick !== asiPick2) {
@@ -296,6 +311,8 @@ function LevelUpModal({
     : isMulticlassMode && mcSkillRule && mcSkillOptions.length > 0 && !mcSkill ? "a perícia que a nova classe ensina"
     : !isMulticlassMode && useFeat && !featId ? "o talento"
     : !isMulticlassMode && plan?.asi && !useFeat && Object.keys(asiIncreases).length === 0 ? (asiMode === "two" ? "o atributo que recebe +2" : "os dois atributos que recebem +1")
+    : featBonus?.error ? "o atributo que o talento aumenta"
+    : (askSubclass || askNewSubclass) && !subclassId ? "a subclasse"
     : needPact && !pactBoon ? "a Dádiva do Pacto"
     : pickedInv.size < needInv ? "as invocações"
     : pickedCantrips.size < needCantrips ? "os truques"
@@ -317,10 +334,12 @@ function LevelUpModal({
         bodyData.newClassId = newClassId;
         bodyData.newSpells  = [...pickedCantrips, ...pickedSpells];
         if (mcSkill) bodyData.multiclassSkill = mcSkill;
+        if (askNewSubclass) bodyData.subclass = subclassId;
       } else {
         bodyData.targetClassId = targetEntry?.id;
         if (plan?.asi && !useFeat) bodyData.asi = asiIncreases;
-        if (useFeat && featId) bodyData.feat = featId;
+        if (useFeat && featId) { bodyData.feat = featId; bodyData.asi = asiIncreases; }
+        if (askSubclass) bodyData.subclass = subclassId;
         if (needPact && pactBoon) bodyData.pactBoon = pactBoon;
         if (needInv > 0) bodyData.invocations = [...pickedInv];
         bodyData.newSpells = [...pickedCantrips, ...pickedSpells];
@@ -380,7 +399,9 @@ function LevelUpModal({
   const conBefore = modifier(scores.con);
   const conAfter = modifier(scores.con + (asiIncreases.con ?? 0));
   const retro = plan && !isMulticlassMode ? (conAfter - conBefore) * plan.fromLevel : 0;
-  const gainWith = (die: number) => Math.max(1, die + conAfter) + retro;
+  // Talento de PV por nível: o já escolhido soma um nível; o novo conta todos.
+  const featHp = featHpPerLevel(book.feats, ctx?.feats) + (feat?.hpPerLevel ?? 0) * (currentLevel + 1);
+  const gainWith = (die: number) => Math.max(1, die + conAfter) + retro + featHp;
   const hpGain = hpMode === "roll" ? (hpRoll === null ? null : gainWith(hpRoll)) : gainWith(averageHpGain(hitDie));
   const profBefore = proficiencyBonus(currentLevel);
   const profAfter = proficiencyBonus(currentLevel + 1);
@@ -401,7 +422,7 @@ function LevelUpModal({
     setHpMode("average"); setHpRoll(null);
     setAsiPick(null); setAsiPick2(null);
     setPickedCantrips(new Set()); setPickedSpells(new Set());
-    setAsiOrFeat("asi"); setFeatId(null); setPactBoon(null); setPickedInv(new Set()); setMcSkill(null);
+    setAsiOrFeat("asi"); setFeatId(null); setFeatAttr(null); setSubclassId(null); setPactBoon(null); setPickedInv(new Set()); setMcSkill(null);
   }
 
   function pickAbility(k: AbilityKey) {
@@ -455,7 +476,7 @@ function LevelUpModal({
         <div className="lv-chips">
           {classes.map((c) => (
             <LvChip key={c.id} on={targetClassEntryId === c.id} onClick={() => { setTargetClassEntryId(c.id); setNewClassId(null); resetPicks(); }}>
-              {CLASSES.find((x) => x.id === c.className)?.name ?? c.className} <small>nível {c.level}</small>
+              {book.classes.find((x) => x.id === c.className)?.name ?? c.className} <small>nível {c.level}</small>
             </LvChip>
           ))}
           <LvChip on={isMulticlassMode} onClick={() => { setTargetClassEntryId(null); setNewClassId(null); resetPicks(); }}>
@@ -476,7 +497,7 @@ function LevelUpModal({
       {isMulticlassMode && (
         <LvSection title="Escolha a nova classe" hint="Cada classe exige atributos mínimos para a multiclasse.">
           <div className="lv-grid">
-            {CLASSES.filter((cl) => !classes.some((c) => c.className === cl.id)).map((cl) => {
+            {book.classes.filter((cl) => !classes.some((c) => c.className === cl.id)).map((cl) => {
               const prereq = checkMulticlassPrereqs(cl.id, scores, classes.map((c) => c.className));
               return (
                 <LvOption
@@ -492,6 +513,23 @@ function LevelUpModal({
                 </LvOption>
               );
             })}
+          </div>
+        </LvSection>
+      )}
+
+      {(askSubclass || askNewSubclass) && (
+        <LvSection title="Subclasse" hint="O caminho que a classe segue daqui em diante." count={[subclassId ? 1 : 0, 1]}>
+          <div className="lv-grid">
+            {(askNewSubclass ? newCls! : targetCls!).subclasses.map((s) => (
+              <LvOption
+                key={s.id}
+                on={subclassId === s.id}
+                onClick={() => { setSubclassId(subclassId === s.id ? null : s.id); setPickedCantrips(new Set()); setPickedSpells(new Set()); }}
+                name={s.name}
+              >
+                {s.description}
+              </LvOption>
+            ))}
           </div>
         </LvSection>
       )}
@@ -524,8 +562,8 @@ function LevelUpModal({
 
       {!isMulticlassMode && useFeat && (
         <LvSection title="Talento" count={[featId ? 1 : 0, 1]}>
-          <div className="lv-grid">
-            {FEATS.map((ft) => {
+          <div className={`lv-grid${book.feats.length > 8 ? " lv-grid--scroll" : ""}`}>
+            {book.feats.map((ft) => {
               const err = checkFeatPrereq(ft, scores, ctx?.feats ?? []);
               const req = featPrereqLabel(ft);
               return (
@@ -533,15 +571,34 @@ function LevelUpModal({
                   key={ft.id}
                   on={featId === ft.id}
                   disabled={!!err}
-                  onClick={() => setFeatId(featId === ft.id ? null : ft.id)}
+                  onClick={() => { setFeatId(featId === ft.id ? null : ft.id); setFeatAttr(null); }}
                   name={ft.name}
-                  tag={req ? `Requer ${req}` : undefined}
+                  note={req ? `Requer ${req}` : undefined}
                   locked={err ?? undefined}
                 >
                   {ft.benefits.join(" ")}
                 </LvOption>
               );
             })}
+          </div>
+        </LvSection>
+      )}
+
+      {feat && (feat.abilityBonus?.length ?? 0) > 1 && (
+        <LvSection title={`${feat.name}: +1 em qual atributo?`} count={[featAttr ? 1 : 0, 1]}>
+          <div className="lv-attrs">
+            {feat.abilityBonus!.map((k) => (
+              <LvAttr
+                key={k}
+                on={featAttr === k}
+                disabled={scores[k] >= ABILITY_MAX}
+                onClick={() => setFeatAttr(featAttr === k ? null : k)}
+                abbr={ABILITY_LABELS[k]}
+                name={ABILITY_NAME[k]}
+                value={scores[k]}
+                next={scores[k] + 1}
+              />
+            ))}
           </div>
         </LvSection>
       )}

@@ -1,6 +1,7 @@
 // ─── Marca do sistema 5E fora do texto do app ────────────────────────────────
 // O produto chama o sistema de "5ª Edição (SRD)" e só pode se dizer
-// "compatível com a 5ª edição". Este teste lê cada .ts/.tsx de src/ com o
+// "compatível com a 5ª edição". A opção fechada "D&D 5", liberada conta a conta, é
+// a única que usa o nome, e só nos dois registros listados em EXCECOES. Este teste lê cada .ts/.tsx de src/ com o
 // parser do TypeScript e olha só o que vira texto: strings, templates e texto
 // de JSX. Por isso comentários, identificadores (DndSheet, dndNpc) e caminhos de
 // import ("@/assets/systems/D&D.webp") nunca contam — não precisam de exceção.
@@ -35,6 +36,8 @@ const EXCECOES: Record<string, { termos: string[]; motivo: string }> = {
     termos: ["Wizards"],
     motivo: "texto de atribuição do SRD 5.1, que a licença CC BY 4.0 exige sem alteração",
   },
+  "components/ui/systemArt.ts": { termos: ["D&D"], motivo: "nome da opção fechada D&D 5, pedido pelo dono do produto" },
+  "lib/campaign/registry.ts": { termos: ["D&D"], motivo: "nome da opção fechada D&D 5, pedido pelo dono do produto" },
 };
 
 // Pastas fora da varredura: src/generated é o cliente do Prisma, gerado e fora

@@ -1,0 +1,26 @@
+/* Permissões: uma linha por pessoa, que abre as chaves de cada recurso. */
+.pm-list { list-style: none; display: flex; flex-direction: column; gap: var(--sp-2); }
+.pm-user { border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); }
+.pm-user[open] { border-color: var(--border-hover); }
+.pm-user summary { display: flex; align-items: center; gap: var(--sp-3); min-height: 68px; padding: var(--sp-3) var(--sp-4); border-radius: inherit; cursor: pointer; list-style: none; }
+.pm-user summary::-webkit-details-marker { display: none; }
+.pm-user summary:hover { background: rgba(255, 255, 255, 0.03); }
+.pm-user summary > svg { flex-shrink: 0; width: 18px; height: 18px; color: var(--text-muted); transition: transform var(--dur-fast); }
+.pm-user[open] summary > svg { transform: rotate(180deg); }
+.pm-user__id { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.pm-user__id :is(b, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pm-user__id b { font-size: var(--fs-16); color: var(--text); }
+.pm-user small { font-size: var(--fs-13); color: var(--text-muted); }
+.pm-user__body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--sp-6); padding: var(--sp-4); border-top: 1px solid var(--border); }
+.pm-user__body > .k-note { grid-column: 1 / -1; }
+.pm-group { min-width: 0; border: 0; }
+.pm-group legend { margin-bottom: var(--sp-1); font-size: var(--fs-13); font-weight: 600; color: var(--text-muted); }
+.pm-switch { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: 44px; font-size: var(--fs-14); color: var(--text); cursor: pointer; }
+.pm-switch input { appearance: none; position: relative; flex-shrink: 0; width: 44px; height: 24px; margin: 0; border: 1px solid var(--text-subtle); border-radius: 12px; background: transparent; cursor: pointer; transition: background var(--dur-fast), border-color var(--dur-fast); }
+.pm-switch input::before { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--text-muted); transition: transform var(--dur-fast), background var(--dur-fast); }
+.pm-switch input:checked { border-color: var(--accent); background: var(--accent); }
+.pm-switch input:checked::before { transform: translateX(20px); background: var(--on-accent, #14110a); }
+@media (max-width: 640px) {
+  .pm-user__body { grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
+  .pm-user__sum { display: none; }
+}

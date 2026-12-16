@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, Sparkles } from "lucide-react";
+import { BattleBalloon } from "@/components/backdrop/BattleBalloon";
 import { Button, Note, Page, PageHead } from "@/components/kit";
 import "./forja.css";
 import { OCCUPATIONS, calcOccupationPoints } from "@/lib/cthulhu/data";
@@ -213,6 +214,7 @@ export function CthulhuWizard() {
           <Button variant="primary" iconEnd={<ArrowRight />} onClick={next} disabled={!canAdvance}>Avançar</Button>
         )}
       </div>
+      {saving && <BattleBalloon system="cthulhu" float />}
     </Page>
   );
 }

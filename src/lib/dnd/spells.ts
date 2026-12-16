@@ -2540,15 +2540,21 @@ export const SPELLS: Spell[] = [
 ];
 
 /** classes.ts usa "patrulheiro"; o catálogo de magias usa "ranger". */
-const CLASS_SPELL_ALIAS: Record<string, string> = { patrulheiro: "ranger" };
+const CLASS_SPELL_ALIAS: Record<string, string> = {
+  patrulheiro: "ranger",
+  // Conjuradores de 1/3 (ver casterId em leveling.ts) usam a lista do mago.
+  "cavaleiro-arcano": "mago",
+  "trapaceiro-arcano": "mago",
+};
 
 export function spellClassKey(classId: string): string {
   return CLASS_SPELL_ALIAS[classId] ?? classId;
 }
 
-export function getSpellsForClass(classId: string, level: number): Spell[] {
+/** `extra`: magias da edição completa, somadas às do SRD. */
+export function getSpellsForClass(classId: string, level: number, extra: Spell[] = []): Spell[] {
   const key = spellClassKey(classId);
-  return SPELLS.filter((s) => s.level === level && s.classes.includes(key));
+  return [...SPELLS, ...extra].filter((s) => s.level === level && s.classes.includes(key));
 }
 
 export const SCHOOL_COLORS: Record<string, string> = {

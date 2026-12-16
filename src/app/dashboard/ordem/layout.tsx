@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { FeatureGate } from "@/components/access/FeatureGate";
 import { OrdemLicenseFooter } from "@/components/ui/FanNotices";
 
 // A Licença da Comunidade de Ordem Paranormal exige o aviso de conteúdo não
@@ -6,7 +7,7 @@ import { OrdemLicenseFooter } from "@/components/ui/FanNotices";
 export default function OrdemLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      {children}
+      <FeatureGate feature="ordem">{children}</FeatureGate>
       <OrdemLicenseFooter />
     </>
   );

@@ -16,6 +16,7 @@ model User {
   emailVerified DateTime?
   image         String?
   password      String?
+  permissions   Json      @default("{}") // só o que foge do padrão: {"mapa": false, "dnd5": true} (lib/access/features.ts)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 

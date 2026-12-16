@@ -1,21 +1,29 @@
-// Guarda comum das rotas genéricas de campanha: sessão válida + sistema conhecido.
+// Guarda comum das rotas genéricas de campanha: sessão válida, sistema conhecido e
+// liberado para a conta e, com `campaignId`, campanha daquele sistema.
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
-import { isSystemKey, type SystemKey } from "@/lib/campaign/registry";
+import { prisma } from "@/lib/prisma";
+import { BLOCKED_MESSAGE, getViewer } from "@/lib/access/viewer";
+import { CAMPAIGNS, isSystemKey, type SystemKey } from "@/lib/campaign/registry";
 
 export type Guard =
   | { ok: true; system: SystemKey; userId: string }
   | { ok: false; response: NextResponse };
 
-export async function guardSystem(system: string): Promise<Guard> {
-  const session = await auth();
-  if (!session?.user?.id) {
+export async function guardSystem(system: string, campaignId?: string): Promise<Guard> {
+  const viewer = await getViewer();
+  if (!viewer) {
     return { ok: false, response: NextResponse.json({ error: "Unauthorized" }, { status: 401 }) };
   }
   if (!isSystemKey(system)) {
     return { ok: false, response: NextResponse.json({ error: "Sistema inválido." }, { status: 404 }) };
   }
-  return { ok: true, system, userId: session.user.id };
+  if (!viewer.can(system)) {
+    return { ok: false, response: NextResponse.json({ error: BLOCKED_MESSAGE }, { status: 403 }) };
+  }
+  if (campaignId && !(await prisma.campaign.count({ where: { id: campaignId, system: { slug: CAMPAIGNS[system].slug } } }))) {
+    return { ok: false, response: notFound() };
+  }
+  return { ok: true, system, userId: viewer.id };
 }
 
 export function notFound() {
