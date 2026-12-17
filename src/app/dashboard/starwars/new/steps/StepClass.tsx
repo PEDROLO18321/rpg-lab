@@ -1,122 +1,78 @@
 "use client";
 
-import { useState } from "react";
-import { CLASSES, ARCHETYPE_LABEL, ARCHETYPE_FORMULA, ARCHETYPE_DESCRIPTION } from "@/lib/starwars/classes";
-import { getClassAbilities, getAbilitiesGroupedByLevel } from "@/lib/starwars/powers/registry";
-import { POOL_CLASS_IDS } from "@/lib/starwars/leveling";
-import { Badge, Button, Panel, Pick, Stat } from "@/components/kit";
-import type { WizardData } from "../CharacterWizard";
-import { StepTop } from "./StepTop";
-
-interface Props { classId: string | null; classAbilityChoice: string | null; onChange: (p: Partial<WizardData>) => void }
+import { useRef } from "react";
+import { Compass, Crosshair, Sparkles, Wrench } from "lucide-react";
+import { ARCHETYPE_DESCRIPTION, ARCHETYPE_FORMULA, ARCHETYPE_LABEL, CLASSES, CLASS_BY_ID, type Archetype } from "@/lib/starwars/classes";
+import { getAbilitiesGroupedByLevel, getClassAbilities } from "@/lib/starwars/powers/registry";
+import { Pick } from "@/components/kit";
+import { Block, Counter, Feats, Hero, Opt, OptionGrid, revealDetail, StepIntro, Waiting } from "@/components/creation/forge-ui";
+import { abilityFacts } from "../../_ficha/model";
+import type { StepProps } from "../wizardModel";
 
 const SELECTABLE = CLASSES.filter((c) => !c.isPathClass && !c.isPropheticClass);
+const ICON: Record<Archetype, typeof Crosshair> = { marcial: Crosshair, especialista: Wrench, sensivel: Sparkles };
 
-export function StepClass({ classId, classAbilityChoice, onChange }: Props) {
-  const cls = classId ? CLASSES.find((c) => c.id === classId) : undefined;
-  const firstAbilities = cls ? getClassAbilities(cls.id).filter((a) => a.level === 1) : [];
-  const grouped = cls ? getAbilitiesGroupedByLevel(cls.id, 30) : [];
-  const isPoolClass = cls ? POOL_CLASS_IDS.has(cls.id) : false;
-  const [showAll, setShowAll] = useState(false);
-  const F = cls ? ARCHETYPE_FORMULA[cls.archetype] : null;
+export function StepClass({ data, onChange }: StepProps) {
+  const detailRef = useRef<HTMLDivElement>(null);
+  const cls = CLASS_BY_ID[data.classId];
+  const first = cls ? getClassAbilities(cls.id).filter((a) => a.level === 1) : [];
+  const later = cls ? getAbilitiesGroupedByLevel(cls.id, 30).filter((g) => g.level > 1) : [];
+  const f = cls && ARCHETYPE_FORMULA[cls.archetype];
 
   function pick(id: string) {
-    if (classId === id) return;
-    onChange({ classId: id, classAbilityChoice: "" });
+    if (data.classId !== id) onChange({ classId: id, classAbilityChoice: "" });
+    setTimeout(() => revealDetail(detailRef.current), 60);
   }
 
   return (
-    <div className="k-stack" style={{ "--k-gap": "var(--sp-6)" } as React.CSSProperties}>
-      <StepTop
-        step="Etapa 3 de 8"
-        title="O que você faz melhor?"
-        lead="A classe decide o arquétipo (Marcial, Especialista ou Sensível à Força), as fórmulas de vida e energia, quantas perícias você treina e o que sabe fazer já no nível 1."
-      />
+    <div className="dfg-step">
+      <StepIntro title="O que você faz melhor?" lead="A classe define vida, energia, quantas perícias você treina e a primeira habilidade." />
 
-      <div className="swf-browse">
-        <div className="k-grid" style={{ "--k-min": "190px", "--k-gap": "var(--sp-3)" } as React.CSSProperties}>
-          {SELECTABLE.map((c) => (
-            <Pick key={c.id} selected={classId === c.id} className="swf-opt" onClick={() => pick(c.id)}>
-              <span className="swf-opt__name">{c.name}</span>
-              <span className="swf-opt__meta">{ARCHETYPE_LABEL[c.archetype]}</span>
-            </Pick>
-          ))}
-        </div>
+      <OptionGrid label="Classes">
+        {SELECTABLE.map((c) => (
+          <Opt key={c.id} icon={ICON[c.archetype]} name={c.name} meta={ARCHETYPE_LABEL[c.archetype]} selected={data.classId === c.id} onSelect={() => pick(c.id)} />
+        ))}
+      </OptionGrid>
 
-        <aside className="swf-aside" aria-label="Detalhes da classe">
-          {cls && F ? (
-            <>
-              <Panel tone="glow" title={cls.name} eyebrow={`Classe ${ARCHETYPE_LABEL[cls.archetype]}`} key={cls.id}>
-                <div className="k-stack">
-                  <p className="k-text">{cls.description}</p>
-                  <blockquote className="swf-quote"><strong>{ARCHETYPE_LABEL[cls.archetype]}:</strong> {ARCHETYPE_DESCRIPTION[cls.archetype]}</blockquote>
-                  <div className="k-grid" style={{ "--k-min": "100px", "--k-gap": "var(--sp-2)" } as React.CSSProperties}>
-                    <Stat label="Vida" value={`${F.pv1Base}+VIG×${F.pv1VigMult}`} />
-                    <Stat label="Energia" value={`${F.pe1Base}+SEN×${F.pe1SenMult}`} />
-                    <Stat label="Perícias" value={`×${F.skillMultiplier}`} sub="INT" />
-                  </div>
-                </div>
-              </Panel>
+      <div ref={detailRef} className="dfg-detail">
+        {cls && f ? (
+          <div key={cls.id} className="dfg-detail__in">
+            <Hero
+              icon={ICON[cls.archetype]} kicker={ARCHETYPE_LABEL[cls.archetype]} name={cls.name} desc={cls.description}
+              facts={[
+                { k: "Vida", v: `${f.pv1Base} + ${f.pv1VigMult} × Vigor`, accent: true },
+                { k: "Energia", v: `${f.pe1Base} + ${f.pe1SenMult} × Sensitividade` },
+                { k: "Perícias", v: `${String(f.skillMultiplier).replace(".", ",")} × Inteligência` },
+              ]}
+            />
+            <p className="k-text">{ARCHETYPE_DESCRIPTION[cls.archetype]}</p>
 
-              {firstAbilities.length > 1 ? (
-                <Panel
-                  title={isPoolClass ? "Escolha do nível 1" : "Habilidade de nível 1"}
-                  actions={<Badge tone={classAbilityChoice ? "good" : "accent"}>{classAbilityChoice ? "Escolhida" : "Obrigatório"}</Badge>}
-                >
-                  <div className="k-stack" style={{ "--k-gap": "var(--sp-2)" } as React.CSSProperties}>
-                    <p className="k-small">{isPoolClass ? "Escolha 1 habilidade do conjunto de nível 1." : "Escolha 1 das habilidades de nível 1."}</p>
-                    {firstAbilities.map((a) => (
-                      <Pick key={a.name} selected={classAbilityChoice === a.name} onClick={() => onChange({ classAbilityChoice: a.name })}>
-                        <span className="swf-opt__name">{a.name}{a.combat ? " (combate)" : ""}</span>
-                        <span className="swf-opt__meta">{a.description}</span>
-                      </Pick>
-                    ))}
-                  </div>
-                </Panel>
-              ) : firstAbilities.length === 1 ? (
-                <Panel title="Habilidade de nível 1">
-                  {firstAbilities.map((a) => (
-                    <div key={a.name} className="k-stack" style={{ "--k-gap": "var(--sp-1)" } as React.CSSProperties}>
-                      <strong className="k-h3">{a.name}{a.combat ? " (combate)" : ""}</strong>
-                      <p className="k-text">{a.description}</p>
-                    </div>
+            {first.length > 1 ? (
+              <Block title="Habilidade inicial" aside={<Counter n={data.classAbilityChoice ? 1 : 0} of={1} />} note="As outras continuam disponíveis para os próximos níveis.">
+                <div className="k-grid" style={{ "--k-min": "240px" } as React.CSSProperties}>
+                  {first.map((a) => (
+                    <Pick key={a.name} selected={data.classAbilityChoice === a.name} onClick={() => onChange({ classAbilityChoice: a.name })}>
+                      <span className="k-h3">{a.name}</span>
+                      <span className="k-small"><b>{abilityFacts(a, 1)}</b></span>
+                      <span className="k-small">{a.description}</span>
+                    </Pick>
                   ))}
-                </Panel>
-              ) : null}
+                </div>
+              </Block>
+            ) : (
+              <Block title="Habilidade inicial"><Feats items={first.map((a) => ({ name: a.name, text: a.description }))} /></Block>
+            )}
 
-              <Panel
-                title="Para onde a classe vai"
-                actions={
-                  <Button size="sm" variant="ghost" aria-expanded={showAll} onClick={() => setShowAll((v) => !v)}>
-                    {showAll ? "Esconder" : "Ver até o nível 30"}
-                  </Button>
-                }
-              >
-                {showAll ? (
-                  <div className="k-stack">
-                    {grouped.map(({ level, abilities }) => (
-                      <div key={level} className="k-stack" style={{ "--k-gap": "var(--sp-2)" } as React.CSSProperties}>
-                        <span className="k-eyebrow">{isPoolClass ? `Conjunto do nível ${level}` : `Nível de classe ${level}`}</span>
-                        {abilities.map((a) => (
-                          <div key={a.name}>
-                            <strong className="k-text" style={{ color: "var(--text)" }}>{a.name}{a.combat ? " (combate)" : ""}</strong>
-                            <p className="k-small">{a.description}</p>
-                          </div>
-                        ))}
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="k-small">As habilidades que a classe ganha a cada nível, até o 30.</p>
-                )}
-              </Panel>
-            </>
-          ) : (
-            <Panel>
-              <p className="k-text">Escolha uma das {SELECTABLE.length} classes para ver as fórmulas de vida e energia e as habilidades iniciais.</p>
-            </Panel>
-          )}
-        </aside>
+            {later.length > 0 && (
+              <details className="swf-later">
+                <summary>Para onde a classe vai, até o nível 30</summary>
+                <Feats items={later.flatMap((g) => g.abilities.map((a) => ({ key: `${g.level}${a.name}`, tag: `Nível ${g.level}`, name: a.name, text: a.description })))} />
+              </details>
+            )}
+          </div>
+        ) : (
+          <Waiting icon={<Compass />} title="Nenhuma classe escolhida">São {SELECTABLE.length} classes. Escolha uma para ver as contas de vida e energia e as habilidades.</Waiting>
+        )}
       </div>
     </div>
   );

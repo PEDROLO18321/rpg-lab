@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { Dices, Shuffle } from "lucide-react";
-import { Badge, Button, Field, IconButton, Input, Note, Panel, Segmented, Stat } from "@/components/kit";
+import { Button, Field, IconButton, Input, Note, Segmented } from "@/components/kit";
+import { Block, Counter, StepIntro } from "@/components/creation/forge-ui";
 import {
   ATTR_DICE, ATTR_LABELS, ATTR_ABBR,
   rollAttr, rollSorteForAge, applyAgeModifiers,
-  calcPV, calcPM, calcMOV, calcDamageBonus, calcCorpo,
   half, fifth,
   type AttrKey, type CthulhuAttrs,
 } from "@/lib/cthulhu/data";
@@ -94,16 +94,6 @@ export function StepAttrs({ data, onChange }: Props) {
     : age < 80 ? `Investigador veterano (${age} anos): 4 melhorias de EDU, −40 em FOR/CON/DES total, −20 APA.`
     : `Investigador ancião (${age} anos): 4 melhorias de EDU, −80 em FOR/CON/DES total, −25 APA.`;
 
-  const summary = attrs ? [
-    { label: "Pontos de Vida",  value: `${calcPV(attrs)}`, accent: true },
-    { label: "Pontos de Magia", value: `${calcPM(attrs)}`, accent: true },
-    { label: "Sanidade",        value: `${attrs.pod}` },
-    { label: "Sorte",           value: `${rolls.sorte ?? attrs.sorte}` },
-    { label: "Movimento",       value: `${calcMOV(attrs, age)}` },
-    { label: "Dano extra",      value: calcDamageBonus(attrs) },
-    { label: "Corpo",           value: `${calcCorpo(attrs) > 0 ? "+" : ""}${calcCorpo(attrs)}` },
-  ] : null;
-
   // Mesma ficha para as oito características e para a Sorte: só rótulo e dado mudam.
   const tiles = [
     ...ATTR_KEYS.map((key) => ({
@@ -130,9 +120,9 @@ export function StepAttrs({ data, onChange }: Props) {
   ];
 
   return (
-    <div className="k-split" style={{ "--k-aside": "320px" } as React.CSSProperties}>
-      <div className="k-stack" style={{ "--k-gap": "var(--sp-6)" } as React.CSSProperties}>
-        <Panel eyebrow="Etapa 1" title="Quem é o investigador?">
+    <div className="dfg-step">
+      <StepIntro title="Quem é o investigador?" lead="Nome, época e idade. Depois, os dados dizem o resto: as características saem na sorte e a ficha ao lado faz as contas." />
+        <Block title="Identidade">
           <div className="k-stack">
             <Field label="Nome" htmlFor="cf-name" hint="Obrigatório para seguir.">
               <div className="k-row" style={{ flexWrap: "nowrap" }}>
@@ -160,21 +150,20 @@ export function StepAttrs({ data, onChange }: Props) {
               </Field>
             </div>
           </div>
-        </Panel>
+        </Block>
 
-        <Panel
-          eyebrow="Etapa 1"
+        <Block
           title="Características"
-          actions={
+          aside={
             <>
-              <Badge tone={complete ? "good" : "neutral"}>{rolledCount}/{ROLL_KEYS.length} roladas</Badge>
+              <Counter n={rolledCount} of={ROLL_KEYS.length} label="roladas" />
               <Button variant="primary" size="sm" icon={<Dices />} onClick={doRollAll} disabled={complete || rolling !== null}>
                 {rolling === "all" ? "Rolando…" : rolledCount === 0 ? "Rolar todas" : complete ? "Tudo rolado" : "Rolar as que faltam"}
               </Button>
             </>
           }
         >
-          <p className="k-text" style={{ marginBottom: "var(--sp-4)" }}>
+          <p className="k-small">
             {complete
               ? "Todas as características foram roladas e estão travadas para este investigador."
               : "Cada característica rola uma única vez, uma a uma ou todas juntas. Depois de rolada, o valor não muda."}
@@ -201,19 +190,8 @@ export function StepAttrs({ data, onChange }: Props) {
               </div>
             ))}
           </div>
-          {complete && <div style={{ marginTop: "var(--sp-4)" }}><Note>{ageNote}</Note></div>}
-        </Panel>
-      </div>
-
-      <Panel as="aside" tone="glow" title="Ficha de bolso" className="cf-sticky">
-        {summary ? (
-          <div className="k-grid" style={{ "--k-min": "120px", "--k-gap": "var(--sp-3)" } as React.CSSProperties}>
-            {summary.map((s) => <Stat key={s.label} label={s.label} value={s.value} accent={s.accent} />)}
-          </div>
-        ) : (
-          <p className="k-text">Role as características para ver Pontos de Vida, Sanidade, Movimento e os demais valores que dependem delas.</p>
-        )}
-      </Panel>
+          {complete && <Note>{ageNote}</Note>}
+        </Block>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-// ─── TORMENTA 20 (JdA) — Cavaleiro, Clérigo, Druida, Guerreiro, Inventor ────
+// ─── Cavaleiro, Clérigo, Druida, Guerreiro ────
 // Fonte: Livro Básico JdA, cap. 1 (pág. 52–69). Descrições parafraseadas.
 import { cp } from "./build";
 import { rows, type ClassFeature, type ClassLevelRow } from "./classGroupA";
@@ -69,7 +69,7 @@ export const CLERIGO_FEATURES: ClassFeature[] = [
   { level: 20, name: "Mão da Divindade", description: "Ação completa + 15 PM: lança três magias divinas quaisquer (qualquer círculo, mesmo desconhecidas) como ação livre e sem PM (paga aprimoramentos e outros custos). Depois fica atordoado 1d4 rodadas." },
 ];
 
-export const CLERIGO_MASS_RULES = "Missa: leva uma hora e T$ 25 em materiais (cada poder de Missa adicional na mesma celebração +T$ 25); afeta até 1 + Sabedoria pessoas presentes; efeitos duram um dia; a mesma Missa só vale uma vez por dia por criatura.";
+export const CLERIGO_MASS_RULES = "Missa: leva uma hora e M$ 25 em materiais (cada poder de Missa adicional na mesma celebração +M$ 25); afeta até 1 + Sabedoria pessoas presentes; efeitos duram um dia; a mesma Missa só vale uma vez por dia por criatura.";
 
 export const CLERIGO_POWERS: Power[] = [
   cp(L, "Abençoar Arma", "Fica proficiente na arma preferida do deus. Ação de movimento + 3 PM: a arma vira mágica, ilumina e tem dano um passo maior; pode usar Sabedoria no ataque e no dano com ela.", "—", undefined, { magic: true }),
@@ -103,7 +103,7 @@ export const DRUIDA_LEVELS: ClassLevelRow[] = rows([
 ]);
 
 export const DRUIDA_FEATURES: ClassFeature[] = [
-  { level: 1, name: "Devoto Fiel", description: "Devoto de Allihanna, Megalokk ou Oceano, com DOIS poderes concedidos (em vez de um)." },
+  { level: 1, name: "Devoto Fiel", description: "Devoto de Sylvara, Gorvath ou Maruan, com DOIS poderes concedidos (em vez de um)." },
   { level: 1, name: "Empatia Selvagem", description: "Comunica-se com animais por linguagem corporal e usa Adestramento para mudar atitude e persuadi-los." },
   { level: 1, name: "Magias", description: "Escolhe permanentemente três escolas e lança magias divinas delas. Círculos: 2º no 6º nível, 3º no 10º, 4º no 14º. Começa com 2 magias de 1º círculo e aprende 1 por nível par. Atributo-chave Sabedoria, somado aos PM." },
   { level: 2, name: "Caminho dos Ermos", description: "Atravessa terreno difícil sem perder deslocamento e a CD para rastreá-lo sobe +10, em terrenos naturais." },
@@ -205,64 +205,4 @@ export const GUERREIRO_POWERS: Power[] = [
   cp(G, "Solidez", "Com escudo, aplica o bônus de Defesa dele também em testes de resistência."),
   cp(G, "Tornado de Dor", "Ação padrão + 2 PM: um ataque corpo a corpo contra a Defesa de cada inimigo ao alcance; o dano tem +2 cumulativo por acerto.", "6º nível de guerreiro", { classLevel: 6 }),
   cp(G, "Valentão", "+2 em ataque e dano contra oponentes caídos, desprevenidos, flanqueados ou indefesos."),
-];
-
-// ── Inventor ─────────────────────────────────────────────────────────────
-const I = "inventor";
-export const INVENTOR_LEVELS: ClassLevelRow[] = rows([
-  "Engenhosidade, protótipo", "Fabricar item superior (1 melhoria), poder de inventor", "Comerciante, poder de inventor",
-  "Poder de inventor", "Fabricar item superior (2 melhorias), poder de inventor", "Poder de inventor",
-  "Encontrar fraqueza, poder de inventor", "Fabricar item superior (3 melhorias), poder de inventor",
-  "Fabricar item mágico (menor), poder de inventor", "Olho do dragão, poder de inventor",
-  "Fabricar item superior (4 melhorias), poder de inventor", "Poder de inventor",
-  "Fabricar item mágico (médio), poder de inventor", "Poder de inventor", "Poder de inventor", "Poder de inventor",
-  "Fabricar item mágico (maior), poder de inventor", "Poder de inventor", "Poder de inventor",
-  "Obra-prima, poder de inventor",
-]);
-
-export const INVENTOR_FEATURES: ClassFeature[] = [
-  { level: 1, name: "Engenhosidade", description: "Em teste de perícia (menos ataque), gasta 2 PM para somar Inteligência ao teste." },
-  { level: 1, name: "Protótipo", description: "Começa com um item superior ou 10 itens alquímicos, de preço total até T$ 500." },
-  { level: 2, name: "Fabricar Item Superior", description: "Recebe um item superior de até T$ 2.000 e fabrica itens superiores com 1 melhoria; nos níveis 5, 8 e 11 passa a 2, 3 e 4 melhorias (pode trocar o item sem custo)." },
-  { level: 2, name: "Poder de Inventor", description: "Do 2º nível em diante, escolha um poder da lista de inventor a cada nível." },
-  { level: 3, name: "Comerciante", description: "Vende itens 10% mais caro (não cumulativo com barganha)." },
-  { level: 7, name: "Encontrar Fraqueza", description: "Ação de movimento + 2 PM: analisa objeto em alcance curto e ignora a RD dele; contra inimigo de armadura ou construto, +2 em ataques. Dura até o fim da cena." },
-  { level: 9, name: "Fabricar Item Mágico", description: "Recebe um item mágico menor e fabrica itens mágicos menores; nos níveis 13 e 17 passa a médios e maiores (troca sem custo)." },
-  { level: 10, name: "Olho do Dragão", description: "Ação completa para analisar um item: descobre se é mágico, suas propriedades e como usá-las." },
-  { level: 20, name: "Obra-Prima", description: "Fabrica uma obra-prima, item definido com o mestre, em regra equivalente a cinco melhorias e quatro encantos, sem custo." },
-];
-
-export const INVENTOR_GADGET_RULES =
-  "Engenhoca: invenção que simula uma magia arcana ou divina (1º círculo; 2º a partir do 6º nível, e um círculo a mais a cada 4 níveis). Custo T$ 100 x PM da magia e Ofício (engenhoqueiro) CD 20 + PM; leva uma semana. Máximo de engenhocas = Inteligência. Só o criador ativa: ação padrão e Ofício CD 15 + PM (+5 por ativação extra no dia); falhar enguiça (conserto: 1 hora). Aprimoramentos até custo = Inteligência (+1 CD por PM). Efeito mundano (não dissipável). Item Minúsculo, Defesa 15, PV = metade dos seus, RD 5.";
-
-export const INVENTOR_POWERS: Power[] = [
-  cp(I, "Agite Antes de Usar", "Ao usar preparado alquímico de dano, gasta PM (limitado por Inteligência): um dado extra de dano do mesmo tipo por PM.", "Treinado em Ofício (alquimista)", { skills: ["oficio"] }),
-  cp(I, "Ajuste de Mira", "Ação padrão + PM (limitado por Inteligência): +1 de dano por PM numa arma à distância até o fim da cena.", "Balística", { powers: ["inventor-balistica"] }),
-  cp(I, "Alquimista de Batalha", "Soma Inteligência no dano de preparados alquímicos e poções de dano.", "Alquimista Iniciado", { powers: ["inventor-alquimista-iniciado"] }),
-  cp(I, "Alquimista Iniciado", "Recebe um livro de fórmulas (3 de 1º círculo, +1 por nível; 2º círculo a partir do 6º) e fabrica poções com elas.", "Int 1, Sab 1, treinado em Ofício (alquimista)", { attrs: { int: 1, sab: 1 }, skills: ["oficio"] }),
-  cp(I, "Armeiro", "Proficiência com armas marciais corpo a corpo; pode usar Inteligência no lugar de Força em ataque e dano corpo a corpo.", "Treinado em Luta e Ofício (armeiro)", { skills: ["luta", "oficio"] }),
-  cp(I, "Ativação Rápida", "Paga 2 PM para ativar uma engenhoca com ação de movimento em vez de padrão.", "Engenhoqueiro, 7º nível de inventor", { classLevel: 7, powers: ["inventor-engenhoqueiro"] }),
-  cp(I, "Autômato", "Fabrica um autômato (construto parceiro iniciante: ajudante, assassino, atirador, combatente, guardião, montaria ou vigilante; veterano no 7º nível, mestre no 15º). Se destruído, novo em uma semana e T$ 100.", "Engenhoqueiro", { powers: ["inventor-engenhoqueiro"] }),
-  cp(I, "Autômato Prototipado", "Ação padrão + 2 PM: rola 1d6; em 2–6 o autômato sobe um nível de parceiro ou ganha habilidade de outro tipo até o fim da cena; em 1 enguiça.", "Autômato", { powers: ["inventor-automato"] }),
-  cp(I, "Balística", "Proficiência com armas marciais à distância ou de fogo; pode usar Inteligência no lugar de Destreza no ataque à distância.", "Treinado em Pontaria e Ofício (armeiro)", { skills: ["pontaria", "oficio"] }),
-  cp(I, "Blindagem", "Usa Inteligência na Defesa com armadura pesada (e então não soma Destreza).", "Couraceiro, 8º nível de inventor", { classLevel: 8, powers: ["inventor-couraceiro"] }),
-  cp(I, "Cano Raiado", "Arma de disparo feita por você: +1 na margem de ameaça.", "Balística, 5º nível de inventor", { classLevel: 5, powers: ["inventor-balistica"] }),
-  cp(I, "Catalisador Instável", "Ação completa + 3 PM: fabrica na hora preparado ou poção que conheça, por metade do custo e sem teste, mas dura só até o fim da cena.", "Alquimista Iniciado", { powers: ["inventor-alquimista-iniciado"] }),
-  cp(I, "Chutes e Palavrões", "Uma vez por rodada, paga 1 PM para repetir um teste de Ofício (engenhoqueiro) de ativação.", "Engenhoqueiro", { powers: ["inventor-engenhoqueiro"] }),
-  cp(I, "Conhecimento de Fórmulas", "Aprende três fórmulas de círculos que possa aprender. Pode ser escolhido várias vezes.", "Alquimista Iniciado", { powers: ["inventor-alquimista-iniciado"] }),
-  cp(I, "Couraceiro", "Proficiência com armaduras pesadas e escudos; usa Inteligência no lugar de Destreza na Defesa com armadura.", "Treinado em Ofício (armeiro)", { skills: ["oficio"] }),
-  cp(I, "Engenhoqueiro", "Pode fabricar engenhocas (ver regras de engenhoca).", "Int 3, treinado em Ofício (engenhoqueiro)", { attrs: { int: 3 }, skills: ["oficio"] }),
-  cp(I, "Farmacêutico", "Ao usar item alquímico de cura, gasta PM (limitado por Inteligência): um dado extra de cura por PM.", "Sab 1, treinado em Ofício (alquimista)", { attrs: { sab: 1 }, skills: ["oficio"] }),
-  cp(I, "Ferreiro", "Arma corpo a corpo feita por você tem dano um passo maior.", "Armeiro, 5º nível de inventor", { classLevel: 5, powers: ["inventor-armeiro"] }),
-  cp(I, "Granadeiro", "Arremessa itens alquímicos e poções em alcance médio e pode usar Inteligência para a CD deles.", "Alquimista de Batalha", { powers: ["inventor-alquimista-de-batalha"] }),
-  cp(I, "Homúnculo", "Você tem um homúnculo (criatura Minúscula alquímica, parceiro ajudante iniciante, telepatia em alcance longo); perdendo 1d6 PV ele também vira guardião iniciante até o fim da cena.", "Alquimista Iniciado", { powers: ["inventor-alquimista-iniciado"] }),
-  cp(I, "Invenção Potente", "Ao usar item ou engenhoca feito por você, paga 1 PM para +2 na CD de resistência."),
-  cp(I, "Maestria em Perícia", "Escolha perícias treinadas em número igual à Inteligência: nelas, gasta 1 PM para escolher 10 em qualquer situação (menos ataque)."),
-  cp(I, "Manutenção Eficiente", "+3 no máximo de engenhocas e cada uma ocupa meio espaço.", "Engenhoqueiro, 5º nível de inventor", { classLevel: 5, powers: ["inventor-engenhoqueiro"] }),
-  cp(I, "Mestre Alquimista", "Fabrica poções de fórmulas de qualquer círculo (círculos novos nos níveis 10, 14 e 18).", "Int 3, Sab 3, Alquimista Iniciado, 10º nível de inventor", { attrs: { int: 3, sab: 3 }, classLevel: 10, powers: ["inventor-alquimista-iniciado"] }),
-  cp(I, "Mestre Cuca", "Comidas que você cozinha têm bônus numérico +1.", "Treinado em Ofício (cozinheiro)", { skills: ["oficio"] }),
-  cp(I, "Mistura Fervilhante", "Gasta 2 PM para dobrar a área de um item alquímico ou poção.", "Alquimista Iniciado, 5º nível de inventor", { classLevel: 5, powers: ["inventor-alquimista-iniciado"] }),
-  cp(I, "Oficina de Campo", "Uma hora e 2 PM: cada membro do grupo escolhe arma (+1 ataque) ou armadura/escudo (+1 Defesa) por um dia.", "Treinado em Ofício (armeiro)", { skills: ["oficio"] }),
-  cp(I, "Pedra de Amolar", "Ação de movimento + PM (limitado por Inteligência): +1 de dano por PM numa arma corpo a corpo até o fim da cena.", "Armeiro", { powers: ["inventor-armeiro"] }),
-  cp(I, "Síntese Rápida", "Ao fabricar item alquímico ou poção, produz o dobro de doses no mesmo tempo (pagando a matéria-prima de cada).", "Alquimista Iniciado", { powers: ["inventor-alquimista-iniciado"] }),
 ];

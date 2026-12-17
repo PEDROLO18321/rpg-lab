@@ -1,5 +1,5 @@
-// ─── TORMENTA 20 (JdA) — Classes (cap. 1, pág. 36–84) ────────────────────────
-// 14 classes do Livro Básico Jogo do Ano. Funções puras, sem I/O. Textos
+// ─── Classes (cap. 1, pág. 36–84) ────────────────────────
+// 13 classes jogáveis. Funções puras, sem I/O. Textos
 // parafraseados; só mecânica (ver ATTRIBUTION.md).
 //
 // Modelo JdA: atributos são usados DIRETAMENTE (sem modificador). Por isso
@@ -22,7 +22,6 @@ import {
   CLERIGO_FEATURES, CLERIGO_LEVELS, CLERIGO_POWERS,
   DRUIDA_FEATURES, DRUIDA_LEVELS, DRUIDA_POWERS,
   GUERREIRO_FEATURES, GUERREIRO_LEVELS, GUERREIRO_POWERS,
-  INVENTOR_FEATURES, INVENTOR_LEVELS, INVENTOR_POWERS,
 } from "./powers/classGroupB";
 import {
   LADINO_FEATURES, LADINO_LEVELS, LADINO_POWERS,
@@ -86,6 +85,7 @@ export interface TormentaClass {
   godChoice?: GodChoice;       // Clérigo / Druida / Paladino
   source: "JdA";
   page: number;
+  retired?: true;              // fora do catálogo; só para abrir fichas antigas
 }
 
 // Círculos de conjuradores completos (Arcanista, Clérigo): 2º no 5º nível, a cada 4 níveis.
@@ -185,7 +185,7 @@ export const CLASSES: TormentaClass[] = [
   },
   {
     id: "druida", name: "Druida", icon: "",
-    description: "Guardião do mundo selvagem, devoto de Allihanna, Megalokk ou Oceano.",
+    description: "Guardião do mundo selvagem, devoto de Sylvara, Gorvath ou Maruan.",
     flavor: "Vive entre animais e plantas e pode assumir formas selvagens.",
     pvBase: 16, pvPerLevel: 4, pmPerLevel: 4,
     skillsFixed: ["sobrevivencia", "vontade"],
@@ -206,17 +206,6 @@ export const CLASSES: TormentaClass[] = [
     skillChoiceCount: 2, proficiencies: ["Armas marciais", "Armaduras pesadas", "Escudos"],
     level1Features: lvl1(GUERREIRO_FEATURES), features: GUERREIRO_FEATURES, levels: GUERREIRO_LEVELS, powers: GUERREIRO_POWERS,
     spellcasting: null, source: "JdA", page: 64,
-  },
-  {
-    id: "inventor", name: "Inventor", icon: "",
-    description: "Engenhoqueiro, alquimista ou ferreiro que resolve problemas com invenções.",
-    flavor: "Inconformado com o que existe, aplica ciência para criar itens e engenhocas.",
-    pvBase: 12, pvPerLevel: 3, pmPerLevel: 4,
-    skillsFixed: ["oficio", "vontade"],
-    skillChoices: ["conhecimento", "cura", "diplomacia", "fortitude", "iniciativa", "investigacao", "luta", "misticismo", "oficio", "pilotagem", "percepcao", "pontaria"],
-    skillChoiceCount: 4, proficiencies: [],
-    level1Features: lvl1(INVENTOR_FEATURES), features: INVENTOR_FEATURES, levels: INVENTOR_LEVELS, powers: INVENTOR_POWERS,
-    spellcasting: null, source: "JdA", page: 67,
   },
   {
     id: "ladino", name: "Ladino", icon: "",
@@ -266,8 +255,22 @@ export const CLASSES: TormentaClass[] = [
   },
 ];
 
+// Classe que saiu do catálogo por licença. Guarda só o que uma ficha antiga
+// precisa para abrir e subir de nível (pelos poderes gerais); não aparece na
+// criação nem no gerador, e o servidor recusa fichas novas com ela.
+const RETIRED_CLASSES: TormentaClass[] = [
+  {
+    id: "inventor", name: "Artífice", icon: "", retired: true,
+    description: "Classe fora do catálogo atual.", flavor: "",
+    pvBase: 12, pvPerLevel: 3, pmPerLevel: 4,
+    skillsFixed: [], skillChoices: [], skillChoiceCount: 0, proficiencies: [],
+    level1Features: [], features: [], levels: [], powers: [],
+    spellcasting: null, source: "JdA", page: 0,
+  },
+];
+
 export const CLASS_BY_ID: Record<string, TormentaClass> = Object.fromEntries(
-  CLASSES.map((c) => [c.id, c]),
+  [...CLASSES, ...RETIRED_CLASSES].map((c) => [c.id, c]),
 );
 
 type ClassRef = TormentaClass | string;

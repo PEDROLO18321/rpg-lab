@@ -9,7 +9,7 @@ import { BASIC_AMMO, GEAR, GEAR_MAP, GRENADES, SPECIAL_AMMO } from "@/lib/cyberp
 import { humanityMax as calcHumanityMax } from "@/lib/cyberpunk/rules";
 import { WEAPONS, WEAPONS_MAP } from "@/lib/cyberpunk/weapons";
 import { Badge, Button, Field, IconButton, Input, Meter, Note, Panel, Pick, Select, Tabs } from "@/components/kit";
-import { StepHead } from "../ForgeFrame";
+import { Block, StepIntro } from "@/components/creation/forge-ui";
 import {
   chargenHumanity, equipmentBudget, equipmentCost, resolveEquipment, resolveKitOnly, type WizardData,
 } from "../wizardModel";
@@ -130,9 +130,9 @@ export function StepEquipment({ data, onChange }: Props) {
   const tabLabel = TABS.find((t) => t.id === tab)?.label;
 
   return (
-    <>
-      <StepHead
-        n={5} title="Equipamento e ciberware"
+    <div className="dfg-step">
+      <StepIntro
+        title="O que ele carrega?"
         lead={complete
           ? `No Pacote Completo você compra tudo com ${eb(budget)} (livro, p.104); o que sobra vira dinheiro na ficha. Mais ${eb(COMPLETE_PACKAGE_FASHION_EB)} existem só para roupas e modaware: ficam fora deste carrinho e o que não for gasto se perde.`
           : `O kit do papel é fixo e de graça. Além dele você tem ${eb(budget)} para gastar ou guardar (livro, p.98); o que sobrar vira dinheiro na ficha.`}
@@ -147,9 +147,9 @@ export function StepEquipment({ data, onChange }: Props) {
 
       {!complete && <KitPanel data={data} onChange={onChange} />}
 
-      <div className="k-split" style={{ "--k-aside": "340px" } as React.CSSProperties}>
-        <Panel title="Catálogo" as="section">
-          <div className="k-stack">
+      <Cart data={data} onChange={onChange} remaining={remaining} kitHl={chargenHumanity({ ...data, weapons: [], gear: [], cyberware: [] })} />
+
+      <Block title="Catálogo">
             <Tabs
               label="Categorias do catálogo" value={tab} onChange={changeTab}
               items={TABS.map((t) => ({ id: t.id, label: t.label }))}
@@ -177,12 +177,8 @@ export function StepEquipment({ data, onChange }: Props) {
                 )}
               </>
             )}
-          </div>
-        </Panel>
-
-        <Cart data={data} onChange={onChange} remaining={remaining} kitHl={chargenHumanity({ ...data, weapons: [], gear: [], cyberware: [] })} />
-      </div>
-    </>
+      </Block>
+    </div>
   );
 }
 
@@ -364,11 +360,10 @@ function Cart({ data, onChange, remaining, kitHl }: {
     .map((c) => `${c.name} precisa de ${CYBERWARE_MAP[c.requires!]?.name ?? c.requires}`);
 
   return (
-    <aside aria-label="Carrinho de compras" className="cpf-aside cpf-aside--cart">
-      <Panel title="Carrinho" as="div">
+      <Block title="Compras">
         <div className="cpf-cart">
           {empty ? (
-            <p className="k-small">Vazio por enquanto. Use “Comprar” no catálogo.</p>
+            <p className="k-small">Nada comprado ainda. Use “Comprar” no catálogo.</p>
           ) : (
             sections.filter((s) => s.lines.length > 0).map((s) => (
               <div key={s.title} className="k-stack" style={{ "--k-gap": "0" } as React.CSSProperties}>
@@ -393,8 +388,7 @@ function Cart({ data, onChange, remaining, kitHl }: {
           {hum !== null && hum < 0 && <Note tone="bad">Humanidade abaixo de zero: ciberpsicose.</Note>}
           {missing.map((m) => <Note key={m}>{m}.</Note>)}
         </div>
-      </Panel>
-    </aside>
+      </Block>
   );
 }
 
@@ -427,15 +421,15 @@ function KitPanel({ data, onChange }: { data: WizardData; onChange: (p: Partial<
   const kit = ROLE_KITS[data.role];
   const kitHl = kit.cyberware.reduce((n, e, i) => n + (CYBERWARE_MAP[data.kitSel[`cyberware:${i}`] ?? e.key]?.hl ?? 0), 0);
   return (
-    <Panel title="Kit do papel" eyebrow="Já está com você" actions={<Badge tone="good">Grátis</Badge>}>
+    <Block title="Kit do papel" aside={<Badge tone="good">Grátis</Badge>}>
       <div className="cpf-kitgrid">
         <KitGroup title="Armas" cat="weapons" entries={kit.weapons} data={data} onChange={onChange} />
         <KitGroup title="Armadura" cat="armor" entries={kit.armor} data={data} onChange={onChange} />
         <KitGroup title={`Ciberware · Humanidade −${kitHl}`} cat="cyberware" entries={kit.cyberware} data={data} onChange={onChange} />
         <KitGroup title="Equipamento" cat="gear" entries={kit.gear} data={data} onChange={onChange} />
       </div>
-      <p className="k-small" style={{ marginTop: "var(--sp-4)" }}>Roupas: {kit.fashion}</p>
-    </Panel>
+      <p className="k-small">Roupas: {kit.fashion}</p>
+    </Block>
   );
 }
 

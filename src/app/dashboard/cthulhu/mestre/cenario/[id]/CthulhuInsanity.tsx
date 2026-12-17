@@ -70,6 +70,7 @@ export function CthulhuInsanity({ api }: { api: CthulhuApi }) {
   return (
     <div className="mesa-tool">
       <ToolHead
+        icon={<Brain />}
         title="Insanidade"
         lead="Acompanhe a SAN de cada investigador. Perder 5 ou mais de uma vez é insanidade temporária; perder 1/5 da SAN de início de sessão, indefinida."
         actions={<Button variant="primary" icon={<UserPlus />} onClick={add}>Acompanhar investigador</Button>}

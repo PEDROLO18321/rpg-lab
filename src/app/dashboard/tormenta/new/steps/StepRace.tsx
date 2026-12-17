@@ -25,7 +25,6 @@ function formatBonus(b: Partial<Record<AttrKey, number>>): string {
 }
 
 function rarityLabel(r: Race): string {
-  if (r.source === "Ameaças") return "Ameaças";
   return r.rarity.charAt(0).toUpperCase() + r.rarity.slice(1);
 }
 
@@ -67,7 +66,7 @@ export function StepRace({ raceId, raceVariantId, racialAttrChoices, raceOption,
   return (
     <Etapa
       titulo={<>Quem é o seu <span className="k-hl">herói</span>?</>}
-      lead={`Dê um nome e escolha a raça. São ${RACES.length} opções entre o Livro Básico e Ameaças de Arton; os ajustes somam direto no valor do atributo.`}
+      lead={`Dê um nome e escolha a raça. São ${RACES.length} opções; os ajustes somam direto no valor do atributo.`}
     >
       <Bloco titulo="Nome do personagem" atual={charName.trim() ? 1 : 0} total={1}>
         <div className="tf-name">
@@ -93,7 +92,7 @@ export function StepRace({ raceId, raceVariantId, racialAttrChoices, raceOption,
       {race && (
         <Detalhe
           key={race.id}
-          eyebrow={race.source === "Ameaças" ? "Raça de Ameaças de Arton" : `Raça ${race.rarity}`}
+          eyebrow={`Raça ${race.rarity}`}
           nome={race.name}
           descricao={race.description}
         >
@@ -103,7 +102,6 @@ export function StepRace({ raceId, raceVariantId, racialAttrChoices, raceOption,
               { k: "Deslocamento", v: `${raceSpeed(race, choices)} m` },
               ...(Object.keys(race.attrBonus).length > 0 ? [{ k: "Atributos", v: formatBonus(race.attrBonus), hot: true }] : []),
               ...(variant && Object.keys(variant.attrBonus).length > 0 ? [{ k: variant.name, v: formatBonus(variant.attrBonus), hot: true }] : []),
-              { k: "Fonte", v: `${race.source}${race.page ? ` p. ${race.page}` : ""}` },
             ]}
           />
           {(race.noOrigin || race.notes) && (

@@ -46,7 +46,7 @@ export function Clocks({ api, labels, lead, namePlaceholder }: {
 
   return (
     <div className="mesa-tool">
-      <ToolHead title="Relógios" lead={lead} />
+      <ToolHead icon={<Clock3 />} title="Relógios" lead={lead} />
 
       <Panel title="Novo relógio" pad="normal">
         <form className="k-row" style={{ alignItems: "flex-end" }} onSubmit={(e) => { e.preventDefault(); add(); }}>

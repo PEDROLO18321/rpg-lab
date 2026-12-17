@@ -28,7 +28,7 @@ export function GeneratorsPanel<T extends { name: string }>({ make, lines, save,
 
   return (
     <div className="mesa-tool">
-      <ToolHead title="Geradores" lead={lead} />
+      <ToolHead icon={<Sparkles />} title="Geradores" lead={lead} />
       <div className="mesa-cols" style={{ alignItems: "start" }}>
         <Panel title="NPC na hora" eyebrow="Improviso">
           <div className="k-stack">

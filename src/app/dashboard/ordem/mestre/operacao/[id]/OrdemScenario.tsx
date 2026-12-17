@@ -1,5 +1,6 @@
 "use client";
 
+import { Sessions } from "@/components/mesa/Sessions";
 import { StoryForm, type StoryField } from "@/components/mesa/StoryForm";
 import { Chip, Note } from "@/components/kit";
 import { MEMBRANA_STATES, type OrdemStory } from "@/lib/ordem/ordemCampaignClient";
@@ -31,6 +32,8 @@ export function OrdemScenario({ api }: { api: OperacaoApi }) {
             <Note>{cur.effect}</Note>
           </div>
         );
-      }} />
+      }}>
+      <Sessions api={api} who="os agentes" />
+    </StoryForm>
   );
 }

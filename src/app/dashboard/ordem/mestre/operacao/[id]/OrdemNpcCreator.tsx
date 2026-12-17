@@ -1,5 +1,7 @@
 "use client";
 
+import { UserRound } from "lucide-react";
+import { ToolHead } from "@/components/mesa/MesaFrame";
 import { between, joinText, pick, num, type CatalogEntry, type NpcConfig } from "@/components/npc/model";
 import { NpcTab } from "@/components/npc/NpcTab";
 import { AMMO, DAMAGE_TYPE_LABEL, GENERAL_GROUP_LABEL, GENERAL_ITEMS, PROTECTIONS, WEAPONS } from "@/lib/ordem/items";
@@ -86,5 +88,10 @@ const CONFIG: NpcConfig = {
 };
 
 export function OrdemNpcCreator({ api }: { api: OperacaoApi }) {
-  return <NpcTab api={api} config={CONFIG} />;
+  return (
+    <div className="mesa-tool">
+      <ToolHead icon={<UserRound />} title="Elenco de NPCs" lead="Crie figurantes e personagens do mestre, edite quando a história pedir e leve qualquer um direto para o combate." />
+      <NpcTab api={api} config={CONFIG} />
+    </div>
+  );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Search } from "lucide-react";
+import { BookMarked, Search } from "lucide-react";
 import { Empty, Input } from "@/components/kit";
 import { Fold } from "./Fold";
 import { ToolHead } from "./MesaFrame";
@@ -31,7 +31,7 @@ export function Guide({ sections, title, lead }: { sections: Section[]; title: s
 
   return (
     <div className="mesa-tool">
-      <ToolHead title={title} lead={lead} />
+      <ToolHead icon={<BookMarked />} title={title} lead={lead} />
       <Input type="search" aria-label="Buscar nas regras" placeholder="Buscar uma regra: ferimento, fogo, loucura…" value={q} onChange={(e) => setQ(e.target.value)} />
       {view.length === 0 ? (
         <Empty icon={<Search />} title="Nenhuma regra com esse termo">Tente uma palavra mais curta ou limpe a busca.</Empty>

@@ -1,191 +1,113 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Dices } from "lucide-react";
-import { SPECIES, TIER_LABEL, TIER_DESCRIPTION, type Species } from "@/lib/starwars/species";
+import { useId, useRef, useState } from "react";
+import { Dices, Orbit } from "lucide-react";
+import { SPECIES, SPECIES_BY_ID, TIER_DESCRIPTION, TIER_LABEL } from "@/lib/starwars/species";
 import { SKILL_BY_ID } from "@/lib/starwars/skills";
 import { NAMES_BY_SPECIES, pickRandom } from "@/lib/starwars/names";
-import { ATTR_KEYS, ATTR_LABEL, ATTR_ABBR, type AttrKey } from "@/lib/starwars/data";
-import { Badge, Button, Chip, Input, Panel, Pick } from "@/components/kit";
-import type { WizardData } from "../CharacterWizard";
-import { StepTop } from "./StepTop";
-
-interface Props {
-  charName: string;
-  speciesId: string | null;
-  humanChoice: { plus2: AttrKey[]; plus1: AttrKey[]; minus1: AttrKey[] };
-  onChange: (p: Partial<WizardData>) => void;
-}
+import { ATTR_ABBR, ATTR_KEYS, ATTR_LABEL, type AttrKey } from "@/lib/starwars/data";
+import { Button, Chip, Field, Input, Pick } from "@/components/kit";
+import { Block, Counter, Facts, OptionGrid, revealDetail, StepIntro, Waiting } from "@/components/creation/forge-ui";
+import { signed } from "../../_ficha/model";
+import { NO_HUMAN_CHOICE, type StepProps } from "../wizardModel";
 
 const KINDS = [
-  { kind: "plus2", label: "+2", value: 2 },
-  { kind: "plus1", label: "+1", value: 1 },
-  { kind: "minus1", label: "−1", value: -1 },
+  { kind: "plus2", label: "+2" },
+  { kind: "plus1", label: "+1" },
+  { kind: "minus1", label: "−1" },
 ] as const;
 
-function formatBonus(b: Partial<Record<AttrKey, number>>): string {
-  return ATTR_KEYS.filter((k) => b[k]).map((k) => `${(b[k] ?? 0) > 0 ? "+" : ""}${b[k]} ${ATTR_ABBR[k]}`).join(" · ");
-}
+const SORTED = [...SPECIES].sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
 
-const SPECIES_SORTED = [...SPECIES].sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
-
-// Linha de sugestões de nome. É função, não componente: o campo de nome pai não pode remontar a cada tecla.
-function nameRow(label: string, items: string[], onPick: (n: string) => void, current?: string) {
-  return (
-    <div className="k-stack" style={{ "--k-gap": "var(--sp-2)" } as React.CSSProperties}>
-      <span className="k-small">{label}</span>
-      <div className="swf-chips">
-        {items.map((n) => (
-          <Chip key={n} on={current === n} onClick={() => onPick(n)}>{n}</Chip>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-export function StepSpecies({ charName, speciesId, humanChoice, onChange }: Props) {
+export function StepSpecies({ data, onChange }: StepProps) {
+  const nameId = useId();
+  const detailRef = useRef<HTMLDivElement>(null);
   const [q, setQ] = useState("");
-  const species: Species | undefined = speciesId ? SPECIES.find((s) => s.id === speciesId) : undefined;
-  const names = speciesId ? NAMES_BY_SPECIES[speciesId] : undefined;
+  const { charName, humanChoice } = data;
+  const species = SPECIES_BY_ID[data.speciesId];
+  const names = NAMES_BY_SPECIES[data.speciesId];
+  const free = species?.attrFreeChoice;
 
-  const shown = useMemo(() => {
-    const term = q.trim().toLowerCase();
-    return term ? SPECIES_SORTED.filter((s) => s.name.toLowerCase().includes(term)) : SPECIES_SORTED;
-  }, [q]);
+  const term = q.trim().toLowerCase();
+  const shown = term ? SORTED.filter((s) => s.name.toLowerCase().includes(term)) : SORTED;
 
   function pick(id: string) {
-    if (speciesId === id) return;
-    onChange({ speciesId: id, humanChoice: { plus2: [], plus1: [], minus1: [] } });
+    if (data.speciesId !== id) onChange({ speciesId: id, humanChoice: NO_HUMAN_CHOICE });
+    setTimeout(() => revealDetail(detailRef.current), 60);
   }
 
-  function toggleHuman(kind: "plus2" | "plus1" | "minus1", k: AttrKey) {
-    if (!species?.attrFreeChoice) return;
+  // Cada atributo recebe um só ajuste.
+  const used = [...humanChoice.plus2, ...humanChoice.plus1, ...humanChoice.minus1];
+  function toggleFree(kind: (typeof KINDS)[number]["kind"], k: AttrKey) {
     const cur = humanChoice[kind];
-    const already = cur.includes(k);
-    const otherKeys = [...humanChoice.plus2, ...humanChoice.plus1, ...humanChoice.minus1].filter((x) => !(already && x === k));
-    if (!already && otherKeys.includes(k)) return;
-    const max = species.attrFreeChoice[kind];
-    const next = already ? cur.filter((x) => x !== k) : cur.length < max ? [...cur, k] : cur;
-    onChange({ humanChoice: { ...humanChoice, [kind]: next } });
-  }
-
-  const free = species?.attrFreeChoice;
-  const picked = humanChoice.plus2.length + humanChoice.plus1.length + humanChoice.minus1.length;
-  const needed = free ? free.plus2 + free.plus1 + free.minus1 : 0;
-
-  // Bônus final: o fixo da espécie, ou o que o jogador distribuiu no caso do Humano.
-  const total: Partial<Record<AttrKey, number>> = { ...(species?.attrBonus ?? {}) };
-  if (free) {
-    for (const { kind, value } of KINDS) {
-      for (const k of humanChoice[kind]) total[k] = (total[k] ?? 0) + value;
-    }
+    onChange({ humanChoice: { ...humanChoice, [kind]: cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k] } });
   }
 
   return (
-    <div className="k-stack" style={{ "--k-gap": "var(--sp-6)" } as React.CSSProperties}>
-      <StepTop
-        step="Etapa 1 de 8"
-        title="De onde vem o seu sangue?"
-        lead={`Sua espécie define as perícias com que você já nasce, os ajustes de atributo e o perfil de vida e energia. São ${SPECIES.length} espécies para escolher, e depois você batiza o personagem.`}
-      />
+    <div className="dfg-step">
+      <StepIntro title="De onde vem o seu sangue?" lead="A espécie ajusta os atributos, dá duas perícias e define o perfil de vida e energia." />
 
-      <Panel title="Nome do personagem" eyebrow={charName.trim() ? "Pronto" : "Obrigatório"}>
-        <div className="k-stack">
-          <div className="k-row" style={{ alignItems: "stretch" }}>
-            <Input
-              type="text"
-              aria-label="Nome do personagem"
-              value={charName}
-              onChange={(e) => onChange({ charName: e.target.value })}
-              placeholder={names ? `Por exemplo, ${names.male[0]}` : "Como esse viajante se chama?"}
-              maxLength={60}
-              style={{ flex: "1 1 220px" }}
-            />
-            {names && (
-              <Button icon={<Dices />} onClick={() => onChange({ charName: pickRandom([...names.male, ...names.female]) })}>
-                Sortear nome
-              </Button>
+      <Block title="Nome">
+        <div className="swf-inline">
+          <Field label="Nome do personagem" htmlFor={nameId}>
+            <Input id={nameId} value={charName} maxLength={60} placeholder={names ? `Ex.: ${names.male[0]}` : "Como esse viajante se chama?"} onChange={(e) => onChange({ charName: e.target.value })} />
+          </Field>
+          <Button
+            variant="secondary" icon={<Dices />} disabled={!names} title={names ? undefined : "Escolha uma espécie antes"}
+            onClick={() => onChange({ charName: [pickRandom([...names.male, ...names.female]), names.family && pickRandom(names.family)].filter(Boolean).join(" ") })}
+          >
+            Sortear nome
+          </Button>
+        </div>
+      </Block>
+
+      <Input type="search" aria-label="Buscar espécie" placeholder={`Buscar entre as ${SPECIES.length} espécies…`} value={q} onChange={(e) => setQ(e.target.value)} />
+      <OptionGrid label="Espécies">
+        {shown.map((s) => (
+          <Pick key={s.id} selected={data.speciesId === s.id} onClick={() => pick(s.id)} className="dfg-opt">
+            <span className="dfg-opt__name">{s.name}</span>
+            <span className="dfg-opt__meta">{TIER_LABEL[s.tier]}</span>
+          </Pick>
+        ))}
+      </OptionGrid>
+      {shown.length === 0 && <p className="k-text">Nenhuma espécie com esse nome.</p>}
+
+      <div ref={detailRef} className="dfg-detail">
+        {species ? (
+          <div key={species.id} className="dfg-detail__in">
+            <Block title={species.name}>
+              <p className="k-text">{species.description}</p>
+              <p className="k-text">{species.appearance}</p>
+              <Facts items={[
+                { k: "Atributos", v: free ? "À sua escolha" : ATTR_KEYS.filter((k) => species.attrBonus[k]).map((k) => `${ATTR_ABBR[k]} ${signed(species.attrBonus[k]!)}`).join(", "), accent: true },
+                { k: "Perícias de graça", v: species.initialSkills.map((id) => SKILL_BY_ID[id]?.name ?? id).join(", ") },
+                { k: "Perfil", v: TIER_LABEL[species.tier] },
+              ]} />
+              <p className="k-small">{TIER_DESCRIPTION[species.tier]}</p>
+            </Block>
+
+            {free && (
+              <Block title="Atributos livres" aside={<Counter n={used.length} of={free.plus2 + free.plus1 + free.minus1} />} note="Cada atributo recebe um só ajuste.">
+                {KINDS.map(({ kind, label }) => {
+                  const cur = humanChoice[kind];
+                  return (
+                    <div key={kind} className="swf-free">
+                      <b>{label} <span className="k-small">{cur.length}/{free[kind]}</span></b>
+                      <div className="swf-chips" role="group" aria-label={`Atributos com ${label}`}>
+                        {ATTR_KEYS.map((k) => {
+                          const on = cur.includes(k);
+                          return <Chip key={k} on={on} disabled={!on && (used.includes(k) || cur.length >= free[kind])} onClick={() => toggleFree(kind, k)}>{ATTR_LABEL[k]}</Chip>;
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </Block>
             )}
           </div>
-          {names && (
-            <>
-              {nameRow("Masculinos", names.male.slice(0, 10), (n) => onChange({ charName: n }), charName)}
-              {nameRow("Femininos", names.female.slice(0, 10), (n) => onChange({ charName: n }), charName)}
-              {names.family && nameRow("Sobrenomes (somam ao nome)", names.family, (n) => onChange({ charName: charName ? `${charName} ${n}` : n }))}
-            </>
-          )}
-          {!names && <p className="k-small">Escolha uma espécie para ver sugestões de nome.</p>}
-        </div>
-      </Panel>
-
-      <div className="swf-browse">
-        <div className="k-stack">
-          <Input type="search" aria-label="Buscar espécie" placeholder="Buscar espécie…" value={q} onChange={(e) => setQ(e.target.value)} />
-          <div className="k-grid" style={{ "--k-min": "170px", "--k-gap": "var(--sp-3)" } as React.CSSProperties}>
-            {shown.map((s) => (
-              <Pick key={s.id} selected={speciesId === s.id} className="swf-opt" onClick={() => pick(s.id)}>
-                <span className="swf-opt__name">{s.name}</span>
-                <span className="swf-opt__meta">{TIER_LABEL[s.tier]}</span>
-              </Pick>
-            ))}
-          </div>
-          {shown.length === 0 && <p className="k-text">Nenhuma espécie com esse nome.</p>}
-        </div>
-
-        <aside className="swf-aside" aria-label="Detalhes da espécie">
-          {species ? (
-            <Panel tone="glow" title={species.name} eyebrow={`Perfil ${TIER_LABEL[species.tier]}`} key={species.id}>
-              <div className="k-stack">
-                <p className="k-text">{species.description}</p>
-                <blockquote className="swf-quote">{species.appearance}</blockquote>
-
-                <div className="swf-six" role="group" aria-label="Bônus de atributo da espécie">
-                  {ATTR_KEYS.map((k) => {
-                    const v = total[k] ?? 0;
-                    return (
-                      <div key={k} data-sign={v > 0 ? "pos" : v < 0 ? "neg" : undefined}>
-                        <small>{ATTR_ABBR[k]}</small>
-                        <b>{v > 0 ? `+${v}` : v < 0 ? `−${-v}` : "·"}</b>
-                      </div>
-                    );
-                  })}
-                </div>
-                {!free && <p className="k-small">Ajustes fixos: {formatBonus(species.attrBonus) || "nenhum"}.</p>}
-
-                <dl className="swf-facts">
-                  <div><dt>Perícias de graça</dt><dd>{species.initialSkills.map((id) => SKILL_BY_ID[id]?.name ?? id).join(", ")}</dd></div>
-                  <div><dt>Vida e energia</dt><dd>{TIER_DESCRIPTION[species.tier]}</dd></div>
-                </dl>
-
-                {free && (
-                  <div className="swf-free">
-                    <div className="k-row k-row--between">
-                      <strong className="k-h3">Atributos livres</strong>
-                      <Badge tone={picked === needed ? "good" : "accent"}>{picked}/{needed}</Badge>
-                    </div>
-                    <p className="k-small">
-                      Distribua +2 em {free.plus2}, +1 em {free.plus1} e −1 em {free.minus1} atributo(s). Cada atributo recebe um só ajuste.
-                    </p>
-                    {KINDS.map(({ kind, label }) => (
-                      <div key={kind} className="swf-free__row">
-                        <span className="swf-free__k">{label} <span className="k-small">({humanChoice[kind].length}/{free[kind]})</span></span>
-                        <div className="swf-chips" role="group" aria-label={`Atributos com ${label}`}>
-                          {ATTR_KEYS.map((k) => (
-                            <Chip key={k} on={humanChoice[kind].includes(k)} onClick={() => toggleHuman(kind, k)}>{ATTR_LABEL[k]}</Chip>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </Panel>
-          ) : (
-            <Panel>
-              <p className="k-text">Toque numa espécie para ler a descrição, ver os ajustes de atributo e as perícias que ela traz.</p>
-            </Panel>
-          )}
-        </aside>
+        ) : (
+          <Waiting icon={<Orbit />} title="Nenhuma espécie escolhida">Escolha uma para ler a descrição, os ajustes de atributo e as perícias que ela traz.</Waiting>
+        )}
       </div>
     </div>
   );

@@ -1,8 +1,9 @@
+// `o.id` fixa o id quando o nome exibido mudou: fichas salvas guardam o antigo.
 // Construtores compactos para os catálogos de poder (evita repetir 8 campos
 // em ~600 entradas). Sem I/O.
 import { slug, type Power, type PowerCategory, type PowerReq } from "./types";
 
-type Opts = { magic?: boolean; page?: number; gods?: string[] };
+type Opts = { magic?: boolean; page?: number; gods?: string[]; id?: string };
 
 // Poder de classe (id = "<classe>-<slug>": o mesmo nome existe em classes diferentes, ex. Ímpeto).
 //  Ordem: classe, nome, descrição, texto do pré-requisito, req estruturado.

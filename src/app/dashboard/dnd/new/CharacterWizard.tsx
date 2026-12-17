@@ -1,7 +1,8 @@
 "use client";
 
-import { ForgeFrame, type ForgeView } from "./forge-ui";
-import { useState, useMemo, useEffect, useRef } from "react";
+import { ForgeFrame } from "@/components/creation/forge-ui";
+import { useSteps } from "@/components/creation/useSteps";
+import { useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { BattleBalloon } from "@/components/backdrop/BattleBalloon";
 import { useDndEdition } from "@/lib/dnd/edition";
@@ -21,6 +22,7 @@ import { StepEquipment } from "./steps/StepEquipment";
 import { StepSpells } from "./steps/StepSpells";
 import { StepReview } from "./steps/StepReview";
 import { SPELLCASTING } from "@/lib/dnd/spellcasting";
+import type { Live } from "@/components/ficha/paper";
 import { CharacterSheet, type SheetPart } from "../_ficha/CharacterSheet";
 import { draftSheet } from "../_ficha/model";
 
@@ -166,10 +168,7 @@ function dropStale(prev: Partial<WizardData>, next: Partial<WizardData>): Partia
 export function CharacterWizard() {
   const router = useRouter();
   const edition = useDndEdition();
-  const [step,  setStep]  = useState(0);
-  const [visited, setVisited] = useState(0);
-  const [view, setView] = useState<ForgeView>("escolhas");
-  const sheetRef = useRef<HTMLDivElement>(null);
+  const book = useBook();
   const [data,  setData]  = useState<Partial<WizardData>>({});
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -184,42 +183,17 @@ export function CharacterWizard() {
     }));
   }
 
-  // Ao trocar de etapa, as escolhas voltam ao topo e a ficha rola até a parte
-  // que aquela etapa preenche (raça, classe e antecedente ficam no cabeçalho).
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
-    const box = sheetRef.current?.parentElement;
-    if (!box) return;
-    const part = step >= 3 ? box.querySelector<HTMLElement>(".fx-sec[data-now]") : null;
-    const top = part ? part.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 12 : 0;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    box.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
-  }, [step]);
-
   // Pré-carrega o 3D do dado de vida (passo Classe) assim que o assistente
   // monta, para ele aparecer sem atraso ao escolher a classe.
   useEffect(() => {
     import("@/components/three/ClassDieScene");
   }, []);
 
-  function go(i: number) {
-    setStep(i);
-    setVisited((v) => Math.max(v, i));
-    setView("escolhas");
-  }
-  const next = () => go(Math.min(step + 1, STEPS.length - 1));
-  const back = () => go(Math.max(step - 1, 0));
-
-  const book = useBook();
-  const pending = useMemo(() => missing(step, data, book), [step, data, book]);
-  const canAdvance = pending === null;
-  // Dá para pular para qualquer etapa já vista, desde que nada antes dela falte.
-  const firstGap = STEPS.findIndex((_, i) => missing(i, data, book) !== null);
-  const reach = Math.max(step, firstGap === -1 ? visited : Math.min(visited, firstGap));
+  const gaps = useMemo(() => STEPS.map((_, i) => missing(i, data, book)), [data, book]);
+  // Raça, classe e antecedente ficam no cabeçalho da ficha.
+  const { step, go, visited, frame, live } = useSteps(STEPS, gaps, 3);
   const attrsSeen = visited >= 3;
   const sheet = useMemo(() => draftSheet(data, attrsSeen, book), [data, attrsSeen, book]);
-  const part = STEPS[step].id;
-  const indexOf = (p: SheetPart) => STEPS.findIndex((s) => s.id === p);
 
   async function finish() {
     setSaving(true);
@@ -242,28 +216,12 @@ export function CharacterWizard() {
 
   return (
     <ForgeFrame
-      steps={STEPS}
-      step={step}
-      reach={reach}
-      onStep={go}
-      canAdvance={canAdvance}
-      pending={pending}
-      onBack={back}
-      onNext={next}
+      {...frame}
       finishLabel="Criar personagem"
       saving={saving}
       saveError={saveError}
       onFinish={finish}
-      view={view}
-      onView={(v) => { setView(v); window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior }); }}
-      sheet={
-        <div ref={sheetRef}>
-          <CharacterSheet
-            model={sheet}
-            live={{ part: part === "review" ? null : part, canEdit: (p) => indexOf(p) <= reach, onEdit: (p) => go(indexOf(p)) }}
-          />
-        </div>
-      }
+      sheet={<CharacterSheet model={sheet} live={live as Live<SheetPart>} />}
     >
       {step === 0 && (
         <StepRace

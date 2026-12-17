@@ -1,31 +1,10 @@
-/* Forja de Tormenta 20 — só o que o kit não cobre. Prefixo tf-. */
-
-/* ── Moldura do assistente ─────────────────────────────────────────────── */
-.tf-frame { display: grid; gap: var(--sp-6); grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
-.tf-main { display: flex; flex-direction: column; gap: var(--sp-6); min-width: 0; }
-.tf-side { position: sticky; top: 84px; display: flex; flex-direction: column; gap: var(--sp-4); min-width: 0; }
-@media (max-width: 1060px) { .tf-frame { grid-template-columns: minmax(0, 1fr); } .tf-side { display: none; } }
-
-.tf-progress { display: flex; flex-direction: column; gap: var(--sp-3); }
-.tf-progress__tabs { overflow-x: auto; scrollbar-width: none; }
-.tf-progress__tabs::-webkit-scrollbar { display: none; }
-
-.tf-dock__hint { flex: 1 1 200px; min-width: 0; font-size: var(--fs-13); color: var(--text-muted); }
-.tf-dock__hint b { color: var(--text); font-weight: 700; }
-.tf-dock__acts { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
-
-.tf-sum { display: flex; flex-direction: column; gap: var(--sp-3); margin: 0; padding: 0; list-style: none; }
-.tf-sum li { display: flex; justify-content: space-between; gap: var(--sp-3); font-size: var(--fs-13); border-bottom: 1px dashed var(--border); padding-bottom: var(--sp-2); }
-.tf-sum li:last-child { border-bottom: 0; padding-bottom: 0; }
-.tf-sum span { color: var(--text-subtle); }
-.tf-sum b { color: var(--text); font-weight: 700; text-align: right; overflow-wrap: anywhere; }
-.tf-sum b[data-empty] { color: var(--text-subtle); font-weight: 500; }
+/* Forja de Fantasia Épica — só o que o kit não cobre. Prefixo tf-. */
 
 /* ── Peças de etapa ────────────────────────────────────────────────────── */
 .tf-opt { gap: 4px; }
 .tf-opt__title { font-family: var(--font-title), sans-serif; font-weight: 600; font-size: var(--fs-14); color: var(--text); padding-right: 22px; overflow-wrap: anywhere; }
 .tf-opt__text { font-size: var(--fs-13); line-height: 1.45; color: var(--text-muted); }
-.tf-opt__meta { font-size: var(--fs-12); font-weight: 700; color: var(--accent-light); }
+.tf-opt__meta { font-size: var(--fs-12); font-weight: 700; color: var(--text-subtle); }
 
 .tf-facts { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 0; }
 .tf-facts div { display: flex; flex-direction: column; gap: 2px; padding: var(--sp-3); border-radius: var(--r-md); background: rgba(5, 7, 12, 0.4); border: 1px solid var(--border); min-width: 0; }
@@ -64,18 +43,6 @@
 .tf-spell { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }
 .tf-spell__more { align-self: flex-start; }
 .tf-spell__body { font-size: var(--fs-13); line-height: 1.5; color: var(--text-muted); padding: var(--sp-3); border-radius: var(--r-md); background: rgba(5, 7, 12, 0.4); }
-
-/* ── Revisão ───────────────────────────────────────────────────────────── */
-.tf-hero { display: flex; gap: var(--sp-4); align-items: center; flex-wrap: wrap; }
-.tf-hero__id { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 240px; }
-.tf-hero__name { font-family: var(--font-title), sans-serif; font-weight: 700; font-size: clamp(1.3rem, 3vw, 1.9rem); line-height: 1.15; overflow-wrap: anywhere; }
-.tf-orbs { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 96px), 1fr)); }
-.tf-stats { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
-.tf-rows { display: grid; gap: var(--sp-1, 4px) var(--sp-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); margin: 0; padding: 0; list-style: none; }
-.tf-rows li { display: flex; justify-content: space-between; gap: var(--sp-2); font-size: var(--fs-13); padding: 4px 8px; border-radius: var(--r-sm); color: var(--text-subtle); }
-.tf-rows li[data-on] { color: var(--accent-light); background: var(--accent-dim); font-weight: 700; }
-.tf-rows b { font-family: var(--font-title), sans-serif; color: var(--text); }
-.tf-review { display: grid; gap: var(--sp-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); align-items: start; }
 
 /* ── Escolha do modo ───────────────────────────────────────────────────── */
 .tf-modes { display: grid; gap: var(--sp-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }

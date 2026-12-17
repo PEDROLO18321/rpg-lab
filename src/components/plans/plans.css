@@ -10,11 +10,8 @@
 .pl-die { flex-shrink: 0; width: 48px; height: 48px; fill: var(--accent-light); stroke: var(--accent-light); stroke-width: 1.2; stroke-linejoin: round; }
 .pl-price { display: flex; align-items: baseline; gap: 6px; color: var(--text-muted); font-size: var(--fs-14); }
 .pl-price b { font-size: clamp(2rem, 4vw, 2.6rem); line-height: 1; color: var(--text); }
-.pl-quota { display: flex; align-items: stretch; gap: var(--sp-3); padding: var(--sp-4) 0; border-block: 1px solid var(--border); }
-.pl-quota i { align-self: center; font-size: var(--fs-12); font-style: normal; font-weight: 600; color: var(--text-subtle); }
-.pl-quota__cell { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; font-size: var(--fs-12); color: var(--text-muted); text-align: center; }
-.pl-quota__cell b { display: inline-flex; align-items: center; height: 1.6rem; font-size: var(--fs-22); line-height: 1; color: var(--accent-light); }
-.pl-quota__cell b svg { width: 1.4rem; height: 1.4rem; }
+.pl-quota { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: var(--sp-4) 0; border-block: 1px solid var(--border); font-size: var(--fs-13); color: var(--text-muted); text-align: center; }
+.pl-quota b { font-size: var(--fs-22); line-height: 1.2; color: var(--accent-light); }
 .pl-incl { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: var(--sp-2) var(--sp-4); }
 .pl-incl li { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-14); color: var(--text); }
 .pl-incl svg { width: 16px; height: 16px; flex-shrink: 0; color: var(--green); }

@@ -4,10 +4,10 @@ import { Dices, Minus, Plus, RotateCcw } from "lucide-react";
 import {
   COMPLETE_STAT_POINTS, STATS, STAT_KEYS, STAT_MAX, STAT_MIN, STREETRAT_STATS, statsFromRow, type Stats,
 } from "@/lib/cyberpunk/data";
-import { hpMax, humanityMax, rollD, seriousThreshold } from "@/lib/cyberpunk/rules";
-import { Badge, Button, IconButton, Meter, Orb, Panel, Pick, Stat } from "@/components/kit";
-import { StepHead } from "../ForgeFrame";
-import { defaultCompleteSkills, statsForMethod, type Method, type WizardData } from "../wizardModel";
+import { rollD } from "@/lib/cyberpunk/rules";
+import { Badge, Button, IconButton, Meter } from "@/components/kit";
+import { Block, Opt, OptionGrid, StepIntro } from "@/components/creation/forge-ui";
+import { defaultCompleteSkills, statTotal, statsForMethod, type Method, type WizardData } from "../wizardModel";
 import { METHOD_ICON } from "./glyphs";
 
 interface Props {
@@ -29,10 +29,6 @@ const METHODS: { id: Method; label: string; sub: string; desc: string }[] = [
     desc: `Distribua ${COMPLETE_STAT_POINTS} pontos entre os 10 atributos, de ${STAT_MIN} a ${STAT_MAX} cada. As perícias também são à mão.`,
   },
 ];
-
-export function sumStats(s: Stats) {
-  return STAT_KEYS.reduce((n, k) => n + s[k], 0);
-}
 
 const BASE_COMPLETE = Object.fromEntries(STAT_KEYS.map((k) => [k, STAT_MIN])) as Stats;
 
@@ -74,14 +70,13 @@ export function StepStats({ data, onChange }: Props) {
     const cur = data.stats ?? BASE_COMPLETE;
     const v = cur[k] + d;
     if (v < STAT_MIN || v > STAT_MAX) return;
-    if (d > 0 && sumStats(cur) >= COMPLETE_STAT_POINTS) return;
+    if (d > 0 && statTotal(cur) >= COMPLETE_STAT_POINTS) return;
     onChange({ stats: { ...cur, [k]: v } });
   }
 
   const stats = data.stats;
-  const used = stats ? sumStats(stats) : 0;
+  const used = stats ? statTotal(stats) : 0;
   const m = METHODS.find((x) => x.id === data.method) ?? METHODS[0];
-  const showOrbs = !!stats || data.method === "edgerunner";
 
   const status =
     data.method === "streetrat"
@@ -91,33 +86,18 @@ export function StepStats({ data, onChange }: Props) {
         : { ok: used === COMPLETE_STAT_POINTS, text: `${COMPLETE_STAT_POINTS - used} pontos para gastar` };
 
   return (
-    <>
-      <StepHead
-        n={2} title="Atributos"
-        lead="Escolha como os números do seu edgerunner nascem. O papel só muda as tabelas dos métodos Streetrat e Edgerunner."
+    <div className="dfg-step">
+      <StepIntro
+        title="Do que ele é capaz?"
+        lead="Escolha como os números nascem. O papel só muda as tabelas dos métodos Streetrat e Edgerunner."
       />
 
-      <div className="cpf-methods k-stagger" role="group" aria-label="Método de atributos">
-        {METHODS.map((x, i) => {
-          const Icon = METHOD_ICON[x.id];
-          return (
-            <Pick key={x.id} selected={data.method === x.id} onClick={() => setMethod(x.id)} style={{ "--i": i } as React.CSSProperties}>
-              <span className="cpf-method__icon"><Icon aria-hidden /></span>
-              <span className="k-h3">{x.label}</span>
-              <span className="k-eyebrow">{x.sub}</span>
-            </Pick>
-          );
-        })}
-      </div>
+      <OptionGrid label="Método de atributos">
+        {METHODS.map((x) => <Opt key={x.id} icon={METHOD_ICON[x.id]} name={x.label} meta={x.sub} selected={data.method === x.id} onSelect={() => setMethod(x.id)} />)}
+      </OptionGrid>
 
-      <Panel
-        title={m.id === "complete" ? "Distribua os pontos" : "Defina os valores"}
-        eyebrow={m.label}
-        actions={<Badge tone={status.ok ? "good" : "gold"}>{status.text}</Badge>}
-      >
+      <Block title={m.label} aside={<Badge tone={status.ok ? "good" : "gold"}>{status.text}</Badge>} note={m.desc}>
         <div className="k-stack" aria-live="polite">
-          <p className="k-text">{m.desc}</p>
-
           {data.method === "streetrat" && (
             <>
               <div className="k-row">
@@ -176,40 +156,34 @@ export function StepStats({ data, onChange }: Props) {
             <Meter label="Pontos gastos" value={used} max={COMPLETE_STAT_POINTS} tone={used === COMPLETE_STAT_POINTS ? "good" : "accent"} display={`${used} / ${COMPLETE_STAT_POINTS}`} />
           )}
         </div>
-      </Panel>
+      </Block>
 
-      {showOrbs && (
-        <Panel title="Seus atributos" eyebrow="Resultado">
-          <div className="cpf-orbs">
+      {data.method === "complete" && stats && (
+        <Block title="Distribua os pontos" note={`De ${STAT_MIN} a ${STAT_MAX} em cada atributo.`}>
+          <div className="cpf-stats">
             {STATS.map((s) => {
-              const v = stats ? stats[s.key] : null;
-              const r = data.edgeRolls[STAT_KEYS.indexOf(s.key)];
+              const v = stats[s.key];
               return (
-                <div key={s.key} className="cpf-orbbox" data-high={v !== null && v >= 6 ? "true" : undefined}>
-                  <Orb
-                    label={`${s.short} · ${s.name}`} value={v ?? "—"}
-                    mod={data.method === "edgerunner" && r !== null ? `d10 ${r}` : undefined}
-                  />
-                  {data.method === "complete" && v !== null && (
-                    <span className="cpf-nudge">
-                      <IconButton size="sm" label={`Diminuir ${s.name}`} onClick={() => step(s.key, -1)} disabled={v <= STAT_MIN}><Minus /></IconButton>
-                      <IconButton size="sm" label={`Aumentar ${s.name}`} onClick={() => step(s.key, 1)} disabled={v >= STAT_MAX || used >= COMPLETE_STAT_POINTS}><Plus /></IconButton>
-                    </span>
-                  )}
+                <div key={s.key} className="cpf-stat" title={s.desc}>
+                  <span className="cpf-stat__short">{s.short}</span>
+                  <b className="cpf-stat__v">{v}</b>
+                  <span className="k-small">{s.name}</span>
+                  <span className="cpf-nudge">
+                    <IconButton size="sm" label={`Diminuir ${s.name}`} onClick={() => step(s.key, -1)} disabled={v <= STAT_MIN}><Minus /></IconButton>
+                    <IconButton size="sm" label={`Aumentar ${s.name}`} onClick={() => step(s.key, 1)} disabled={v >= STAT_MAX || used >= COMPLETE_STAT_POINTS}><Plus /></IconButton>
+                  </span>
                 </div>
               );
             })}
           </div>
-        </Panel>
+        </Block>
       )}
 
-      {stats && (
-        <div className="k-grid" style={{ "--k-min": "180px" } as React.CSSProperties}>
-          <Stat accent label="HP" value={hpMax(stats.body, stats.will)} sub={`Grave abaixo de ${seriousThreshold(hpMax(stats.body, stats.will))}`} />
-          <Stat accent label="Humanidade" value={humanityMax(stats.emp)} sub="EMP × 10" />
-          <Stat label="Salvaguarda" value={stats.body} sub="rolar abaixo do CORPO" />
-        </div>
+      {data.method === "edgerunner" && data.edgeLocked && (
+        <Block title="Seus dados" note="Cada d10 apontou a linha da tabela naquela coluna; o resultado está na ficha.">
+          <dl className="cpf-rolls">{STATS.map((s) => <div key={s.key}><dt>{s.short}</dt><dd>{data.edgeRolls[STAT_KEYS.indexOf(s.key)]}</dd></div>)}</dl>
+        </Block>
       )}
-    </>
+    </div>
   );
 }

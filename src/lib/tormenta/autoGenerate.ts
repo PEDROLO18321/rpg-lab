@@ -1,4 +1,4 @@
-// ─── TORMENTA 20 — geração automática de personagem ("Crie Para Mim") ───────
+// ─── geração automática de personagem ("Crie Para Mim") ───────
 // Módulo puro (Math.random, sem I/O) usado pelo formulário de geração
 // automática. A criação (nível 1) monta o mesmo payload que o wizard manual
 // envia para POST /api/tormenta/characters. A progressão de nível reaproveita
@@ -47,7 +47,7 @@ function sampleDistinct<T>(arr: T[], n: number): T[] {
 // resto é atribuído aqui por tema, na mesma linha do restante do sistema.
 const NON_CASTER_PRIMARY: Record<string, AttrKey> = {
   barbaro: "for", bucaneiro: "car", cacador: "des", cavaleiro: "for",
-  guerreiro: "for", inventor: "int", ladino: "des", lutador: "for", nobre: "car",
+  guerreiro: "for", ladino: "des", lutador: "for", nobre: "car",
 };
 
 function primaryAttrFor(classId: string, pathId: string | null): AttrKey {

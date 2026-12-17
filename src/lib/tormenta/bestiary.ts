@@ -1,9 +1,8 @@
-// Bestiário do Tormenta20 (Jogo do Ano + Ameaças de Arton).
-// Sem I/O: o JSON é gerado offline por scripts de extração e importado como dado.
-// Só mecânica (números, CDs, efeitos); a prosa de ambientação não é transcrita.
+// Bestiário de fantasia. Números e efeitos são conteúdo aberto sob a OGL 1.0a
+// (texto em /licencas/ogl); nomes de cenário foram trocados por nomes próprios.
 import raw from "./officialBestiary.json";
 
-export type FonteBestiario = "JdA" | "Ameaças";
+export type FonteBestiario = "JdA";
 export type PapelCriatura = "solo" | "lacaio" | "especial";
 
 export interface AtaqueCriatura {
@@ -90,7 +89,7 @@ export function buscar(filtro: FiltroBestiario = {}): Criatura[] {
   }).sort((a, b) => a.nd - b.nd || a.nome.localeCompare(b.nome, "pt-BR"));
 }
 
-/** Famílias/seções do livro (Duyshidakk, Mortos-Vivos...), sem repetição, em ordem alfabética. */
+/** Famílias (Masmorras, Serpentes...), sem repetição, em ordem alfabética. */
 export function familias(): string[] {
   return [...new Set(BESTIARY.map((c) => c.familia).filter(Boolean))].sort((a, b) =>
     a.localeCompare(b, "pt-BR"),

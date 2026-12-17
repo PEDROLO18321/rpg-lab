@@ -1,6 +1,6 @@
 // ─── Mestre IA: prompts ──────────────────────────────────────────────────────
 // Funções puras que montam o que vai para o modelo. Ficam separadas da chamada
-// de rede para serem testadas sem chave nem internet: o que o TCC garante é o
+// de rede para serem testadas sem chave nem internet: o que o app garante é o
 // enquadramento (sistema certo, modo certo, regras de conduta), não o texto
 // que a IA devolve.
 
@@ -30,11 +30,11 @@ export const IA_SYSTEMS: Record<PlaySystem, { name: string; regras: string }> = 
   },
   ordem: {
     name: "Ordem Paranormal RPG",
-    regras: "Agentes da Ordo Realitas contra o Outro Lado. Atributos AGI, FOR, INT, PRE, VIG; rola-se tantos d20 quanto o atributo e fica o maior. Progressão por NEX, Sanidade e rituais dos elementos Sangue, Morte, Conhecimento, Energia e Medo.",
+    regras: "Agentes da Ordo Realitas contra o Outro Lado. Atributos AGI, FOR, INT, PRE, VIG; rola-se tantos d20 quanto o atributo e fica o maior. Progressão por NEX, Sanidade e rituais dos elementos Sangue, Morte, Conhecimento, Energia e Medo. Nunca use nome próprio de personagem, organização (fora a Ordo Realitas), entidade, lugar, evento ou obra do cânone, nem de campanhas transmitidas: crie tudo do zero. Não copie nem parafraseie de perto o texto dos livros.",
   },
   tormenta: {
-    name: "Tormenta 20",
-    regras: "Mundo de Arton. Teste = d20 + atributo + perícia contra CD. Atributos FOR, DES, CON, INT, SAB, CAR; pontos de mana; a Tormenta é a ameaça aberrante.",
+    name: "Fantasia Épica (regras abertas)",
+    regras: "Fantasia medieval num mundo criado na hora. Teste = d20 + atributo + perícia contra CD. Atributos FOR, DES, CON, INT, SAB, CAR; pontos de mana; a Ruína, uma corrupção vinda de fora do mundo, é a ameaça aberrante. Não use cenário, deuses, lugares nem personagens de livros publicados: crie os seus.",
   },
   cyberpunk: {
     name: "Cyberpunk RED",

@@ -1,13 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { BESTIARY, buscar, familias } from "@/lib/tormenta/bestiary";
 
-describe("bestiário Tormenta20 (JdA + Ameaças)", () => {
-  it("tem criaturas das duas fontes", () => {
-    const jda = BESTIARY.filter((c) => c.source === "JdA").length;
-    const ame = BESTIARY.filter((c) => c.source === "Ameaças").length;
-    expect(BESTIARY.length).toBeGreaterThan(0);
-    expect(jda).toBeGreaterThan(70);
-    expect(ame).toBeGreaterThan(400);
+describe("bestiário da Fantasia Épica", () => {
+  it("só traz as 77 criaturas do livro básico", () => {
+    expect(BESTIARY).toHaveLength(77);
+    expect(BESTIARY.every((c) => c.source === "JdA")).toBe(true);
   });
 
   it("ids únicos", () => {
@@ -26,7 +23,6 @@ describe("bestiário Tormenta20 (JdA + Ameaças)", () => {
         const v = c.atributos[k];
         expect(v === null || Number.isInteger(v), `${c.nome} ${k}`).toBe(true);
       }
-      expect(["JdA", "Ameaças"]).toContain(c.source);
     }
   });
 
@@ -47,11 +43,9 @@ describe("bestiário Tormenta20 (JdA + Ameaças)", () => {
     expect(g.habilidades.map((h) => h.nome)).toContain("Imobilidade");
   });
 
-  it("ND fracionário e papéis", () => {
+  it("ND fracionário", () => {
     expect(BESTIARY.some((c) => c.nd === 0.25 && c.ndTexto === "1/4")).toBe(true);
     expect(BESTIARY.some((c) => c.nd === 0.5)).toBe(true);
-    expect(BESTIARY.some((c) => c.papel === "solo")).toBe(true);
-    expect(BESTIARY.some((c) => c.papel === "lacaio")).toBe(true);
   });
 
   it("buscar filtra por texto sem acento, ND e tipo", () => {
@@ -69,8 +63,8 @@ describe("bestiário Tormenta20 (JdA + Ameaças)", () => {
 
   it("familias lista seções sem repetição", () => {
     const f = familias();
-    expect(f.length).toBeGreaterThan(10);
+    expect(f.length).toBeGreaterThan(5);
     expect(new Set(f).size).toBe(f.length);
-    expect(f).toContain("Duyshidakk");
+    expect(f).toContain("Clãs Goblinoides");
   });
 });

@@ -1,4 +1,4 @@
-// ─── TORMENTA 20 — Registro unificado de Poderes ─────────────────────────────
+// ─── Registro unificado de Poderes ─────────────────────────────
 // Junta todos os catálogos extraídos em um único ponto de consulta, usado pelo
 // modal de subida de nível. "Poderes Gerais" = Combate + Destino + Magia +
 // Tormenta + Concedidos — qualquer um pode substituir um Poder de Classe
@@ -22,7 +22,6 @@ import {
   CLERIGO_LEVELS, CLERIGO_POWERS, CLERIGO_FEATURES,
   DRUIDA_LEVELS, DRUIDA_POWERS, DRUIDA_FEATURES,
   GUERREIRO_LEVELS, GUERREIRO_POWERS, GUERREIRO_FEATURES,
-  INVENTOR_LEVELS, INVENTOR_POWERS, INVENTOR_FEATURES,
 } from "./classGroupB";
 import {
   LADINO_LEVELS, LADINO_POWERS, LADINO_FEATURES,
@@ -46,7 +45,7 @@ const CLASS_POWERS: Record<string, Power[]> = {
   arcanista: ARCANISTA_POWERS, barbaro: BARBARO_POWERS, bardo: BARDO_POWERS,
   bucaneiro: BUCANEIRO_POWERS, cacador: CACADOR_POWERS, cavaleiro: CAVALEIRO_POWERS,
   clerigo: CLERIGO_POWERS, druida: DRUIDA_POWERS, guerreiro: GUERREIRO_POWERS,
-  inventor: INVENTOR_POWERS, ladino: LADINO_POWERS, lutador: LUTADOR_POWERS,
+  ladino: LADINO_POWERS, lutador: LUTADOR_POWERS,
   nobre: NOBRE_POWERS, paladino: PALADINO_POWERS,
 };
 
@@ -54,7 +53,7 @@ const CLASS_LEVELS: Record<string, ClassLevelRow[]> = {
   arcanista: ARCANISTA_LEVELS, barbaro: BARBARO_LEVELS, bardo: BARDO_LEVELS,
   bucaneiro: BUCANEIRO_LEVELS, cacador: CACADOR_LEVELS, cavaleiro: CAVALEIRO_LEVELS,
   clerigo: CLERIGO_LEVELS, druida: DRUIDA_LEVELS, guerreiro: GUERREIRO_LEVELS,
-  inventor: INVENTOR_LEVELS, ladino: LADINO_LEVELS, lutador: LUTADOR_LEVELS,
+  ladino: LADINO_LEVELS, lutador: LUTADOR_LEVELS,
   nobre: NOBRE_LEVELS, paladino: PALADINO_LEVELS,
 };
 
@@ -62,7 +61,7 @@ const CLASS_FEATURES: Record<string, ClassFeature[]> = {
   arcanista: ARCANISTA_FEATURES, barbaro: BARBARO_FEATURES, bardo: BARDO_FEATURES,
   bucaneiro: BUCANEIRO_FEATURES, cacador: CACADOR_FEATURES, cavaleiro: CAVALEIRO_FEATURES,
   clerigo: CLERIGO_FEATURES, druida: DRUIDA_FEATURES, guerreiro: GUERREIRO_FEATURES,
-  inventor: INVENTOR_FEATURES, ladino: LADINO_FEATURES, lutador: LUTADOR_FEATURES,
+  ladino: LADINO_FEATURES, lutador: LUTADOR_FEATURES,
   nobre: NOBRE_FEATURES, paladino: PALADINO_FEATURES,
 };
 

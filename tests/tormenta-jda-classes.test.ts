@@ -14,11 +14,11 @@ import {
 } from "@/lib/tormenta/leveling";
 
 describe("JdA — classes", () => {
-  it("tem as 14 classes do livro", () => {
-    expect(CLASSES).toHaveLength(14);
+  it("tem as 13 classes abertas", () => {
+    expect(CLASSES).toHaveLength(13);
     expect(CLASSES.map((c) => c.id).sort()).toEqual([
       "arcanista", "barbaro", "bardo", "bucaneiro", "cacador", "cavaleiro", "clerigo",
-      "druida", "guerreiro", "inventor", "ladino", "lutador", "nobre", "paladino",
+      "druida", "guerreiro", "ladino", "lutador", "nobre", "paladino",
     ]);
   });
 
@@ -43,7 +43,7 @@ describe("JdA — classes", () => {
   it("quantidade de perícias à escolha bate com o livro e soma Inteligência", () => {
     const esperado: Record<string, number> = {
       arcanista: 2, barbaro: 4, bardo: 6, bucaneiro: 4, cacador: 6, cavaleiro: 2, clerigo: 2,
-      druida: 4, guerreiro: 2, inventor: 4, ladino: 8, lutador: 4, nobre: 4, paladino: 2,
+      druida: 4, guerreiro: 2, ladino: 8, lutador: 4, nobre: 4, paladino: 2,
     };
     for (const [id, n] of Object.entries(esperado)) expect(CLASS_BY_ID[id].skillChoiceCount, id).toBe(n);
     expect(totalPericiasTreinadas("ladino", 3)).toBe(11);

@@ -1,4 +1,4 @@
-// ─── TORMENTA 20 — Mestre: cliente de dados (API DB) ─────────────────────────
+// ─── Mestre: cliente de dados (API DB) ─────────────────────────
 import { campaignClient, type CampaignCounts, type NpcItem } from "@/lib/campaign/client";
 import type { ItemRoll } from "@/lib/items/custom";
 export interface NPCAttack { name: string; bonus: string; damage: string; description: string }

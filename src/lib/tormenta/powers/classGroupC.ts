@@ -1,4 +1,4 @@
-// ─── TORMENTA 20 (JdA) — Ladino, Lutador, Nobre, Paladino ────────────────────
+// ─── Ladino, Lutador, Nobre, Paladino ────────────────────
 // Fonte: Livro Básico JdA, cap. 1 (pág. 72–84). Descrições parafraseadas.
 import { cp } from "./build";
 import { rows, type ClassFeature, type ClassLevelRow } from "./classGroupA";
@@ -107,7 +107,7 @@ export const NOBRE_LEVELS: ClassLevelRow[] = rows([
 
 export const NOBRE_FEATURES: ClassFeature[] = [
   { level: 1, name: "Autoconfiança", description: "Pode usar Carisma no lugar de Destreza na Defesa (sem somar atributo com armadura pesada)." },
-  { level: 1, name: "Espólio", description: "Recebe um item à escolha de até T$ 2.000." },
+  { level: 1, name: "Espólio", description: "Recebe um item à escolha de até M$ 2.000." },
   { level: 1, name: "Orgulho", description: "Em teste de perícia, gasta PM (limitado por Carisma) para +2 no teste por PM." },
   { level: 2, name: "Palavras Afiadas", description: "Ação padrão + 1 PM: Diplomacia ou Intimidação oposta à Vontade de criatura inteligente (Int –3 ou mais) em alcance curto; vencendo, causa 2d6 psíquico não letal (metade se perder). Se zerar, ela se rende (Diplomacia) ou foge apavorada (Intimidação). A cada 4 níveis, +1 PM e +2d6." },
   { level: 2, name: "Poder de Nobre", description: "Do 2º nível em diante, escolha um poder da lista de nobre a cada nível." },
@@ -150,7 +150,7 @@ export const PALADINO_LEVELS: ClassLevelRow[] = rows([
 ]);
 
 export const PALADINO_FEATURES: ClassFeature[] = [
-  { level: 1, name: "Abençoado", description: "Soma Carisma aos PM no 1º nível e torna-se devoto de Azgher, Khalmyr, Lena, Lin-Wu, Marah, Tanna-Toh, Thyatis ou Valkaria, com DOIS poderes concedidos. Alternativa: paladino do bem (sem poder concedido nem Obrigações & Restrições além do Código do Herói)." },
+  { level: 1, name: "Abençoado", description: "Soma Carisma aos PM no 1º nível e torna-se devoto de Solenar, Justarion, Amara, Raijun, Paxiel, Letária, Fenyra ou Audaria, com DOIS poderes concedidos. Alternativa: paladino do bem (sem poder concedido nem Obrigações & Restrições além do Código do Herói)." },
   { level: 1, name: "Código do Herói", description: "Sempre cumpre a palavra, nunca recusa ajuda a inocente e nunca mente, trapaceia ou rouba. Se violar, perde todos os PM até o dia seguinte." },
   { level: 1, name: "Golpe Divino", description: "Ao atacar corpo a corpo, gasta 2 PM para somar Carisma ao ataque e +1d8 ao dano; a cada 4 níveis, +1 PM para +1d8." },
   { level: 2, name: "Cura pelas Mãos", description: "Ação de movimento + 1 PM: cura 1d8+1 PV de alvo adjacente (inclusive você); a cada 4 níveis, +1 PM para +1d8+1. Causa luz em mortos-vivos (exige ataque desarmado). Do 6º nível, +1 PM remove abalado, apavorado, atordoado, cego, doente, exausto, fatigado ou surdo." },
@@ -164,7 +164,7 @@ export const PALADINO_VIRTUE_RULES = "Virtudes Paladinescas dão PM bônus confo
 export const PALADINO_VIRTUE_PM = [0, 1, 3, 6, 10, 15];
 
 export const PALADINO_POWERS: Power[] = [
-  cp(P, "Arma Sagrada", "Ao usar Golpe Divino com a arma preferida do deus, o dado de dano do Golpe Divino vira d12.", "Devoto de uma divindade (exceto Lena e Marah)", { other: "Devoto (exceto Lena e Marah)" }),
+  cp(P, "Arma Sagrada", "Ao usar Golpe Divino com a arma preferida do deus, o dado de dano do Golpe Divino vira d12.", "Devoto de uma divindade (exceto Amara e Paxiel)", { other: "Devoto (exceto Amara e Paxiel)" }),
   cp(P, "Aura Antimagia", "Com a aura ativa, você e aliados nela podem rerrolar testes de resistência contra magia.", "14º nível de paladino", { classLevel: 14 }),
   cp(P, "Aura Ardente", "Com a aura ativa, no início de seus turnos espíritos e mortos-vivos escolhidos nela sofrem dano de luz igual a 5 + Carisma.", "10º nível de paladino", { classLevel: 10 }),
   cp(P, "Aura de Cura", "Com a aura ativa, no início de seus turnos você e aliados escolhidos nela curam 5 + Carisma PV.", "6º nível de paladino", { classLevel: 6 }),

@@ -31,7 +31,7 @@ export function OrdemEconomy({ api }: { api: OperacaoApi }) {
 
   return (
     <div className="mesa-tool">
-      <ToolHead title="Prestígio" lead="Os pontos de prestígio (PP) definem a patente e o limite de crédito de cada agente na Ordem. Conceda por boas missões; tire por mau comportamento." />
+      <ToolHead icon={<Coins />} title="Prestígio" lead="Os pontos de prestígio (PP) definem a patente e o limite de crédito de cada agente na Ordem. Conceda por boas missões; tire por mau comportamento." />
 
       {totals.length > 0 && (
         <div className="k-grid k-stagger" style={{ "--k-min": "200px" } as React.CSSProperties}>

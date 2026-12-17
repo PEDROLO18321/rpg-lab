@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Badge, Panel, Pick, cx } from "@/components/kit";
+import { StepIntro } from "@/components/creation/forge-ui";
 import "./forja.css";
 
 // Peças compartilhadas pelas etapas da Forja. Ficam no módulo (nunca dentro do
@@ -10,10 +11,7 @@ import "./forja.css";
 export function Etapa({ titulo, lead, children }: { titulo: ReactNode; lead?: ReactNode; children: ReactNode }) {
   return (
     <div className="k-stack" style={{ "--k-gap": "var(--sp-6)" } as CSSProperties}>
-      <div className="k-stack" style={{ "--k-gap": "var(--sp-2)" } as CSSProperties}>
-        <h2 className="k-h1">{titulo}</h2>
-        {lead && <p className="k-lead">{lead}</p>}
-      </div>
+      <StepIntro title={titulo} lead={lead} />
       {children}
     </div>
   );

@@ -2,10 +2,9 @@
 
 import { useState } from "react";
 import { Plus, ScrollText, Trash2 } from "lucide-react";
-import { Button, Empty, Field, Input, Textarea } from "@/components/kit";
+import { Badge, Button, Empty, Field, Input, Panel, Textarea } from "@/components/kit";
 import { Fold } from "./Fold";
 import { ConfirmButton } from "./ConfirmButton";
-import { ToolHead } from "./MesaFrame";
 import type { Mutations, SessionLite } from "./api";
 
 type SessionsApi = Mutations<"sessions"> & { campaign: { sessions: SessionLite[] } };
@@ -22,15 +21,16 @@ export function Sessions({ api, who }: { api: SessionsApi; who: string }) {
   }
 
   return (
-    <div className="mesa-tool">
-      <ToolHead
-        title="Sessões"
-        lead={`Planeje o roteiro antes de cada encontro e registre o que ${who} fizeram depois. Os itens e as pistas podem ser ligados a uma sessão.`}
-        actions={<Button variant="primary" icon={<Plus />} onClick={add}>Nova sessão</Button>}
-      />
+    <Panel
+      title="Sessões"
+      actions={<>
+        {sessions.length > 0 && <Badge tone="accent">{sessions.length}</Badge>}
+        <Button size="sm" variant="primary" icon={<Plus />} onClick={add}>Nova sessão</Button>
+      </>}
+    >
       {sessions.length === 0 ? (
         <Empty icon={<ScrollText />} title="Nenhuma sessão registrada" action={<Button variant="primary" icon={<Plus />} onClick={add}>Planejar a primeira sessão</Button>}>
-          Cada sessão guarda objetivo, roteiro e resumo. Comece pela próxima que você vai mestrar.
+          Planeje o roteiro antes do encontro e registre o que {who} fizeram depois. Itens e pistas podem ser ligados a uma sessão.
         </Empty>
       ) : (
         <div className="mesa-list">
@@ -42,14 +42,14 @@ export function Sessions({ api, who }: { api: SessionsApi; who: string }) {
               lead={<span className="mesa-num">{s.number}</span>}
               title={s.name || `Sessão ${s.number}`}
               sub={s.objective || undefined}
-              meta={s.sessionDate ? <span className="k-small">{s.sessionDate}</span> : undefined}
+              meta={s.sessionDate ? <Badge>{s.sessionDate}</Badge> : undefined}
             >
               <SessionEditor api={api} session={s} who={who} />
             </Fold>
           ))}
         </div>
       )}
-    </div>
+    </Panel>
   );
 }
 

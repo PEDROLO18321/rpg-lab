@@ -1,7 +1,7 @@
 "use client";
 
-import { Compass, Home, Map as MapIcon } from "lucide-react";
-import { ButtonLink, Empty, Skeleton, Stat, cx } from "@/components/kit";
+import { CalendarDays, Compass, Home } from "lucide-react";
+import { Badge, ButtonLink, Empty, Skeleton } from "@/components/kit";
 import { SheetBalloon } from "@/components/backdrop/BattleBalloon";
 import type { ReactNode } from "react";
 import "./mesa.css";
@@ -34,37 +34,37 @@ export function MesaMissing({ backHref }: { backHref: string }) {
   );
 }
 
-/** Ações do cabeçalho da mesa, iguais nos dois sistemas. */
-export function MesaActions({ backHref }: { backHref: string }) {
+/** Link de volta no cabeçalho da mesa. */
+export function MesaBack({ href }: { href: string }) {
+  return <ButtonLink href={href} variant="ghost" size="sm">Todas as mesas</ButtonLink>;
+}
+
+interface Facts { nextSessionAt: string | null; sessions: unknown[]; clues: { discovered: boolean }[] }
+
+/** Selos do cabeçalho: próxima sessão, sessões registradas e pistas reveladas. `children` vem antes. */
+export function MesaFacts({ c, children }: { c: Facts; children?: ReactNode }) {
+  const next = c.nextSessionAt ? new Date(c.nextSessionAt) : null;
   return (
-    <>
-      <ButtonLink href="/dashboard/mapa" variant="secondary" icon={<MapIcon />}>Mapa tático</ButtonLink>
-      <ButtonLink href={backHref} variant="ghost" icon={<Home />}>Todas as mesas</ButtonLink>
-    </>
+    <span className="k-row">
+      {children}
+      <Badge tone={next ? "accent" : "neutral"} icon={<CalendarDays />}>
+        {next ? next.toLocaleString("pt-BR", { weekday: "short", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "Sem sessão marcada"}
+      </Badge>
+      <Badge>{c.sessions.length} {c.sessions.length === 1 ? "sessão" : "sessões"}</Badge>
+      {c.clues.length > 0 && <Badge tone="good">{c.clues.filter((x) => x.discovered).length}/{c.clues.length} pistas reveladas</Badge>}
+    </span>
   );
 }
 
-export interface PulseItem { label: string; value: ReactNode; sub?: ReactNode; onClick?: () => void; accent?: boolean }
-
-/** Faixa de situação: o que está em jogo agora, com atalho para a ferramenta. */
-export function MesaPulse({ items }: { items: PulseItem[] }) {
+/** Cabeçalho de cada ferramenta da Mesa: ícone, título, uma linha de ajuda e ações. */
+export function ToolHead({ icon, title, lead, actions }: { icon: ReactNode; title: ReactNode; lead?: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="mesa-pulse k-stagger">
-      {items.map((s, i) => (
-        <div key={s.label} style={{ "--i": i } as React.CSSProperties}>
-          <Stat label={s.label} value={s.value} sub={s.sub} accent={s.accent} onClick={s.onClick} />
+    <div className="mesa-tool__head">
+      <div className="mesa-tool__text">
+        <div className="mesa-tool__title">
+          <span className="mesa-tool__icon" aria-hidden>{icon}</span>
+          <h2 className="k-h2">{title}</h2>
         </div>
-      ))}
-    </div>
-  );
-}
-
-/** Cabeçalho de ferramenta dentro do Workspace. */
-export function ToolHead({ title, lead, actions, className }: { title: ReactNode; lead?: ReactNode; actions?: ReactNode; className?: string }) {
-  return (
-    <div className={cx("mesa-tool__head", className)}>
-      <div>
-        <h2 className="k-h2">{title}</h2>
         {lead && <p className="k-text">{lead}</p>}
       </div>
       {actions && <div className="k-row">{actions}</div>}

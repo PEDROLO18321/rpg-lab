@@ -1,15 +1,14 @@
 "use client";
 
 // ─── TORMENTA 20 — Modo Jogar ────────────────────────────────────────────────
-// Mesa do jogador: rolagens, PV/PM, condições, magias por PM, descanso e
-// mochila. As regras calculáveis vêm de src/lib/tormenta/play.ts.
+// Tudo em linhas: no alto, a mesa (PV, PM, defesa, dados, histórico, condições e
+// descanso); embaixo, uma aba por assunto, com uma linha por rolagem. As regras calculáveis vêm de src/lib/tormenta/play.ts.
 
 import { useCallback, useRef, useState, type CSSProperties } from "react";
-import { BookOpen, Brain, Dices, Moon, Plus, Shield, Swords, Wind, X, Zap } from "lucide-react";
+import { Backpack, BookOpen, Dices, Moon, NotebookPen, Plus, Sparkles, Swords, Target, Trash2, Zap } from "lucide-react";
 import { ATTR_KEYS, ATTR_LABEL, ATTR_ABBR, SKILLS, SKILL_BY_ID, skillBonus, type AttrKey, type Skill } from "@/lib/tormenta/data";
 import { WEAPONS, WEAPON_BY_ID, ARMORS, GEAR, type Weapon } from "@/lib/tormenta/items";
-import { CONDITIONS, CONDITION_BY_ID, CATEGORY_COLOR } from "@/lib/tormenta/conditions";
-import type { ChosenPower } from "@/lib/tormenta/leveling";
+import { CONDITIONS, CONDITION_BY_ID } from "@/lib/tormenta/conditions";
 import {
   parseCritical, parseDamageDice, criticalDamageDice, attackSkillId, isRanged,
   damageUsesStrength, restRecovery, REST_LABEL, type RestQuality,
@@ -22,20 +21,23 @@ import { RollToast } from "@/components/three/DiceRollFx";
 import { rollDie } from "@/components/dice/DieSvg";
 import { RollHistory } from "@/components/play/RollHistory";
 import { DicePanel, type DiceResult } from "@/components/play/DicePanel";
-import { ConditionPicker, ActiveConditionChips } from "@/components/play/ConditionPicker";
-import { PLAY_THEME } from "@/components/play/theme";
+import { VitalBar } from "@/components/play/VitalBar";
+import { InfoRow, Line, RollRow, Rows } from "@/components/play/rows";
+import type { Trait } from "@/components/ficha/paper";
+import { PLAY_THEME, hpColor } from "@/components/play/theme";
 import type { PlayRollEntry } from "@/components/play/types";
 import type { RollOutcome } from "@/lib/dice/expression";
 import { summarizeOutcome } from "@/lib/items/custom";
 import { CustomItemsPanel } from "@/components/items/CustomItemsPanel";
-import { Badge, Button, Dialog, Empty, IconButton, Input, Meter, Note, Orb, Panel, Segmented, Select, Stat, Tabs } from "@/components/kit";
+import { Button, Chip, Dialog, Empty, IconButton, Input, Note, Segmented, Select, Stat, Tabs, Textarea, type TabItem } from "@/components/kit";
+import { itemName } from "../_ficha/model";
 import "./ficha.css";
 
 // Literais para o three.js, que não lê variável CSS.
 const ACCENT       = PLAY_THEME.tormenta.accent;
 const ACCENT_LIGHT = PLAY_THEME.tormenta.accentLight;
 
-type Aba = "testes" | "combate" | "magias" | "mochila" | "poderes";
+type Aba = "combate" | "pericias" | "magias" | "mochila" | "poderes" | "diario";
 
 type DiceType = 4 | 6 | 8 | 10 | 12 | 20 | 100;
 
@@ -70,7 +72,8 @@ interface Props {
   equipment: string[]; setEquipment: (v: string[]) => void;
   /** Magias já resolvidas no servidor (circle 0 = id antigo sem correspondência). */
   spells: { id: string; name: string; school: string; circle: number; description: string }[];
-  powers: ChosenPower[];
+  powers: Trait[];
+  notes: string; setNotes: (v: string) => void;
   save: (patch: Record<string, unknown>) => void;
   characterId: string;
   customItems: unknown;
@@ -79,7 +82,7 @@ interface Props {
 export function PlayMode({
   level, attrs, skillsData, defense, movement,
   pv, setPv, pm, setPm, conditions, setConditions, money, setMoney,
-  weaponIds, setWeaponIds, equipment, setEquipment, spells, powers, save, characterId, customItems,
+  weaponIds, setWeaponIds, equipment, setEquipment, spells, powers, notes, setNotes, save, characterId, customItems,
 }: Props) {
   // Rolador
   const [rollHistory, setRollHistory] = useState<RollEntry[]>([]);
@@ -87,7 +90,7 @@ export function PlayMode({
   const rollId = useRef(0);
 
   // Painéis
-  const [aba, setAba] = useState<Aba>("testes");
+  const [aba, setAba] = useState<Aba>("combate");
   const [moneyInput, setMoneyInput] = useState("");
   const [restQuality, setRestQuality] = useState<RestQuality>("normal");
   // Atributo do teste de ataque por arma: a regra manda Luta (Força), mas armas
@@ -162,11 +165,22 @@ export function PlayMode({
     setFxRoll(doRoll(label, 20, 1, bonus, { threat, pick: "sum" }));
   }
 
-  function rollSkill(skillId: string, name: string) {
-    const skill = SKILL_BY_ID[skillId];
-    if (!skill) return;
-    quickRoll(name, skillValue(skill).efetivo);
+  /** Linha de perícia: "somente treinada" sem treino não pode ser testada. */
+  function skillRow(id: string) {
+    const s = SKILL_BY_ID[id];
+    const trained = !!skillsData[s.id];
+    const ev = skillValue(s);
+    const blocked = s.trainedOnly && !trained;
+    return {
+      on: trained,
+      bonus: <Eff base={ev.base} efetivo={ev.efetivo} />,
+      name: s.name,
+      meta: `${ATTR_LABEL[s.attr]}${trained ? " · treinada" : blocked ? " · exige treino" : ""}`,
+      disabled: blocked,
+      title: explicarOrigens(ev.origens) || undefined,
+    };
   }
+  const rollSkill = (id: string) => quickRoll(SKILL_BY_ID[id].name, skillValue(SKILL_BY_ID[id]).efetivo);
 
   // ── Ataques ───────────────────────────────────────────────────────────────
   function attackBonus(weapon: Weapon): { bonus: number; value: ValorEfetivo; attr: AttrKey; skillName: string } {
@@ -325,10 +339,10 @@ export function PlayMode({
 
   const pickerItems =
     itemGroup === "Armas"
-      ? WEAPONS.map((w) => ({ id: w.id, name: w.name, detail: `${w.damage} · ${w.critical} · T$ ${w.price}`, weapon: true }))
+      ? WEAPONS.map((w) => ({ id: w.id, name: w.name, detail: `${w.damage} · ${w.critical} · M$ ${w.price}`, weapon: true }))
       : itemGroup === "Armaduras"
-        ? ARMORS.map((a) => ({ id: a.id, name: a.name, detail: `Defesa +${a.defenseBonus} · T$ ${a.price}`, weapon: false }))
-        : GEAR.map((g) => ({ id: g.id, name: g.name, detail: `T$ ${g.price} · ${g.description}`, weapon: false }));
+        ? ARMORS.map((a) => ({ id: a.id, name: a.name, detail: `Defesa +${a.defenseBonus} · M$ ${a.price}`, weapon: false }))
+        : GEAR.map((g) => ({ id: g.id, name: g.name, detail: `M$ ${g.price} · ${g.description}`, weapon: false }));
   const filteredItems = pickerItems.filter(
     (i) => itemSearch === "" || i.name.toLowerCase().includes(itemSearch.toLowerCase()),
   );
@@ -342,285 +356,229 @@ export function PlayMode({
     badge: r.isCrit ? "CRÍTICO" : r.isFumble ? "FALHA" : undefined,
   }));
 
-  const abas: { id: Aba; label: string; count?: number }[] = [
-    { id: "testes", label: "Testes" },
-    { id: "combate", label: "Combate", count: weapons.length },
-    { id: "magias", label: "Magias", count: knownSpells.length },
-    { id: "mochila", label: "Mochila", count: weaponIds.length + equipment.length },
-    { id: "poderes", label: "Poderes", count: powers.length },
+  const abas: TabItem<Aba>[] = [
+    { id: "combate", label: "Combate", icon: <Swords /> },
+    { id: "pericias", label: "Perícias", icon: <Target /> },
+    ...(knownSpells.length > 0 ? [{ id: "magias" as const, label: "Magias", icon: <Sparkles /> }] : []),
+    { id: "poderes", label: "Poderes", icon: <Zap /> },
+    { id: "mochila", label: "Mochila", icon: <Backpack />, count: weaponIds.length + equipment.length },
+    { id: "diario", label: "Diário", icon: <NotebookPen /> },
   ];
 
   return (
-    <>
-      <Panel tone="glow">
-        <div className="k-stack">
-          <div className="tfi-vitals">
-            <PlayVital
-              label="Pontos de Vida" tone="auto" cur={pv.cur} max={pv.max} temp={pv.temp}
-              note={dead ? "Morto" : dying ? "Sangrando" : undefined}
-              onDelta={(d) => (d < 0 ? damagePv(-d) : healPv(d))}
-              onTemp={setPvTemp}
-            />
-            <PlayVital
-              label="Pontos de Mana" tone="mana" cur={pm.cur} max={pm.max} temp={pm.temp}
-              onDelta={(d) => (d < 0 ? spendPm(-d) : recoverPm(d))}
-              onTemp={setPmTemp}
-            />
-          </div>
-          <div className="tfi-stats">
-            <EffStat label="Defesa" base={defesa.base} efetivo={defesa.efetivo} why={explicarOrigens(defesa.origens)} />
-            <EffStat label="Desloc." base={desloc.base} efetivo={desloc.efetivo} unit="m" why={desloc.origens.join("; ")} />
-            <Stat label="Tibares" value={`T$ ${money}`} />
-            <Stat label="Nível" value={level} accent />
-          </div>
-        </div>
-      </Panel>
+    <div className="k-stack" style={{ "--k-gap": "var(--sp-5, 20px)" } as CSSProperties}>
+      {/* A mesa: o que serve a qualquer cena, sempre à vista. */}
+      <div className="dl">
+        <Line label="Pontos de Vida">
+          <VitalBar
+            label="Pontos de Vida" color={hpColor(pv.cur, pv.max)} cur={pv.cur} max={pv.max} temp={pv.temp} min={deathAt} bigStep={5}
+            onDelta={(d) => (d < 0 ? damagePv(-d) : healPv(d))}
+            onTemp={setPvTemp}
+            note={dead ? "Morto" : dying ? "Sangrando" : undefined}
+            warn={dying}
+          />
+        </Line>
 
-      {dying && (
-        <Note tone="bad">
-          <div className="k-stack">
-            <strong>{dead ? "Morto" : "Inconsciente e sangrando"}</strong>
-            <span>
+        {dying && (
+          <Line label={dead ? "Morto" : "Sangrando"} tone="bad">
+            <span className="k-text">
               {dead
                 ? `PV em ${pv.cur}: a morte ocorre em ${deathAt} PV.`
                 : `No início do seu turno, teste de Constituição (CD ${STABILIZE_DC}). Se falhar, perde 1d6 PV. Morte em ${deathAt} PV.`}
             </span>
             {!dead && <Button size="sm" variant="danger" icon={<Dices />} onClick={rollStabilize}>Testar Constituição</Button>}
-          </div>
-        </Note>
-      )}
+          </Line>
+        )}
 
-      {conditions.length > 0 && (
-        <Panel title="Condições ativas" pad="tight">
-          <div className="k-stack">
-            <ActiveConditionChips all={CONDITIONS} active={marcadas} onRemove={toggleCondition} categoryColor={CATEGORY_COLOR} />
+        <Line label="Pontos de Mana">
+          <VitalBar
+            label="Pontos de Mana" color="#60a5fa" cur={pm.cur} max={pm.max} temp={pm.temp} bigStep={5}
+            onDelta={(d) => (d < 0 ? spendPm(-d) : recoverPm(d))}
+            onTemp={setPmTemp}
+          />
+        </Line>
+
+        <Line label="Defesa">
+          <EffStat label="Defesa" base={defesa.base} efetivo={defesa.efetivo} why={explicarOrigens(defesa.origens)} />
+          <EffStat label="Deslocamento" base={desloc.base} efetivo={desloc.efetivo} unit=" m" why={desloc.origens.join("; ")} />
+          <Stat label="Nível" value={level} />
+        </Line>
+
+        <Line label="Dados">
+          <DicePanel row theme={PLAY_THEME.tormenta} features={{ qty: true, pickMode: true }} onRoll={handleDiceRoll} />
+        </Line>
+
+        <Line label="Histórico">
+          <RollHistory log={historico} onClear={() => setRollHistory([])} />
+        </Line>
+
+        <Line label="Condições" hint="Toque para marcar ou tirar">
+          <div className="k-row" role="group" aria-label="Condições" style={{ "--k-gap": "6px" } as CSSProperties}>
+            {CONDITIONS.map((c) => <Chip key={c.id} on={conditions.includes(c.id)} title={c.desc} onClick={() => toggleCondition(c.id)}>{c.name}</Chip>)}
+          </div>
+        </Line>
+
+        {conditions.length > 0 && (
+          <Line label="Efeitos" hint="O que as condições mudam na ficha">
             <ConditionEffects cond={cond} derivadas={derivadas} marcadas={marcadas} defesa={defesa} desloc={desloc} skillValue={skillValue} onRepeat={repeatCondition} />
-          </div>
-        </Panel>
+          </Line>
+        )}
+
+        <Line label="Descanso" hint="Oito horas de sono">
+          <Select className="dl-select" value={restQuality} onChange={(e) => setRestQuality(e.target.value as RestQuality)} aria-label="Qualidade do descanso">
+            {(Object.keys(REST_LABEL) as RestQuality[]).map((q) => <option key={q} value={q}>{REST_LABEL[q]}</option>)}
+          </Select>
+          <Button size="sm" variant="secondary" icon={<Moon />} onClick={doRest}>Descansar: +{restRecovery(level, restQuality)} PV e PM</Button>
+        </Line>
+      </div>
+
+      <Tabs<Aba> label="Seções do modo Jogar" items={abas} value={aba} onChange={setAba} />
+
+      {aba === "combate" && (
+        <>
+          <Rows title="Ataques">
+            <RollRow {...skillRow("iniciativa")} onRoll={() => rollSkill("iniciativa")} />
+            {weapons.map((w, i) => {
+              const crit = parseCritical(w.critical);
+              const { bonus, value, attr, skillName } = attackBonus(w);
+              const dmgAttr = damageUsesStrength(w) ? attrs.for : 0;
+              const rolls = !!parseDamageDice(w.damage);
+              return (
+                <RollRow
+                  key={`${w.id}-${i}`}
+                  bonus={<Eff base={value.base} efetivo={bonus} />}
+                  name={w.name}
+                  meta={[skillName, w.critical, w.damageType, w.range && `alcance ${w.range.toLowerCase()}`].filter(Boolean).join(" · ")}
+                  title={explicarOrigens(value.origens) || undefined}
+                  onRoll={() => rollAttack(w)}
+                  damage={rolls ? `${w.damage}${dmgAttr !== 0 ? signed(dmgAttr) : ""}` : undefined}
+                  onDamage={() => rollDamage(w, false)}
+                >
+                  {rolls && crit && <Button size="sm" variant="ghost" onClick={() => rollDamage(w, true)} title={`Margem de ameaça ${crit.threat}, multiplicador x${crit.multiplier}`}>Crítico x{crit.multiplier}</Button>}
+                  {!isRanged(w) && (
+                    <Segmented<AttrKey>
+                      label={`Atributo do ataque com ${w.name}`}
+                      value={attr}
+                      onChange={(k) => setWeaponAttr((prev) => ({ ...prev, [w.id]: k }))}
+                      options={(["for", "des"] as AttrKey[]).map((k) => ({ id: k, label: ATTR_ABBR[k] }))}
+                    />
+                  )}
+                </RollRow>
+              );
+            })}
+          </Rows>
+          {weapons.length === 0 && (
+            <Empty icon={<Swords />} title="Nenhuma arma na mochila" action={<Button onClick={() => { setItemGroup("Armas"); setShowItemPicker(true); }}>Adicionar arma</Button>}>
+              Guarde uma arma na mochila para rolar ataque e dano daqui.
+            </Empty>
+          )}
+
+          <Rows title="Resistências">
+            {["fortitude", "reflexos", "vontade"].map((id) => <RollRow key={id} {...skillRow(id)} onRoll={() => rollSkill(id)} />)}
+          </Rows>
+
+          <Rows title="Atributos">
+            {ATTR_KEYS.map((k) => {
+              const ev = atributoSobCondicoes(k, attrs[k], cond);
+              return (
+                <RollRow
+                  key={k} bonus={<Eff base={ev.base} efetivo={ev.efetivo} />} name={ATTR_LABEL[k]} meta={`Valor ${attrs[k]}`}
+                  title={ev.origens.length ? explicarOrigens(ev.origens) : undefined}
+                  onRoll={() => quickRoll(`Teste de ${ATTR_LABEL[k]}`, ev.efetivo)}
+                />
+              );
+            })}
+          </Rows>
+        </>
       )}
 
-      <div className="k-split" style={{ "--k-aside": "360px" } as CSSProperties}>
-        <div className="k-stack">
-          <Tabs<Aba> label="Seções do modo Jogar" items={abas} value={aba} onChange={setAba} />
+      {aba === "pericias" && (
+        <Rows title="Perícias" hint={`Metade do nível (+${halfLevel}), atributo e treino já somados${conditions.length > 0 ? "; riscado = sem condições" : ""}`}>
+          {SKILLS.map((s) => <RollRow key={s.id} {...skillRow(s.id)} onRoll={() => rollSkill(s.id)} />)}
+        </Rows>
+      )}
 
-          {aba === "testes" && (
-            <>
-              <Panel title="Atributos" eyebrow="Toque para rolar 1d20 + valor" pad="tight">
-                <div className="tfi-orbs">
-                  {ATTR_KEYS.map((k) => {
-                    const ev = atributoSobCondicoes(k, attrs[k], cond);
-                    return (
-                      <Orb
-                        key={k}
-                        label={ATTR_ABBR[k]}
-                        value={signed(attrs[k])}
-                        mod={ev.efetivo !== ev.base ? `teste ${signed(ev.efetivo)}` : undefined}
-                        onClick={() => quickRoll(`Teste de ${ATTR_LABEL[k]}`, ev.efetivo)}
-                        title={`Rolar teste de ${ATTR_LABEL[k]} (1d20 ${signed(ev.efetivo)})${ev.origens.length ? `: ${explicarOrigens(ev.origens)}` : ""}`}
-                      />
-                    );
-                  })}
-                </div>
-              </Panel>
+      {aba === "magias" && (
+        knownSpells.length === 0 ? (
+          <Empty icon={<BookOpen />} title="Sem magias">Esta ficha ainda não conhece nenhuma magia.</Empty>
+        ) : (
+          <>
+            {custoExtra !== 0 && <Note>{explicarOrigens(origensDoGrupo(cond.ativas, ["custoPM"]))}: todo custo em PM está {sinal(custoExtra)}.</Note>}
+            <Rows title="Magias conhecidas" hint={`Lançar gasta PM. Restam ${pm.cur + pm.temp}.`}>
+              {knownSpells.map((sp) => {
+                const circle = sp.circle as 1 | 2 | 3 | 4 | 5;
+                const legacy = sp.circle < 1;
+                const cost = legacy ? 0 : spellPmCost(circle, custoExtra);
+                const affordable = !legacy && pm.cur + pm.temp >= cost;
+                return (
+                  <InfoRow key={sp.id} name={legacy ? sp.name : `${sp.name} · ${sp.circle}º círculo, ${sp.school.toLowerCase()}`} meta={sp.description}>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => castSpell(circle)}
+                      disabled={!affordable}
+                      title={legacy ? "Custo desconhecido" : affordable ? `Gastar ${cost} PM` : "PM insuficiente"}
+                    >
+                      {legacy ? "— PM" : `Lançar · ${cost} PM`}
+                    </Button>
+                  </InfoRow>
+                );
+              })}
+            </Rows>
+          </>
+        )
+      )}
 
-              <Panel title="Defesas e iniciativa" pad="tight">
-                <div className="tfi-chips">
-                  <Button icon={<Zap />} onClick={() => rollSkill("iniciativa", "Iniciativa")}>Iniciativa</Button>
-                  <Button icon={<Shield />} onClick={() => rollSkill("fortitude", "Fortitude")}>Fortitude</Button>
-                  <Button icon={<Wind />} onClick={() => rollSkill("reflexos", "Reflexos")}>Reflexos</Button>
-                  <Button icon={<Brain />} onClick={() => rollSkill("vontade", "Vontade")}>Vontade</Button>
-                </div>
-              </Panel>
+      {aba === "mochila" && (
+        <>
+          <div className="dl">
+            <Line label="Moedas">
+              <Stat label="M$" value={money} />
+              <Input numeric type="number" className="dl-select" value={moneyInput} onChange={(e) => setMoneyInput(e.target.value)} placeholder="0" aria-label="Valor em moedas" />
+              <Button size="sm" onClick={() => adjustMoney(1)}>Receber</Button>
+              <Button size="sm" onClick={() => adjustMoney(-1)}>Gastar</Button>
+            </Line>
+          </div>
+          <Rows title="Mochila" hint={<Button size="sm" variant="primary" icon={<Plus />} onClick={() => setShowItemPicker(true)}>Adicionar item</Button>}>
+            {weaponIds.map((id, i) => {
+              const w = WEAPON_BY_ID[id];
+              return (
+                <InfoRow key={`w-${id}-${i}`} on name={w?.name ?? id} meta={w && `Arma · ${w.damage} · ${w.critical}`}>
+                  <IconButton label={`Remover ${w?.name ?? id}`} size="sm" onClick={() => removeWeapon(i)}><Trash2 /></IconButton>
+                </InfoRow>
+              );
+            })}
+            {equipment.map((e, i) => (
+              <InfoRow key={`g-${e}-${i}`} name={itemName(e)}>
+                <IconButton label={`Remover ${itemName(e)}`} size="sm" onClick={() => removeGear(i)}><Trash2 /></IconButton>
+              </InfoRow>
+            ))}
+            {weaponIds.length === 0 && equipment.length === 0 && <InfoRow name="Nada carregado ainda" meta="Abra o catálogo e guarde o que o herói leva." />}
+          </Rows>
+          <div className="dl-own"><CustomItemsPanel characterId={characterId} initial={customItems} onRoll={rollItem} /></div>
+        </>
+      )}
 
-              <Panel
-                title="Perícias"
-                eyebrow={`treinada +${skillBonus(level, 0, true) - halfLevel} · metade do nível (+${halfLevel}) e atributo já incluídos${conditions.length > 0 ? " · riscado = sem condições" : ""}`}
-                pad="tight"
-              >
-                <div className="tfi-skills">
-                  {SKILLS.map((s) => {
-                    const trained = !!skillsData[s.id];
-                    const ev = skillValue(s);
-                    // "Somente treinada": sem treinamento, o teste não pode ser feito.
-                    const blocked = s.trainedOnly && !trained;
-                    const why = explicarOrigens(ev.origens);
-                    return (
-                      <button
-                        key={s.id}
-                        type="button"
-                        className="tfi-skill"
-                        data-on={trained || undefined}
-                        disabled={blocked}
-                        onClick={() => rollSkill(s.id, s.name)}
-                        title={blocked ? `${s.name} é somente treinada: sem treinamento, não dá para testar` : `Rolar ${s.name} (1d20 ${signed(ev.efetivo)})${why ? `: ${why}` : ""}`}
-                      >
-                        <span>{s.name}{s.trainedOnly && !trained ? " (exige treino)" : ""}</span>
-                        <b><Eff base={ev.base} efetivo={ev.efetivo} /></b>
-                      </button>
-                    );
-                  })}
-                </div>
-              </Panel>
-            </>
-          )}
+      {aba === "poderes" && (
+        <Rows title="Habilidades e poderes" hint="Raça, origem, classe e escolhas de nível">
+          {powers.map((p, i) => <InfoRow key={`${p.name}-${i}`} name={p.name} meta={p.text} />)}
+        </Rows>
+      )}
 
-          {aba === "combate" && (
-            weapons.length === 0 ? (
-              <Empty icon={<Swords />} title="Nenhuma arma na mochila" action={<Button onClick={() => { setItemGroup("Armas"); setShowItemPicker(true); }}>Adicionar arma</Button>}>
-                Guarde uma arma na mochila para rolar ataque e dano daqui.
-              </Empty>
-            ) : (
-              <div className="k-stack">
-                {weapons.map((w, i) => {
-                  const crit = parseCritical(w.critical);
-                  const { bonus, value, attr, skillName } = attackBonus(w);
-                  const dmgAttr = damageUsesStrength(w) ? attrs.for : 0;
-                  return (
-                    <Panel key={`${w.id}-${i}`} title={w.name} eyebrow={`${skillName} · ${w.critical} · ${w.damageType ?? "sem tipo"}${w.range ? ` · alcance ${w.range}` : ""}`} pad="tight">
-                      <div className="tfi-weapon">
-                        <div className="tfi-weapon__acts">
-                          <Button variant="primary" onClick={() => rollAttack(w)} title={explicarOrigens(value.origens) || undefined}>
-                            Atacar <Eff base={value.base} efetivo={bonus} />
-                          </Button>
-                          {parseDamageDice(w.damage) && (
-                            <>
-                              <Button onClick={() => rollDamage(w, false)}>Dano {w.damage}{dmgAttr !== 0 ? signed(dmgAttr) : ""}</Button>
-                              {crit && (
-                                <Button onClick={() => rollDamage(w, true)} title={`Margem de ameaça ${crit.threat} · multiplicador x${crit.multiplier}`}>
-                                  Crítico x{crit.multiplier}
-                                </Button>
-                              )}
-                            </>
-                          )}
-                        </div>
-                        {!isRanged(w) && (
-                          <div className="k-row">
-                            <span className="k-small">Atacar com</span>
-                            <Segmented<AttrKey>
-                              label={`Atributo do ataque com ${w.name}`}
-                              value={attr}
-                              onChange={(k) => setWeaponAttr((prev) => ({ ...prev, [w.id]: k }))}
-                              options={(["for", "des"] as AttrKey[]).map((k) => ({ id: k, label: ATTR_ABBR[k] }))}
-                            />
-                          </div>
-                        )}
-                      </div>
-                    </Panel>
-                  );
-                })}
-              </div>
-            )
-          )}
-
-          {aba === "magias" && (
-            knownSpells.length === 0 ? (
-              <Empty icon={<BookOpen />} title="Sem magias">Esta ficha ainda não conhece nenhuma magia.</Empty>
-            ) : (
-              <Panel title="Grimório" eyebrow="Lançar gasta PM">
-                <div className="k-stack">
-                  {custoExtra !== 0 && (
-                    <Note>{explicarOrigens(origensDoGrupo(cond.ativas, ["custoPM"]))}: todo custo em PM está {sinal(custoExtra)}.</Note>
-                  )}
-                  {knownSpells.map((sp) => {
-                    const circle = sp.circle as 1 | 2 | 3 | 4 | 5;
-                    const legacy = sp.circle < 1;
-                    const cost = legacy ? 0 : spellPmCost(circle, custoExtra);
-                    const affordable = !legacy && pm.cur + pm.temp >= cost;
-                    return (
-                      <div key={sp.id} className="tfi-card tfi-spell">
-                        <div>
-                          <span className="tfi-card__name">{sp.name}</span>
-                          {!legacy && <span className="tfi-card__meta"> · {sp.school} · {sp.circle}º círculo</span>}
-                          <p className="tfi-card__text">{sp.description}</p>
-                        </div>
-                        <Button
-                          size="sm"
-                          variant={affordable ? "primary" : "secondary"}
-                          onClick={() => castSpell(circle)}
-                          disabled={!affordable}
-                          title={legacy ? "Custo desconhecido" : affordable ? `Gastar ${cost} PM` : "PM insuficiente"}
-                        >
-                          {legacy ? "— PM" : `Lançar · ${cost} PM`}
-                        </Button>
-                      </div>
-                    );
-                  })}
-                </div>
-              </Panel>
-            )
-          )}
-
-          {aba === "mochila" && (
-            <>
-              <Panel title="Mochila" actions={<Button size="sm" icon={<Plus />} onClick={() => setShowItemPicker(true)}>Adicionar item</Button>}>
-                <div className="tfi-chips">
-                  {weaponIds.map((id, i) => (
-                    <span key={`w-${id}-${i}`} className="tfi-item" data-weapon>
-                      {WEAPON_BY_ID[id]?.name ?? id}
-                      <IconButton label={`Remover ${WEAPON_BY_ID[id]?.name ?? id}`} size="sm" onClick={() => removeWeapon(i)}><X /></IconButton>
-                    </span>
-                  ))}
-                  {equipment.map((name, i) => (
-                    <span key={`g-${name}-${i}`} className="tfi-item">
-                      {name}
-                      <IconButton label={`Remover ${name}`} size="sm" onClick={() => removeGear(i)}><X /></IconButton>
-                    </span>
-                  ))}
-                  {weaponIds.length === 0 && equipment.length === 0 && <p className="k-text">Nada carregado ainda.</p>}
-                </div>
-              </Panel>
-              <CustomItemsPanel characterId={characterId} initial={customItems} onRoll={rollItem} />
-            </>
-          )}
-
-          {aba === "poderes" && (
-            powers.length === 0 ? (
-              <Empty icon={<Zap />} title="Nenhum poder ainda">Os poderes escolhidos ao evoluir aparecem aqui.</Empty>
-            ) : (
-              <div className="tfi-cards">
-                {powers.slice().sort((a, b) => a.level - b.level).map((p, i) => (
-                  <div key={`${p.id}-${i}`} className="tfi-card">
-                    <span className="tfi-card__name">{p.name}</span>
-                    <span className="tfi-card__meta">Nível {p.level}</span>
-                    <span className="tfi-card__text">{p.description}</span>
-                  </div>
-                ))}
-              </div>
-            )
-          )}
+      {aba === "diario" && (
+        <div className="dl">
+          <Line label="Diário" hint="Salva ao sair do campo">
+            <Textarea
+              rows={10}
+              aria-label="Diário da campanha"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              onBlur={() => save({ notes })}
+              placeholder="Pistas, nomes de NPCs, dívidas com o taverneiro…"
+            />
+          </Line>
         </div>
-
-        <aside className="tfi-aside" aria-label="Mesa">
-          <Panel title="Dados" pad="tight">
-            <DicePanel theme={PLAY_THEME.tormenta} features={{ qty: true, pickMode: true }} onRoll={handleDiceRoll} />
-          </Panel>
-          <Panel title="Últimas rolagens" pad="tight">
-            <RollHistory log={historico} onClear={() => setRollHistory([])} />
-          </Panel>
-          <Panel title="Condições" pad="tight">
-            <ConditionPicker all={CONDITIONS} active={conditions} onToggle={toggleCondition} categoryColor={CATEGORY_COLOR} />
-          </Panel>
-          <Panel title="Descanso" pad="tight">
-            <div className="k-stack">
-              <p className="k-small">Oito horas de sono recuperam PV e PM conforme o nível e a qualidade do descanso.</p>
-              <Select value={restQuality} onChange={(e) => setRestQuality(e.target.value as RestQuality)} aria-label="Qualidade do descanso">
-                {(Object.keys(REST_LABEL) as RestQuality[]).map((q) => <option key={q} value={q}>{REST_LABEL[q]}</option>)}
-              </Select>
-              <Button variant="primary" block icon={<Moon />} onClick={doRest}>Descansar: +{restRecovery(level, restQuality)} PV e PM</Button>
-            </div>
-          </Panel>
-          <Panel title="Tibares" pad="tight">
-            <div className="k-stack">
-              <p className="tfi-money">T$ {money}</p>
-              <div className="tfi-row">
-                <Input numeric type="number" value={moneyInput} onChange={(e) => setMoneyInput(e.target.value)} placeholder="0" aria-label="Valor em tibares" />
-                <Button onClick={() => adjustMoney(1)} aria-label="Receber">Receber</Button>
-                <Button onClick={() => adjustMoney(-1)} aria-label="Gastar">Gastar</Button>
-              </div>
-            </div>
-          </Panel>
-        </aside>
-      </div>
+      )}
 
       <RollToast roll={fxRoll} color={ACCENT} edgeColor={ACCENT_LIGHT} emissive={PLAY_THEME.tormenta.dieEmissive} />
 
@@ -649,35 +607,11 @@ export function PlayMode({
           </div>
         </div>
       </Dialog>
-    </>
+    </div>
   );
 }
 
 // ── Subcomponentes ────────────────────────────────────────────────────────────
-
-/** Barra de PV/PM com ajuste rápido. onDelta recebe a variação; onTemp, o valor absoluto. */
-function PlayVital({ label, tone, cur, max, temp, note, onDelta, onTemp }: {
-  label: string; tone: "auto" | "mana"; cur: number; max: number; temp: number; note?: string;
-  onDelta: (d: number) => void; onTemp: (v: number) => void;
-}) {
-  return (
-    <div className="tfi-vital">
-      <Meter label={label} value={cur} max={max} tone={tone} size="lg" display={`${cur}${temp > 0 ? ` +${temp}` : ""} / ${max}`} />
-      {note && <Badge tone="bad">{note}</Badge>}
-      <div className="tfi-vital__btns">
-        {[-5, -1, 1, 5].map((d) => (
-          <Button key={d} size="sm" aria-label={`${d < 0 ? "Tirar" : "Somar"} ${Math.abs(d)} em ${label}`} onClick={() => onDelta(d)}>
-            {d > 0 ? `+${d}` : `−${Math.abs(d)}`}
-          </Button>
-        ))}
-      </div>
-      <div className="tfi-vital__temp">
-        <span>Temporários</span>
-        <Input numeric type="number" min={0} value={temp} onChange={(e) => onTemp(Number(e.target.value) || 0)} aria-label={`${label} temporários`} />
-      </div>
-    </div>
-  );
-}
 
 /** Valor com condições: base riscada ao lado do efetivo quando diferem. */
 function Eff({ base, efetivo }: { base: number; efetivo: number }) {

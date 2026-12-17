@@ -9,7 +9,7 @@ import { Button, Field, Input, Note, Page, PageHead, Panel, Select } from "@/com
 import { ForgeLoader } from "@/components/creation/ForgeLoader";
 import { forgePhases } from "@/components/creation/forgePhases";
 import { useForge, type ForgeTell } from "@/components/creation/useForge";
-import "./forge.css";
+import "@/components/creation/forge-ui.css";
 
 interface Props {
   onBack: () => void;

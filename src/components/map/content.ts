@@ -71,8 +71,7 @@ const BESTIARY: Record<SystemKey, () => Promise<Entry[]>> = {
   ],
   tormenta: async () => (await import("@/lib/tormenta/bestiary")).BESTIARY
     .map((m) => beast(m.id, m.nome, `ND ${m.ndTexto} · ${m.tipo}`, m.pv, m.tamanho)),
-  cthulhu: async () => (await import("@/lib/cthulhu/bestiary")).BESTIARY
-    .map((m) => beast(m.name, m.name, m.type, m.hp, m.siz >= 200 ? "Enorme" : m.siz >= 130 ? "Grande" : "")),
+  cthulhu: async () => [], // sem Mapa para Cthulhu (ver NO_MAP em lib/map/rules.ts)
   ordem: async () => (await import("@/lib/ordem/bestiary")).BESTIARY
     .map((m) => beast(m.name, m.name, `VD ${m.vd} · ${m.element}`, m.pv, m.size)),
   starwars: async () => (await import("@/lib/starwars/bestiary")).BESTIARY

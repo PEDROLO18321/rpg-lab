@@ -1,0 +1,6 @@
+/* Papel do investigador: só o que a ficha comum não cobre. */
+
+/* Duas fileiras de quatro, como na ficha de papel. */
+.cs-attrs .fx-attrs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@container (min-width: 420px) { .cs-attrs .fx-attrs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.cs-tablewrap { overflow-x: auto; }

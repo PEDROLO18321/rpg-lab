@@ -1,5 +1,7 @@
 "use client";
 
+import { UserRound } from "lucide-react";
+import { ToolHead } from "@/components/mesa/MesaFrame";
 import { between, joinText, pick, type CatalogEntry, type NpcConfig, type NpcSkill } from "@/components/npc/model";
 import { NpcTab } from "@/components/npc/NpcTab";
 import { CLASSES } from "@/lib/starwars/classes";
@@ -97,5 +99,10 @@ const CONFIG: NpcConfig = {
 };
 
 export function NpcCreator({ api }: { api: StarWarsApi }) {
-  return <NpcTab api={api} config={CONFIG} />;
+  return (
+    <div className="mesa-tool">
+      <ToolHead icon={<UserRound />} title="Elenco de NPCs" lead="Crie figurantes e personagens do mestre, edite quando a história pedir e leve qualquer um direto para o combate." />
+      <NpcTab api={api} config={CONFIG} />
+    </div>
+  );
 }

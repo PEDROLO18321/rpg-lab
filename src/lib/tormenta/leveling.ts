@@ -1,4 +1,4 @@
-// ─── TORMENTA 20 (JdA) — Progressão de Nível (cap. 1: "Subindo de Nível") ─────
+// ─── Progressão de Nível (cap. 1: "Subindo de Nível") ─────
 // Do 1º ao 20º nível. Funções puras, sem I/O: a rota monta o plano com
 // buildLevelUpPlan e só aplica numa transação.
 //

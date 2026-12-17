@@ -1,4 +1,4 @@
-// ─── TORMENTA 20 (JdA) — lógica de criação de personagem (nível 1) ───────────
+// ─── lógica de criação de personagem (nível 1) ───────────
 // Funções puras usadas pelo assistente, pelo "Crie Para Mim" e pelo POST do
 // servidor. Atributos são VALOR DIRETO (sem modificador): o número é o bônus.
 
@@ -246,9 +246,9 @@ export function validateCreation(input: TormentaCreationInput): { errors: string
   const race = input.raceId ? RACE_BY_ID[input.raceId] : undefined;
   const cls = input.classId ? CLASS_BY_ID[input.classId] : undefined;
   if (!input.charName?.trim()) errors.push("Nome obrigatório.");
-  if (!race) errors.push("Raça inválida.");
-  if (!cls) errors.push("Classe inválida.");
-  if (!race || !cls) return { errors };
+  if (!race || race.retired) errors.push("Raça inválida.");
+  if (!cls || cls.retired) errors.push("Classe inválida.");
+  if (!race || !cls || race.retired || cls.retired) return { errors };
 
   // Atributos
   const base = { ...ZERO_ATTRS };

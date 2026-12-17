@@ -48,3 +48,4 @@
 .sf__bottom { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--sp-2); padding-top: var(--sp-6); border-top: 1px solid var(--border); font-size: var(--fs-13); color: var(--text-subtle); }
 .sf__bottom a { color: var(--text-muted); text-decoration: underline; text-underline-offset: 3px; }
 .sf__bottom a:hover { color: var(--text); }
+.sf__legal { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); }

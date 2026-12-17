@@ -8,7 +8,7 @@ import type { CustomBackgroundInput } from "@/lib/dnd/backgrounds";
 import type { AbilityKey } from "@/lib/dnd/races";
 import { Badge, Field, IconButton, Meter, Segmented, Select } from "@/components/kit";
 import type { WizardData } from "../CharacterWizard";
-import { Block, Counter, StepIntro } from "../forge-ui";
+import { Block, Counter, StepIntro } from "@/components/creation/forge-ui";
 
 /* ── constants ──────────────────────────────────────────────────────── */
 

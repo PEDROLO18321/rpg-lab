@@ -36,6 +36,10 @@ const EXCECOES: Record<string, { termos: string[]; motivo: string }> = {
     termos: ["Wizards"],
     motivo: "texto de atribuição do SRD 5.1, que a licença CC BY 4.0 exige sem alteração",
   },
+  "app/licencas/ogl/page.tsx": {
+    termos: ["Wizards"],
+    motivo: "texto integral da Open Game License, que a seção 10 manda reproduzir",
+  },
   "components/ui/systemArt.ts": { termos: ["D&D"], motivo: "nome da opção fechada D&D 5, pedido pelo dono do produto" },
   "lib/campaign/registry.ts": { termos: ["D&D"], motivo: "nome da opção fechada D&D 5, pedido pelo dono do produto" },
 };

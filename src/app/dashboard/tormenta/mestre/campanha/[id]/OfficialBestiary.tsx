@@ -2,7 +2,7 @@
 
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { Plus, Search } from "lucide-react";
-import { Badge, Button, Chip, Dialog, Empty, Field, Input, Note, Panel, Select, Stat } from "@/components/kit";
+import { Badge, Button, Dialog, Empty, Field, Input, Note, Panel, Select, Stat } from "@/components/kit";
 import type { TormentaApi } from "@/lib/tormenta/useTormentaCampaign";
 import { BESTIARY, buscar, familias, type Criatura } from "@/lib/tormenta/bestiary";
 
@@ -15,12 +15,6 @@ const ATTR_KEYS: { key: keyof Criatura["atributos"]; label: string }[] = [
 
 const TIPOS = [...new Set(BESTIARY.map((c) => c.tipo).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
 const FAMILIAS = familias();
-// Ids de pares JdA/Ameaças: a versão -jda só é escondida se a -ameacas existe de fato.
-const IDS = new Set(BESTIARY.map((c) => c.id));
-const temVersaoAmeacas = (c: Criatura) => c.id.endsWith("-jda") && IDS.has(c.id.replace(/-jda$/, "-ameacas"));
-
-const FONTE_NOME = { JdA: "Livro Básico (Jogo do Ano)", "Ameaças": "Ameaças de Arton" } as const;
-
 const sinal = (n: number) => (n >= 0 ? `+${n}` : `${n}`);
 
 // A faixa de ND dá noção de perigo de relance; o número sempre aparece.
@@ -121,7 +115,7 @@ function FichaCriatura({ c, api }: { c: Criatura; api: TormentaApi }) {
         {c.equipamento && <Linha rotulo="Equipamento">{c.equipamento}</Linha>}
         <Linha rotulo="Tesouro">{c.tesouro || "—"}</Linha>
       </dl>
-      <p className="k-small">{FONTE_NOME[c.source]}, p. {c.page} · {c.familia}</p>
+      <p className="k-small">{c.familia}</p>
 
       <div className="k-stack">
         <Button variant="primary" icon={<Plus />} onClick={adicionar}>Levar ao combate</Button>
@@ -140,11 +134,9 @@ export function OfficialBestiary({ api }: { api: TormentaApi }) {
   const [ndMax, setNdMax] = useState("");
   const [familia, setFamilia] = useState("");
   const [tipo, setTipo] = useState("");
-  const [fonte, setFonte] = useState("");
-  const [mostrarJda, setMostrarJda] = useState(false);
   const [limite, setLimite] = useState(POR_PAGINA);
   const [selecionada, setSelecionada] = useState<Criatura | null>(null);
-  const ids = { q: useId(), min: useId(), max: useId(), fam: useId(), tipo: useId(), fonte: useId() };
+  const ids = { q: useId(), min: useId(), max: useId(), fam: useId(), tipo: useId() };
 
   // Qualquer mudança de filtro volta à primeira página, senão o "mostrar mais" fica órfão.
   const filtro = <T,>(set: (v: T) => void) => (v: T) => { set(v); setLimite(POR_PAGINA); };
@@ -159,16 +151,13 @@ export function OfficialBestiary({ api }: { api: TormentaApi }) {
       tipo,
     }).filter((c) => {
       if (familia && c.familia !== familia) return false;
-      if (fonte && c.source !== fonte) return false;
-      // Filtrar por fonte JdA já é pedir as versões do Livro Básico.
-      if (!mostrarJda && fonte !== "JdA" && temVersaoAmeacas(c)) return false;
       return true;
     });
-  }, [texto, ndMin, ndMax, familia, tipo, fonte, mostrarJda]);
+  }, [texto, ndMin, ndMax, familia, tipo]);
 
   return (
     <div className="mz-tool">
-      <Panel title="Acervo oficial" eyebrow={`${BESTIARY.length} criaturas`}>
+      <Panel title="Acervo de criaturas" eyebrow={`${BESTIARY.length} criaturas`}>
         <div className="k-stack">
           <div className="mz-filters mz-filters--wide">
             <Field label="Buscar" htmlFor={ids.q} className="mz-grow">
@@ -191,16 +180,6 @@ export function OfficialBestiary({ api }: { api: TormentaApi }) {
                 {TIPOS.map((t) => <option key={t} value={t}>{t}</option>)}
               </Select>
             </Field>
-            <Field label="Livro" htmlFor={ids.fonte}>
-              <Select id={ids.fonte} value={fonte} onChange={(e) => filtro(setFonte)(e.target.value)}>
-                <option value="">Todos</option>
-                <option value="JdA">Livro Básico</option>
-                <option value="Ameaças">Ameaças de Arton</option>
-              </Select>
-            </Field>
-          </div>
-          <div className="k-row">
-            <Chip on={mostrarJda} onClick={() => filtro(setMostrarJda)(!mostrarJda)}>Incluir versões do Livro Básico repetidas em Ameaças</Chip>
           </div>
         </div>
       </Panel>

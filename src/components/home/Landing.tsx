@@ -42,7 +42,7 @@ export function Landing() {
         <h1 className="lp-h1">Suas fichas e mesas de RPG, em um só lugar</h1>
         <div className="lp-intro__side">
           <p className="lp-lead">
-            Crie personagens, role os dados e conduza campanhas em seis sistemas. O RPG Lab faz os cálculos e deixa tudo salvo.
+            Crie personagens, role os dados e conduza campanhas em vários sistemas. O RPG Lab faz os cálculos e deixa tudo salvo.
           </p>
           <div className="k-row">
             <ButtonLink href="/register" variant="primary" size="lg">Criar conta grátis</ButtonLink>
@@ -93,7 +93,7 @@ export function Landing() {
       <section id="planos" className="lp-wrap lp-sec">
         <header className="lp-sec__head">
           <h2 className="lp-h2">Planos</h2>
-          <p className="lp-lead">Todos os recursos vêm em todos os planos. Muda só quantos personagens e campanhas cabem na conta.</p>
+          <p className="lp-lead">É grátis ter um personagem em cada sistema, com todos os recursos. Quem quer mais leva espaços extras.</p>
         </header>
         <Plans isAuthed={false} />
       </section>

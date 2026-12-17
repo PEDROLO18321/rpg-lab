@@ -11,7 +11,7 @@ import { useBook } from "@/lib/dnd/bookContext";
 import { ALL_SKILLS } from "@/lib/dnd/skillsData";
 import { Chip, Field, Input, Textarea } from "@/components/kit";
 import type { WizardData } from "../CharacterWizard";
-import { Block, Counter, Hero, Opt, OptionGrid, StepIntro, Waiting, revealDetail } from "../forge-ui";
+import { Block, Counter, Hero, Opt, OptionGrid, StepIntro, Waiting, revealDetail } from "@/components/creation/forge-ui";
 import { BACKGROUND_GLYPH } from "./glyphs";
 
 interface Props {

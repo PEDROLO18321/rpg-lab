@@ -11,3 +11,7 @@
 .lic-list li { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--sp-2); padding: var(--sp-2) 0; border-bottom: 1px solid var(--border); }
 .lic-list li:last-child { border-bottom: none; }
 .lic-list__name { color: var(--text); font-weight: 600; }
+/* Sem ligaduras: a fonte trocava "(c)" por "©" no texto da licença. */
+.lic-full { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0, "ccmp" 0; display: flex; flex-direction: column; gap: var(--sp-3); overflow-wrap: anywhere; }
+.lic-bullets { display: flex; flex-direction: column; gap: var(--sp-2); padding-left: 1.2em; list-style: disc; }
+.lic-bullets b { color: var(--text); }

@@ -8,8 +8,8 @@ import {
   customRelation, describeEnemy, rollEnemy, rollFriend, rollLifepath, rollLove, type Lifepath, type LifepathEnemy,
 } from "@/lib/cyberpunk/lifepath";
 import { rollD } from "@/lib/cyberpunk/rules";
-import { Button, Chip, Field, IconButton, Input, Panel, Select, Textarea } from "@/components/kit";
-import { StepHead } from "../ForgeFrame";
+import { Button, Chip, Field, IconButton, Input, Select, Textarea } from "@/components/kit";
+import { Block, StepIntro } from "@/components/creation/forge-ui";
 import type { WizardData } from "../wizardModel";
 
 interface Props {
@@ -68,17 +68,17 @@ export function StepLifepath({ data, onChange }: Props) {
     />
   );
 
-  const cols = { "--k-min": "260px", "--k-gap": "var(--sp-5, 20px)" } as React.CSSProperties;
+  const cols = { "--k-min": "220px", "--k-gap": "var(--sp-5, 20px)" } as React.CSSProperties;
 
   return (
-    <>
-      <StepHead
-        n={4} title="De onde você vem"
+    <div className="dfg-step">
+      <StepIntro
+        title="De onde você vem?"
         lead="Em cada item você pode sortear, escolher na tabela ou escrever o seu. A origem cultural só aceita sorteio ou escolha, porque o idioma dela vale nível 4 de graça. Fora isso, nada aqui mexe nos números."
-        aside={<Button icon={<Dices />} onClick={() => onChange({ lifepath: rollLifepath() })}>Sortear tudo</Button>}
       />
+      <div><Button variant="secondary" icon={<Dices />} onClick={() => onChange({ lifepath: rollLifepath() })}>Sortear o passado inteiro</Button></div>
 
-      <Panel title="Origem e aparência">
+      <Block title="Origem e aparência">
         <div className="k-grid" style={cols}>
           <div className="cpf-lp">
             <Field label="Origem cultural" htmlFor="cp-lp-origin">
@@ -105,18 +105,18 @@ export function StepLifepath({ data, onChange }: Props) {
           </Field>
           {FIELDS.slice(0, 4).map(lifeField)}
         </div>
-      </Panel>
+      </Block>
 
-      <Panel title="O que importa pra você">
+      <Block title="O que importa pra você">
         <div className="k-grid" style={cols}>{FIELDS.slice(4, 8).map(lifeField)}</div>
-      </Panel>
+      </Block>
 
-      <Panel title="Família e rumo">
+      <Block title="Família e rumo">
         <div className="k-grid" style={cols}>{FIELDS.slice(8).map(lifeField)}</div>
-      </Panel>
+      </Block>
 
-      <Panel title="Gente que marcou" eyebrow="Relações" actions={<span className="k-small">Sorteie a lista, some um por vez ou escreva o seu.</span>}>
-        <div className="k-grid" style={{ "--k-min": "260px", "--k-gap": "var(--sp-5, 20px)" } as React.CSSProperties}>
+      <Block title="Gente que marcou" note="Sorteie a lista, some um por vez ou escreva o seu.">
+        <div className="k-grid" style={{ "--k-min": "220px", "--k-gap": "var(--sp-5, 20px)" } as React.CSSProperties}>
           <Relations
             title="Amigos" items={friends}
             onRollList={() => rollList("friends")}
@@ -139,17 +139,17 @@ export function StepLifepath({ data, onChange }: Props) {
             onRemove={(i) => set({ loves: loves.filter((_, j) => j !== i) })}
           />
         </div>
-      </Panel>
+      </Block>
 
-      <Panel title="O que as pessoas notam">
+      <Block title="O que as pessoas notam">
         <Field label="Aparência" hint="Texto livre." htmlFor="cp-lp-look">
           <Textarea
             id="cp-lp-look" value={data.appearance} onChange={(e) => onChange({ appearance: e.target.value })}
             placeholder="Altura, cicatrizes, estilo, o que salta aos olhos primeiro…"
           />
         </Field>
-      </Panel>
-    </>
+      </Block>
+    </div>
   );
 }
 

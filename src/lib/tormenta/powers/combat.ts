@@ -1,4 +1,4 @@
-// ─── TORMENTA 20 (JdA) — Poderes de Combate (cap. 2, pág. 124–128) ──────────
+// ─── Poderes de Combate (cap. 2, pág. 124–128) ──────────
 // Descrições parafraseadas; pré-requisitos estruturados em `req` (ids de poder
 // em `powers`, perícias treinadas em `skills`, valor mínimo de atributo em `attrs`).
 import { gp } from "./build";

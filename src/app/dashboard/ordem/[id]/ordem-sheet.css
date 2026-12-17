@@ -1,90 +1,12 @@
-/* Ficha da Ordem. Prefixo ox- para não colidir com o kit (k-). */
+/* Página do agente da Ordem. Prefixo ox-; papel, linhas e moldura são comuns. */
 
-.ox-head { display: flex; align-items: center; gap: var(--sp-5, 20px); flex-wrap: wrap; }
-.ox-head__id { flex: 1 1 280px; gap: var(--sp-2); }
-.ox-head__acts { justify-content: flex-end; gap: var(--sp-2); }
-.ox-save { min-width: 64px; text-align: right; }
-.ox-mode { gap: var(--sp-5, 20px); animation: k-rise 0.35s var(--ease-out) both; }
-.ox-hint { margin-bottom: var(--sp-3); }
-.ox-pre { white-space: pre-wrap; }
-.ox-lead { margin-bottom: var(--sp-3); }
-.ox-hidden { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-.ox-grow { flex: 1 1 180px; width: auto; }
+/* Jogar: o teste ("3d20+5") é mais largo que um bônus solto. */
+.ox-play .dl-roll__bonus { flex-basis: 78px; font-size: var(--fs-16); }
+.ox-play .ox-attr { width: 88px; padding-left: 12px; min-height: 36px; padding-block: 4px; }
+.ox-trauma { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); font-size: var(--fs-14); line-height: 1.5; }
+
+/* Editar */
 .ox-scroll { max-height: 420px; overflow-y: auto; padding: 4px; }
-
-.ox-vitals { display: grid; gap: var(--sp-5, 20px); grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
-.ox-vitals__note { margin-top: var(--sp-3); }
-.ox-orbs { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr)); }
-
-/* Perícias */
-.ox-skillgrid { display: grid; gap: var(--sp-1, 4px); grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
-.ox-skill { display: flex; align-items: center; gap: var(--sp-2); min-height: 40px; padding: 4px var(--sp-2); border-radius: var(--r-md); min-width: 0; }
-.ox-skill[data-trained] { background: var(--accent-dim); }
-.ox-skill__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-14); }
-.ox-skill__attr { font-size: 11px; font-weight: 800; color: var(--text-muted); }
-.ox-skill__roll { flex: 1; min-width: 0; min-height: 32px; text-align: left; border: 0; background: none; color: var(--text); font: inherit; font-size: var(--fs-14); cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ox-skill__roll:hover:not(:disabled) { color: var(--accent-light); }
-.ox-skill__roll:disabled { color: var(--text-subtle); cursor: default; }
-.ox-skill__t { color: var(--gold); font-size: 11px; }
-.ox-attrbtn { min-width: 40px; min-height: 28px; padding: 0 8px; border-radius: var(--r-sm); border: 1px solid var(--border-accent); background: var(--accent-dim); color: var(--accent-light); font: inherit; font-size: 11px; font-weight: 800; cursor: pointer; }
-.ox-attrbtn[data-default] { color: var(--gold); border-color: rgba(255, 200, 87, 0.45); background: rgba(255, 200, 87, 0.1); }
-.ox-legend { gap: var(--sp-3); }
-.ox-degree { width: 26px; height: 26px; flex-shrink: 0; display: inline-grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--ox-d, var(--text-muted)); color: var(--ox-d, var(--text-muted)); background: transparent; font-family: var(--font-title), sans-serif; font-size: 0.72rem; font-weight: 800; padding: 0; }
-.ox-degree--sm { width: 18px; height: 18px; font-size: 0.56rem; }
-.ox-degree--btn { cursor: pointer; width: 32px; height: 32px; }
-.ox-degree[data-degree="treinado"] { --ox-d: var(--accent-light); background: var(--accent-dim); }
-.ox-degree[data-degree="veterano"] { --ox-d: var(--gold); background: rgba(255, 200, 87, 0.12); }
-.ox-degree[data-degree="expert"] { --ox-d: var(--cyan); background: rgba(62, 230, 255, 0.12); }
-
-/* Poderes, itens, condições */
-.ox-feats { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-3); }
-.ox-feats li { display: flex; gap: var(--sp-3); align-items: flex-start; }
-.ox-feats li > .k-badge { flex-shrink: 0; margin-top: 2px; }
-.ox-feats li[data-locked] { opacity: 0.55; }
-.ox-gear { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-4); border-radius: var(--r-lg); border: 1px solid var(--border); background: rgba(5, 7, 12, 0.35); min-width: 0; }
-.ox-gear__acts { margin-top: var(--sp-1, 4px); }
-.ox-notes { margin: 0; padding-left: 18px; }
-.ox-curse { color: var(--ox-el, var(--text)); border-color: var(--ox-el, var(--border-hover)); }
-.ox-condpick { display: flex; flex-wrap: wrap; gap: var(--sp-2); max-height: 170px; overflow-y: auto; }
-.ox-cond { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 10px; border-radius: var(--radius-full); border: 1px solid var(--border-hover); background: var(--glass); color: var(--text); font: inherit; font-size: var(--fs-13); font-weight: 700; cursor: pointer; }
-.ox-cond[data-severe] { border-color: var(--danger-ring); background: var(--danger-dim); }
-.ox-cond svg { width: 13px; height: 13px; }
-
-/* Rituais */
-.ox-elgroup { border-radius: var(--r-md); border: 1px solid var(--border); border-left: 3px solid var(--ox-el, var(--border)); background: rgba(5, 7, 12, 0.35); overflow: hidden; }
-.ox-elgroup__head, .ox-ritual__head { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: 44px; padding: 0 var(--sp-4); border: 0; background: transparent; color: var(--text); font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
-.ox-elgroup__head svg { width: 16px; height: 16px; transition: transform var(--dur-base); }
-.ox-elgroup__head[aria-expanded="true"] svg { transform: rotate(180deg); }
-.ox-rituals { list-style: none; margin: 0; padding: 0 var(--sp-2) var(--sp-2); display: flex; flex-direction: column; gap: var(--sp-1, 4px); }
-.ox-ritual { border-radius: var(--r-md); border: 1px solid var(--border); }
-.ox-ritual__body { padding: 0 var(--sp-4) var(--sp-4); }
-.ox-upgrade { display: flex; gap: 6px; color: var(--cyan); }
-.ox-upgrade svg { width: 14px; height: 14px; flex-shrink: 0; margin-top: 2px; }
-.ox-warn { color: var(--danger); font-weight: 700; }
-.ox-identity { display: grid; gap: var(--sp-4); }
-
-/* Edição */
-.ox-stepper { display: flex; align-items: center; gap: 4px; }
-.ox-stepper .k-input { padding: 8px 4px; min-width: 0; }
-.ox-idedit { display: flex; gap: var(--sp-5, 20px); flex-wrap: wrap; align-items: flex-start; }
-.ox-idedit > .k-grid { flex: 1 1 320px; }
-.ox-portrait { align-items: center; position: relative; }
-.ox-portrait__img { width: 112px; height: 112px; border-radius: var(--r-lg); overflow: hidden; display: grid; place-items: center; background: var(--accent-dim); border: 1px solid var(--border-accent); }
-.ox-portrait__img img { width: 100%; height: 100%; object-fit: cover; }
-.ox-portrait label { cursor: pointer; }
-.k-dock:has(.k-note) { align-items: flex-start; }
-
-/* Evoluir */
-.ox-lv-sec { display: flex; flex-direction: column; gap: var(--sp-3); }
-.ox-lv-gains { display: grid; gap: var(--sp-3); grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
-.ox-lv-gain { padding: var(--sp-3); border-radius: var(--r-md); border: 1px solid var(--border-accent); background: var(--accent-dim); text-align: center; }
-.ox-lv-gain dt { font-size: var(--fs-12); font-weight: 600; color: var(--text-muted); }
-.ox-lv-gain dd { margin: 4px 0 0; display: flex; justify-content: center; align-items: baseline; gap: 6px; font-size: 1.4rem; }
-.ox-lv-gain small { font-size: var(--fs-13); font-weight: 800; color: var(--green); }
-.ox-lv-attrs { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
-.ox-lv-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
-.ox-lv-feats { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: var(--sp-2); font-size: var(--fs-14); color: var(--text-muted); }
-.ox-lv-pending { margin-right: auto; align-self: center; }
-@media (max-width: 640px) { .ox-lv-gains { grid-template-columns: minmax(0, 1fr); } }
-
-@media (prefers-reduced-motion: reduce) { .ox-mode { animation: none; } }
+.ox-edit-skill { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: var(--sp-3); align-items: center; font-size: var(--fs-14); }
+.ox-edit-skill small { font-size: var(--fs-12); color: var(--text-subtle); }
+.ox-edit-skill .k-select { min-height: 38px; padding-block: 4px; }

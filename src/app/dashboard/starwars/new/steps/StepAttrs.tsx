@@ -1,91 +1,50 @@
 "use client";
 
 import { Minus, Plus } from "lucide-react";
-import { ATTR_KEYS, ATTR_LABEL, ATTR_ABBR, ATTR_CREATION_POINTS, ATTR_CREATION_MAX_PER_ATTR, attrPointsRemaining, attrPointsSpent, type StarWarsAttrs } from "@/lib/starwars/data";
+import { ATTR_ABBR, ATTR_CREATION_MAX_PER_ATTR, ATTR_CREATION_POINTS, ATTR_KEYS, ATTR_LABEL, attrPointsRemaining, attrPointsSpent, type AttrKey } from "@/lib/starwars/data";
 import { SPECIES_BY_ID } from "@/lib/starwars/species";
-import { attributeDicePool } from "@/lib/starwars/creation";
 import { SKILLS } from "@/lib/starwars/skills";
-import { Badge, IconButton, Meter, Panel } from "@/components/kit";
-import type { WizardData } from "../CharacterWizard";
-import { StepTop } from "./StepTop";
+import { IconButton } from "@/components/kit";
+import { Block, Counter, Feats, StepIntro } from "@/components/creation/forge-ui";
+import { diceText, num, signed } from "../../_ficha/model";
+import { attrsOf, type StepProps } from "../wizardModel";
 
-interface Props {
-  attrBases: StarWarsAttrs;
-  attrsFinal: StarWarsAttrs;
-  speciesId: string | null;
-  onChange: (p: Partial<WizardData>) => void;
-}
-
-const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "0");
-
-export function StepAttrs({ attrBases, attrsFinal, speciesId, onChange }: Props) {
-  const remaining = attrPointsRemaining(attrBases);
-  const spent = attrPointsSpent(attrBases);
-  const species = speciesId ? SPECIES_BY_ID[speciesId] : undefined;
-
-  function set(k: keyof StarWarsAttrs, delta: number) {
-    const value = attrBases[k] + delta;
-    if (value < 0) return;
-    if (delta > 0 && (remaining <= 0 || value > ATTR_CREATION_MAX_PER_ATTR)) return;
-    onChange({ attrBases: { ...attrBases, [k]: value } });
-  }
+export function StepAttrs({ data, onChange }: StepProps) {
+  const base = data.attrBases;
+  const final = attrsOf(data);
+  const left = attrPointsRemaining(base);
+  const set = (k: AttrKey, delta: number) => onChange({ attrBases: { ...base, [k]: base[k] + delta } });
 
   return (
-    <div className="k-stack" style={{ "--k-gap": "var(--sp-6)" } as React.CSSProperties}>
-      <StepTop
-        step="Etapa 4 de 8"
+    <div className="dfg-step">
+      <StepIntro
         title="Reparta seus pontos"
-        lead={`São ${ATTR_CREATION_POINTS} pontos entre os 6 atributos, com no máximo ${ATTR_CREATION_MAX_PER_ATTR} em cada um. O valor final já soma o ajuste de ${species?.name ?? "espécie"} e pode ficar negativo.`}
+        lead={`São ${ATTR_CREATION_POINTS} pontos entre os 6 atributos, com no máximo ${ATTR_CREATION_MAX_PER_ATTR} em cada um. O número grande já soma o ajuste de ${SPECIES_BY_ID[data.speciesId]?.name ?? "espécie"}.`}
       />
 
-      <div className="k-split" style={{ "--k-aside": "360px" } as React.CSSProperties}>
+      <Block title="Atributos" aside={<Counter n={attrPointsSpent(base)} of={ATTR_CREATION_POINTS} label="pontos" />} note="O valor diz quantos d20 rolar: com 2 ou mais, fica o maior; com 1, é um dado só; com 0 ou menos, fica o menor (↓).">
         <div className="swf-attrs">
           {ATTR_KEYS.map((k) => {
-            const bonus = attrsFinal[k] - attrBases[k];
-            const pool = attributeDicePool(attrsFinal[k]);
+            const bonus = final[k] - base[k];
             return (
-              <div key={k} className="swf-attr" data-high={attrBases[k] >= 3}>
-                <div className="swf-attr__id">
-                  <b>{ATTR_LABEL[k]} <span>({ATTR_ABBR[k]})</span></b>
-                  <span>{bonus !== 0 ? `${signed(bonus)} da espécie` : "sem ajuste da espécie"}</span>
-                </div>
-                <div className="swf-attr__ctl">
-                  <IconButton label={`Diminuir ${ATTR_LABEL[k]}`} onClick={() => set(k, -1)} disabled={attrBases[k] <= 0}><Minus /></IconButton>
-                  <span className="swf-attr__base" aria-label={`Base de ${ATTR_LABEL[k]}`}>{attrBases[k]}</span>
-                  <IconButton label={`Aumentar ${ATTR_LABEL[k]}`} onClick={() => set(k, 1)} disabled={remaining <= 0 || attrBases[k] >= ATTR_CREATION_MAX_PER_ATTR}><Plus /></IconButton>
-                </div>
-                <div className="swf-attr__final">
-                  <b data-neg={attrsFinal[k] < 0}>{attrsFinal[k]}</b>
-                  <span>{pool.dice}d20, o {pool.take === "highest" ? "maior" : "menor"}</span>
+              <div key={k} className="swf-attr" data-low={final[k] <= 0 || undefined}>
+                <span className="swf-attr__k">{ATTR_ABBR[k]}</span>
+                <span className="swf-attr__v k-num">{num(final[k])}</span>
+                <span className="k-small">{ATTR_LABEL[k]}</span>
+                <span className="k-small">{diceText(final[k])}{bonus ? ` · espécie ${signed(bonus)}` : ""}</span>
+                <div className="k-row">
+                  <IconButton size="sm" label={`Diminuir ${ATTR_LABEL[k]}`} disabled={base[k] <= 0} onClick={() => set(k, -1)}><Minus /></IconButton>
+                  <IconButton size="sm" label={`Aumentar ${ATTR_LABEL[k]}`} disabled={left <= 0 || base[k] >= ATTR_CREATION_MAX_PER_ATTR} onClick={() => set(k, 1)}><Plus /></IconButton>
                 </div>
               </div>
             );
           })}
         </div>
+      </Block>
 
-        <aside className="swf-aside" aria-label="Orçamento e regras">
-          <Panel tone={remaining === 0 ? "glow" : "plain"} title="Pontos" actions={<Badge tone={remaining === 0 ? "good" : "accent"}>{remaining === 0 ? "Tudo repartido" : `Faltam ${remaining}`}</Badge>}>
-            <Meter value={spent} max={ATTR_CREATION_POINTS} label="Gastos" display={`${spent} / ${ATTR_CREATION_POINTS}`} tone={remaining === 0 ? "good" : "accent"} />
-          </Panel>
-          <Panel title="Como o dado funciona">
-            <ul className="k-stack k-small" style={{ paddingLeft: "1.1em", margin: 0 }}>
-              <li>Valor 2 ou mais: rola N d20 e fica com o maior.</li>
-              <li>Valor 1: um d20 comum.</li>
-              <li>Valor 0: dois d20, fica com o menor.</li>
-              <li>Valor negativo: (2 + |valor|) d20, fica com o menor.</li>
-            </ul>
-          </Panel>
-          <Panel title="Quem usa o quê">
-            <div className="swf-skillmap">
-              {ATTR_KEYS.map((k) => (
-                <p key={k} className="k-small">
-                  <strong style={{ color: "var(--text)" }}>{ATTR_ABBR[k]}</strong>: {SKILLS.filter((s) => s.attrs.includes(k)).map((s) => s.name).join(", ")}
-                </p>
-              ))}
-            </div>
-          </Panel>
-        </aside>
-      </div>
+      <Block title="Quem usa o quê">
+        <Feats items={ATTR_KEYS.map((k) => ({ tag: ATTR_ABBR[k], name: ATTR_LABEL[k], text: SKILLS.filter((s) => s.attrs.includes(k)).map((s) => s.name).join(", ") }))} />
+      </Block>
     </div>
   );
 }

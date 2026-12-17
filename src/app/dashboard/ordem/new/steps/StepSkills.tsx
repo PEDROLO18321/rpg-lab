@@ -2,11 +2,11 @@
 
 import { useEffect } from "react";
 import { Check, Lock } from "lucide-react";
-import { Badge, Chip, Panel } from "@/components/kit";
+import { Badge, Chip } from "@/components/kit";
+import { Block, Counter, StepIntro } from "@/components/creation/forge-ui";
 import type { OrdemWizardData } from "../CharacterWizard";
 import { SKILLS, ATTR_ABBR } from "@/lib/ordem/data";
 import { computeSkillPlan } from "@/lib/ordem/creation";
-import { StepIntro } from "./parts";
 
 interface Props {
   data: OrdemWizardData;
@@ -39,28 +39,23 @@ export function StepSkills({ data, onChange }: Props) {
   const lockedSkills = SKILLS.filter((s) => locked.has(s.id));
 
   return (
-    <div className="k-stack of-step">
+    <div className="dfg-step">
       <StepIntro
-        eyebrow="Etapa · Perícias"
         title="No que ele é bom?"
         lead="Perícias são o que o agente sabe fazer: lutar, investigar, convencer. As que vêm da origem e da classe já estão marcadas e não gastam sua cota."
       />
 
       {lockedSkills.length > 0 && (
-        <Panel title="Garantidas" eyebrow="Origem e classe">
-          <p className="k-small of-note">Não podem ser removidas.</p>
+        <Block title="Garantidas pela origem e pela classe">
           <div className="of-chips">
             {lockedSkills.map((s) => (
               <Badge key={s.id} tone="accent" icon={<Lock />}>{s.name} · {ATTR_ABBR[s.attr]}</Badge>
             ))}
           </div>
-        </Panel>
+        </Block>
       )}
 
-      <Panel
-        title={`Escolha ${need} perícias`}
-        actions={<Badge tone={chosen.length === need ? "good" : "accent"}>{chosen.length} de {need}</Badge>}
-      >
+      <Block title={`Escolha ${need} perícias`} aside={<Counter n={chosen.length} of={need} />}>
         <div className="of-chips">
           {selectable.map((s) => {
             const on = chosen.includes(s.id);
@@ -71,7 +66,7 @@ export function StepSkills({ data, onChange }: Props) {
             );
           })}
         </div>
-      </Panel>
+      </Block>
     </div>
   );
 }

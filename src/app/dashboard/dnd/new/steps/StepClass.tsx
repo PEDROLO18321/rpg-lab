@@ -7,7 +7,7 @@ import type { DndClass } from "@/lib/dnd/classes";
 import { Pick } from "@/components/kit";
 import { ClassDie } from "@/components/three/ClassDie";
 import type { WizardData } from "../CharacterWizard";
-import { Block, Counter, Feats, Hero, Opt, OptionGrid, StepIntro, Waiting, revealDetail } from "../forge-ui";
+import { Block, Counter, Feats, Hero, Opt, OptionGrid, StepIntro, Waiting, revealDetail } from "@/components/creation/forge-ui";
 import { CLASS_GLYPH } from "./glyphs";
 
 const ABBR: Record<string, string> = {

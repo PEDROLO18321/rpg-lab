@@ -107,7 +107,7 @@ export function StepAttrs({ attrMethod, attrBases, attrRolls, attrRollAssign, fi
   return (
     <Etapa
       titulo={<>Força, <span className="k-hl">talento</span> e treino</>}
-      lead={`Em Tormenta 20 o número do atributo já é o bônus que você soma nos testes. Todos começam em 0: gaste ${POINT_BUY_TOTAL} pontos (valores de ${POINT_BUY_MIN} a ${POINT_BUY_MAX}; baixar para ${POINT_BUY_MIN} devolve 1 ponto) ou role os dados. Depois escolha as perícias da classe e, com Inteligência positiva, uma perícia extra por ponto.`}
+      lead={`Em Fantasia Épica o número do atributo já é o bônus que você soma nos testes. Todos começam em 0: gaste ${POINT_BUY_TOTAL} pontos (valores de ${POINT_BUY_MIN} a ${POINT_BUY_MAX}; baixar para ${POINT_BUY_MIN} devolve 1 ponto) ou role os dados. Depois escolha as perícias da classe e, com Inteligência positiva, uma perícia extra por ponto.`}
     >
       <Panel title="Como definir os atributos" pad="tight">
         <div className="k-stack">

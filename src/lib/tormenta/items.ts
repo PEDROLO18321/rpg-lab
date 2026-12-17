@@ -1,10 +1,9 @@
-// ─── TORMENTA 20 (Jogo do Ano) — Equipamento (Capítulo 3) + Ameaças de Arton ──
-// Fonte: Tabelas 3-1 a 3-6 do Livro Básico JdA (págs. 140–163) e "Bazar
-// Monstruoso" do Ameaças de Arton (págs. 392–399). Moeda: Tibar (T$).
-// No JdA o peso virou ESPAÇOS (carga = 10 + 2 por ponto de Força).
+// ─── Equipamento ──────────────────────────────────────────────────────────────
+// Mecânica aberta sob a OGL 1.0a (texto em /licencas/ogl). Moeda: M$.
+// O peso é contado em ESPAÇOS (carga = 10 + 2 por ponto de Força).
 // Só mecânica; descrições são resumos curtos. Sem I/O.
 
-export type ItemSource = "JdA" | "Ameaças";
+export type ItemSource = "JdA";
 
 export interface Weapon {
   id: string;
@@ -18,7 +17,7 @@ export interface Weapon {
   critical: string;
   range?: string;
   damageType?: string;
-  price: number; // T$ (0 = grátis / fácil acesso)
+  price: number; // M$ (0 = grátis / fácil acesso)
   spaces: number;
   special?: string;
   source: ItemSource;
@@ -96,28 +95,32 @@ export const WEAPONS: Weapon[] = [
     { name: "Pistola", category: "fogo", group: AD_L, damage: "2d6", critical: "19/x3", range: "Curto", damageType: "Perfuração", price: 250, spaces: 1, special: "Recarregar = ação padrão; usa balas" },
     { name: "Mosquete", category: "fogo", group: AD_2, damage: "2d8", critical: "19/x3", range: "Médio", damageType: "Perfuração", price: 500, spaces: 2, special: "Recarregar = ação padrão; usa balas" },
   ], "JdA", 144),
-  // Ameaças de Arton — Tabela 3-1: Novas Armas (p. 394)
-  ...mkWeapons([
-    { name: "Porrete", category: "simples", group: CC_L, damage: "1d6", critical: "x2", damageType: "Impacto", price: 2, spaces: 1, special: "Dano não letal" },
-    { name: "Zarabatana", category: "simples", group: AD_1, damage: "1d3", critical: "x2", range: "Curto", damageType: "Perfuração", price: 5, spaces: 1, special: "+2 na CD de veneno inoculado pelos dardos (20 dardos: T$ 2, 0,5 espaço)" },
-    { name: "Neko-te", category: "marcial", group: CC_L, damage: "1d4", critical: "19", damageType: "Corte", price: 10, spaces: 1, special: "+2 em Atletismo para escalar e conta como mão livre; duas neko-te: +1,5m no deslocamento ao escalar" },
-    { name: "Gládio", category: "marcial", group: CC_1, damage: "1d6", critical: "19/x3", damageType: "Perfuração", price: 12, spaces: 1 },
-    { name: "Tetsubo", category: "marcial", group: CC_2, damage: "1d10", critical: "x2", damageType: "Impacto", price: 20, spaces: 2, special: "Versátil (+2 para derrubar e empurrar)" },
-    { name: "Traque", category: "fogo", group: AD_L, damage: "2d6", critical: "19/x3", range: "Curto", damageType: "Perfuração", price: 75, spaces: 1, special: "Errar com resultado ímpar no d20 avaria a arma; recarregar = ação padrão" },
-    { name: "Arcabuz", category: "fogo", group: AD_2, damage: "2d10", critical: "19/x3", range: "Médio", damageType: "Perfuração", price: 800, spaces: 2, special: "Desbalanceada; recarregar = ação padrão" },
-    { name: "Bacamarte", category: "fogo", group: AD_2, damage: "4d6", critical: "19/x3", range: "Especial", damageType: "Perfuração", price: 450, spaces: 2, special: "Cone de 6m (alcance máximo), compara com a Defesa de cada criatura; recarregar = ação completa e 2 balas" },
-    { name: "Açoite finntroll", category: "exotica", group: CC_1, damage: "1d8", critical: "x2", damageType: "Corte", price: 30, spaces: 1, special: "Alvo que sofra dano fica com –2 em perícias e dano por 1 rodada" },
-    { name: "Espada vespa", category: "exotica", group: CC_1, damage: "2d4", critical: "18", damageType: "Corte ou perfuração", price: 75, spaces: 1, special: "Alterna entre dano de corte e de perfuração" },
-    { name: "Pistola-punhal", category: "exotica", group: CC_1, damage: "1d6", critical: "18", damageType: "Perfuração", price: 300, spaces: 1, special: "Híbrida. Modo corpo a corpo (ágil) = campos acima; modo arma de fogo: 2d6, crítico 19/x3, alcance curto. Disparo no corpo a corpo = +2d6; modo fogo exige proficiência em armas de fogo" },
-    { name: "Mordida do diabo", category: "exotica", group: CC_1, damage: "1d4", critical: "x2", damageType: "Perfuração", price: 30, spaces: 1, special: "Ágil; versátil (+2 para agarrar e desarmar); alcança até 3m" },
-    { name: "Presa de serpente", category: "exotica", group: CC_1, damage: "1d8", critical: "17", damageType: "Corte", price: 1000, spaces: 1, special: "Crítico aumenta o dano em um passo antes de multiplicar; ágil; não aceita material especial" },
-    { name: "Lança de fogo", category: "exotica", group: CC_2, damage: "1d10", critical: "x3", damageType: "Perfuração", price: 1000, spaces: 2, special: "Híbrida. Modo corpo a corpo (alongada) = campos acima; modo arma de fogo: 2d8, crítico 19/x3, alcance médio. Disparo no corpo a corpo = +2d8" },
-    { name: "Shuriken", category: "exotica", group: AD_L, damage: "1d4", critical: "x2", range: "Curto", damageType: "Perfuração", price: 1, spaces: 0.5, special: "1x por rodada, gaste 1 PM para um ataque extra (grátis com Arremesso Múltiplo)" },
-    { name: "Arpão", category: "exotica", group: AD_1, damage: "1d10", critical: "x3", range: "Curto", damageType: "Perfuração", price: 30, spaces: 1, special: "Arremessável; prende no alvo (corda 9m); corpo a corpo com –5" },
-  ], "Ameaças", 394),
 ];
 
-export const WEAPON_BY_ID: Record<string, Weapon> = Object.fromEntries(WEAPONS.map((w) => [w.id, w]));
+// Armas fora do catálogo: só os números que uma ficha antiga usa para rolar.
+const RETIRED_WEAPONS: [id: string, w: WeaponInput][] = [
+  ["porrete", { name: "Porrete", category: "simples", group: CC_L, damage: "1d6", critical: "x2", damageType: "Impacto", price: 0, spaces: 1 }],
+  ["zarabatana", { name: "Zarabatana", category: "simples", group: AD_1, damage: "1d3", critical: "x2", range: "Curto", damageType: "Perfuração", price: 0, spaces: 1 }],
+  ["neko-te", { name: "Neko-te", category: "marcial", group: CC_L, damage: "1d4", critical: "19", damageType: "Corte", price: 0, spaces: 1 }],
+  ["gladio", { name: "Gládio", category: "marcial", group: CC_1, damage: "1d6", critical: "19/x3", damageType: "Perfuração", price: 0, spaces: 1 }],
+  ["tetsubo", { name: "Tetsubo", category: "marcial", group: CC_2, damage: "1d10", critical: "x2", damageType: "Impacto", price: 0, spaces: 2 }],
+  ["traque", { name: "Traque", category: "fogo", group: AD_L, damage: "2d6", critical: "19/x3", range: "Curto", damageType: "Perfuração", price: 0, spaces: 1 }],
+  ["arcabuz", { name: "Arcabuz", category: "fogo", group: AD_2, damage: "2d10", critical: "19/x3", range: "Médio", damageType: "Perfuração", price: 0, spaces: 2 }],
+  ["bacamarte", { name: "Bacamarte", category: "fogo", group: AD_2, damage: "4d6", critical: "19/x3", range: "Especial", damageType: "Perfuração", price: 0, spaces: 2 }],
+  ["acoite-finntroll", { name: "Açoite farpado", category: "exotica", group: CC_1, damage: "1d8", critical: "x2", damageType: "Corte", price: 0, spaces: 1 }],
+  ["espada-vespa", { name: "Espada dentada", category: "exotica", group: CC_1, damage: "2d4", critical: "18", damageType: "Corte ou perfuração", price: 0, spaces: 1 }],
+  ["pistola-punhal", { name: "Pistola-punhal", category: "exotica", group: CC_1, damage: "1d6", critical: "18", damageType: "Perfuração", price: 0, spaces: 1 }],
+  ["mordida-do-diabo", { name: "Garra articulada", category: "exotica", group: CC_1, damage: "1d4", critical: "x2", damageType: "Perfuração", price: 0, spaces: 1 }],
+  ["presa-de-serpente", { name: "Lâmina ondulada", category: "exotica", group: CC_1, damage: "1d8", critical: "17", damageType: "Corte", price: 0, spaces: 1 }],
+  ["lanca-de-fogo", { name: "Lança de fogo", category: "exotica", group: CC_2, damage: "1d10", critical: "x3", damageType: "Perfuração", price: 0, spaces: 2 }],
+  ["shuriken", { name: "Shuriken", category: "exotica", group: AD_L, damage: "1d4", critical: "x2", range: "Curto", damageType: "Perfuração", price: 0, spaces: 0.5 }],
+  ["arpao", { name: "Arpão", category: "exotica", group: AD_1, damage: "1d10", critical: "x3", range: "Curto", damageType: "Perfuração", price: 0, spaces: 1 }],
+];
+
+export const WEAPON_BY_ID: Record<string, Weapon> = Object.fromEntries([
+  ...WEAPONS,
+  ...RETIRED_WEAPONS.map(([id, w]) => ({ ...mkWeapons([w], "JdA", 0)[0], id })),
+].map((w) => [w.id, w]));
 
 // Tabela 3-4: Munições (JdA p. 151). Pacote = 20 munições.
 export interface Ammo { id: string; name: string; price: number; spaces: number; source: ItemSource }
@@ -126,7 +129,6 @@ export const AMMO: Ammo[] = [
   { id: "flechas", name: "Flechas (20)", price: 1, spaces: 1, source: "JdA" },
   { id: "pedras", name: "Pedras (20)", price: 0.5, spaces: 1, source: "JdA" },
   { id: "virotes", name: "Virotes (20)", price: 2, spaces: 1, source: "JdA" },
-  { id: "dardos", name: "Dardos de zarabatana (20)", price: 2, spaces: 0.5, source: "Ameaças" },
 ];
 
 export interface Armor {
@@ -142,7 +144,7 @@ export interface Armor {
   page?: number;
 }
 
-// Tabela 3-5 (JdA p. 153) + Tabela 3-2 do Ameaças (p. 395).
+// Tabela 3-5 (JdA p. 153).
 export const ARMORS: Armor[] = [
   { id: "acolchoada", name: "Armadura acolchoada", category: "leve", defenseBonus: 1, armorPenalty: 0, price: 5, spaces: 2, special: "+2 em Fortitude", source: "JdA", page: 153 },
   { id: "couro", name: "Armadura de couro", category: "leve", defenseBonus: 2, armorPenalty: 0, price: 20, spaces: 2, source: "JdA", page: 153 },
@@ -153,16 +155,20 @@ export const ARMORS: Armor[] = [
   { id: "cota-malha", name: "Cota de malha", category: "pesada", defenseBonus: 6, armorPenalty: -2, price: 150, spaces: 5, source: "JdA", page: 153 },
   { id: "loriga-segmentada", name: "Loriga segmentada", category: "pesada", defenseBonus: 7, armorPenalty: -3, price: 250, spaces: 5, source: "JdA", page: 153 },
   { id: "meia-armadura", name: "Meia armadura", category: "pesada", defenseBonus: 8, armorPenalty: -4, price: 600, spaces: 5, source: "JdA", page: 153 },
-  { id: "armadura-completa", name: "Armadura completa", category: "pesada", defenseBonus: 10, armorPenalty: -5, price: 3000, spaces: 5, special: "Feita sob medida (T$ 200 para adaptar a novo usuário)", source: "JdA", page: 153 },
+  { id: "armadura-completa", name: "Armadura completa", category: "pesada", defenseBonus: 10, armorPenalty: -5, price: 3000, spaces: 5, special: "Feita sob medida (M$ 200 para adaptar a novo usuário)", source: "JdA", page: 153 },
   { id: "escudo-leve", name: "Escudo leve", category: "escudo", defenseBonus: 1, armorPenalty: -1, price: 5, spaces: 1, special: "Como arma (exige proficiência marcial): 1d4 impacto, x2; perde o bônus até o próximo turno", source: "JdA", page: 153 },
   { id: "escudo-pesado", name: "Escudo pesado", category: "escudo", defenseBonus: 2, armorPenalty: -2, price: 15, spaces: 2, special: "Como arma (exige proficiência marcial): 1d6 impacto, x2; perde o bônus até o próximo turno", source: "JdA", page: 153 },
-  { id: "armadura-ossos", name: "Armadura de ossos", category: "leve", defenseBonus: 3, armorPenalty: -2, price: 120, spaces: 2, special: "+1 em Intimidação e na CD de seus efeitos de medo", source: "Ameaças", page: 395 },
-  { id: "veste-teia-aranha", name: "Veste de teia de aranha", category: "leve", defenseBonus: 4, armorPenalty: 0, price: 3000, spaces: 2, special: "+5 em Furtividade; não aceita material especial", source: "Ameaças", page: 395 },
-  { id: "armadura-quitina", name: "Armadura de quitina", category: "pesada", defenseBonus: 7, armorPenalty: -3, price: 350, spaces: 5, special: "Não reduz o deslocamento", source: "Ameaças", page: 395 },
-  { id: "escudo-couro", name: "Escudo de couro", category: "escudo", defenseBonus: 1, armorPenalty: -1, price: 3, spaces: 1, special: "+2 de Defesa extra contra ataques à distância; não serve como arma", source: "Ameaças", page: 395 },
 ];
 
-export const ARMOR_BY_ID: Record<string, Armor> = Object.fromEntries(ARMORS.map((a) => [a.id, a]));
+// Armaduras fora do catálogo: ficam os números, para a Defesa das fichas antigas.
+const RETIRED_ARMORS: Armor[] = [
+  { id: "armadura-ossos", name: "Armadura de ossos", category: "leve", defenseBonus: 3, armorPenalty: -2, price: 120, spaces: 2, source: "JdA" },
+  { id: "veste-teia-aranha", name: "Veste de teia de aranha", category: "leve", defenseBonus: 4, armorPenalty: 0, price: 3000, spaces: 2, source: "JdA" },
+  { id: "armadura-quitina", name: "Armadura de quitina", category: "pesada", defenseBonus: 7, armorPenalty: -3, price: 350, spaces: 5, source: "JdA" },
+  { id: "escudo-couro", name: "Escudo de couro", category: "escudo", defenseBonus: 1, armorPenalty: -1, price: 3, spaces: 1, source: "JdA" },
+];
+
+export const ARMOR_BY_ID: Record<string, Armor> = Object.fromEntries([...ARMORS, ...RETIRED_ARMORS].map((a) => [a.id, a]));
 
 // No JdA o atributo entra direto (sem modificador). Armadura pesada: não soma Destreza
 // na Defesa (e reduz deslocamento em 3m — regra de movimento, não de Defesa).
@@ -303,11 +309,11 @@ export const GEAR: GearItem[] = [
     ["Peçonha concentrada", "alquimico", 90, 0.5, "Contato: perde 1d12 PV por rodada por 3 rodadas (1d12 se passar).", "veneno"],
     ["Peçonha potente", "alquimico", 600, 0.5, "Contato: perde 2d12 PV por rodada por 3 rodadas (2d12 se passar).", "veneno"],
     ["Pó de lich", "alquimico", 3000, 0.5, "Ingestão: perde 4d12 PV por rodada por 5 rodadas (4d12 se passar); CD de fabricar e resistir +5.", "veneno"],
-    ["Riso de Nimb", "alquimico", 150, 0.5, "Inalação: confuso (lento por 1 rodada se passar).", "veneno"],
+    ["Riso do caos", "alquimico", 150, 0.5, "Inalação: confuso (lento por 1 rodada se passar).", "veneno"],
     // Alimentação
-    ["Batata valkariana", "alimentacao", 2, 0.5, "Prato especial: +1d6 em um teste à escolha até o fim do dia."],
-    ["Gorad quente", "alimentacao", 18, 0.5, "Prato especial: +2 PM temporários."],
-    ["Macarrão de Yuvalin", "alimentacao", 6, 0.5, "Prato especial: +5 PV temporários."],
+    ["Batata dourada", "alimentacao", 2, 0.5, "Prato especial: +1d6 em um teste à escolha até o fim do dia."],
+    ["Chocolate quente", "alimentacao", 18, 0.5, "Prato especial: +2 PM temporários."],
+    ["Macarrão da casa", "alimentacao", 6, 0.5, "Prato especial: +5 PV temporários."],
     ["Prato do aventureiro", "alimentacao", 1, 0.5, "Prato especial: na próxima noite de sono, +1 PV recuperado por nível."],
     ["Ração de viagem", "alimentacao", 0.5, 0.5, "Alimenta uma pessoa por um dia; estraga em 24h se molhada."],
     ["Refeição comum", "alimentacao", 0.3, 0.5, "Refeição típica de taverna."],
@@ -320,7 +326,7 @@ export const GEAR: GearItem[] = [
     ["Estábulo (por dia)", "animal", 0.1, undefined, "Inclui alimentação do animal."],
     ["Pônei", "animal", 5, undefined, "Montaria de raças Pequenas; sem treino, Cavalgar CD 20 por rodada."],
     ["Pônei de guerra", "animal", 30, undefined, "Montaria treinada; dispensa o teste de Cavalgar em combate."],
-    ["Trobo", "animal", 60, undefined, "Ave de carga, tração e montaria."],
+    ["Ave de carga", "animal", 60, undefined, "Carrega, puxa e serve de montaria."],
     // Veículos
     ["Balão goblin", "veiculo", 200, undefined, "Enorme, voo 12m, Defesa 5, 100 PV; 8 criaturas Médias ou 160 espaços."],
     ["Carroça", "veiculo", 150, undefined, "Grande, deslocamento 9m, Defesa 8, 50 PV; 4 criaturas Médias ou 80 espaços."],
@@ -328,59 +334,12 @@ export const GEAR: GearItem[] = [
     ["Canoa", "veiculo", 70, undefined, "Como carroça, com deslocamento de natação."],
     ["Veleiro", "veiculo", 10000, undefined, "Navio de três mastros."],
   ], "JdA", 156),
-  // Ameaças de Arton — Tabela 3-3: Novos Itens Gerais (p. 398)
-  ...mkGear([
-    ["Caixa de voz", "aventura", 50, 1, "1d4 cargas: gaste uma ao usar habilidade de bardo ou nobre de alcance curto/médio para aumentá-lo em um passo."],
-    ["Corda de teia", "aventura", 100, 1, "10m; arrebentar exige 5 de dano de corte ou Força CD 28."],
-    ["Dente de wisphago", "aventura", 100, 1, "Gasto para refazer teste de resistência contra magia arcana com +2."],
-    ["Ankh solar", "esoterico", 450, 1, "Arma leve simples (1d6, 19, corte); magias com resistência: +2 PM impede cura de PV por 1 rodada."],
-    ["Tomo de guerra", "esoterico", 300, 1, "Magia de evocação: +1 PM para aprimoramentos."],
-    ["Tomo do rancor", "esoterico", 750, 1, "Magias de dano: +2 PM para +2d8+2 de dano de corte, impacto ou perfuração."],
-    ["Bálsamo de drogadora", "alquimico", 60, 0.5, "Ação completa: cura 4d6+4 PV.", "preparado"],
-    ["Bomba de fumaça", "alquimico", 15, 0.5, "Como bomba, mas cria fumaça em raio de 6m até o fim da cena (camuflagem leve a 1,5m, total a 3m+).", "preparado"],
-    ["Elixir quimérico", "alquimico", 120, 0.5, "Ação padrão: mordida (1d6, x2, perfuração) até o fim da cena; ataque extra por 1 PM.", "preparado"],
-    ["Éter elemental", "alquimico", 60, 0.5, "Ação padrão: arma ou 20 munições causam +1d4 de dano elemental até o fim da cena.", "preparado"],
-    ["Isca putrefata", "alquimico", 60, 0.5, "Atrai mortos-vivos não inteligentes por 1d6 rodadas.", "preparado"],
-    ["Lágrima pétrea", "alquimico", 30, 0.5, "Remove todos os efeitos de metamorfose do alvo (Reflexos evita).", "preparado"],
-    ["Óleo de baleia", "alquimico", 30, 0.5, "Arma ou munições ignoram penalidades de combate submerso até o fim da cena.", "preparado"],
-    ["Óleo de besouro", "alquimico", 50, 0.5, "Dobra duração/luz de lampião; como bomba: 4d6 de fogo e em chamas em 3m.", "preparado"],
-    ["Pó azul", "alquimico", 150, 0.5, "Ação completa: recupera 2d4 PM.", "preparado"],
-    ["Corrosivo mineral", "alquimico", 150, 0.5, "Catalisador: dados de dano de magias de ácido sobem uma categoria (até d12).", "catalisador"],
-    ["Gelo extremo", "alquimico", 150, 0.5, "Catalisador: dados de dano de magias de frio sobem uma categoria (até d12).", "catalisador"],
-    ["Pedaço de língua", "alquimico", 30, 0.5, "Catalisador: +1 na CD de Fortitude contra suas magias.", "catalisador"],
-    ["Raio cristalizado", "alquimico", 150, 0.5, "Catalisador: dados de dano de magias de eletricidade sobem uma categoria (até d12).", "catalisador"],
-    ["Esporos de cogumelo", "alquimico", 75, 0.5, "Inalação: paralisado (lento) por 1 rodada; depois imune na cena.", "veneno"],
-    ["Peçonha anciã", "alquimico", 1800, 0.5, "Contato: perde 3d12 PV por rodada por 3 rodadas; ignora imunidade a veneno.", "veneno"],
-    ["Peçonha irritante", "alquimico", 10, 0.5, "Contato: perde 1d6 PV; não pode ser resistido.", "veneno"],
-    ["Veneno batráquio", "alquimico", 30, 0.5, "Contato: perde 1d12 PV e fica enjoado por 1 rodada.", "veneno"],
-    ["Garra feroz", "vestuario", 60, 1, "Funciona como manopla e vale para armas naturais."],
-    ["Manto do mantor", "vestuario", 450, 1, "Camuflagem total na escuridão completa, mesmo contra quem enxerga no escuro."],
-    ["Manto pesado", "vestuario", 10, 1, "Imunidade a ofuscado; não conta como sob luz solar."],
-    ["Sombreiro", "vestuario", 10, 1, "Resistência a efeitos de sentidos +2."],
-    ["Traje selako", "vestuario", 90, 1, "+2 em Atletismo para nadar e +3m no deslocamento de natação."],
-    ["Algravia", "alimentacao", 3, undefined, "+1 em perícias de Carisma; doses extras exigem Fortitude."],
-    ["Banquete de canceronte", "alimentacao", 36, undefined, "1d4+1 dados de auxílio (1d4) para somar em testes."],
-    ["Coc-au-triz", "alimentacao", 54, undefined, "Uma habilidade com custo em PM custa –1 PM."],
-    ["Cozido de serpe", "alimentacao", 12, undefined, "+1 em todos os testes de perícia."],
-    ["Gorlogg ensopado", "alimentacao", 6, undefined, "Na próxima noite de sono, +1 PV e PM recuperados por nível."],
-    ["Omelete monstruosa", "alimentacao", 3, undefined, "+2 em dano e –2 em perícias de Sabedoria (+5/–5 com ovos de dragão)."],
-    ["Sashimi de kraken", "alimentacao", 60, undefined, "+2 em Diplomacia e 5 PM temporários."],
-    ["Bulette", "animal", 500, undefined, "Parceiro montaria iniciante (preço dobra fora da Grande Savana, Deserto da Perdição e Doherimm)."],
-    ["Capivara", "animal", 60, undefined, "Montaria de personagens Pequenos e Minúsculos."],
-    ["Corcel do deserto", "animal", 150, undefined, "Parceiro montaria."],
-    ["Dromedário", "animal", 75, undefined, "Parceiro montaria."],
-    ["Elefante", "animal", 1500, undefined, "Parceiro montaria."],
-    ["Hiena", "animal", 220, undefined, "Parceiro especial (Adestramento) ou montaria de Pequenos e Minúsculos."],
-    ["Leão", "animal", 800, undefined, "Parceiro montaria."],
-    ["Rinoceronte", "animal", 600, undefined, "Parceiro montaria; raramente à venda."],
-    ["Urso pardo", "animal", 300, undefined, "Parceiro montaria."],
-  ], "Ameaças", 398),
 ];
 
 export const GEAR_BY_ID: Record<string, GearItem> = Object.fromEntries(GEAR.map((g) => [g.id, g]));
 
 // Tabela 3-1 (JdA p. 140): dinheiro inicial. Nível 1 é rolado (4d6).
-export const STARTING_MONEY_DICE = "4d6"; // T$ no 1º nível
+export const STARTING_MONEY_DICE = "4d6"; // M$ no 1º nível
 export const STARTING_MONEY_BY_LEVEL: Record<number, number> = {
   2: 300, 3: 600, 4: 1000, 5: 2000, 6: 3000, 7: 5000, 8: 7000, 9: 10000, 10: 13000,
   11: 19000, 12: 27000, 13: 36000, 14: 49000, 15: 66000, 16: 88000, 17: 110000, 18: 150000, 19: 200000, 20: 260000,

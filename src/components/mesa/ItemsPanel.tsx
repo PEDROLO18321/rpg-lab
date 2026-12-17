@@ -44,7 +44,7 @@ export function ItemsPanel({ api, types, flagKey, flagLabel, flagFilter, lead, n
 
   return (
     <div className="mesa-tool">
-      <ToolHead title={title} lead={lead} actions={<Button variant="primary" icon={<Plus />} onClick={() => setAdding(true)}>Novo item</Button>} />
+      <ToolHead icon={<Gem />} title={title} lead={lead} actions={<Button variant="primary" icon={<Plus />} onClick={() => setAdding(true)}>Novo item</Button>} />
 
       {items.length > 0 && (
         <div className="mesa-filters">

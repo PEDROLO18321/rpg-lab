@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarClock, DoorOpen, Plus, ScrollText, Trash2 } from "lucide-react";
-import { Badge, Button, ButtonLink, Dialog, Empty, Field, Input, Note, PageHead, Panel, Select, Skeleton, Monogram } from "@/components/kit";
+import { Plus, ScrollText, Trash2 } from "lucide-react";
+import { Button, Dialog, Empty, Field, Input, Note, PageHead, Select, Skeleton } from "@/components/kit";
 import type { CampaignCounts } from "@/lib/campaign/client";
+import { MesaCard } from "./MesaCard";
 import "./mesa.css";
 
 interface Summary { id: string; name: string; nextSessionAt: string | null; counts: CampaignCounts }
@@ -24,9 +25,6 @@ export interface MesaListProps<S extends Summary> {
   create: (name: string, choice: string) => Promise<string>;
   remove: (id: string) => Promise<void>;
 }
-
-const when = (iso: string) =>
-  new Date(iso).toLocaleString("pt-BR", { weekday: "short", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
 
 /** Lista de Mesas de um sistema: criar, abrir e excluir. */
 export function MesaList<S extends Summary>(p: MesaListProps<S>) {
@@ -79,7 +77,7 @@ export function MesaList<S extends Summary>(p: MesaListProps<S>) {
         eyebrow={p.eyebrow}
         title={p.title}
         lead={p.lead}
-        actions={<Button variant="primary" size="lg" icon={<Plus />} onClick={openCreate}>Criar mesa</Button>}
+        actions={<Button variant="primary" size="lg" icon={<Plus />} onClick={openCreate}>Nova mesa</Button>}
       />
 
       {!loaded ? (
@@ -87,42 +85,17 @@ export function MesaList<S extends Summary>(p: MesaListProps<S>) {
           <Skeleton h={210} /><Skeleton h={210} />
         </div>
       ) : mesas.length === 0 ? (
-        <Panel tone="ring">
-          <Empty
-            icon={<ScrollText />}
-            title="Sua primeira mesa começa aqui"
-            action={<Button variant="primary" icon={<Plus />} onClick={openCreate}>Criar mesa</Button>}
-          >
-            {p.emptyHint}
-          </Empty>
-        </Panel>
+        <Empty
+          icon={<ScrollText />}
+          title="Sua primeira mesa começa aqui"
+          action={<Button variant="primary" icon={<Plus />} onClick={openCreate}>Criar mesa</Button>}
+        >
+          {p.emptyHint}
+        </Empty>
       ) : (
-        <div className="k-grid k-stagger" style={{ "--k-min": "310px" } as React.CSSProperties}>
+        <div className="k-grid k-stagger" style={{ "--k-min": "300px" } as React.CSSProperties}>
           {mesas.map((c, i) => (
-            <article key={c.id} className="mesa-card" style={{ "--i": i } as React.CSSProperties}>
-              <div className="mesa-card__top">
-                <Monogram name={c.name} size={44} />
-                <div className="mesa-card__name">
-                  <h2 className="k-h3">{c.name}</h2>
-                  <span><Badge tone="accent">{p.tagOf(c)}</Badge></span>
-                </div>
-              </div>
-              <div className="mesa-card__nums">
-                <div><b>{c.counts.npcs}</b><span>NPCs</span></div>
-                <div><b>{c.counts.combatants}</b><span>na iniciativa</span></div>
-                <div><b>{c.counts.sessions}</b><span>sessões</span></div>
-              </div>
-              <p className="k-small k-row" style={{ gap: 6 }}>
-                <CalendarClock size={14} aria-hidden />
-                {c.nextSessionAt ? `Próxima sessão: ${when(c.nextSessionAt)}` : "Sem sessão marcada"}
-              </p>
-              <div className="mesa-card__foot">
-                <ButtonLink href={p.hrefOf(c.id)} variant="primary" icon={<DoorOpen />}>Entrar na mesa</ButtonLink>
-                <button type="button" className="k-iconbtn" aria-label={`Excluir ${c.name}`} title="Excluir mesa" onClick={() => { setError(null); setDoomed(c); }}>
-                  <Trash2 />
-                </button>
-              </div>
-            </article>
+            <MesaCard key={c.id} mesa={c} href={p.hrefOf(c.id)} tag={p.tagOf(c)} index={i} onDelete={() => { setError(null); setDoomed(c); }} />
           ))}
         </div>
       )}

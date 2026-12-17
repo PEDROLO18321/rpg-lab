@@ -4,23 +4,8 @@ import { useId, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import "../../mesa.css";
 
-// Peças locais da Mesa que o kit não tem: cabeçalho de ferramenta e bloco
-// que abre e fecha.
-
-export function ToolHead({ icon, title, lead, actions }: { icon: ReactNode; title: ReactNode; lead?: ReactNode; actions?: ReactNode }) {
-  return (
-    <header className="cpm-toolhead">
-      <div className="cpm-toolhead__title">
-        <span className="cpm-toolhead__icon" aria-hidden>{icon}</span>
-        <div className="cpm-toolhead__text">
-          <h2 className="k-h2">{title}</h2>
-          {lead && <p className="k-small">{lead}</p>}
-        </div>
-      </div>
-      {actions && <div className="k-row">{actions}</div>}
-    </header>
-  );
-}
+// Bloco que abre e fecha da Mesa; o cabeçalho de ferramenta é o mesmo de todos os sistemas.
+export { ToolHead } from "@/components/mesa/MesaFrame";
 
 /** `lead` e `aside` ficam fora do botão que abre, para poderem ter botões próprios. */
 export function Fold({ open, onToggle, title, sub, lead, aside, children }: {

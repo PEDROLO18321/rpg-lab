@@ -6,7 +6,9 @@ import {
   OCCUPATIONS, calcOccupationPoints, getSkillBase, getSkillsForEra,
   type Occupation,
 } from "@/lib/cthulhu/data";
-import { Badge, IconButton, Input, Meter, Note, Panel, Pick, Select, Stat } from "@/components/kit";
+import { Badge, IconButton, Input, Meter, Pick, Select } from "@/components/kit";
+import { Block, Counter, Facts, StepIntro, Tags } from "@/components/creation/forge-ui";
+import { creditTier } from "../../_ficha/model";
 import type { WizardData } from "../CthulhuWizard";
 import "../forja.css";
 
@@ -152,12 +154,9 @@ export function StepSkills({ data, onChange }: Props) {
   const creditBad = creditPoints < creditMin || creditPoints > creditMax;
 
   return (
-    <div className="k-stack" style={{ "--k-gap": "var(--sp-6)" } as React.CSSProperties}>
-      <Panel eyebrow="Etapa 2" title="Qual é o ofício dele?">
-        <p className="k-text" style={{ marginBottom: "var(--sp-4)" }}>
-          A ocupação decide quantos pontos você tem para as perícias do ofício, a faixa de Nível de Crédito e quais perícias entram na conta.
-          Escolha uma das {OCCUPATIONS.length}.
-        </p>
+    <div className="dfg-step">
+      <StepIntro title="Qual é o ofício dele?" lead="A ocupação decide quantos pontos de perícia você tem, quais perícias entram na conta e a faixa de Nível de Crédito." />
+      <Block title="Ocupação" aside={<Badge>{OCCUPATIONS.length} opções</Badge>}>
         <div className="cf-occ k-stagger">
           {OCCUPATIONS.map((occ, i) => (
             <Pick key={occ.id} selected={selectedOccId === occ.id} onClick={() => selectOcc(occ)} style={{ "--i": Math.min(i, 12) } as React.CSSProperties}>
@@ -166,22 +165,19 @@ export function StepSkills({ data, onChange }: Props) {
             </Pick>
           ))}
         </div>
-      </Panel>
+      </Block>
 
-      {selectedOcc ? (
-        <div ref={detailRef} key={selectedOcc.id} className="k-stack" style={{ "--k-gap": "var(--sp-6)", scrollMarginTop: 80 } as React.CSSProperties}>
-          <Panel tone="glow" eyebrow="Ocupação escolhida" title={selectedOcc.name}>
-            <p className="k-text" style={{ marginBottom: "var(--sp-4)" }}>{selectedOcc.desc}</p>
-            <div className="k-grid" style={{ "--k-min": "130px" } as React.CSSProperties}>
-              <Stat accent label="Pontos de ofício" value={totalOccPoints} sub={formulaLabel(selectedOcc.formula)} />
-              <Stat label="Faixa de crédito" value={`${creditMin}–${creditMax}`} />
-              <Stat label="Perícias fixas" value={selectedOcc.fixedSkills.length} />
-              <Stat label="Escolhas livres" value={selectedOcc.freeSkillCount} />
-            </div>
-            <div className="k-row" style={{ marginTop: "var(--sp-4)" }}>
-              {selectedOcc.fixedSkills.map((id) => <Badge key={id} tone="accent">{skillName(id)}</Badge>)}
-            </div>
-          </Panel>
+      {selectedOcc && (
+        <div ref={detailRef} key={selectedOcc.id} className="dfg-step" style={{ scrollMarginTop: 80 }}>
+          <Block title={selectedOcc.name} badge="Ocupação escolhida">
+            <p className="k-text">{selectedOcc.desc}</p>
+            <Facts items={[
+              { k: "Pontos de ofício", v: totalOccPoints, accent: true },
+              { k: "Conta", v: formulaLabel(selectedOcc.formula) },
+              { k: "Faixa de crédito", v: `${creditMin}–${creditMax}` },
+            ]} />
+            <Tags items={selectedOcc.fixedSkills.map(skillName)} tone="accent" />
+          </Block>
 
           <div className="cf-budget" role="status" aria-label="Pontos restantes">
             <div data-done={remainingOccPoints === 0 || undefined} data-bad={remainingOccPoints < 0 || undefined}>
@@ -199,13 +195,11 @@ export function StepSkills({ data, onChange }: Props) {
           </div>
 
           {freeSlots.length > 0 && (
-            <Panel
+            <Block
               title="Perícias à sua escolha"
-              actions={<Badge tone={freeSlots.every(Boolean) ? "good" : "neutral"}>{freeSlots.filter(Boolean).length}/{freeSlots.length}</Badge>}
+              aside={<Counter n={freeSlots.filter(Boolean).length} of={freeSlots.length} />}
+              note={`Esta ocupação deixa ${freeSlots.length} ${freeSlots.length > 1 ? "perícias" : "perícia"} por sua conta. Elas passam a receber pontos de ofício.`}
             >
-              <p className="k-text" style={{ marginBottom: "var(--sp-3)" }}>
-                Esta ocupação deixa {freeSlots.length} {freeSlots.length > 1 ? "perícias" : "perícia"} por sua conta. Elas passam a receber pontos de ofício.
-              </p>
               <div className="k-grid" style={{ "--k-min": "240px" } as React.CSSProperties}>
                 {freeSlots.map((slot, idx) => (
                   <Select key={idx} value={slot} aria-label={`Perícia livre ${idx + 1}`} onChange={(e) => setFreeSlot(idx, e.target.value)}>
@@ -216,13 +210,10 @@ export function StepSkills({ data, onChange }: Props) {
                   </Select>
                 ))}
               </div>
-            </Panel>
+            </Block>
           )}
 
-          <Panel title="Nível de Crédito" actions={<Badge tone={creditBad ? "bad" : "good"}>{creditBad ? "fora da faixa" : creditTierLabel(creditPoints)}</Badge>}>
-            <p className="k-text" style={{ marginBottom: "var(--sp-3)" }}>
-              O crédito define o padrão de vida e o dinheiro com que o investigador começa. Os pontos saem do total de ofício.
-            </p>
+          <Block title="Nível de Crédito" aside={<Badge tone={creditBad ? "bad" : "good"}>{creditBad ? "fora da faixa" : creditTier(creditPoints)}</Badge>} note="O crédito define o padrão de vida e o dinheiro com que o investigador começa. Os pontos saem do total de ofício.">
             <div className="cf-credit">
               <IconButton label="Diminuir Nível de Crédito em 5" onClick={() => adjustCredit(-5)}><Minus /></IconButton>
               <Input
@@ -235,9 +226,9 @@ export function StepSkills({ data, onChange }: Props) {
                 {creditPoints < creditMin ? `Mínimo de ${creditMin} pontos.` : creditPoints > creditMax ? `Máximo de ${creditMax} pontos.` : "Dentro da faixa da ocupação."}
               </span>
             </div>
-          </Panel>
+          </Block>
 
-          <Panel title="Pontos de ofício" actions={<Badge tone={remainingOccPoints === 0 ? "good" : "accent"}>{remainingOccPoints} sobrando</Badge>}>
+          <Block title="Pontos de ofício" aside={<Badge tone={remainingOccPoints === 0 ? "good" : "accent"}>{remainingOccPoints} sobrando</Badge>}>
             <SkillGrid
               skills={availableSkills.filter((s) => allOccSkills.includes(s.id))}
               points={occPoints}
@@ -246,15 +237,13 @@ export function StepSkills({ data, onChange }: Props) {
               onAdjust={adjustOcc}
               onInput={onOccInput}
             />
-          </Panel>
+          </Block>
 
-          <Panel
+          <Block
             title="Interesses pessoais"
-            actions={<Badge tone={remainingIntPoints === 0 ? "good" : "accent"}>{remainingIntPoints} sobrando</Badge>}
+            aside={<Badge tone={remainingIntPoints === 0 ? "good" : "accent"}>{remainingIntPoints} sobrando</Badge>}
+            note={`Inteligência × 2 = ${totalIntPoints} pontos, em qualquer perícia, menos Mythos.`}
           >
-            <p className="k-text" style={{ marginBottom: "var(--sp-3)" }}>
-              INT × 2 = {attrs.int} × 2 = {totalIntPoints} pontos, em qualquer perícia, menos Mythos.
-            </p>
             <SkillGrid
               skills={availableSkills.filter((s) => s.id !== "mythos" && s.id !== "nivel_credito")}
               points={intPoints}
@@ -263,25 +252,14 @@ export function StepSkills({ data, onChange }: Props) {
               onAdjust={adjustInt}
               onInput={onIntInput}
             />
-          </Panel>
+          </Block>
         </div>
-      ) : (
-        <Note>Nenhuma ocupação escolhida ainda. Toque numa das cartas acima para liberar a distribuição de pontos.</Note>
       )}
     </div>
   );
 }
 
 // ─── Auxiliares ───────────────────────────────────────────────────────────────
-
-function creditTierLabel(cr: number): string {
-  if (cr <= 0) return "Sem crédito";
-  if (cr < 10)  return "Pobre";
-  if (cr < 50)  return "Médio";
-  if (cr < 90)  return "Abastado";
-  if (cr < 100) return "Rico";
-  return "Ricaço";
-}
 
 interface SkillGridProps {
   skills: ReturnType<typeof getSkillsForEra>;

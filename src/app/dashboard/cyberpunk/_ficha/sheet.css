@@ -1,0 +1,18 @@
+/* Papel do edgerunner (prefixo cx-): só o que a ficha comum não cobre. */
+
+/* Dez atributos: uma fileira na ficha aberta, duas de cinco na Forja e no celular. */
+.cx-stats .fx-attrs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@container (min-width: 900px) { .cx-stats .fx-attrs { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
+
+/* Categorias correndo em colunas, cada uma com as próprias perícias. */
+.cx-skills { columns: 270px; column-gap: var(--sp-6); }
+.cx-skills .fx-list ul { columns: auto; }
+.cx-skills .fx-list__head { break-after: avoid; }
+.cx-skills .fx-list { margin-top: 0; padding-bottom: var(--sp-4); }
+.cx-skills small { font-size: 11px; font-weight: 500; color: var(--text-subtle); }
+
+.cx-table td small { display: block; font-size: var(--fs-12); color: var(--text-muted); }
+.cx-table td:not(:first-child), .cx-table th:not(:first-child) { white-space: nowrap; }
+.cx-life { display: grid; gap: var(--sp-3) var(--sp-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
+.cx-life dd { line-height: 1.45; }
+.cx-life + .fx-traits { margin-top: var(--sp-4); }

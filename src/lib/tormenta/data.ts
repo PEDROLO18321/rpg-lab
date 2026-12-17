@@ -1,4 +1,4 @@
-// ─── TORMENTA 20 — núcleo de regras (Livro Básico "Jogo do Ano", JdA) ────────
+// ─── núcleo de regras (Livro Básico "Jogo do Ano", JdA) ────────
 // Atributos For/Des/Con/Int/Sab/Car em valor DIRETO (0 = média humana; sem
 // modificador derivado). PV/PM por classe, Defesa = 10 + Des + armadura/escudo.
 // Fonte: JdA, cap. 1 (Atributos, Perícias, Defesa, Tamanho), cap. 4 (Magia).

@@ -1,5 +1,5 @@
-// ─── TORMENTA 20 (JdA) — Poderes de Destino, Magia e da Tormenta (cap. 2, pág. 129–137) ──
-// Descrições parafraseadas. Poderes da Tormenta: cada um custa Carisma (1 pelo
+// ─── Poderes de Destino, Magia e da Tormenta (cap. 2, pág. 129–137) ──
+// Descrições parafraseadas. Poderes da Ruína: cada um custa Carisma (1 pelo
 // primeiro e +1 a cada dois outros) — ver TORMENTA_CHA_LOSS abaixo.
 import { gp } from "./build";
 import type { Power } from "./types";
@@ -35,7 +35,7 @@ export const DESTINY_POWERS: Power[] = [
 ];
 
 export const MAGIC_POWERS: Power[] = [
-  m("Celebrar Ritual", "Lança magias como rituais: dobra o limite de PM, mas a execução vira 1 hora (ou o dobro) e custa T$ 10 por PM gasto. Não podem ser armazenadas em itens.", "Lançar magias, treinado em Misticismo ou Religião, 8º nível de personagem", { level: 8, other: "Lançar magias; treinado em Misticismo ou Religião" }),
+  m("Celebrar Ritual", "Lança magias como rituais: dobra o limite de PM, mas a execução vira 1 hora (ou o dobro) e custa M$ 10 por PM gasto. Não podem ser armazenadas em itens.", "Lançar magias, treinado em Misticismo ou Religião, 8º nível de personagem", { level: 8, other: "Lançar magias; treinado em Misticismo ou Religião" }),
   m("Escrever Pergaminho", "Fabrica pergaminhos de magias que conheça com Ofício (escriba).", "Habilidade de classe Magias, treinado em Ofício (escriba)", { skills: ["oficio"], other: "Habilidade de classe Magias" }),
   m("Foco em Magia", "Escolha uma magia: seu custo cai –1 PM (cumulativo). Repetível para magias diferentes."),
   m("Magia Acelerada", "Aprimoramento (+4 PM): muda a execução para ação livre; só magias de movimento, padrão ou completa e uma por rodada.", "Lançar magias de 2º círculo", { other: "Lançar magias de 2º círculo" }),
@@ -45,7 +45,7 @@ export const MAGIC_POWERS: Power[] = [
   m("Preparar Poção", "Fabrica poções de magias de 1º e 2º círculos que conheça com Ofício (alquimista).", "Habilidade de classe Magias, treinado em Ofício (alquimista)", { skills: ["oficio"], other: "Habilidade de classe Magias" }),
 ];
 
-// Perda de Carisma ao possuir N poderes da Tormenta: 1 pelo primeiro e +1 a cada
+// Perda de Carisma ao possuir N poderes da Ruína: 1 pelo primeiro e +1 a cada
 // dois outros (ou seja, 1 + floor((N-1)/2) para N >= 1). Abaixo de Car –5 o
 // personagem vira NPC.
 export function tormentaCharismaLoss(powerCount: number): number {
@@ -54,26 +54,26 @@ export function tormentaCharismaLoss(powerCount: number): number {
 }
 
 export const TORMENTA_POWERS: Power[] = [
-  t("Anatomia Insana", "25% de chance (1 em 1d4) de ignorar o dano adicional de crítico ou ataque furtivo; +25% a cada dois outros poderes da Tormenta."),
-  t("Antenas", "+1 em Iniciativa, Percepção e Vontade; +1 a cada dois outros poderes da Tormenta."),
-  t("Armamento Aberrante", "Ação de movimento + 1 PM: cria uma arma corpo a corpo ou de arremesso orgânica (proficiente) por uma cena; dano sobe um passo a cada dois outros poderes da Tormenta.", "Outro poder da Tormenta", { other: "1 poder da Tormenta" }),
-  t("Articulações Flexíveis", "+1 em Acrobacia, Furtividade e Reflexos; +1 a cada dois outros poderes da Tormenta."),
-  t("Asas Insetoides", "Gasta 1 PM para voo 9m até o fim do turno (+1,5m por outro poder da Tormenta).", "Quatro outros poderes da Tormenta", { other: "4 poderes da Tormenta" }),
-  t("Carapaça", "+1 na Defesa; +1 a cada dois outros poderes da Tormenta."),
-  t("Corpo Aberrante", "Dano desarmado sobe um passo, mais um passo a cada quatro outros poderes da Tormenta.", "Outro poder da Tormenta", { other: "1 poder da Tormenta" }),
-  t("Cuspir Enxame", "Ação completa + 2 PM: enxame de insetos Médio (sustentado, alcance curto, move 9m) que causa 2d6 de ácido por turno; +1 PM por +1d6 a cada dois outros poderes da Tormenta."),
+  t("Anatomia Insana", "25% de chance (1 em 1d4) de ignorar o dano adicional de crítico ou ataque furtivo; +25% a cada dois outros poderes da Ruína."),
+  t("Antenas", "+1 em Iniciativa, Percepção e Vontade; +1 a cada dois outros poderes da Ruína."),
+  t("Armamento Aberrante", "Ação de movimento + 1 PM: cria uma arma corpo a corpo ou de arremesso orgânica (proficiente) por uma cena; dano sobe um passo a cada dois outros poderes da Ruína.", "Outro poder da Ruína", { other: "1 poder da Ruína" }),
+  t("Articulações Flexíveis", "+1 em Acrobacia, Furtividade e Reflexos; +1 a cada dois outros poderes da Ruína."),
+  t("Asas Insetoides", "Gasta 1 PM para voo 9m até o fim do turno (+1,5m por outro poder da Ruína).", "Quatro outros poderes da Ruína", { other: "4 poderes da Ruína" }),
+  t("Carapaça", "+1 na Defesa; +1 a cada dois outros poderes da Ruína."),
+  t("Corpo Aberrante", "Dano desarmado sobe um passo, mais um passo a cada quatro outros poderes da Ruína.", "Outro poder da Ruína", { other: "1 poder da Ruína" }),
+  t("Cuspir Enxame", "Ação completa + 2 PM: enxame de insetos Médio (sustentado, alcance curto, move 9m) que causa 2d6 de ácido por turno; +1 PM por +1d6 a cada dois outros poderes da Ruína."),
   t("Dentes Afiados", "Arma natural de mordida (1d4, crítico x2, corte); uma vez por rodada, gasta 1 PM para um ataque extra de mordida ao agredir com outra arma."),
-  t("Desprezar a Realidade", "Gasta 2 PM: até seu próximo turno ignora terreno difícil e há 20% de falha em efeitos usados contra você (+5% a cada dois outros poderes, máx. 50%).", "Quatro outros poderes da Tormenta", { other: "4 poderes da Tormenta" }),
-  t("Empunhadura Rubra", "Gasta 1 PM: até o fim da cena +1 em Luta (+1 a cada dois outros poderes da Tormenta)."),
-  t("Fome de Mana", "Ao passar em resistência contra habilidade mágica, ganha 1 PM temporário cumulativo (máx. por cena = nº de poderes da Tormenta)."),
+  t("Desprezar a Realidade", "Gasta 2 PM: até seu próximo turno ignora terreno difícil e há 20% de falha em efeitos usados contra você (+5% a cada dois outros poderes, máx. 50%).", "Quatro outros poderes da Ruína", { other: "4 poderes da Ruína" }),
+  t("Empunhadura Rubra", "Gasta 1 PM: até o fim da cena +1 em Luta (+1 a cada dois outros poderes da Ruína)."),
+  t("Fome de Mana", "Ao passar em resistência contra habilidade mágica, ganha 1 PM temporário cumulativo (máx. por cena = nº de poderes da Ruína)."),
   t("Larva Explosiva", "Criatura ferida por sua mordida nesta cena que chegue a 0 PV explode: 4d4 de ácido nos adjacentes (+2d4 a cada dois outros poderes); você é imune.", "Dentes Afiados", { powers: ["dentes-afiados"] }),
-  t("Legião Aberrante", "Corpo de insetos: atravessa espaços onde passe uma moeda (terreno difícil) e +1 contra manobras e resistências a efeitos que o escolham como alvo (+1 a cada dois outros poderes).", "Anatomia Insana, três outros poderes da Tormenta", { powers: ["anatomia-insana"], other: "3 outros poderes da Tormenta" }),
-  t("Mãos Membranosas", "+1 em Atletismo, Fortitude e agarrar; +1 a cada dois outros poderes da Tormenta."),
-  t("Membros Estendidos", "+1,5m de alcance natural corpo a corpo, +1,5m a cada quatro outros poderes da Tormenta."),
-  t("Membros Extras", "Duas armas naturais de patas insetoides: uma vez por rodada, gasta 2 PM para um ataque extra com cada (1d4, crítico x2, corte).", "Quatro outros poderes da Tormenta", { other: "4 poderes da Tormenta" }),
+  t("Legião Aberrante", "Corpo de insetos: atravessa espaços onde passe uma moeda (terreno difícil) e +1 contra manobras e resistências a efeitos que o escolham como alvo (+1 a cada dois outros poderes).", "Anatomia Insana, três outros poderes da Ruína", { powers: ["anatomia-insana"], other: "3 outros poderes da Ruína" }),
+  t("Mãos Membranosas", "+1 em Atletismo, Fortitude e agarrar; +1 a cada dois outros poderes da Ruína."),
+  t("Membros Estendidos", "+1,5m de alcance natural corpo a corpo, +1,5m a cada quatro outros poderes da Ruína."),
+  t("Membros Extras", "Duas armas naturais de patas insetoides: uma vez por rodada, gasta 2 PM para um ataque extra com cada (1d4, crítico x2, corte).", "Quatro outros poderes da Ruína", { other: "4 poderes da Ruína" }),
   t("Mente Aberrante", "Resistência a efeitos mentais +1; ao resistir a uma habilidade com Vontade, o usuário sofre 1d6 psíquico (bônus e dano sobem a cada dois outros poderes)."),
-  t("Olhos Vermelhos", "Visão no escuro e +1 em Intimidação; +1 a cada dois outros poderes da Tormenta."),
-  t("Pele Corrompida", "RD 2 a ácido, eletricidade, fogo, frio, luz e trevas; +2 a cada dois outros poderes da Tormenta."),
-  t("Sangue Ácido", "Quando sofre dano corpo a corpo, o atacante sofre 1 de ácido por poder da Tormenta que você possui."),
-  t("Visco Rubro", "Gasta 1 PM: +1 no dano corpo a corpo até o fim da cena (+1 a cada dois outros poderes da Tormenta)."),
+  t("Olhos Vermelhos", "Visão no escuro e +1 em Intimidação; +1 a cada dois outros poderes da Ruína."),
+  t("Pele Corrompida", "RD 2 a ácido, eletricidade, fogo, frio, luz e trevas; +2 a cada dois outros poderes da Ruína."),
+  t("Sangue Ácido", "Quando sofre dano corpo a corpo, o atacante sofre 1 de ácido por poder da Ruína que você possui."),
+  t("Visco Rubro", "Gasta 1 PM: +1 no dano corpo a corpo até o fim da cena (+1 a cada dois outros poderes da Ruína)."),
 ];

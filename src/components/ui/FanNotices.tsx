@@ -3,7 +3,9 @@
 // colchete do título. Eles aparecem em /licencas e no rodapé de toda página
 // do sistema correspondente. Não mexer nos textos em inglês.
 
+import Image from "next/image";
 import Link from "next/link";
+import selo from "@/assets/systems/selo-licenca-ordem.webp";
 
 /** Alvo de toque mínimo (WCAG 2.5.8) para os links miúdos do rodapé. */
 const TOQUE = { display: "inline-block", lineHeight: "24px" } as const;
@@ -29,12 +31,36 @@ const RTG_EN =
 
 /**
  * Licença da Comunidade de Ordem Paranormal, v1.0 (28/06/2026), parte 4:
- * https://ordemparanormal.com.br/licenca. Conteúdo só de texto troca o selo
- * por esta frase logo após o título. O selo oficial (ordemparanormal.com.br/
- * selo-licenca-ordem) ainda precisa entrar junto quando o arquivo for baixado.
+ * https://ordemparanormal.com.br/licenca. Conteúdo só de texto usa esta frase
+ * logo após o título; as telas com capa levam também o OrdemSeal.
  */
 const ORDEM_PT = "Este é um conteúdo não oficial, publicado sob a Licença da Comunidade de Ordem Paranormal.";
 const ORDEM_URL = "https://ordemparanormal.com.br/licenca";
+
+/**
+ * Selo oficial da licença (ordemparanormal.com.br/selo-licenca-ordem), na capa do
+ * sistema e do guia. A licença pede ao menos 10% da largura da capa e opacidade
+ * total: por isso a largura é em porcentagem e nada aqui pode clarear a imagem.
+ */
+export function OrdemSeal() {
+  return (
+    <>
+    {/* A capa é uma imagem branca: este escurecido segura o contraste do título. */}
+    <span aria-hidden style={{ position: "absolute", inset: 0, zIndex: -1, background: "linear-gradient(180deg, transparent 5%, rgba(5, 7, 12, 0.86) 34%)" }} />
+    <a
+      href={ORDEM_URL}
+      style={{ position: "absolute", top: 16, right: 16, width: "14%", minWidth: 104, padding: 6, borderRadius: "50%", background: "#fff" }}
+    >
+      <Image
+        src={selo}
+        alt="Selo da Licença da Comunidade de Ordem Paranormal: não oficial, não canônico"
+        sizes="180px"
+        style={{ display: "block", width: "100%", height: "auto" }}
+      />
+    </a>
+    </>
+  );
+}
 
 /** Aviso da licença de Ordem Paranormal. Usado em /licencas. */
 export function OrdemLicenseNotice({ className }: { className?: string }) {
@@ -120,13 +146,32 @@ export function OrdemLicenseFooter({ compact }: { compact?: boolean }) {
   );
 }
 
+/** Rodapé das páginas de Fantasia Épica: regras abertas sob a Open Game License. */
+export function OglFooter({ compact }: { compact?: boolean }) {
+  return (
+    <footer
+      style={{
+        position: "relative", zIndex: 1,
+        maxWidth: 960, margin: compact ? "0 auto" : "32px auto 0", padding: compact ? "6px 16px" : "16px 24px 32px",
+        fontSize: compact ? "0.66rem" : "0.74rem", lineHeight: 1.5, color: "var(--text-muted)", textAlign: "center",
+      }}
+    >
+      <p>
+        As regras desta área são Conteúdo Open Game, usadas sob a Open Game License v1.0a.{" "}
+        <Link href="/licencas/ogl" style={TOQUE}>Ler a licença completa</Link>
+      </p>
+    </footer>
+  );
+}
+
 /**
- * Rodapé de fã das páginas comuns a todos os sistemas (Mapa, Mestre IA,
- * /system): só aparece quando o sistema mostrado é Cthulhu, Cyberpunk ou Ordem.
+ * Rodapé de licença das páginas comuns a todos os sistemas (Mapa, Mestre IA,
+ * /system): só aparece quando o sistema mostrado exige um aviso próprio.
  */
 export function FanFooterFor({ system, compact }: { system: string | null | undefined; compact?: boolean }) {
   if (system === "cthulhu") return <ChaosiumFanFooter compact={compact} />;
   if (system === "cyberpunk") return <RtgHomebrewFooter compact={compact} />;
   if (system === "ordem") return <OrdemLicenseFooter compact={compact} />;
+  if (system === "tormenta") return <OglFooter compact={compact} />;
   return null;
 }

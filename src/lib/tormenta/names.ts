@@ -1,20 +1,18 @@
-// ─── TORMENTA 20 — gerador de nomes (Arton) ──────────────────────────────────
+// Gerador de nomes de fantasia, com sonoridades inventadas para o RPG Lab.
 
 const MALE = [
-  "Broktar", "Ingram", "Fren", "Dok", "Ichabod", "Artorius", "Kadeen", "Nagard",
-  "Ripp", "Rufus", "Vectorius", "Vladislav", "Talude", "Reynard", "Arsenal",
-  "Rhogar", "Gorack", "Masaru", "Sir Porti", "Garibaldo", "Aleph", "Edauros",
+  "Aldren", "Borvak", "Caelis", "Darion", "Edrik", "Fenor", "Garrick", "Hadren", "Iskal", "Jorund", "Kelmor",
+  "Lothar", "Maelor", "Norvik", "Orsen", "Perrin", "Rurik", "Soren", "Tavian", "Ulric", "Varek", "Wendel",
 ];
 
 const FEMALE = [
-  "Golinda", "Lisandra", "Gwen", "Asha", "Niala", "Yadallina", "Raven", "Salini",
-  "Aivy", "Sima", "Kiim", "Leona", "Drikka", "Vallen", "Gradda", "Val", "Ledd",
+  "Aelis", "Brenna", "Cyra", "Dalva", "Elowen", "Fiora", "Galena", "Hedra", "Ilsa", "Jessamin", "Kaela",
+  "Liora", "Maren", "Nerissa", "Odele", "Petra", "Rowena", "Selka", "Tamsin", "Vianne",
 ];
 
 const SURNAME = [
-  "de Doherimm", "Cachimbo Caído", "Steelblade", "Blackmoon", "Hellpipes",
-  "Nomi", "Karter", "a Astuta", "o Filósofo", "Wyrmslayer", "Domat", "Tpish",
-  "Yudai", "Volkomenn",
+  "Pedra-Alta", "Corvo-Manso", "Três-Pontes", "do Vau Fundo", "Ferro-Frio", "Campo-Aberto", "Mão-Ligeira",
+  "Quebra-Vento", "da Serra Azul", "Lume-Bravo", "Folha-Seca", "Martelo-Surdo", "do Último Farol", "Água-Parada",
 ];
 
 function pick<T>(arr: T[]): T {

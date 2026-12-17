@@ -3,10 +3,10 @@ import { allowedFeatures, FEATURES, isFeature } from "@/lib/access/features";
 import { SYSTEM_ORDER } from "@/components/ui/systemArt";
 
 const user = (permissions: unknown, email = "ana@example.com") => ({ email, permissions });
-const DEFAULT = FEATURES.filter((f) => f !== "dnd5");
+const DEFAULT = FEATURES.filter((f) => f !== "dnd5" && f !== "tormenta");
 
 describe("permissões por conta", () => {
-  it("conta nova usa tudo, menos a edição fechada", () => {
+  it("conta nova usa tudo, menos o que está fechado", () => {
     expect(allowedFeatures(user({}))).toEqual(DEFAULT);
     expect(allowedFeatures(user(null))).toEqual(DEFAULT);
   });
@@ -32,5 +32,6 @@ describe("permissões por conta", () => {
     expect(isFeature("mapa")).toBe(true);
     expect(isFeature("__proto__")).toBe(false);
     expect(SYSTEM_ORDER).not.toContain("dnd5");
+    expect(SYSTEM_ORDER).not.toContain("tormenta");
   });
 });

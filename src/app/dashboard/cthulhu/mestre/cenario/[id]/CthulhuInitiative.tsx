@@ -69,7 +69,7 @@ export function CthulhuInitiative({ api }: { api: CthulhuApi }) {
 
   return (
     <div className="mesa-tool">
-      <ToolHead title="Iniciativa" lead="A ordem de ação do combate. Mude o valor de DES de alguém para reposicioná-lo; ajuste PV, SAN e PM sem sair da cena." />
+      <ToolHead icon={<Swords />} title="Iniciativa" lead="A ordem de ação do combate. Mude o valor de DES de alguém para reposicioná-lo; ajuste PV, SAN e PM sem sair da cena." />
 
       {combatants.length > 0 && (
         <div className="mesa-round">

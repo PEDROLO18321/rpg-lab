@@ -13,7 +13,7 @@ import type { CharacterSummary } from "./characterSummaries";
 import "./dash.css";
 
 const SHORT: Record<PlaySystem, string> = {
-  dnd: "5ª Edição", dnd5: SYSTEM_NAME.dnd5, tormenta: "Tormenta 20", cthulhu: "Cthulhu", ordem: "Ordem", cyberpunk: "Cyberpunk", starwars: "Star Wars",
+  dnd: "5ª Edição", dnd5: SYSTEM_NAME.dnd5, tormenta: "Fantasia Épica", cthulhu: "Cthulhu", ordem: "Ordem", cyberpunk: "Cyberpunk", starwars: "Star Wars",
 };
 
 // Cartão de personagem do Salão, da base e da lista. Substitui os seis cartões

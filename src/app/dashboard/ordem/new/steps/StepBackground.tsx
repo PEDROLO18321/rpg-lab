@@ -1,8 +1,8 @@
 "use client";
 
-import { Badge, Field, Panel, Textarea } from "@/components/kit";
+import { Field, Textarea } from "@/components/kit";
+import { Block, StepIntro } from "@/components/creation/forge-ui";
 import type { OrdemWizardData } from "../CharacterWizard";
-import { StepIntro } from "./parts";
 
 interface Props {
   data: OrdemWizardData;
@@ -27,17 +27,14 @@ export function StepBackground({ data, onChange }: Props) {
     onChange({ background: { ...data.background, [key]: value } });
   }
 
-  const filled = Object.values(data.background).filter((v) => v.trim()).length;
-
   return (
-    <div className="k-stack of-step">
+    <div className="dfg-step">
       <StepIntro
-        eyebrow="Etapa · Conceito"
         title="Dê vida ao agente"
         lead="Tudo aqui é opcional e pode ser mudado depois, na própria ficha. Escreva só o que ajudar você a interpretá-lo."
       />
 
-      <Panel title="Conceito" actions={<Badge tone={filled === FIELDS.length ? "good" : "neutral"}>{filled} de {FIELDS.length} preenchidos</Badge>}>
+      <Block title="Descrição">
         <div className="of-concept">
           {FIELDS.map(({ key, label, placeholder, rows, wide }) => (
             <Field key={key} label={label} htmlFor={`ordem-bg-${key}`} className={wide ? "of-concept__wide" : undefined}>
@@ -45,7 +42,7 @@ export function StepBackground({ data, onChange }: Props) {
             </Field>
           ))}
         </div>
-      </Panel>
+      </Block>
     </div>
   );
 }

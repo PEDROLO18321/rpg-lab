@@ -1,4 +1,4 @@
-// ─── TORMENTA 20 — Ficha: busca tolerante e pré-requisitos ──────────────────
+// ─── Ficha: busca tolerante e pré-requisitos ──────────────────
 // Funções puras que dependem dos catálogos grandes (magias e poderes). Ficam
 // fora de play.ts para a ficha não arrastar esses catálogos quando só precisa
 // das regras de mesa.
@@ -27,7 +27,7 @@ export function findSpell(id: string): Spell | null {
 
 /** Nome legível de um id de magia que não existe mais no catálogo. */
 export function legacySpellName(id: string): string {
-  const s = id.replace(LEGACY_PREFIX, "").replace(/-/g, " ");
+  const s = id.replace(LEGACY_PREFIX, "").replace("-de-tormenta", "-de-ruina").replace(/-/g, " ");
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 

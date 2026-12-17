@@ -4,18 +4,20 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { SYSTEM_ART, SYSTEM_NAME, SYSTEM_ORDER } from "@/components/ui/systemArt";
+import type { PlaySystem } from "@/components/play/theme";
 import { useReducedMotion } from "@/components/three/usePerformanceTier";
 
-// Estante: seis painéis de arte, um aberto por vez. O aberto avança sozinho; o
+// Estante: um painel de arte por sistema público, um aberto por vez. O aberto avança sozinho; o
 // mouse ou o foco abre outro e, ao sair, a estante volta para onde estava.
 
 const TURN_MS = 4000;
 
-const GENRE: Record<(typeof SYSTEM_ORDER)[number], string> = {
+const GENRE: Record<PlaySystem, string> = {
   dnd: "Fantasia heroica",
+  dnd5: "Fantasia heroica",
   cthulhu: "Horror investigativo",
   ordem: "Investigação paranormal",
-  tormenta: "Fantasia épica",
+  tormenta: "Heróis, deuses e magia",
   cyberpunk: "Futuro sombrio",
   starwars: "Aventura espacial",
 };
@@ -37,7 +39,7 @@ export function SystemShelf() {
     <nav
       id="sistemas"
       className="lp-wrap lp-shelf"
-      aria-label="Guias dos seis sistemas"
+      aria-label="Guias dos sistemas"
       onPointerLeave={() => setHeld(null)}
       onBlur={() => setHeld(null)}
     >

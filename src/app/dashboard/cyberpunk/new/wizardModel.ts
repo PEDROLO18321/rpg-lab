@@ -12,6 +12,8 @@ import { GEAR_MAP, sheetGearItem } from "@/lib/cyberpunk/gear";
 import type { Lifepath } from "@/lib/cyberpunk/lifepath";
 import { hpMax, humanityMax } from "@/lib/cyberpunk/rules";
 import { WEAPONS_MAP } from "@/lib/cyberpunk/weapons";
+import { validateCompletePackage } from "@/lib/cyberpunk/creation";
+import type { SheetState } from "../_ficha/state";
 
 export type Method = "streetrat" | "edgerunner" | "complete";
 
@@ -184,14 +186,13 @@ export function derived(stats: Stats, d: WizardData) {
 }
 
 /** Corpo do POST. HP e Humanidade o servidor recalcula; mandamos só o que ele não deriva. */
-export function buildPayload(d: WizardData) {
+export function buildPayload(d: WizardData, id: () => string = () => crypto.randomUUID()) {
   const eq = resolveEquipment(d);
   const armor: Record<string, ReturnType<typeof armorToSheetSlot> | { name: string; sp: number; spMax: number; penalty: number }> = {};
   if (eq.armorHead && ARMORS_MAP[eq.armorHead]) armor.head = armorToSheetSlot(ARMORS_MAP[eq.armorHead]);
   if (eq.armorBody && ARMORS_MAP[eq.armorBody]) armor.body = armorToSheetSlot(ARMORS_MAP[eq.armorBody]);
   if (eq.shield) armor.shield = { name: BULLETPROOF_SHIELD.name, sp: BULLETPROOF_SHIELD.hp, spMax: BULLETPROOF_SHIELD.hp, penalty: 0 };
 
-  const id = () => crypto.randomUUID();
   const weapons = eq.weapons.map((k) => WEAPONS_MAP[k]).filter(Boolean).map((w) => ({
     id: id(), name: w.name, skill: w.skill, damage: w.damage, rof: w.rof, mag: w.mag, ammo: w.mag,
     hands: w.hands, concealable: w.concealable, quality: w.quality, notes: w.notes,
@@ -215,4 +216,33 @@ export function buildPayload(d: WizardData) {
     lifepath: lp,
     background: { appearance: d.appearance, history: "", notes: d.method === "complete" ? "" : ROLE_KITS[d.role].fashion },
   };
+}
+
+const NO_STATS = Object.fromEntries(STAT_KEYS.map((k) => [k, 0])) as Stats;
+
+/** A ficha que nasceria agora, para mostrar ao vivo ao lado das escolhas. */
+export function draftSheet(d: WizardData): SheetState {
+  const stats = d.stats ?? NO_STATS;
+  const { hp, humanityMax: humMax, humanity } = derived(stats, d);
+  return {
+    ...buildPayload(d, () => ""), ...stats, portraitUrl: null,
+    luckCurrent: stats.luck, hpMax: hp, hpCurrent: hp, humanityMax: humMax, humanity,
+    deathSavePenalty: 0, improvementPoints: 0, reputation: 0, criticalInjuries: [], notes: "",
+  };
+}
+
+export const statTotal = (s: Stats) => STAT_KEYS.reduce((n, k) => n + s[k], 0);
+
+/** Problemas que impedem criar. O servidor repete a conta do Pacote Completo. */
+export function reviewProblems(data: WizardData): string[] {
+  const out: string[] = [];
+  if (!data.name.trim()) out.push("Dê um nome ao edgerunner.");
+  if (!data.stats) { out.push("Defina os atributos."); return out; }
+  if (data.method === "complete") {
+    const free = data.lifepath.language ? languageKey(data.lifepath.language) : undefined;
+    const check = validateCompletePackage({ stats: data.stats, skills: finalSkills(data), freeLanguageKey: free });
+    if (!check.complete) out.push(...check.errors, ...(check.valid ? [`Gaste todos os pontos (atributos: ${check.statPointsLeft}, perícias: ${check.skillPointsLeft}).`] : []));
+  }
+  if (equipmentCost(data) > equipmentBudget(data)) out.push(`O equipamento passa do orçamento de ${equipmentBudget(data)} eb.`);
+  return out;
 }

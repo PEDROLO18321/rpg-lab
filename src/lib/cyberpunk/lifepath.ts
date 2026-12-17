@@ -1,8 +1,8 @@
 // ─── CYBERPUNK RED — Caminho de Vida (lifepath) ──────────────────────────────
 // Todas as tabelas são de 1d10 (índice 0 = resultado 1). Rolar é opcional: o
-// jogador pode escolher. Os textos são paráfrases curtas em pt-BR. O
-// "caminho de vida de papel" (mini-tabelas por papel) não foi extraído da
-// fonte e fica como trabalho futuro. Sem I/O.
+// jogador pode escolher. As opções foram escritas para o RPG Lab: a política da
+// R. Talsorian só aceita resumo, então não copiar as tabelas do livro. A ficha
+// guarda o texto, e fichas antigas seguem com o que já tinham. Sem I/O.
 
 import type { Rng } from "./rules";
 import { rollD } from "./rules";
@@ -28,25 +28,55 @@ export const CULTURAL_ORIGINS: CulturalOrigin[] = [
 ];
 
 export const PERSONALITIES = [
-  "Tímido e reservado", "Rebelde, antissocial e violento", "Arrogante, orgulhoso e distante",
-  "Temperamental, impulsivo e teimoso", "Exigente, meticuloso e nervoso", "Estável e sério",
-  "Bobo e avoado", "Sorrateiro e enganador", "Intelectual e desapegado", "Amigável e extrovertido",
+  "Calado e observador",
+  "Explosivo, briga por qualquer coisa",
+  "Convencido e difícil de impressionar",
+  "Impaciente e cabeça-dura",
+  "Perfeccionista, sempre tenso",
+  "Calmo mesmo sob fogo",
+  "Distraído e bem-humorado",
+  "Escorregadio, nunca conta tudo",
+  "Frio e analítico",
+  "Caloroso, faz amigos em qualquer bar",
 ];
 
 export const CLOTHING_STYLES = [
-  "Chique Genérico", "Casual/Esportivo", "Urbano Chamativo", "Roupa Social", "Alta-Costura",
-  "Boêmio", "Mendigo Chique", "Cores de Gangue", "Couro Nômade", "Pop Asiático",
+  "Básico discreto",
+  "Roupa de treino",
+  "Neon da cabeça aos pés",
+  "Terno impecável",
+  "Grife da estação",
+  "Camadas e estampas",
+  "Remendado de propósito",
+  "Cores do bairro",
+  "Couro de estrada",
+  "Streetwear importado",
 ];
 
 export const HAIRSTYLES = [
-  "Moicano", "Longo e desgrenhado", "Curto e espetado", "Rebelde e bagunçado", "Careca",
-  "Listrado", "Cores berrantes", "Curto e arrumado", "Curto e cacheado", "Longo e liso",
+  "Moicano",
+  "Comprido e solto",
+  "Espetado",
+  "Despenteado",
+  "Raspado",
+  "Mechas",
+  "Cor de neon",
+  "Corte social",
+  "Cacheado curto",
+  "Liso até o ombro",
 ];
 
 export const AFFECTATIONS = [
-  "Tatuagens", "Óculos espelhados", "Cicatrizes rituais", "Luvas com espinhos", "Argolas no nariz",
-  "Piercings (língua e outros)", "Implantes de unha estranhos", "Botas ou saltos com espinhos",
-  "Luvas sem dedos", "Lentes de contato estranhas",
+  "Tatuagem que muda de cor",
+  "Óculos que nunca tira",
+  "Cicatriz que exibe com orgulho",
+  "Anéis em todos os dedos",
+  "Argola na sobrancelha",
+  "Vários piercings",
+  "Unhas metálicas",
+  "Coturnos pesados",
+  "Luvas de piloto",
+  "Olhos de cor impossível",
 ];
 
 export const VALUES = [
@@ -55,84 +85,169 @@ export const VALUES = [
 ];
 
 export const FEELINGS_ABOUT_PEOPLE = [
-  "Neutro", "Neutro", "Gosta de quase todos", "Odeia quase todos",
-  "Pessoas são ferramentas para usar e descartar", "Toda pessoa tem valor",
-  "Pessoas são obstáculos a destruir", "Não confia em ninguém e não depende de ninguém",
-  "Que todos se exterminem", "Pessoas são maravilhosas",
+  "Tanto faz",
+  "Tanto faz",
+  "Simpatiza fácil",
+  "Desgosta da maioria",
+  "Cada um tem a sua utilidade",
+  "Ninguém é descartável",
+  "Quem atrapalha sai da frente",
+  "Só conta consigo mesmo",
+  "O mundo estaria melhor vazio",
+  "Gente é a melhor parte da cidade",
 ];
 
 export const VALUED_PERSON = [
-  "Um dos pais", "Irmão ou irmã", "Um amante", "Um amigo", "Você mesmo",
-  "Um animal de estimação", "Um mentor", "Uma figura pública", "Um herói pessoal", "Ninguém",
+  "Mãe ou pai",
+  "Irmã ou irmão",
+  "Um amor",
+  "Quem divide a casa com você",
+  "Você mesmo",
+  "Seu bicho",
+  "Quem lhe ensinou tudo",
+  "Alguém famoso",
+  "Um ídolo de infância",
+  "Ninguém",
 ];
 
 export const VALUED_POSSESSION = [
-  "Uma arma", "Uma ferramenta", "Uma peça de roupa", "Uma fotografia", "Um livro ou diário",
-  "Uma gravação", "Um instrumento musical", "Uma joia", "Um brinquedo", "Uma carta",
+  "A primeira arma",
+  "Uma chave de boca gasta",
+  "Uma jaqueta",
+  "Uma foto impressa",
+  "Um caderno",
+  "Um áudio antigo",
+  "Um violão",
+  "Um anel",
+  "Um boneco sem braço",
+  "Um bilhete",
 ];
 
 export const FAMILY_BACKGROUNDS = [
-  "Executivos corporativos (ricos, segurança e escola privadas)",
-  "Gerentes corporativos (bem de vida, escola variada)",
-  "Técnicos corporativos (classe média, escolas técnicas da corp)",
-  "Bando nômade (veículos, ensino em casa)",
-  "\"Família\" de gangue (violenta, passando fome)",
-  "Zona de combate (ruína fortificada)",
-  "Sem-teto urbanos",
-  "Ratos de megaestrutura",
-  "Recuperadores (reconstruindo cidades-fantasma)",
-  "Mercenários (a casa mudava com o trabalho dos pais)",
+  "Diretoria de corporação: muito dinheiro, pouca presença",
+  "Chefia de escritório: conforto e cobrança",
+  "Oficina de corporação: salário certo, vida regrada",
+  "Estrada: família grande, casa sobre rodas",
+  "Gangue: proteção em troca de lealdade",
+  "Bairro em guerra: portas reforçadas e toque de recolher",
+  "Rua: cada noite num canto",
+  "Prédio gigante: um mundo inteiro sem sair do bloco",
+  "Reconstrução: morar no que os outros abandonaram",
+  "Contratos: mudança a cada serviço dos pais",
 ];
 
 export const CHILDHOOD_ENVIRONMENTS = [
-  "Na rua, sem supervisão", "Zona corporativa murada e segura", "Bando nômade em movimento",
-  "Bando nômade em transporte (navios, aviões, caravanas)", "Bairro decadente que já foi nobre",
-  "Coração da Zona de Combate", "Megaestrutura corporativa ou da cidade", "Ruínas tomadas por Recuperadores",
-  "Nação à Deriva (cidade flutuante)", "\"Arranha-estrelas\" corporativo de luxo",
+  "Solto pela rua",
+  "Condomínio com guarda armado",
+  "Acampamento na estrada",
+  "Porão de navio ou avião de carga",
+  "Bairro que já foi bonito",
+  "Quarteirão disputado a tiro",
+  "Corredores de um prédio sem fim",
+  "Cidade vazia sendo reerguida",
+  "Plataforma no meio do mar",
+  "Cobertura com vista para tudo",
 ];
 
 export const FAMILY_CRISES = [
-  "Perdeu tudo por traição", "Perdeu tudo por má gestão", "Exilado ou expulso de casa, nação ou corp",
-  "Prisão da família, só você escapou", "Família desapareceu, só restou você",
-  "Família morta, você é o único sobrevivente", "Parte de uma conspiração, família criminosa ou grupo revolucionário",
-  "Família dispersada pelo azar", "Rixa hereditária de gerações", "Herdou uma dívida familiar a honrar",
+  "Um sócio levou tudo",
+  "As contas engoliram a casa",
+  "A família foi expulsa de onde vivia",
+  "Todos foram presos, menos você",
+  "Um dia a casa amanheceu vazia",
+  "Um ataque levou todos, menos você",
+  "Seus pais escondiam um segredo perigoso",
+  "Cada um foi parar num lugar",
+  "Uma briga antiga com outra família continua",
+  "Uma dívida passou para o seu nome",
 ];
 
 export const FRIEND_KINDS = [
-  "Como um irmão mais velho", "Como um irmão mais novo", "Professor ou mentor", "Parceiro ou colega de trabalho",
-  "Ex-amante", "Velho inimigo", "Como um pai", "Amigo de infância", "Alguém da Rua", "Alguém com interesse ou objetivo em comum",
+  "Cuida de você como irmão mais velho",
+  "Você cuida como de um irmão mais novo",
+  "Quem lhe ensinou o ofício",
+  "Colega de serviço",
+  "Um amor que virou amizade",
+  "Um inimigo que mudou de lado",
+  "Quase um pai ou uma mãe",
+  "Da época da escola",
+  "Do seu quarteirão",
+  "Parceiro de causa",
 ];
 
 export const ENEMY_WHO = [
-  "Ex-amigo", "Ex-amante", "Parente afastado", "Inimigo de infância", "Alguém que trabalhava para você",
-  "Alguém para quem você trabalhava", "Parceiro ou colega", "Executivo corporativo", "Autoridade do governo", "Boosterganger",
+  "Amigo de antes",
+  "Amor que acabou mal",
+  "Parente",
+  "Rival desde a escola",
+  "Antigo empregado",
+  "Antigo patrão",
+  "Ex-parceiro de trabalho",
+  "Alguém de terno",
+  "Alguém de farda",
+  "Alguém de gangue",
 ];
 export const ENEMY_CAUSE = [
-  "Fez você perder prestígio ou status", "Causou a perda de um amante, amigo ou parente", "Grande humilhação pública",
-  "Acusou você de covardia ou de uma falha grave", "Foi abandonado ou traído por você", "Você recusou um trabalho ou convite romântico",
-  "Simplesmente não se gostam", "Rival amoroso", "Rival de negócios", "Um incriminou o outro por um crime",
+  "Você ficou com a fama dele",
+  "Alguém querido se foi por causa disso",
+  "Passou vergonha em público",
+  "Um chamou o outro de covarde",
+  "Você foi embora na pior hora",
+  "Você disse não",
+  "Nunca se bicaram",
+  "Queriam a mesma pessoa",
+  "Queriam o mesmo contrato",
+  "Um pagou pelo crime do outro",
 ];
 export const ENEMY_THREAT = [
-  "Só ele mesmo, sem esforço extra", "Só ele mesmo", "Ele e um amigo próximo", "Ele e 1d6/2 amigos",
-  "Ele e 1d10/2 amigos", "Uma gangue inteira (1d10+5 pessoas)", "A polícia local",
-  "Um chefão de gangue ou pequena corporação", "Uma corporação poderosa", "Uma cidade, governo ou agência inteira",
+  "Age sozinho, sem vontade",
+  "Age sozinho",
+  "Leva um amigo",
+  "Leva uma turma pequena (1d6/2)",
+  "Leva uma turma (1d10/2)",
+  "Leva a gangue toda (1d10+5)",
+  "Tem amigos na polícia",
+  "Tem uma empresa ou um chefão por trás",
+  "Tem uma corporação por trás",
+  "Tem um governo por trás",
 ];
 export const REVENGE_RESPONSES = [
-  "Evitar", "Evitar", "Fúria assassina, ataque físico", "Fúria assassina, ataque físico",
-  "Apunhalar pelas costas, indiretamente", "Apunhalar pelas costas, indiretamente",
-  "Ataque verbal", "Ataque verbal", "Incriminar por um crime", "Partir para matar ou mutilar",
+  "Finge que não viu",
+  "Finge que não viu",
+  "Parte para cima",
+  "Parte para cima",
+  "Arma pelas costas",
+  "Arma pelas costas",
+  "Humilha em público",
+  "Humilha em público",
+  "Planta provas contra o outro",
+  "Só para quando acabar com ele",
 ];
 
 export const TRAGIC_LOVES = [
-  "O amante morreu em um acidente", "O amante desapareceu misteriosamente", "Simplesmente não deu certo",
-  "Um objetivo ou vingança se interpôs", "O amante foi sequestrado", "O amante enlouqueceu ou virou ciberpsicopata",
-  "O amante se suicidou", "O amante morreu em uma briga", "Um rival tomou o seu lugar", "O amante foi preso ou exilado",
+  "Um acidente",
+  "Sumiu sem explicação",
+  "Foi acabando aos poucos",
+  "O trabalho veio primeiro",
+  "Foi levado por alguém",
+  "Perdeu-se no próprio cromo",
+  "Uma perda da qual ninguém fala",
+  "Estava no lugar errado do tiroteio",
+  "Trocou você por outra pessoa",
+  "Está preso ou longe demais",
 ];
 
 export const LIFE_GOALS = [
-  "Livrar-se de uma má reputação", "Ganhar poder e controle", "Sair da Rua a qualquer custo",
-  "Fazer sofrer quem cruzar seu caminho", "Superar e esquecer o passado", "Caçar os responsáveis pela sua miséria",
-  "Conseguir o que é seu por direito", "Salvar alguém do seu passado", "Alcançar fama e reconhecimento", "Ser temido e respeitado",
+  "Limpar o próprio nome",
+  "Mandar em alguma coisa",
+  "Nunca mais dormir na rua",
+  "Que pensem duas vezes antes de mexer com você",
+  "Deixar o passado para trás",
+  "Encontrar quem causou tudo isso",
+  "Recuperar o que era seu",
+  "Tirar alguém de uma enrascada antiga",
+  "Ter o nome no letreiro",
+  "Entrar num lugar e todos se calarem",
 ];
 
 // ─── Rolagem ────────────────────────────────────────────────────────────────

@@ -103,6 +103,9 @@ export default function RegisterPage() {
         <Button type="submit" variant="brand" size="lg" block disabled={loading}>
           {loading ? "Forjando a conta…" : "Criar conta"}
         </Button>
+        <p className="k-small">
+          Ao criar a conta, você aceita os <Link href="/termos">Termos de Uso</Link> e a <Link href="/privacidade">Política de Privacidade</Link>.
+        </p>
       </form>
     </AuthShell>
   );

@@ -1,10 +1,12 @@
 import type { StaticImageData } from "next/image";
 import { ALL_SYSTEMS, type PlaySystem } from "@/components/play/theme";
+import { LOCKED } from "@/lib/access/features";
 
 import dndImg       from "@/assets/systems/D&D.webp";
-import tormentaImg  from "@/assets/systems/Tormenta.webp";
+import tormentaImg  from "@/assets/systems/FantasiaEpica.webp";
 import cthulhuImg   from "@/assets/systems/CallofCthulhu.webp";
-import ordemImg     from "@/assets/systems/OrdemParanormal.webp";
+// Imagem branca temporária: a licença de Ordem Paranormal não aceita arte de IA em produto pago.
+import ordemImg     from "@/assets/systems/OrdemTemporaria.webp";
 import starwarsImg  from "@/assets/systems/StarWars.webp";
 import cyberpunkImg from "@/assets/systems/Cyberpunk.webp";
 
@@ -25,10 +27,10 @@ export const SYSTEM_NAME: Record<PlaySystem, string> = {
   dnd5: "D&D 5",
   cthulhu: "Call of Cthulhu",
   ordem: "Ordem Paranormal",
-  tormenta: "Tormenta 20",
+  tormenta: "Fantasia Épica",
   cyberpunk: "Cyberpunk RED",
   starwars: "Star Wars: Além da Fronteira",
 };
 
-/** Sistemas das telas públicas: todos, menos o que depende de liberação. */
-export const SYSTEM_ORDER = ALL_SYSTEMS.filter((s) => s !== "dnd5");
+/** Sistemas das telas públicas: todos, menos os que dependem de liberação. */
+export const SYSTEM_ORDER = ALL_SYSTEMS.filter((s) => !LOCKED.has(s));

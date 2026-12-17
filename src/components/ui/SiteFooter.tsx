@@ -4,7 +4,7 @@ import { SYSTEM_NAME, SYSTEM_ORDER } from "./systemArt";
 import "./site.css";
 
 // Rodapé das páginas sem login. Em vez de colunas de links soltas, a marca
-// ocupa uma faixa própria e os seis guias viram uma fileira de etiquetas.
+// ocupa uma faixa própria e os guias viram uma fileira de etiquetas.
 export function SiteFooter({ isAuthed }: { isAuthed: boolean }) {
   return (
     <footer className="sf">
@@ -36,7 +36,11 @@ export function SiteFooter({ isAuthed }: { isAuthed: boolean }) {
 
         <div className="sf__bottom">
           <span>© {new Date().getFullYear()} RPG Lab</span>
-          <Link href="/licencas">Licenças e atribuições</Link>
+          <nav className="sf__legal" aria-label="Documentos">
+            <Link href="/privacidade">Privacidade</Link>
+            <Link href="/termos">Termos de Uso</Link>
+            <Link href="/licencas">Licenças e atribuições</Link>
+          </nav>
         </div>
       </div>
     </footer>

@@ -42,7 +42,7 @@ async function main() {
   await prisma.system.upsert({
     where:  { slug: "tormenta20" },
     update: { active: true },
-    create: { slug: "tormenta20", name: "Tormenta 20", version: "Edição 2020", active: true },
+    create: { slug: "tormenta20", name: "Fantasia Épica", version: "Regras abertas (OGL)", active: true },
   });
 
   await prisma.system.upsert({

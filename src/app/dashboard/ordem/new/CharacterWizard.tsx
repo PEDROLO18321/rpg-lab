@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check, Loader2, Swords } from "lucide-react";
 import { BattleBalloon } from "@/components/backdrop/BattleBalloon";
-import { Page, PageHead, Button, Note } from "@/components/kit";
+import { ForgeFrame } from "@/components/creation/forge-ui";
+import { useSteps } from "@/components/creation/useSteps";
+import type { Live } from "@/components/ficha/paper";
 import "./ordem-forge.css";
 import {
   attrsValid, computeSkillPlan, buildTrainedSkills,
@@ -21,16 +22,19 @@ import { StepEquipment }   from "./steps/StepEquipment";
 import { StepBackground }  from "./steps/StepBackground";
 import { StepReview }      from "./steps/StepReview";
 
-type StepDef = { id: string; label: string };
+import { OrdemSheet, type SheetPart } from "../_ficha/OrdemSheet";
+import { draftSheet, loadOf } from "../_ficha/model";
+
+type StepDef = { id: SheetPart | "review"; label: string };
 
 const STEPS_BASE: StepDef[] = [
-  { id: "attrs",      label: "Identidade"  },
-  { id: "origin",     label: "Origem"      },
-  { id: "class",      label: "Classe"      },
-  { id: "skills",     label: "Perícias"    },
+  { id: "attrs",      label: "Quem é" },
+  { id: "origin",     label: "Origem" },
+  { id: "class",      label: "Classe" },
+  { id: "skills",     label: "Perícias" },
   { id: "equipment",  label: "Equipamento" },
-  { id: "background", label: "Conceito"    },
-  { id: "review",     label: "Resumo"      },
+  { id: "background", label: "Descrição" },
+  { id: "review",     label: "Revisão" },
 ];
 
 const STEP_RITUAIS: StepDef = { id: "rituais", label: "Rituais" };
@@ -71,12 +75,15 @@ function missing(stepId: string, data: OrdemWizardData): string | null {
     if (!data.classId) return "escolher uma classe";
     return data.trainedSkills.length === computeSkillPlan(data).need ? null : "completar as perícias treinadas";
   }
+  if (stepId === "equipment") {
+    const load = loadOf({ weapons: data.weapons, protections: data.protections, generals: data.generalItems }, data.attrs.for);
+    return load.overCap ? "aliviar a carga" : null;
+  }
   return null;
 }
 
 export function CharacterWizard() {
   const router = useRouter();
-  const [step,      setStep]      = useState(0);
   const [data,      setData]      = useState<OrdemWizardData>({
     name: "",
     attrs: { ...EMPTY_ATTRS },
@@ -111,26 +118,9 @@ export function CharacterWizard() {
     return STEPS_BASE;
   }, [data.classId]);
 
-  // Trocar a classe adiciona/remove a etapa de rituais: o índice precisa caber na lista nova.
-  const prevStepsLen = useRef(steps.length);
-  useEffect(() => {
-    if (steps.length !== prevStepsLen.current) {
-      setStep((s) => Math.min(s, steps.length - 1));
-      prevStepsLen.current = steps.length;
-    }
-  }, [steps.length]);
-
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
-  }, [step]);
-
-  const currentId = steps[step]?.id ?? "";
-
-  const pending = useMemo(() => missing(currentId, data), [currentId, data]);
-  const canAdvance = pending === null;
-
-  function next() { setStep((s) => Math.min(s + 1, steps.length - 1)); }
-  function back() { setStep((s) => Math.max(s - 1, 0)); }
+  const gaps = useMemo(() => steps.map((s) => missing(s.id, data)), [steps, data]);
+  const { id: currentId, go, indexOf, frame, live } = useSteps(steps, gaps, 1);
+  const sheet = useMemo(() => draftSheet(data), [data]);
 
   async function finish() {
     if (!data.name.trim() || !data.classId) return;
@@ -172,70 +162,24 @@ export function CharacterWizard() {
     }
   }
 
-  const last = step === steps.length - 1;
-  const nextLabel = steps[step + 1]?.label;
-
   return (
-    <Page width="wide">
-      <PageHead
-        eyebrow="Forja · Ordem Paranormal"
-        title="Forjar um agente"
-        lead="Siga as etapas na ordem; as já visitadas ficam abertas para você voltar. A ficha só nasce no último passo."
-      />
-
-      <nav aria-label="Etapas da Forja">
-        <ol className="of-rail">
-          {steps.map((s, i) => {
-            const state = i < step ? "done" : i === step ? "current" : "todo";
-            return (
-              <li key={s.id} data-state={state}>
-                <button
-                  type="button"
-                  className="of-rail__btn"
-                  disabled={i > step}
-                  aria-current={i === step ? "step" : undefined}
-                  onClick={() => setStep(i)}
-                >
-                  <span className="of-rail__dot">{state === "done" ? <Check aria-hidden /> : i + 1}</span>
-                  <span className="of-rail__label">{s.label}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
-
-      <div key={step} className="of-stage">
-        {currentId === "attrs"      && <StepAttrs      data={data} onChange={patch} />}
-        {currentId === "origin"     && <StepOrigin     data={data} onChange={patch} />}
-        {currentId === "class"      && <StepClass      data={data} onChange={patch} />}
-        {currentId === "rituais"    && <StepRituals    data={data} onChange={patch} />}
-        {currentId === "skills"     && <StepSkills     data={data} onChange={patch} />}
-        {currentId === "equipment"  && <StepEquipment  data={data} onChange={patch} />}
-        {currentId === "background" && <StepBackground data={data} onChange={patch} />}
-        {currentId === "review"     && <StepReview     data={data} onEdit={(id) => setStep(Math.max(0, steps.findIndex((s) => s.id === id)))} />}
-      </div>
-
-      {saveError && <Note tone="bad">{saveError}</Note>}
-
-      <div className="k-dock of-dock">
-        <Button variant="secondary" icon={<ArrowLeft />} onClick={back} disabled={step === 0 || saving}>Etapa anterior</Button>
-        <span className="k-small of-dock__hint" aria-live="polite">
-          {last
-            ? "Tudo certo. Confira o resumo e crie a ficha."
-            : canAdvance
-              ? <>Próxima etapa: <b>{nextLabel}</b></>
-              : <>Para seguir, falta {pending}.</>}
-        </span>
-        {!last ? (
-          <Button variant="primary" iconEnd={<ArrowRight />} onClick={next} disabled={!canAdvance}>Avançar</Button>
-        ) : (
-          <Button variant="brand" icon={saving ? <Loader2 className="of-spin" /> : <Swords />} onClick={finish} disabled={saving}>
-            {saving ? "Criando a ficha…" : "Criar agente"}
-          </Button>
-        )}
-      </div>
+    <ForgeFrame
+      {...frame}
+      finishLabel="Criar agente"
+      saving={saving}
+      saveError={saveError}
+      onFinish={finish}
+      sheet={<OrdemSheet model={sheet} live={live as Live<SheetPart>} />}
+    >
+      {currentId === "attrs"      && <StepAttrs      data={data} onChange={patch} />}
+      {currentId === "origin"     && <StepOrigin     data={data} onChange={patch} />}
+      {currentId === "class"      && <StepClass      data={data} onChange={patch} />}
+      {currentId === "rituais"    && <StepRituals    data={data} onChange={patch} />}
+      {currentId === "skills"     && <StepSkills     data={data} onChange={patch} />}
+      {currentId === "equipment"  && <StepEquipment  data={data} onChange={patch} />}
+      {currentId === "background" && <StepBackground data={data} onChange={patch} />}
+      {currentId === "review"     && <StepReview     sheet={sheet} indexOf={indexOf} onEdit={go} />}
       {saving && <BattleBalloon system="ordem" float />}
-    </Page>
+    </ForgeFrame>
   );
 }

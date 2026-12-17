@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { auth } from "@/lib/auth";
 import { ButtonLink, Page, PageHead, Panel } from "@/components/kit";
 import { PublicBar } from "@/components/ui/PublicBar";
 import { SiteFooter } from "@/components/ui/SiteFooter";
+import { CONTACT } from "@/lib/contact";
 import { ChaosiumFanNotice, OrdemLicenseNotice, RtgHomebrewNotice } from "@/components/ui/FanNotices";
 import "./licencas.css";
 
@@ -26,8 +28,7 @@ function SrdAttribution() {
   );
 }
 
-// Conteúdo de regras, um item por sistema. Os outros sistemas entram aqui
-// depois, cada um com o seu texto de atribuição.
+// Conteúdo de regras, um item por sistema.
 const CONTEUDO: { id: string; title: string; body: ReactNode }[] = [
   {
     id: "srd-5e",
@@ -82,6 +83,23 @@ const CONTEUDO: { id: string; title: string; body: ReactNode }[] = [
           reproduzir textos nem imagens dos livros e sem personagens, lugares ou eventos do cânone. Não é um
           produto oficial nem tem parceria, aprovação ou endosso do licenciante.
         </p>
+        <p>
+          O Oráculo, quando usado com este sistema, gera texto por inteligência artificial com a chave do próprio
+          usuário. Esse texto não é conteúdo do jogo e não é vendido.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "fantasia-epica",
+    title: "Fantasia Épica (Open Game License)",
+    body: (
+      <>
+        <p>
+          As regras desta área são Conteúdo Open Game, usadas sob a Open Game License v1.0a. Os nomes das
+          divindades, a Ruína e os demais textos de cenário são criação do RPG Lab.
+        </p>
+        <p><Link href="/licencas/ogl">Ler a licença completa e os avisos de copyright</Link></p>
       </>
     ),
   },
@@ -125,8 +143,10 @@ const ATALHOS = [
   { href: "#call-of-cthulhu", label: "Call of Cthulhu" },
   { href: "#cyberpunk-red", label: "Cyberpunk RED" },
   { href: "#ordem-paranormal", label: "Ordem Paranormal" },
+  { href: "#fantasia-epica", label: "Fantasia Épica" },
   { href: "#lic-fontes", label: "Fontes" },
   { href: "#lic-bibliotecas", label: "Bibliotecas" },
+  { href: "#lic-remocao", label: "Pedir remoção" },
 ];
 
 export default async function LicencasPage() {
@@ -174,6 +194,17 @@ export default async function LicencasPage() {
             <Panel className="lic-card">
               <LicenseList items={BIBLIOTECAS} />
               <p>Cada biblioteca pertence aos seus autores e segue a licença indicada.</p>
+            </Panel>
+          </section>
+
+          <section className="lic-sec" aria-labelledby="lic-remocao">
+            <h2 id="lic-remocao" className="k-h2">Pedir remoção</h2>
+            <Panel className="lic-card">
+              <p>
+                Você é titular de direitos e encontrou algo que não deveria estar aqui? Fale com a gente:{" "}
+                <a href={CONTACT.href}>{CONTACT.label}</a>. Diga qual é a obra e em que página ela aparece; o
+                conteúdo sai do ar enquanto avaliamos.
+              </p>
             </Panel>
           </section>
         </Page>

@@ -8,7 +8,7 @@ import type { Race, Subrace, AbilityKey } from "@/lib/dnd/races";
 import { ALL_SKILLS } from "@/lib/dnd/skillsData";
 import { Badge, Button, Chip, Field, Input, Pick } from "@/components/kit";
 import type { WizardData } from "../CharacterWizard";
-import { Block, Counter, Feats, Hero, Opt, OptionGrid, StepIntro, Waiting, revealDetail } from "../forge-ui";
+import { Block, Counter, Feats, Hero, Opt, OptionGrid, StepIntro, Waiting, revealDetail } from "@/components/creation/forge-ui";
 import { splitTrait } from "../../_ficha/model";
 import { RACE_GLYPH } from "./glyphs";
 

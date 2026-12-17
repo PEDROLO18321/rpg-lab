@@ -1,26 +1,7 @@
 /* Área da Mesa (Cyberpunk RED). Só o que o kit não cobre; cor sempre via --accent*, que a casca já define. */
 
-/* ── Lista de mesas ───────────────────────────────────────────────────── */
-.cpm-card { display: flex; flex-direction: column; gap: var(--sp-4); height: 100%; }
-.cpm-card__top { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; }
-.cpm-card__name { font-family: var(--font-title), sans-serif; font-weight: 600; font-size: var(--fs-16); line-height: 1.25; color: var(--text); overflow-wrap: anywhere; }
-.cpm-card__meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); }
-.cpm-card__meta > div { display: flex; flex-direction: column; align-items: center; padding: var(--sp-2); border-radius: var(--r-md); background: rgba(5, 7, 12, 0.4); border: 1px solid var(--border); }
-.cpm-card__meta b { font-family: var(--font-title), sans-serif; font-size: 1.2rem; color: var(--accent-light); font-variant-numeric: tabular-nums; }
-.cpm-card__meta span { font-size: var(--fs-12); color: var(--text-subtle); }
-.cpm-card__foot { display: flex; gap: var(--sp-2); margin-top: auto; }
-.cpm-card__foot > :first-child { flex: 1; }
-
-/* ── Casca da Mesa: abas agrupadas ────────────────────────────────────── */
-.cpm-ws__facts { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
-
 /* ── Peças comuns das ferramentas ─────────────────────────────────────── */
 .cpm-tool { display: flex; flex-direction: column; gap: var(--sp-6); min-width: 0; }
-.cpm-toolhead { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-4); flex-wrap: wrap; }
-.cpm-toolhead__title { display: flex; gap: var(--sp-3); align-items: flex-start; min-width: 0; flex: 1 1 260px; }
-.cpm-toolhead__icon { width: 40px; height: 40px; border-radius: var(--r-md); display: grid; place-items: center; flex-shrink: 0; background: var(--accent-dim); color: var(--accent-light); border: 1px solid var(--border-accent); }
-.cpm-toolhead__icon svg { width: 20px; height: 20px; }
-.cpm-toolhead__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 
 .cpm-fold { border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--glass); overflow: hidden; transition: border-color var(--dur-base), box-shadow var(--dur-base); }
 .cpm-fold[data-open="true"] { border-color: var(--border-accent);  }

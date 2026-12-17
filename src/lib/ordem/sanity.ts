@@ -1,29 +1,29 @@
 // ─── ORDEM PARANORMAL — Sanidade & Insanidade (Cap. 4 e 5) ───────────────────
 
-// Efeitos de insanidade (TABELA 5.1). Rolados quando o personagem fica
+// Efeitos de insanidade, escritos para o RPG Lab. Rolados quando o personagem fica
 // perturbado (SAN < metade) pela primeira vez em uma cena. Sem efeito mecânico
 // direto — alteram a interpretação.
 export const INSANITY_EFFECTS: string[] = [
-  "Você busca dor. Seja sentir dor ou causar dor.",
-  "Ao olhar o rosto de alguém, vê sua imagem distorcida, com pedaços de animais ou monstros.",
-  "Todas as vozes ficam deturpadas, como se fossem faladas por um monstro.",
-  "Uma voz na sua cabeça repete constantemente que você está mentindo.",
-  "Seu sangue parece estar quente, como se quisesse sair de dentro do seu corpo.",
-  "Você vê rostos humanos e monstruosos nas sombras, sempre encarando você.",
-  "Uma fome constante domina seu corpo, como se não pudesse ser saciado.",
-  "Um gosto permanente de ferro domina seu paladar, como se sua boca estivesse tomada por sangue.",
-  "A luz incomoda seus olhos a ponto de você precisar escondê-los o tempo todo.",
-  "Falar é praticamente impossível. Algo externo controla o que você fala.",
-  "Seus olhos coçam violentamente, e só parece que vão parar quando forem arrancados.",
-  "Sua memória começa a falhar. Eventos de mais de uma hora atrás ficam nebulosos.",
-  "As emoções ficam confusas. Algo feliz desperta raiva e algo dolorido desperta felicidade.",
-  "Você sente a necessidade de descrever todas as ações da maneira mais grotesca possível.",
-  "Existem vermes dentro de seu corpo, correndo por suas veias. Você sente debaixo da pele.",
-  "Você acha que está sob efeito constante de um ritual que o deixa mais poderoso.",
-  "Suas mãos estão furadas e as coisas caem de seus bolsos.",
-  "Você acredita que tudo é fruto da sorte, deixando suas decisões para o acaso.",
-  "As coisas estão fervendo, mas você gosta da dor.",
-  "Apenas o fim das coisas deve ser celebrado. E você precisa dar fim.",
+  "Você conta tudo em voz baixa: degraus, janelas, pessoas. O total nunca bate.",
+  "Espelhos deixam de ser confiáveis. O seu reflexo chega sempre um instante atrasado.",
+  "Alguém do grupo lhe parece um impostor. Você não diz quem, mas fica de olho.",
+  "Um cheiro de terra molhada segue você por toda parte, e só você o sente.",
+  "Você passa a falar de si mesmo na terceira pessoa.",
+  "Portas fechadas viram uma ofensa. Você precisa abrir todas, mesmo quando é má ideia.",
+  "Você ouve um telefone tocar ao longe e se irrita porque ninguém atende.",
+  "O chão parece inclinado. Você anda apoiado nas paredes.",
+  "Você guarda objetos sem valor nos bolsos e se recusa a explicar o motivo.",
+  "Toda frase que ouve soa como deboche. Você responde na defensiva.",
+  "Você tem certeza de que já viveu esta cena e tenta corrigir o que deu errado.",
+  "O silêncio incomoda demais. Você cantarola, batuca ou puxa conversa na hora errada.",
+  "Você perde a noção das horas e insiste que já é noite, ou que ainda não amanheceu.",
+  "Uma cor específica o deixa apavorado. Escolha qual e evite tudo o que for dela.",
+  "Você pede desculpas a pessoas que não estão ali.",
+  "Suas mãos parecem de outra pessoa. Você desconfia de tudo o que elas pegam.",
+  "Você ri quando deveria ter medo e só percebe pelo olhar dos outros.",
+  "Você vê um desenho se repetir em manchas, rachaduras e sombras, e quer copiá-lo.",
+  "Ficar sozinho é impossível. Você segue o colega mais próximo até nos lugares errados.",
+  "Você decide que descansar é perigoso e tenta manter todo mundo acordado.",
 ];
 
 // Rola 1d20 e retorna um efeito de insanidade.

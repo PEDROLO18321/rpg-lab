@@ -9,7 +9,7 @@ import { randomPhysical, pick } from "@/lib/dnd/physicalTraits";
 import { STANDARD_LANGUAGES, EXOTIC_LANGUAGES, ALIGNMENTS } from "@/lib/dnd/descOptions";
 import { Button, Chip, Field, IconButton, Input, Pick, Textarea } from "@/components/kit";
 import type { WizardData, DescData } from "../CharacterWizard";
-import { Block, Counter, StepIntro } from "../forge-ui";
+import { Block, Counter, StepIntro } from "@/components/creation/forge-ui";
 
 interface Props {
   backgroundId:      string | null;

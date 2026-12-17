@@ -7,11 +7,22 @@ import type { SystemKey } from "@/lib/campaign/registry";
 import { KEY_BY_SLUG } from "@/lib/party/service";
 import type { Feature } from "@/lib/access/features";
 import { cleanBoard, type MapBoard } from "./board";
+import { NO_MAP } from "./rules";
 
 /** Endereço da mesa sem campanha. */
 export const FREE_TABLE = "livre";
 const MAX_SCENES = 40;
 const MAX_IMAGE = 2_500_000;
+
+/** O sistema entra no Mapa para esta conta? */
+const mappable = (system: SystemKey | undefined, allowed: Feature[]): system is SystemKey =>
+  !!system && !NO_MAP.has(system) && allowed.includes(system);
+
+/** Cenas do dono que podem ser abertas: as livres e as de campanhas com Mapa. */
+const noMapSlugs = Object.entries(KEY_BY_SLUG).flatMap(([slug, key]) => (NO_MAP.has(key) ? [slug] : []));
+const openScene = (id: string, ownerId: string): Prisma.MapSceneWhereInput => ({
+  id, ownerId, OR: [{ campaignId: null }, { campaign: { system: { slug: { notIn: noMapSlugs } } } }],
+});
 
 export interface SceneName { id: string; name: string }
 export interface MapScene extends SceneName { board: MapBoard; image: string | null }
@@ -42,7 +53,7 @@ export async function listTables(userId: string, allowed: Feature[]) {
     free,
     campaigns: campaigns.flatMap((c) => {
       const system = KEY_BY_SLUG[c.system.slug];
-      return system && allowed.includes(system) ? [{ id: c.id, name: c.name, system, scenes: c._count.mapScenes }] : [];
+      return mappable(system, allowed) ? [{ id: c.id, name: c.name, system, scenes: c._count.mapScenes }] : [];
     }),
   };
 }
@@ -52,7 +63,7 @@ export async function getTable(mesa: string, userId: string, allowed: Feature[])
     where: { id: mesa, ownerId: userId },
     select: { name: true, systemId: true, system: { select: { slug: true } } },
   });
-  if (mesa !== FREE_TABLE && !(campaign && allowed.includes(KEY_BY_SLUG[campaign.system.slug]))) return null;
+  if (mesa !== FREE_TABLE && !(campaign && mappable(KEY_BY_SLUG[campaign.system.slug], allowed))) return null;
 
   const [scenes, sheets] = await Promise.all([
     prisma.mapScene.findMany({
@@ -76,7 +87,7 @@ export async function getTable(mesa: string, userId: string, allowed: Feature[])
     current: [...scenes].sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())[0]?.id ?? null,
     sheets: sheets.flatMap((s) => {
       const system = KEY_BY_SLUG[s.system.slug];
-      return system && allowed.includes(system) ? [{ id: s.id, name: s.name, portrait: s.portraitUrl, system }] : [];
+      return mappable(system, allowed) ? [{ id: s.id, name: s.name, portrait: s.portraitUrl, system }] : [];
     }),
   };
 }
@@ -85,7 +96,7 @@ const toScene = (row: { id: string; name: string; board: unknown; image: string 
   ({ id: row.id, name: row.name, board: cleanBoard(row.board), image: row.image });
 
 export async function getScene(id: string, userId: string): Promise<MapScene | null> {
-  const row = await prisma.mapScene.findFirst({ where: { id, ownerId: userId } });
+  const row = await prisma.mapScene.findFirst({ where: openScene(id, userId) });
   return row && toScene(row);
 }
 
@@ -97,7 +108,11 @@ const toJson = (board: unknown) => cleanBoard(board) as unknown as Prisma.InputJ
 
 export async function createScene(userId: string, body: Record<string, unknown>): Promise<Result<MapScene>> {
   const table = typeof body.table === "string" ? body.table : "";
-  if (table !== FREE_TABLE && !(await ownedCampaign(table, userId))) return fail("Campanha não encontrada.", 404);
+  if (table !== FREE_TABLE) {
+    if (!(await ownedCampaign(table, userId))) return fail("Campanha não encontrada.", 404);
+    const campaign = await prisma.campaign.findUnique({ where: { id: table }, select: { system: { select: { slug: true } } } });
+    if (noMapSlugs.includes(campaign?.system.slug ?? "")) return fail("O Mapa não está disponível para este sistema.", 403);
+  }
   if (await prisma.mapScene.count({ where: { ownerId: userId } }) >= MAX_SCENES) {
     return fail(`Você já tem ${MAX_SCENES} cenas. Exclua uma para criar outra.`, 409);
   }
@@ -121,7 +136,7 @@ export async function updateScene(id: string, userId: string, body: Record<strin
     if (valid && (body.image as string).length > MAX_IMAGE) return fail("Imagem grande demais.", 413);
     data.image = body.image as string | null;
   }
-  const { count } = await prisma.mapScene.updateMany({ where: { id, ownerId: userId }, data });
+  const { count } = await prisma.mapScene.updateMany({ where: openScene(id, userId), data });
   return count ? { ok: true, value: null } : fail("Cena não encontrada.", 404);
 }
 

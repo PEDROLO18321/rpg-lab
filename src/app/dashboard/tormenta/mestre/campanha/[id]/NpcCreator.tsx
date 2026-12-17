@@ -4,14 +4,14 @@ import { Drama } from "lucide-react";
 import { between, joinText, pick, type CatalogEntry, type NpcConfig } from "@/components/npc/model";
 import { NpcTab } from "@/components/npc/NpcTab";
 import { AMMO, ARMORS, GEAR, WEAPONS, type GearCategory } from "@/lib/tormenta/items";
+import { randomTormentaName } from "@/lib/tormenta/names";
 import type { TormentaApi } from "@/lib/tormenta/useTormentaCampaign";
 import { ToolHead } from "../../mesa-ui";
 
-const RACES = ["Humano", "Anão", "Dahllan", "Elfo", "Goblin", "Lefou", "Minotauro", "Qareen", "Golem", "Hynne", "Sereia/Tritão", "Sílfide"];
-const ROLES = ["Aldeão", "Guarda Real", "Mercador", "Sacerdote de Khalmyr", "Taverneiro", "Ladrão", "Nobre", "Arcanista", "Guerreiro", "Ladino", "Ferreiro", "Camponês", "Curandeira", "Batedor", "Espião", "Cultista da Tormenta", "Mendigo", "Artesão", "Pescador", "Soldado do Reinado", "Cavaleiro", "Mensageiro", "Bardo", "Herói de Arton"];
+const RACES = ["Humano", "Anão", "Meio-Dríade", "Elfo", "Goblin", "Maculado", "Minotauro", "Meio-Gênio", "Golem", "Halfling", "Sereia/Tritão", "Sílfide"];
+const ROLES = ["Aldeão", "Guarda Real", "Mercador", "Sacerdote", "Taverneiro", "Ladrão", "Nobre", "Arcanista", "Guerreiro", "Ladino", "Ferreiro", "Camponês", "Curandeira", "Batedor", "Espião", "Cultista da Ruína", "Mendigo", "Artesão", "Pescador", "Soldado", "Cavaleiro", "Mensageiro", "Bardo", "Herói local"];
 const TRAITS = ["Fala demais sobre assuntos sem importância", "Sempre mantém a palavra, custe o que custar", "Desconfia de estranhos mas é leal aos amigos", "Busca aventura e emoção a todo custo", "É obcecado com ouro e riquezas", "Vive segundo um código de honra rígido", "Prefere agir sozinho e não confia em grupos", "É curioso sobre tudo que vê", "É gentil com os fracos e duro com os poderosos", "Guarda rancor por muito tempo"];
-const APPEARANCES = ["Cicatriz no rosto, olhos castanhos", "Cabelos brancos apesar de jovem", "Veste roupas simples e surradas", "Usa um amuleto de algum deus de Arton", "Alto e robusto, barba desgrenhada", "Baixo e ágil, sempre sorrindo", "Roupas finas, ar de nobreza", "Olhos de cores diferentes", "Tatuagem de serpente no braço", "Sempre encapuzado"];
-const NAMES = ["Broktar", "Ingram", "Fren", "Dok", "Artorius", "Kadeen", "Rhogar", "Gorack", "Reynard", "Golinda", "Lisandra", "Gwen", "Asha", "Niala", "Raven", "Salini", "Aivy", "Sima", "Leona", "Vallen"];
+const APPEARANCES = ["Cicatriz no rosto, olhos castanhos", "Cabelos brancos apesar de jovem", "Veste roupas simples e surradas", "Usa um amuleto de algum deus", "Alto e robusto, barba desgrenhada", "Baixo e ágil, sempre sorrindo", "Roupas finas, ar de nobreza", "Olhos de cores diferentes", "Tatuagem de serpente no braço", "Sempre encapuzado"];
 
 const RANDOM_ATTACKS = [
   { name: "Adaga", bonus: "+4", damage: "1d4+2", description: "Corpo a corpo ou arremesso, 9m/18m" },
@@ -53,7 +53,7 @@ export const TORMENTA_NPC: NpcConfig = {
   attackKey: "attacks",
   test: { key: "bonus", label: "Teste", placeholder: "Luta +4" },
   random: () => ({
-    name: pick(NAMES), age: between(18, 70), race: pick(RACES), role: pick(ROLES), personality: pick(TRAITS), description: pick(APPEARANCES),
+    name: randomTormentaName(), age: between(18, 70), race: pick(RACES), role: pick(ROLES), personality: pick(TRAITS), description: pick(APPEARANCES),
     pv: between(6, 36), defense: between(10, 18), attacks: [pick(RANDOM_ATTACKS)],
     forca: between(8, 16), des: between(8, 16), con: between(8, 16), int: between(8, 16), sab: between(8, 16), car: between(8, 16),
   }),

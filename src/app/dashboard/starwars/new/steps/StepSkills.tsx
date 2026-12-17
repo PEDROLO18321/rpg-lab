@@ -1,74 +1,47 @@
 "use client";
 
-import { SKILLS } from "@/lib/starwars/skills";
-import { SPECIES_BY_ID } from "@/lib/starwars/species";
+import { Check, Lock } from "lucide-react";
+import { SKILLS, SKILL_BY_ID } from "@/lib/starwars/skills";
 import { ATTR_ABBR } from "@/lib/starwars/data";
-import { planetSkillBonus, effectivePlanetSkill } from "@/lib/starwars/creation";
-import { Badge, Meter, Panel, Pick } from "@/components/kit";
-import type { WizardData } from "../CharacterWizard";
-import { StepTop } from "./StepTop";
+import { Badge, Chip } from "@/components/kit";
+import { Block, Counter, StepIntro } from "@/components/creation/forge-ui";
+import { freeSkills, skillQuota, type StepProps } from "../wizardModel";
 
-interface Props {
-  classId: string | null;
-  speciesId: string | null;
-  planetId: string | null;
-  planetSkillChoice: string | null;
-  skillCount: number;
-  skillChoices: string[];
-  onChange: (p: Partial<WizardData>) => void;
-}
+const attrsText = (id: string) => SKILL_BY_ID[id].attrs.map((a) => ATTR_ABBR[a]).join("/");
 
-export function StepSkills({ speciesId, planetId, planetSkillChoice, skillCount, skillChoices, onChange }: Props) {
-  const species = speciesId ? SPECIES_BY_ID[speciesId] : undefined;
-  const alreadyFromSpecies = species?.initialSkills ?? [];
-  const planetSkill = effectivePlanetSkill(planetId, planetSkillChoice);
-  const free = [...alreadyFromSpecies, ...(planetSkill ? [planetSkill] : [])];
-
-  function toggle(id: string) {
-    if (free.includes(id)) return;
-    if (skillChoices.includes(id)) onChange({ skillChoices: skillChoices.filter((x) => x !== id) });
-    else if (skillChoices.length < skillCount) onChange({ skillChoices: [...skillChoices, id] });
-  }
-
-  const done = skillChoices.length === skillCount;
+export function StepSkills({ data, onChange }: StepProps) {
+  const free = freeSkills(data);
+  const locked = [...new Set([...free.species, ...(free.planet ? [free.planet] : [])])];
+  const need = skillQuota(data);
+  const chosen = data.skillChoices;
+  const full = chosen.length >= need;
 
   return (
-    <div className="k-stack" style={{ "--k-gap": "var(--sp-6)" } as React.CSSProperties}>
-      <StepTop
-        step="Etapa 5 de 8"
-        title="No que você é treinado?"
-        lead="As perícias da espécie e a do planeta já vêm no grau Iniciante, sem gastar escolha (a do planeta ainda ganha o +5). Marque as demais até completar a cota."
-      />
+    <div className="dfg-step">
+      <StepIntro title="No que você é treinado?" lead="Cada perícia marcada entra no grau Iniciante, com +5. As da espécie e a do planeta já vêm de graça." />
 
-      <Panel tone={done ? "glow" : "plain"} title="Sua cota" actions={<Badge tone={done ? "good" : "accent"}>{skillChoices.length} de {skillCount}</Badge>}>
-        <Meter value={skillChoices.length} max={Math.max(1, skillCount)} display={done ? "Cota completa" : `Faltam ${skillCount - skillChoices.length}`} tone={done ? "good" : "accent"} />
-      </Panel>
+      <Block title="Garantidas" note={free.planet ? `${SKILL_BY_ID[free.planet].name} ainda ganha o +5 do mundo natal.` : undefined}>
+        <div className="swf-chips">
+          {locked.map((id) => <Badge key={id} tone="accent" icon={<Lock />}>{SKILL_BY_ID[id].name} · {attrsText(id)}</Badge>)}
+        </div>
+      </Block>
 
-      <div className="swf-skills">
-        {SKILLS.map((s) => {
-          const isFree = free.includes(s.id);
-          const isSel = isFree || skillChoices.includes(s.id);
-          const planetBonus = planetSkillBonus(planetId, planetSkillChoice, s.id);
-          const origin = alreadyFromSpecies.includes(s.id) ? "da espécie" : planetSkill === s.id ? "do planeta" : null;
-          return (
-            <Pick
-              key={s.id}
-              selected={isSel}
-              className="swf-skill"
-              data-locked={isFree}
-              disabled={!isFree && !isSel && skillChoices.length >= skillCount}
-              aria-disabled={isFree || undefined}
-              onClick={() => toggle(s.id)}
-            >
-              <span className="swf-skill__name">
-                {s.name}
-                {origin && <small>{origin}{planetBonus ? " · +5" : ""}</small>}
-              </span>
-              <span className="swf-skill__attr">{s.attrs.map((a) => ATTR_ABBR[a]).join("/")}</span>
-            </Pick>
-          );
-        })}
-      </div>
+      {need === 0 ? (
+        <Block title="Sem escolhas extras"><p className="k-text">Com Inteligência 0 ou menos, a classe não dá perícias além das garantidas. Para ter mais, volte e ponha pontos em Inteligência.</p></Block>
+      ) : (
+        <Block title={`Escolha ${need} ${need === 1 ? "perícia" : "perícias"}`} aside={<Counter n={chosen.length} of={need} />}>
+          <div className="swf-chips">
+            {SKILLS.filter((s) => !locked.includes(s.id)).map((s) => {
+              const on = chosen.includes(s.id);
+              return (
+                <Chip key={s.id} on={on} disabled={full && !on} onClick={() => onChange({ skillChoices: on ? chosen.filter((x) => x !== s.id) : [...chosen, s.id] })}>
+                  {on && <Check aria-hidden />}{s.name}<span className="swf-chip__attr">{attrsText(s.id)}</span>
+                </Chip>
+              );
+            })}
+          </div>
+        </Block>
+      )}
     </div>
   );
 }

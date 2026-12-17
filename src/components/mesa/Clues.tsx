@@ -32,6 +32,7 @@ export function Clues({ api, who, titlePlaceholder, contentPlaceholder, sourcePl
   return (
     <div className="mesa-tool">
       <ToolHead
+        icon={<Search />}
         title="Pistas"
         lead={`Guarde o que ${who} podem descobrir. Revele uma pista no olho: ela passa a aparecer para os jogadores.`}
         actions={clues.length > 0 ? <Badge tone="good">{revealed} de {clues.length} reveladas</Badge> : undefined}

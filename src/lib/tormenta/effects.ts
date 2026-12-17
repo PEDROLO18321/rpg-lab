@@ -1,4 +1,4 @@
-// ─── TORMENTA 20 — Acúmulo de Efeitos (JdA) ──────────────────────────────────
+// ─── Acúmulo de Efeitos (JdA) ──────────────────────────────────
 // Funções puras, sem I/O. Duas regras do livro, ambas implementadas aqui:
 //
 // 1) Apêndice, pág. 394 ("Lista de Condições"): "condições com os mesmos

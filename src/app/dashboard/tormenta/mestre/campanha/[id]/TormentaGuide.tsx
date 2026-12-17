@@ -95,7 +95,7 @@ const SECTIONS: Section[] = [
     id: "condicoes",
     icon: "",
     title: "Condições",
-    note: "Lista de Condições (JdA, Apêndice, pág. 394-395).",
+    note: "Lista de condições das regras abertas.",
     custom: "condicoes",
     blocks: [],
   },
@@ -125,7 +125,7 @@ const SECTIONS: Section[] = [
           { term: "Iniciante", text: "Níveis 1 a 4 — heróis comuns, ameaças locais." },
           { term: "Veterano", text: "Níveis 5 a 10 — heróis experientes, ameaças regionais." },
           { term: "Campeão", text: "Níveis 11 a 16 — heróis lendários, ameaças que abalam reinos." },
-          { term: "Lenda", text: "Níveis 17 a 20 — heróis semidivinos, ameaças que decidem o destino de Arton." },
+          { term: "Lenda", text: "Níveis 17 a 20 — heróis semidivinos, ameaças que decidem o destino do mundo." },
         ],
       },
     ],
@@ -259,7 +259,7 @@ export function TormentaGuide() {
 
   return (
     <div className="mz-tool">
-      <ToolHead icon={<BookMarked />} title="Manual da Mesa" lead="Lembretes de Tormenta 20 (Jogo do Ano) para decidir rápido: acúmulo de efeitos, resistência, magia, perícias, combate e condições. Para o texto completo, consulte o livro." />
+      <ToolHead icon={<BookMarked />} title="Manual da Mesa" lead="Lembretes de Fantasia Épica para decidir rápido: acúmulo de efeitos, resistência, magia, perícias, combate e condições. Para o texto completo, consulte o livro." />
 
       <nav aria-label="Seções do guia" className="k-row">
         {SECTIONS.map((s) => <Chip key={s.id} on={open === s.id} onClick={() => goTo(s.id)}>{s.title}</Chip>)}

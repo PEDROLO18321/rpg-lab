@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { RACES, RACE_BY_ID, applyRaceAttrs, validateRaceChoices, getRaceTraits, raceSize, raceSpeed } from "@/lib/tormenta/races";
+import { RACES, RACE_BY_ID, applyRaceAttrs, validateRaceChoices, raceSpeed } from "@/lib/tormenta/races";
 import { ORIGINS, ORIGIN_BY_ID } from "@/lib/tormenta/origins";
 import { SKILL_BY_ID } from "@/lib/tormenta/data";
 import type { TormentaAttrs } from "@/lib/tormenta/data";
@@ -8,25 +8,21 @@ import type { TormentaAttrs } from "@/lib/tormenta/data";
 const ZERO: TormentaAttrs = { for: 0, des: 0, con: 0, int: 0, sab: 0, car: 0 };
 
 describe("Tormenta 20 JdA — contagem de raças", () => {
-  it("separa raças por fonte", () => {
-    const jda = RACES.filter((r) => r.source === "JdA");
-    const ameacas = RACES.filter((r) => r.source === "Ameaças");
-    // JdA traz 17 raças; o Golem do básico é substituído pelo do Ameaças.
-    expect(jda).toHaveLength(16);
-    expect(jda.filter((r) => r.rarity === "comum")).toHaveLength(8);
-    expect(jda.filter((r) => r.rarity === "rara")).toHaveLength(8);
-    expect(ameacas).toHaveLength(26);
-    expect(RACES).toHaveLength(42);
+  it("17 raças à escolha; as retiradas só abrem ficha antiga", () => {
+    expect(RACES).toHaveLength(17);
+    expect(RACES.filter((r) => r.rarity === "comum")).toHaveLength(8);
+    expect(RACES.some((r) => r.retired)).toBe(false);
+    const antigas = Object.values(RACE_BY_ID).filter((r) => r.retired);
+    expect(antigas).toHaveLength(25);
+    expect(antigas.every((r) => r.name && r.speed > 0)).toBe(true);
   });
 
-  it("ids únicos e dicionário consistente", () => {
+  it("ids únicos", () => {
     expect(new Set(RACES.map((r) => r.id)).size).toBe(RACES.length);
-    expect(Object.keys(RACE_BY_ID)).toHaveLength(RACES.length);
   });
 
   it("toda raça tem fonte, tamanho, deslocamento e habilidades", () => {
     for (const r of RACES) {
-      expect(["JdA", "Ameaças"]).toContain(r.source);
       expect(r.speed).toBeGreaterThan(0);
       expect(r.traits.length).toBeGreaterThan(0);
     }
@@ -42,42 +38,18 @@ describe("Tormenta 20 JdA — contagem de raças", () => {
   });
 });
 
-describe("Golem (Ameaças substitui o básico)", () => {
+describe("Golem", () => {
   const golem = RACE_BY_ID["golem"];
 
-  it("vem do Ameaças, marca a substituição e não tem origem", () => {
-    expect(golem.source).toBe("Ameaças");
-    expect(golem.replacesBasic).toBe(true);
+  it("For +2, Con +1, Car −1, anda 6m e não tem origem", () => {
+    expect(applyRaceAttrs(ZERO, golem)).toEqual({ for: 2, des: 0, con: 1, int: 0, sab: 0, car: -1 });
+    expect(raceSpeed(golem)).toBe(6);
     expect(golem.noOrigin).toBe(true);
-    expect(RACES.filter((r) => r.id === "golem")).toHaveLength(1);
   });
 
-  it("tem os 9 chassis e 4 fontes de energia", () => {
-    expect(golem.variants!.map((v) => v.id).sort()).toEqual(["barro", "bronze", "carne", "espelhos", "ferro", "gelo", "mashin", "pedra", "sucata"]);
-    const fonte = golem.traits.find((t) => t.name === "Fonte de Energia")!;
-    expect(fonte.options!.map((o) => o.name)).toEqual(["Alquímica", "Elemental", "Sagrada", "Vapor"]);
-  });
-
-  it("chassi de ferro reproduz o golem do básico: For +2, Con +1, Car −1", () => {
-    expect(applyRaceAttrs(ZERO, golem, { variantId: "ferro" })).toEqual({ for: 2, des: 0, con: 1, int: 0, sab: 0, car: -1 });
-    expect(raceSpeed(golem, { variantId: "ferro" })).toBe(6);
-  });
-
-  it("chassi de espelhos soma sobre a base (cumulativo)", () => {
-    expect(applyRaceAttrs(ZERO, golem, { variantId: "espelhos" })).toEqual({ for: 1, des: 0, con: -1, int: 0, sab: 1, car: 1 });
-  });
-
-  it("tamanho muda Destreza; Mashin é sempre Médio", () => {
-    expect(applyRaceAttrs(ZERO, golem, { variantId: "pedra", size: "Pequeno" }).des).toBe(1);
-    expect(applyRaceAttrs(ZERO, golem, { variantId: "pedra", size: "Grande" }).des).toBe(-1);
-    const mashin = applyRaceAttrs(ZERO, golem, { variantId: "mashin", size: "Pequeno", picks: ["int", "sab"] });
-    expect(mashin).toEqual({ for: 1, des: 0, con: 0, int: 1, sab: 1, car: -1 });
-    expect(raceSize(golem, { variantId: "mashin", size: "Pequeno" })).toBe("Médio");
-  });
-
-  it("exige escolher o chassi", () => {
-    expect(validateRaceChoices(golem, {})).not.toEqual([]);
-    expect(validateRaceChoices(golem, { variantId: "ferro" })).toEqual([]);
+  it("escolhe uma de quatro fontes de energia", () => {
+    const fonte = golem.traits.find((x) => x.name === "Fonte de Energia")!;
+    expect(fonte.options!.map((o) => o.name)).toEqual(["Água", "Ar", "Fogo", "Terra"]);
   });
 });
 
@@ -124,39 +96,10 @@ describe("applyRaceAttrs", () => {
     expect(applyRaceAttrs(ZERO, RACE_BY_ID["suraggel"], { variantId: "sulfure" })).toEqual({ for: 0, des: 2, con: 0, int: 1, sab: 0, car: 0 });
   });
 
-  it("Kallyanach: +2 em um OU +1 em dois", () => {
-    const k = RACE_BY_ID["kallyanach"];
-    expect(applyRaceAttrs(ZERO, k, { option: 0, picks: ["car", "con"] })).toEqual({ for: 0, des: 0, con: 0, int: 0, sab: 0, car: 2 });
-    expect(applyRaceAttrs(ZERO, k, { option: 1, picks: ["car", "con", "for"] })).toEqual({ for: 0, des: 0, con: 1, int: 0, sab: 0, car: 1 });
-  });
-
-  it("Moreau: herança fixa + dois à escolha; Nagah por sexo", () => {
-    expect(applyRaceAttrs(ZERO, RACE_BY_ID["moreau"], { variantId: "lobo", picks: ["des", "con"] })).toEqual({ for: 0, des: 1, con: 1, int: 0, sab: 0, car: 1 });
-    expect(applyRaceAttrs(ZERO, RACE_BY_ID["nagah"], { variantId: "femea" })).toEqual({ for: 0, des: 0, con: 0, int: 1, sab: 1, car: 1 });
-    expect(raceSize(RACE_BY_ID["moreau"], { variantId: "urso" })).toBe("Grande");
-  });
-
   it("Medusa e Sílfide (valores fixos do JdA)", () => {
     expect(applyRaceAttrs(ZERO, RACE_BY_ID["medusa"])).toEqual({ for: 0, des: 2, con: 0, int: 0, sab: 0, car: 1 });
     expect(applyRaceAttrs(ZERO, RACE_BY_ID["silfide"])).toEqual({ for: -2, des: 1, con: 0, int: 0, sab: 0, car: 2 });
     expect(RACE_BY_ID["silfide"].size).toBe("Minúsculo");
-  });
-});
-
-describe("variantes de raça do Ameaças", () => {
-  it("Trog Anão troca Reptiliano e reduz Destreza", () => {
-    const trog = RACE_BY_ID["trog"];
-    const nomes = getRaceTraits(trog, "trog-anao").map((t) => t.name);
-    expect(nomes).toContain("Quase Anão");
-    expect(nomes).not.toContain("Reptiliano");
-    expect(applyRaceAttrs(ZERO, trog, { variantId: "trog-anao" }).des).toBe(-1);
-    expect(validateRaceChoices(trog, {})).toEqual([]); // variante opcional
-  });
-
-  it("Osteon Soterrado troca Armadura Óssea e Memória Póstuma", () => {
-    const nomes = getRaceTraits(RACE_BY_ID["osteon"], "soterrado").map((t) => t.name);
-    expect(nomes).toEqual(expect.arrayContaining(["Abraço Gélido", "Esquife de Gelo", "Natureza Esquelética"]));
-    expect(nomes).not.toContain("Armadura Óssea");
   });
 });
 

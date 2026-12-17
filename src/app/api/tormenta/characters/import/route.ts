@@ -11,7 +11,7 @@ export async function POST(req: NextRequest) {
     const { userId, systemId, character: char, sheet: s } = await readImportRequest(req, {
       slug: "tormenta20",
       format: FORMAT,
-      label: "Tormenta 20",
+      label: "Fantasia Épica",
     });
 
     const character = await prisma.character.create({

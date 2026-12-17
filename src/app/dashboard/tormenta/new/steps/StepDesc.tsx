@@ -14,7 +14,7 @@ const FIELDS: { key: keyof DescData; label: string; placeholder: string }[] = [
   { key: "appearance", label: "Aparência", placeholder: "Cicatrizes, roupas, o que chama atenção à primeira vista." },
   { key: "personality", label: "Personalidade", placeholder: "Manias, medos, o que o faz rir ou perder a paciência." },
   { key: "history", label: "História", placeholder: "De onde veio e o que o empurrou para a estrada." },
-  { key: "objective", label: "Objetivo", placeholder: "O que ele quer alcançar em Arton." },
+  { key: "objective", label: "Objetivo", placeholder: "O que ele quer alcançar." },
 ];
 
 export function StepDesc({ desc, onChange }: Props) {

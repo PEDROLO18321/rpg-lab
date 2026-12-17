@@ -3,26 +3,6 @@
    fichas de rolagem, linhas de perícia com barra e o painel de orçamento. */
 
 /* ── Trilha de etapas ───────────────────────────────────────────────────── */
-.cf-trail { display: flex; gap: var(--sp-2); list-style: none; padding: 0; margin: 0; overflow-x: auto; scrollbar-width: none; }
-.cf-trail::-webkit-scrollbar { display: none; }
-.cf-trail li { flex: 1 1 0; min-width: 124px; }
-.cf-trail button {
-  width: 100%; min-height: 48px; display: flex; align-items: center; gap: var(--sp-3); padding: 0 var(--sp-3);
-  border-radius: var(--r-md); border: 1px solid var(--border); background: var(--glass); color: var(--text-muted);
-  font: inherit; font-size: var(--fs-13); font-weight: 700; text-align: left; cursor: pointer;
-  transition: border-color var(--dur-fast), background var(--dur-fast), color var(--dur-fast);
-}
-.cf-trail button:disabled { cursor: not-allowed; opacity: 0.5; }
-.cf-trail button:not(:disabled):hover { border-color: var(--border-accent); color: var(--text); }
-.cf-trail__n { width: 26px; height: 26px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; font-family: var(--font-title), sans-serif; font-size: 12px; background: rgba(255, 255, 255, 0.06); }
-.cf-trail__n svg { width: 14px; height: 14px; }
-.cf-trail [data-state="current"] { color: var(--text); border-color: var(--accent); background: var(--glass); }
-.cf-trail [data-state="current"] .cf-trail__n { color: var(--on-accent); background: var(--accent); }
-.cf-trail [data-state="done"] .cf-trail__n { color: var(--on-accent); background: var(--green); }
-
-.cf-stage { display: flex; flex-direction: column; gap: var(--sp-6); animation: k-rise 0.4s var(--ease-out) both; }
-.cf-dock-hint { font-size: var(--fs-13); color: var(--text-muted); flex: 1 1 200px; text-align: center; }
-.cf-dock-hint b { color: var(--text); }
 
 /* ── Fichas de rolagem das características ──────────────────────────────── */
 .cf-tiles { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 148px), 1fr)); }
@@ -37,8 +17,6 @@
 .cf-tile .k-iconbtn { position: absolute; top: 8px; right: 8px; }
 @keyframes cf-flicker { 50% { opacity: 0.55; } }
 
-.cf-sticky { position: sticky; top: 84px; }
-@media (max-width: 960px) { .cf-sticky { position: static; } }
 
 /* ── Ocupações ──────────────────────────────────────────────────────────── */
 .cf-occ { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
@@ -78,14 +56,6 @@
 .cf-weapon__meta { display: flex; justify-content: space-between; gap: var(--sp-2); font-size: var(--fs-12); color: var(--text-muted); }
 
 /* ── Revisão ────────────────────────────────────────────────────────────── */
-.cf-orbs { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 120px), 1fr)); }
-.cf-rows { list-style: none; padding: 0; margin: 0; }
-.cf-rows li { display: flex; justify-content: space-between; gap: var(--sp-3); padding: 6px 0; font-size: var(--fs-14); color: var(--text-muted); border-bottom: 1px solid var(--border); }
-.cf-rows li:last-child { border-bottom: 0; }
-.cf-rows b { color: var(--text); text-align: right; }
-.cf-pre { margin: 0; white-space: pre-wrap; font: inherit; font-size: var(--fs-14); line-height: var(--lh-body); color: var(--text-muted); }
-.cf-quote { margin: 0 0 var(--sp-3); }
-.cf-quote p { margin: 4px 0 0; font-size: var(--fs-14); line-height: var(--lh-body); color: var(--text-muted); white-space: pre-wrap; }
 
 .cf-choice { display: grid; gap: var(--sp-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
 .cf-choice .k-pick { padding: var(--sp-6); gap: var(--sp-3); min-height: 230px; }
@@ -97,4 +67,4 @@
 .cf-bg { display: grid; gap: var(--sp-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
 .cf-bg__wide { grid-column: 1 / -1; }
 
-@media (prefers-reduced-motion: reduce) { .cf-stage, .cf-tile__val[data-rolling] { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .cf-tile__val[data-rolling] { animation: none; } }

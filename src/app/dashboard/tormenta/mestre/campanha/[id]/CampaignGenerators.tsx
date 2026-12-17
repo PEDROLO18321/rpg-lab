@@ -9,12 +9,12 @@ import { ToolHead } from "../../mesa-ui";
 
 function rand<T>(arr: T[]): T { return arr[Math.floor(Math.random() * arr.length)]; }
 
-const TRAITS = ["desconfiado", "tagarela", "ganancioso", "covarde", "honrado", "arrogante", "supersticioso", "leal ao Reinado", "vingativo", "devoto de um deus de Arton"];
-const MOTIVES = ["proteger a família", "ouro e tibares", "vingança contra a Tormenta", "poder político no Reinado", "conhecimento arcano proibido", "fé devota a um dos Doze", "fama e glória", "sobreviver à Grande Guerra", "redenção", "amor perdido"];
-const TAVERNS = ["A Barrica de Doherimm", "O Javali de Tauran", "A Espada e o Cetro", "A Lua de Wynna", "O Porto de Kallis", "A Adaga Enferrujada", "O Grifo de Arsenal", "A Roda do Destino"];
-const HOOKS = ["Um nobre do Reinado contrata o grupo para recuperar uma relíquia roubada.", "Aldeões somem perto de uma fenda da Tormenta.", "Uma caravana de comércio foi atacada por goblins na estrada.", "Um culto a Nizarhut realiza rituais à meia-noite.", "Um mapa para um tesouro perdido de Valkaria aparece em circunstâncias suspeitas.", "Crianças têm o mesmo pesadelo profético sobre a Tormenta.", "Um morto-vivo é visto rondando um cemitério esquecido.", "Uma ponte essencial foi destruída — quem e por quê?"];
-const COMPLICATIONS = ["A guarda real chega de surpresa.", "Um aliado trai o grupo.", "Uma armadilha arcana é acionada.", "A Tormenta avança sobre a região.", "Um item essencial se quebra.", "Reforços goblins chegam.", "Um inocente fica no fogo cruzado.", "O chão começa a ceder."];
-const LOOT = ["Poção de cura (2d8+2 PV)", "10 T$ (tibares) em moedas", "Pergaminho de magia de 1º círculo", "Adaga +1", "Gema de Arton (50 T$)", "Chave enferrujada", "Mapa rasgado", "Anel sem encanto aparente", "Frasco de óleo", "Corda de seda (15 m)"];
+const TRAITS = ["desconfiado", "tagarela", "ganancioso", "covarde", "honrado", "arrogante", "supersticioso", "leal à coroa", "vingativo", "devoto fervoroso"];
+const MOTIVES = ["proteger a família", "juntar ouro", "vingar-se da Ruína", "subir na corte", "conhecimento arcano proibido", "cumprir um voto religioso", "fama e glória", "fugir de uma guerra", "redenção", "amor perdido"];
+const TAVERNS = ["A Barrica Furada", "O Javali Dançante", "A Espada e o Cetro", "A Lua Torta", "O Último Porto", "A Adaga Enferrujada", "O Grifo Sonolento", "A Roda do Destino"];
+const HOOKS = ["Um nobre contrata o grupo para recuperar uma relíquia roubada.", "Aldeões somem perto de uma fenda da Ruína.", "Uma caravana de comércio foi atacada por goblins na estrada.", "Um culto sem nome realiza rituais à meia-noite.", "O mapa de um tesouro perdido aparece em circunstâncias suspeitas.", "Crianças de uma vila têm todas o mesmo pesadelo.", "Um morto-vivo é visto rondando um cemitério esquecido.", "Uma ponte essencial foi destruída. Quem fez isso, e por quê?"];
+const COMPLICATIONS = ["A guarda chega de surpresa.", "Um aliado trai o grupo.", "Uma armadilha arcana é acionada.", "A Ruína avança sobre a região.", "Um item essencial se quebra.", "Reforços goblins chegam.", "Um inocente fica no fogo cruzado.", "O chão começa a ceder."];
+const LOOT = ["Poção de cura (2d8+2 PV)", "10 M$ em moedas", "Pergaminho de magia de 1º círculo", "Adaga +1", "Gema azulada (50 M$)", "Chave enferrujada", "Mapa rasgado", "Anel sem encanto aparente", "Frasco de óleo", "Corda de seda (15 m)"];
 
 interface Roll { label: string; value: string; }
 

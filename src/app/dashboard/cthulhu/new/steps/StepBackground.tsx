@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Badge, Field, Panel, Textarea } from "@/components/kit";
+import { Field, Textarea } from "@/components/kit";
+import { Block, Counter, StepIntro } from "@/components/creation/forge-ui";
 import type { WizardData, BackgroundData } from "../CthulhuWizard";
 import "../forja.css";
 
@@ -33,14 +34,9 @@ export function StepBackground({ data, onChange }: Props) {
   const filled = FIELDS.filter((f) => (bg[f.key] ?? "").trim()).length;
 
   return (
-    <Panel
-      eyebrow="Etapa 3"
-      title="O passado dele"
-      actions={<Badge tone={filled > 0 ? "accent" : "neutral"}>{filled}/{FIELDS.length} escritos</Badge>}
-    >
-      <p className="k-text" style={{ marginBottom: "var(--sp-5, 20px)" }}>
-        Nada aqui é obrigatório, mas é com esse material que o Guardião vai pressionar o investigador. Quanto mais específico, melhor.
-      </p>
+    <div className="dfg-step">
+    <StepIntro title="O passado dele" lead="Nada aqui é obrigatório, mas é com esse material que o Guardião vai pressionar o investigador. Quanto mais específico, melhor." />
+    <Block title="História" aside={<Counter n={filled} of={FIELDS.length} label="escritos" />}>
       <div className="cf-bg">
         {FIELDS.map(({ key, label, hint, rows, wide }) => (
           <Field key={key} label={label} htmlFor={`cf-bg-${key}`} hint={hint} className={wide ? "cf-bg__wide" : undefined}>
@@ -48,6 +44,7 @@ export function StepBackground({ data, onChange }: Props) {
           </Field>
         ))}
       </div>
-    </Panel>
+    </Block>
+    </div>
   );
 }

@@ -30,20 +30,24 @@ Arquivos derivados do SRD 5.1: `src/lib/dnd/races.ts`, `classes.ts`,
 Nada fora do SRD 5.1 é reproduzido — subclasses, magias e monstros que só
 existem nos livros fechados da 5ª edição não constam.
 
-## Tormenta 20 — Jambô Editora
+## Fantasia Épica — Open Game License v1.0a
 
-Fontes: *Tormenta20 — Livro Básico, edição Jogo do Ano* e o suplemento
-*Ameaças de Arton*. Arquivos: `src/lib/tormenta/` (raças, classes, origens,
-deuses, poderes, magias, condições, itens) e `officialBestiary.json`.
+A área de Fantasia Épica (`src/lib/tormenta/`; a pasta e os ids guardam o nome
+antigo por causa das fichas salvas) usa só regras declaradas **Conteúdo Open Game**
+no livro de origem, sob a Open Game License v1.0a.
 
-Só entra conteúdo mecânico: nomes, números, fórmulas, pré-requisitos e o efeito
-funcional. Descrições de magias, aprimoramentos, raças, classes e poderes são
-**paráfrases curtas com palavras próprias**. O bestiário guarda o **bloco de
-estatísticas** de cada criatura; o parágrafo descritivo de abertura de cada
-verbete não é distribuído. Uso acadêmico, sem fins lucrativos.
+- **Fora:** marca, deuses, lugares, personagens, fenômenos e ilustrações do cenário
+  original, que são Identidade do Produto; a classe Inventor; e tudo o que vinha do
+  suplemento *Ameaças de Arton*, cuja licença não foi conferida.
+- **No lugar:** divindades, povos, nomes e a ameaça central são criação do RPG Lab.
+- **Sem marca:** o app não usa o nome do jogo original nem diz ser compatível com ele
+  (seção 7). Ele só aparece na seção 15 da licença, onde é obrigatório.
+- **Licença completa**, com a seção 15 e a indicação do que é aberto: `/licencas/ogl`,
+  com link no rodapé de todas as páginas do sistema.
+- **Fechado por padrão** (`src/lib/access/features.ts`) até a página da licença da
+  edição Jogo do Ano ser conferida.
 
-Tormenta é marca registrada da Jambô Editora. Este trabalho não é afiliado nem
-endossado pela editora.
+O teste `tests/tormenta-sem-cenario.test.ts` impede a volta dos nomes do cenário.
 
 ## Ordem Paranormal
 
@@ -61,8 +65,10 @@ A área de Ordem Paranormal segue a [Licença da Comunidade de Ordem Paranormal]
   do "Relógio de Arnaldo" (o id `relogio-arnaldo` ficou por causa das fichas salvas).
 - **Aviso.** "Este é um conteúdo não oficial, publicado sob a Licença da
   Comunidade de Ordem Paranormal." no rodapé de toda página do sistema, em
-  /licencas, em /system/ordem, no Mapa e no Mestre IA (`FanNotices.tsx`).
-  Falta incluir o selo oficial da licença.
+  /licencas, em /system/ordem, no Mapa e no Mestre IA (`FanNotices.tsx`). O selo
+  oficial aparece na entrada do sistema e no guia.
+- **Imagens.** A licença não aceita imagem gerada por IA em produto pago. A arte do
+  sistema saiu; no lugar há uma imagem branca temporária.
 - **Marca e visual.** Sem a logo nem a identidade visual oficial, e sem sugerir
   parceria ou endosso.
 - **LGPD.** App com conta: não vender nem compartilhar dados pessoais.
@@ -75,6 +81,11 @@ A área de Call of Cthulhu segue a [Fan Material Policy da Chaosium](https://www
 qualquer plano pago e não pode ser vendida, posta atrás de assinatura nem
 distribuída em loja de aplicativos. Anúncio e doação (Ko-fi, Patreon) são
 permitidos pela política.
+
+**Sem Mapa 2D:** a política não cobre mesa virtual, então o servidor não lista, não
+abre e não grava cenas de Call of Cthulhu (`src/lib/map/rules.ts`). **Sem
+estatísticas de criaturas:** o acervo do Guardião traz ideias próprias, sem números.
+Não há aplicativo instalável.
 
 Traz só o necessário para a ficha e a mesa: atributos e derivados, perícias,
 níveis de sucesso, dados de bônus e penalidade, Sanidade, Sorte e fase de
@@ -122,17 +133,17 @@ CD PROJEKT S.A.
 
 ## Star Wars: Além da Fronteira — autoral
 
-Sistema de regras de autoria própria, criado para este trabalho; as regras
+Sistema de regras de autoria própria, criado para este projeto; as regras
 completas estão em `StarWars-Teste/`. Nenhuma regra de sistema comercial de
 Star Wars foi transcrita.
 
 Star Wars é marca registrada da Lucasfilm Ltd. O uso do cenário aqui é
-referencial e não comercial; o sistema de regras não é produto licenciado.
+referencial; o sistema de regras não é produto licenciado.
 
 ---
 
 ## Como relatar um problema de atribuição
 
 Se você é titular de direitos e identificou conteúdo que não deveria estar
-distribuído aqui, abra uma issue no repositório: o conteúdo é removido sem
-discussão.
+distribuído aqui, escreva para o contato publicado em `/licencas` ou abra uma issue
+no repositório. O conteúdo sai do ar enquanto o pedido é avaliado.

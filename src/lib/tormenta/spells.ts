@@ -1,6 +1,6 @@
-// ─── TORMENTA 20 (Jogo do Ano) — Magias (Capítulo 4) + Ameaças de Arton ─────
-// Fonte: listas arcana/divina (págs. 174–177) e descrições (págs. 178–213) do
-// Livro Básico JdA, mais as magias de "Novas Magias" do Ameaças de Arton (p. 404-405).
+// ─── Magias ───────────────────────────────────────────────────────────────────
+// Mecânica aberta sob a OGL 1.0a (texto em /licencas/ogl). Magias com nome de
+// personagem de cenário foram renomeadas; o `id` antigo continua o mesmo.
 // Só mecânica: círculo, escola, execução, alcance, alvo/área/efeito, duração,
 // resistência e aprimoramentos. `description` é um resumo curto do efeito.
 //
@@ -22,8 +22,6 @@ export interface SpellEnhancement {
   restriction?: string;
   /** Círculo mínimo para usar o aprimoramento. */
   requiresCircle?: number;
-  /** Só preenchido quando difere da fonte da magia (ex.: aprimoramento novo do Ameaças). */
-  source?: "JdA" | "Ameaças";
 }
 
 export interface Spell {
@@ -44,7 +42,7 @@ export interface Spell {
   /** Efeito de "Truque" (conjuração sem custo), quando o livro traz. */
   truque?: string;
   enhancements: SpellEnhancement[];
-  source: "JdA" | "Ameaças";
+  source: "JdA";
   page?: number;
 }
 
@@ -67,7 +65,7 @@ export const SPELLS: Spell[] = [
    },
    {
     "cost": 1,
-    "effect": "Duração permanente, alvo vira um frasco com água e exige pó de prata (T$ 5): produz água benta."
+    "effect": "Duração permanente, alvo vira um frasco com água e exige pó de prata (M$ 5): produz água benta."
    }
   ],
   "source": "JdA",
@@ -357,41 +355,6 @@ export const SPELLS: Spell[] = [
   "page": 182
  },
  {
-  "id": "acoite-flamejante",
-  "name": "Açoite Flamejante",
-  "tradition": "arcana",
-  "school": "Convocação",
-  "circle": 1,
-  "execution": "padrão",
-  "range": "pessoal",
-  "effect": "açoite de chamas criado em sua mão",
-  "duration": "sustentada",
-  "resistance": "Reflexos reduz parcial",
-  "description": "Um açoite de fogo na mão causa dano de fogo e deixa o alvo em chamas e enredado.",
-  "enhancements": [
-   {
-    "cost": 1,
-    "effect": "aumenta o número de alvos em +1 (limitado pelo círculo máximo que você lança)."
-   },
-   {
-    "cost": 2,
-    "effect": "muda a execução para movimento."
-   },
-   {
-    "cost": 2,
-    "effect": "muda o dano para 4d6.",
-    "requiresCircle": 2
-   },
-   {
-    "cost": 5,
-    "effect": "muda o dano para 6d6.",
-    "requiresCircle": 3
-   }
-  ],
-  "source": "Ameaças",
-  "page": 404
- },
- {
   "id": "bencao",
   "name": "Bênção",
   "tradition": "divina",
@@ -623,7 +586,7 @@ export const SPELLS: Spell[] = [
    },
    {
     "cost": 9,
-    "effect": "Execução 1 hora, permanente; exige incenso e óleos (T$ 1.000).",
+    "effect": "Execução 1 hora, permanente; exige incenso e óleos (M$ 1.000).",
     "requiresCircle": 4
    }
   ],
@@ -770,27 +733,6 @@ export const SPELLS: Spell[] = [
   ],
   "source": "JdA",
   "page": 189
- },
- {
-  "id": "dardo-gelido",
-  "name": "Dardo Gélido",
-  "tradition": "arcana",
-  "school": "Evocação",
-  "circle": 1,
-  "execution": "padrão",
-  "range": "curto",
-  "target": "1 criatura",
-  "duration": "instantânea",
-  "resistance": "Fortitude parcial",
-  "description": "Dardo de gelo causa 2d6 de dano de frio e deixa o alvo lento por 1 rodada; Fortitude reduz à metade e evita a condição.",
-  "enhancements": [
-   {
-    "cost": 1,
-    "effect": "aumenta o dano em +1d6."
-   }
-  ],
-  "source": "Ameaças",
-  "page": 404
  },
  {
   "id": "despedacar",
@@ -1125,31 +1067,6 @@ export const SPELLS: Spell[] = [
   "page": 195
  },
  {
-  "id": "jato-corrosivo",
-  "name": "Jato Corrosivo",
-  "tradition": "arcana",
-  "school": "Evocação",
-  "circle": 1,
-  "execution": "padrão",
-  "range": "pessoal",
-  "area": "linha de 9m",
-  "duration": "instantânea",
-  "resistance": "Reflexos reduz à metade",
-  "description": "Jato causa 2d6 de dano de ácido na linha (+1 por dado contra construtos e objetos soltos).",
-  "enhancements": [
-   {
-    "cost": 1,
-    "effect": "aumenta o dano em +1d6."
-   },
-   {
-    "cost": 1,
-    "effect": "muda a resistência para Reflexos parcial; se passar, reduz o dano à metade; se falhar, fica vulnerável."
-   }
-  ],
-  "source": "Ameaças",
-  "page": 404
- },
- {
   "id": "leque-cromatico",
   "name": "Leque Cromático",
   "tradition": "arcana",
@@ -1202,7 +1119,7 @@ export const SPELLS: Spell[] = [
    },
    {
     "cost": 2,
-    "effect": "Duração permanente, exige pó de rubi (T$ 50); não acumula com outros aprimoramentos.",
+    "effect": "Duração permanente, exige pó de rubi (M$ 50); não acumula com outros aprimoramentos.",
     "requiresCircle": 2
    },
    {
@@ -1379,7 +1296,7 @@ export const SPELLS: Spell[] = [
    },
    {
     "cost": 9,
-    "effect": "Execução 1 hora, permanente; exige incenso e óleos (T$ 1.000).",
+    "effect": "Execução 1 hora, permanente; exige incenso e óleos (M$ 1.000).",
     "requiresCircle": 4
    }
   ],
@@ -1537,7 +1454,7 @@ export const SPELLS: Spell[] = [
  },
  {
   "id": "seta-infalivel-de-talude",
-  "name": "Seta Infalível de Talude",
+  "name": "Seta Infalível",
   "tradition": "arcana",
   "school": "Evocação",
   "circle": 1,
@@ -1758,7 +1675,7 @@ export const SPELLS: Spell[] = [
    },
    {
     "cost": 3,
-    "effect": "Preço máximo do objeto x10 (+3 PM por T$ 250, +6 PM por T$ 2.500...)."
+    "effect": "Preço máximo do objeto x10 (+3 PM por M$ 250, +6 PM por M$ 2.500...)."
    },
    {
     "cost": 5,
@@ -2145,33 +2062,6 @@ export const SPELLS: Spell[] = [
     "cost": 7,
     "effect": "Conjura sombras em vez de esqueletos.",
     "requiresCircle": 4
-   },
-   {
-    "cost": 2,
-    "effect": "em vez de esqueletos, conjura soterrados (dano de frio e podem enredar).",
-    "restriction": "Apenas Arcanos",
-    "requiresCircle": 3,
-    "source": "Ameaças"
-   },
-   {
-    "cost": 3,
-    "effect": "em vez de esqueletos, conjura fúrias de Tauron (voadoras, incorpóreas; dano de trevas e fogo).",
-    "requiresCircle": 3,
-    "source": "Ameaças"
-   },
-   {
-    "cost": 3,
-    "effect": "em vez de esqueletos, conjura guerreiros perpétuos (incorpóreos, dano de impacto duplo).",
-    "restriction": "Apenas Devotos de Arsenal",
-    "requiresCircle": 3,
-    "source": "Ameaças"
-   },
-   {
-    "cost": 3,
-    "effect": "em vez de esqueletos, conjura zumbis peçonha (dano de trevas, veneno e atordoamento).",
-    "restriction": "Apenas Devotos de Sszzaas",
-    "requiresCircle": 3,
-    "source": "Ameaças"
    }
   ],
   "source": "JdA",
@@ -2241,7 +2131,7 @@ export const SPELLS: Spell[] = [
  },
  {
   "id": "cranio-voador-de-vladislav",
-  "name": "Crânio Voador de Vladislav",
+  "name": "Crânio Voador",
   "tradition": "arcana",
   "school": "Necromancia",
   "circle": 2,
@@ -2288,7 +2178,7 @@ export const SPELLS: Spell[] = [
    },
    {
     "cost": 7,
-    "effect": "Duração permanente; exige balança de prata (T$ 5.000)."
+    "effect": "Duração permanente; exige balança de prata (M$ 5.000)."
    }
   ],
   "source": "JdA",
@@ -2465,7 +2355,7 @@ export const SPELLS: Spell[] = [
  },
  {
   "id": "globo-da-verdade-de-gwen",
-  "name": "Globo da Verdade de Gwen",
+  "name": "Globo da Verdade",
   "tradition": "divina",
   "school": "Adivinhação",
   "circle": 2,
@@ -2529,30 +2419,6 @@ export const SPELLS: Spell[] = [
   ],
   "source": "JdA",
   "page": 195
- },
- {
-  "id": "invocar-fagulha-elemental",
-  "name": "Invocar Fagulha Elemental",
-  "tradition": "arcana",
-  "school": "Convocação",
-  "circle": 2,
-  "execution": "completa",
-  "range": "curto",
-  "effect": "familiar elemental",
-  "duration": "sustentada",
-  "description": "Cria um elemental Pequeno (ar, água, fogo ou terra) que age como familiar e não conta no limite de parceiros.",
-  "enhancements": [
-   {
-    "cost": 1,
-    "effect": "o elemental fornece redução 10 contra o dano do seu tipo."
-   },
-   {
-    "cost": 2,
-    "effect": "em vez do normal, o elemental recebe a habilidade de dois familiares, um comum e um elemental."
-   }
-  ],
-  "source": "Ameaças",
-  "page": 404
  },
  {
   "id": "ligacao-telepatica",
@@ -2754,36 +2620,6 @@ export const SPELLS: Spell[] = [
   ],
   "source": "JdA",
   "page": 199
- },
- {
-  "id": "momento-de-tormenta",
-  "name": "Momento de Tormenta",
-  "tradition": "universal",
-  "school": "Convocação",
-  "circle": 2,
-  "execution": "completa",
-  "range": "pessoal",
-  "area": "cubo de 30m",
-  "duration": "sustentada",
-  "resistance": "veja texto",
-  "description": "Nuvem rubra sobre a área; a cada turno você manifesta um de quatro fenômenos (chuva ácida, neblina venenosa, raios escarlates, pesadelos reais). Só quem já viu uma área de Tormenta pode aprender.",
-  "enhancements": [
-   {
-    "cost": 3,
-    "effect": "aumenta o dano em +1 dado do mesmo tipo."
-   },
-   {
-    "cost": 5,
-    "effect": "além do normal, criaturas na área ficam alquebradas enquanto permanecerem nela."
-   },
-   {
-    "cost": 5,
-    "effect": "muda a área para círculo de 1km de raio.",
-    "restriction": "Apenas Devotos de Aharadak"
-   }
-  ],
-  "source": "Ameaças",
-  "page": 404
  },
  {
   "id": "montaria-arcana",
@@ -3112,7 +2948,7 @@ export const SPELLS: Spell[] = [
  },
  {
   "id": "soco-de-arsenal",
-  "name": "Soco de Arsenal",
+  "name": "Punho da Guerra",
   "tradition": "divina",
   "school": "Convocação",
   "circle": 2,
@@ -3145,7 +2981,7 @@ export const SPELLS: Spell[] = [
  },
  {
   "id": "sopro-das-uivantes",
-  "name": "Sopro das Uivantes",
+  "name": "Sopro Glacial",
   "tradition": "arcana",
   "school": "Evocação",
   "circle": 2,
@@ -3648,7 +3484,7 @@ export const SPELLS: Spell[] = [
  },
  {
   "id": "enxame-rubro-de-ichabod",
-  "name": "Enxame Rubro de Ichabod",
+  "name": "Enxame Rubro",
   "tradition": "arcana",
   "school": "Convocação",
   "circle": 3,
@@ -3657,7 +3493,7 @@ export const SPELLS: Spell[] = [
   "effect": "1 enxame Grande (quadrado de 3m)",
   "duration": "sustentada",
   "resistance": "Reflexos reduz à metade",
-  "description": "Massa rastejante de demônios da Tormenta invade a área.",
+  "description": "Massa rastejante de criaturas da Ruína invade a área.",
   "enhancements": [
    {
     "cost": 1,
@@ -3844,7 +3680,7 @@ export const SPELLS: Spell[] = [
  },
  {
   "id": "lanca-ignea-de-aleph",
-  "name": "Lança Ígnea de Aleph",
+  "name": "Lança Ígnea",
   "tradition": "arcana",
   "school": "Evocação",
   "circle": 3,
@@ -3882,7 +3718,7 @@ export const SPELLS: Spell[] = [
   "enhancements": [
    {
     "cost": 4,
-    "effect": "Execução 1 dia, alcance ilimitado, exige cuba de ouro com água e ingredientes (T$ 1.000); precisa de alguma informação do alvo."
+    "effect": "Execução 1 dia, alcance ilimitado, exige cuba de ouro com água e ingredientes (M$ 1.000); precisa de alguma informação do alvo."
    }
   ],
   "source": "JdA",
@@ -3928,7 +3764,7 @@ export const SPELLS: Spell[] = [
    },
    {
     "cost": 9,
-    "effect": "Duração permanente, exige pó de diamante (T$ 1.000).",
+    "effect": "Duração permanente, exige pó de diamante (M$ 1.000).",
     "requiresCircle": 4
    }
   ],
@@ -4142,11 +3978,11 @@ export const SPELLS: Spell[] = [
   "enhancements": [
    {
     "cost": 4,
-    "effect": "Duração 1 dia ou até descarregar: tarefa de até um dia; pagamento sobe a T$ 500."
+    "effect": "Duração 1 dia ou até descarregar: tarefa de até um dia; pagamento sobe a M$ 500."
    },
    {
     "cost": 9,
-    "effect": "Duração 1 semana ou até descarregar: tarefa de até uma semana; pagamento sobe a T$ 1.000."
+    "effect": "Duração 1 semana ou até descarregar: tarefa de até uma semana; pagamento sobe a M$ 1.000."
    }
   ],
   "source": "JdA",
@@ -4166,15 +4002,15 @@ export const SPELLS: Spell[] = [
   "enhancements": [
    {
     "cost": 3,
-    "effect": "Exige pó de ônix negro (T$ 500); cria um carniçal, parceiro veterano (ajudante, atirador, combatente, fortão ou guardião)."
+    "effect": "Exige pó de ônix negro (M$ 500); cria um carniçal, parceiro veterano (ajudante, atirador, combatente, fortão ou guardião)."
    },
    {
     "cost": 3,
-    "effect": "Exige pó de ônix negro (T$ 500); cria uma sombra, parceira veterana (assassino, combatente ou perseguidor)."
+    "effect": "Exige pó de ônix negro (M$ 500); cria uma sombra, parceira veterana (assassino, combatente ou perseguidor)."
    },
    {
     "cost": 7,
-    "effect": "Exige ferramentas de embalsamar (T$ 1.000); cria uma múmia, parceira mestre (ajudante, destruidor, guardião ou médico).",
+    "effect": "Exige ferramentas de embalsamar (M$ 1.000); cria uma múmia, parceira mestre (ajudante, destruidor, guardião ou médico).",
     "requiresCircle": 4
    }
   ],
@@ -4300,7 +4136,7 @@ export const SPELLS: Spell[] = [
    },
    {
     "cost": 2,
-    "effect": "Exige barra de adamante (T$ 100): forma metálica com RD 10, imune a atordoamento, cansaço, encantamento, veneno e trevas; não respira."
+    "effect": "Exige barra de adamante (M$ 100): forma metálica com RD 10, imune a atordoamento, cansaço, encantamento, veneno e trevas; não respira."
    }
   ],
   "source": "JdA",
@@ -4398,7 +4234,7 @@ export const SPELLS: Spell[] = [
    },
    {
     "cost": 4,
-    "effect": "Área cubo de 9m, permanente, exige chave de esmeralda (T$ 2.000): bloqueia qualquer movimento planar de entrada e saída."
+    "effect": "Área cubo de 9m, permanente, exige chave de esmeralda (M$ 2.000): bloqueia qualquer movimento planar de entrada e saída."
    },
    {
     "cost": 9,
@@ -4447,7 +4283,7 @@ export const SPELLS: Spell[] = [
   "enhancements": [
    {
     "cost": 5,
-    "effect": "Duração permanente, exige prataria (T$ 1.000); até metade do seu nível em objetos animados."
+    "effect": "Duração permanente, exige prataria (M$ 1.000); até metade do seu nível em objetos animados."
    }
   ],
   "source": "JdA",
@@ -4587,7 +4423,7 @@ export const SPELLS: Spell[] = [
  },
  {
   "id": "colera-de-azgher",
-  "name": "Cólera de Azgher",
+  "name": "Cólera Solar",
   "tradition": "divina",
   "school": "Evocação",
   "circle": 4,
@@ -4846,7 +4682,7 @@ export const SPELLS: Spell[] = [
  },
  {
   "id": "mao-poderosa-de-talude",
-  "name": "Mão Poderosa de Talude",
+  "name": "Mão Poderosa",
   "tradition": "arcana",
   "school": "Convocação",
   "circle": 4,
@@ -4919,7 +4755,7 @@ export const SPELLS: Spell[] = [
  },
  {
   "id": "relampago-flamejante-de-reynard",
-  "name": "Relâmpago Flamejante de Reynard",
+  "name": "Relâmpago Flamejante",
   "tradition": "arcana",
   "school": "Evocação",
   "circle": 4,
@@ -4964,7 +4800,7 @@ export const SPELLS: Spell[] = [
  },
  {
   "id": "talho-invisivel-de-edauros",
-  "name": "Talho Invisível de Edauros",
+  "name": "Talho Invisível",
   "tradition": "arcana",
   "school": "Evocação",
   "circle": 4,
@@ -5002,42 +4838,6 @@ export const SPELLS: Spell[] = [
   "enhancements": [],
   "source": "JdA",
   "page": 209
- },
- {
-  "id": "transformacao-em-dragao",
-  "name": "Transformação em Dragão",
-  "tradition": "arcana",
-  "school": "Transmutação",
-  "circle": 4,
-  "execution": "completa",
-  "range": "pessoal",
-  "target": "você",
-  "duration": "sustentada",
-  "description": "Você ganha +2 em For, Con, Int e Car, +5 na Defesa, redução 30 contra o elemento escolhido e um sopro de 8d6+8 em cone de 9m (Reflexos reduz à metade). Exige componente material (T$ 1.000).",
-  "enhancements": [
-   {
-    "cost": 2,
-    "effect": "aumenta o dano do sopro em +1d6+1."
-   },
-   {
-    "cost": 2,
-    "effect": "aumenta o bônus na Defesa em +1."
-   },
-   {
-    "cost": 6,
-    "effect": "ganha asas e deslocamento de voo 18m."
-   },
-   {
-    "cost": 3,
-    "effect": "ganha mordida (1d6, x2, corte) e pode atacar extra com ela uma vez por rodada gastando 1 PM."
-   },
-   {
-    "cost": 3,
-    "effect": "o bônus em atributos se torna +4."
-   }
-  ],
-  "source": "Ameaças",
-  "page": 404
  },
  {
   "id": "viagem-planar",
@@ -5145,7 +4945,7 @@ export const SPELLS: Spell[] = [
  },
  {
   "id": "barragem-elemental-de-vectorius",
-  "name": "Barragem Elemental de Vectorius",
+  "name": "Barragem Elemental",
   "tradition": "arcana",
   "school": "Evocação",
   "circle": 5,
@@ -5343,31 +5143,6 @@ export const SPELLS: Spell[] = [
   "page": 195
  },
  {
-  "id": "katana-celestial",
-  "name": "Katana Celestial",
-  "tradition": "divina",
-  "school": "Evocação",
-  "circle": 5,
-  "execution": "padrão",
-  "range": "pessoal",
-  "area": "linha de 60m ou duas linhas de 30m",
-  "duration": "instantânea",
-  "resistance": "Reflexos parcial",
-  "description": "Golpe vindo dos céus causa 12d8 de dano de luz (12d12 em mortos-vivos) em linha(s) e deixa cego e surdo; Reflexos reduz à metade e evita as condições.",
-  "enhancements": [
-   {
-    "cost": 3,
-    "effect": "aumenta o dano em +2d8 (+2d12 contra mortos-vivos)."
-   },
-   {
-    "cost": 6,
-    "effect": "muda a área para uma linha de 120m ou quatro linhas de 30m em direções opostas."
-   }
-  ],
-  "source": "Ameaças",
-  "page": 404
- },
- {
   "id": "legiao",
   "name": "Legião",
   "tradition": "arcana",
@@ -5389,7 +5164,7 @@ export const SPELLS: Spell[] = [
  },
  {
   "id": "lagrimas-de-wynna",
-  "name": "Lágrimas de Wynna",
+  "name": "Lágrimas Arcanas",
   "tradition": "divina",
   "school": "Abjuração",
   "circle": 5,
@@ -5600,7 +5375,7 @@ export const SPELLS: Spell[] = [
    },
    {
     "cost": 5,
-    "effect": "Permanente, exige maquete de materiais preciosos (T$ 5.000); cada lançamento extra amplia o semiplano em 30m de lado."
+    "effect": "Permanente, exige maquete de materiais preciosos (M$ 5.000); cada lançamento extra amplia o semiplano em 30m de lado."
    }
   ],
   "source": "JdA",
@@ -5651,7 +5426,7 @@ export const SPELLS: Spell[] = [
   ],
   "source": "JdA",
   "page": 209
- }
+ },
 ] as Spell[];
 
 export const SPELL_BY_ID: Record<string, Spell> = Object.fromEntries(SPELLS.map((s) => [s.id, s]));

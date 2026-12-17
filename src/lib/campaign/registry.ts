@@ -71,7 +71,7 @@ export const CAMPAIGNS: Record<SystemKey, CampaignConfig> = {
 
   tormenta: {
     slug: "tormenta20",
-    label: "Tormenta 20",
+    label: "Fantasia Épica",
     storyRelation: "tormentaStory",
     storyFields: ["objective", "purpose", "generalHistory", "currentArc", "mainVillain"],
     counts: ["npcs", "combatants", "sessions"],

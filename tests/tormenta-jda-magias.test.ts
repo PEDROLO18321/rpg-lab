@@ -1,4 +1,4 @@
-// Magias e itens do Tormenta 20 — Jogo do Ano + Ameaças de Arton.
+// Magias e itens da Fantasia Épica.
 // Contagens conferidas contra as listas arcana/divina do livro (págs. 174–177):
 // uma magia "universal" aparece nas duas listas, então entra nas duas contagens.
 import { describe, it, expect } from "vitest";
@@ -38,9 +38,8 @@ describe("magias — integridade", () => {
     }
   });
 
-  it("total: 198 magias do JdA + 7 do Ameaças", () => {
-    expect(SPELLS.filter((s) => s.source === "JdA")).toHaveLength(198);
-    expect(SPELLS.filter((s) => s.source === "Ameaças")).toHaveLength(7);
+  it("total: 198 magias", () => {
+    expect(SPELLS).toHaveLength(198);
   });
 });
 
@@ -63,29 +62,6 @@ describe("magias — contagem por tradição e círculo (JdA)", () => {
     const div = circles.map((c) => spellsBy({ tradicao: "divina", circuloMax: 5, circulo: c }).filter((s) => s.source === "JdA").length);
     expect(arc).toEqual([32, 28, 24, 20, 20]);
     expect(div).toEqual([30, 24, 23, 14, 12]);
-  });
-});
-
-describe("magias — Ameaças de Arton", () => {
-  it("traz as sete magias novas", () => {
-    const am = SPELLS.filter((s) => s.source === "Ameaças").map((s) => s.name).sort();
-    expect(am).toEqual([
-      "Açoite Flamejante",
-      "Dardo Gélido",
-      "Invocar Fagulha Elemental",
-      "Jato Corrosivo",
-      "Katana Celestial",
-      "Momento de Tormenta",
-      "Transformação em Dragão",
-    ]);
-  });
-  it("Katana Celestial é divina; Momento de Tormenta é universal", () => {
-    expect(SPELLS.find((s) => s.id === "katana-celestial")?.tradition).toBe("divina");
-    expect(SPELLS.find((s) => s.id === "momento-de-tormenta")?.tradition).toBe("universal");
-  });
-  it("Conjurar Mortos-Vivos recebeu os aprimoramentos novos", () => {
-    const m = SPELLS.find((s) => s.id === "conjurar-mortos-vivos")!;
-    expect(m.enhancements.some((e) => e.source === "Ameaças")).toBe(true);
   });
 });
 
@@ -136,7 +112,7 @@ describe("regras de classe conjuradora", () => {
   });
 });
 
-describe("itens — JdA e Ameaças", () => {
+describe("itens", () => {
   it("ids únicos em armas, armaduras e equipamento", () => {
     for (const lista of [WEAPONS, ARMORS, GEAR]) {
       const ids = lista.map((i) => i.id);

@@ -1,5 +1,6 @@
 "use client";
 
+import { Sessions } from "@/components/mesa/Sessions";
 import { StoryForm, type StoryField } from "@/components/mesa/StoryForm";
 import type { CthulhuApi } from "@/lib/cthulhu/useCthulhuCampaign";
 import type { CthulhuStory } from "@/lib/cthulhu/cthulhuCampaignClient";
@@ -14,5 +15,9 @@ const FIELDS: StoryField<CthulhuStory>[] = [
 ];
 
 export function CthulhuScenario({ api }: { api: CthulhuApi }) {
-  return <StoryForm api={api} empty={EMPTY} fields={FIELDS} title="Cenário" lead="A base da sua história. Cada campo grava ao sair dele." />;
+  return (
+    <StoryForm api={api} empty={EMPTY} fields={FIELDS} title="Cenário" lead="A base da sua história. Cada campo grava ao sair dele.">
+      <Sessions api={api} who="os investigadores" />
+    </StoryForm>
+  );
 }

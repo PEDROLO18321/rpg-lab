@@ -7,7 +7,7 @@ import { ImportJsonForm } from "@/components/dashboard/ImportJsonForm";
 import { useDndEdition } from "@/lib/dnd/edition";
 import { CharacterWizard } from "./CharacterWizard";
 import { AutoGenerateForm } from "./AutoGenerateForm";
-import "./forge.css";
+import "@/components/creation/forge-ui.css";
 
 type Mode = "choice" | "manual" | "auto" | "import";
 

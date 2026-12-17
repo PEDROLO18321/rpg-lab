@@ -1,15 +1,16 @@
 # RPG Lab
 
-Laboratório digital de fichas de RPG de mesa — TCC que reúne, numa única plataforma, fichas de personagem interativas e áreas de mestre completas para múltiplos sistemas de RPG.
+Laboratório digital de fichas de RPG de mesa. Reúne, numa única plataforma, fichas de personagem interativas e áreas de mestre completas para múltiplos sistemas de RPG.
 
 Sistemas suportados atualmente:
 
 - **5ª Edição (SRD)** — compatível com a 5ª edição, com as regras do SRD 5.1
-- **Tormenta 20**
+- **Fantasia Épica** — regras abertas sob a Open Game License, com cenário próprio
+  (fechado por padrão até a conferência da licença)
 - **Ordem Paranormal**
 - **Call of Cthulhu** (7ª Edição)
 - **Cyberpunk RED** (livro básico e *Black Chrome*)
-- **Star Wars: Além da Fronteira** — sistema autoral, criado para este trabalho
+- **Star Wars: Além da Fronteira** — sistema autoral, criado para este projeto
   (18 classes, nível máximo 2000)
 
 Cada sistema tem duas áreas principais:
@@ -31,8 +32,7 @@ automática** (personagem completo e já progredido até o nível escolhido) e
 As regras implementadas foram transcritas como dados tipados em `src/lib/<sistema>/`.
 O que está versionado é **conteúdo mecânico** — valores, fórmulas, tabelas e a
 descrição funcional de um efeito. Prosa literária dos livros (texto ambiental,
-citações de personagem, narrativa de sabor) **não é distribuída**: os campos de
-sabor do bestiário de Tormenta 20 foram removidos justamente por isso.
+citações de personagem, narrativa de sabor) **não é distribuída**.
 
 - **5ª Edição (SRD 5.1)** — compatível com a 5ª edição. Conteúdo derivado do
   *System Reference Document 5.1*, sob licença
@@ -46,13 +46,15 @@ sabor do bestiário de Tormenta 20 foram removidos justamente por isso.
 
   O conteúdo de regras da 5ª Edição foi traduzido e adaptado do original em
   inglês pelo RPG Lab. A mesma atribuição aparece no app, em `/licencas`.
-- **Tormenta 20** — conteúdo aberto publicado pela Jambô Editora. O bestiário
-  (`src/lib/tormenta/officialBestiary.json`) traz o bloco de estatísticas das
-  criaturas — ND, atributos, CA, PV, ataques, habilidades especiais — sem o
-  texto descritivo que acompanha cada verbete no livro.
-- **Ordem Paranormal**, **Call of Cthulhu** e **Cyberpunk RED** — apenas os
-  elementos mecânicos necessários ao preenchimento da ficha, em contexto
-  acadêmico e sem fins lucrativos. As descrições são paráfrases curtas próprias.
+- **Fantasia Épica** (`src/lib/tormenta/`) — só as regras declaradas Conteúdo Open
+  Game, sob a Open Game License v1.0a. Marca, deuses, lugares e personagens do
+  cenário original são Identidade do Produto e não entram: os nossos são próprios.
+  O texto da licença e os avisos de copyright aparecem no app, em `/licencas/ogl`.
+- **Ordem Paranormal** — regras sob a Licença da Comunidade de Ordem Paranormal, com
+  textos próprios e sem cânone.
+- **Call of Cthulhu** e **Cyberpunk RED** — conteúdo de fã, gratuito e fora de
+  qualquer plano pago, dentro da política de cada editora. Só o necessário para
+  preencher a ficha, com textos próprios.
 - **Star Wars: Além da Fronteira** — sistema autoral; as regras completas estão em
   `StarWars-Teste/` e são de autoria própria.
 
@@ -61,7 +63,7 @@ versionados** (ver `.gitignore`).
 
 A atribuição completa, sistema por sistema, está em
 **[ATTRIBUTION.md](ATTRIBUTION.md)**. O código é licenciado sob MIT
-(**[LICENSE](LICENSE)**).
+(**[LICENSE](LICENSE)**), que não cobre regras, nomes, textos nem marcas de terceiros.
 
 ## Documentação
 
@@ -69,8 +71,7 @@ A atribuição completa, sistema por sistema, está em
   dados, fluxo de criação de ficha e a adaptação das regras de cada sistema
   (incluindo o que foi simplificado e por quê).
 - **[explicacao.md](explicacao.md)** — visão geral completa do projeto em
-  linguagem de estudo: o que faz, como foi feito, números, limitações e
-  perguntas prováveis da banca.
+  linguagem de estudo: o que faz, como foi feito, números e limitações.
 
 ## Em números
 
@@ -117,6 +118,7 @@ cp .env.example .env
 | `AUTH_TRUST_HOST` | `true` — necessário para rodar o build de produção fora da Vercel |
 | `EMAIL_USER` | Opcional. Gmail que envia o código de confirmação do cadastro |
 | `EMAIL_PASSWORD` | Opcional. [Senha de app](https://myaccount.google.com/apppasswords) desse Gmail. Sem as duas, o cadastro não pede confirmação |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | E-mail público para pedidos de privacidade e de remoção. Sem ele, o site aponta para as issues do GitHub |
 
 ### 4. Banco de dados
 
@@ -128,7 +130,7 @@ npm run seed              # cadastra os sistemas e a conta principal no banco
 O seed cria a conta principal **Publicus**, com a senha de `PUBLICUS_PASSWORD` no
 `.env`. Ela entra digitando `Publicus` no lugar do e-mail, tem acesso a tudo e é a
 única que abre **Permissões**, onde se liga ou desliga cada sistema e ferramenta por
-usuário. O padrão (tudo liberado, menos a opção D&D 5) está em
+usuário. O padrão (tudo liberado, menos D&D 5 e Fantasia Épica) está em
 `src/lib/access/features.ts`.
 
 ### 5. Rodar o servidor de desenvolvimento

@@ -42,7 +42,7 @@ export function NewCharacterEntry() {
   if (modo === "import") {
     return (
       <ImportJsonForm
-        systemLabel="Tormenta 20"
+        systemLabel="Fantasia Épica"
         expectedFormat="rpglab.tormenta.v1"
         importUrl="/api/tormenta/characters/import"
         redirectBase="/dashboard/tormenta"
@@ -55,9 +55,9 @@ export function NewCharacterEntry() {
   return (
     <Page>
       <PageHead
-        eyebrow="Forja · Tormenta 20"
+        eyebrow="Forja · Fantasia Épica"
         title={<>Como nasce o seu <span className="k-hl">herói</span>?</>}
-        lead="Escolha um caminho. Em qualquer um deles a ficha sai pelas regras do Jogo do Ano."
+        lead="Escolha um caminho. Em qualquer um deles a ficha sai pronta para jogar."
       />
       <div className="tf-modes k-stagger">
         {CAMINHOS.map((c, i) => (

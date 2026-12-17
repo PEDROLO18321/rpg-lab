@@ -6,7 +6,7 @@ import { Badge, Button, Chip, Empty, Field, Input, Panel, Stat } from "@/compone
 import type { CyberpunkApi } from "@/lib/cyberpunk/useCyberpunkCampaign";
 import { BESTIARY, THREAT_LABEL, bestiaryToNpcDraft, type ThreatTier } from "@/lib/cyberpunk/bestiary";
 import { STATS } from "@/lib/cyberpunk/data";
-import { skillLabel } from "../../../[id]/sheetModel";
+import { skillLabel } from "../../../_ficha/state";
 import { Fold, ToolHead } from "./mesa-parts";
 
 // Fora do componente: a aleatoriedade roda em handlers, não no render.

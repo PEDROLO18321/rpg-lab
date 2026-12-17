@@ -7,21 +7,14 @@ import {
   SKILL_MAX_AT_CREATION, getSkillDef, skillPointCost, type SkillCategory,
 } from "@/lib/cyberpunk/data";
 import { validateCompletePackage } from "@/lib/cyberpunk/creation";
-import { Badge, Button, Field, IconButton, Input, Meter, Note, Panel, Select } from "@/components/kit";
-import { StepHead } from "../ForgeFrame";
+import { Button, Field, IconButton, Input, Meter, Note, Panel, Select } from "@/components/kit";
+import { Block, Counter, StepIntro } from "@/components/creation/forge-ui";
+import { skillLabel } from "../../_ficha/state";
 import { defaultCompleteSkills, type WizardData } from "../wizardModel";
 
 interface Props {
   data: WizardData;
   onChange: (p: Partial<WizardData>) => void;
-}
-
-/** Rótulo legível de uma chave com especialidade: "language:streetslang" → "Idioma: streetslang". */
-function skillLabel(key: string): string {
-  const def = getSkillDef(key);
-  const base = def ? def.name.replace(/ \(especificar\)/, "") : key;
-  const i = key.indexOf(":");
-  return i < 0 ? base : `${base}: ${key.slice(i + 1)}`;
 }
 
 export function skillsStepValid(data: WizardData): boolean {
@@ -46,18 +39,14 @@ function PackageView({ data, onChange }: Props) {
   const filled = choices.filter((c) => !!data.choices[c.skill]?.trim()).length;
 
   return (
-    <>
-      <StepHead
-        n={3} title="Perícias do papel"
-        lead="Nos métodos Streetrat e Edgerunner o papel traz um pacote fixo de 20 perícias (86 pontos). O idioma da origem cultural, que você escolhe no passado, entra de graça no nível 4."
+    <div className="dfg-step">
+      <StepIntro
+        title="O que o papel ensinou"
+        lead="Nos métodos Streetrat e Edgerunner o papel traz um pacote fixo de 20 perícias (86 pontos), que já está na ficha. O idioma da origem cultural, que você escolhe no passado, entra de graça no nível 4."
       />
 
       {choices.length > 0 && (
-        <Panel
-          title="Especialidades" eyebrow="Escolha sua"
-          actions={<Badge tone={filled === choices.length ? "good" : "gold"}>{filled}/{choices.length} preenchidas</Badge>}
-        >
-          <p className="k-text" style={{ marginBottom: "var(--sp-4)" }}>Estas perícias pedem um nome seu antes de entrarem no pacote.</p>
+        <Block title="Especialidades" aside={<Counter n={filled} of={choices.length} />} note="Estas perícias pedem um nome seu antes de entrarem no pacote.">
           <div className="k-grid" style={{ "--k-min": "260px" } as React.CSSProperties}>
             {choices.map((c) => {
               const id = `cp-choice-${c.skill}`;
@@ -71,10 +60,10 @@ function PackageView({ data, onChange }: Props) {
               );
             })}
           </div>
-        </Panel>
+        </Block>
       )}
 
-      <Panel title="Pacote do papel" eyebrow={`${entries.length} perícias`}>
+      <Block title="Pacote do papel" aside={<span className="k-small">{entries.length} perícias</span>}>
         <div className="k-grid" style={{ "--k-min": "230px", "--k-gap": "var(--sp-2)" } as React.CSSProperties}>
           {entries.map(([key, lvl]) => {
             const def = getSkillDef(key)!;
@@ -88,8 +77,8 @@ function PackageView({ data, onChange }: Props) {
             );
           })}
         </div>
-      </Panel>
-    </>
+      </Block>
+    </div>
   );
 }
 
@@ -127,11 +116,10 @@ function CustomView({ data, onChange }: Props) {
   })).filter((g) => g.keys.length > 0);
 
   return (
-    <>
-      <StepHead
-        n={3} title="Perícias à mão"
+    <div className="dfg-step">
+      <StepIntro
+        title="O que ele aprendeu"
         lead={`Pacote Completo: gaste ${COMPLETE_SKILL_POINTS} pontos. O nível máximo na criação é ${SKILL_MAX_AT_CREATION}, e perícias ×2 custam o dobro por nível. As 13 básicas já começam em 2.`}
-        aside={<Button variant="ghost" size="sm" icon={<RotateCcw />} onClick={() => onChange({ skills: defaultCompleteSkills() })}>Voltar ao básico</Button>}
       />
 
       {check && (
@@ -142,6 +130,7 @@ function CustomView({ data, onChange }: Props) {
               tone={check.skillPointsLeft === 0 && check.valid ? "good" : "accent"}
               display={`${check.skillPointsUsed} / ${COMPLETE_SKILL_POINTS} · restam ${check.skillPointsLeft}`}
             />
+            <div><Button variant="ghost" size="sm" icon={<RotateCcw />} onClick={() => onChange({ skills: defaultCompleteSkills() })}>Voltar ao básico</Button></div>
             {check.errors.length > 0 && (
               <Note tone="bad">
                 <ul style={{ margin: 0, paddingLeft: 16 }}>{check.errors.slice(0, 3).map((e) => <li key={e}>{e}</li>)}</ul>
@@ -152,7 +141,7 @@ function CustomView({ data, onChange }: Props) {
       )}
 
       {groups.map((g) => (
-        <Panel key={g.cat} title={SKILL_CATEGORIES[g.cat]}>
+        <Block key={g.cat} title={SKILL_CATEGORIES[g.cat]}>
           <div className="k-grid" style={{ "--k-min": "250px", "--k-gap": "var(--sp-2)" } as React.CSSProperties}>
             {g.keys.map((key) => {
               const def = getSkillDef(key)!;
@@ -174,10 +163,10 @@ function CustomView({ data, onChange }: Props) {
               );
             })}
           </div>
-        </Panel>
+        </Block>
       ))}
 
-      <Panel title="Perícia com especialidade" eyebrow="Idiomas, instrumentos, ciências">
+      <Block title="Perícia com especialidade" note="Idiomas, instrumentos, ciências, artes marciais.">
         <div className="cpf-inline">
           <Field label="Perícia" htmlFor="cp-sp-base">
             <Select id="cp-sp-base" value={spBase} onChange={(e) => setSpBase(e.target.value)}>
@@ -189,7 +178,7 @@ function CustomView({ data, onChange }: Props) {
           </Field>
           <Button variant="primary" icon={<Plus />} onClick={addSpecialised} disabled={!spName.trim()}>Incluir no nível 2</Button>
         </div>
-      </Panel>
-    </>
+      </Block>
+    </div>
   );
 }

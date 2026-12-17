@@ -29,3 +29,4 @@
 }
 .au-code input:focus ~ span[data-next] { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); transform: translateY(-3px); }
 @media (max-width: 400px) { .au-code span { height: 52px; } .au__body { padding: var(--sp-4); } }
+.au__form .k-small a { color: var(--accent-light); text-decoration: underline; text-underline-offset: 2px; }

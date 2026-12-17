@@ -22,6 +22,13 @@ SOFTWARE.
 
 ---
 
-Esta licença cobre o CÓDIGO deste repositório. O conteúdo de regras de RPG
-transcrito em `src/lib/<sistema>/` tem origem e licença próprias — ver
-ATTRIBUTION.md.
+Esta licença cobre SOMENTE o código-fonte deste repositório.
+
+Ela não cobre, e não concede nenhum direito sobre:
+- regras, tabelas, nomes e textos de jogos de RPG em `src/lib/<sistema>/`;
+- marcas, logotipos e selos de terceiros;
+- imagens em `src/assets/` e `public/`;
+- o nome e a marca RPG Lab.
+
+O conteúdo de cada sistema segue a licença ou a política da sua editora, descrita
+em ATTRIBUTION.md. Parte dele proíbe uso comercial.

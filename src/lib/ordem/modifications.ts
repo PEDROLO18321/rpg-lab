@@ -56,7 +56,7 @@ export const WEAPON_MODS: WeaponMod[] = [
   { id: "ferrolho-automatico", name: "Ferrolho Automático", scope: "fogo", effect: "A arma se torna automática." },
   { id: "mira-laser",     name: "Mira Laser",        scope: "fogo", effect: "+2 na margem de ameaça." },
   { id: "mira-telescopica", name: "Mira Telescópica", scope: "fogo", effect: "Aumenta o alcance em uma categoria e permite Ataque Furtivo em qualquer alcance." },
-  { id: "silenciador",    name: "Silenciador",       scope: "fogo", effect: "Reduz em −OO a penalidade em Furtividade para se esconder após atacar." },
+  { id: "silenciador",    name: "Silenciador",       scope: "fogo", effect: "Esconder-se depois de atirar custa 2 dados a menos em Furtividade." },
   { id: "visao-calor",    name: "Visão de Calor",    scope: "fogo", effect: "Ao disparar, ignora qualquer camuflagem do alvo." },
   // Apenas munição
   { id: "dum-dum",   name: "Dum Dum",   scope: "municao", effect: "Só em balas curtas/longas. +1 no multiplicador de crítico." },
@@ -67,18 +67,18 @@ export const WEAPON_MOD_BY_ID: Record<string, WeaponMod> = Object.fromEntries(WE
 // ─── Modificações de Proteções (Tabela 3.7) ──────────────────────────────────
 export const PROTECTION_MODS: ProtectionMod[] = [
   { id: "antibombas", name: "Antibombas", only: "pesada", effect: "+5 em resistência contra efeitos de área." },
-  { id: "blindada",   name: "Blindada",   only: "pesada", effect: "Aumenta a RD para 5 e o espaço em +1." },
+  { id: "blindada",   name: "Blindada",   only: "pesada", effect: "RD 5 e +1 de espaço." },
   { id: "discreta",   name: "Discreta",   only: "leve",   effect: "+5 em testes para ser ocultada (mesmo destreinado) e −1 espaço." },
-  { id: "reforcada",  name: "Reforçada",  effect: "Aumenta a Defesa em +2 e o espaço em +1. Não acumula com Discreta." },
+  { id: "reforcada",  name: "Reforçada",  effect: "+2 de Defesa e +1 de espaço. Incompatível com Discreta." },
 ];
 export const PROTECTION_MOD_BY_ID: Record<string, ProtectionMod> = Object.fromEntries(PROTECTION_MODS.map((m) => [m.id, m]));
 
 // ─── Modificações de Acessórios (Tabela 3.9) ─────────────────────────────────
 export const ACCESSORY_MODS: AccessoryMod[] = [
-  { id: "aprimorado",        name: "Aprimorado",        effect: "Aumenta um dos bônus em perícia para +5." },
+  { id: "aprimorado",        name: "Aprimorado",        effect: "Um dos bônus de perícia passa a +5." },
   { id: "discreto",          name: "Discreto",          effect: "+5 em testes para ser ocultado (mesmo destreinado) e −1 espaço." },
   { id: "funcao-adicional",  name: "Função Adicional",  effect: "Concede +2 a uma perícia adicional à escolha." },
-  { id: "instrumental",      name: "Instrumental",      effect: "O acessório funciona como um kit de perícia específico." },
+  { id: "instrumental",      name: "Instrumental",      effect: "Vale também como um kit de perícia à escolha." },
 ];
 export const ACCESSORY_MOD_BY_ID: Record<string, AccessoryMod> = Object.fromEntries(ACCESSORY_MODS.map((m) => [m.id, m]));
 

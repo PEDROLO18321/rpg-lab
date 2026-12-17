@@ -43,6 +43,9 @@ export default async function MapasPage() {
           </span>
         </PanelLink>
       </div>
+      <div style={{ marginTop: "var(--sp-6)" }}>
+        <Note>O Mapa não está disponível para Call of Cthulhu: a política de conteúdo de fã da Chaosium não permite mesa virtual. As cenas que você já tinha continuam guardadas.</Note>
+      </div>
       {campaigns.length === 0 && (
         <div style={{ marginTop: "var(--sp-6)" }}>
           <Note>Você ainda não tem campanhas. Crie uma na área de Mesas de qualquer sistema e ela aparece aqui.</Note>

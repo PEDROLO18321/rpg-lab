@@ -1,13 +1,14 @@
 "use client";
 
-import { ForjaFrame, type ResumoLinha } from "./ForjaFrame";
-import { useState, useMemo, useEffect } from "react";
+import { ForgeFrame } from "@/components/creation/forge-ui";
+import { useSteps } from "@/components/creation/useSteps";
+import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { BattleBalloon } from "@/components/backdrop/BattleBalloon";
 import { RACE_BY_ID } from "@/lib/tormenta/races";
 import { CLASS_BY_ID } from "@/lib/tormenta/classes";
 import { ORIGIN_BY_ID } from "@/lib/tormenta/origins";
-import { GOD_BY_ID, podeSerDevoto } from "@/lib/tormenta/gods";
+import { podeSerDevoto } from "@/lib/tormenta/gods";
 import { type AttrKey, type TormentaAttrs } from "@/lib/tormenta/data";
 import {
   ZERO_ATTRS, attrsValid, rolledAttrsValid, finalAttrsFor, grantedPowerCount, resolveClassFixedSkills,
@@ -22,9 +23,12 @@ import { StepSpells } from "./steps/StepSpells";
 import { StepEquipment } from "./steps/StepEquipment";
 import { StepDesc } from "./steps/StepDesc";
 import { StepReview } from "./steps/StepReview";
+import type { Live } from "@/components/ficha/paper";
+import { TormentaSheet, type SheetPart } from "../_ficha/TormentaSheet";
+import { draftSheet } from "../_ficha/draft";
 
-const STEPS = [
-  { id: "race",      label: "Raça e nome"},
+const STEPS: { id: SheetPart | "review"; label: string }[] = [
+  { id: "race",      label: "Raça" },
   { id: "class",     label: "Classe"     },
   { id: "god",       label: "Divindade"  },
   { id: "origin",    label: "Origem"     },
@@ -131,7 +135,6 @@ function missing(stepId: string, data: Partial<WizardData>): string | null {
 
 export function CharacterWizard() {
   const router = useRouter();
-  const [step, setStep] = useState(0);
   const [data, setData] = useState<Partial<WizardData>>({ attrBases: DEFAULT_ATTRS, attrMethod: "pontos" });
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -145,19 +148,17 @@ export function CharacterWizard() {
     }));
   }
 
-  useEffect(() => { window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior }); }, [step]);
-
-  function next() { setStep((s) => Math.min(s + 1, STEPS.length - 1)); }
-  function back() { setStep((s) => Math.max(s - 1, 0)); }
-
   const race = data.raceId ? RACE_BY_ID[data.raceId] : undefined;
   const cls  = data.classId ? CLASS_BY_ID[data.classId] : undefined;
 
   const finalAttrs = finalAttrsFor(data.attrBases ?? DEFAULT_ATTRS, data.raceId, data);
   const resolvedClassFixed = cls ? resolveClassFixedSkills(cls.id, data.classFixedChoice ?? {}) : [];
 
-  const pending = useMemo(() => missing(STEPS[step].id, data), [step, data]);
-  const canAdvance = pending === null;
+  const gaps = useMemo(() => STEPS.map((x) => missing(x.id, data)), [data]);
+  // Raça, classe, divindade e origem ficam no cabeçalho da ficha.
+  const { id: stepId, go, visited, indexOf, frame, live } = useSteps(STEPS, gaps, 4);
+  const attrsSeen = visited >= indexOf("attrs");
+  const sheet = useMemo(() => draftSheet(data, attrsSeen), [data, attrsSeen]);
 
   async function finish() {
     setSaving(true);
@@ -177,33 +178,14 @@ export function CharacterWizard() {
     }
   }
 
-  const stepId = STEPS[step].id;
-
-  const god = data.godId ? GOD_BY_ID[data.godId] : undefined;
-  const origin = data.originId ? ORIGIN_BY_ID[data.originId] : undefined;
-  const resumo: ResumoLinha[] = [
-    { k: "Nome", v: data.charName?.trim() || null },
-    { k: "Raça", v: race?.name ?? null },
-    { k: "Classe", v: cls?.name ?? null },
-    { k: "Divindade", v: god?.name ?? (step > 2 ? "Nenhuma" : null) },
-    { k: "Origem", v: race?.noOrigin ? "Dispensada" : origin?.name ?? null },
-    { k: "Magias", v: data.selectedSpells?.length ? String(data.selectedSpells.length) : null },
-  ];
-
   return (
-    <ForjaFrame
-      steps={STEPS}
-      step={step}
-      onStep={setStep}
-      canAdvance={canAdvance}
-      pending={pending}
-      onBack={back}
-      onNext={next}
-      finishLabel="Forjar herói"
+    <ForgeFrame
+      {...frame}
+      finishLabel="Criar personagem"
       saving={saving}
       saveError={saveError}
       onFinish={finish}
-      resumo={resumo}
+      sheet={<TormentaSheet model={sheet} live={live as Live<SheetPart>} />}
     >
       {stepId === "race" && (
         <StepRace
@@ -282,9 +264,9 @@ export function CharacterWizard() {
         <StepDesc desc={data.desc ?? {}} onChange={patch} />
       )}
       {stepId === "review" && (
-        <StepReview data={data} onEdit={setStep} />
+        <StepReview data={data} sheet={sheet} onEdit={go} />
       )}
       {saving && <BattleBalloon system="tormenta" float />}
-    </ForjaFrame>
+    </ForgeFrame>
   );
 }

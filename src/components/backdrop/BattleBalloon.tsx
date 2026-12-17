@@ -20,7 +20,7 @@ const FANTASY = [
 const LINES: Record<PlaySystem, string[]> = {
   dnd: FANTASY,
   dnd5: FANTASY,
-  tormenta: ["Segura esse dragão, o herói está chegando!", "Arton não espera. Só mais um instante.", "Polindo a armadura para a batalha.", "Os deuses estão lendo a sua ficha.", "Contando os tibares da bolsa."],
+  tormenta: ["Segura esse dragão, o herói está chegando!", "O mundo não espera. Só mais um instante.", "Polindo a armadura para a batalha.", "Os deuses estão lendo a sua ficha.", "Contando as moedas da bolsa."],
   cthulhu: ["Não olhe para trás. A ficha já vem.", "Acendendo o lampião…", "Conferindo o que sobrou da sanidade.", "Há algo escrito na margem do dossiê.", "Que barulho foi esse no porão?"],
   ordem: ["Segura a criatura, o dossiê está chegando!", "Riscando o símbolo no chão.", "A Ordem está conferindo a sua credencial.", "O Outro Lado está ouvindo. Fale baixo.", "Acendendo as velas, uma por uma."],
   starwars: ["Segura o bicho, estamos saltando!", "Calculando a rota pelas estrelas.", "O droide jura que falta só um minuto.", "Aquecendo os motores.", "Sinto uma ficha se aproximando."],
@@ -36,7 +36,7 @@ const TABLE_FANTASY = [
 const TABLE_LINES: Record<PlaySystem, string[]> = {
   dnd: TABLE_FANTASY,
   dnd5: TABLE_FANTASY,
-  tormenta: ["Segura esse dragão, a mesa está quase pronta!", "Abrindo o mapa de Arton…", "O mestre está consultando os deuses.", "Os heróis estão chegando à taverna."],
+  tormenta: ["Segura esse dragão, a mesa está quase pronta!", "Abrindo o mapa do reino…", "O mestre está consultando os deuses.", "Os heróis estão chegando à taverna."],
   cthulhu: ["Espalhando as pistas sobre a mesa…", "O Guardião está apagando as luzes.", "Alguém trancou a porta por fora.", "Conferindo os recortes de jornal."],
   ordem: ["Reunindo a equipe na sala de operações…", "Pendurando as fotos no quadro.", "Conferindo quem voltou da última missão.", "Acendendo as velas, uma por uma."],
   starwars: ["Segura o bicho, a nave está pousando!", "Abrindo o mapa da galáxia…", "Reunindo a tripulação na ponte.", "O droide está conferindo a lista de presença."],

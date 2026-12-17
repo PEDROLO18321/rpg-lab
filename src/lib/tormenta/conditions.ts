@@ -1,4 +1,4 @@
-// ─── TORMENTA 20 — Condições (JdA, Apêndice "Lista de Condições", pág. 394-395) ─
+// ─── Condições (Apêndice "Lista de Condições", pág. 394-395) ─
 // Cada condição tem descrição parafraseada (para leitura) e `effects`
 // estruturados (para a máquina). A resolução de acúmulo fica em effects.ts.
 // "A menos que especificado o contrário, condições terminam no fim da cena."

@@ -18,6 +18,7 @@ import { SpellbookPanel } from "@/components/dashboard/SpellbookPanel";
 import { RollToast } from "@/components/three/DiceRollFx";
 import { VitalBar } from "@/components/play/VitalBar";
 import { RollHistory } from "@/components/play/RollHistory";
+import { Line, RollRow, Rows } from "@/components/play/rows";
 import { DicePanel, type DiceResult } from "@/components/play/DicePanel";
 import { PLAY_THEME, hpColor } from "@/components/play/theme";
 import type { PlayRollEntry } from "@/components/play/types";
@@ -626,46 +627,6 @@ export function PlayMode({
         <p className="k-text">PV, dados de vida, espaços de magia e testes contra a morte voltam ao máximo.</p>
       </Dialog>
     </div>
-  );
-}
-
-// ── Linhas ──────────────────────────────────────────────────────────────────
-
-/** Uma faixa da mesa: o nome à esquerda e o conteúdo correndo para a direita. */
-function Line({ label, hint, tone, children }: { label: string; hint?: string; tone?: "bad"; children: React.ReactNode }) {
-  return (
-    <section className="dl-line" data-tone={tone}>
-      <div className="dl-line__label"><h3>{label}</h3>{hint && <small>{hint}</small>}</div>
-      <div className="dl-line__body">{children}</div>
-    </section>
-  );
-}
-
-/** Lista com uma rolagem por linha. */
-function Rows({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="dl">
-      <div className="dl-head"><h3>{title}</h3><small>Toque na linha para rolar</small></div>
-      <ul className="dl-rows">{children}</ul>
-    </section>
-  );
-}
-
-function RollRow({ bonus, name, meta, on, onRoll, damage, onDamage }: {
-  bonus: number; name: React.ReactNode; meta: string; on?: boolean; onRoll: () => void;
-  /** Dano já com o modificador; ganha um botão próprio no fim da linha. */
-  damage?: string; onDamage?: () => void;
-}) {
-  return (
-    <li className="dl-roll" data-on={on || undefined}>
-      <button type="button" className="dl-roll__main" onClick={onRoll}>
-        <b className="dl-roll__bonus">{signed(bonus)}</b>
-        <span className="dl-roll__name">{name}</span>
-        <span className="dl-roll__meta">{meta}</span>
-        <Dices className="dl-roll__die" aria-hidden />
-      </button>
-      {damage && <Button size="sm" variant="secondary" icon={<Swords />} title="Rolar dano" onClick={onDamage}>Dano {damage}</Button>}
-    </li>
   );
 }
 

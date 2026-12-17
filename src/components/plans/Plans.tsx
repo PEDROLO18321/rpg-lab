@@ -1,11 +1,11 @@
-import { Check, Infinity as InfinityIcon } from "lucide-react";
+import { Check } from "lucide-react";
 import { ButtonLink, Button, Note, Panel } from "@/components/kit";
 import "./plans.css";
 
 // Só vitrine: nenhum limite é aplicado e nada é cobrado ainda.
-// Ao aplicar limites, NÃO contar fichas/campanhas de Call of Cthulhu nem de
-// Cyberpunk RED: são conteúdo de fã (Fan Material Policy da Chaosium, Homebrew
-// Content Policy da R. Talsorian) e não podem ser cobradas.
+// O que se vende é espaço para personagem, nunca conteúdo de jogo. Ao aplicar
+// limites, NÃO contar nem bloquear nada (fichas, mesas, Oráculo) de Call of
+// Cthulhu e de Cyberpunk RED: são conteúdo de fã e não podem ser cobrados.
 
 type Face = [points: string, opacity: number];
 
@@ -24,26 +24,15 @@ const D20: Face[] = [
 ];
 
 const PLANS = [
-  { name: "Aventureiro", die: D4, pitch: "Para conhecer o laboratório.", price: "0", characters: 1, campaigns: 1, joiner: "ou" },
-  { name: "Prata", die: D8, pitch: "Para quem joga em várias mesas.", price: "14,90", characters: 10, campaigns: 3, joiner: "e" },
-  { name: "Ouro", die: D20, pitch: "Para quem joga e mestra sempre.", price: "29,90", characters: Infinity, campaigns: Infinity, joiner: "e" },
+  { name: "Aventureiro", die: D4, pitch: "Para criar e jogar.", price: "0", slots: "1", unit: "personagem em cada sistema" },
+  { name: "Prata", die: D8, pitch: "Para quem joga em várias mesas.", price: "14,90", slots: "+10", unit: "espaços para usar no sistema que quiser" },
+  { name: "Ouro", die: D20, pitch: "Para quem coleciona personagens.", price: "29,90", slots: "Sem limite", unit: "de personagens" },
 ];
 
 const INCLUDED = [
-  "Os seis sistemas", "Contas automáticas", "Dados 3D", "Mesas do mestre",
+  "Contas automáticas", "Dados 3D", "Mesas do mestre, sem limite",
   "Fichas em PDF e JSON", "Oráculo com a sua chave de IA",
 ];
-
-function Quota({ n, one, many }: { n: number; one: string; many: string }) {
-  return (
-    <span className="pl-quota__cell">
-      {n === Infinity
-        ? <><b className="k-num" aria-hidden><InfinityIcon /></b><span className="sr-only">Sem limite de</span></>
-        : <b className="k-num">{n}</b>}
-      <span>{n === 1 ? one : many}</span>
-    </span>
-  );
-}
 
 function PlanDie({ faces }: { faces: Face[] }) {
   return (
@@ -72,9 +61,8 @@ export function Plans({ isAuthed }: { isAuthed: boolean }) {
                 <span>R$</span><b className="k-num">{p.price}</b><span>/mês</span>
               </p>
               <p className="pl-quota">
-                <Quota n={p.characters} one="personagem" many="personagens" />
-                <i>{p.joiner}</i>
-                <Quota n={p.campaigns} one="campanha" many="campanhas" />
+                <b className="k-num">{p.slots}</b>
+                <span>{p.unit}</span>
               </p>
               {p.price === "0"
                 ? <ButtonLink href={isAuthed ? "/dashboard" : "/register"} variant="primary" size="lg" block>{isAuthed ? "Abrir o Salão" : "Começar de graça"}</ButtonLink>
@@ -91,7 +79,7 @@ export function Plans({ isAuthed }: { isAuthed: boolean }) {
       </Panel>
 
       <Note>
-        Os limites valem para a conta toda, somando todos os sistemas. Call of Cthulhu e Cyberpunk RED ficam de fora da conta: são conteúdo de fã, gratuitos e sem limite em qualquer plano. As assinaturas ainda não abriram, então por enquanto o uso é livre.
+        O plano pago vende espaço para mais personagens, não o conteúdo dos jogos. Call of Cthulhu e Cyberpunk RED são conteúdo de fã: ficam gratuitos e sem limite para todo mundo, com ou sem plano. As assinaturas ainda não abriram, então por enquanto o uso é livre em tudo.
       </Note>
     </div>
   );

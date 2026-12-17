@@ -1,4 +1,4 @@
-// ─── TORMENTA 20 (Jogo do Ano) — Tipo comum dos Poderes ──────────────────────
+// ─── Tipo comum dos Poderes ──────────────────────
 // Poderes de classe, gerais (combate/destino/magia/tormenta) e concedidos
 // compartilham este formato. Os textos em `description` são PARÁFRASES curtas
 // (ver ATTRIBUTION.md): só a mecânica, sem copiar a prosa do livro.

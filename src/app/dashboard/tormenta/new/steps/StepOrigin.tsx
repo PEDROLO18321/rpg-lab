@@ -85,7 +85,6 @@ export function StepOrigin({ originId, originSkillChoices, originPowerChoices, c
             itens={[
               { k: "Benefícios", v: origin.mestreEscolhe ? "Poder único" : `${origin.benefitCount} à escolha`, hot: true },
               { k: "Poder único", v: origin.uniquePower.name },
-              { k: "Fonte", v: `${origin.source} p. ${origin.page}` },
             ]}
           />
           <Bloco titulo="Itens da origem"><p className="k-text">{origin.items}</p></Bloco>
@@ -129,7 +128,7 @@ export function StepOrigin({ originId, originSkillChoices, originPowerChoices, c
                 </Grade>
                 {openPowers.length > 0 && (
                   <Select value={openChosen} onChange={(e) => setOpenPower(e.target.value)} aria-label="Poder à escolha">
-                    <option value="">{origin.anyCombatPower ? "Um poder de combate" : "Um poder da Tormenta"} à escolha…</option>
+                    <option value="">{origin.anyCombatPower ? "Um poder de combate" : "Um poder da Ruína"} à escolha…</option>
                     {openPowers.map((p) => <option key={p.id} value={p.id} disabled={!openChosen && full}>{p.name}</option>)}
                   </Select>
                 )}

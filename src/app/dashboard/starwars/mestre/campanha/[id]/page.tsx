@@ -8,11 +8,11 @@ import {
   ArrowLeft, BookMarked, BookOpen, CalendarDays, Gem, NotebookPen, Search,
   Skull, Sparkles, Swords, Timer, UserRound, Users,
 } from "lucide-react";
-import { Badge, ButtonLink, Empty, Page, PageHead, Panel } from "@/components/kit";
+import { ButtonLink, Empty, Page, PageHead, Panel } from "@/components/kit";
 import { PartyTab } from "@/components/party/PartyTab";
 import { useStarWarsCampaign } from "@/lib/starwars/useStarWarsCampaign";
 import { StarWarsMasterDiceRoller } from "../../StarWarsMasterDiceRoller";
-import { MesaLoading } from "@/components/mesa/MesaFrame";
+import { MesaBack, MesaFacts, MesaLoading, ToolHead } from "@/components/mesa/MesaFrame";
 import { DiceDrawer } from "@/components/mesa/DiceDrawer";
 import { MesaWorkspace, type MesaGroup } from "@/components/mesa/MesaWorkspace";
 
@@ -35,7 +35,7 @@ export default function StarWarsMesaPage({ params }: { params: Promise<{ id: str
   const { status } = useSession();
   const router = useRouter();
   const { status: cStatus, api } = useStarWarsCampaign(id);
-  const [tab, setTab] = useState<Tab>("initiative");
+  const [tab, setTab] = useState<Tab>("story");
 
   useEffect(() => { if (status === "unauthenticated") router.push("/login"); }, [status, router]);
 
@@ -60,7 +60,6 @@ export default function StarWarsMesaPage({ params }: { params: Promise<{ id: str
   }
 
   const c = api.campaign;
-  const when = c.nextSessionAt ? new Date(c.nextSessionAt).toLocaleString("pt-BR", { weekday: "short", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : null;
 
   const groups: MesaGroup<Tab>[] = [
     { label: "Sessão", tabs: [
@@ -92,7 +91,12 @@ export default function StarWarsMesaPage({ params }: { params: Promise<{ id: str
       case "initiative": return <InitiativeTracker api={api} />;
       case "notes": return <SessionNotes api={api} />;
       case "clocks": return <CampaignClocks api={api} />;
-      case "party": return <PartyTab api={api} system="starwars" campaignId={id} accentColor="var(--accent)" />;
+      case "party": return (
+        <div className="mesa-tool">
+          <ToolHead icon={<Users />} title="Jogadores" lead="As fichas dos personagens que entraram na mesa, com vitais e atributos à vista." />
+          <PartyTab api={api} system="starwars" campaignId={id} accentColor="var(--accent)" />
+        </div>
+      );
       case "story": return <CampaignStory api={api} />;
       case "clues": return <CampaignClues api={api} />;
       case "agenda": return <CampaignAgenda api={api} />;
@@ -107,16 +111,11 @@ export default function StarWarsMesaPage({ params }: { params: Promise<{ id: str
   return (
     <Page width="wide">
       <PageHead
-        eyebrow="Mesa · Star Wars"
+        eyebrow="Star Wars · Mesa"
         title={c.name}
-        lead={when ? undefined : "Tudo o que você precisa durante a sessão fica nas abas ao lado."}
-        actions={<ButtonLink href="/dashboard/starwars/mestre" variant="ghost" icon={<ArrowLeft />}>Todas as mesas</ButtonLink>}
+        lead={<MesaFacts c={c} />}
+        actions={<MesaBack href="/dashboard/starwars/mestre" />}
       />
-      {when && (
-        <div className="swm-ws__facts">
-          <Badge tone="gold" icon={<CalendarDays />}>Próxima sessão: {when}</Badge>
-        </div>
-      )}
       <MesaWorkspace groups={groups} value={tab} onChange={setTab} label="Ferramentas da mesa" render={render} />
       <DiceDrawer><StarWarsMasterDiceRoller /></DiceDrawer>
     </Page>

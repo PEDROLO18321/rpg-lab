@@ -1,4 +1,4 @@
-// ─── TORMENTA 20 — Regras de mesa (modo Jogar) ───────────────────────────────
+// ─── Regras de mesa (modo Jogar) ───────────────────────────────
 // Funções puras sobre os dados de regra: ataque, dano, crítico, descanso,
 // sangramento e custo de magia. Sem I/O — a UI decide o que fazer com elas.
 // Fonte: Livro Básico, Capítulo 5 (Combate) e Apêndice.

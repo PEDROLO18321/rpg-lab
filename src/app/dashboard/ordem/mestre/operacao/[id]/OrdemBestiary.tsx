@@ -47,7 +47,7 @@ export function OrdemBestiary({ api }: { api: OperacaoApi }) {
 
   return (
     <div className="mesa-tool">
-      <ToolHead title="Bestiário" lead={`${shown.length} de ${BESTIARY.length} ameaças, da mais fraca à mais perigosa (VD, valor de desafio). Abra uma para ver a ficha e leve para a iniciativa.`} />
+      <ToolHead icon={<Skull />} title="Bestiário" lead={`${shown.length} de ${BESTIARY.length} ameaças, da mais fraca à mais perigosa (VD, valor de desafio). Abra uma para ver a ficha e leve para a iniciativa.`} />
 
       <Panel pad="tight">
         <Fold open={allies} onToggle={() => setAllies((v) => !v)} title="Aliados" sub="Ajudantes dos agentes: dão um bônus e uma habilidade, mas não têm PV, PE nem turno próprio.">

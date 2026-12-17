@@ -9,7 +9,7 @@ import type { EquipmentChoice } from "@/lib/dnd/equipmentParser";
 import { getWeaponList, getCategoryLabel } from "@/lib/dnd/equipmentData";
 import { Badge, Empty, Field, Pick, Select } from "@/components/kit";
 import type { WizardData } from "../CharacterWizard";
-import { Block, Counter, StepIntro } from "../forge-ui";
+import { Block, Counter, StepIntro } from "@/components/creation/forge-ui";
 
 const CURRENCY_LABEL: Record<string, string> = { gp: "PO", sp: "PP", cp: "PC", ep: "PE", pp: "PL" };
 

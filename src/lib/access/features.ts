@@ -9,8 +9,12 @@ export type Feature = PlaySystem | Tool;
 
 export const FEATURES: readonly Feature[] = [...ALL_SYSTEMS, ...TOOLS];
 
-/** Fechado por padrão: só aparece para quem recebeu a liberação. */
-const LOCKED = new Set<Feature>(["dnd5"]);
+/**
+ * Fechado por padrão: só aparece para quem recebeu a liberação, e some das telas
+ * públicas. A Fantasia Épica ("tormenta") fica aqui até a página da OGL do livro
+ * Jogo do Ano ser conferida (docs/PENDENCIAS-LICENCAS.md, seção 3).
+ */
+export const LOCKED: ReadonlySet<Feature> = new Set<Feature>(["dnd5", "tormenta"]);
 
 /** O "e-mail" da conta principal. Sem "@", o cadastro nunca aceita um igual. */
 export const MASTER_LOGIN = "publicus";

@@ -37,7 +37,7 @@ export function StepClass({ classId, pathId, schoolsChosen, onChange }: Props) {
   return (
     <Etapa
       titulo={<>Qual é a sua <span className="k-hl">classe</span>?</>}
-      lead={`A classe define o papel do herói na mesa: PV, PM, perícias e as habilidades do 1º nível. Tormenta 20 tem ${CLASSES.length} classes. A devoção a um deus fica para a próxima etapa.`}
+      lead={`A classe define o papel do herói na mesa: PV, PM, perícias e as habilidades do 1º nível. Fantasia Épica tem ${CLASSES.length} classes. A devoção a um deus fica para a próxima etapa.`}
     >
       <Panel title="Classe" eyebrow={`${CLASSES.length} opções`} pad="tight">
         <Grade min={170}>

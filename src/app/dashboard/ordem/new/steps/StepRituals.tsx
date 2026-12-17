@@ -2,11 +2,11 @@
 
 import { useState, type CSSProperties } from "react";
 import { Check, ChevronDown } from "lucide-react";
-import { Badge, Chip, Panel } from "@/components/kit";
+import { Chip } from "@/components/kit";
+import { Block, Counter, StepIntro } from "@/components/creation/forge-ui";
 import type { OrdemWizardData } from "../CharacterWizard";
 import { RITUALS, ELEMENT_COLOR_UI, ELEMENT_LABEL_PT } from "@/lib/ordem/rituals";
 import type { Element } from "@/lib/ordem/data";
-import { StepIntro } from "./parts";
 
 const ELEMENTS: Element[] = ["conhecimento", "energia", "morte", "sangue", "medo"];
 
@@ -36,17 +36,13 @@ export function StepRituals({ data, onChange }: Props) {
   const visible = filter === "todos" ? CIRCLE1 : CIRCLE1.filter((r) => r.element === filter);
 
   return (
-    <div className="k-stack of-step">
+    <div className="dfg-step">
       <StepIntro
-        eyebrow="Etapa · Rituais"
         title="O que ele sabe invocar?"
         lead="Rituais são o poder sobrenatural do ocultista. Você começa conhecendo 3 rituais de 1º círculo, de qualquer elemento. Eles ditam o estilo de jogo, então escolha com calma."
       />
 
-      <Panel
-        title="Rituais de 1º círculo"
-        actions={<Badge tone={full ? "good" : "accent"}>{chosen.length} de {MAX} escolhidos</Badge>}
-      >
+      <Block title="Rituais de 1º círculo" aside={<Counter n={chosen.length} of={MAX} />}>
         <div className="k-stack">
           <div className="of-chips" role="group" aria-label="Filtrar por elemento">
             <Chip on={filter === "todos"} onClick={() => setFilter("todos")}>Todos</Chip>
@@ -103,7 +99,7 @@ export function StepRituals({ data, onChange }: Props) {
             })}
           </ul>
         </div>
-      </Panel>
+      </Block>
     </div>
   );
 }

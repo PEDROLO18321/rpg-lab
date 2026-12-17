@@ -29,7 +29,7 @@ export function StepEquipment({ classId, weaponId, armorId, shieldId, onChange }
       titulo={<>O que vai na <span className="k-hl">mochila</span>?</>}
       lead="Todo personagem sabe usar armas simples e armaduras leves. Escolha a arma inicial e, se a classe tiver proficiência, uma armadura e um escudo."
     >
-      <Bloco titulo="Kit de aventureiro" nota={`Dinheiro inicial: ${STARTING_MONEY_DICE} T$, rolado quando o herói é criado.`}>
+      <Bloco titulo="Kit de aventureiro" nota={`Dinheiro inicial: ${STARTING_MONEY_DICE} M$, rolado quando o herói é criado.`}>
         <ul className="tf-chips" style={{ listStyle: "none", padding: 0, margin: 0 }}>
           {DEFAULT_STARTING_KIT.map((item) => (
             <li key={item} className="k-badge k-badge--good"><Check aria-hidden />{item}</li>

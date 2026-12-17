@@ -57,6 +57,7 @@ export function OrdemSanity({ api }: { api: OperacaoApi }) {
   return (
     <div className="mesa-tool">
       <ToolHead
+        icon={<Brain />}
         title="Sanidade"
         lead="Acompanhe a SAN de cada agente. Com SAN baixa ele fica perturbado; com SAN 0, enlouquece e vira NPC do mestre."
         actions={<Button variant="primary" icon={<UserPlus />} onClick={add}>Acompanhar agente</Button>}

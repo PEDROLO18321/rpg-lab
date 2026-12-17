@@ -6,6 +6,7 @@ import { requireFeature } from "@/lib/access/viewer";
 import { ButtonLink, Empty, Page, PageHead } from "@/components/kit";
 import { SYSTEM_ART, SYSTEM_NAME } from "@/components/ui/systemArt";
 import type { PlaySystem } from "@/components/play/theme";
+import { OrdemSeal } from "@/components/ui/FanNotices";
 import { CharacterTile } from "./CharacterTile";
 import { Roster } from "./Roster";
 import { Section } from "./Section";
@@ -43,6 +44,7 @@ export async function SystemBase({ system, userId }: { system: PlaySystem; userI
     <Page>
       <section className="ds-hero">
         <Image src={SYSTEM_ART[system]} alt="" fill priority sizes="(max-width: 1180px) 100vw, 1180px" className="ds-hero__img" />
+        {system === "ordem" && <OrdemSeal />}
         <div className="ds-hero__body">
           <small>{copy.edition}</small>
           <h1>{SYSTEM_NAME[system]}</h1>

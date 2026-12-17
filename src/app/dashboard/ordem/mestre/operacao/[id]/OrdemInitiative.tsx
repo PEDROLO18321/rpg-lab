@@ -76,7 +76,7 @@ export function OrdemInitiative({ api }: { api: OperacaoApi }) {
 
   return (
     <div className="mesa-tool">
-      <ToolHead title="Iniciativa" lead="A ordem em que cada um age. Mude o valor de alguém para reposicioná-lo; aplique dano já descontando a RD." />
+      <ToolHead icon={<Swords />} title="Iniciativa" lead="A ordem em que cada um age. Mude o valor de alguém para reposicioná-lo; aplique dano já descontando a RD." />
 
       {combatants.length > 0 && (
         <div className="mesa-round">

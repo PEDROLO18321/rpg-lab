@@ -19,8 +19,8 @@ export default async function PlansPage() {
         <Page>
           <PageHead
             eyebrow="Planos"
-            title="Quantas mesas cabem na sua vida?"
-            lead="Todos os recursos estão em todos os planos. A diferença é quantos personagens e campanhas você mantém na conta."
+            title="Quantos personagens cabem na sua vida?"
+            lead="É grátis ter um personagem em cada sistema, com todos os recursos. Quem quer mais leva espaços extras."
           />
           <Plans isAuthed={isAuthed} />
         </Page>

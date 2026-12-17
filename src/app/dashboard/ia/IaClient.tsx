@@ -305,6 +305,10 @@ export function IaClient({ systems }: { systems: PlaySystem[] }) {
         <div ref={fimRef} />
       </div>
 
+      <p className="k-small" style={{ marginTop: "var(--sp-3)" }}>
+        Texto gerado por inteligência artificial. Pode ter erros: revise antes de usar, e não publique como conteúdo oficial do jogo.
+      </p>
+
       {erro && <div style={{ marginTop: "var(--sp-4)" }}><Note tone="bad">{erro}</Note></div>}
 
       <div className="k-dock" style={{ marginTop: "var(--sp-4)", flexDirection: "column", alignItems: "stretch" }}>

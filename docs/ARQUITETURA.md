@@ -1,6 +1,6 @@
 # Arquitetura do RPG Lab
 
-Documento de referência técnica do TCC. Cobre as decisões de projeto, o modelo
+Documento de referência técnica do projeto. Cobre as decisões de projeto, o modelo
 de dados, o fluxo de criação de ficha e — a parte mais importante para a
 avaliação — **como as regras de cada sistema de RPG foram adaptadas**, incluindo
 o que foi simplificado e por quê.
@@ -338,7 +338,7 @@ em silêncio — o usuário precisa saber que o arquivo tem problema.
 
 ## 5. Adaptação das regras, sistema a sistema
 
-Esta seção é o núcleo acadêmico: o que foi implementado, o que foi simplificado,
+Esta seção resume o que foi implementado, o que foi simplificado,
 e o critério.
 
 **Critério geral aplicado:** implementar integralmente tudo que afeta a

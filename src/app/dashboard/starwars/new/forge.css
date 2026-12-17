@@ -1,81 +1,17 @@
-/* Forja de Star Wars: peças que o kit não cobre (catálogo + detalhe, orçamento de atributos). */
-
-.swf-top { display: flex; flex-direction: column; gap: var(--sp-2); margin-bottom: var(--sp-6); }
-.swf-top__step { font-size: var(--fs-12); font-weight: 600; color: var(--accent-light); }
-
-/* Catálogo à esquerda, ficha da opção à direita (acompanha a rolagem no desktop). */
-.swf-browse { display: grid; gap: var(--sp-6); grid-template-columns: minmax(0, 1fr) minmax(0, 400px); align-items: start; }
-.swf-aside { position: sticky; top: calc(var(--wz-top-h, 120px) + var(--sp-4)); display: flex; flex-direction: column; gap: var(--sp-4); }
-@media (max-width: 1000px) {
-  .swf-browse { grid-template-columns: minmax(0, 1fr); }
-  .swf-aside { position: static; }
-}
-
-.k-pick.swf-opt { align-items: flex-start; gap: 4px; padding-right: var(--sp-8); min-height: 64px; }
-.swf-opt__name { font-family: var(--font-title), sans-serif; font-size: var(--fs-14); font-weight: 600; overflow-wrap: anywhere; }
-.swf-opt__meta { font-size: var(--fs-12); color: var(--text-subtle); }
-.k-pick.swf-opt--big { padding: var(--sp-6); gap: var(--sp-3); }
-.swf-opt--big .swf-opt__name { font-size: var(--fs-18, 1.1rem); }
-.swf-opt--big .swf-opt__meta { font-size: var(--fs-14); color: var(--text-muted); line-height: 1.5; }
-
-.swf-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); margin: 0; }
-.swf-facts > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.swf-facts dt { font-size: var(--fs-12); font-weight: 600; color: var(--text-subtle); }
-.swf-facts dd { margin: 0; font-size: var(--fs-14); color: var(--text); overflow-wrap: anywhere; }
-
-.swf-six { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--sp-2); }
-.swf-six > div { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--sp-2) 0; border-radius: var(--r-md); border: 1px solid var(--border); background: rgba(5, 7, 12, 0.35); }
-.swf-six small { font-size: 11px; font-weight: 800; letter-spacing: 0.1em; color: var(--text-subtle); }
-.swf-six b { font-family: var(--font-title), sans-serif; font-size: var(--fs-16); color: var(--text-muted); }
-.swf-six [data-sign="pos"] { border-color: var(--border-accent); background: var(--accent-dim); }
-.swf-six [data-sign="pos"] b { color: var(--accent-light); }
-.swf-six [data-sign="neg"] b { color: var(--danger); }
-
-.swf-quote { margin: 0; padding-left: var(--sp-4); border-left: 2px solid var(--border-accent); font-size: var(--fs-14); line-height: var(--lh-body); color: var(--text-muted); font-style: italic; }
+/* Forja de Além da Fronteira (prefixo swf-): só o que as peças comuns não cobrem. */
 
 .swf-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
-.swf-free { display: flex; flex-direction: column; gap: var(--sp-3); }
-.swf-free__row { display: flex; flex-direction: column; gap: var(--sp-2); }
-.swf-free__k { font-size: var(--fs-13); font-weight: 700; color: var(--text); }
+.swf-chip__attr { font-size: 11px; opacity: 0.7; }
+.swf-inline { display: flex; align-items: flex-end; gap: var(--sp-3); flex-wrap: wrap; }
+.swf-inline > .k-field { flex: 1 1 240px; }
+.swf-free { display: flex; flex-direction: column; gap: var(--sp-2); }
+.swf-later > summary { min-height: 44px; display: flex; align-items: center; font-size: var(--fs-14); font-weight: 600; color: var(--accent-light); cursor: pointer; }
 
-.swf-tag { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-12); font-weight: 700; padding: 3px 10px; border-radius: var(--radius-full); background: var(--accent-dim); color: var(--accent-light); border: 1px solid var(--border-accent); }
-
-/* Atributos: uma linha por atributo, com valor final em destaque. */
-.swf-attrs { display: flex; flex-direction: column; gap: var(--sp-3); }
-.swf-attr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--sp-4); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-lg); border: 1px solid var(--border); background: var(--glass); }
-.swf-attr[data-high="true"] { border-color: var(--border-accent); }
-.swf-attr__id { display: flex; flex-direction: column; min-width: 0; }
-.swf-attr__id b { font-family: var(--font-title), sans-serif; font-size: var(--fs-14); color: var(--text); }
-.swf-attr__id span { font-size: var(--fs-12); color: var(--text-subtle); }
-.swf-attr__ctl { display: flex; align-items: center; gap: var(--sp-2); }
-.swf-attr__base { min-width: 28px; text-align: center; font-family: var(--font-title), sans-serif; font-weight: 700; font-size: var(--fs-16); }
-.swf-attr__final { display: flex; flex-direction: column; align-items: flex-end; min-width: 76px; }
-.swf-attr__final b { font-family: var(--font-title), sans-serif; font-size: 1.5rem; line-height: 1; color: var(--accent-light); }
-.swf-attr__final b[data-neg="true"] { color: var(--danger); }
-.swf-attr__final span { font-size: var(--fs-12); color: var(--text-subtle); }
-@media (max-width: 520px) {
-  .swf-attr { grid-template-columns: minmax(0, 1fr) auto; }
-  .swf-attr__final { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: baseline; }
-}
-
-.swf-skillmap { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
-.swf-skillmap p { margin: 0; }
-
-/* Perícias: cartão com marca de seleção; as que vêm de graça ficam travadas. */
-.swf-skills { display: grid; gap: var(--sp-2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
-.k-pick.swf-skill { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); padding-right: var(--sp-10, 44px); min-height: 52px; }
-.swf-skill__name { display: flex; flex-direction: column; font-size: var(--fs-14); font-weight: 600; min-width: 0; }
-.swf-skill__name small { font-size: var(--fs-12); font-weight: 600; color: var(--gold); }
-.swf-skill__attr { font-size: var(--fs-12); color: var(--text-subtle); white-space: nowrap; }
-.k-pick.swf-skill[data-locked="true"] { opacity: 1; cursor: default; border-style: dashed; }
-
-/* Revisão */
-.swf-rev-hero { display: flex; align-items: center; gap: var(--sp-5); flex-wrap: wrap; }
-.swf-rev-hero__id { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: var(--sp-1); }
-.swf-rev-vitals { display: grid; grid-template-columns: repeat(3, minmax(0, 120px)); gap: var(--sp-3); }
-@media (max-width: 520px) { .swf-rev-vitals { grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; } }
-.swf-rev-grid { display: grid; gap: var(--sp-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
-.swf-rev-six { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 110px), 1fr)); }
+.swf-attrs { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); }
+.swf-attr { display: flex; flex-direction: column; align-items: center; gap: var(--sp-1); padding: var(--sp-4) var(--sp-2); border-radius: var(--r-lg); background: rgba(5, 7, 12, 0.4); border: 1px solid var(--border); text-align: center; }
+.swf-attr[data-low] .swf-attr__v { color: var(--text-muted); }
+.swf-attr__k { font-size: var(--fs-12); font-weight: 800; letter-spacing: 0.12em; color: var(--accent-light); }
+.swf-attr__v { font-size: 2.2rem; line-height: 1; }
 
 /* Modo (escolha de como criar) */
 .k-pick.swf-mode, .k-panel.swf-mode { align-items: flex-start; gap: var(--sp-3); text-align: left; font: inherit; color: inherit; cursor: pointer; width: 100%; }

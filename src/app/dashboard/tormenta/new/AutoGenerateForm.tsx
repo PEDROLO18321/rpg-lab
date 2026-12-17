@@ -90,7 +90,7 @@ export function AutoGenerateForm({ onBack }: Props) {
       <PageHead
         eyebrow="Forja · Sorteio"
         title={<>Um herói <span className="k-hl">pronto</span> em segundos</>}
-        lead="O gerador monta um aventureiro de Arton pelas regras do Jogo do Ano e o faz subir nível a nível até onde você pedir."
+        lead="O gerador monta um aventureiro pelas regras do sistema e o faz subir nível a nível até onde você pedir."
         actions={<Button variant="ghost" icon={<ArrowLeft />} onClick={onBack} disabled={loading}>Outros caminhos</Button>}
       />
 

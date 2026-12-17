@@ -9,7 +9,7 @@ import type { Spell } from "@/lib/dnd/spells";
 import { useBook } from "@/lib/dnd/bookContext";
 import { Empty, Stat } from "@/components/kit";
 import type { WizardData } from "../CharacterWizard";
-import { Block, Counter, StepIntro } from "../forge-ui";
+import { Block, Counter, StepIntro } from "@/components/creation/forge-ui";
 
 interface Props {
   classId:          string | null;

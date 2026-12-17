@@ -96,7 +96,7 @@ describe("Tormenta 20 — ficha na visão do mestre", () => {
       conditions: ["vulneravel", "desprevenido"],
     }), LINKED)!;
     const by = (title: string) => t.lists.find((l) => l.title === title)!;
-    expect(by("Poderes").items[0].detail).toContain("Khalmyr");
+    expect(by("Poderes").items[0].detail).toContain("Justarion");
     expect(by("Magias").items).toHaveLength(2);
     expect(by("Magias").items[1].name).toBe("Nao existe mais");
     expect(by("Armas").items[0].name).toBe("Espada longa");

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import { BookOpen, Dices, PenLine, Printer } from "lucide-react";
+import { Printer } from "lucide-react";
 import { parseJsonField } from "@/lib/characterTransfer";
 import { useBook } from "@/lib/dnd/bookContext";
 import { backgroundLabel } from "@/lib/dnd/backgrounds";
@@ -13,9 +13,8 @@ import { saveSheet } from "@/lib/saveSheet";
 import type { AbilityKey } from "@/lib/dnd/races";
 import { WEAPONS } from "@/lib/dnd/items";
 import { casterId, isThirdCaster, proficiencyBonus, getMaxSlots, getMulticlassSlots } from "@/lib/dnd/leveling";
-import { Button, Monogram, Page, Panel, Tabs } from "@/components/kit";
-import { DeleteCharacterButton } from "@/components/dashboard/DeleteCharacterButton";
-import { ExportJsonButton } from "@/components/dashboard/ExportJsonButton";
+import { Button } from "@/components/kit";
+import { SheetPage, type SheetMode } from "@/components/ficha/SheetPage";
 import { ShareSheetButton } from "@/components/party/ShareSheetButton";
 import { useSheetAccess } from "@/components/party/SheetAccess";
 import { SheetView } from "./SheetView";
@@ -67,7 +66,7 @@ function parseSlots(raw: unknown, maxPerLevel: Record<string, number>): SlotStat
 // ── Main Component ────────────────────────────────────────────────────────────
 
 export function SheetClient({ characterId, characterName, sheet: initial, notes, portraitUrl, userName, customItems }: Props) {
-  const [mode, setMode] = useState<"ficha" | "jogar" | "editar">("ficha");
+  const [mode, setMode] = useState<SheetMode>("ficha");
   const editor = useSheetAccess()?.editor;
   const edition = useDndEdition();
   const book = useBook();
@@ -199,18 +198,17 @@ export function SheetClient({ characterId, characterName, sheet: initial, notes,
     return saveSheet(`/api/dnd/characters/${characterId}/sheet`, data);
   }
 
-  const tabs = [
-    { id: "ficha" as const, label: "Ficha", icon: <BookOpen /> },
-    { id: "jogar" as const, label: "Jogar", icon: <Dices /> },
-    { id: "editar" as const, label: "Editar", icon: <PenLine /> },
-  ];
-
   return (
     <>
-      <Page width="wide" className="no-print">
-        <div className="dsh-bar">
-          <Tabs items={tabs} value={mode} onChange={setMode} label="Modos da ficha" />
-          <div className="dsh-bar__actions">
+      <SheetPage
+        mode={mode}
+        onMode={setMode}
+        name={characterName}
+        portraitUrl={portraitUrl}
+        subtitle={[raceName, classDisplay, bgName, `nível ${initial.level}`].filter(Boolean).join(" · ")}
+        manage={{ characterId, system: "dnd", redirectTo: edition.base }}
+        actions={
+          <>
             {initial.classes.length > 0 && (
               <LevelUpButton
                 characterId={characterId}
@@ -223,20 +221,9 @@ export function SheetClient({ characterId, characterName, sheet: initial, notes,
             )}
             {!editor && <ShareSheetButton characterId={characterId} />}
             <Button variant="secondary" icon={<Printer />} onClick={() => window.print()}>Imprimir</Button>
-          </div>
-        </div>
-
-        {/* Na aba Ficha, o cabeçalho é o da própria ficha. */}
-        {mode !== "ficha" && (
-          <div className="dsh-hero">
-            <Monogram name={characterName} src={portraitUrl} size={64} />
-            <div className="dsh-hero__text">
-              <h1 className="k-h1">{characterName}</h1>
-              <p className="k-text">{[raceName, classDisplay, bgName, `nível ${initial.level}`].filter(Boolean).join(" · ")}</p>
-            </div>
-          </div>
-        )}
-
+          </>
+        }
+      >
         {mode === "editar" ? (
           <SheetEdit
             characterId={characterId}
@@ -312,14 +299,7 @@ export function SheetClient({ characterId, characterName, sheet: initial, notes,
             patchSheet={patchSheet}
           />
         )}
-
-        <Panel title="Gerenciar personagem" pad="tight" eyebrow="Fora do jogo">
-          <div className="k-row k-row--between">
-            <ExportJsonButton exportUrl={`/api/dnd/characters/${characterId}/export`} characterName={characterName} systemSlug="dnd" />
-            <div><DeleteCharacterButton characterId={characterId} characterName={characterName} redirectTo={edition.base} /></div>
-          </div>
-        </Panel>
-      </Page>
+      </SheetPage>
 
       <DndPrintSheet
         characterName={characterName}

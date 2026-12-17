@@ -2,7 +2,8 @@
 
 import { useCallback, useState, type CSSProperties, type ReactNode } from "react";
 import { Backpack, ShieldHalf, Swords } from "lucide-react";
-import { Badge, Button, Dialog, Meter, Note, Panel, Stat, Tabs } from "@/components/kit";
+import { Badge, Button, Dialog, Meter, Note, Tabs } from "@/components/kit";
+import { Block, Counter, StepIntro } from "@/components/creation/forge-ui";
 import type { OrdemWizardData } from "../CharacterWizard";
 import {
   WEAPONS, PROTECTIONS, GENERAL_ITEMS, GENERAL_GROUP_LABEL,
@@ -18,7 +19,6 @@ import {
 } from "@/lib/ordem/modifications";
 import { ELEMENT_COLOR_UI } from "@/lib/ordem/rituals";
 import type { Element } from "@/lib/ordem/data";
-import { StepIntro } from "./parts";
 
 const ROMAN = ["0", "I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 const PATENTE = "recruta"; // nível 1
@@ -234,15 +234,13 @@ export function StepEquipment({ data, onChange }: Props) {
   const loadTone = load.overCap ? "bad" : load.overloaded ? "warn" : "accent";
 
   return (
-    <div className="k-stack of-step">
+    <div className="dfg-step">
       <StepIntro
-        eyebrow="Etapa · Equipamento"
         title="O que ele carrega?"
         lead="Como recruta, o agente leva itens de categoria 0 à vontade e até 2 de categoria I. Cada modificação sobe a categoria em I; a primeira maldição sobe II e as seguintes, I. E tudo precisa caber na carga."
       />
 
-      <div className="of-load">
-        <Panel pad="tight" className="of-load__meter">
+      <Block title="Carga e limite de itens" aside={<Counter n={catCount(1)} of={catILimit} label="de categoria I" />}>
           <Meter
             label="Carga"
             value={load.used}
@@ -251,9 +249,7 @@ export function StepEquipment({ data, onChange }: Props) {
             display={`${load.used} / ${load.capacity} espaços`}
           />
           <p className="k-small">Capacidade: 5 × Força{bonusSpaces ? ` +${bonusSpaces}` : ""}; teto de {load.hardCap}. Sobrecarga custa −5 de Defesa, −3 m de deslocamento e −5 nas perícias de carga.</p>
-        </Panel>
-        <Stat label="Categoria I" value={`${catCount(1)}/${catILimit}`} accent={catCount(1) >= catILimit} />
-      </div>
+      </Block>
 
       {load.overloaded && (
         <Note tone="bad">
@@ -277,7 +273,7 @@ export function StepEquipment({ data, onChange }: Props) {
           <>
             <Note>Quem não tem treino com a arma sofre <b>−5</b> nos ataques. Com a arma marcada, use <b>Modificar</b> para aplicar modificações e maldições.</Note>
             {profs.map((prof) => (
-              <Panel key={prof} title={PROF_LABEL[prof]}>
+              <Block key={prof} title={PROF_LABEL[prof]}>
                 <div className="of-items">
                   {WEAPONS.filter((w) => w.prof === prof).map((w) => {
                     const conf = find("weapons", w.id);
@@ -300,13 +296,13 @@ export function StepEquipment({ data, onChange }: Props) {
                     );
                   })}
                 </div>
-              </Panel>
+              </Block>
             ))}
           </>
         )}
 
         {bench === "protections" && (
-          <Panel title="Proteções">
+          <Block title="Proteções">
             <div className="of-items">
               {PROTECTIONS.map((p) => {
                 const conf = find("protections", p.id);
@@ -328,14 +324,14 @@ export function StepEquipment({ data, onChange }: Props) {
                 );
               })}
             </div>
-          </Panel>
+          </Block>
         )}
 
         {bench === "general" && (
           <>
             <Note>Só os <b>acessórios</b> (utensílios, vestimentas…) aceitam modificações e maldições.</Note>
             {groups.map((g) => (
-              <Panel key={g} title={GENERAL_GROUP_LABEL[g]}>
+              <Block key={g} title={GENERAL_GROUP_LABEL[g]}>
                 <div className="of-items">
                   {GENERAL_ITEMS.filter((it) => it.group === g).map((it) => {
                     const conf = find("generalItems", it.id);
@@ -357,7 +353,7 @@ export function StepEquipment({ data, onChange }: Props) {
                     );
                   })}
                 </div>
-              </Panel>
+              </Block>
             ))}
           </>
         )}

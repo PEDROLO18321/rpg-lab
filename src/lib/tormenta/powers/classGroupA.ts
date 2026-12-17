@@ -1,4 +1,4 @@
-// ─── TORMENTA 20 (JdA) — Arcanista, Bárbaro, Bardo, Bucaneiro, Caçador ───────
+// ─── Arcanista, Bárbaro, Bardo, Bucaneiro, Caçador ───────
 // Fonte: Livro Básico JdA, cap. 1 (pág. 36–51). Descrições parafraseadas.
 // Cada classe exporta: LEVELS (tabela 1-5…1-9, nível a nível), FEATURES
 // (habilidades de classe com efeito) e POWERS (lista "Poder de <classe>").
@@ -39,7 +39,7 @@ export const ARCANISTA_FEATURES: ClassFeature[] = [
 
 // Detalhes dos Caminhos (usados em classes.ts).
 export const ARCANISTA_PATH_RULES = {
-  bruxo: "Precisa empunhar o foco com uma mão (ou passar em Misticismo CD 20 + custo da magia; se falhar perde os PM). O foco tem RD 10 e PV iguais à metade dos seus, regenera ao recuperar PM; se destruído você fica atordoado 1 rodada e leva uma semana e T$ 100 para repor.",
+  bruxo: "Precisa empunhar o foco com uma mão (ou passar em Misticismo CD 20 + custo da magia; se falhar perde os PM). O foco tem RD 10 e PV iguais à metade dos seus, regenera ao recuperar PM; se destruído você fica atordoado 1 rodada e leva uma semana e M$ 100 para repor.",
   feiticeiro: "Escolhe uma linhagem sobrenatural e recebe sua herança básica. Aprende magia só em níveis ímpares (3º, 5º, 7º…). Não depende de item nem de estudo.",
   mago: "Só lança magias memorizadas: estudando o grimório por 1 hora por dia, escolhe metade das magias conhecidas. Começa com 4 magias (1 extra) e ganha 1 magia extra a cada novo círculo. Grimório tem as estatísticas do foco.",
 } as const;
@@ -55,9 +55,9 @@ export const ARCANISTA_LINEAGES: Lineage[] = [
     improved: "CD das magias de encantamento e ilusão +2 e elas custam –1 PM.",
     superior: "+2 em Carisma. Se alguém passar no teste contra sua magia de encantamento/ilusão, você fica alquebrado até o fim da cena." },
   { id: "rubra", name: "Linhagem Rubra",
-    basic: "Recebe um poder da Tormenta e pode perder outro atributo (não só Carisma) pelos poderes da Tormenta.",
-    improved: "Escolhe uma magia por poder da Tormenta que possui; elas custam –1 PM. Esta herança conta como poder da Tormenta (exceto para perda de Carisma).",
-    superior: "+4 PM por poder da Tormenta que possui. Conta como poder da Tormenta (exceto para perda de Carisma)." },
+    basic: "Recebe um poder da Ruína e pode perder outro atributo (não só Carisma) pelos poderes da Ruína.",
+    improved: "Escolhe uma magia por poder da Ruína que possui; elas custam –1 PM. Esta herança conta como poder da Ruína (exceto para perda de Carisma).",
+    superior: "+4 PM por poder da Ruína que possui. Conta como poder da Ruína (exceto para perda de Carisma)." },
 ];
 
 // Familiares (poder "Familiar"): um bônus por tipo de animal.
@@ -80,9 +80,9 @@ export const ARCANISTA_POWERS: Power[] = [
   cp(A, "Conhecimento Mágico", "Aprende duas magias de qualquer círculo que já possa lançar. Pode ser escolhido várias vezes."),
   cp(A, "Contramágica Aprimorada", "Uma vez por rodada, faz contramágica como reação.", "Dissipar Magia", { other: "Magia Dissipar Magia" }),
   cp(A, "Envolto em Mistério", "Aparência e postura assombrosas: +5 em Enganação e Intimidação contra quem não é treinado em Conhecimento ou Misticismo (o mestre define quem se encaixa)."),
-  cp(A, "Escriba Arcano", "Aprende magias copiando pergaminhos e grimórios alheios: um dia de trabalho e T$ 250 por PM de custo da magia.", "Mago, treinado em Ofício (escriba)", { skills: ["oficio"], other: "Mago" }),
+  cp(A, "Escriba Arcano", "Aprende magias copiando pergaminhos e grimórios alheios: um dia de trabalho e M$ 250 por PM de custo da magia.", "Mago, treinado em Ofício (escriba)", { skills: ["oficio"], other: "Mago" }),
   cp(A, "Especialista em Escola", "Escolha uma escola: a CD para resistir às suas magias dela aumenta em +2.", "Bruxo ou Mago", { other: "Bruxo ou Mago" }),
-  cp(A, "Familiar", "Você tem um animal mágico: parceiro telepático (alcance longo) que dá um bônus conforme o tipo (ver lista de familiares). Se morrer, você fica atordoado 1 rodada; um novo exige um dia de ritual e T$ 100."),
+  cp(A, "Familiar", "Você tem um animal mágico: parceiro telepático (alcance longo) que dá um bônus conforme o tipo (ver lista de familiares). Se morrer, você fica atordoado 1 rodada; um novo exige um dia de ritual e M$ 100."),
   cp(A, "Fluxo de Mana", "Mantém dois efeitos sustentados ao mesmo tempo com uma só ação livre, pagando o custo de cada um.", "10º nível de arcanista", { classLevel: 10 }),
   cp(A, "Foco Vital", "Se segurar o foco e o dano o levaria a 0 PV ou menos, fica com 1 PV e o foco absorve o excedente (se destruído, você sofre o que sobrar).", "Bruxo", { other: "Bruxo" }),
   cp(A, "Fortalecimento Arcano", "+1 na CD das suas magias; +2 se já puder lançar magias de 4º círculo.", "5º nível de arcanista", { classLevel: 5 }),
@@ -198,7 +198,7 @@ export const BUCANEIRO_LEVELS: ClassLevelRow[] = rows([
   "Poder de bucaneiro", "Evasão aprimorada, poder de bucaneiro", "Esquiva sagaz +3, poder de bucaneiro",
   "Poder de bucaneiro", "Poder de bucaneiro", "Poder de bucaneiro", "Esquiva sagaz +4, poder de bucaneiro",
   "Poder de bucaneiro", "Poder de bucaneiro", "Poder de bucaneiro", "Esquiva sagaz +5, poder de bucaneiro",
-  "Poder de bucaneiro, sorte de Nimb",
+  "Poder de bucaneiro, sorte do acaso",
 ]);
 
 export const BUCANEIRO_FEATURES: ClassFeature[] = [
@@ -209,7 +209,7 @@ export const BUCANEIRO_FEATURES: ClassFeature[] = [
   { level: 3, name: "Esquiva Sagaz", description: "+1 na Defesa e em Reflexos, +1 a cada 4 níveis. Exige liberdade de movimentos." },
   { level: 5, name: "Panache", description: "Ao fazer acerto crítico ou zerar um inimigo, recupera 1 PM." },
   { level: 10, name: "Evasão Aprimorada", description: "No teste de Reflexos para reduzir dano à metade: passando, nenhum dano; falhando, só metade. Exige liberdade de movimentos." },
-  { level: 20, name: "Sorte de Nimb", description: "Gasta 5 PM para rerrolar um teste recém feito; qualquer resultado 11+ no segundo dado conta como 20 natural." },
+  { level: 20, name: "Sorte do Acaso", description: "Gasta 5 PM para rerrolar um teste recém feito; qualquer resultado 11+ no segundo dado conta como 20 natural." },
 ];
 
 // Regras comuns às Bravatas.
@@ -219,7 +219,7 @@ export const BUCANEIRO_POWERS: Power[] = [
   cp(U, "Abusar dos Fracos", "Ao atacar criatura sob condição de medo, o dano sobe um passo.", "Flagelo dos Mares", { powers: ["bucaneiro-flagelo-dos-mares"] }),
   cp(U, "Amigos no Porto", "Ao chegar a um porto, teste de Carisma (CD 10): se passar, acha um amigo que faz um favor ou ajuda como parceiro veterano por um dia.", "Car 1, 6º nível de bucaneiro", { attrs: { car: 1 }, classLevel: 6 }),
   cp(U, "Aparar", "Uma vez por rodada, ao ser atingido, gasta 1 PM e faz um ataque com bônus igual ao nível; se superar o do oponente, evita o golpe. Só com arma corpo a corpo leve ou ágil.", "Esgrimista", { powers: ["bucaneiro-esgrimista"] }),
-  cp(U, "Apostador", "Gasta um dia numa mesa de jogo: escolhe um valor e testa Jogatina contra CD (T$ 100 = 15, 200 = 20, 400 = 25, 800 = 30, 1.600 = 35…). Passou, ganha o valor; falhou, perde.", "Treinado em Jogatina", { skills: ["jogatina"] }),
+  cp(U, "Apostador", "Gasta um dia numa mesa de jogo: escolhe um valor e testa Jogatina contra CD (M$ 100 = 15, 200 = 20, 400 = 25, 800 = 30, 1.600 = 35…). Passou, ganha o valor; falhou, perde.", "Treinado em Jogatina", { skills: ["jogatina"] }),
   cp(U, "Ataque Acrobático", "Ao se aproximar com salto ou pirueta (Atletismo/Acrobacia) e atacar no mesmo turno, +2 no ataque e no dano."),
   cp(U, "Aventureiro Ávido", "Uma vez por rodada, gasta 5 PM para uma ação padrão ou de movimento adicional (com Surto Heroico, o custo cai –2 PM)."),
   cp(U, "Bravata Audaz", "Jura uma façanha específica; se cumprir, seus PM aumentam em +2 por nível de bucaneiro até o fim da aventura."),
@@ -251,7 +251,7 @@ export const CACADOR_FEATURES: ClassFeature[] = [
   { level: 1, name: "Marca da Presa", description: "Ação de movimento + 1 PM: analisa criatura em alcance curto e ganha +1d4 de dano contra ela até o fim da cena. A cada 4 níveis o dado sobe (1d8 no 5º, 1d12 no 9º, 2d8, 2d10) pagando +1 PM." },
   { level: 1, name: "Rastreador", description: "+2 em Sobrevivência e pode rastrear em deslocamento normal sem penalidade." },
   { level: 2, name: "Poder de Caçador", description: "Do 2º nível em diante, escolha um poder da lista de caçador a cada nível." },
-  { level: 3, name: "Explorador", description: "Escolhe um tipo de terreno (aquático, ártico, colina, deserto, floresta, montanha, pântano, planície, subterrâneo, urbano; área de Tormenta a partir do 11º). Nele soma Sabedoria (mín. +1) na Defesa e em Acrobacia, Atletismo, Furtividade, Percepção e Sobrevivência. A cada 4 níveis escolhe outro terreno ou +2 num já escolhido." },
+  { level: 3, name: "Explorador", description: "Escolhe um tipo de terreno (aquático, ártico, colina, deserto, floresta, montanha, pântano, planície, subterrâneo, urbano; área de Ruína a partir do 11º). Nele soma Sabedoria (mín. +1) na Defesa e em Acrobacia, Atletismo, Furtividade, Percepção e Sobrevivência. A cada 4 níveis escolhe outro terreno ou +2 num já escolhido." },
   { level: 5, name: "Caminho do Explorador", description: "Nos terrenos de Explorador, ignora terreno difícil e a CD para rastrear você sobe +10." },
   { level: 20, name: "Mestre Caçador", description: "Marca da Presa vira ação livre; pagando 5 PM, +2 na margem de ameaça contra a presa; zerar a presa devolve 5 PM." },
 ];

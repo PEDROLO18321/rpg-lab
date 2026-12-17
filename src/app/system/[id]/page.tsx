@@ -9,7 +9,7 @@ import { Telescope } from "lucide-react";
 import { PublicBar } from "@/components/ui/PublicBar";
 import { SiteFooter } from "@/components/ui/SiteFooter";
 import "./guide.css";
-import { FanFooterFor } from "@/components/ui/FanNotices";
+import { FanFooterFor, OrdemSeal } from "@/components/ui/FanNotices";
 import { SYSTEM_ART } from "@/components/ui/systemArt";
 import { systemVars } from "@/components/ui/systemTheme";
 
@@ -96,7 +96,7 @@ const SYSTEMS: Record<string, SystemData> = {
     lore: "Os livros proibidos sussurram verdades que a mente humana não foi feita para suportar. Nas cidades costeiras, pescadores desaparecem. Nos manicômios, os sobreviventes desenham os mesmos símbolos.",
     wiki: {
       intro:
-        "Call of Cthulhu é o RPG de horror e investigação mais aclamado da história. Publicado pela Chaosium desde 1981 e baseado nas obras de H.P. Lovecraft, o jogo coloca os jogadores no papel de investigadores comuns que descobrem — sempre a um custo terrível — que o universo é habitado por entidades antigas, indiferentes e imensamente mais poderosas do que a humanidade jamais imaginou. Não é um jogo sobre heróis. É sobre mortais tentando sobreviver ao contato com o inominável.",
+        "Call of Cthulhu é um RPG de horror e investigação publicado pela Chaosium desde 1981 e baseado nas obras de H.P. Lovecraft, o jogo coloca os jogadores no papel de investigadores comuns que descobrem — sempre a um custo terrível — que o universo é habitado por entidades antigas, indiferentes e imensamente mais poderosas do que a humanidade jamais imaginou. Não é um jogo sobre heróis. É sobre mortais tentando sobreviver ao contato com o inominável.",
       quickFacts: [
         { label: "Criado por",      value: "Sandy Petersen" },
         { label: "Baseado em",      value: "H.P. Lovecraft (Mythos)" },
@@ -123,9 +123,7 @@ const SYSTEMS: Record<string, SystemData> = {
         {
           title: "Ambientação: Os Anos 1920 e Além",
           body:
-            "A ambientação padrão de Call of Cthulhu são os anos 1920 — a Era do Jazz nos Estados Unidos. É um período de contradições perfeito para horror: prosperidade superficial e tensão social profunda, ciência avançando mas superstição ainda presente, comunicação lenta o suficiente para que segredos se mantenham por décadas.\n\nOs investigadores típicos são jornalistas, professores, médicos, detetives particulares, antiquários e escritores — pessoas com acesso a informações e recursos, mas sem poder sobrenatural. Eles investigam casos que a polícia descarta: desaparecimentos em cidades costeiras, cultos em mansões antigas, artefatos que enlouquecem quem os toca.\n\nMas o sistema suporta outras épocas:\n\n• Gaslight (Era Vitoriana, 1890s) — Londres nebulosa, Jack o Estripador, espíritas e ocultistas de verdade.\n\n• Segunda Guerra Mundial (Achtung! Cthulhu) — Agentes aliados descobrem que o projeto secreto de Hitler envolve entidades que não deveriam existir.\n\n• Moderno (Delta Green) — Agentes governamentais contemporâneos combatem ameaças paranormais e tentam esconder a verdade do público.\n\n• Masks of Nyarlathotep — A campanha mais famosa de qualquer RPG: uma investigação global nos anos 1920 que leva do Peru ao Egito, da Inglaterra à China e à Austrália.",
-          highlight:
-            "Masks of Nyarlathotep, publicada em 1984, é frequentemente citada como a melhor campanha já escrita para qualquer sistema de RPG.",
+            "A ambientação padrão de Call of Cthulhu são os anos 1920 — a Era do Jazz nos Estados Unidos. É um período de contradições perfeito para horror: prosperidade superficial e tensão social profunda, ciência avançando mas superstição ainda presente, comunicação lenta o suficiente para que segredos se mantenham por décadas.\n\nOs investigadores típicos são jornalistas, professores, médicos, detetives particulares, antiquários e escritores — pessoas com acesso a informações e recursos, mas sem poder sobrenatural. Eles investigam casos que a polícia descarta: desaparecimentos em cidades costeiras, cultos em mansões antigas, artefatos que enlouquecem quem os toca.\n\nMas o sistema suporta outras épocas:\n\n• Gaslight (Era Vitoriana, 1890s) — Londres nebulosa, Jack o Estripador, espíritas e ocultistas de verdade.\n\n• Dias atuais — A mesma ameaça, agora com celular, câmera em todo canto e ninguém acreditando em vídeo nenhum.",
         },
         {
           title: "Temática: O Horror que Está Além da Compreensão",
@@ -135,14 +133,12 @@ const SYSTEMS: Record<string, SystemData> = {
         {
           title: "Como Funciona: Mecânicas da 7ª Edição",
           body:
-            "Call of Cthulhu usa um sistema percentual (d100): cada perícia tem um valor de 0 a 100, e o jogador precisa rolar igual ou abaixo desse valor para ter sucesso. Simples, intuitivo e brutal na hora em que importa.\n\n• Perícias — São o coração do jogo. Biblioteca (pesquisa), Medicina, Psicologia, Furtividade, Tiro, Mito de Cthulhu, Artes Marciais, Direção, Percepção e dezenas de outras. Definir bem as perícias do seu investigador define como ele aborda os problemas.\n\n• Sanidade — O recurso mais precioso. Investigadores começam com Sanidade entre 40 e 99. Cada encontro com o sobrenatural causa perda de SAN. Quando chega a zero, o personagem enlouquece permanentemente. Traumas temporários (fobia, delírio) ocorrem ao longo do caminho.\n\n• Rolagens com Sucesso Extremo/Difícil — A 7ª edição introduziu graus de sucesso: uma rolagem em metade do valor da perícia é Difícil; em um quinto, é Extremo. Esses graus determinam a qualidade do resultado.\n\n• Empurrar Rolagens — Se falhar numa rolagem, pode tentar de novo — mas as consequências de uma segunda falha são piores.\n\n• Combate como último recurso — Lutar contra cultistas é perigoso. Lutar contra criaturas dos Mitos é suicida. A maioria dos encontros com entidades termina em fuga, loucura ou morte.",
+            "Call of Cthulhu usa um sistema percentual (d100): cada perícia tem um valor de 0 a 100, e o jogador precisa rolar igual ou abaixo desse valor para ter sucesso. Simples, intuitivo e brutal na hora em que importa.\n\n• Perícias — São o coração do jogo. Biblioteca (pesquisa), Medicina, Psicologia, Furtividade, Tiro, Mito de Cthulhu, Artes Marciais, Direção, Percepção e dezenas de outras. Definir bem as perícias do seu investigador define como ele aborda os problemas.\n\n• Sanidade — O recurso mais precioso. A Sanidade inicial é igual ao Poder do investigador. Cada encontro com o sobrenatural causa perda de SAN. Quando chega a zero, o personagem enlouquece permanentemente. Traumas temporários (fobia, delírio) ocorrem ao longo do caminho.\n\n• Rolagens com Sucesso Extremo/Difícil — A 7ª edição introduziu graus de sucesso: uma rolagem em metade do valor da perícia é Difícil; em um quinto, é Extremo. Esses graus determinam a qualidade do resultado.\n\n• Empurrar Rolagens — Se falhar numa rolagem, pode tentar de novo — mas as consequências de uma segunda falha são piores.\n\n• Combate como último recurso — Lutar contra cultistas é perigoso. Lutar contra criaturas dos Mitos é suicida. A maioria dos encontros com entidades termina em fuga, loucura ou morte.",
         },
         {
           title: "Por que jogar Call of Cthulhu?",
           body:
-            "Call of Cthulhu oferece algo raro em jogos: consequências reais. Personagens morrem. Personagens enlouquecem. Vitórias são parciais e têm custo. Isso cria tensão genuína que outros sistemas raramente alcançam.\n\nPara grupos que gostam de narrativa, investigação e roleplay — mais do que combate e progressão de poder — CoC é insubstituível. Não há nível 20. Não há poderes que transformem seu investigador em um semideus. Há apenas pessoas tentando entender um mundo que não foi feito para ser entendido.\n\nA 7ª Edição é considerada a mais acessível da história do sistema, com regras simplificadas e apoio visual extenso. E o catálogo de aventuras publicadas é imenso: desde mistérios em uma sessão até campanhas de um ano como Horror em Dunwich ou Masks of Nyarlathotep.\n\nNo RPG Lab, a ficha digital de Call of Cthulhu cuida das perícias percentuais, cálculos de Sanidade, Sorte e Pontos de Vida — para que você pense apenas em como seu investigador vai sobreviver à próxima sessão.",
-          highlight:
-            "Call of Cthulhu está entre os RPGs de mesa mais vendidos da história.",
+            "Call of Cthulhu oferece consequências reais. Personagens morrem. Personagens enlouquecem. Vitórias são parciais e têm custo. É daí que vem a tensão.\n\nPara grupos que gostam de narrativa, investigação e roleplay — mais do que combate e progressão de poder — é uma boa escolha. Não há nível 20. Não há poderes que transformem seu investigador em um semideus. Há apenas pessoas tentando entender um mundo que não foi feito para ser entendido.\n\nO jogo funciona em mistérios de uma noite e em campanhas longas, em que cada resposta custa mais do que a anterior.\n\nNo RPG Lab, a ficha digital de Call of Cthulhu cuida das perícias percentuais, cálculos de Sanidade, Sorte e Pontos de Vida — para que você pense apenas em como seu investigador vai sobreviver à próxima sessão.",
         },
         {
           title: "Conteúdo de fã e licença",
@@ -159,117 +155,119 @@ const SYSTEMS: Record<string, SystemData> = {
     orbColor: "rgba(255,255,255,0.16)",
     accentColor: "#ffffff",
     ctaHref: "/dashboard/ordem",
-    lore: "Por trás do véu do cotidiano, criaturas do Outro Lado observam, aguardam e infiltram. A Ordem existe para conter o que não pode ser explicado.",
+    lore: "Há um Outro Lado, e a Membrana que o separa do nosso mundo não é tão firme quanto parece. Alguém precisa investigar o que passa por ela.",
     wiki: {
       intro:
-        "Ordem Paranormal é um sistema de RPG brasileiro de horror contemporâneo criado por Rafael Lange — conhecido como Cellbit — em parceria com a Combustível Criativo. Nasceu em 2020 de uma campanha de RPG transmitida ao vivo no Twitch que conquistou milhões de espectadores, e em 2022 ganhou seu próprio livro de regras completo. É investigação, horror psicológico e ação em um Brasil moderno onde o sobrenatural está sempre um passo atrás da realidade.",
+        "Ordem Paranormal é um RPG de investigação e terror que se passa nos dias de hoje. Os personagens são agentes da Ordo Realitas: gente comum que encarou o paranormal e decidiu enfrentá-lo. Esta área traz a ficha e as ferramentas de mesa; as regras completas estão no livro oficial.",
       quickFacts: [
-        { label: "Criado por",      value: "Rafael Lange (Cellbit)" },
-        { label: "Estúdio",         value: "Combustível Criativo" },
-        { label: "Ano",             value: "2020 (stream) / 2022 (livro)" },
-        { label: "Versão atual",    value: "1.3" },
-        { label: "Gênero",         value: "Horror contemporâneo / investigação" },
-        { label: "Ambientação",     value: "Brasil contemporâneo" },
-        { label: "Dado principal",  value: "d20" },
-        { label: "Jogadores",       value: "2 a 5 + Mestre" },
-        { label: "Idioma original", value: "Português (BR)" },
+        { label: "Gênero", value: "Investigação e terror" },
+        { label: "Época", value: "Dias atuais" },
+        { label: "Dado principal", value: "d20" },
+        { label: "Atributos", value: "5 (AGI, FOR, INT, PRE, VIG)" },
+        { label: "Progressão", value: "NEX, de 5% a 99%" },
+        { label: "Classes", value: "Combatente, Especialista e Ocultista" },
+        { label: "Jogadores", value: "2 a 5 + Mestre" },
       ],
       sections: [
         {
           title: "O que é um RPG de mesa?",
           body:
-            "Em Ordem Paranormal, um grupo de jogadores — geralmente de 2 a 5 pessoas — interpreta agentes de uma organização secreta que investiga e combate ameaças do Outro Lado, narradas pelo Mestre. O Mestre descreve cenas, controla NPCs e arbitra as regras. Os jogadores decidem como seus agentes investigam, confrontam e sobrevivem ao que encontram.\n\nO sistema equilibra investigação, roleplay e combate — mas o horror psicológico está sempre presente. Personagens não são super-heróis: são pessoas com traumas, limites e uma Sanidade que vai sendo corroída a cada missão.",
+            "Um grupo se reúne para contar uma história. Cada jogador cuida de um personagem; o Mestre apresenta as cenas, interpreta quem mais aparece nelas e aplica as regras.\n\nEm Ordem Paranormal, a história costuma começar com algo fora do lugar: um desaparecimento, uma casa que ninguém quer alugar, um vídeo que não deveria existir. Os agentes chegam, fazem perguntas, juntam pistas e descobrem tarde demais com o que estão lidando.",
           highlight:
-            "\"Ordem Paranormal nasceu numa live de RPG e virou um fenômeno. Hoje é um dos sistemas mais jogados do Brasil, com uma comunidade enorme de fãs e narradores.\"",
+            "A pista certa vale mais do que a arma maior.",
         },
         {
-          title: "O Mundo: O Brasil por Trás do Véu",
+          title: "A Membrana e o Outro Lado",
           body:
-            "A ambientação de Ordem Paranormal é o Brasil contemporâneo — mas com uma camada escondida. Por trás do cotidiano normal, existe o Outro Lado: uma dimensão paralela habitada por entidades, criaturas e forças que vazam para o mundo real em locais de fraqueza conhecidos como Brechas.\n\nEssas Brechas podem abrir em qualquer lugar: uma escola abandonada no interior, uma mansão histórica em São Paulo, um hospital psiquiátrico no Rio de Janeiro, uma floresta na Amazônia. O Outro Lado não escolhe lugares dramáticos por estética — ele aparece onde a realidade ficou fina.\n\nA maioria das pessoas não sabe que o Outro Lado existe. Quem testemunha algo sobrenatural ou é descreditado ou desaparece. A Ordem Paranormal existe exatamente para manter esse véu intacto: investigar incidentes, neutralizar ameaças e garantir que nenhuma evidência chegue ao público.",
+            "A Membrana separa a nossa Realidade do Outro Lado. Onde há medo ela enfraquece, e o paranormal encontra passagem.\n\nO que vem de lá se divide em elementos: Sangue, Morte, Conhecimento, Energia e Medo. Cada elemento tem rituais e criaturas próprias, e cada um vence e perde para outro. Saber qual deles está em jogo é metade da investigação.",
         },
         {
-          title: "A Ordem Paranormal: A Organização",
+          title: "O papel dos agentes",
           body:
-            "A Ordem Paranormal é uma organização secreta de alcance global, com raízes no Brasil. Fundada décadas atrás após um incidente catastrófico que quase expôs o Outro Lado ao mundo, ela recruta pessoas que já tiveram contato com o sobrenatural — porque essas pessoas são as únicas que acreditam no que enfrentam.\n\nA estrutura interna da Ordem é compartimentada: agentes de campo raramente sabem o que acontece nos níveis acima deles. Há laboratórios de pesquisa, arquivos de ocorrências, especialistas em rituais antigos e uma burocracia que às vezes parece mais preocupada com relatórios do que com salvar vidas.\n\nEsses conflitos internos são intencionais no design do sistema: nem todos dentro da Ordem têm boas intenções. Alguns acreditam que certas entidades podem ser controladas. Outros querem poder para si. A linha entre proteger a humanidade e explorar o Outro Lado é mais tênue do que parece.",
-          highlight:
-            "Agentes da Ordem sabem mais do que qualquer humano deveria saber. Esse conhecimento tem um preço — e ele é pago em Sanidade.",
+            "Os agentes trabalham para a Ordo Realitas, que investiga ocorrências paranormais e tenta manter a Membrana de pé. O Mestre cria os casos, os lugares e as pessoas da sua própria mesa.\n\nToda personagem tem uma origem, que é a vida de antes: policial, atleta, estudante, religioso. A origem dá duas perícias e um poder, e quase sempre explica como ela acabou nessa história.",
         },
         {
-          title: "Temática: Horror, Trauma e Humanidade",
+          title: "Como funciona",
           body:
-            "Ordem Paranormal trabalha com horror psicológico mais do que com monstros físicos. As ameaças mais perturbadoras não são as criaturas do Outro Lado — são as consequências de conviver com elas.\n\nO sistema tem um foco explícito em trauma: personagens carregam Cicatrizes Psicológicas acumuladas ao longo das missões. Testemunhar algo impossível, perder um colega, ser possuído por um instante — tudo isso deixa marcas que afetam o personagem mecanicamente e narrativamente.\n\nAo mesmo tempo, Ordem Paranormal celebra laços humanos. A relação entre os membros do grupo — chamados de Equipe — é central. O sistema incentiva histórias de personagem, vínculos entre agentes e momentos de alívio entre o horror. É um jogo sobre o que nos mantém humanos quando o mundo ao redor deixa de fazer sentido.\n\nA ambientação brasileira também é usada intencionalmente: folclore nacional, lendas urbanas locais, desigualdade social como pano de fundo, e locais reais ou inspirados em reais criam uma proximidade que cenários genéricos de fantasia não alcançam.",
+            "• Testes: role tantos d20 quanto o valor do atributo e fique com o maior. Some o bônus da perícia e compare com a dificuldade. Com atributo zero, role dois e fique com o pior.\n\n• Atributos: são cinco — Agilidade, Força, Intelecto, Presença e Vigor.\n\n• Classes: o Combatente luta, o Especialista resolve problemas e o Ocultista conjura rituais. Cada classe se divide em trilhas.\n\n• PV, PE e Sanidade: são vida, esforço e estabilidade mental. Habilidades e rituais gastam PE. Com a regra opcional de Determinação, uma reserva só substitui PE e Sanidade.\n\n• NEX: mede a exposição ao paranormal. Ele sobe de 5 em 5 pontos e libera poderes, atributos e rituais mais fortes.",
         },
         {
-          title: "Como Funciona: Mecânicas do Sistema",
+          title: "Sanidade",
           body:
-            "Ordem Paranormal usa d20 como dado principal, com um sistema próprio desenvolvido pela Combustível Criativo — distinto de outros sistemas de d20, apesar do dado compartilhado.\n\n• Atributos — Seis atributos base: Força, Agilidade, Intelecto, Presença, Vigor e Poder Paranormal. Cada um alimenta perícias e ações específicas.\n\n• Perícias — Divididas por atributo. Investigação, Medicina, Tecnologia, Furtividade, Combate, Ocultismo entre outras. Personagens escolhem especializações que definem seu papel na equipe.\n\n• Poder Paranormal — Agentes que tiveram contato profundo com o Outro Lado podem desenvolver habilidades sobrenaturais — mas usá-las tem custo em Sanidade. Poder paranormal e estabilidade mental são inversamente proporcionais.\n\n• Sanidade — Recurso central. Cai ao enfrentar o sobrenatural, ao usar poderes e ao sofrer traumas. Quando chega a zero, o personagem desenvolve uma Cicatriz Permanente ou, em casos extremos, é retirado de campo.\n\n• NEX (Nível de Exposição ao Outro Lado) — O equivalente ao nível de personagem. Quanto maior o NEX, mais poderes disponíveis — e mais o Outro Lado conhece e tem interesse no agente.\n\n• Rituais — Magias e rituais do Outro Lado que podem ser aprendidos e usados, com custos variados em Esforço e Sanidade.",
+            "Encontrar uma criatura, usar certos rituais ou presenciar algo impossível custa Sanidade. Abaixo da metade, o agente fica perturbado e passa a reagir de um jeito estranho. No zero, ele começa a enlouquecer e precisa de ajuda depressa.\n\nConversar, descansar e cuidar uns dos outros entre as cenas recupera parte do que se perdeu. Por isso o grupo importa tanto quanto a ficha.",
         },
         {
-          title: "Por que jogar Ordem Paranormal?",
+          title: "Por que jogar?",
           body:
-            "Ordem Paranormal é uma das experiências mais únicas do RPG nacional: horror contemporâneo em português, ambientado no Brasil, com mecânicas desenvolvidas especificamente para suportar narrativas de investigação e trauma.\n\nA comunidade em torno do sistema é enorme — impulsionada pelas campanhas transmitidas ao vivo por Cellbit e outros criadores — e isso significa abundância de material de referência, aventuras criadas por fãs, podcasts de mesa e grupos de jogo por todo o país.\n\nPara grupos que preferem investigação e horror a combate e progressão de poder épico, que querem uma ambientação reconhecível (o Brasil) em vez de um mundo genérico de fantasia, e que gostam de personagens com profundidade psicológica, Ordem Paranormal é a escolha certa.\n\nNo RPG Lab, a ficha digital de Ordem Paranormal gerencia atributos, perícias, NEX, Sanidade e poderes paranormais — para que a equipe foque no que importa: descobrir o que está por trás da Brecha antes que seja tarde demais.",
-          highlight:
-            "A campanha original de Ordem Paranormal no Twitch acumulou mais de 100 milhões de visualizações — um dos maiores fenômenos de RPG ao vivo do mundo.",
+            "Combina com grupos que gostam de mistério, de clima pesado e de personagens que podem falhar. Funciona bem em histórias curtas, de um caso só, e em campanhas em que cada resposta abre outra pergunta.\n\nNo RPG Lab, a ficha calcula PV, PE, Sanidade, Defesa e perícias, guarda rituais e itens e acompanha a subida de NEX. A área do Mestre cuida de pistas, relógios, iniciativa e ameaças.",
+        },
+        {
+          title: "Conteúdo não oficial e licença",
+          body:
+            "Este é um conteúdo não oficial, publicado sob a Licença da Comunidade de Ordem Paranormal. Ele não é canônico e não tem parceria, aprovação nem endosso do licenciante.\n\nOs textos foram escritos para o RPG Lab. O livro oficial continua necessário para jogar.",
+          link: { href: "/licencas#ordem-paranormal", label: "Ver o aviso completo" },
         },
       ],
     },
   },
   tormenta: {
-    name: "Tormenta 20",
-    tagline: "A fantasia épica brasileira — heróis contra o apocalipse",
+    name: "Fantasia Épica",
+    tagline: "Heróis, deuses e magia com regras abertas",
     orbColor: "rgba(160,24,24,0.22)",
     accentColor: "#a01818",
-    ctaHref: "/dashboard",
-    lore: "Uma tempestade de energia caótica avança sobre Arton, devorando terras, transformando bestas e corrompendo almas. Heróis de todas as raças unem forças contra o inevitável.",
+    ctaHref: "/dashboard/tormenta",
+    lore: "Reinos em disputa, deuses que se metem em tudo e uma corrupção que veio de fora do mundo. Alguém vai ter de resolver.",
     wiki: {
       intro:
-        "Tormenta 20 é o maior e mais querido sistema de RPG criado no Brasil. Publicado pela Jambô Editora, o universo de Arton existe desde 1999 — nasceu como cenário oficial do RPG, cresceu em romances, HQs e suplementos, e em 2020 ganhou sua edição definitiva: o T20, desenvolvido para comemorar duas décadas de aventuras. É fantasia épica com alma brasileira: deuses mesquinhos, heróis improváveis e uma tempestade que quer engolir o mundo.",
+        "Fantasia Épica é a área de fantasia medieval do RPG Lab. Ela usa regras publicadas como conteúdo aberto sob a Open Game License e um cenário próprio: os deuses, os povos e a ameaça central foram escritos para este site.",
       quickFacts: [
-        { label: "Criado por",      value: "Marcelo Cassaro, Rogério Saladino, J.M. Trevisan" },
-        { label: "Universo desde",  value: "1999" },
-        { label: "Edição T20",      value: "2020 (20º aniversário)" },
-        { label: "Publicado por",   value: "Jambô Editora" },
-        { label: "Gênero",         value: "Fantasia épica brasileira" },
-        { label: "Dado principal",  value: "d20" },
-        { label: "Jogadores",       value: "3 a 6 + Narrador" },
-        { label: "Mundo",           value: "Arton" },
+        { label: "Gênero", value: "Fantasia medieval" },
+        { label: "Regras", value: "Abertas (OGL 1.0a)" },
+        { label: "Dado principal", value: "d20" },
+        { label: "Raças", value: "17" },
+        { label: "Classes", value: "13" },
+        { label: "Divindades", value: "20" },
+        { label: "Níveis", value: "1 a 20" },
+        { label: "Jogadores", value: "3 a 6 + Mestre" },
       ],
       sections: [
         {
           title: "O que é um RPG de mesa?",
           body:
-            "Em Tormenta 20, um grupo de jogadores — geralmente de 3 a 6 pessoas — cria personagens e vive aventuras no mundo de Arton, narradas pelo Narrador (equivalente ao Mestre em outros sistemas). O Narrador descreve o cenário, controla os inimigos e árbitro das regras. Os jogadores decidem o que seus personagens fazem, e os dados determinam o sucesso ou fracasso.\n\nNão há tabuleiro fixo nem objetivo de \"vencer\". O propósito é construir uma história coletiva — épica, tensa, engraçada ou trágica, dependendo do grupo.",
+            "Um grupo conta uma história em conjunto. Cada jogador controla um herói e decide o que ele faz; o Mestre descreve o mundo e responde às escolhas. Quando o resultado de uma ação é incerto, os dados decidem.\n\nNinguém vence a partida. O que fica é a aventura que o grupo viveu.",
+        },
+        {
+          title: "O mundo é da sua mesa",
+          body:
+            "Não há mapa oficial para decorar. O sistema entrega as peças — povos, templos, ordens, monstros — e o Mestre monta o reino como quiser.\n\nDuas coisas já vêm prontas. A primeira são as vinte divindades, de Solenar, o sol que não mente, a Vorhul, a fome que ninguém deveria cultuar. A segunda é a Ruína.",
+        },
+        {
+          title: "A Ruína",
+          body:
+            "A Ruína é uma corrupção vinda de fora do mundo. Onde ela toca, a terra apodrece, os bichos mudam e as pessoas passam a ouvir coisas.\n\nEla também tenta: quem a aceita ganha poderes que nenhum treino daria e paga com a própria presença entre os outros, porque cada poder da Ruína pode custar Carisma.",
           highlight:
-            "\"Arton não é um cenário de fantasia europeia traduzida. É um mundo criado por brasileiros, para brasileiros — com toda a criatividade e irreverência que isso implica.\"",
+            "Todo poder da Ruína funciona. Esse é o problema.",
         },
         {
-          title: "O Mundo: Arton",
+          title: "Como funciona",
           body:
-            "Arton é um continente de fantasia épica com séculos de história detalhada. Não é uma cópia da Europa medieval — é um mundo próprio, com nações únicas, culturas distintas e uma geografia que mistura florestas sombrias, desertos amaldiçoados, cidades-estado em conflito e ruínas de civilizações extintas.\n\nAlgumas das nações mais icônicas:\n\n• Reinado — A grande federação humana no centro do continente. Politicamente fragmentada, culturalmente rica. Lar da maioria dos aventureiros iniciantes.\n\n• Vectora — Estado teocrático governado por clérigos de Valkaria, deusa da batalha. Militarista, disciplinado e poderoso.\n\n• Aslothia — Terra dos elfos das sombras. Misteriosa, isolada e com segredos que remontam à fundação do mundo.\n\n• Tapista — Pântanos governados por uma poderosa feiticeira. Magia proibida, mortos-vivos e acordos perigosos.\n\n• Lamnor — Reino dos anões nas montanhas. Forjas eternas, rancores geracionais e ouro suficiente para comprar um reino.\n\nAlém disso, Arton tem planos de existência próprios: o Limbo caótico, o Paraíso dos deuses bondosos, o Inferno e os domínios de entidades que desafiam qualquer categorização simples.",
+            "• Testes: d20 mais o bônus da perícia, contra a dificuldade definida pelo Mestre.\n\n• Atributos: Força, Destreza, Constituição, Inteligência, Sabedoria e Carisma. O valor do atributo já é o número que você soma.\n\n• Pontos de mana: magias e boa parte das habilidades gastam PM da mesma reserva. Gastar mais melhora a magia.\n\n• Poderes: quase todo nível dá um poder à escolha, da classe ou dos poderes gerais.\n\n• Devoção: quem segue uma divindade recebe um poder dela e assume as obrigações que ela cobra.",
         },
         {
-          title: "A Tormenta: O Apocalipse que Nunca Para",
+          title: "Montando um herói",
           body:
-            "No horizonte de Arton existe algo que nenhum exército conseguiu deter: a Tormenta. Uma massa de energia caótica de cor escarlate que avança lentamente pelo continente, devorando territórios, corrompendo criaturas e transformando tudo que toca em algo irreconhecível — e letal.\n\nA Tormenta não é controlada por nenhum vilão com plano maquiavélico. Ela simplesmente existe, cresce e consome. Criaturas tocadas por ela — os Tormenta-kin — são bestas transformadas, mais ferozes e poderosas que suas versões originais. Heróis que se aventuram nas bordas da Tormenta correm risco não apenas de morte, mas de corrupção.\n\nEssa ameaça constante e sem solução simples define o tom de Arton: é um mundo em estado permanente de crise existencial. As pessoas ainda vivem, amam, brigam por poder e contam piadas — mas todos sabem que, em algum lugar, a Tormenta avança.",
-          highlight:
-            "A Tormenta não tem um rei. Não tem uma fraqueza oculta. Ela é simplesmente o fim, chegando devagar — e cabe aos heróis decidirem o que fazer diante disso.",
+            "A criação passa por raça, classe, origem, atributos e, se você quiser, divindade.\n\nAs treze classes vão do Arcanista, que vive de magia, ao Lutador, que resolve com as mãos. A origem conta o que o herói fazia antes e entrega dois benefícios, entre perícias e poderes.",
         },
         {
-          title: "Temática: Deuses Mesquinhos, Heróis Improváveis",
+          title: "Por que jogar?",
           body:
-            "Tormenta 20 tem um humor característico que o diferencia de outros sistemas. Os deuses de Arton são poderosos — e completamente disfuncionais. Valkaria quer guerra constante. Thyatis, deusa do amor, é mais caprichosa que bondosa. Megalokk, deus dos orcs, cobra lealdade absoluta. Eles interferem ativamente no mundo, brigam entre si e usam os mortais como peões.\n\nOs heróis, por sua vez, raramente são escolhidos pelo destino. Na maioria das campanhas, são pessoas comuns — aventureiros por necessidade, acidente ou tédio — que se veem envolvidas em conflitos maiores do que esperavam. O sistema encoraja personagens com falhas reais, motivações pessoais e arcos de crescimento.\n\nO tom pode variar enormemente: campanhas de intriga política em Vectora, exploração de masmorras no Reinado, horror cósmico nas bordas da Tormenta, ou comédia de equívocos em Tapista. Arton suporta tudo isso simultaneamente.",
+            "É para quem gosta de muitas opções na ficha e de heróis que crescem a cada nível. Serve tanto para exploração de masmorras quanto para intrigas de corte.\n\nNo RPG Lab, a ficha soma os bônus de raça, classe, poderes e equipamento, controla vida e mana e guarda o grimório. O Mestre tem bestiário, iniciativa e geradores.",
         },
         {
-          title: "Como Funciona: Mecânicas do T20",
+          title: "Licença das regras",
           body:
-            "O sistema T20 usa o d20 como dado principal — lança-se o dado, adicionam-se bônus e compara-se a uma Dificuldade determinada pelo Narrador. Simples na base, profundo nas combinações.\n\n• Classes — T20 tem 20 classes jogáveis, incluindo Guerreiro, Mago, Clérigo, Ladino, Druida, Paladino, Bárbaro, Bardo, Arcanista, Inventor, Nobre e mais. Cada uma com poderes únicos e caminhos de especialização.\n\n• Raças — Humanos, Elfos, Anões, Halflings, Meio-Elfos, Meio-Orcs, Goblinoides, Qareen (genies humanoides), Minotauros, Sereias e dezenas de outras opções — muitas únicas de Arton.\n\n• Atributos — Os 6 atributos clássicos (Força, Destreza, Constituição, Inteligência, Sabedoria, Carisma) funcionam como bônus que se somam às rolagens.\n\n• Pontos de Magia — Em vez de espaços de magia fixos, conjuradores gastam Pontos de Magia (PM) para lançar magias, criando gestão de recursos mais fluida.\n\n• Divindades — Personagens clérigos e paladinos escolhem uma divindade de Arton, que concede poderes e impõe obrigações. A relação com o deus importa mecanicamente.\n\n• Progressão — Personagens sobem de nível 1 a 20. Cada nível traz novos poderes, atributos e opções. Uma campanha típica vai do nível 1 ao 10.",
-        },
-        {
-          title: "Por que jogar Tormenta 20?",
-          body:
-            "Tormenta 20 é a escolha natural para quem quer um RPG completo em português, com suporte nativo e uma comunidade brasileira enorme. Não é uma tradução — é um sistema construído do zero para o público nacional, com suplementos, aventuras, podcasts e eventos no Brasil.\n\nO universo de Arton tem décadas de história acumulada em romances, HQs e campanhas publicadas — mas é completamente acessível para novos jogadores, pois o livro-base é autossuficiente.\n\nPara grupos que preferem humor junto com épica, personagens com personalidade forte e um mundo que parece vivo e imperfeito (não um cenário genérico de fantasia), Tormenta 20 é a melhor opção disponível.\n\nNo RPG Lab, a ficha digital de T20 (em desenvolvimento) vai automatizar modificadores, poderes de classe, pontos de magia e divindades — deixando o grupo livre para se concentrar em salvar — ou destruir — Arton.",
-          highlight:
-            "Tormenta 20 vendeu mais de 30 mil cópias no lançamento de 2020, quebrando recordes de crowdfunding de RPG no Brasil.",
+            "As regras desta área são Conteúdo Open Game, usadas sob a Open Game License v1.0a. Nomes próprios, divindades e textos de cenário são criação do RPG Lab.",
+          link: { href: "/licencas/ogl", label: "Ler a licença completa" },
         },
       ],
     },
@@ -429,6 +427,7 @@ function WikiPage({ id, sys }: { id: PlaySystem; sys: SystemData }) {
         <header className="sg-cover">
           <Image src={SYSTEM_ART[id]} alt={`Arte do sistema ${sys.name}`} fill priority sizes="(max-width: 1180px) 100vw, 1180px" className="sg-cover__img" />
           <div className="sg-cover__shade" aria-hidden style={{ background: `radial-gradient(70% 90% at 0% 100%, ${theme.glow}, transparent 70%)` }} />
+          {id === "ordem" && <OrdemSeal />}
           <div className="sg-cover__body">
             <Badge tone="accent">Guia do sistema</Badge>
             <h1 className="sg-cover__title">{sys.name}</h1>

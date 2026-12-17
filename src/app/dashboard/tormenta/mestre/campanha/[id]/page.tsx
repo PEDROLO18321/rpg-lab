@@ -113,7 +113,7 @@ export default function CampaignPage({ params }: { params: Promise<{ id: string 
   return (
     <Page width="wide">
       <PageHead
-        eyebrow="Tormenta 20 · Mesa"
+        eyebrow="Fantasia Épica · Mesa"
         title={c.name}
         lead={
           <span className="k-row">

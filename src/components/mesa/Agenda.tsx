@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarCheck, CalendarX2 } from "lucide-react";
+import { CalendarCheck, CalendarDays, CalendarX2 } from "lucide-react";
 import { Button, Field, Input, Panel } from "@/components/kit";
 import { ToolHead } from "./MesaFrame";
 import { sessionLabel, type SessionLite } from "./api";
@@ -24,7 +24,7 @@ export function Agenda({ api, lead }: {
 
   return (
     <div className="mesa-tool">
-      <ToolHead title="Agenda" lead={lead} />
+      <ToolHead icon={<CalendarDays />} title="Agenda" lead={lead} />
 
       <Panel tone="glow" eyebrow="Próxima sessão" title={next ? next.toLocaleString("pt-BR", { weekday: "long", day: "2-digit", month: "long", hour: "2-digit", minute: "2-digit" }) : "Ainda sem data marcada"}>
         <form className="k-row" style={{ alignItems: "flex-end" }} onSubmit={(e) => { e.preventDefault(); api.patch({ nextSessionAt: value ? new Date(value).toISOString() : null }); }}>

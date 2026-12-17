@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, CircleDashed } from "lucide-react";
+import { Check, CircleDashed, FileText } from "lucide-react";
 import { Textarea } from "@/components/kit";
 import { ToolHead } from "./MesaFrame";
 
@@ -17,6 +17,7 @@ export function Notes({ api, lead, placeholder }: {
   return (
     <div className="mesa-tool">
       <ToolHead
+        icon={<FileText />}
         title="Notas"
         lead={lead}
         actions={

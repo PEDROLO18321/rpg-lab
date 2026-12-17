@@ -36,8 +36,8 @@ export const SYSTEM_COPY: Record<PlaySystem, SystemCopy> = {
   },
   tormenta: {
     slug: "tormenta20", noun: "herói", nounPlural: "heróis", create: "Criar herói", master: "Mestre",
-    edition: "Edição 2020",
-    pitch: "Fantasia épica brasileira: Arton, seus deuses e a ameaça da Tormenta.",
+    edition: "Regras abertas (OGL)",
+    pitch: "Heróis, deuses e magia contra a Ruína, uma corrupção que devora o mundo.",
     mesaHref: (id) => `/dashboard/tormenta/mestre/campanha/${id}`,
     guideHref: "/system/tormenta",
   },
@@ -57,7 +57,7 @@ export const SYSTEM_COPY: Record<PlaySystem, SystemCopy> = {
   },
   cyberpunk: {
     slug: "cyberpunk", noun: "edgerunner", nounPlural: "edgerunners", create: "Criar edgerunner", master: "Mestre",
-    edition: "Night City, 2045",
+    edition: "Conteúdo de fã, para uso com Cyberpunk RED",
     pitch: "Edgerunners no limite: armadura por local, ciberware que custa Humanidade e d10.",
     mesaHref: (id) => `/dashboard/cyberpunk/mestre/campanha/${id}`,
     guideHref: "/system/cyberpunk",
