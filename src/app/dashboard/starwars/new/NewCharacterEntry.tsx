@@ -55,11 +55,11 @@ export function NewCharacterEntry() {
   return (
     <Page>
       <PageHead
-        eyebrow="Star Wars: Além da Fronteira"
+        eyebrow="Forja · Star Wars: Além da Fronteira"
         title="Novo personagem"
         lead="Escolha como quer chegar à ficha. Em qualquer caminho você pode ajustar tudo depois."
       />
-      <div className="k-grid k-stagger" style={{ "--k-min": "260px" } as React.CSSProperties}>
+      <div className="k-grid k-grid--fit k-stagger" style={{ "--k-min": "260px" } as React.CSSProperties}>
         {MODES.map((m, i) => (
           <button
             key={m.id}

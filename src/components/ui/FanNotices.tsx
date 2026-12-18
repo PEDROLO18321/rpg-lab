@@ -44,21 +44,18 @@ const ORDEM_URL = "https://ordemparanormal.com.br/licenca";
  */
 export function OrdemSeal() {
   return (
-    <>
-    {/* A capa é uma imagem branca: este escurecido segura o contraste do título. */}
-    <span aria-hidden style={{ position: "absolute", inset: 0, zIndex: -1, background: "linear-gradient(180deg, transparent 5%, rgba(5, 7, 12, 0.86) 34%)" }} />
     <a
       href={ORDEM_URL}
-      style={{ position: "absolute", top: 16, right: 16, width: "14%", minWidth: 104, padding: 6, borderRadius: "50%", background: "#fff" }}
+      className="ordem-seal"
+      style={{ position: "absolute", top: 16, right: 16, width: "10%", minWidth: 72, padding: 4, borderRadius: "50%", background: "#fff" }}
     >
       <Image
         src={selo}
         alt="Selo da Licença da Comunidade de Ordem Paranormal: não oficial, não canônico"
-        sizes="180px"
+        sizes="128px"
         style={{ display: "block", width: "100%", height: "auto" }}
       />
     </a>
-    </>
   );
 }
 

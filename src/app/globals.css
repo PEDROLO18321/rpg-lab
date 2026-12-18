@@ -291,20 +291,14 @@ button:disabled { cursor: not-allowed; }
 }
 
 /* ══ Transição entre páginas (View Transitions API) ════════════════════════
-   O layout envolve o conteúdo em <ViewTransition default="portal">. A página
-   que sai se dissolve para trás (escala + desfoque); a que entra emerge de um
-   brilho, como atravessar um portal. O fundo animado fica fora da transição
-   (view-transition-name próprio), então ele nunca pisca. */
-@keyframes portal-out {
-  to { opacity: 0; transform: scale(0.965); filter: blur(10px) brightness(1.4); }
-}
-@keyframes portal-in {
-  from { opacity: 0; transform: scale(1.035) translateY(10px); filter: blur(14px) brightness(1.8) saturate(1.6); }
-  60%  { filter: blur(0) brightness(1.1) saturate(1.1); }
-  to   { opacity: 1; transform: none; filter: none; }
-}
-::view-transition-old(.portal) { animation: portal-out 260ms cubic-bezier(0.4, 0, 1, 1) both; }
-::view-transition-new(.portal) { animation: portal-in 560ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both; }
+   Cada template.tsx envolve a página em <ViewTransition enter/exit="portal">
+   (PortalTransition). A página que sai sobe um pouco e some; a nova entra de
+   baixo, logo em seguida, sem brilho nem desfoque. O fundo fica fora da
+   transição (view-transition-name próprio), então nunca pisca. */
+@keyframes page-out { to { opacity: 0; transform: translateY(-8px); } }
+@keyframes page-in { from { opacity: 0; transform: translateY(14px); } }
+::view-transition-old(.portal) { animation: page-out 180ms cubic-bezier(0.4, 0, 1, 1) both; }
+::view-transition-new(.portal) { animation: page-in 380ms cubic-bezier(0.16, 1, 0.3, 1) 90ms both; }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 .arcane-backdrop { view-transition-name: arcane-backdrop; }
 ::view-transition-group(arcane-backdrop) { animation: none; }

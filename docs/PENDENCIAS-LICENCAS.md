@@ -286,7 +286,7 @@ Revisão feita sobre o código inteiro, com a busca de cópia da seção 9 e lei
 | 5ª Edição (SRD) | Todos | Só conteúdo do SRD 5.1, com a atribuição exigida pela CC BY 4.0. Pode ser vendido | Nada conhecido |
 | D&D 5 completo | Publicus e liberados | Tem conteúdo fora do SRD. Não pode ser vendido nem aberto ao público | Manter fechado |
 | Fantasia Épica | Todos (aberta em 18/12/2026) | Licença da 2ª edição conferida; só regras abertas, sem marca nem cenário, e nada parecido com a Introdução, o Capítulo 9 ou os suplementos. Pode ser vendida | Nada conhecido |
-| Ordem Paranormal | Todos | Aviso da Licença da Comunidade, sem cânone; a busca só acusa listas de números e frases mecânicas curtas. A arte de IA saiu | Arte definitiva feita por pessoa |
+| Ordem Paranormal | Todos | Aviso da Licença da Comunidade, sem cânone; a busca só acusa listas de números e frases mecânicas curtas. A capa é arte autoral do Pedro, sem IA (18/12/2026) | Nada conhecido |
 | Call of Cthulhu | Todos, grátis | Nenhum trecho copiado; sem Mapa e sem estatísticas no bestiário | Resposta da Chaosium antes de o site cobrar |
 | Cyberpunk RED | Todos, grátis | Comparado com o livro em 18/12/2026: descrições são resumos próprios; números, tabelas e caminho de vida são permitidos em apps pela política; as 8 ameaças não são fichas oficiais | Resposta da R. Talsorian antes de o site cobrar |
 | Star Wars | Publicus e liberados | Regras próprias, mas marca da Lucasfilm, sem licença de uso | Manter fechado, ou trocar nome e cenário |

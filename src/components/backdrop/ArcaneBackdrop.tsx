@@ -1,27 +1,47 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { PLAY_THEME, type PlaySystem } from "@/components/play/theme";
+import { PageEmblem, type EmblemTheme } from "./PageEmblem";
 import "./backdrop.css";
 
-// Fundo de todas as telas: uma névoa na cor do sistema (--tint) com objetos do tema
-// flutuando. A criação de personagem tem fundo próprio, e o início (/) põe o dele na
-// página, porque muda com o login. As cenas são carregadas depois da tela.
-const CreationBackdrop = dynamic(() => import("./CreationBackdrop").then((m) => m.CreationBackdrop), { ssr: false });
-const SkyBackdrop = dynamic(() => import("./SkyBackdrop").then((m) => m.SkyBackdrop), { ssr: false });
+// Fundo de todas as telas: uma névoa na cor do sistema aberto (--tint), âmbar fora
+// deles. Nas páginas internas entra também o emblema do tema no canto, com uma grade
+// fina em volta. O início e a entrada têm o fundo próprio (HomeBackdrop).
+
+const SYSTEM_EMBLEM: Record<PlaySystem, EmblemTheme> = {
+  dnd: "fantasia",
+  dnd5: "fantasia",
+  tormenta: "epica",
+  cthulhu: "horror",
+  ordem: "ordem",
+  cyberpunk: "cyber",
+  starwars: "espaco",
+};
+const OWN_BACKDROP = new Set(["/", "/login", "/register"]);
+
+function emblemFor(path: string, system: PlaySystem | undefined): EmblemTheme {
+  if (system) return SYSTEM_EMBLEM[system];
+  if (path.startsWith("/dashboard/mapa")) return "mapa";
+  if (path.startsWith("/dashboard/ia")) return "oraculo";
+  return "salao";
+}
 
 export function ArcaneBackdrop() {
   const path = usePathname();
   const system = path.match(/^\/(?:dashboard|system)\/(dnd5?|tormenta|cthulhu|ordem|starwars|cyberpunk)(?:\/|$)/)?.[1] as PlaySystem | undefined;
   const style = { "--tint": system ? PLAY_THEME[system].accent : "#f5a524" } as CSSProperties;
+  const theme = emblemFor(path, system);
   return (
-    <>
-      <div className="arcane-backdrop no-print" aria-hidden style={style} />
-      {system && path.endsWith("/new")
-        ? <CreationBackdrop color={PLAY_THEME[system].accent} />
-        : path !== "/" && <SkyBackdrop key={system ?? "all"} system={system ?? "all"} />}
-    </>
+    <div className="arcane-backdrop no-print" aria-hidden style={style}>
+      {!OWN_BACKDROP.has(path) && (
+        <div className="pe">
+          <div className="pe__grid" />
+          {/* key: trocar de tema remonta o emblema, que se desenha de novo. */}
+          <PageEmblem key={theme} theme={theme} />
+        </div>
+      )}
+    </div>
   );
 }

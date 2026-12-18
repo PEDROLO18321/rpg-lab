@@ -63,7 +63,7 @@ export function NewCharacterEntry() {
         title={<>Quem vai entrar na <span className="k-hl">aventura</span>?</>}
         lead="Escolha como o personagem nasce. Em qualquer caminho, a ficha final segue as regras do sistema."
       />
-      <div className="k-grid k-stagger" style={{ "--k-min": "280px" } as React.CSSProperties}>
+      <div className="k-grid k-grid--fit k-stagger" style={{ "--k-min": "280px" } as React.CSSProperties}>
         {WAYS.map((w, i) => (
           <button
             key={w.id}

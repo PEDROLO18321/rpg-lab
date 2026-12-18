@@ -1,6 +1,7 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { ViewTransition, type ReactNode } from "react";
 import { Calculator, Cloud, Dices } from "lucide-react";
+import { HomeBackdrop } from "@/components/backdrop/HomeBackdrop";
 import { Panel } from "@/components/kit";
 import { BrandLink } from "@/components/ui/BrandMark";
 import "./auth.css";
@@ -24,15 +25,24 @@ const PERKS = [
 // Casca de /login, /register e da confirmação de e-mail: uma coluna centrada,
 // com as duas entradas como abas no topo do cartão. O <main id="conteudo"> mora
 // aqui porque o link "Pular para o conteúdo" do layout aponta para ele.
+//
+// Trocar de aba é trocar de rota. O cartão e o marcador da aba têm nome de view
+// transition: o Next anima a navegação, o marcador desliza para a outra aba e o
+// cartão muda de tamanho enquanto um conteúdo vira o outro (CSS em auth.css).
 export function AuthShell({ title, subtitle, footer, mode, children }: Props) {
   return (
     <main id="conteudo" className="au">
+      <HomeBackdrop variant="auth" />
       <div className="au__brand"><BrandLink size={38} /></div>
 
       <div className="au__stage">
+        <ViewTransition name="auth-card" share="auth-morph" default="none">
         <Panel pad="none" className="au__card">
           {mode && (
-            <nav className="k-tabs au__tabs" aria-label="Entrar ou criar conta">
+            <nav className="k-tabs au__tabs" data-mode={mode} aria-label="Entrar ou criar conta">
+              <ViewTransition name="auth-pill" share="auth-slide" default="none">
+                <span className="au__pill" aria-hidden />
+              </ViewTransition>
               <Link href="/login" className="k-tab" aria-current={mode === "login" ? "page" : undefined}>Entrar</Link>
               <Link href="/register" className="k-tab" aria-current={mode === "register" ? "page" : undefined}>Criar conta</Link>
             </nav>
@@ -45,6 +55,7 @@ export function AuthShell({ title, subtitle, footer, mode, children }: Props) {
             {children}
           </div>
         </Panel>
+        </ViewTransition>
 
         <p className="au__foot">{footer}</p>
 

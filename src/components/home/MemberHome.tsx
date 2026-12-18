@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CalendarClock, Check, Map as MapIcon, Sparkles } from "lucide-react";
+import { ScrollOrnaments } from "@/components/backdrop/ScrollOrnaments";
 import { ButtonLink, Monogram } from "@/components/kit";
 import { loadCharacterSummaries, timeAgo } from "@/components/dashboard/characterSummaries";
 import { SYSTEM_COPY, systemFromSlug } from "@/components/dashboard/systemCopy";
@@ -18,6 +19,9 @@ import "./member.css";
 // tem e o que dá para fazer a seguir. O Salão continua a um clique, sem obrigar.
 
 const SESSION_FORMAT = new Intl.DateTimeFormat("pt-BR", { weekday: "short", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
+
+const SHORT_DATE = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", timeZone: "America/Sao_Paulo" });
+const TODAY_FORMAT = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Sao_Paulo" });
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -69,9 +73,11 @@ export async function MemberHome({ userId, firstName, allowed }: { userId: strin
 
   return (
     <main id="conteudo" className="lp mh">
+      <ScrollOrnaments />
       <section className="lp-wrap mh-top">
         <div className="mh-hello">
-          <h1 className="lp-h1">Olá, {firstName}</h1>
+          <p className="lp-eyebrow">{TODAY_FORMAT.format(now)}</p>
+          <h1 className="lp-h1">Olá, <span className="lp-grad">{firstName}</span></h1>
           <p className="lp-lead">
             {owned.length === 0
               ? "Sua conta está pronta. Escolha por onde começar."
@@ -114,9 +120,19 @@ export async function MemberHome({ userId, firstName, allowed }: { userId: strin
         )}
       </section>
 
+      <section className="lp-wrap">
+        <dl className="lp-facts mh-facts">
+          <div><dt>{characters.length}</dt><dd>{characters.length === 1 ? "personagem" : "personagens"}</dd></div>
+          <div><dt>{mesas.length}</dt><dd>{mesas.length === 1 ? "mesa como mestre" : "mesas como mestre"}</dd></div>
+          <div><dt>{systems.length}</dt><dd>{systems.length === 1 ? "sistema liberado" : "sistemas liberados"}</dd></div>
+          <div><dt>{next?.next ? SHORT_DATE.format(next.next) : "—"}</dt><dd>próxima sessão</dd></div>
+        </dl>
+      </section>
+
       {systems.length > 0 && (
         <section id="sistemas" className="lp-wrap lp-sec">
-          <header className="lp-sec__head">
+          <header className="lp-head">
+            <p className="lp-eyebrow">Sistemas</p>
             <h2 className="lp-h2">O que você quer jogar?</h2>
             <p className="lp-lead">Escolha um sistema para ver tudo o que dá para fazer nele.</p>
           </header>
@@ -125,7 +141,7 @@ export async function MemberHome({ userId, firstName, allowed }: { userId: strin
       )}
 
       <section id="seus" className="lp-wrap lp-sec mh-cols">
-        <div>
+        <div className="lp-card mh-panel">
           <h2 className="mh-h">Personagens recentes</h2>
           {recent.length === 0 ? (
             <p className="mh-none">Nenhum personagem ainda. O primeiro que você criar aparece aqui.</p>
@@ -143,7 +159,7 @@ export async function MemberHome({ userId, firstName, allowed }: { userId: strin
             </ul>
           )}
         </div>
-        <div>
+        <div className="lp-card mh-panel">
           <h2 className="mh-h">Suas mesas</h2>
           {mesas.length === 0 ? (
             <p className="mh-none">Você ainda não conduz nenhuma mesa. Escolha um sistema acima e toque em Mesas para abrir a primeira.</p>
@@ -164,7 +180,10 @@ export async function MemberHome({ userId, firstName, allowed }: { userId: strin
       </section>
 
       <section id="ferramentas" className="lp-wrap lp-sec">
-        <h2 className="lp-h2">Ferramentas para a mesa</h2>
+        <header className="lp-head">
+          <p className="lp-eyebrow">Ferramentas</p>
+          <h2 className="lp-h2">Para usar durante a sessão</h2>
+        </header>
         <div className="mh-tools">
           <QuickRoll />
           {allowed.includes("mapa") && (
@@ -186,12 +205,12 @@ export async function MemberHome({ userId, firstName, allowed }: { userId: strin
         </div>
       </section>
 
-      <section className="lp-wrap lp-end">
-        <div className="lp-sec__head">
+      <section className="lp-wrap lp-sec">
+        <div className="lp-end">
           <h2 className="lp-h2">Prefere ver tudo de uma vez?</h2>
           <p className="lp-lead">O Salão reúne suas fichas, mesas e sistemas num painel só.</p>
+          <ButtonLink href="/dashboard" variant="primary" size="lg" iconEnd={<ArrowRight />}>Ir para o Salão</ButtonLink>
         </div>
-        <ButtonLink href="/dashboard" variant="primary" size="lg" iconEnd={<ArrowRight />}>Ir para o Salão</ButtonLink>
       </section>
     </main>
   );

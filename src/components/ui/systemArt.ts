@@ -5,8 +5,8 @@ import { LOCKED } from "@/lib/access/features";
 import dndImg       from "@/assets/systems/D&D.webp";
 import tormentaImg  from "@/assets/systems/FantasiaEpica.webp";
 import cthulhuImg   from "@/assets/systems/CallofCthulhu.webp";
-// Imagem branca temporária: a licença de Ordem Paranormal não aceita arte de IA em produto pago.
-import ordemImg     from "@/assets/systems/OrdemTemporaria.webp";
+// Arte autoral do Pedro, sem IA: a licença de Ordem Paranormal não aceita arte de IA em produto pago.
+import ordemImg     from "@/assets/systems/OrdemParanormal.webp";
 import starwarsImg  from "@/assets/systems/StarWars.webp";
 import cyberpunkImg from "@/assets/systems/Cyberpunk.webp";
 

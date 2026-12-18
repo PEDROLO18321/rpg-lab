@@ -1,6 +1,6 @@
 /* Fundo fixo atrás de tudo, sem capturar o mouse. */
 .arcane-backdrop {
-  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
   background:
     radial-gradient(70% 45% at 50% 0%, color-mix(in srgb, var(--tint) 11%, transparent), transparent 100%),
     radial-gradient(55% 60% at 0% 100%, color-mix(in srgb, var(--tint) 8%, transparent), transparent 100%),
@@ -8,15 +8,95 @@
     var(--bg);
 }
 
-/* Fundos animados (LiveBackdrop), acima da névoa e atrás da página. */
-.live-backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.live-backdrop canvas { display: block; width: 100%; height: 100%; }
-.creation-backdrop canvas { opacity: 0.3; }
-.sky-backdrop canvas { opacity: 0.42; }
-.home-sky canvas { opacity: 0.5; }
-/* Um escuro em volta das letras soltas segura a leitura quando algo passa atrás. */
-.home-sky ~ main :is(h1, h2, p):not(.mh-steps *) { text-shadow: 0 0 6px #000, 0 0 14px #000; }
-.live-toggle { position: fixed; right: var(--sp-4); bottom: var(--sp-4); z-index: 40; display: grid; place-items: center; width: 40px; height: 40px; color: var(--text-muted); cursor: pointer; background: rgba(5, 7, 12, 0.8); border: 1px solid var(--border-hover); border-radius: 50%; transition: color var(--dur-fast), border-color var(--dur-fast); }
-.live-toggle:hover { color: var(--accent-light); border-color: var(--border-accent); }
-.live-toggle svg { width: 16px; height: 16px; }
-@media (max-width: 768px) { .creation-backdrop canvas { opacity: 0.15; } .sky-backdrop canvas { opacity: 0.26; } }
+/* ── HomeBackdrop: início (home) e entrada (auth) ───────────────────────── */
+/* home: preso ao alto da página, rola junto e some numa máscara antes do meio. */
+.hb { position: absolute; inset: 0 0 auto 0; height: min(1500px, 160vh); z-index: -1; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(#000 50%, transparent); mask-image: linear-gradient(#000 50%, transparent); }
+.hb__glow { position: absolute; left: 50%; top: -420px; width: 1500px; height: 1000px; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(245, 165, 36, 0.22), rgba(245, 165, 36, 0.07) 55%, transparent); animation: hb-breathe 16s ease-in-out infinite alternate; }
+.hb__glow::before, .hb__glow::after { content: ""; position: absolute; width: 760px; height: 620px; border-radius: 50%; }
+.hb__glow::before { left: 4%; top: 46%; background: radial-gradient(closest-side, rgba(224, 96, 58, 0.1), transparent); }
+.hb__glow::after { right: 2%; top: 40%; background: radial-gradient(closest-side, rgba(110, 130, 255, 0.07), transparent); }
+.hb__grid {
+  position: absolute; inset: 0;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 72px 72px; background-position: center -1px;
+  -webkit-mask-image: radial-gradient(ellipse 62% 48% at 50% 18%, #000 10%, transparent 78%); mask-image: radial-gradient(ellipse 62% 48% at 50% 18%, #000 10%, transparent 78%);
+}
+.hb__sigil { position: absolute; left: 50%; top: -60px; width: min(1040px, 150vw); transform: translateX(-50%); color: #f5a524; opacity: 0.13; }
+.hb .d20-spin { transform-box: view-box; transform-origin: 50% 50%; animation: hb-spin 260s linear infinite; }
+.hb__grain { position: absolute; inset: 0; opacity: 0.06; mix-blend-mode: overlay; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+/* auth: preso à tela, com o portal centrado atrás do cartão. */
+.hb[data-variant="auth"] { position: fixed; inset: 0; height: auto; -webkit-mask-image: none; mask-image: none; view-transition-name: auth-backdrop; }
+.hb[data-variant="auth"] .hb__glow { top: 50%; width: 1100px; height: 900px; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(245, 165, 36, 0.2), rgba(245, 165, 36, 0.06) 55%, transparent); animation-name: hb-breathe-center; }
+.hb[data-variant="auth"] .hb__grid { -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 18%, #000 38%, transparent 72%); mask-image: radial-gradient(circle at 50% 50%, transparent 18%, #000 38%, transparent 72%); background-position: center; }
+.hb[data-variant="auth"] .hb__sigil, .hb__orbit { top: 50%; width: min(860px, 160vw); transform: translate(-50%, -50%); }
+.hb__orbit { position: absolute; left: 50%; width: min(980px, 180vw); color: #f5a524; opacity: 0.35; }
+.hb__orbit { animation: hb-orbit 90s linear infinite; }
+::view-transition-group(auth-backdrop) { animation: none; }
+
+@keyframes hb-spin { to { transform: rotate(360deg); } }
+@keyframes hb-orbit { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(-360deg); } }
+@keyframes hb-breathe { from { opacity: 0.8; transform: translateX(-50%) scale(1); } to { opacity: 1; transform: translateX(-50%) scale(1.06); } }
+@keyframes hb-breathe-center { from { opacity: 0.8; transform: translate(-50%, -50%) scale(1); } to { opacity: 1; transform: translate(-50%, -50%) scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .hb__glow, .hb .d20-spin, .hb__orbit { animation: none; } }
+@media (max-width: 768px) {
+  .hb:not([data-variant="auth"]) .hb__sigil { top: 10px; opacity: 0.1; }
+  .hb__grid { background-size: 48px 48px; }
+}
+
+/* ── ScrollOrnaments: dados que aparecem ao rolar o início ──────────────── */
+/* A camada cobre a altura do <main> (posicionado); cada dado fica meio fora da coluna. */
+.orn-layer { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.orn { position: absolute; aspect-ratio: 1; color: #f5a524; opacity: 0.22; }
+/* Reduzido à lateral, o traço do desenho ficaria abaixo de meio pixel: aqui ele tem espessura própria. */
+.orn svg :is(polygon, line, circle) { vector-effect: non-scaling-stroke; stroke-width: 1.2px; }
+.orn svg .die-rings circle { stroke-width: 1px; }
+.orn[data-side="left"] { left: max(-120px, calc((100vw - 1168px) / 2 - 220px)); }
+.orn[data-side="right"] { right: max(-120px, calc((100vw - 1168px) / 2 - 220px)); }
+.orn svg { display: block; width: 100%; height: 100%; }
+.orn .d20-spin { transform-box: view-box; transform-origin: 50% 50%; animation: hb-spin 200s linear infinite; }
+.orn[data-side="left"] .d20-spin { animation-direction: reverse; }
+
+/* Com a rolagem: o dado surge subindo um pouco e o traço vai sendo desenhado. */
+@supports (animation-timeline: view()) {
+  .orn { animation: orn-in linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
+  .orn :is(polygon, line, circle[pathLength]) { stroke-dasharray: 1; animation: orn-draw linear both; animation-timeline: view(); animation-range: entry 10% cover 50%; }
+}
+@keyframes orn-in { from { opacity: 0; transform: translateY(60px) scale(0.92); } to { opacity: 0.22; transform: none; } }
+@keyframes orn-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .orn, .orn :is(polygon, line, circle), .orn .d20-spin { animation: none; }
+  .orn :is(polygon, line, circle) { stroke-dasharray: none; }
+}
+@media (max-width: 860px) {
+  .orn { opacity: 0.12; scale: 0.7; }
+  .orn[data-side="left"] { left: -110px; }
+  .orn[data-side="right"] { right: -110px; }
+  @keyframes orn-in { from { opacity: 0; } to { opacity: 0.12; } }
+}
+
+/* ── Emblema das páginas internas (PageEmblem) ──────────────────────────── */
+/* Fica no canto de baixo, à direita, meio para fora da tela: o topo das páginas
+   costuma ter capa ou título, e embaixo ele aparece entre as seções. */
+.pe { position: absolute; bottom: -260px; right: -220px; width: min(820px, 78vw); aspect-ratio: 1; color: var(--tint); }
+.pe__art { position: relative; display: block; width: 100%; height: 100%; opacity: 0.14; }
+.pe__art :is(line, circle, ellipse, path, polygon, rect) { vector-effect: non-scaling-stroke; }
+.pe__grid {
+  position: absolute; inset: -20%;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0%, transparent 62%); mask-image: radial-gradient(circle at 50% 50%, #000 0%, transparent 62%);
+}
+.pe-spin { transform-box: view-box; transform-origin: 50% 50%; animation: hb-spin 240s linear infinite; }
+/* Ao abrir a página (ou trocar de tema), o traço é desenhado uma vez. */
+.pe__art :is(line, circle, ellipse, path, polygon, rect):not([stroke-dasharray]) { stroke-dasharray: 1; animation: pe-draw 2.2s cubic-bezier(0.4, 0, 0.2, 1) both; }
+.pe-center :is(line, circle, ellipse, path, polygon, rect):not([stroke-dasharray]) { animation-delay: 0.5s; }
+@keyframes pe-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .pe-spin, .pe__art * { animation: none !important; }
+  .pe__art :is(line, circle, ellipse, path, polygon, rect) { stroke-dasharray: none; }
+}
+@media (max-width: 860px) {
+  .pe { bottom: -160px; right: -200px; width: 520px; }
+  .pe__art { opacity: 0.08; }
+}

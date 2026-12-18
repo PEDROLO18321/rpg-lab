@@ -43,7 +43,7 @@ export async function SystemBase({ system, userId }: { system: PlaySystem; userI
   return (
     <Page>
       <section className="ds-hero">
-        <Image src={SYSTEM_ART[system]} alt="" fill priority sizes="(max-width: 1180px) 100vw, 1180px" className="ds-hero__img" />
+        <Image src={SYSTEM_ART[system]} alt="" fill priority sizes="(max-width: 1180px) 100vw, 1180px" className="ds-hero__img" style={system === "ordem" ? { objectPosition: "center 62%" } : undefined} />
         {system === "ordem" && <OrdemSeal />}
         <div className="ds-hero__body">
           <small>{copy.edition}</small>

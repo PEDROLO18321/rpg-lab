@@ -1,14 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { createPortal } from "react-dom";
 import type { PlaySystem } from "@/components/play/theme";
 import { systemVars } from "@/components/ui/systemTheme";
+import { DieOutline } from "./DieOutline";
 import "./balloon.css";
-
-const BattleMini = dynamic(() => import("./BattleMini"), { ssr: false });
 
 const FANTASY = [
   "Segura esse dragão, sua ficha já vem!",
@@ -45,7 +43,7 @@ const TABLE_LINES: Record<PlaySystem, string[]> = {
 const STAY = 2600;
 
 /**
- * Espera em forma de balão de fala: a batalha em miniatura e alguém comentando no tom
+ * Espera em forma de balão de fala: um d20 girando e alguém comentando no tom
  * do sistema. `float` cobre a tela enquanto a ficha é salva; sem ele, entra no lugar em
  * que for posto. `table` troca as falas pelas de quem está abrindo uma mesa.
  */
@@ -59,7 +57,7 @@ export function BattleBalloon({ system, float = false, table = false }: { system
 
   const balloon = (
     <div className="bb" style={systemVars(system)} aria-hidden>
-      <div className="bb__window"><BattleMini /></div>
+      <div className="bb__window"><DieOutline className="bb__d20" /></div>
       <p key={line} className="bb__line">{lines[line]}</p>
       <span className="bb__bar" />
     </div>

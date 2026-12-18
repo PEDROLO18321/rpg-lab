@@ -429,7 +429,7 @@ function WikiPage({ id, sys }: { id: PlaySystem; sys: SystemData }) {
       <main id="conteudo" className="sg__main">
         {/* Capa: arte em faixa larga com o título sobreposto */}
         <header className="sg-cover">
-          <Image src={SYSTEM_ART[id]} alt={`Arte do sistema ${sys.name}`} fill priority sizes="(max-width: 1180px) 100vw, 1180px" className="sg-cover__img" />
+          <Image src={SYSTEM_ART[id]} alt={`Arte do sistema ${sys.name}`} fill priority sizes="(max-width: 1180px) 100vw, 1180px" className="sg-cover__img" style={id === "ordem" ? { objectPosition: "center 62%" } : undefined} />
           <div className="sg-cover__shade" aria-hidden style={{ background: `radial-gradient(70% 90% at 0% 100%, ${theme.glow}, transparent 70%)` }} />
           {id === "ordem" && <OrdemSeal />}
           <div className="sg-cover__body">

@@ -68,8 +68,9 @@ A área de Ordem Paranormal segue a [Licença da Comunidade de Ordem Paranormal]
   Comunidade de Ordem Paranormal." no rodapé de toda página do sistema, em
   /licencas, em /system/ordem, no Mapa e no Mestre IA (`FanNotices.tsx`). O selo
   oficial aparece na entrada do sistema e no guia.
-- **Imagens.** A licença não aceita imagem gerada por IA em produto pago. A arte do
-  sistema saiu; no lugar há uma imagem branca temporária.
+- **Imagens.** A licença não aceita imagem gerada por IA em produto pago. A capa
+  do sistema (`src/assets/systems/OrdemParanormal.webp`, desde 18/12/2026) é arte
+  autoral de Pedro, feita sem IA, sem símbolos, logo nem personagens oficiais.
 - **Marca e visual.** Sem a logo nem a identidade visual oficial, e sem sugerir
   parceria ou endosso.
 - **LGPD.** App com conta: não vender nem compartilhar dados pessoais.

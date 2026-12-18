@@ -1,7 +1,7 @@
 import { ShieldCheck } from "lucide-react";
 import { getViewer } from "@/lib/access/viewer";
 import { ButtonLink } from "@/components/kit";
-import { HomeSky, SkyBackdrop } from "@/components/backdrop/SkyBackdrop";
+import { HomeBackdrop } from "@/components/backdrop/HomeBackdrop";
 import { Landing } from "@/components/home/Landing";
 import { MemberHome } from "@/components/home/MemberHome";
 import { SignOutButton } from "@/components/home/SignOutButton";
@@ -29,7 +29,7 @@ export default async function HomePage() {
   if (viewer) {
     return (
       <>
-        <HomeSky />
+        <HomeBackdrop />
         <PublicBar links={MEMBER_LINKS}>
           {viewer.isMaster && <ButtonLink href="/dashboard/permissoes" variant="ghost" size="sm" icon={<ShieldCheck />}>Permissões</ButtonLink>}
           <SignOutButton />
@@ -43,7 +43,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <SkyBackdrop system="all" />
+      <HomeBackdrop />
       <PublicBar links={VISITOR_LINKS}>
         <ButtonLink href="/login" variant="ghost" size="sm">Entrar</ButtonLink>
         <ButtonLink href="/register" variant="primary" size="sm">Criar conta</ButtonLink>

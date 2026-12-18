@@ -45,11 +45,11 @@ export function NewCharacterEntry() {
   return (
     <Page>
       <PageHead
-        eyebrow="Cyberpunk RED"
+        eyebrow="Forja · Cyberpunk RED"
         title={<>Quem vai pras <span className="k-hl">ruas</span> hoje?</>}
         lead="Três jeitos de chegar a um edgerunner jogável. Escolha o que cabe no seu tempo."
       />
-      <div className="k-grid k-stagger" style={{ "--k-min": "260px" } as React.CSSProperties}>
+      <div className="k-grid k-grid--fit k-stagger" style={{ "--k-min": "260px" } as React.CSSProperties}>
         {MODES.map((m, i) => (
           <button
             key={m.id} type="button" onClick={() => setMode(m.id)}

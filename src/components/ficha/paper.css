@@ -3,7 +3,8 @@
    tela (Forja). */
 /* Papel claro e tinta escura, como as fichas impressas. As cores do site são
    redefinidas aqui dentro, então todo o resto (e as peças de cada sistema) só lê
-   --text, --border, --accent etc. --mark é a tinta do sistema (data-sys). */
+   --text, --border, --accent etc. --mark é a tinta do sistema (data-sys): a cor do sistema no site, escurecida
+   para ler no papel (contraste de 5:1 ou mais). Ordem é branca no site, então aqui é preta. */
 .fx {
   --paper: #f7f4ec; --ink: #1c1a17; --ink-2: #47433c; --ink-3: #66615a; --rule: #d3ccbe; --rule-2: #8f887c; --mark: #2a2723;
   --surface: var(--paper); --text: var(--ink); --text-muted: var(--ink-2); --text-subtle: var(--ink-3);
@@ -14,9 +15,9 @@
 }
 .fx[data-sys="tormenta"] { --mark: #a3171f; }
 .fx[data-sys="ordem"] { --mark: #161616; }
-.fx[data-sys="cthulhu"] { --mark: #3b3631; }
-.fx[data-sys="cyberpunk"] { --mark: #8a2f22; }
-.fx[data-sys="dnd"] { --mark: #2b2b2b; }
+.fx[data-sys="cthulhu"] { --mark: #3d6b1c; }
+.fx[data-sys="cyberpunk"] { --mark: #6b2bc9; }
+.fx[data-sys="dnd"] { --mark: #94570a; }
 .fx[data-sys="starwars"] { --mark: #1c4c8c; }
 :where(.fx) :where(h3, h4, dl, dd, ul, p) { margin: 0; padding: 0; list-style: none; }
 .fx-label { font-size: var(--fs-12); font-weight: 600; line-height: 1.35; color: var(--text-muted); }
@@ -157,6 +158,7 @@
 .fx-vital[data-big] { border: 2px solid var(--mark); }
 .fx-vital[data-big] dd { color: var(--mark); }
 .fx-head { border-bottom: 2px solid var(--mark); }
+.fx-head > .k-mono { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--mark); }
 .fx-line dd { border-bottom-color: var(--ink-2); }
 .fx-skills tbody tr:nth-child(even), .fx-table tbody tr:nth-child(even) { background: color-mix(in srgb, var(--mark) 4%, transparent); }
 /* D&D: o modificador fica numa caixa, como no quadro de atributo da ficha oficial. */

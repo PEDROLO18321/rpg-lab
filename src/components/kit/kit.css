@@ -14,6 +14,7 @@
 .k-row--between { justify-content: space-between; }
 .k-row--end { justify-content: flex-end; }
 .k-grid { display: grid; gap: var(--k-gap, var(--sp-4)); grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--k-min, 240px)), 1fr)); }
+.k-grid--fit { grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--k-min, 240px)), 1fr)); }
 .k-split { display: grid; gap: var(--sp-6); grid-template-columns: minmax(0, 1fr) minmax(0, var(--k-aside, 340px)); align-items: start; }
 @media (max-width: 960px) { .k-split { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) { .k-page { padding: var(--sp-6) var(--sp-4) var(--sp-18); gap: var(--sp-6); } }

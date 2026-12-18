@@ -39,3 +39,6 @@
   .sg-cover { min-height: 320px; }
   .sg-cover__body { padding: var(--sp-6) var(--sp-4); }
 }
+
+/* Celular: o selo de Ordem fica no canto de cima; o texto desce para não passar por baixo dele. */
+@media (max-width: 640px) { .sg-cover:has(> .ordem-seal) { padding-top: 104px; } }

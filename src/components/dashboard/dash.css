@@ -128,3 +128,6 @@
 
 /* Esqueleto de carregamento só aparece se a espera passar de 150ms. */
 .ds-delay { animation: k-fade 0.3s 150ms both; }
+
+/* Celular: o selo de Ordem fica no canto de cima; o texto desce para não passar por baixo dele. */
+@media (max-width: 640px) { .ds-hero:has(> .ordem-seal) { padding-top: 104px; } }

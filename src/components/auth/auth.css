@@ -1,11 +1,27 @@
-/* Entrada e cadastro: coluna centrada no fundo liso do tema público. Nada aqui pinta a página inteira. */
+/* Entrada e cadastro: coluna centrada sobre o HomeBackdrop (variante auth). */
 .au { position: relative; overflow-x: clip; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: var(--sp-6) var(--sp-4) var(--sp-12); gap: var(--sp-6); }
 .au__brand { animation: k-rise 0.5s var(--ease-out) both; }
 .au__stage { position: relative; isolation: isolate; width: 100%; max-width: 440px; margin: auto 0; display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-4); }
-.au__card { overflow: hidden; background: var(--glass-strong); }
-.au__tabs { border-radius: 0; border-width: 0 0 1px; background: rgba(5, 7, 12, 0.5); padding: var(--sp-2); }
-.au__tabs .k-tab { flex: 1; justify-content: center; border-radius: var(--r-sm); }
-.au__tabs .k-tab[aria-current="page"] { color: var(--text); background: var(--surface-3); box-shadow: none; }
+.au__card { overflow: hidden; background: rgba(10, 12, 18, 0.82); border-color: var(--border-hover); box-shadow: 0 40px 90px -40px rgba(245, 165, 36, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.au__tabs { position: relative; border-radius: 0; border-width: 0 0 1px; background: rgba(5, 7, 12, 0.5); padding: var(--sp-2); }
+.au__tabs .k-tab { position: relative; z-index: 1; flex: 1; justify-content: center; border-radius: var(--r-sm); background: none; box-shadow: none; }
+.au__tabs .k-tab[aria-current="page"] { color: var(--text); background: none; box-shadow: none; }
+/* Marcador da aba aberta: metade da barra, à esquerda ou à direita. Translúcido,
+   para o nome da aba continuar à vista enquanto ele desliza por cima. */
+.au__pill { position: absolute; top: var(--sp-2); bottom: var(--sp-2); left: var(--sp-2); width: calc(50% - var(--sp-2)); border-radius: var(--r-sm); border: 1px solid rgba(245, 165, 36, 0.4); background: rgba(245, 165, 36, 0.12); box-shadow: 0 0 24px -8px rgba(245, 165, 36, 0.6); }
+.au__tabs[data-mode="register"] .au__pill { left: 50%; }
+
+/* Troca entre Entrar e Criar conta. O marcador desliza; o cartão muda de altura
+   e um conteúdo se dissolve no outro, com um leve desfoque no meio do caminho. */
+::view-transition-group(.auth-slide) { animation-duration: 420ms; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+::view-transition-group(.auth-morph) { animation-duration: 460ms; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); overflow: clip; border-radius: 24px; }
+::view-transition-old(.auth-morph) { animation: auth-out 220ms ease-in both; }
+::view-transition-new(.auth-morph) { animation: auth-in 360ms cubic-bezier(0.16, 1, 0.3, 1) 140ms both; }
+@keyframes auth-out { to { opacity: 0; filter: blur(6px); transform: scale(0.98); } }
+@keyframes auth-in { from { opacity: 0; filter: blur(6px); transform: scale(1.02); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(.auth-slide), ::view-transition-group(.auth-morph), ::view-transition-old(.auth-morph), ::view-transition-new(.auth-morph) { animation: none; }
+}
 .au__body { display: flex; flex-direction: column; gap: var(--sp-6); padding: var(--sp-6); }
 .au__head { display: flex; flex-direction: column; gap: var(--sp-2); }
 .au__title { font-size: clamp(1.4rem, 5vw, 1.8rem); }
