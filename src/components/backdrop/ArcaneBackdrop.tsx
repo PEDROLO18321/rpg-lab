@@ -9,6 +9,8 @@ import "./backdrop.css";
 // Fundo de todas as telas: uma névoa na cor do sistema aberto (--tint), âmbar fora
 // deles. Nas páginas internas entra também o emblema do tema no canto, com uma grade
 // fina em volta. O início e a entrada têm o fundo próprio (HomeBackdrop).
+// Em todas as telas: poeira de estrelas nas bordas e arcos finos no canto de cima,
+// fazendo par com o emblema de baixo.
 
 const SYSTEM_EMBLEM: Record<PlaySystem, EmblemTheme> = {
   dnd: "fantasia",
@@ -35,6 +37,17 @@ export function ArcaneBackdrop() {
   const theme = emblemFor(path, system);
   return (
     <div className="arcane-backdrop no-print" aria-hidden style={style}>
+      <div className="ab-dust" />
+      <svg className="ab-corner" viewBox="0 0 600 600" fill="none" stroke="currentColor">
+        <g className="ab-corner__spin">
+          <circle cx="300" cy="300" r="290" strokeWidth="1" />
+          <circle cx="300" cy="300" r="262" strokeWidth="1" strokeDasharray="2 10" />
+          <circle cx="300" cy="300" r="200" strokeWidth="1" />
+          <circle cx="300" cy="10" r="4" fill="currentColor" stroke="none" />
+          <circle cx="505" cy="440" r="3" fill="currentColor" stroke="none" />
+          <circle cx="100" cy="300" r="2.5" fill="currentColor" stroke="none" />
+        </g>
+      </svg>
       {!OWN_BACKDROP.has(path) && (
         <div className="pe">
           <div className="pe__grid" />

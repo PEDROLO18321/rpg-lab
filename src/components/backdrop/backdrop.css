@@ -8,6 +8,38 @@
     var(--bg);
 }
 
+/* Poeira de estrelas: pontos de 1px em três malhas de tamanhos primos (não se nota a
+   repetição), mais visíveis nas bordas e quase ausentes no centro, onde fica o conteúdo. */
+.ab-dust, .ab-dust::after {
+  position: absolute; inset: 0;
+  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, rgba(0, 0, 0, 0.15) 30%, #000 100%); mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, rgba(0, 0, 0, 0.15) 30%, #000 100%);
+}
+.ab-dust {
+  background-image:
+    radial-gradient(circle at 37px 61px, rgba(255, 255, 255, 0.5) 0.8px, transparent 1.4px),
+    radial-gradient(circle at 173px 29px, rgba(255, 255, 255, 0.35) 0.8px, transparent 1.4px),
+    radial-gradient(circle at 89px 251px, color-mix(in srgb, var(--tint) 70%, #fff) 1px, transparent 1.6px);
+  background-size: 211px 197px, 347px 331px, 503px 467px;
+  opacity: 0.5;
+}
+.ab-dust::after {
+  content: "";
+  background-image: radial-gradient(circle at 120px 80px, rgba(255, 255, 255, 0.6) 0.9px, transparent 1.5px), radial-gradient(circle at 20px 190px, rgba(255, 255, 255, 0.45) 0.8px, transparent 1.4px);
+  background-size: 293px 277px, 419px 401px;
+  animation: ab-twinkle 9s ease-in-out infinite alternate;
+}
+@keyframes ab-twinkle { from { opacity: 0.15; } to { opacity: 0.8; } }
+
+/* Arcos no canto de cima, à esquerda, meio para fora da tela. */
+.ab-corner { position: absolute; top: -330px; left: -330px; width: 660px; height: 660px; color: var(--tint); opacity: 0.12; }
+.ab-corner :is(circle) { vector-effect: non-scaling-stroke; }
+.ab-corner__spin { transform-box: view-box; transform-origin: 50% 50%; animation: hb-spin 300s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .ab-dust::after, .ab-corner__spin { animation: none; } }
+@media (max-width: 860px) {
+  .ab-corner { top: -230px; left: -230px; width: 420px; height: 420px; opacity: 0.09; }
+  .ab-dust { opacity: 0.35; }
+}
+
 /* ── HomeBackdrop: início (home) e entrada (auth) ───────────────────────── */
 /* home: preso ao alto da página, rola junto e some numa máscara antes do meio. */
 .hb { position: absolute; inset: 0 0 auto 0; height: min(1500px, 160vh); z-index: -1; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(#000 50%, transparent); mask-image: linear-gradient(#000 50%, transparent); }
