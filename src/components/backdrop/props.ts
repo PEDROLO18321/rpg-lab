@@ -164,9 +164,9 @@ export const PROPS: Record<PlaySystem, Draw[]> = {
   starwars: [planet, ship, saber, crystal, d12, d6],
   cyberpunk: [chip, visor, d6, dagger, d12, crystal],
 };
-/** Objetos sortidos, cada um na cor do seu sistema, para as páginas fora de um sistema. */
+/** Objetos sortidos, cada um na cor do seu sistema, para as páginas fora de um sistema. Star Wars, fechado, não entra. */
 export const MIXED: [PlaySystem, Draw][] = [
-  ["dnd", d20], ["cthulhu", tentacle], ["starwars", planet], ["ordem", sigil], ["cyberpunk", chip], ["tormenta", shield],
-  ["dnd", potion], ["cthulhu", lantern], ["starwars", saber], ["ordem", candle], ["cyberpunk", visor], ["tormenta", sword],
+  ["dnd", d20], ["cthulhu", tentacle], ["ordem", sigil], ["cyberpunk", chip], ["tormenta", shield],
+  ["dnd", potion], ["cthulhu", lantern], ["ordem", candle], ["cyberpunk", visor], ["tormenta", sword],
 ];
 export type { Draw };

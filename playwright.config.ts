@@ -1,5 +1,5 @@
 // ─── Playwright: a única verificação do projeto que de fato desenha ──────────
-// Os 283 testes de regra leem funções puras; os 70 do e2e falam HTTP e conferem
+// Os testes de regra leem funções puras; os do e2e falam HTTP e conferem
 // HTML. Nenhum dos dois enxerga layout. Este abre a página num navegador de
 // verdade, em larguras reais, e mede.
 //

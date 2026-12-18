@@ -95,7 +95,7 @@ const FARO: RaceTrait = {
 };
 const MEDO_ALTURA: RaceTrait = {
   name: "Medo de Altura",
-  description: "Adjacente a uma queda de 3m ou mais, você fica abalado.",
+  description: "Fica abalado enquanto estiver ao lado de um desnível de 3m ou mais.",
 };
 
 function naturalWeapon(name: string, damage: string, damageType: string, label: string): RaceTrait {

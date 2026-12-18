@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { canEditSheet } from "@/lib/party/access";
+import { LIMITS } from "@/lib/characterTransfer";
+import { comGuardas, numIn, textIn } from "@/lib/sheetPatch";
 
 async function authorize(charId: string, equipId: string, userId: string) {
   const item = await prisma.dndEquipment.findUnique({
@@ -24,14 +26,18 @@ export async function PATCH(
   const item = await authorize(id, equipId, session.user.id);
   if (!item) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-  const { quantity, equipped, itemName } = await req.json();
-  const data: Record<string, unknown> = {};
-  if (quantity !== undefined) data.quantity = quantity;
-  if (equipped !== undefined) data.equipped = equipped;
-  if (itemName !== undefined) data.itemName = itemName;
-
-  const updated = await prisma.dndEquipment.update({ where: { id: equipId }, data });
-  return NextResponse.json(updated);
+  return comGuardas(async () => {
+    const body = (await req.json().catch(() => null)) ?? {};
+    const updated = await prisma.dndEquipment.update({
+      where: { id: equipId },
+      data: {
+        quantity: numIn(body.quantity, 0, 99_999, "quantidade"),
+        equipped: typeof body.equipped === "boolean" ? body.equipped : undefined,
+        itemName: textIn(body.itemName, LIMITS.item, "nome do item")?.trim() || undefined,
+      },
+    });
+    return NextResponse.json(updated);
+  });
 }
 
 export async function DELETE(

@@ -12,7 +12,7 @@ export async function FeatureGate({ feature, children }: { feature: Feature; chi
   if (!viewer) redirect("/login");
   if (viewer.can(feature)) return children;
   // Fechado para todos por padrão: quem não tem nem fica sabendo que existe.
-  if (feature === "dnd5") notFound();
+  if (feature === "dnd5" || feature === "starwars") notFound();
   return (
     <Page width="narrow">
       <Empty icon={<Lock />} title={BLOCKED_MESSAGE} action={<ButtonLink href="/dashboard" variant="primary">Ir para o Salão</ButtonLink>}>

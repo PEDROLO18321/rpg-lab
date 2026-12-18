@@ -20,7 +20,7 @@ export function TormentaSheet({ model: m, live }: { model: TormentaModel; live?:
   const circles = [...new Set(m.spells.map((s) => s.circle))].sort();
 
   return (
-    <Paper live={!!live}>
+    <Paper live={!!live} system="tormenta">
       <PaperHead live={!!live} name={m.name} portraitUrl={m.portraitUrl}>
         <Line label="Raça" value={m.race} now={live?.part === "race"} />
         <Line label="Origem" value={m.origin} now={live?.part === "origin"} />

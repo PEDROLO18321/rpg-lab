@@ -7,7 +7,7 @@ const SECTIONS: Section[] = [
   {
     id: "perigos",
     title: "Perigos Ambientais",
-    note: "Cap. 7 — riscos do ambiente que não são criaturas. DT = dificuldade do teste.",
+    note: "Riscos do ambiente que não são criaturas. DT = dificuldade do teste.",
     blocks: [
       {
         heading: "Exposições",
@@ -81,7 +81,7 @@ const SECTIONS: Section[] = [
   {
     id: "opcionais",
     title: "Regras Opcionais",
-    note: "Cap. 6 — regras extras para ajustar o clima do jogo.",
+    note: "Regras extras para ajustar o clima do jogo.",
     blocks: [
       {
         rows: [
@@ -98,12 +98,12 @@ const SECTIONS: Section[] = [
   {
     id: "sanidade",
     title: "Sanidade & Exposição Paranormal",
-    note: "Cap. 5 — lembretes sobre dano mental e insanidade. SAN = Sanidade.",
+    note: "Lembretes sobre dano mental e insanidade. SAN = Sanidade.",
     blocks: [
       {
         rows: [
           { term: "Dano Mental", text: "Reduz SAN em vez de PV. Só é reduzido por resistência mental (raro), o que o torna muito letal." },
-          { term: "Perturbado", text: "Menos da metade da SAN. Sem penalidade mecânica direta; na 1ª vez na cena, role 1d20 na Tabela 5.1 para um efeito de insanidade temporário." },
+          { term: "Perturbado", text: "Menos da metade da SAN. Sem penalidade mecânica direta; na 1ª vez na cena, role 1d20 na tabela abaixo para um efeito de insanidade temporário." },
           { term: "Enlouquecendo", text: "SAN 0. Deve ser estabilizado em 3 rodadas ou fica insano." },
           { term: "Insano", text: "Mente destruída, injogável — jogador entrega a ficha ao mestre. Equivale a morrer. Efeito temporário passa a durar até o fim da missão." },
           { term: "Múltiplos Efeitos", text: "Um personagem pode acumular vários efeitos de insanidade na mesma missão." },
@@ -111,7 +111,7 @@ const SECTIONS: Section[] = [
         ],
       },
       {
-        heading: "Tabela 5.1 — Efeitos de Insanidade (1d20)",
+        heading: "Efeitos de insanidade (1d20)",
         rows: [
           { term: "1", text: "Você busca dor — sentir ou causar dor." },
           { term: "2", text: "Vê rostos distorcidos, mesclados com animais ou monstros." },

@@ -11,6 +11,7 @@
 // ficha na aba do mestre, recusar sistema trocado, regerar e desvincular.
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { prisma } from "@/lib/prisma";
+import { LOCKED } from "@/lib/access/features";
 import { CAMPAIGNS, type SystemKey } from "@/lib/campaign/registry";
 
 const BASE = "http://localhost:3100";
@@ -199,6 +200,11 @@ beforeAll(async () => {
 
   jogadorId = await jogador.login(JOGADOR.email, JOGADOR.password);
   await mestre.login(MESTRE.email, MESTRE.password);
+  // Sistemas fechados por padrão também entram no teste.
+  await prisma.user.updateMany({
+    where: { email: { contains: MARCA } },
+    data: { permissions: Object.fromEntries([...LOCKED].map((f) => [f, true])) },
+  });
 
   for (const s of SISTEMAS) {
     fichas[s] = await criaFicha(s, jogadorId);

@@ -12,6 +12,12 @@ imagens, fontes e dependências).
 - **Busca de cópia literal:** cruzei os textos com o PDF dos livros em português
   guardados em `basement/D&D/`, comparando sequências de 5 e 6 palavras.
 
+> **Situação em 17/12/2026: executada.** O sistema público "5ª Edição (SRD)" usa só o
+> SRD 5.1, com testes que conferem isso (`tests/srd-*.test.ts`, `tests/marca-5e.test.ts`).
+> O conteúdo fora do SRD existe em texto próprio na edição completa (`dnd5`), fechada e
+> visível só para contas liberadas pelo Publicus; essa parte não pode ser vendida. O
+> texto abaixo é o levantamento original, de antes das correções.
+
 > Isto é um levantamento técnico, não parecer jurídico. Antes de cobrar, leve
 > este documento a um advogado de propriedade intelectual.
 

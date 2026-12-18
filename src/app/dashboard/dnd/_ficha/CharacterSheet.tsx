@@ -30,7 +30,7 @@ export function CharacterSheet({ model: m, live }: Props) {
   const hasCoins = COINS.some((c) => m.coins[c]);
 
   return (
-    <Paper live={!!live}>
+    <Paper live={!!live} system="dnd">
       <PaperHead live={!!live} name={m.name} portraitUrl={m.portraitUrl}>
           <Line label="Raça" value={m.race} now={live?.part === "race"} />
           <Line label="Classe" value={m.className} now={live?.part === "class"} />

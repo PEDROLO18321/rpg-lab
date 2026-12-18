@@ -21,7 +21,7 @@ export function SkyBackdrop({ system }: { system: PlaySystem | "all" }) {
 
 const makeHome = (canvas: HTMLCanvasElement) => new SkyScene(canvas, ASSORTED, PLAY_THEME.starwars.accent);
 
-/** Início da conta: o dragão no meio de um objeto de cada sistema. */
+/** Início da conta: o dragão no meio dos objetos sortidos. */
 export function HomeSky() {
   return <LiveBackdrop make={makeHome} className="home-sky" toggle />;
 }

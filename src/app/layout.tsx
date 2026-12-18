@@ -23,7 +23,7 @@ const brand = localFont({
 export const metadata: Metadata = {
   title: "RPG Lab — Laboratório de Fichas",
   description:
-    "Laboratório digital de fichas de personagem para múltiplos sistemas de RPG. 5ª Edição (SRD, compatível com a 5ª edição), Call of Cthulhu, Ordem Paranormal, Cyberpunk RED, Star Wars: Além da Fronteira e muito mais.",
+    "Laboratório digital de fichas de personagem para múltiplos sistemas de RPG. 5ª Edição (SRD, compatível com a 5ª edição), Call of Cthulhu, Ordem Paranormal e Cyberpunk RED.",
 };
 
 // Cor da barra do navegador no celular: a mesma do fundo (--bg).

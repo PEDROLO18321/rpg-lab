@@ -20,7 +20,7 @@ export function CthulhuSheet({ model: m, live }: { model: CthulhuModel; live?: L
   const known = m.attrs.des !== undefined;
 
   return (
-    <Paper live={!!live}>
+    <Paper live={!!live} system="cthulhu">
       <PaperHead live={!!live} name={m.name} portraitUrl={m.portraitUrl} nameLabel="Investigador">
         <Line label="Ocupação" value={m.occupation} now={live?.part === "skills"} />
         <Line label="Idade" value={m.age} now={live?.part === "attrs"} />

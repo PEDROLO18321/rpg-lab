@@ -1,5 +1,12 @@
 # RPG Lab: explicação completa do projeto
 
+> **Documento histórico.** Retrata o projeto em 16/11/2026, quando ainda era um TCC, e
+> não é mais atualizado. Desde então o RPG Lab virou produto comercial, o visual foi
+> refeito, Tormenta virou "Fantasia Épica" (sem marca nem cenário), a 5ª Edição pública
+> passou a ter só o SRD, e D&D completo e Star Wars ficaram fechados por
+> padrão. Para o estado atual: [README](README.md) e
+> [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
+
 > Documento de estudo do TCC. Explica o que o projeto é, por que existe, como
 > foi construído, cada sistema de RPG, a segurança, os testes, o deploy, as
 > decisões tomadas e as limitações. Serve para revisar antes da defesa e para

@@ -13,9 +13,10 @@ export interface Live<P extends string> { part: P | null; canEdit: (p: P) => boo
 
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-export function Paper({ live, className, children }: { live?: boolean; className?: string; children: ReactNode }) {
+/** `system` escolhe a cor da tinta do papel (ver paper.css). */
+export function Paper({ live, system, className, children }: { live?: boolean; system?: string; className?: string; children: ReactNode }) {
   return (
-    <article className={className ? `fx ${className}` : "fx"} data-live={live || undefined} aria-label={live ? "Ficha sendo preenchida" : "Ficha do personagem"}>
+    <article className={className ? `fx ${className}` : "fx"} data-sys={system} data-live={live || undefined} aria-label={live ? "Ficha sendo preenchida" : "Ficha do personagem"}>
       {children}
     </article>
   );

@@ -16,3 +16,7 @@
 .cx-life { display: grid; gap: var(--sp-3) var(--sp-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
 .cx-life dd { line-height: 1.45; }
 .cx-life + .fx-traits { margin-top: var(--sp-4); }
+
+/* Como na ficha impressa: cada categoria de perícia abre numa faixa escura. */
+.cx-skills .fx-list__head { margin-bottom: 4px; padding: 3px 8px; background: var(--ink); color: #e9e4da; }
+.cx-skills .fx-list__head b { color: #fff; text-transform: uppercase; letter-spacing: 0.05em; }

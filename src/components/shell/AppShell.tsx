@@ -50,13 +50,15 @@ const TOOLS: { href: string; label: string; feature?: Feature }[] = [
 
 interface Crumb { label: string; href: string }
 
-function crumbsFor(pathname: string): Crumb[] {
+function crumbsFor(pathname: string, allowed: Feature[]): Crumb[] {
   const parts = pathname.split("/").filter(Boolean); // ["dashboard", ...]
   const out: Crumb[] = [{ label: "Salão", href: "/dashboard" }];
   let href = "/dashboard";
   for (let i = 1; i < parts.length; i++) {
     const p = parts[i];
     href += `/${p}`;
+    // Sistema fechado para a conta: nem o nome aparece.
+    if (SYSTEMS.has(p) && !allowed.includes(p as PlaySystem)) return out;
     if (SYSTEMS.has(p)) out.push({ label: SYSTEM_NAME[p as PlaySystem], href });
     else if (SEGMENT_LABEL[p]) {
       // "campanha" sozinho não é página; o id seguinte é.
@@ -79,9 +81,9 @@ export function AppShell({ userName, allowed, isMaster, children }: { userName: 
   const scrolled = useScrolled(8);
 
   const sys = pathname.split("/")[2];
-  const system = SYSTEMS.has(sys) ? (sys as PlaySystem) : null;
+  const system = SYSTEMS.has(sys) && allowed.includes(sys as PlaySystem) ? (sys as PlaySystem) : null;
   const focus = /\/new(\/|$)/.test(pathname);
-  const crumbs = crumbsFor(pathname);
+  const crumbs = crumbsFor(pathname, allowed);
 
   // Fecha a gaveta e o menu ao navegar.
   const [lastPath, setLastPath] = useState(pathname);

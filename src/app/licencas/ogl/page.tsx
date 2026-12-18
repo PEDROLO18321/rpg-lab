@@ -30,13 +30,12 @@ const LICENSE_TEXT = [
 
 // Seção 15: a licença manda repetir os avisos de todas as obras usadas e somar a
 // nossa no fim. Os nomes só podem aparecer aqui, nunca como propaganda (seções 7 e 11).
-// A entrada da edição Jogo do Ano ainda precisa ser conferida com o livro.
+// Conferido em 18/12/2026 com a página 393 da 2ª edição (Jogo do Ano): o livro declara
+// aberto todo o texto de regras, menos a Introdução, o Capítulo 9 e os termos do cenário.
 const COPYRIGHT_NOTICE = [
   "Open Game License v 1.0, Copyright 2000, Wizards of the Coast, Inc.",
   "System Reference Document, Copyright 2000, Wizards of the Coast, Inc. Autores Jonathan Tweet, Monte Cook e Skip Willians, baseado em material original de E. Gary Gygax e Dave Arneson.",
-  "Tormenta RPG, Copyright 2010, Jambô Editora. Autores Gustavo Brauner, Leonel Caldela, Marcelo Cassaro, Guilherme Dei Svaldi, Rogerio Saladino e J.M. Trevisan.",
-  "Império de Jade, Copyright 2018, Jambô Editora. Autores Marcelo Cassaro, Guilherme Dei Svaldi e Álvaro Freitas.",
-  "Tormenta20, Copyright 2020, Jambô Editora. Tormenta é Copyright © 1999-2020 Leonel Caldela, Marcelo Cassaro, Rogerio Saladino, Guilherme Dei Svaldi e J. M. Trevisan.",
+  "Tormenta20, 2ª edição, Copyright 2022, Jambô Editora. Autores Álvaro Freitas, Felipe Della Corte, Guilherme Dei Svaldi, J.M. Trevisan, Leonel Caldela, Marcelo Cassaro, Rafael Dei Svaldi, Rogerio Saladino e Thiago Rosa. Tormenta é Copyright © 1999-2023 Leonel Caldela, Marcelo Cassaro, Guilherme Dei Svaldi, Rafael Dei Svaldi e J. M. Trevisan.",
   "Fantasia Épica, Copyright 2026, RPG Lab.",
 ];
 

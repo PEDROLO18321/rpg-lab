@@ -1,8 +1,8 @@
 // ─── CYBERPUNK RED — Caminho de Vida (lifepath) ──────────────────────────────
 // Todas as tabelas são de 1d10 (índice 0 = resultado 1). Rolar é opcional: o
-// jogador pode escolher. As opções foram escritas para o RPG Lab: a política da
-// R. Talsorian só aceita resumo, então não copiar as tabelas do livro. A ficha
-// guarda o texto, e fichas antigas seguem com o que já tinham. Sem I/O.
+// jogador pode escolher. A política da R. Talsorian permite em apps gerar o
+// Lifepath ao acaso; as opções seguem as tabelas do livro em frases curtas nossas.
+// A ficha guarda o texto, e fichas antigas seguem com o que já tinham. Sem I/O.
 
 import type { Rng } from "./rules";
 import { rollD } from "./rules";

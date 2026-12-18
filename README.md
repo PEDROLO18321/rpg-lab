@@ -6,12 +6,11 @@ Sistemas suportados atualmente:
 
 - **5ª Edição (SRD)** — compatível com a 5ª edição, com as regras do SRD 5.1
 - **Fantasia Épica** — regras abertas sob a Open Game License, com cenário próprio
-  (fechado por padrão até a conferência da licença)
 - **Ordem Paranormal**
 - **Call of Cthulhu** (7ª Edição)
 - **Cyberpunk RED** (livro básico e *Black Chrome*)
 - **Star Wars: Além da Fronteira** — sistema autoral, criado para este projeto
-  (18 classes, nível máximo 2000)
+  (18 classes, nível máximo 2000; fechado por padrão, só para contas liberadas)
 
 Cada sistema tem duas áreas principais:
 
@@ -70,13 +69,15 @@ A atribuição completa, sistema por sistema, está em
 - **[docs/ARQUITETURA.md](docs/ARQUITETURA.md)** — decisões de projeto, modelo de
   dados, fluxo de criação de ficha e a adaptação das regras de cada sistema
   (incluindo o que foi simplificado e por quê).
-- **[explicacao.md](explicacao.md)** — visão geral completa do projeto em
-  linguagem de estudo: o que faz, como foi feito, números e limitações.
+- **[docs/PENDENCIAS-LICENCAS.md](docs/PENDENCIAS-LICENCAS.md)** — situação de cada
+  sistema com a respectiva editora e o que falta.
+- **[explicacao.md](explicacao.md)** — documento histórico, da época em que o projeto
+  era um TCC (novembro de 2026).
 
 ## Em números
 
-6 sistemas · ~83 mil linhas de TypeScript · 64 modelos no banco · 23 migrations ·
-406 testes de regra · 87 testes ponta a ponta · 134 medições de layout em 5
+6 sistemas · ~94 mil linhas de TypeScript · 65 modelos no banco · 30 migrations ·
+684 testes de regra · 93 testes ponta a ponta · 154 medições de layout em 5
 larguras de tela.
 
 ## Stack
@@ -87,8 +88,8 @@ larguras de tela.
 - [Three.js](https://threejs.org) / React Three Fiber (dados 3D e fundo imersivo)
 - [Vitest](https://vitest.dev) (regras e ponta a ponta) e
   [Playwright](https://playwright.dev) (layout em navegador real)
-- Produção: AWS — EC2 com Docker + Caddy, RDS PostgreSQL, deploy pelo GitHub Actions
-  ([guia](docs/DEPLOY-AWS.md)). A fase beta rodou em Vercel + Neon.
+- Produção: Vercel + Neon. A mudança para AWS (EC2 + RDS) está preparada, mas não
+  aplicada ([guia](docs/DEPLOY-AWS.md)).
 
 ## Rodando localmente
 
@@ -130,7 +131,7 @@ npm run seed              # cadastra os sistemas e a conta principal no banco
 O seed cria a conta principal **Publicus**, com a senha de `PUBLICUS_PASSWORD` no
 `.env`. Ela entra digitando `Publicus` no lugar do e-mail, tem acesso a tudo e é a
 única que abre **Permissões**, onde se liga ou desliga cada sistema e ferramenta por
-usuário. O padrão (tudo liberado, menos D&D 5 e Fantasia Épica) está em
+usuário. O padrão (tudo liberado, menos D&D 5 e Star Wars) está em
 `src/lib/access/features.ts`.
 
 ### 5. Rodar o servidor de desenvolvimento
@@ -146,16 +147,16 @@ Abra [http://localhost:3000](http://localhost:3000).
 | Comando | Descrição |
 |---|---|
 | `npm run dev` | Servidor de desenvolvimento |
-| `npm run build` | Gera o cliente Prisma e cria o build de produção |
+| `npm run build` | Gera o cliente Prisma, **aplica as migrations no banco de `DATABASE_URL`** e cria o build de produção |
 | `npm run start` | Roda o build de produção |
 | `npm run lint` | ESLint |
 | `npm run seed` | Cadastra os sistemas e a conta Publicus no banco (o catálogo de regras vive em `src/lib/`, não no banco). Só faz *upsert*: rodar de novo é seguro |
-| `npm run migrate:deploy` | Aplica as migrations pendentes — passo separado do build (ver `docs/ARQUITETURA.md` §12) |
+| `npm run migrate:deploy` | Aplica as migrations pendentes, sem compilar (o `build` também faz isso; ver `docs/ARQUITETURA.md` §12) |
 | `npx prisma generate` | Regera o cliente do Prisma — necessário sempre que `prisma/schema.prisma` mudar |
-| `npm test` | 406 testes de regra (Vitest), sem banco nem servidor |
+| `npm test` | 684 testes de regra (Vitest), sem banco nem servidor |
 | `npm run test:watch` | Testes em modo observador |
-| `npm run test:e2e` | 87 testes ponta a ponta — exigem o servidor no ar (abaixo) |
-| `npm run test:responsivo` | 134 medições de layout com Playwright em 320, 375, 768, 1024 e 1440 px — exigem o servidor no ar |
+| `npm run test:e2e` | 93 testes ponta a ponta — exigem o servidor no ar (abaixo) |
+| `npm run test:responsivo` | 154 medições de layout com Playwright em 320, 375, 768, 1024 e 1440 px — exigem o servidor no ar |
 
 Para os dois últimos:
 

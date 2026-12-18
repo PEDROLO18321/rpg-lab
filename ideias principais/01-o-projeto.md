@@ -23,8 +23,8 @@ passou a ser um projeto próprio, com a ideia de vender assinaturas.
 | Call of Cthulhu 7e | Só como conteúdo de fã, grátis (política da Chaosium) |
 | Cyberpunk RED | Só como conteúdo de fã, grátis (política da R. Talsorian) |
 | Ordem Paranormal | Licença da Comunidade; o uso comercial proíbe material feito com IA |
-| Tormenta 20 | A Licença Aberta da Jambô não permite apps e sites, só ficha preenchível |
-| Star Wars: Além da Fronteira | Sistema de regras próprio, mas "Star Wars" é marca da Lucasfilm/Disney |
+| Fantasia Épica (ex-Tormenta 20) | Só regras abertas (OGL), sem marca nem cenário; licença conferida, aberta a todos |
+| Star Wars: Além da Fronteira | Sistema de regras próprio, mas "Star Wars" é marca da Lucasfilm/Disney; fechado, só para contas liberadas |
 
 ### Funcionalidades
 
@@ -46,7 +46,7 @@ passou a ser um projeto próprio, com a ideia de vender assinaturas.
 - **Aplicação:** Next.js 16 (App Router), React 19 e TypeScript.
 - **Banco:** Prisma 7 com PostgreSQL.
 - **Login:** NextAuth v5.
-- **Testes:** Vitest (657 testes) e Playwright.
+- **Testes:** Vitest (684 testes) e Playwright.
 - **Hospedagem:** Vercel com banco no Neon, mais um preparo de deploy na AWS.
 - **Tamanho:** cerca de 100 mil linhas de código, sem contar o código gerado.
 

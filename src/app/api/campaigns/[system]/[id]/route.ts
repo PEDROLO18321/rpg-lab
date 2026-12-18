@@ -20,8 +20,8 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   if (!g.ok) return g.response;
 
   const body = await req.json().catch(() => ({}));
-  const ok = await campaigns.patchCampaign(g.system, id, g.userId, body);
-  if (!ok) return notFound();
+  const result = await campaigns.patchCampaign(g.system, id, g.userId, body);
+  if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status });
   return NextResponse.json({ ok: true });
 }
 

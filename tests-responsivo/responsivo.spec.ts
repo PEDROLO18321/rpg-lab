@@ -59,7 +59,7 @@ async function ateEquipamento(page: Page) {
   await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: /Forjar passo a passo/ }).click();
   await page.getByPlaceholder("Ex.: Ravi Okafor").fill("Teste Responsivo");
-  const proximo = page.getByRole("button", { name: /^Seguir/ });
+  const proximo = page.getByRole("button", { name: "Próxima etapa" });
   await proximo.click();
   await page.getByRole("button", { name: /Rolar 1d10/ }).click();
   await proximo.click();
@@ -69,11 +69,11 @@ async function ateEquipamento(page: Page) {
   await page.waitForLoadState("networkidle");
 }
 
-/** Abre a ficha de Cyberpunk na aba Ajustes (a última). */
+/** Abre a ficha de Cyberpunk no modo Editar. */
 async function abaEditar(page: Page, id: string) {
   await page.goto(`/dashboard/cyberpunk/${id}`);
-  await page.getByRole("tab", { name: "Ajustes" }).click();
-  await expect(page.getByRole("group", { name: "Grau do papel" })).toBeVisible();
+  await page.getByRole("tab", { name: "Editar" }).click();
+  await expect(page.getByLabel("Grau do papel")).toBeVisible();
 }
 
 /** Ids criados pelo setup global, lidos do arquivo que ele grava. */

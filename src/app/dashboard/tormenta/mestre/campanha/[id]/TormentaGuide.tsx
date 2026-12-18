@@ -42,7 +42,7 @@ const SECTIONS: Section[] = [
     id: "magia",
     icon: "",
     title: "Custo de Magias",
-    note: "Tabela 4-1 — Pontos de Mana (PM) por círculo.",
+    note: "Pontos de Mana (PM) por círculo.",
     blocks: [
       {
         rows: [
@@ -60,7 +60,7 @@ const SECTIONS: Section[] = [
     id: "pericias",
     icon: "",
     title: "Perícias & Testes",
-    note: "Tabela 2-1, 29 perícias.",
+    note: "29 perícias.",
     blocks: [
       {
         rows: [

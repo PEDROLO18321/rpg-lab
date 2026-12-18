@@ -6,13 +6,13 @@ const SECTIONS: Section[] = [
   {
     id: "sanidade",
     title: "Sanidade e insanidade",
-    note: "Cap. 8 — lembretes de mesa para o Guardião.",
+    note: "Lembretes de mesa para o Guardião.",
     blocks: [
       {
         rows: [
           { term: "Sanidade Máxima", text: "Começa em 99. Sempre = 99 − pontos na perícia Mythos de Cthulhu. Ganhar Mythos reduz a SAN máxima na mesma quantidade." },
           { term: "Insanidade Temporária", text: "Perdeu 5+ SAN de uma única fonte. Teste de INT: falha = reprime a memória (não fica insano); sucesso = fica insano por 1d10 horas." },
-          { term: "Insanidade Indefinida", text: "Perdeu 1/5 ou mais da SAN atual em um único 'dia' de jogo. Dura até tratamento/recuperação (cap. 8, pág. 164)." },
+          { term: "Insanidade Indefinida", text: "Perdeu 1/5 ou mais da SAN atual em um único 'dia' de jogo. Dura até tratamento/recuperação." },
           { term: "Insanidade Permanente", text: "SAN chega a 0. Personagem incurável, deixa de ser jogável (aposentado)." },
           { term: "Acesso de Loucura (fase 1)", text: "Controle passa ao Guardião por 1d10 rodadas (tempo real). O investigador não perde mais SAN durante o acesso." },
           { term: "Insanidade Latente (fase 2)", text: "Controle volta ao jogador, mas com fobias/manias/delírios possíveis até a recuperação." },

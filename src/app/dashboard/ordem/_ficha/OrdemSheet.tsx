@@ -27,7 +27,7 @@ export function OrdemSheet({ model: m, live }: { model: OrdemModel; live?: Live<
   const limits = [1, 2, 3, 4].map((c) => `${roman(c)}: ${categoryLimit(m.patente.id, c)}`).join(" · ");
 
   return (
-    <Paper live={!!live}>
+    <Paper live={!!live} system="ordem">
       <PaperHead live={!!live} name={m.name} portraitUrl={m.portraitUrl} nameLabel="Personagem">
         <Line label="Origem" value={m.origin} now={live?.part === "origin"} />
         <Line label="Classe" value={m.className} now={live?.part === "class"} />

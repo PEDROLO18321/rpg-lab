@@ -1,7 +1,23 @@
 /* Papel da ficha (prefixo fx-), comum aos seis sistemas: um documento só, dividido por linhas.
    Responde à própria largura, porque aparece inteira (aba Ficha) e em meia
    tela (Forja). */
-.fx { container-type: inline-size; border: 1px solid var(--border-hover); border-top: 3px solid var(--accent); border-radius: var(--r-md); background: var(--surface); color: var(--text); font-size: var(--fs-14); }
+/* Papel claro e tinta escura, como as fichas impressas. As cores do site são
+   redefinidas aqui dentro, então todo o resto (e as peças de cada sistema) só lê
+   --text, --border, --accent etc. --mark é a tinta do sistema (data-sys). */
+.fx {
+  --paper: #f7f4ec; --ink: #1c1a17; --ink-2: #47433c; --ink-3: #66615a; --rule: #d3ccbe; --rule-2: #8f887c; --mark: #2a2723;
+  --surface: var(--paper); --text: var(--ink); --text-muted: var(--ink-2); --text-subtle: var(--ink-3);
+  --border: var(--rule); --border-hover: var(--rule-2); --accent: var(--mark); --accent-light: var(--mark); --on-accent: #fff;
+  --accent-dim: color-mix(in srgb, var(--mark) 10%, transparent);
+  container-type: inline-size; color-scheme: light; border: 2px solid var(--mark); border-radius: var(--r-md); background: var(--paper); color: var(--ink); font-size: var(--fs-14);
+  box-shadow: 0 18px 50px -24px rgba(0, 0, 0, 0.7);
+}
+.fx[data-sys="tormenta"] { --mark: #a3171f; }
+.fx[data-sys="ordem"] { --mark: #161616; }
+.fx[data-sys="cthulhu"] { --mark: #3b3631; }
+.fx[data-sys="cyberpunk"] { --mark: #8a2f22; }
+.fx[data-sys="dnd"] { --mark: #2b2b2b; }
+.fx[data-sys="starwars"] { --mark: #1c4c8c; }
 :where(.fx) :where(h3, h4, dl, dd, ul, p) { margin: 0; padding: 0; list-style: none; }
 .fx-label { font-size: var(--fs-12); font-weight: 600; line-height: 1.35; color: var(--text-muted); }
 
@@ -34,8 +50,8 @@
 .fx > .fx-sec:last-child { border-bottom: 0; }
 .fx-sec[data-now] { box-shadow: inset 3px 0 0 var(--accent); }
 .fx-sec__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: 28px; margin-bottom: var(--sp-3); }
-.fx-sec__head h3 { font-family: var(--font-title), sans-serif; font-size: var(--fs-16); font-weight: 700; letter-spacing: -0.01em; }
-.fx-sec[data-now] h3 { color: var(--accent-light); }
+.fx-sec__head h3 { display: inline-block; padding: 3px 12px 3px 10px; background: var(--mark); color: var(--on-accent); clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%); font-family: var(--font-title), sans-serif; font-size: var(--fs-13); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.fx-sec[data-now] h3 { outline: 2px solid var(--mark); outline-offset: 2px; }
 .fx-edit { min-height: 28px; padding: 0 var(--sp-2); border: 0; border-radius: var(--r-sm); background: none; font: inherit; font-size: var(--fs-13); font-weight: 600; color: var(--text-muted); cursor: pointer; }
 .fx-edit:hover { color: var(--accent-light); }
 .fx-wait { font-size: var(--fs-13); color: var(--text-subtle); }
@@ -75,7 +91,7 @@
 .fx-skills tr[data-on] td:nth-child(2) { color: var(--accent-light); }
 .fx-note { margin-top: var(--sp-3) !important; font-size: var(--fs-12); line-height: 1.5; color: var(--text-muted); }
 
-.fx-cols { display: grid; }
+.fx-cols { display: grid; grid-template-columns: minmax(0, 1fr); }
 @container (min-width: 560px) {
   .fx-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); border-bottom: 1px solid var(--border); }
   .fx-col + .fx-col { border-left: 1px solid var(--border); }
@@ -131,3 +147,17 @@
 /* Coluna sem nenhum bloco preenchido some, e a outra usa a largura toda. */
 .fx-col:empty { display: none; }
 @container (min-width: 560px) { .fx-cols:has(> .fx-col:empty) { grid-template-columns: minmax(0, 1fr); } .fx-col:empty + .fx-col { border-left: 0; } }
+
+/* Caixas de papel: atributos e números principais ficam em quadros, como na ficha impressa. */
+.fx-attrs > div { padding: var(--sp-2) 4px var(--sp-3); border: 2px solid var(--mark); border-radius: 10px; background: #fff; }
+.fx-attrs dt { font-size: 11px; letter-spacing: 0.02em; text-transform: uppercase; overflow-wrap: anywhere; }
+@container (min-width: 900px) { .fx-attrs dt { font-size: var(--fs-12); letter-spacing: 0.04em; } }
+.fx-vitals { gap: var(--sp-3); padding: var(--sp-4) var(--sp-5, 20px); border-block: 0; }
+.fx-vital { border: 1.5px solid var(--rule-2); border-radius: 8px; background: #fff; box-shadow: none; }
+.fx-vital[data-big] { border: 2px solid var(--mark); }
+.fx-vital[data-big] dd { color: var(--mark); }
+.fx-head { border-bottom: 2px solid var(--mark); }
+.fx-line dd { border-bottom-color: var(--ink-2); }
+.fx-skills tbody tr:nth-child(even), .fx-table tbody tr:nth-child(even) { background: color-mix(in srgb, var(--mark) 4%, transparent); }
+/* D&D: o modificador fica numa caixa, como no quadro de atributo da ficha oficial. */
+.fx-abil__mod { display: grid; place-items: center; min-width: 52px; height: 52px; border: 2px solid var(--mark); border-radius: 10px; background: #fff; }

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { toJsonFieldOrNull } from "@/lib/characterTransfer";
+import { ImportError, toJsonFieldOrNull } from "@/lib/characterTransfer";
+import { readCreation } from "@/lib/characterImport";
 import { authedSystemContext } from "@/lib/apiAuth";
 import { ATTR_KEYS, type StarWarsAttrs, type AttrKey } from "@/lib/starwars/data";
 import { SPECIES_BY_ID } from "@/lib/starwars/species";
@@ -15,7 +16,7 @@ export async function POST(req: NextRequest) {
   if (!ctx.ok) return NextResponse.json({ error: ctx.error }, { status: ctx.status });
 
   try {
-    const body = await req.json();
+    const body = await readCreation(req);
     const {
       charName,
       speciesId, humanChoice,
@@ -104,6 +105,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ id: character.id }, { status: 201 });
   } catch (err) {
+    if (err instanceof ImportError) return NextResponse.json({ error: err.message }, { status: err.status });
     console.error("[POST /api/starwars/characters]", err);
     return NextResponse.json({ error: "Erro interno. Tente novamente." }, { status: 500 });
   }

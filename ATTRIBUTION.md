@@ -37,15 +37,16 @@ antigo por causa das fichas salvas) usa só regras declaradas **Conteúdo Open G
 no livro de origem, sob a Open Game License v1.0a.
 
 - **Fora:** marca, deuses, lugares, personagens, fenômenos e ilustrações do cenário
-  original, que são Identidade do Produto; a classe Inventor; e tudo o que vinha do
-  suplemento *Ameaças de Arton*, cuja licença não foi conferida.
+  original, que são Identidade do Produto, e o texto dos suplementos *Ameaças de
+  Arton* e *Heróis de Arton*, que não são conteúdo aberto.
 - **No lugar:** divindades, povos, nomes e a ameaça central são criação do RPG Lab.
 - **Sem marca:** o app não usa o nome do jogo original nem diz ser compatível com ele
   (seção 7). Ele só aparece na seção 15 da licença, onde é obrigatório.
 - **Licença completa**, com a seção 15 e a indicação do que é aberto: `/licencas/ogl`,
   com link no rodapé de todas as páginas do sistema.
-- **Fechado por padrão** (`src/lib/access/features.ts`) até a página da licença da
-  edição Jogo do Ano ser conferida.
+- **Fonte conferida:** *Tormenta20*, 2ª edição (2022), página 393, declara aberto
+  "todo o texto de regras do livro", menos a Introdução, o Capítulo 9 e os termos do
+  cenário. Conferido em 18/12/2026; a área está aberta a todos.
 
 O teste `tests/tormenta-sem-cenario.test.ts` impede a volta dos nomes do cenário.
 
@@ -138,7 +139,9 @@ completas estão em `StarWars-Teste/`. Nenhuma regra de sistema comercial de
 Star Wars foi transcrita.
 
 Star Wars é marca registrada da Lucasfilm Ltd. O uso do cenário aqui é
-referencial; o sistema de regras não é produto licenciado.
+referencial; o sistema de regras não é produto licenciado. Por não haver licença de
+uso da marca, a área é **fechada por padrão** (`src/lib/access/features.ts`): não
+aparece nas telas públicas e só abre para contas liberadas.
 
 ---
 

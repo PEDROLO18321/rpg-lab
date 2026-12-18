@@ -9,6 +9,7 @@
 
 import { writeFileSync, rmSync } from "node:fs";
 import { prisma } from "@/lib/prisma";
+import { LOCKED } from "@/lib/access/features";
 import { CAMPAIGNS } from "@/lib/campaign/registry";
 
 const BASE = "http://localhost:3100";
@@ -140,6 +141,12 @@ async function main() {
 
   const user = await prisma.user.findUnique({ where: { email: EMAIL }, select: { id: true } });
   if (!user) throw new Error("usuário não apareceu no banco depois do cadastro");
+
+  // Sistemas fechados por padrão também entram no teste.
+  await prisma.user.updateMany({
+    where: { email: { contains: MARCA } },
+    data: { permissions: Object.fromEntries([...LOCKED].map((f) => [f, true])) },
+  });
 
   const ids: Record<string, string> = {};
   for (const s of SISTEMAS) ids[s] = await criaFicha(s, user.id);

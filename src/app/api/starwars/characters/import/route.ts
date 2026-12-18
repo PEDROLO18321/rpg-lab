@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
         systemId,
         name: (char.name as string).trim(),
         notes: strOrNull(char.notes),
-        portraitUrl: strOrNull(char.portraitUrl, LIMITS.url),
+        portraitUrl: strOrNull(char.portraitUrl, LIMITS.portrait),
         customItems: toJsonFieldOrNull(cleanCustomItems(char.customItems)),
         starWarsSheet: {
           create: {

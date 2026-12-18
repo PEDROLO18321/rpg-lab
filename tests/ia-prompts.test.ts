@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { IA_FOCOS, IA_MODES, IA_SYSTEMS, montaPrimeiraMensagem, montaSistema, rolaDado } from "@/lib/ia/prompts";
-import { SYSTEM_ORDER } from "@/components/ui/systemArt";
+import { ALL_SYSTEMS } from "@/components/play/theme";
 
 describe("Mestre IA — prompts", () => {
-  it("cobre os seis sistemas e os três modos", () => {
-    for (const s of SYSTEM_ORDER) expect(IA_SYSTEMS[s]?.regras.length).toBeGreaterThan(20);
+  it("cobre todos os sistemas e os três modos", () => {
+    for (const s of ALL_SYSTEMS) expect(IA_SYSTEMS[s]?.regras.length).toBeGreaterThan(20);
     expect(IA_MODES.map((m) => m.id)).toEqual(["campanha", "personagem", "aventura"]);
     for (const m of IA_MODES) expect(IA_FOCOS[m.id].length).toBeGreaterThan(0);
   });

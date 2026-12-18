@@ -57,10 +57,8 @@ export function nameIn(v: unknown): string | undefined {
  * porque o projeto guarda a foto como base64 na própria coluna (decisão
  * registrada em docs/ARQUITETURA.md).
  */
-export const PORTRAIT_MAX = 400_000;
-
 export function portraitIn(v: unknown): string | null | undefined {
-  return textIn(v, PORTRAIT_MAX, "portraitUrl");
+  return textIn(v, LIMITS.portrait, "portraitUrl");
 }
 
 /**

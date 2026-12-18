@@ -11,6 +11,8 @@ import { SiteFooter } from "@/components/ui/SiteFooter";
 import "./guide.css";
 import { FanFooterFor, OrdemSeal } from "@/components/ui/FanNotices";
 import { SYSTEM_ART } from "@/components/ui/systemArt";
+import { LOCKED } from "@/lib/access/features";
+import { getViewer } from "@/lib/access/viewer";
 import { systemVars } from "@/components/ui/systemTheme";
 
 /* ─── Types ─────────────────────────────────────────────── */
@@ -406,6 +408,8 @@ export default async function SystemPage({
   const { id } = await params;
   const sys = SYSTEMS[id];
   if (!sys) notFound();
+  // O guia de um sistema fechado só existe para quem tem a liberação.
+  if (LOCKED.has(id as PlaySystem) && !(await getViewer())?.can(id as PlaySystem)) notFound();
 
   return sys.wiki ? <WikiPage id={id as PlaySystem} sys={sys} /> : <PlaceholderPage sys={sys} />;
 }

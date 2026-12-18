@@ -8,9 +8,8 @@ import { registraTentativa, identificaOrigem } from "@/lib/rateLimit";
  * Vinte contas por hora e por origem.
  *
  * O número é folgado de propósito. Limitar por IP pune rede compartilhada: numa
- * sala de aula ou num laboratório da universidade — que é o público deste
- * trabalho — todos saem pelo mesmo endereço, e um teto apertado trancaria a
- * turma inteira depois do quinto aluno. Vinte continua impedindo criação em
+ * loja de jogos ou num evento, todos saem pelo mesmo endereço, e um teto apertado
+ * trancaria a mesa inteira depois do quinto jogador. Vinte continua impedindo criação em
  * massa automatizada, que é o abuso real, sem transformar NAT em bloqueio.
  *
  * Descoberto na prática: o teto de cinco quebrou a própria suíte ponta a ponta,
@@ -31,9 +30,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { name, email, password } = await req.json();
+    const { name, email, password } = (await req.json().catch(() => null)) ?? {};
 
-    if (!name?.trim() || !email?.trim() || !password) {
+    if (typeof name !== "string" || typeof email !== "string" || typeof password !== "string"
+      || !name.trim() || !email.trim() || !password) {
       return NextResponse.json(
         { error: "Preencha todos os campos." },
         { status: 400 },
@@ -45,6 +45,10 @@ export async function POST(req: NextRequest) {
         { error: "A senha deve ter no mínimo 8 caracteres." },
         { status: 400 },
       );
+    }
+
+    if (name.length > 80 || email.length > 254 || password.length > 200) {
+      return NextResponse.json({ error: "Um dos campos é longo demais." }, { status: 400 });
     }
 
     // Normaliza antes de consultar: o email é gravado em minúsculas, então a

@@ -52,14 +52,14 @@ export const ORDEM_ALLIES: OrdemAlly[] = [
   },
   {
     id: "guerrilheiro", name: "Guerrilheiro",
-    concept: "Soldado, policial ou indivíduo treinado para o combate armado.",
+    concept: "Gente que já pegou em arma por ofício: militar, agente de polícia, segurança.",
     bonus: "+2 em testes de ataque.",
     ability: "Ataque Conjunto: ao atacar, gaste 1 PE. Se acertar, causa +1d8 de dano.",
   },
   {
     id: "socorrista", name: "Socorrista",
-    concept: "Médico, enfermeiro ou indivíduo treinado em primeiros socorros e remédios.",
-    bonus: "Você é considerado treinado em Medicina.",
+    concept: "Quem sabe estancar, costurar e medicar sob pressão.",
+    bonus: "Conta como treinado em Medicina.",
     ability: "Bolsa de Remédios: 1 PE cura 1d8+1 PV em você ou num aliado adjacente.",
   },
 ];

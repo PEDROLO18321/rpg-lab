@@ -1,6 +1,6 @@
 # RPG Lab: o que mudar para regularizar Tormenta20, Ordem Paranormal, Cyberpunk RED e Call of Cthulhu
 
-Levantamento de 17/12/2026, feito sobre o commit `135aa91` (branch `master`). Nada do que está listado aqui foi corrigido ainda.
+Levantamento de 17/12/2026, feito sobre o commit `135aa91` (branch `master`). As correções que dependiam só do código foram feitas no mesmo dia; a situação atual está na seção 11. As seções 1 a 10 são o levantamento original.
 
 Este documento é para quem vai executar as correções e não depende de nenhuma conversa anterior. É um levantamento técnico, não um parecer jurídico. "Aprovar" aqui significa cumprir as regras publicadas por cada editora; nenhuma delas analisou o app.
 
@@ -63,7 +63,7 @@ A declaração acima é da edição de **2020**. O app usa a edição **Jogo do 
 - uma avaliação de usuário encontrada na web diz que a classe Inventor virou conteúdo aberto na JdA. Não é fonte oficial;
 - sem a declaração de _Ameaças de Arton_, não há base para distribuir o que veio dele.
 
-- [ ] Pedir ao Pedro a página da OGL desses dois livros e ajustar esta seção ao que elas disserem.
+- [x] Pedir ao Pedro a página da OGL desses dois livros e ajustar esta seção ao que elas disserem. → Conferido em 18/12/2026. A 2ª edição (Jogo do Ano, 2022), página 393, declara Identidade do Produto só a Introdução, o Capítulo 9 e os termos do universo; o resto do texto de regras é aberto, e a classe Inventor deixou de ser restrita. *Ameaças de Arton* (2023) e *Heróis de Arton* (2025) não têm OGL: "todos os direitos reservados". O site não usa nada deles; 16 frases do bestiário com a redação de *Ameaças* foram reescritas.
 
 ### Caminho A: só as regras abertas, sem marca nem cenário
 
@@ -276,3 +276,19 @@ python scripts/check-copia-livros.py --livros basement/T20 "src/lib/tormenta/*.t
 ## 10. Fora deste documento
 
 D&D 5 (conteúdo completo, fora do SRD), Star Wars e as imagens de Ordem Paranormal também têm pendências de direitos, mas não fazem parte deste pedido.
+
+## 11. Situação depois das correções (17/12/2026)
+
+Revisão feita sobre o código inteiro, com a busca de cópia da seção 9 e leitura dos trechos acusados. Continua sendo um levantamento técnico, não um parecer jurídico.
+
+| Sistema | Quem vê | Situação | O que falta |
+| --- | --- | --- | --- |
+| 5ª Edição (SRD) | Todos | Só conteúdo do SRD 5.1, com a atribuição exigida pela CC BY 4.0. Pode ser vendido | Nada conhecido |
+| D&D 5 completo | Publicus e liberados | Tem conteúdo fora do SRD. Não pode ser vendido nem aberto ao público | Manter fechado |
+| Fantasia Épica | Todos (aberta em 18/12/2026) | Licença da 2ª edição conferida; só regras abertas, sem marca nem cenário, e nada parecido com a Introdução, o Capítulo 9 ou os suplementos. Pode ser vendida | Nada conhecido |
+| Ordem Paranormal | Todos | Aviso da Licença da Comunidade, sem cânone; a busca só acusa listas de números e frases mecânicas curtas. A arte de IA saiu | Arte definitiva feita por pessoa |
+| Call of Cthulhu | Todos, grátis | Nenhum trecho copiado; sem Mapa e sem estatísticas no bestiário | Resposta da Chaosium antes de o site cobrar |
+| Cyberpunk RED | Todos, grátis | Comparado com o livro em 18/12/2026: descrições são resumos próprios; números, tabelas e caminho de vida são permitidos em apps pela política; as 8 ameaças não são fichas oficiais | Resposta da R. Talsorian antes de o site cobrar |
+| Star Wars | Publicus e liberados | Regras próprias, mas marca da Lucasfilm, sem licença de uso | Manter fechado, ou trocar nome e cenário |
+
+**Conteúdo salvo por usuários.** Fichas antigas de Fantasia Épica e de Ordem podem guardar textos da versão anterior dentro da própria ficha. Eles não foram alterados: mexer em dados salvos depende de autorização do Pedro.

@@ -4,6 +4,7 @@
 // `combatants`… em vez dos nomes de relação do Prisma (`dndNpcs`, `ordemStory`).
 import { prisma } from "@/lib/prisma";
 import { getSystemId, ownedCampaign, pickFields } from "@/lib/campaign/ownership";
+import { LIMITS } from "@/lib/characterTransfer";
 import { CAMPAIGNS, type CampaignConfig, type SystemKey } from "@/lib/campaign/registry";
 
 // O acesso dinâmico a delegates/relações do Prisma é intrinsecamente dinâmico:
@@ -84,6 +85,7 @@ export async function createCampaign(
   const cfg = CAMPAIGNS[system];
   const name = typeof body.name === "string" ? body.name.trim() : "";
   if (!name) return { ok: false, error: "Nome obrigatório.", status: 400 };
+  if (name.length > LIMITS.name) return { ok: false, error: `O nome aceita até ${LIMITS.name} caracteres.`, status: 400 };
 
   const systemId = await getSystemId(cfg.slug);
   if (!systemId) return { ok: false, error: `Sistema ${cfg.label} não encontrado.`, status: 500 };
@@ -118,15 +120,20 @@ export async function patchCampaign(
   campaignId: string,
   userId: string,
   body: AnyRecord,
-): Promise<boolean> {
+): Promise<ChildResult<null>> {
   const cfg = CAMPAIGNS[system];
-  if (!(await ownedCampaign(campaignId, userId))) return false;
+  if (!(await ownedCampaign(campaignId, userId))) return { ok: false, error: "Not found", status: 404 };
+
+  const picked = pickFields({ ...body.story, ...body }, ["name", "notes", ...cfg.storyFields]);
+  if (!picked.ok) return tooBig(picked.field);
 
   const data: AnyRecord = {};
   if (typeof body.name === "string" && body.name.trim()) data.name = body.name.trim();
   if (typeof body.notes === "string") data.notes = body.notes;
   if ("nextSessionAt" in body) {
-    data.nextSessionAt = body.nextSessionAt ? new Date(body.nextSessionAt) : null;
+    const date = body.nextSessionAt ? new Date(body.nextSessionAt) : null;
+    if (date && Number.isNaN(date.getTime())) return { ok: false, error: "Data inválida.", status: 400 };
+    data.nextSessionAt = date;
   }
   for (const [field, allowed] of Object.entries(cfg.enumFields ?? {})) {
     if (allowed.includes(body[field])) data[field] = body[field];
@@ -143,7 +150,7 @@ export async function patchCampaign(
   }
 
   await prisma.campaign.update({ where: { id: campaignId }, data });
-  return true;
+  return { ok: true, value: null };
 }
 
 export async function deleteCampaign(campaignId: string, userId: string): Promise<boolean> {
@@ -155,6 +162,9 @@ export async function deleteCampaign(campaignId: string, userId: string): Promis
 // ── Sub-recursos ─────────────────────────────────────────────────────────────
 
 export type ChildResult<T> = { ok: true; value: T } | { ok: false; error: string; status: number };
+
+const tooBig = (field: string) =>
+  ({ ok: false as const, error: `Campo "${field}" excede o tamanho máximo permitido.`, status: 400 });
 
 async function resolveChild(system: SystemKey, campaignId: string, resource: string, userId: string) {
   const cfg = CAMPAIGNS[system];
@@ -172,7 +182,7 @@ export async function createChild(
   const r = await resolveChild(system, campaignId, resource, userId);
   if (!r.ok) return r;
   const picked = pickFields(body, r.res.fields);
-  if (!picked.ok) return { ok: false, error: `Campo "${picked.field}" excede o tamanho máximo permitido.`, status: 400 };
+  if (!picked.ok) return tooBig(picked.field);
   const item = await delegateFor(r.res.delegate).create({ data: { ...picked.data, campaignId } });
   return { ok: true, value: item };
 }
@@ -190,7 +200,7 @@ export async function updateChild(
     return { ok: false, error: "Not found", status: 404 };
   }
   const picked = pickFields(body, r.res.fields);
-  if (!picked.ok) return { ok: false, error: `Campo "${picked.field}" excede o tamanho máximo permitido.`, status: 400 };
+  if (!picked.ok) return tooBig(picked.field);
   const item = await delegate.update({ where: { id: itemId }, data: picked.data });
   return { ok: true, value: item };
 }

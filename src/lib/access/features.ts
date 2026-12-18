@@ -11,10 +11,10 @@ export const FEATURES: readonly Feature[] = [...ALL_SYSTEMS, ...TOOLS];
 
 /**
  * Fechado por padrão: só aparece para quem recebeu a liberação, e some das telas
- * públicas. A Fantasia Épica ("tormenta") fica aqui até a página da OGL do livro
- * Jogo do Ano ser conferida (docs/PENDENCIAS-LICENCAS.md, seção 3).
+ * públicas. D&D 5 completo tem conteúdo fora do SRD. Star Wars é
+ * marca da Lucasfilm, sem licença de uso: só a conta principal e quem ela liberar.
  */
-export const LOCKED: ReadonlySet<Feature> = new Set<Feature>(["dnd5", "tormenta"]);
+export const LOCKED: ReadonlySet<Feature> = new Set<Feature>(["dnd5", "starwars"]);
 
 /** O "e-mail" da conta principal. Sem "@", o cadastro nunca aceita um igual. */
 export const MASTER_LOGIN = "publicus";

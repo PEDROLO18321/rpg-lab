@@ -30,7 +30,7 @@ function getCreditTier(cr: number): CreditTierInfo {
   };
   if (cr < 50) return {
     desc: "Conforto razoável, três refeições por dia.",
-    acomodacao: "Casa ou apartamento comum, alugado ou próprio.",
+    acomodacao: "Uma moradia simples, sua ou de aluguel.",
     viagem: "Transporte padrão; carro confiável (era moderna).",
   };
   if (cr < 90) return {

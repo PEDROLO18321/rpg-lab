@@ -18,8 +18,10 @@ export interface TransferEnvelope<TSheet> {
 /** Tetos de tamanho aplicados a tudo que entra por importação. */
 export const LIMITS = {
   name: 80,
+  item: 200, // nome de item do inventário
   text: 20_000, // notas, histórico, descrições livres
   url: 2_000,
+  portrait: 400_000, // a foto vai inteira na coluna, em data URL (docs/ARQUITETURA.md)
   json: 200_000, // cada campo JSON serializado
   payload: 2_000_000, // corpo inteiro da requisição de import
 } as const;

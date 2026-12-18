@@ -64,6 +64,24 @@ export async function readImportRequest(
   return { userId: ctx.userId, systemId: ctx.systemId, character, sheet };
 }
 
+/** Corpo da criação de ficha, com os mesmos tetos de tamanho da importação. */
+export async function readCreation(req: NextRequest) {
+  const raw = await req.text();
+  if (raw.length > LIMITS.payload) throw new ImportError("Ficha grande demais para salvar.", 413);
+  let body;
+  try {
+    body = JSON.parse(raw) ?? {};
+  } catch {
+    throw new ImportError("Pedido inválido.");
+  }
+  for (const name of [body.name, body.charName]) {
+    if (name == null) continue;
+    if (typeof name !== "string") throw new ImportError("O nome precisa ser texto.");
+    if (name.length > LIMITS.name) throw new ImportError(`O nome aceita até ${LIMITS.name} caracteres.`);
+  }
+  return body;
+}
+
 function asRecord(v: unknown): Record<string, unknown> {
   return v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
 }

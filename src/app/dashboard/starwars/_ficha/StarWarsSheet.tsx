@@ -32,7 +32,7 @@ export function StarWarsSheet({ sh, started = true, live }: {
   const pool = (cur: number, max: number, temp: number) => (started ? `${num(cur)}/${num(max)}${temp ? ` +${temp}` : ""}` : "");
 
   return (
-    <Paper live={!!live}>
+    <Paper live={!!live} system="starwars">
       <PaperHead live={!!live} name={sh.name} portraitUrl={sh.portraitUrl} nameLabel="Viajante">
         <Line label="Espécie" value={sh.species ? SPECIES_BY_ID[sh.species]?.name ?? "" : ""} now={live?.part === "species"} />
         <Line label="Mundo natal" value={sh.planet ? PLANET_BY_ID[sh.planet]?.name ?? "" : ""} now={live?.part === "planet"} />

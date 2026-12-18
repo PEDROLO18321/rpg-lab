@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { allowedFeatures, FEATURES, isFeature } from "@/lib/access/features";
+import { allowedFeatures, FEATURES, isFeature, LOCKED } from "@/lib/access/features";
 import { SYSTEM_ORDER } from "@/components/ui/systemArt";
 
 const user = (permissions: unknown, email = "ana@example.com") => ({ email, permissions });
-const DEFAULT = FEATURES.filter((f) => f !== "dnd5" && f !== "tormenta");
+const DEFAULT = FEATURES.filter((f) => !LOCKED.has(f));
 
 describe("permissões por conta", () => {
   it("conta nova usa tudo, menos o que está fechado", () => {
@@ -31,7 +31,7 @@ describe("permissões por conta", () => {
   it("só aceita recursos conhecidos, e a edição fechada fica fora das telas públicas", () => {
     expect(isFeature("mapa")).toBe(true);
     expect(isFeature("__proto__")).toBe(false);
-    expect(SYSTEM_ORDER).not.toContain("dnd5");
-    expect(SYSTEM_ORDER).not.toContain("tormenta");
+    expect([...LOCKED].sort()).toEqual(["dnd5", "starwars"]);
+    for (const f of LOCKED) expect(SYSTEM_ORDER).not.toContain(f);
   });
 });

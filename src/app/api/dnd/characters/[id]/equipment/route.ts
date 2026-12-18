@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { canEditSheet } from "@/lib/party/access";
+import { LIMITS } from "@/lib/characterTransfer";
+import { comGuardas, numIn, textIn } from "@/lib/sheetPatch";
 
 async function getSheet(charId: string, userId: string) {
   const character = await prisma.character.findUnique({
@@ -22,11 +24,14 @@ export async function POST(
   const sheetId = await getSheet(id, session.user.id);
   if (!sheetId) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-  const { itemName, quantity = 1, equipped = false } = await req.json();
-  if (!itemName?.trim()) return NextResponse.json({ error: "Nome obrigatório." }, { status: 400 });
+  return comGuardas(async () => {
+    const body = (await req.json().catch(() => null)) ?? {};
+    const itemName = textIn(body.itemName, LIMITS.item, "nome do item")?.trim();
+    if (!itemName) return NextResponse.json({ error: "Nome obrigatório." }, { status: 400 });
 
-  const item = await prisma.dndEquipment.create({
-    data: { sheetId, itemName: itemName.trim(), quantity, equipped },
+    const item = await prisma.dndEquipment.create({
+      data: { sheetId, itemName, quantity: numIn(body.quantity, 0, 99_999, "quantidade") ?? 1, equipped: body.equipped === true },
+    });
+    return NextResponse.json(item, { status: 201 });
   });
-  return NextResponse.json(item, { status: 201 });
 }

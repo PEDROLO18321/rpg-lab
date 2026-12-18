@@ -374,7 +374,7 @@
   "habilidades": [
    {
     "nome": "Espinhos (Movimento)",
-    "texto": "A mantícora dispara 1d4 espinhos de sua cauda. Cada espinho atinge uma criatura em alcance médio, causando 1d8+7 pontos de dano de perfuração (Ref CD 22 reduz à metade). Recarga (movimento)."
+    "texto": "Lança 1d4 espinhos da cauda contra alvos em alcance médio; cada um causa 1d8+7 de perfuração (Ref CD 22, metade). Recarga: ação de movimento."
    }
   ],
   "atributos": {
@@ -478,7 +478,7 @@
   "habilidades": [
    {
     "nome": "Imunidade a Magia",
-    "texto": "O golem de ferro é imune a efeitos mágicos, com as seguintes exceções. Efeitos mágicos de eletricidade deixam o golem de ferro lento por 1d6 rodadas. Efeitos mágicos de fogo removem a condição lento e curam 1 PV para cada 3 pontos de dano que causariam."
+    "texto": "Ignora efeitos mágicos, salvo dois: eletricidade mágica o deixa lento por 1d6 rodadas; fogo mágico tira a lentidão e, em vez de ferir, cura 1 PV a cada 3 de dano."
    },
    {
     "nome": "Sopro (Movimento)",
@@ -775,7 +775,7 @@
    },
    {
     "nome": "Medo de Altura",
-    "texto": "Se estiver adjacente a uma queda de 3m ou mais de altura, o centauro fica abalado."
+    "texto": "Fica abalado enquanto estiver ao lado de um desnível de 3m ou mais."
    }
   ],
   "atributos": {
@@ -827,7 +827,7 @@
    },
    {
     "nome": "Medo de Altura",
-    "texto": "Se estiver adjacente a uma queda de 3m ou mais de altura, o centauro fica abalado."
+    "texto": "Fica abalado enquanto estiver ao lado de um desnível de 3m ou mais."
    },
    {
     "nome": "Voz da Natureza",
@@ -1037,7 +1037,7 @@
    },
    {
     "nome": "Sangue Frio",
-    "texto": "O troglodita sofre 1 ponto de dano adicional por dado de dano de frio."
+    "texto": "Cada dado de dano de frio causa +1 de dano nele."
    }
   ],
   "atributos": {
@@ -2689,7 +2689,7 @@
    },
    {
     "nome": "Constrição (Livre)",
-    "texto": "No início de cada um de seus turnos, a jiboia causa 2d6+4 pontos de dano de impacto na criatura que estiver agarrando."
+    "texto": "Quem estiver agarrado por ela sofre 2d6+4 de impacto no começo de cada turno dela."
    }
   ],
   "atributos": {
@@ -2738,7 +2738,7 @@
   "habilidades": [
    {
     "nome": "Veneno",
-    "texto": "Perde 1d12 pontos de vida durante 3 rodadas (Fort CD 18 reduz para uma rodada)."
+    "texto": "1d12 de perda de PV por rodada, por 3 rodadas (Fort CD 18: só 1 rodada)."
    }
   ],
   "atributos": {
@@ -2839,7 +2839,7 @@
   "habilidades": [
    {
     "nome": "Fraquezas Ofídias",
-    "texto": "O guardião serpente sofre 1 ponto de dano adicional para cada dado de dano de frio e –5 em testes de resistência contra Músicas de Bardo."
+    "texto": "Cada dado de dano de frio causa +1 de dano nele; tem –5 nos testes de resistência contra Músicas de Bardo."
    }
   ],
   "atributos": {
@@ -2959,7 +2959,7 @@
    },
    {
     "nome": "Veneno",
-    "texto": "Perde 2d12 pontos de vida durante 3 rodadas (Fort CD 26 reduz para uma rodada)."
+    "texto": "2d12 de perda de PV por rodada, por 3 rodadas (Fort CD 26: só 1 rodada)."
    }
   ],
   "atributos": {
@@ -3066,7 +3066,7 @@
    },
    {
     "nome": "Constrição (Livre)",
-    "texto": "No início de cada um de seus turnos, o serpente causa 6d12+28 pontos de dano de impacto na criatura que estiver agarrando."
+    "texto": "Quem estiver agarrado por ela sofre 6d12+28 de impacto no começo de cada turno dela."
    },
    {
     "nome": "Ninhada (Movimento)",
@@ -3942,7 +3942,7 @@
    },
    {
     "nome": "Veneno",
-    "texto": "Condição paralisado por 1d6 horas (Fort CD 26 reduz para lento por 1d6 rodadas)."
+    "texto": "Paralisa por 1d6 horas; com Fort CD 26, fica só lento por 1d6 rodadas."
    }
   ],
   "atributos": {
@@ -4062,7 +4062,7 @@
    },
    {
     "nome": "Constrição (Livre)",
-    "texto": "No início de cada um de seus turnos, o otyugh causa 1d8+9 pontos de dano de impacto em qualquer criatura que esteja agarrando."
+    "texto": "Quem estiver agarrado por ele sofre 1d8+9 de impacto no começo de cada turno dele."
    },
    {
     "nome": "Doença",

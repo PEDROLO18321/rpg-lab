@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authedSystemContext } from "@/lib/apiAuth";
 import { prisma } from "@/lib/prisma";
-import { toJsonFieldOrNull } from "@/lib/characterTransfer";
+import { ImportError, toJsonFieldOrNull } from "@/lib/characterTransfer";
+import { readCreation } from "@/lib/characterImport";
 import { computeVitals, computeDefense, BASE_MOVEMENT, type ClassId } from "@/lib/ordem/data";
 
 export async function POST(req: NextRequest) {
@@ -9,7 +10,7 @@ export async function POST(req: NextRequest) {
   if (!ctx.ok) return NextResponse.json({ error: ctx.error }, { status: ctx.status });
 
   try {
-    const body = await req.json();
+    const body = await readCreation(req);
     const {
       name, origin, className, trail, nex,
       attrs, skills, abilities, rituals, inventory, weapons, background, notes,
@@ -66,6 +67,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ id: character.id }, { status: 201 });
   } catch (err) {
+    if (err instanceof ImportError) return NextResponse.json({ error: err.message }, { status: err.status });
     console.error("[POST /api/ordem/characters]", err);
     return NextResponse.json({ error: "Algo deu errado do nosso lado. Tente de novo em instantes." }, { status: 500 });
   }

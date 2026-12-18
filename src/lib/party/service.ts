@@ -117,7 +117,7 @@ export async function resolveShare(token: string, viewerId: string): Promise<Par
     select: {
       id: true, name: true, portraitUrl: true, isPublic: true, shareCanEdit: true, systemId: true,
       system: { select: { slug: true } },
-      user: { select: { name: true, email: true } },
+      user: { select: { name: true } },
     },
   });
   if (!character || !character.isPublic) return fail("Link inválido ou desativado.", 404);
@@ -142,7 +142,8 @@ export async function resolveShare(token: string, viewerId: string): Promise<Par
         id: character.id,
         name: character.name,
         portraitUrl: character.portraitUrl,
-        ownerName: character.user.name ?? character.user.email,
+        // Nunca o e-mail: quem abre o link não é da mesa ainda.
+        ownerName: character.user.name ?? "sem nome",
       },
       system,
       systemLabel: CAMPAIGNS[system].label,

@@ -9,6 +9,7 @@
 //   npx vitest run scripts/e2e-play.test.ts --config vitest.e2e.config.mts
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { prisma } from "@/lib/prisma";
+import { LOCKED } from "@/lib/access/features";
 import { CAMPAIGNS } from "@/lib/campaign/registry";
 
 const BASE = "http://localhost:3100";
@@ -179,6 +180,11 @@ beforeAll(async () => {
   });
   expect([200, 201]).toContain(res2.status);
   await estranho.login(outroEmail, SENHA);
+  // Sistemas fechados por padrão também entram no teste.
+  await prisma.user.updateMany({
+    where: { email: { contains: MARCA } },
+    data: { permissions: Object.fromEntries([...LOCKED].map((f) => [f, true])) },
+  });
 }, 120_000);
 
 afterAll(async () => {

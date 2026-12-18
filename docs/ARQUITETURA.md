@@ -1,20 +1,21 @@
 # Arquitetura do RPG Lab
 
 Documento de referência técnica do projeto. Cobre as decisões de projeto, o modelo
-de dados, o fluxo de criação de ficha e — a parte mais importante para a
-avaliação — **como as regras de cada sistema de RPG foram adaptadas**, incluindo
-o que foi simplificado e por quê.
+de dados, o fluxo de criação de ficha e **como as regras de cada sistema de RPG
+foram adaptadas**, incluindo o que foi simplificado e por quê.
 
-> Escopo em números: ~83.000 linhas de TypeScript em `src/` (fora o client gerado
-> pelo Prisma), 6 sistemas de RPG, 64 modelos no banco, 23 migrations, 406 testes
-> de regra, 87 testes ponta a ponta e 134 medições de layout em navegador real.
+> Escopo em números (17/12/2026): ~94.500 linhas de TypeScript em `src/` (fora o
+> client gerado pelo Prisma), 7 chaves de sistema (a 5ª Edição tem duas: a pública,
+> só com o SRD, e a completa, fechada), 65 modelos no banco, 30 migrations, 57
+> páginas, 54 rotas de API, 684 testes de regra, 93 testes ponta a ponta e 154
+> medições de layout em navegador real.
 
 ---
 
 ## 1. O problema e a decisão central
 
 Criar um personagem de RPG exige ler dezenas de páginas de regras antes de tomar
-a primeira decisão. O objetivo do trabalho é remover esse pré-requisito: o
+a primeira decisão. O objetivo do projeto é remover esse pré-requisito: o
 usuário deve conseguir montar uma ficha **válida e jogável** sem ter lido o
 livro.
 
@@ -50,12 +51,19 @@ recusa um item malformado.
 ```
 src/app/dashboard/<sistema>/    UI  — assistente, ficha, área do Mestre
 src/app/api/                    HTTP — autenticação, validação, persistência
-src/components/play/            UI  — moldura comum das seis áreas de Jogar
-src/components/sheet/           UI  — moldura comum das seis Fichas
-src/components/ui/              UI  — peças visuais base (botão, cartão, ícone…)
+src/components/kit/             UI  — peças base (Page, Panel, Tabs, botões, campos)
+src/components/shell/           UI  — barra do topo e caminho de navegação
+src/components/creation/        UI  — moldura comum dos assistentes de criação
+src/components/ficha/           UI  — moldura comum das Fichas e o "papel" de cada sistema
+src/components/play/            UI  — peças comuns das áreas de Jogar
+src/components/mesa/            UI  — moldura comum da área do Mestre
+src/components/map/             UI  — Mapa tático
+src/components/backdrop/        UI  — fundos animados
 src/lib/<sistema>/              REGRAS — dados e funções puras, sem I/O
+src/lib/access/                 PERMISSÕES — o que cada conta pode abrir
 src/lib/campaign/               INFRA compartilhada da área do Mestre
 src/lib/party/                  VÍNCULO ficha→campanha e visão do Mestre
+src/lib/map/                    Mapa tático: formato, limites e gravação
 prisma/schema.prisma            BANCO
 ```
 
@@ -72,47 +80,24 @@ clientes de campanha (`<sistema>CampaignClient.ts`) e os hooks de tela
 (`use<Sistema>Campaign.ts`), que apenas tipam e repassam para
 `src/lib/campaign/`.
 
-As seis áreas de Jogar compartilham `src/components/play/`: `PlayShell`
-(faixa de vitais em largura cheia + duas colunas `1.4fr / 1fr`), `PlayCard`,
-`VitalBar`, `StatChip`, `RollHistory`, `DicePanel` e `ConditionPicker`. A
-divisão é sempre a mesma — **à esquerda o que o personagem faz** (atributos,
-perícias, ações, recursos, inventário), **à direita a mesa** (dados, histórico,
-condições, descanso, dinheiro, referência).
+Toda ficha, em qualquer sistema, usa a mesma moldura
+([`SheetPage`](../src/components/ficha/SheetPage.tsx)): identidade, ações e três
+abas, **Ficha**, **Jogar** e **Editar**. Dentro da aba Ficha, cada sistema desenha
+o próprio papel com as peças de [`paper.tsx`](../src/components/ficha/paper.tsx),
+na ordem em que um jogador daquele jogo espera encontrar cada bloco.
 
-As seis **Fichas** compartilham `src/components/sheet/`, pelo mesmo princípio e
-com a mesma grade: `SheetHeader` (identidade, status de salvamento, botão de
-progressão e um menu "Mais ações" com exportar; abaixo, a faixa de abas, que
-rola na horizontal quando não cabe — o Cyberpunk tem nove),
-`SheetShell` (faixa em largura cheia + duas colunas `1.4fr / 1fr`),
-`SheetSection`, `SheetStat`, `SheetChip` e `SheetSaveBar`.
+As áreas de Jogar compartilham [`src/components/play/`](../src/components/play/):
+cartões, barras de vitais, linhas, histórico de rolagens, painel de dados e
+condições. Cada sistema escreve um adaptador curto do seu tipo de rolagem para o
+formato comum do histórico. É o que deixa os níveis de sucesso do Cthulhu e o
+"maior/pior" da Ordem sobreviverem sem poluir o componente comum. Inventário,
+descanso, dinheiro e listas de perícia **não** viraram componentes
+compartilhados: os formatos de dados são genuinamente diferentes.
 
-Antes disso eram cinco cabeçalhos escritos cinco vezes, em dois dialetos — D&D e
-Tormenta com tudo num card só, Ordem, Star Wars e Cthulhu com uma barra de abas
-solta acima do nome —, e quatro primitivos de cartão fazendo a mesma coisa
-(`ViewSection`, `Section`, `Panel` duplicado byte a byte entre dois sistemas, e
-um `Section` com faixa de cabeçalho só no Cthulhu). O Cthulhu era o único sem aba
-Editar: tinha um interruptor solto que virava "Salvar". **Ficha e Jogar usam a
-mesma grade de propósito**, para que alternar entre as abas não reposicione nada.
-
-A cor de cada sistema é híbrida por necessidade. `PlayShell` sobrescreve
-`--accent`, `--accent-light`, `--accent-dim`, `--border-accent` e
-`--accent-glow` na própria subárvore, então qualquer estilo inline lê a cor
-certa sem prop nem contexto. Mas `Dice3D` repassa a cor direto ao material do
-three.js, e `new THREE.Color("var(--accent)")` não funciona — por isso
-`PLAY_THEME` existe **em TypeScript como fonte de verdade**, e é o literal que
-vai para `RollResultDie`, `RollToast` e `DieSvg`.
-
-`SheetHeader` e `SheetShell` projetam as mesmas variáveis, e **os dois
-precisam** projetar: eles são irmãos na árvore, não pai e filho, e variável de
-CSS não atravessa para irmão. Sem isso o corpo da Ficha cairia no dourado
-global — o Star Wars sairia dourado em vez de azul.
-
-Cada sistema escreve um adaptador curto do seu tipo de rolagem para
-`PlayRollEntry`. É o que deixa os níveis de sucesso do Cthulhu e o "maior/pior"
-da Ordem sobreviverem sem poluir o componente comum. Inventário, descanso,
-dinheiro, espaços de magia e listas de perícia **não** viraram componentes
-compartilhados: os seis formatos de dados são genuinamente diferentes, e
-compartilhar a moldura já entrega a padronização.
+A cor de cada sistema é híbrida por necessidade: as telas leem variáveis CSS, mas
+`Dice3D` repassa a cor direto ao material do three.js, e
+`new THREE.Color("var(--accent)")` não funciona. Por isso `PLAY_THEME` existe **em
+TypeScript como fonte de verdade**.
 
 O cálculo e a persistência são separados de propósito. O padrão aparece no
 level-up: uma função pura monta o *plano*, e a rota apenas o aplica numa
@@ -167,15 +152,15 @@ Esta é a inconsistência mais visível do schema, e é **deliberada**:
 | Sistema | Estratégia | Motivo |
 |---|---|---|
 | D&D 5e | Relacional — `DndClass`, `DndSkill`, `DndSpell`, `DndEquipment`, `DndFeature` | Primeiro sistema implementado; multiclasse exige consultar classes individualmente; grimório cresce e é filtrado |
-| Tormenta, Cthulhu, Ordem, Star Wars, Cyberpunk | Colunas `Json` | Sempre lidos e gravados como bloco inteiro junto com a ficha; nenhuma consulta filtra por perícia ou item isolado |
+| Fantasia Épica, Cthulhu, Ordem, Star Wars, Cyberpunk | Colunas `Json` | Sempre lidos e gravados como bloco inteiro junto com a ficha; nenhuma consulta filtra por perícia ou item isolado |
 
 O custo é real: as fichas em JSON não podem ser consultadas por campo interno
 (“quantos personagens têm a perícia Furtividade?”). O benefício é que
 adicionar um sistema novo custa **uma tabela**, não seis — o que viabilizou
-chegar a seis sistemas no prazo. O Cyberpunk, o último, confirmou a conta: uma
+chegar a seis sistemas. O Cyberpunk, o último, confirmou a conta: uma
 tabela de ficha e as sete de campanha, sem tocar nas outras.
 
-**Limite da escolha:** se o trabalho evoluir para relatórios ou busca por
+**Limite da escolha:** se o projeto evoluir para relatórios ou busca por
 conteúdo de ficha, os cinco sistemas em JSON precisarão migrar para o formato
 relacional de D&D.
 
@@ -204,7 +189,7 @@ toJsonFieldOrNull(v, maxBytes)     // escrita com teto de tamanho
 ### 3.4 Índices
 
 O Postgres não cria índice de chave estrangeira sozinho, e o schema passou muito
-tempo com dois índices em mil linhas. A migration
+tempo com só dois índices. A migration
 `20260924170000_add_character_indexes` acrescentou seis:
 
 ```prisma
@@ -278,7 +263,7 @@ Etapas por sistema (o vocabulário acompanha o sistema — “origem” em Ordem
 | Sistema | Etapas |
 |---|---|
 | D&D 5e | Raça → Classe → Antecedente → Atributos → Descrição → Equipamento → Magias → Revisão |
-| Tormenta 20 | Raça → Classe → Deuses → Origem → Atributos → Magias → Equipamento → Descrição → Revisão |
+| Fantasia Épica | Raça → Classe → Deuses → Origem → Atributos → Magias → Equipamento → Descrição → Revisão |
 | Ordem Paranormal | Atributos → Origem → Classe → *(Rituais)* → Perícias → Equipamento → Conceito → Revisão |
 | Call of Cthulhu | Atributos → Perícias → Antecedentes → Equipamento → Revisão |
 | Star Wars | Espécie → Planeta → Classe → Atributos → Perícias → Caminho → Descrição → Revisão |
@@ -346,13 +331,29 @@ e o critério.
 **jogo em mesa** (rolagens, condições); omitir o que pertence à **narrativa do
 Mestre** e não tem representação na ficha.
 
-### 5.1 Dungeons & Dragons 5e
+> **Nomes no código.** A pasta, as rotas e as tabelas da Fantasia Épica continuam
+> chamadas `tormenta`, porque as fichas salvas apontam para elas. O nome não aparece
+> na tela.
+
+### 5.1 5ª Edição (SRD) e a edição completa
 
 **Base:** SRD 5.1 (CC BY 4.0), revisão de **2014** — não a de 2024. A diferença
 importa: nesta versão os bônus de atributo vêm da raça, não do antecedente.
 
-Conteúdo: 9 raças (9 sub-raças), 12 classes (41 subclasses), 13 antecedentes,
-206 magias, 217 monstros no bestiário do Mestre.
+São dois sistemas separados, com permissão, fichas e mesas próprias, que dividem as
+mesmas telas. [`bookFor`](../src/lib/dnd/bookFor.ts) escolhe o livro no servidor:
+
+| | 5ª Edição (SRD) — `dnd` | Edição completa — `dnd5` |
+|---|---|---|
+| Quem vê | todos | só contas liberadas pelo Publicus |
+| Classes / subclasses | 12 / 12 | 12 / 41 |
+| Antecedentes | 1 | 13 |
+| Talentos | o do SRD | 42 |
+| Magias | 319 | +44 |
+| Monstros | 322 | +70 |
+
+O conteúdo extra fica em `src/lib/dnd/complete/`, fora do SRD e portanto **sem licença
+de venda**. Nenhuma tela pública pode importar essa pasta.
 
 Implementado fielmente:
 
@@ -370,27 +371,27 @@ Implementado fielmente:
 
 | Item | Decisão | Motivo |
 |---|---|---|
-| **Talentos (Feats)** | Não implementados — no ASI, só distribuição de atributo | Regra opcional no livro; cada talento é um caso especial com efeito próprio, e o conjunto multiplicaria a superfície de regras sem ampliar a cobertura de criação |
 | **Multiclasse** | Implementada na **evolução** (escolher classe nova ao subir de nível, com pré-requisito de atributo, proficiências parciais e espaços de magia combinados). Não oferecida na **criação** | O assistente atende quem não conhece o sistema; multiclassear no 1º nível é decisão avançada e não existe na regra oficial |
-| **Magias** | 206 magias catalogadas, não o SRD inteiro | Priorizadas as de círculo baixo, as mais usadas na faixa de nível típica de mesa |
 | **Conjuração detalhada** | Componentes e ritual exibidos como texto, sem simulação | Pertencem à mesa, não à ficha |
 
-### 5.2 Tormenta 20 (Jogo do Ano + Ameaças de Arton)
+### 5.2 Fantasia Épica
 
-**Refeito do zero** a partir do *Livro Básico — Jogo do Ano* e do suplemento
-*Ameaças de Arton*, depois de uma revisão externa (um jogador experiente de
-Tormenta) apontar que a versão anterior seguia uma edição antiga e copiava a
-convenção de atributos do D&D.
+Construída sobre as regras declaradas Conteúdo Open Game, sob a Open Game License
+v1.0a. Marca, deuses, lugares, povos e personagens do cenário original são Identidade
+do Produto e saíram; os que aparecem são criação do RPG Lab. A licença, com a seção 15,
+está em `/licencas/ogl`, e `tests/tormenta-sem-cenario.test.ts` impede a volta dos
+nomes antigos.
 
-Conteúdo: 42 raças (16 do básico, 26 do Ameaças, com o Golem redefinido pelo
-suplemento e seus chassis), 14 classes com progressão 1–20, 35 origens, 20 deuses
-com 4 poderes concedidos cada, 205 magias (198 + 7 do Ameaças), poderes gerais e
-de classe, 35 condições e 507 criaturas no bestiário (80 + 427).
+A declaração de licença da 2ª edição (página 393) foi conferida em 18/12/2026: só a
+Introdução, o Capítulo 9 e os termos do cenário ficam fora. A área é aberta a todos.
+
+Conteúdo: 17 raças, 13 classes com progressão 1–20, 35 origens, 20 deuses, 198 magias,
+poderes gerais e de classe, 35 condições e 77 criaturas.
 
 | Regra | Como ficou |
 |---|---|
 | **Atributos** | O valor é usado direto, sem modificador; começa em 0. Compra de 10 pontos com custo não linear (−1 devolve 1; 1, 2, 3 e 4 custam 1, 2, 4 e 7) ou rolagem do livro. Fichas antigas foram convertidas pela migration `20261130120000_tormenta_jda_atributos` (10 → 0, 14 → 2). |
-| **Raça** | `applyRaceAttrs` soma os ajustes de verdade, inclusive escolhas ("+1 em três atributos"), variantes, chassis e tamanho do Golem. |
+| **Raça** | `applyRaceAttrs` soma os ajustes de verdade, inclusive escolhas ("+1 em três atributos") e variantes. |
 | **Perícias** | Metade do nível + atributo + treino (+2 / +4 / +6 por patamar). |
 | **Deuses** | Passo próprio na criação. Devoto ganha 1 poder concedido; Clérigo, Druida e Paladino, 2. `podeSerDevoto` valida raça e classe. |
 | **Magias** | A escola é o critério de busca: Bardo e Druida escolhem 3 escolas e veem todas as magias da tradição nessas escolas até o círculo permitido (`spellsBy`). |
@@ -399,7 +400,7 @@ de classe, 35 condições e 507 criaturas no bestiário (80 + 427).
 
 **Mestre:** aba **Rodadas** (iniciativa, turno, rodada, condições com duração
 que expiram sozinhas e Defesa efetiva de cada combatente), guia com a regra de
-acúmulo e uma calculadora, bestiário com ficha completa no formato do livro e
+acúmulo e uma calculadora, bestiário com ficha completa e
 botão para levar a criatura às Rodadas, e a visão do grupo com poderes, magias e
 itens de cada jogador.
 
@@ -408,13 +409,15 @@ itens de cada jogador.
 recusa o que não bate; um teste gera 180 personagens automáticos e confere que
 todos passam.
 
-Simplificações: suplemento *Deuses de Arton* não incluído; itens mágicos,
-melhorias e materiais especiais ficam de fora; pré-requisitos em texto livre de
+Simplificações: itens mágicos, melhorias e materiais especiais ficam de fora; pré-requisitos em texto livre de
 poderes (`req.other`) são exibidos, não validados.
 
 ### 5.3 Call of Cthulhu 7e
 
-Conteúdo: 52 perícias, 20 ocupações; eras 1920, moderna e livre.
+Conteúdo: 52 perícias, 20 ocupações; eras 1920, moderna e livre. A área do Guardião
+tem 26 ameaças **sem números de jogo**, e o **Mapa é bloqueado** no servidor
+([`rules.ts`](../src/lib/map/rules.ts)): a política de fãs da Chaosium não permite mesa
+virtual nem bestiário com estatísticas.
 
 Implementado com fidelidade alta — é o sistema mais mecanicamente autocontido:
 
@@ -427,7 +430,7 @@ Implementado com fidelidade alta — é o sistema mais mecanicamente autocontido
 - Níveis de sucesso (normal / bom / extremo), crítico e falha crítica
 - Sanidade, com registro de fobias e manias na área do Guardião
 
-Os **dados de bônus e de penalidade** (pág. 91) são a forma como o Guardião
+Os **dados de bônus e de penalidade** são a forma como o Guardião
 ajusta um teste: um dado de dezenas a mais por nível, com um único dado de
 unidades valendo para todas as leituras — o bônus fica com a menor, a penalidade
 com a maior, e um de cada se anula. Por isso a ficha representa a regra inteira
@@ -443,7 +446,8 @@ resolução é do Guardião.
 
 ### 5.4 Ordem Paranormal
 
-Conteúdo: 82 rituais, 26 origens, 3 classes com trilhas.
+Conteúdo: 82 rituais, 26 origens, 3 classes com trilhas e 63 entradas no bestiário,
+sem personagens, entidades nem lugares do cânone, como exige a Licença da Comunidade.
 
 Implementado: progressão por **NEX** (5% a 99%) com os marcos oficiais — aumento
 de atributo em 20/50/80/95, poder de classe em 15/30/45/60/75/90, grau de
@@ -460,7 +464,10 @@ categoria.
 
 ### 5.5 Star Wars: Além da Fronteira (autoral)
 
-Sistema **de autoria própria**, criado para este trabalho. Regras completas em
+Sistema **de autoria própria**, criado para este projeto. "Star Wars" é
+marca da Lucasfilm e não há licença de uso: o sistema é **fechado por padrão**, some
+das telas públicas e só abre para o Publicus e para quem ele liberar. Não pode ser
+vendido com este nome e cenário. Regras completas em
 [`StarWars-Teste/`](../StarWars-Teste/): **18 documentos numerados** (`00` a
 `17`) mais **18 fichas de classe** em `Classes/`, uma por classe implementada.
 O que era material de processo — desenho antigo de progressão, estudo de
@@ -531,7 +538,7 @@ de que a transcrição está certa:
 
 Conteúdo: 10 papéis, 10 STATs, 66 perícias, 54 armas, 22 armaduras, 94 itens de
 ciberware, 71 de equipamento geral, 15 programas e 12 Black ICE de NET, 22
-ferimentos críticos e 10 fichas de NPC para o bestiário do Mestre.
+ferimentos críticos e 8 modelos de ameaça originais para o Mestre.
 
 Implementado e testado ([`rules.ts`](../src/lib/cyberpunk/rules.ts), 98 testes):
 
@@ -568,8 +575,7 @@ arquitetura de NET, PV de cobertura e os suplementos *Danger Gal Dossier* e
 
 ## 6. Vínculo Mestre↔Jogador
 
-A ficha do jogador e a mesa do Mestre eram dois mundos separados: o Mestre
-redigitava os personagens à mão. O vínculo fecha essa lacuna **pelo link**, sem
+O vínculo leva a ficha do jogador para a mesa do Mestre **pelo link**, sem
 convite e sem cadastro de membro.
 
 O fluxo tem três passos e uma direção só:
@@ -660,7 +666,17 @@ editada pelo Mestre conforme o jogador escolheu, sob as guardas da seção 6.
 Senhas com bcrypt (custo 12). E-mail normalizado para minúsculas tanto no
 cadastro quanto no login — caso contrário `Pedro@x.com` cria um registro que o
 próprio dono não consegue acessar. Cookies de sessão `HttpOnly` e
-`SameSite=Lax`; nenhum SQL cru no código da aplicação.
+`SameSite=Lax`.
+
+**SQL cru** existe em três pontos, sempre com valor parametrizado: a checagem de
+saúde, a gravação de permissões e a revisão das fichas do grupo (esta interpola só o
+nome da tabela, que sai de uma lista fixa no código, nunca do cliente).
+
+**Permissões por conta** ([`features.ts`](../src/lib/access/features.ts)). Tudo é
+liberado, menos o que está em `LOCKED`: edição completa de D&D e Star Wars. A conta principal, **Publicus**, tem acesso a tudo e é a única que abre
+*Permissões*, onde liga ou desliga cada sistema e ferramenta por pessoa. A checagem
+é feita no servidor, nas páginas e nas rotas de API; sistema fechado não aparece em
+listas, guias públicos nem no caminho de navegação.
 
 **Confirmação de e-mail** ([`emailCode.ts`](../src/lib/emailCode.ts)). O primeiro
 login manda um código de seis dígitos e só libera a sessão com ele. O código vale
@@ -681,8 +697,7 @@ antes de escrever: vinte senhas erradas seguidas, nenhum bloqueio. Hoje o login
 para na **décima tentativa em 15 minutos, contada por e-mail** — um ataque
 distribuído troca de endereço, mas continua mirando a mesma conta — e zera
 quando o login dá certo. O cadastro aceita **20 por hora por IP**, e não 5:
-limitar por IP pune rede compartilhada, e numa sala de aula todos saem pelo
-mesmo endereço. **Limitação declarada:** a contagem vive na memória do processo,
+limitar por IP pune rede compartilhada, em que todos saem pelo mesmo endereço. **Limitação declarada:** a contagem vive na memória do processo,
 e na Vercel cada instância tem a sua. Isso atrasa um ataque, não o impede; a
 forma completa usa armazenamento compartilhado (Redis). Está escrito no próprio
 arquivo, para não ser confundido com proteção completa.
@@ -767,31 +782,21 @@ contraste, não fluxo percebido.
 
 A investigação começou por uma queixa concreta: abrir a lista de personagens e
 abrir uma ficha demoravam, e o clique não dava sinal nenhum. **O diagnóstico foi
-medido antes de qualquer otimização**, e o resultado contrariou a primeira
-hipótese — não era consulta lenta.
-
-**O que de fato causava.** Não existia nenhuma fronteira de Suspense no projeto,
-e os cartões de personagem não eram links: eram `<div role="link">` com
-`router.push`. Sem âncora, o Next não faz prefetch, então nada era buscado
-enquanto o cartão estava na tela; todo o trabalho começava no clique.
-
-**O que não resolveu, e por quê fica registrado.** A primeira tentativa foi um
-`loading.tsx` em `/dashboard`. Deu feedback imediato e criou um problema pior: a
-documentação do Next avisa que uma fronteira alta na árvore faz a página inteira
-cair para um esqueleto em vez de fazer streaming granular — e aquele cobria dez
-rotas, inclusive três síncronas que não tocam o banco. O esqueleto não batia com
-a tela real e o salto de volta incomodava mais que a espera. Foi removido.
+medido antes de qualquer otimização**: não era consulta lenta. Os cartões de
+personagem eram `<div role="link">` com `router.push`; sem âncora, o Next não faz
+prefetch, e todo o trabalho começava no clique.
 
 **O que resolveu.** Os cartões viraram âncora esticada sobre o cartão. O prefetch
 passa a acontecer sozinho e, quando a rota já foi pré-carregada, o estado de
 pendência é pulado — não há nada para piscar. O sinal de espera virou uma barra
 fina no cartão clicado, com 120ms de atraso: navegação rápida termina antes e não
-mostra nada.
+mostra nada. Os `loading.tsx` dos sistemas mostram um esqueleto no formato da página,
+também com atraso (150ms), para não piscar.
 
 **Peso no cliente.** As listas pediam a ficha completa de cada personagem —
 perícias, rituais, armas, anotações, tudo em coluna `Json` — para desenhar um
 cartão de seis campos; passaram a usar `select`. Na ficha, o modo Jogar, os
-modais e os painéis de catálogo carregam sob demanda, e o Tormenta resolve os
+modais e os painéis de catálogo carregam sob demanda, e a Fantasia Épica resolve os
 nomes de raça, classe, origem, divindade e magias **no servidor**, passando
 strings prontas em vez de levar ~86 KB de catálogo ao navegador.
 
@@ -815,28 +820,30 @@ Quatro camadas, cada uma enxergando o que a outra não enxerga:
 
 | Camada | Ferramenta | Quantidade | Exige |
 |---|---|---|---|
-| Regras | Vitest | **406** em 15 arquivos | nada |
-| Ponta a ponta | Vitest + HTTP | **87** em 2 arquivos | servidor e banco |
-| Layout | Playwright | **129** medições | servidor, banco e navegador |
+| Regras | Vitest | **684** em 44 arquivos | nada |
+| Ponta a ponta | Vitest + HTTP | **93** em 2 arquivos | servidor e banco |
+| Layout | Playwright | **154** medições | servidor, banco e navegador |
 | Estática | `tsc` + ESLint (`jsx-a11y`) | — | nada |
 
-> O 406 é o que o Vitest executa e reporta. No código estão escritos **347
-> blocos** `it`/`test`; alguns são `it.each`, que o Vitest expande em um teste
-> por linha da tabela. As duas contagens estão certas, por caminhos diferentes —
-> quem reconferir com `grep` vai achar 347.
+Os principais arquivos:
 
 | Arquivo | Cobre |
 |---|---|
 | `dnd-leveling.test.ts` | Proficiência, PV por nível, XP, ASI com teto, espaços de magia |
 | `cthulhu-rules.test.ts` | PV/PM, bônus de dano, MOV, modificadores de idade, faixa das rolagens, dados de bônus e penalidade |
-| `tormenta-ordem-rules.test.ts` | Vitais T20, atributo-chave, bônus racial; marcos de NEX da Ordem |
+| `srd-*.test.ts` | Conteúdo público da 5ª Edição confere com o SRD 5.1: classes, magias, monstros, itens e regras |
+| `marca-5e.test.ts` | A marca "Dungeons & Dragons" não aparece nas telas públicas |
+| `permissoes.test.ts` | O que cada conta abre; D&D 5 completo e Star Wars fechados por padrão |
+| `tormenta-jda-*.test.ts`, `tormenta-sem-cenario.test.ts` | Dados da Fantasia Épica e ausência de nomes do cenário original |
+| `map-*.test.ts` | Formato e limites do Mapa; bloqueio para Call of Cthulhu |
+| `tormenta-ordem-rules.test.ts` | Vitais da Fantasia Épica, atributo-chave, bônus racial; marcos de NEX da Ordem |
 | `starwars-rules.test.ts` | Pool de dados, atributos por espécie, vitais, Habilidade Natal |
 | `cyberpunk-rules.test.ts` | 98 testes: PV pela tabela, Teste de Morte estrito, SP contra corpo a corpo, ablação, crítico, d10 que explode, DV de tiro e rajada com os exemplos do livro, custos de PM, Pacote Completo 62/86, e integridade dos dados (pacotes somando 86, Humanidade inicial batendo com o livro) |
 | `cyberpunk-play.test.ts` | Guardas de escrita da ficha, registro de campanha e resumo para o Mestre |
 | `auto-generate.test.ts` | Geração automática produz ficha válida nos 5 sistemas anteriores (60 execuções por asserção); a do Cyberpunk (`generateEdgerunner`, dez papéis nos dois métodos) é testada em `cyberpunk-rules.test.ts` |
 | `character-transfer.test.ts` | Guardas de importação: faixa, tamanho, tipo, JSON corrompido |
 | `party-summary.test.ts` | Normalização da ficha para a visão do Mestre nos 6 sistemas |
-| `tormenta-play.test.ts` | Mesa do T20: crítico por margem/multiplicador, dano por tipo de arma, descanso, limiar de morte, pontos temporários, custo de magia |
+| `tormenta-play.test.ts` | Mesa da Fantasia Épica: crítico por margem/multiplicador, dano por tipo de arma, descanso, limiar de morte, pontos temporários, custo de magia |
 | `cthulhu-play.test.ts` | Mesa do CoC: níveis de sucesso de `resolveCheck` nas fronteiras exatas, dano de arma com Dano Extra, aprimoramento de perícia |
 | `ordem-play.test.ts` | Mesa da Ordem: grau de treinamento e regra do maior/pior, defesa, limite de PE por NEX, estados de sanidade e vida, carga e proteção |
 | `starwars-play.test.ts` | Mesa do SW: escala de dano por nível, PP por turno, tabela de bônus por grau de perícia |
@@ -846,7 +853,7 @@ Quatro camadas, cada uma enxergando o que a outra não enxerga:
 A ênfase é deliberada: **testar as regras**, que é onde um erro passa
 despercebido — um bônus de proficiência errado não quebra a tela, só entrega um
 personagem inválido. Os seis arquivos `*-play.test.ts` cobrem a mecânica das
-áreas de mesa, que é a parte demonstrada ao vivo; os testes atacam as fronteiras
+áreas de mesa; os testes atacam as fronteiras
 (o valor exato do limiar, o valor logo abaixo, zero, o máximo) em vez do caso
 feliz, e onde há `Math.random` afirmam o invariante em laço.
 
@@ -880,20 +887,20 @@ Dois casos fogem desse molde de propósito:
   "a guarda existe" de "a guarda funciona": o valor legítimo **passa** (os casos
   de persistência acima) e o abusivo é **recusado com 400** — nível 999999 no
   D&D, NEX 500 na Ordem, atributo 9999 no Cthulhu, retrato de 500 KB no
-  Tormenta, campo `Json` acima do teto no Star Wars —, mais a asserção de que o
+  Fantasia Épica, campo `Json` acima do teto no Star Wars —, mais a asserção de que o
   valor recusado não chegou ao banco. E que a ficha de outro dono devolve
   **exatamente a mesma resposta** que um id inexistente, para que a página não
   revele quais personagens existem.
 
 ```bash
-npm test                                    # 406 testes de regra, sem infraestrutura
+npm test                                    # 684 testes de regra, sem infraestrutura
 
 # e2e e layout: precisam do servidor e do banco. AUTH_TRUST_HOST porque o
 # NextAuth v5 recusa host não confiável fora da Vercel, e o teste fala com localhost.
 npx next build
 AUTH_TRUST_HOST=true npx next start -p 3100
-npm run test:e2e                            # 87 testes ponta a ponta
-npm run test:responsivo                     # 134 medições de layout
+npm run test:e2e                            # 93 testes ponta a ponta
+npm run test:responsivo                     # 154 medições de layout
 ```
 
 **O que o e2e não cobre:** ele fala HTTP, não desenha. Por isso existe a
@@ -937,19 +944,24 @@ esquecidas.
 |---|---|
 | **Vínculo só por link, sem convite** | O Mestre não convida um jogador nem o encontra por e-mail: depende do jogador gerar e enviar o link (seção 6). Foi a troca consciente por um fluxo que não exige cadastro de membro. |
 | **Mestre não acompanha a ficha ao vivo** | A aba *Grupo* lê a ficha no momento da requisição; não há atualização em tempo real nem notificação de mudança. |
-| **Tabelas de campanha duplicadas** | Aplicação unificada pelo registro de configuração, banco ainda com um conjunto de tabelas por sistema — 64 modelos no total. |
+| **Tabelas de campanha duplicadas** | Aplicação unificada pelo registro de configuração, banco ainda com um conjunto de tabelas por sistema — 65 modelos no total. |
 | **Fichas em JSON não são consultáveis** | Trade-off da seção 3.2. |
-| **Export em PDF do visual desativado** | Só o layout estruturado de D&D exporta (`DndPrintSheet.tsx`). |
-| **Responsividade por sobrescrita** | Cada sistema tem sua folha `*-responsive.css`, e todas vencem o estilo inline com `!important` dentro de `@media (max-width: 640px)`. Hoje é **medida** em cinco larguras (seção 10), mas continua sendo sintoma dos estilos inline: o layout mobile é correção, não projeto. |
-| **Estilos inline** | cerca de 6 mil objetos `style={{…}}` (`grep -ro "style={{" --include=*.tsx src/ | wc -l`); Tailwind está instalado e praticamente não é usado. O upgrade visual criou uma camada de tokens (`--fs-*`, `--sp-*`, `--r-*`, `--elev-*` em `globals.css`) e primitivos em `components/ui/` que leem só variáveis CSS, aplicados nas telas públicas, listas e fichas — a área do Mestre e os assistentes de criação ainda não migraram. |
-| **Componentes monolíticos** | A moldura foi unificada em `components/play/`, `components/sheet/` e `components/ui/`, mas o conteúdo não: os `SheetClient` de Ordem (1631), Cthulhu (1511), Star Wars (1472) e D&D (1150) seguem passando de mil linhas. A `HomeClient.tsx` caiu para 784 na reescrita da landing. As listas de perícia, inventário e poderes continuam onde estavam, porque os seis formatos de dados são genuinamente diferentes. |
+| **PDF só na 5ª Edição** | Os outros sistemas exportam em JSON (`DndPrintSheet.tsx`). |
+| **Aviso em dependência** | `npm audit` ainda acusa a biblioteca `effect`, usada só pela ferramenta de linha de comando do Prisma, sem correção publicada. Não vai para o site. |
 | **Limite de tentativas em memória** | Cada instância da Vercel conta separado; atrasa ataque, não impede (seção 7). |
 | **Cyberpunk parcial nos suplementos** | Só o livro básico e o *Black Chrome* confirmado; ver §5.6. |
 | **Mestre IA sem memória** | A conversa vive só na aba aberta; não é salva no banco nem ligada a uma campanha ou ficha. Streaming só no Claude; ChatGPT e Gemini devolvem a resposta inteira de uma vez. |
 
 ---
 
-## 11.1 Mestre IA (`/dashboard/ia`)
+## 11.1 Mapa (`/dashboard/mapa`)
+
+Mesa 2D por campanha: cenas, fichas, pisos, paredes, formas, desenho à mão e objetos
+próprios, com rolagem de dados na tela. O formato e os limites ficam em
+[`board.ts`](../src/lib/map/board.ts), que limpa tudo o que chega do navegador antes de
+gravar. O servidor não lista nem abre nada de Call of Cthulhu no Mapa.
+
+## 11.2 Mestre IA (`/dashboard/ia`)
 
 Área onde o usuário cola a chave de API da IA que já usa (Claude, ChatGPT ou
 Gemini) e escolhe um de três modos: **ideia de campanha**, **história de
@@ -976,14 +988,14 @@ preço declarado: quem usa o mesmo navegador consegue ver a chave.
 | Camada | Tecnologia |
 |---|---|
 | Linguagem | TypeScript 5 |
-| Framework | Next.js 16.2 (App Router, Turbopack, React 19.2) |
+| Framework | Next.js 16.5 (App Router, Turbopack, React 19.2) |
 | Banco | PostgreSQL + Prisma 7 (adapter `@prisma/adapter-pg`) |
 | Autenticação | NextAuth v5 (credenciais, JWT, bcrypt custo 12) |
 | 3D | Three.js / React Three Fiber / drei |
 | Testes | Vitest 4 (regra e ponta a ponta) + Playwright 1.64 (layout) |
 | Ícones | lucide-react, por um wrapper `Icon` com nomes semânticos |
 | Acessibilidade | ESLint 9 + `eslint-plugin-jsx-a11y` (conjunto recomendado) |
-| Produção | AWS: EC2 (Docker + Caddy) + RDS PostgreSQL — ver [DEPLOY-AWS.md](DEPLOY-AWS.md). Beta em Vercel + Neon |
+| Produção | Vercel + Neon. A mudança para AWS (EC2 + RDS) está preparada, mas não aplicada — ver [DEPLOY-AWS.md](DEPLOY-AWS.md) |
 | Licença do código | MIT ([LICENSE](../LICENSE)) |
 | Conteúdo de regra | atribuição por sistema em [ATTRIBUTION.md](../ATTRIBUTION.md) |
 
@@ -994,27 +1006,18 @@ npm run seed
 npm run dev
 ```
 
-**O build não toca no banco.** Ele só gera o client e compila:
+**O build altera o banco.** Ele aplica as migrations pendentes antes de compilar:
 
 ```json
-"build": "prisma generate && next build",
-"migrate:deploy": "prisma migrate deploy"
+"build": "prisma generate && prisma migrate deploy && next build"
 ```
 
-A migração é um passo à parte, rodado quando existe migration nova:
+Na Vercel, todo push na `master` roda esse comando contra o banco publicado. Código e
+banco sobem juntos, e há dois cuidados: uma migration só deve ir para a `master`
+depois de revisada, e o Neon gratuito dorme por inatividade. Se a conexão estourar o
+tempo (`P1001: Can't reach database server`), basta publicar de novo.
 
-```bash
-DATABASE_URL="<string do Neon>" npm run migrate:deploy
-```
-
-**Por quê.** O `migrate deploy` já morou dentro do `build`, o que parecia
-conveniente: um push sincronizava código e banco. Mas o Neon do plano grátis
-dorme por inatividade, e a primeira conexão precisa acordá-lo. Quando a máquina
-de build da Vercel tentou conectar num banco adormecido, o Prisma estourou o
-timeout, devolveu `P1001: Can't reach database server` e derrubou o deploy
-inteiro — de um commit que não mexia no schema. Separar os dois tira o deploy da
-dependência de um banco serverless estar acordado: o que falha, quando falha, é
-só a migração, e ela é reexecutável.
+Para compilar sem tocar no banco: `npx prisma generate && npx next build`.
 
 > Para rodar o build de produção localmente (`npm run start`), é preciso
 > `AUTH_TRUST_HOST=true` no `.env` — fora da Vercel o NextAuth recusa o host e o
