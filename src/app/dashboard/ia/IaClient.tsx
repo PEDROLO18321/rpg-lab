@@ -179,7 +179,7 @@ export function IaClient({ systems }: { systems: PlaySystem[] }) {
   const modoAtual = IA_MODES.find((m) => m.id === mode)!;
 
   const conexao = chaveAberta ? (
-    <Panel title="Conectar sua IA" eyebrow="Passo zero" actions={!semChave && <Button size="sm" variant="ghost" icon={<Check />} onClick={() => setEditandoChave(false)}>Guardar</Button>}>
+    <Panel className="or-conn-panel" title="Conectar sua IA" eyebrow="Antes de tudo" actions={!semChave && <Button size="sm" variant="ghost" icon={<Check />} onClick={() => setEditandoChave(false)}>Guardar</Button>}>
       <div className="k-stack">
         <Field label="Provedor" htmlFor="ia-prov">
           <Select id="ia-prov" value={cfg.provider}
@@ -216,7 +216,7 @@ export function IaClient({ systems }: { systems: PlaySystem[] }) {
       </div>
     </Panel>
   ) : (
-    <Panel pad="tight">
+    <Panel className="or-conn-panel" pad="tight">
       <div className="or-conn">
         <span className="or-conn__dot" aria-hidden />
         <span className="or-conn__txt">
@@ -338,7 +338,7 @@ export function IaClient({ systems }: { systems: PlaySystem[] }) {
         title={<>Um mestre auxiliar <span className="k-hl">sempre de plantão</span></>}
         lead="Peça uma campanha, um personagem ou jogue uma aventura solo. As respostas seguem as regras do sistema que você escolher."
       />
-      <div className="k-split" style={{ ...systemVars(system), "--k-aside": "360px" } as CSSProperties}>
+      <div className="k-split or-split" style={{ ...systemVars(system), "--k-aside": "360px" } as CSSProperties}>
         <div style={{ minWidth: 0 }}>{emConversa ? conversa : preparo}</div>
         <aside className="or-side">
           {conexao}

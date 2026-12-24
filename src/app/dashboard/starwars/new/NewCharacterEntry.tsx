@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { ArrowRight, FileUp, Hammer, Sparkles } from "lucide-react";
+import { useState } from "react";
+import { FileUp, Hammer, Sparkles } from "lucide-react";
 import { Page, PageHead } from "@/components/kit";
+import { ForgeModes, type ForgeMode } from "@/components/creation/ForgeModes";
 import { ImportJsonForm } from "@/components/dashboard/ImportJsonForm";
 import { CharacterWizard } from "./CharacterWizard";
 import { AutoGenerateForm } from "./AutoGenerateForm";
@@ -10,19 +11,19 @@ import "./forge.css";
 
 type Mode = "choice" | "manual" | "auto" | "import";
 
-const MODES: { id: Exclude<Mode, "choice">; title: string; text: string; cta: string; icon: ReactNode }[] = [
+const MODES: ForgeMode<Exclude<Mode, "choice">>[] = [
   {
     id: "manual",
     title: "Forjar passo a passo",
     text: "Oito etapas: espécie, planeta, classe, atributos, perícias, Caminho, história e revisão. Você decide cada detalhe.",
-    cta: "Começar a forja",
+    cta: "Abrir a Forja",
     icon: <Hammer />,
   },
   {
     id: "auto",
     title: "Sortear um personagem",
     text: "Diga o nível e, se quiser, o nome e a classe. O gerador monta um personagem válido e já o leva até o nível pedido.",
-    cta: "Gerar agora",
+    cta: "Sortear agora",
     icon: <Sparkles />,
   },
   {
@@ -53,28 +54,13 @@ export function NewCharacterEntry() {
   }
 
   return (
-    <Page>
+    <Page width="wide">
       <PageHead
         eyebrow="Forja · Star Wars: Além da Fronteira"
-        title="Novo personagem"
+        title={<>Quem vai cruzar a <span className="k-hl">Fronteira</span>?</>}
         lead="Escolha como quer chegar à ficha. Em qualquer caminho você pode ajustar tudo depois."
       />
-      <div className="k-grid k-grid--fit k-stagger" style={{ "--k-min": "260px" } as React.CSSProperties}>
-        {MODES.map((m, i) => (
-          <button
-            key={m.id}
-            type="button"
-            className="k-panel k-panel--pad k-panel--link swf-mode"
-            style={{ "--i": i } as React.CSSProperties}
-            onClick={() => setMode(m.id)}
-          >
-            <span className="swf-mode__icon" aria-hidden>{m.icon}</span>
-            <h2 className="k-h2">{m.title}</h2>
-            <p className="k-text">{m.text}</p>
-            <span className="swf-mode__go">{m.cta}<ArrowRight aria-hidden /></span>
-          </button>
-        ))}
-      </div>
+      <ForgeModes modes={MODES} onPick={setMode} />
     </Page>
   );
 }

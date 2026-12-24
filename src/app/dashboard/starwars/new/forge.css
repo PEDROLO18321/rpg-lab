@@ -12,10 +12,3 @@
 .swf-attr[data-low] .swf-attr__v { color: var(--text-muted); }
 .swf-attr__k { font-size: var(--fs-12); font-weight: 800; letter-spacing: 0.12em; color: var(--accent-light); }
 .swf-attr__v { font-size: 2.2rem; line-height: 1; }
-
-/* Modo (escolha de como criar) */
-.k-pick.swf-mode, .k-panel.swf-mode { align-items: flex-start; gap: var(--sp-3); text-align: left; font: inherit; color: inherit; cursor: pointer; width: 100%; }
-.swf-mode__icon { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; color: var(--accent-light); background: var(--accent-dim); }
-.swf-mode__icon svg { width: 22px; height: 22px; }
-.swf-mode__go { display: inline-flex; align-items: center; gap: var(--sp-2); margin-top: auto; font-weight: 700; font-size: var(--fs-14); color: var(--accent-light); }
-.swf-mode__go svg { width: 16px; height: 16px; }

@@ -18,7 +18,7 @@ export function Line({ label, hint, tone, children }: { label: string; hint?: Re
 }
 
 /** Lista com uma rolagem por linha. */
-export function Rows({ title, hint = "Toque na linha para rolar", children }: { title: string; hint?: ReactNode; children: ReactNode }) {
+export function Rows({ title, hint = "Clique ou toque na linha para rolar", children }: { title: string; hint?: ReactNode; children: ReactNode }) {
   return (
     <section className="dl">
       <div className="dl-head"><h3>{title}</h3><small>{hint}</small></div>

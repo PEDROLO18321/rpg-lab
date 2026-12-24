@@ -69,7 +69,7 @@ export default function MestrePage() {
         eyebrow="Fantasia Épica · Mestre"
         title="Suas mesas"
         lead="Cada mesa é uma campanha com tudo à mão: enredo, combate, bestiário, NPCs e as fichas dos jogadores."
-        actions={<Button variant="primary" size="lg" icon={<Plus />} onClick={() => { setNewName(""); setCreating(true); }}>Nova mesa</Button>}
+        actions={mesas.length > 0 ? <Button variant="primary" size="lg" icon={<Plus />} onClick={() => { setNewName(""); setCreating(true); }}>Nova mesa</Button> : undefined}
       />
 
       {mesas.length === 0 ? (

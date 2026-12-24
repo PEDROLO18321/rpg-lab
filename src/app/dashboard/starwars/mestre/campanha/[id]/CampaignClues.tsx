@@ -74,7 +74,7 @@ export function CampaignClues({ api }: { api: StarWarsApi }) {
               title={c.title}
               sub={c.source || (c.discovered ? "Revelada" : "Guardada")}
               lead={
-                <button type="button" className="swm-reveal" aria-pressed={c.discovered} aria-label={`${c.discovered ? "Esconder" : "Revelar"} a pista ${c.title}`} title={c.discovered ? "Revelada: toque para esconder" : "Guardada: toque para revelar"} onClick={() => api.editChild("clues", c.id, { discovered: !c.discovered })}>
+                <button type="button" className="swm-reveal" aria-pressed={c.discovered} aria-label={`${c.discovered ? "Esconder" : "Revelar"} a pista ${c.title}`} title={c.discovered ? "Revelada: clique ou toque para esconder" : "Guardada: clique ou toque para revelar"} onClick={() => api.editChild("clues", c.id, { discovered: !c.discovered })}>
                   {c.discovered ? <Eye /> : <EyeOff />}
                 </button>
               }

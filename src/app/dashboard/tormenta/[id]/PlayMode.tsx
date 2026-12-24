@@ -412,7 +412,7 @@ export function PlayMode({
           <RollHistory log={historico} onClear={() => setRollHistory([])} />
         </Line>
 
-        <Line label="Condições" hint="Toque para marcar ou tirar">
+        <Line label="Condições" hint="Clique ou toque para marcar ou tirar">
           <div className="k-row" role="group" aria-label="Condições" style={{ "--k-gap": "6px" } as CSSProperties}>
             {CONDITIONS.map((c) => <Chip key={c.id} on={conditions.includes(c.id)} title={c.desc} onClick={() => toggleCondition(c.id)}>{c.name}</Chip>)}
           </div>
@@ -482,7 +482,7 @@ export function PlayMode({
               const ev = atributoSobCondicoes(k, attrs[k], cond);
               return (
                 <RollRow
-                  key={k} bonus={<Eff base={ev.base} efetivo={ev.efetivo} />} name={ATTR_LABEL[k]} meta={`Valor ${attrs[k]}`}
+                  key={k} bonus={<Eff base={ev.base} efetivo={ev.efetivo} />} name={ATTR_LABEL[k]} meta={null}
                   title={ev.origens.length ? explicarOrigens(ev.origens) : undefined}
                   onRoll={() => quickRoll(`Teste de ${ATTR_LABEL[k]}`, ev.efetivo)}
                 />

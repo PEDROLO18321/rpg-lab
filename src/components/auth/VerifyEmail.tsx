@@ -6,8 +6,8 @@ import { useRouter } from "next/navigation";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { authError } from "@/components/auth/errors";
 import { Button, Note } from "@/components/kit";
+import { CODE_LENGTH as LENGTH, CodeField } from "./CodeField";
 
-const LENGTH = 6;
 const RESEND_SECONDS = 60;
 
 /**
@@ -53,12 +53,6 @@ export function VerifyEmail({ email, password, callbackUrl, onBack }: {
     }
   }
 
-  function change(value: string) {
-    const digits = value.replace(/\D/g, "").slice(0, LENGTH);
-    setCode(digits);
-    if (digits.length === LENGTH && digits !== code && !loading) verify(digits);
-  }
-
   async function resend() {
     setError("");
     setNotice("");
@@ -79,21 +73,7 @@ export function VerifyEmail({ email, password, callbackUrl, onBack }: {
         {notice && <Note tone="good">{notice}</Note>}
         {error && <Note tone="bad">{error}</Note>}
 
-        {/* Um campo só por trás das seis casas: colar e o preenchimento automático do celular funcionam. */}
-        <div className="au-code">
-          <input
-            aria-label="Código de 6 dígitos"
-            value={code}
-            onChange={(e) => change(e.target.value)}
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            readOnly={loading}
-            autoFocus
-          />
-          {Array.from({ length: LENGTH }, (_, i) => (
-            <span key={i} aria-hidden data-next={i === Math.min(code.length, LENGTH - 1) || undefined}>{code[i]}</span>
-          ))}
-        </div>
+        <CodeField value={code} onChange={setCode} onComplete={verify} busy={loading} />
 
         <Button type="submit" variant="brand" size="lg" block disabled={code.length < LENGTH || loading}>
           {loading ? "Conferindo…" : "Confirmar código"}

@@ -42,7 +42,7 @@ export function CyberpunkSheet({ sh, started = true, live }: {
 
   return (
     <Paper live={!!live} system="cyberpunk">
-      <PaperHead live={!!live} name={sh.name} portraitUrl={sh.portraitUrl} nameLabel="Edgerunner">
+      <PaperHead live={!!live} name={sh.name} portraitUrl={sh.portraitUrl}>
         <Line label="Papel" value={role?.name ?? sh.role} now={live?.part === "role"} />
         <Line label="Habilidade de papel" value={role?.abilityName ?? ""} />
         <Line label="Grau" value={String(sh.roleRank)} />

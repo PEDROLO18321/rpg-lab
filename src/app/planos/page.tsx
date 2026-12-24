@@ -1,6 +1,8 @@
+import type { CSSProperties } from "react";
 import { auth } from "@/lib/auth";
-import { ButtonLink, Page, PageHead } from "@/components/kit";
+import { Page, PageHead } from "@/components/kit";
 import { Plans } from "@/components/plans/Plans";
+import { PublicActions } from "@/components/ui/PublicActions";
 import { PublicBar } from "@/components/ui/PublicBar";
 import { SiteFooter } from "@/components/ui/SiteFooter";
 
@@ -13,9 +15,10 @@ export default async function PlansPage() {
   return (
     <>
       <PublicBar>
-        <ButtonLink href={isAuthed ? "/dashboard" : "/login"} variant="secondary" size="sm">{isAuthed ? "Abrir o Salão" : "Entrar"}</ButtonLink>
+        <PublicActions isAuthed={isAuthed} />
       </PublicBar>
-      <main id="conteudo">
+      {/* Mesma borda da barra do topo (kit.css lê --k-page-max). */}
+      <main id="conteudo" style={{ "--k-page-max": "var(--site-max)" } as CSSProperties}>
         <Page>
           <PageHead
             eyebrow="Planos"
@@ -25,7 +28,7 @@ export default async function PlansPage() {
           <Plans isAuthed={isAuthed} />
         </Page>
       </main>
-      <SiteFooter isAuthed={isAuthed} />
+      <SiteFooter isAuthed={isAuthed} current="/planos" />
     </>
   );
 }

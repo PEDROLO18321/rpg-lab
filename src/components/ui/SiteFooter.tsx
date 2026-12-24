@@ -5,7 +5,12 @@ import "./site.css";
 
 // Rodapé das páginas sem login. Em vez de colunas de links soltas, a marca
 // ocupa uma faixa própria e os guias viram uma fileira de etiquetas.
-export function SiteFooter({ isAuthed }: { isAuthed: boolean }) {
+// `current` é o caminho da página aberta: o link para ela vira texto marcado com
+// aria-current, em vez de um botão que recarrega a mesma tela.
+export function SiteFooter({ isAuthed, current }: { isAuthed: boolean; current?: string }) {
+  const item = (href: string, label: string) => href === current
+    ? <span key={href} className="sf__here" aria-current="page">{label}</span>
+    : <Link key={href} href={href}>{label}</Link>;
   return (
     <footer className="sf">
       <div className="sf__in">
@@ -23,7 +28,7 @@ export function SiteFooter({ isAuthed }: { isAuthed: boolean }) {
                 <Link href="/register">Criar conta</Link>
               </>
             )}
-            <Link href="/planos">Planos</Link>
+            {item("/planos", "Planos")}
           </nav>
         </div>
 
@@ -37,9 +42,9 @@ export function SiteFooter({ isAuthed }: { isAuthed: boolean }) {
         <div className="sf__bottom">
           <span>© {new Date().getFullYear()} RPG Lab</span>
           <nav className="sf__legal" aria-label="Documentos">
-            <Link href="/privacidade">Privacidade</Link>
-            <Link href="/termos">Termos de Uso</Link>
-            <Link href="/licencas">Licenças e atribuições</Link>
+            {item("/privacidade", "Privacidade")}
+            {item("/termos", "Termos de Uso")}
+            {item("/licencas", "Licenças e atribuições")}
           </nav>
         </div>
       </div>

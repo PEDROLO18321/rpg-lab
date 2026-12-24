@@ -79,7 +79,11 @@ function LoginForm() {
             required
           />
         </Field>
-        <Field label="Senha" htmlFor="login-senha">
+        <Field
+          label="Senha"
+          htmlFor="login-senha"
+          hint={<Link href={form.email.includes("@") ? `/esqueci-senha?email=${encodeURIComponent(form.email.trim())}` : "/esqueci-senha"}>Esqueci minha senha</Link>}
+        >
           <Input
             id="login-senha"
             type="password"

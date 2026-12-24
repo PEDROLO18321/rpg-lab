@@ -21,7 +21,7 @@ export function CthulhuSheet({ model: m, live }: { model: CthulhuModel; live?: L
 
   return (
     <Paper live={!!live} system="cthulhu">
-      <PaperHead live={!!live} name={m.name} portraitUrl={m.portraitUrl} nameLabel="Investigador">
+      <PaperHead live={!!live} name={m.name} portraitUrl={m.portraitUrl}>
         <Line label="Ocupação" value={m.occupation} now={live?.part === "skills"} />
         <Line label="Idade" value={m.age} now={live?.part === "attrs"} />
         <Line label="Era" value={m.era} now={live?.part === "attrs"} />
@@ -36,10 +36,14 @@ export function CthulhuSheet({ model: m, live }: { model: CthulhuModel; live?: L
         <Vital label="Sanidade" value={m.san} big />
         <Vital label="Sorte" value={m.luck} big />
         <Vital label="Pontos de magia" value={m.pm} big />
+        <Vital label="Dano extra (DX)" value={m.damageBonus} />
+        <Vital label="Corpo" value={m.build} />
+        <Vital label="Esquivar" value={known ? String(totalById("esquivar", m.attrs, m.points)) : ""} />
+        <Vital label="Movimento" value={m.move} />
       </dl>
 
       <Sec title="Perícias do investigador" part="skills" live={live}>
-        <SkillList head={["Total", "½", "⅕"]} rows={skillLines(m)} trained="com pontos" />
+        <SkillList head={["Total", "½", "⅕"]} legend="Em cada linha: Total · ½ · ⅕" rows={skillLines(m)} trained="com pontos" />
         <p className="fx-note">Em negrito, as que receberam pontos. A caixa marcada é de perícia usada com sucesso, que pode melhorar no fim da sessão.</p>
       </Sec>
 
@@ -59,13 +63,6 @@ export function CthulhuSheet({ model: m, live }: { model: CthulhuModel; live?: L
         </div>
       </Sec>
 
-      <dl className="fx-vitals fx-vitals--top">
-        <Vital label="Dano extra (DX)" value={m.damageBonus} />
-        <Vital label="Corpo" value={m.build} />
-        <Vital label="Esquivar" value={known ? String(totalById("esquivar", m.attrs, m.points)) : ""} />
-        <Vital label="Movimento" value={m.move} />
-      </dl>
-
       <Sec title="Passado" part="background" live={live} empty={m.story.length === 0} waiting="Aparência, crenças, pessoas e lugares que importam.">
         <Prose items={m.story} />
       </Sec>
@@ -79,7 +76,7 @@ export function CthulhuSheet({ model: m, live }: { model: CthulhuModel; live?: L
         <div className="fx-col">
           <Sec title="Dinheiro e bens" part="skills" live={live}>
             <dl className="fx-fields">
-              <Line label="Nível de crédito" value={credit ? String(credit) : ""} />
+              <Line label="Nível de crédito" value={credit || !live ? String(credit) : ""} />
               <Line label="Padrão de vida" value={credit || !live ? creditTier(credit) : ""} />
               <Line label="Dinheiro" value={credit ? `$${money.cash.toLocaleString("pt-BR")}` : ""} />
               <Line label="Patrimônio" value={credit ? `$${money.assets.toLocaleString("pt-BR")}` : ""} />

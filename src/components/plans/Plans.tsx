@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import { ButtonLink, Button, Note, Panel } from "@/components/kit";
+import { Badge, ButtonLink, Button, Note, Panel } from "@/components/kit";
 import "./plans.css";
 
 // Só vitrine: nenhum limite é aplicado e nada é cobrado ainda.
@@ -53,6 +53,7 @@ export function Plans({ isAuthed }: { isAuthed: boolean }) {
               <div className="pl-card__head">
                 <PlanDie faces={p.die} />
                 <div>
+                  {featured && <Badge tone="accent">Mais escolhido</Badge>}
                   <h3 className="k-h2">{p.name}</h3>
                   <p className="k-small">{p.pitch}</p>
                 </div>

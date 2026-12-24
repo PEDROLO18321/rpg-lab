@@ -67,10 +67,9 @@ export function AutoGenerateForm({ onBack }: Props) {
   return (
     <GenerateShell
       system="starwars"
-      eyebrow="Star Wars"
       lead="Defina até que nível o personagem deve chegar. O gerador cria o nível 1 pelas regras de Além da Fronteira e sobe um nível por vez até lá."
       noun="personagem"
-      cta="Gerar personagem"
+      cta="Sortear personagem"
       phases={phases}
       run={run}
       error={error}

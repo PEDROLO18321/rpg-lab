@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Plus, SearchX, Sparkles } from "lucide-react";
 import { Button, ButtonLink, Chip, Empty, Field, Input, Segmented } from "@/components/kit";
@@ -65,7 +64,7 @@ export function Roster({
             <Input id="roster-busca" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Nome, classe, origem…" />
           </Field>
           <div className="ds-toolbar__order">
-            <span className="k-field__label">Ordem</span>
+            <span className="k-field__label">Ordenar</span>
             <Segmented
               label="Ordenar lista"
               value={order}
@@ -93,14 +92,8 @@ export function Roster({
         </Empty>
       ) : (
         <>
-          <div className="k-grid ds-min-250">
+          <div className="k-grid ds-min-340">
             {shown.slice(0, limit).map((c) => <CharacterTile key={c.id} c={c} showSystem={!create} />)}
-            {create && !query && shown.length <= limit && (
-              <Link href={create.href} className="ds-newtile">
-                <span className="ds-newtile__plus"><Plus aria-hidden /></span>
-                {create.label}
-              </Link>
-            )}
           </div>
           {shown.length > limit && <Button variant="secondary" onClick={() => setLimit(shown.length)}>Mostrar todos ({shown.length})</Button>}
         </>

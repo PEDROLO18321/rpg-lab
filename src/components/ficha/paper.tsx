@@ -44,10 +44,12 @@ export function Sec<P extends string>({ title, part, live, empty, waiting, child
   title: string; part?: P; live?: Live<P>; empty?: boolean; waiting?: string; children: ReactNode;
 }) {
   if (empty && !live) return null;
+  // Na ficha salva o nome é h1, então a seção é h2; na Forja o nome já é h2.
+  const SecTitle = live ? "h3" : "h2";
   return (
     <section className="fx-sec" data-part={part} data-now={(part && live?.part === part) || undefined}>
       <header className="fx-sec__head">
-        <h3>{title}</h3>
+        <SecTitle>{title}</SecTitle>
         {live && part && live.part !== part && live.canEdit(part) && (
           <button type="button" className="fx-edit" aria-label={`Mudar: ${title}`} onClick={() => live.onEdit(part)}>Mudar</button>
         )}
@@ -147,12 +149,12 @@ export function Gear({ items }: { items: { id: string; name: string; note?: stri
  * Perícias em colunas, como nas fichas de muitas perícias: caixa, nome e valores.
  * `mark` liga a caixa (na falta dela, `on` faz esse papel); `head` nomeia os números.
  */
-export function SkillList({ title, head, rows, trained = "treinada" }: {
-  title?: string; head: string[]; rows: (SkillLine & { mark?: boolean })[]; trained?: string;
+export function SkillList({ title, head, legend, rows, trained = "treinada" }: {
+  title?: string; head: string[]; /** Texto no lugar da lista de `head`, quando a legenda vale para todas as colunas. */ legend?: string; rows: (SkillLine & { mark?: boolean })[]; trained?: string;
 }) {
   return (
     <div className="fx-list" style={{ "--fx-cells": head.length } as CSSProperties}>
-      <p className="fx-list__head"><b>{title ?? "Perícia"}</b> {head.join(" · ")}</p>
+      <p className="fx-list__head"><b>{title ?? "Perícia"}</b> {legend ?? head.join(" · ")}</p>
       <ul>
         {rows.map((r) => (
           <li key={r.id} data-on={r.on || undefined} data-mark={(r.mark ?? r.on) || undefined}>

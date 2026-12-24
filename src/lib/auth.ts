@@ -1,12 +1,14 @@
 import NextAuth, { CredentialsSignin } from "next-auth";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import Credentials from "next-auth/providers/credentials";
+import Google from "next-auth/providers/google";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { authConfig } from "@/lib/auth.config";
 import { emailAtivo } from "@/lib/email";
 import { confereCodigo, enviaCodigo } from "@/lib/emailCode";
 import { registraTentativa, limpaTentativas } from "@/lib/rateLimit";
+import { marcaDaSenha } from "@/lib/account";
 
 class InvalidCredentials extends CredentialsSignin {
   code = "invalid_credentials";
@@ -27,6 +29,10 @@ class CodigoErrado extends CredentialsSignin {
 class EmailNaoSaiu extends CredentialsSignin {
   code = "email_failed";
 }
+
+/** Entrar com o Google só liga quando as duas chaves existem. O Auth.js lê
+ *  AUTH_GOOGLE_ID e AUTH_GOOGLE_SECRET sozinho; sem elas, o botão nem aparece. */
+export const googleAtivo = () => !!process.env.AUTH_GOOGLE_ID && !!process.env.AUTH_GOOGLE_SECRET;
 
 /** Dez tentativas por email a cada quinze minutos. */
 const LIMITE_LOGIN = { max: 10, janelaSeg: 900 };
@@ -89,15 +95,47 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         return user;
       },
     }),
+    // Quem já tem conta com o mesmo e-mail entra nela pelo Google, como nos sites
+    // grandes. É seguro porque o callback signIn exige e-mail confirmado pelo Google.
+    ...(googleAtivo() ? [Google({ allowDangerousEmailAccountLinking: true })] : []),
   ],
   callbacks: {
-    jwt({ token, user }) {
-      if (user) token.id = user.id;
+    signIn({ account, profile }) {
+      if (account?.provider === "google") return profile?.email_verified === true;
+      return true;
+    },
+    // Toda leitura da sessão confere a conta: se ela foi excluída ou a senha
+    // mudou, o login cai (vale para os outros aparelhos depois de trocar a senha).
+    async jwt({ token, user }) {
+      if (user?.id) {
+        const conta = await prisma.user.findUnique({ where: { id: user.id }, select: { password: true } });
+        token.id = user.id;
+        token.pw = marcaDaSenha(conta?.password);
+        return token;
+      }
+      if (!token.id) return token;
+      const conta = await prisma.user.findUnique({ where: { id: token.id as string }, select: { password: true } });
+      if (!conta) return null;
+      // Logins feitos antes desta conferência não têm a marca: seguem até sair.
+      if (token.pw !== undefined && token.pw !== marcaDaSenha(conta.password)) return null;
       return token;
     },
     session({ session, token }) {
       if (token?.id) session.user.id = token.id as string;
       return session;
+    },
+  },
+  events: {
+    // O Google provou que a pessoa é dona do e-mail: a conta fica confirmada.
+    // Com a confirmação por código ligada, conta não confirmada pode ter sido
+    // criada por outra pessoa com esse e-mail; então a senha dela deixa de valer.
+    // Sem envio de e-mail, ninguém é confirmado, e a senha continua.
+    async signIn({ user, account }) {
+      if (account?.provider !== "google" || !user.id) return;
+      await prisma.user.updateMany({
+        where: { id: user.id, emailVerified: null },
+        data: emailAtivo() ? { emailVerified: new Date(), password: null } : { emailVerified: new Date() },
+      });
     },
   },
 });

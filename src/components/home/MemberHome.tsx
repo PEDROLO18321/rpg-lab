@@ -76,7 +76,7 @@ export async function MemberHome({ userId, firstName, allowed }: { userId: strin
       <ScrollOrnaments />
       <section className="lp-wrap mh-top">
         <div className="mh-hello">
-          <p className="lp-eyebrow">{TODAY_FORMAT.format(now)}</p>
+          <p className="k-eyebrow">{TODAY_FORMAT.format(now)}</p>
           <h1 className="lp-h1">Olá, <span className="lp-grad">{firstName}</span></h1>
           <p className="lp-lead">
             {owned.length === 0
@@ -132,7 +132,7 @@ export async function MemberHome({ userId, firstName, allowed }: { userId: strin
       {systems.length > 0 && (
         <section id="sistemas" className="lp-wrap lp-sec">
           <header className="lp-head">
-            <p className="lp-eyebrow">Sistemas</p>
+            <p className="k-eyebrow">Sistemas</p>
             <h2 className="lp-h2">O que você quer jogar?</h2>
             <p className="lp-lead">Escolha um sistema para ver tudo o que dá para fazer nele.</p>
           </header>
@@ -181,7 +181,7 @@ export async function MemberHome({ userId, firstName, allowed }: { userId: strin
 
       <section id="ferramentas" className="lp-wrap lp-sec">
         <header className="lp-head">
-          <p className="lp-eyebrow">Ferramentas</p>
+          <p className="k-eyebrow">Ferramentas</p>
           <h2 className="lp-h2">Para usar durante a sessão</h2>
         </header>
         <div className="mh-tools">

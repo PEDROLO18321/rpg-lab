@@ -11,7 +11,6 @@
 .lp-head { display: flex; flex-direction: column; gap: var(--sp-3); }
 .lp-head[data-center] { align-items: center; text-align: center; }
 .lp-sec__head { display: flex; flex-direction: column; gap: var(--sp-3); }
-.lp-eyebrow { font-size: var(--fs-12); font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent-light); }
 
 /* Cartão de vidro escuro: borda fina, um brilho no alto e nada mais. */
 .lp-card {
@@ -117,6 +116,13 @@
   .lp-demo { grid-template-columns: minmax(0, 1fr); }
   .lp-demo__col + .lp-demo__col { border-left: 0; border-top: 1px solid var(--border); }
   .lp-steps { grid-template-columns: minmax(0, 1fr); }
+}
+/* Tablet: três cartões por linha (seis colunas, dois cada); a sobra de uma ou duas peças divide a última linha, e os cartões não incham. */
+@media (min-width: 601px) and (max-width: 860px) {
+  .lp-shelf { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .lp-shelf .lp-book { grid-column: span 2; }
+  .lp-shelf .lp-book:nth-last-child(2):nth-child(3n + 1), .lp-shelf .lp-book:last-child:nth-child(3n + 2) { grid-column: span 3; aspect-ratio: 4 / 3; }
+  .lp-shelf .lp-book:last-child:nth-child(3n + 1) { grid-column: span 6; aspect-ratio: 16 / 9; }
 }
 @media (max-width: 480px) {
   .lp-wrap { padding-left: var(--sp-4); padding-right: var(--sp-4); }

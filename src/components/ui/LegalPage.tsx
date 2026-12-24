@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { auth } from "@/lib/auth";
-import { ButtonLink, Page, PageHead, Panel } from "@/components/kit";
+import { Page, PageHead, Panel } from "@/components/kit";
+import { PublicActions } from "./PublicActions";
 import { PublicBar } from "./PublicBar";
 import { SiteFooter } from "./SiteFooter";
 import "@/app/licencas/licencas.css";
@@ -8,12 +9,12 @@ import "@/app/licencas/licencas.css";
 export interface LegalSection { title: string; body: ReactNode }
 
 /** Página de texto legal (Privacidade e Termos): data no topo e um painel por assunto. */
-export async function LegalPage({ title, lead, updated, sections }: { title: string; lead: string; updated: string; sections: LegalSection[] }) {
+export async function LegalPage({ title, lead, updated, sections, path }: { title: string; lead: string; updated: string; sections: LegalSection[]; path: string }) {
   const isAuthed = !!(await auth())?.user;
   return (
     <>
       <PublicBar>
-        <ButtonLink href={isAuthed ? "/dashboard" : "/"} variant="secondary" size="sm">{isAuthed ? "Abrir o Salão" : "Início"}</ButtonLink>
+        <PublicActions isAuthed={isAuthed} />
       </PublicBar>
       <main id="conteudo">
         <Page width="narrow">
@@ -28,7 +29,7 @@ export async function LegalPage({ title, lead, updated, sections }: { title: str
           </div>
         </Page>
       </main>
-      <SiteFooter isAuthed={isAuthed} />
+      <SiteFooter isAuthed={isAuthed} current={path} />
     </>
   );
 }

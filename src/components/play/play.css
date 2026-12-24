@@ -5,7 +5,7 @@
 .play-dice { display: flex; flex-direction: column; gap: var(--sp-4); }
 .play-dice__faces { display: grid; grid-template-columns: repeat(auto-fit, minmax(48px, 1fr)); gap: 6px; }
 .play-dice__face {
-  display: grid; place-items: center; min-height: 52px; padding: 6px; cursor: pointer;
+  display: grid; place-items: center; min-height: 52px; padding: 4px; cursor: pointer;
   background: rgba(5, 7, 12, 0.45); border: 1px solid var(--border); border-radius: var(--r-md);
   transition: transform var(--dur-base) var(--ease-out), border-color var(--dur-fast), background var(--dur-fast);
 }
@@ -27,13 +27,19 @@
 /* Em faixa: escolher, ver o dado, ajustar e rolar, da esquerda para a direita. */
 .play-dice--row { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--sp-3); width: 100%; }
 .play-dice--row .play-dice__faces { display: flex; flex-wrap: wrap; }
-.play-dice--row .play-dice__face { width: 44px; }
+.play-dice--row .play-dice__face { width: 48px; }
 .play-dice--row .play-dice__stage { min-height: 72px; width: 72px; padding: 0; }
 .play-dice--row .play-dice__line { flex-wrap: nowrap; }
 .play-dice--row .play-dice__field { min-width: 96px; }
 .play-dice--row .play-step { flex-shrink: 0; display: inline-grid; grid-template-columns: repeat(3, auto); }
 .play-dice--row .play-step__label { grid-column: 1 / -1; }
-@media (max-width: 640px) { .play-dice--row .play-dice__line { flex-wrap: wrap; } }
+@media (max-width: 640px) {
+  .play-dice--row .play-dice__line { flex-wrap: wrap; }
+  /* Os sete dados numa fileira só, sem "d%" sozinho na segunda linha. */
+  .play-dice__faces, .play-dice--row .play-dice__faces { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); width: 100%; gap: 4px; }
+  .play-dice--row .play-dice__face { width: auto; min-height: 44px; }
+  .play-dice__face svg { max-width: 100%; height: auto; }
+}
 
 /* ── Histórico ──────────────────────────────────────────────────────────── */
 .play-log { display: flex; flex-direction: column; gap: 6px; list-style: none; margin: 0; padding: 0; }
@@ -69,3 +75,11 @@
 .play-cond__tag:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) { .play-log__row[data-latest] { animation: none; } }
+
+/* ── Esqueleto da aba Jogar ─────────────────────────────────────────────── */
+.play-skel { display: flex; flex-direction: column; gap: var(--sp-4); }
+.play-skel__grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--sp-4); }
+.play-skel__block { border: 1px solid var(--border); border-radius: var(--r-lg); background: rgba(5, 7, 12, 0.35); animation: play-skel-pulse 1.4s ease-in-out infinite; }
+@keyframes play-skel-pulse { 50% { opacity: 0.5; } }
+@media (max-width: 640px) { .play-skel__grid { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .play-skel__block { animation: none; } }

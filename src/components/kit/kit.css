@@ -69,6 +69,8 @@
 
 .k-btn--primary, .k-btn--brand { color: var(--on-accent); background: var(--accent); }
 :is(.k-btn--primary, .k-btn--brand):hover:not(:disabled) { background: var(--accent-light); }
+/* Primário bloqueado vira cinza, não âmbar a 45%: aquele marrom-oliva parecia ativo e sujo. */
+:is(.k-btn--primary, .k-btn--brand):is(:disabled, [aria-disabled="true"]) { opacity: 1; color: var(--text-subtle); background: var(--surface-2); border-color: var(--border); }
 .k-btn--secondary { color: var(--text); background: var(--glass); border-color: var(--border-hover); }
 .k-btn--secondary:hover:not(:disabled) { border-color: var(--border-accent); background: var(--accent-dim); }
 .k-btn--ghost { color: var(--text-muted); background: transparent; }
@@ -234,7 +236,7 @@ button.k-list__item:hover { background: var(--accent-dim); }
 .k-note--good svg { color: var(--green); }
 
 /* ── Barra de ações fixa (assistentes, salvar) ──────────────────────────── */
-.k-dock { position: sticky; bottom: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); flex-wrap: wrap; padding: var(--sp-3) var(--sp-4); margin: 0 calc(var(--sp-4) * -1); background: var(--glass-strong); border-top: 1px solid var(--border-hover); }
+.k-dock { position: sticky; bottom: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); flex-wrap: wrap; padding: var(--sp-3) 0; background: var(--glass-strong); border-top: 1px solid var(--border-hover); }
 
 /* Entrada escalonada: style={{ "--i": n }} em cada filho. */
 .k-stagger > * { animation: k-rise 0.5s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 55ms); }

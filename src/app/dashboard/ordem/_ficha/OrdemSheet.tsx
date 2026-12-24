@@ -28,7 +28,7 @@ export function OrdemSheet({ model: m, live }: { model: OrdemModel; live?: Live<
 
   return (
     <Paper live={!!live} system="ordem">
-      <PaperHead live={!!live} name={m.name} portraitUrl={m.portraitUrl} nameLabel="Personagem">
+      <PaperHead live={!!live} name={m.name} portraitUrl={m.portraitUrl}>
         <Line label="Origem" value={m.origin} now={live?.part === "origin"} />
         <Line label="Classe" value={m.className} now={live?.part === "class"} />
         <Line label="Trilha" value={m.trail} />

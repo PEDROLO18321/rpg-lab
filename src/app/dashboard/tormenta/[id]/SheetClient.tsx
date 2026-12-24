@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { PlaySkeleton } from "@/components/play/PlaySkeleton";
 import { useCallback, useState } from "react";
 import { TrendingUp } from "lucide-react";
 import { saveSheet } from "@/lib/saveSheet";
@@ -22,7 +23,9 @@ const LevelUpModal = dynamic(() => import("./LevelUpModal").then((m) => m.LevelU
 // Dinâmico: o modo Jogar só existe depois da troca de modo e leva o catálogo de
 // magias, itens e condições; estático, esse peso entrava no bundle de quem só
 // queria olhar a ficha.
-const PlayMode = dynamic(() => import("./PlayMode").then((m) => m.PlayMode), { ssr: false, loading: () => null });
+// O chunk é pedido já ao passar o mouse na aba (preload) e, até chegar, o esqueleto ocupa o lugar.
+const preloadPlay = () => { void import("./PlayMode"); };
+const PlayMode = dynamic(() => import("./PlayMode").then((m) => m.PlayMode), { ssr: false, loading: () => <PlaySkeleton /> });
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type AnyChar = any;
@@ -109,6 +112,7 @@ export function SheetClient({ character, labels }: { character: AnyChar; labels:
 
   return (
     <SheetPage
+      preload={preloadPlay}
       mode={mode}
       onMode={setMode}
       name={character.name}

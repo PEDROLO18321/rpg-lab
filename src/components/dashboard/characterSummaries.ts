@@ -39,7 +39,7 @@ const join = (parts: (string | null | undefined | false)[]) => parts.filter(Bool
 const SHEETS = {
   dndSheet: {
     select: {
-      race: true, level: true,
+      race: true, level: true, hpCurrent: true, hpMax: true,
       classes: { select: { className: true, level: true }, orderBy: { level: "desc" as const } },
     },
   },
@@ -73,7 +73,7 @@ function describe(system: PlaySystem, c: Row): Pick<CharacterSummary, "line" | "
       const sub = race?.subraces.find((x) => x.id === subId)?.name ?? OTHER_SUBRACE_NAMES[subId];
       const raceLabel = race ? (sub ? `${race.name} (${sub})` : race.name) : (s?.race ?? null);
       const cls = CLASSES.find((x) => x.id === first?.className)?.name ?? first?.className ?? null;
-      return { line: join([raceLabel, cls]), tag: `Nível ${first?.level ?? s?.level ?? 1}`, vitals: [] };
+      return { line: join([raceLabel, cls]), tag: `Nível ${first?.level ?? s?.level ?? 1}`, vitals: [{ label: "PV", current: s?.hpCurrent ?? 0, max: s?.hpMax ?? 1 }] };
     }
     case "tormenta": {
       const s = c.tormentaSheet;
@@ -105,7 +105,7 @@ function describe(system: PlaySystem, c: Row): Pick<CharacterSummary, "line" | "
       const levels = parseJsonField<Record<string, number>>(s?.classes, {});
       const primary = Object.keys(levels)[0];
       return {
-        line: join([s?.species ? SPECIES_BY_ID[s.species]?.name : null, primary ? STARWARS_CLASS[primary]?.name : null]),
+        line: join([s?.species ? SPECIES_BY_ID[s.species]?.name : null, primary ? STARWARS_CLASS[primary]?.name : "Sem classe"]),
         tag: `Nível ${s?.level ?? 1}`,
         vitals: [{ label: "PV", current: s?.pvCurrent ?? 0, max: s?.pvMax ?? 1 }],
       };

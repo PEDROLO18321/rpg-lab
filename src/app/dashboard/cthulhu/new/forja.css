@@ -57,13 +57,6 @@
 
 /* ── Revisão ────────────────────────────────────────────────────────────── */
 
-.cf-choice { display: grid; gap: var(--sp-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
-.cf-choice .k-pick { padding: var(--sp-6); gap: var(--sp-3); min-height: 230px; }
-.cf-choice__icon { width: 48px; height: 48px; display: grid; place-items: center; border-radius: var(--r-md); color: var(--accent-light); background: var(--accent-dim); }
-.cf-choice__icon svg { width: 24px; height: 24px; }
-.cf-choice__go { margin-top: auto; display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: var(--fs-14); color: var(--accent-light); }
-.cf-choice__go svg { width: 16px; height: 16px; }
-
 .cf-bg { display: grid; gap: var(--sp-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
 .cf-bg__wide { grid-column: 1 / -1; }
 

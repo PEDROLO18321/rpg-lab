@@ -68,7 +68,7 @@ export function StepRace({ raceId, raceVariantId, racialAttrChoices, raceOption,
       titulo={<>Quem é o seu <span className="k-hl">herói</span>?</>}
       lead={`Dê um nome e escolha a raça. São ${RACES.length} opções; os ajustes somam direto no valor do atributo.`}
     >
-      <Bloco titulo="Nome do personagem" atual={charName.trim() ? 1 : 0} total={1}>
+      <Bloco titulo="Nome do personagem" obrigatorio={!charName.trim()}>
         <div className="tf-name">
           <Input
             aria-label="Nome do personagem"

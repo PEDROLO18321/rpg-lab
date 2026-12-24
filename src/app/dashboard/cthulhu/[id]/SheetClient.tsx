@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { PlaySkeleton } from "@/components/play/PlaySkeleton";
 import { useCallback, useState } from "react";
 import { TrendingUp } from "lucide-react";
 import { saveSheet } from "@/lib/saveSheet";
@@ -17,7 +18,9 @@ import { SheetEdit } from "./SheetEdit";
 import "./ficha.css";
 
 // Dinâmico: o modo Jogar leva o dado 3D e o grimório, que a ficha não usa.
-const PlayMode = dynamic(() => import("./PlayMode").then((m) => m.PlayMode), { ssr: false, loading: () => null });
+// O chunk é pedido já ao passar o mouse na aba (preload) e, até chegar, o esqueleto ocupa o lugar.
+const preloadPlay = () => { void import("./PlayMode"); };
+const PlayMode = dynamic(() => import("./PlayMode").then((m) => m.PlayMode), { ssr: false, loading: () => <PlaySkeleton /> });
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function SheetClient({ character }: { character: any }) {
@@ -61,6 +64,7 @@ export function SheetClient({ character }: { character: any }) {
 
   return (
     <SheetPage
+      preload={preloadPlay}
       mode={mode}
       onMode={setMode}
       name={s.name}

@@ -4,7 +4,6 @@
 
 /* ── Página ─────────────────────────────────────────────────────────────── */
 .k-page.fg { gap: var(--sp-4); padding-bottom: 0; --fg-bar: 60px; }
-.fg-intro { display: flex; flex-direction: column; gap: var(--sp-2); animation: k-rise 0.5s var(--ease-out) both; }
 
 @keyframes fg-turn { to { transform: rotate(360deg); } }
 
@@ -97,7 +96,15 @@
 @media (max-width: 480px) { .fg-cast { padding: var(--sp-4); } .fg-cast__rows > div { grid-template-columns: 92px minmax(0, 1fr); } }
 
 @media (prefers-reduced-motion: reduce) {
-.fg-intro, .fg-load, .fg-load__phase, .fg-load__rule, .fg-load__ring, .fg-load__die, .fg-cast *, .fg-cast__blank { animation: none !important; }
+.fg-load, .fg-load__phase, .fg-load__rule, .fg-load__ring, .fg-load__die, .fg-cast *, .fg-cast__blank { animation: none !important; }
 .fg-cast__scan { display: none; }
 }
 
+
+/* ── Entrada da Forja (ForgeModes) ──────────────────────────────────────── */
+/* Dois seletores: `.k-panel--link` do kit impõe display:block e o gap/centralização do botão não valeriam. */
+.k-panel.fg-mode { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-3); text-align: left; font: inherit; color: var(--text); cursor: pointer; }
+.fg-mode__icon { width: 52px; height: 52px; display: grid; place-items: center; border-radius: var(--r-lg); color: var(--accent-light); background: var(--accent-dim); box-shadow: inset 0 0 0 1px var(--border-accent); }
+.fg-mode__icon svg { width: 24px; height: 24px; }
+.fg-mode__go { margin-top: auto; display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-14); font-weight: 700; color: var(--accent-light); }
+.fg-mode__go svg { width: 16px; height: 16px; }

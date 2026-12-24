@@ -164,7 +164,7 @@ export function PlayMode({ characterId, customItems, s, save }: { characterId: s
           />
         </Line>
         <Line label="Histórico"><RollHistory log={log} max={5} onClear={() => setLog([])} /></Line>
-        <Line label="Condições" hint="Toque para tirar"><FreeConditionInput active={s.conditions} onChange={(conditions) => save({ conditions })} /></Line>
+        <Line label="Condições" hint="Clique ou toque para tirar"><FreeConditionInput active={s.conditions} onChange={(conditions) => save({ conditions })} /></Line>
       </div>
 
       <Tabs<Aba> label="Seções do modo Jogar" items={abas} value={aba} onChange={setAba} />
@@ -215,7 +215,7 @@ export function PlayMode({ characterId, customItems, s, save }: { characterId: s
 
       {aba === "combate" && (
         <>
-          <Rows title="Armas em mãos" hint="Toque na linha para o teste de acerto">
+          <Rows title="Armas em mãos" hint="Clique ou toque na linha para o teste de acerto">
             {weapons.map((w) => {
               const expr = w.item.damage!;
               const rollable = DICE.test(expr);

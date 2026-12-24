@@ -10,11 +10,12 @@ import { usePerformanceTier } from "@/components/three/usePerformanceTier";
 import { DEMO_CHARS, type DemoSkill } from "./demoData";
 
 // Demonstração sem cadastro, em três colunas lidas da esquerda para a direita:
-// personagem, perícia e resultado. O dado é o mesmo das fichas e mostra o total
-// ao assentar; sem 3D, entra a silhueta e o total sai na hora. Sorteio só em handler de clique.
+// personagem, perícia e resultado. O dado é o mesmo das fichas e mostra o valor
+// natural ao assentar (um d20 não tem face 29; o total fica no texto ao lado);
+// sem 3D, entra a silhueta e o valor sai na hora. Sorteio só em handler de clique.
 
 type Mode = "normal" | "vantagem" | "desvantagem";
-/** A parte DiceFxRoll vai inteira para o dado: o total é o que aparece nele. */
+/** A parte DiceFxRoll vai para o dado; `total` aqui guarda o valor natural, só o texto soma o bônus. */
 interface Roll extends DiceFxRoll { mod: number; rolled: number[]; value: number }
 
 const DIE = PLAY_THEME.dnd;
@@ -46,7 +47,7 @@ export function LiveDemo() {
     stop();
     const rolled = Array.from({ length: mode === "normal" ? 1 : 2 }, d20);
     const value = mode === "desvantagem" ? Math.min(...rolled) : Math.max(...rolled);
-    setRoll({ id: (roll?.id ?? 0) + 1, label: sk.name, dice: 20, total: value + sk.mod, isCrit: value === 20, isFumble: value === 1, mod: sk.mod, rolled, value });
+    setRoll({ id: (roll?.id ?? 0) + 1, label: sk.name, dice: 20, total: value, isCrit: value === 20, isFumble: value === 1, mod: sk.mod, rolled, value });
     setRolling(has3d);
     if (has3d) timer.current = setTimeout(() => setRolling(false), TUMBLE_MS);
   }
@@ -87,7 +88,10 @@ export function LiveDemo() {
         <h3 className="lp-demo__h">Resultado</h3>
         <div className="lp-demo__res">
           <div ref={stage} className="lp-demo__die" aria-hidden>
+            {/* Parado, o mesmo contorno apagado nos dois tamanhos de tela; o 3D fica montado por baixo, escondido, para o primeiro giro não perder o estado. */}
+            {!roll && <span style={{ gridArea: "1 / 1" }}><DieSvg sides={20} size={150} /></span>}
             {onScreen && (
+              <div style={{ gridArea: "1 / 1", visibility: roll ? "visible" : "hidden" }}>
               <RollResultDie
                 sides={20}
                 size={190}
@@ -96,8 +100,9 @@ export function LiveDemo() {
                 edgeColor={DIE.accentLight}
                 emissive={DIE.dieEmissive}
                 resultColor={DIE.dieResult}
-                fallback={<DieSvg sides={20} active size={150} result={roll?.total} />}
+                fallback={<DieSvg sides={20} active size={150} result={roll?.value} />}
               />
+              </div>
             )}
           </div>
           <div className="lp-demo__text">
@@ -107,7 +112,7 @@ export function LiveDemo() {
               <p>Rolando {roll.label}…</p>
             ) : (
               <>
-                <p>{roll.label}: {roll.rolled.length > 1 ? `[${roll.rolled.join(", ")}] fica ${roll.value}` : roll.value} {fmt(roll.mod)} = <b>{roll.total}</b></p>
+                <p>{roll.label}: {roll.rolled.length > 1 ? `[${roll.rolled.join(", ")}] fica ${roll.value}` : roll.value} {fmt(roll.mod)} = <b>{roll.value + roll.mod}</b></p>
                 {note && <strong className="lp-demo__note">{note}</strong>}
               </>
             )}

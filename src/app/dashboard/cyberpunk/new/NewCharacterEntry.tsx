@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { ArrowRight, Hammer, FileUp, Dices } from "lucide-react";
+import { useState } from "react";
+import { Hammer, FileUp, Dices } from "lucide-react";
 import { Page, PageHead } from "@/components/kit";
+import { ForgeModes, type ForgeMode } from "@/components/creation/ForgeModes";
 import { ImportJsonForm } from "@/components/dashboard/ImportJsonForm";
 import { CharacterWizard } from "./CharacterWizard";
 import { AutoGenerateForm } from "./AutoGenerateForm";
@@ -10,7 +11,7 @@ import "./forge.css";
 
 type Mode = "choice" | "manual" | "auto" | "import";
 
-const MODES: { id: Exclude<Mode, "choice">; title: string; text: string; cta: string; icon: ReactNode }[] = [
+const MODES: ForgeMode<Exclude<Mode, "choice">>[] = [
   {
     id: "manual", title: "Forjar passo a passo", cta: "Abrir a Forja", icon: <Hammer />,
     text: "Você decide tudo: papel, atributos (três métodos), perícias, passado e cada peça de equipamento e ciberware.",
@@ -43,25 +44,13 @@ export function NewCharacterEntry() {
     );
 
   return (
-    <Page>
+    <Page width="wide">
       <PageHead
         eyebrow="Forja · Cyberpunk RED"
         title={<>Quem vai pras <span className="k-hl">ruas</span> hoje?</>}
         lead="Três jeitos de chegar a um edgerunner jogável. Escolha o que cabe no seu tempo."
       />
-      <div className="k-grid k-grid--fit k-stagger" style={{ "--k-min": "260px" } as React.CSSProperties}>
-        {MODES.map((m, i) => (
-          <button
-            key={m.id} type="button" onClick={() => setMode(m.id)}
-            className="k-panel k-panel--pad k-panel--link cpf-mode" style={{ "--i": i } as React.CSSProperties}
-          >
-            <span className="cpf-mode__icon" aria-hidden>{m.icon}</span>
-            <h2 className="k-h2">{m.title}</h2>
-            <p className="k-text">{m.text}</p>
-            <span className="cpf-mode__go">{m.cta}<ArrowRight aria-hidden /></span>
-          </button>
-        ))}
-      </div>
+      <ForgeModes modes={MODES} onPick={setMode} />
     </Page>
   );
 }

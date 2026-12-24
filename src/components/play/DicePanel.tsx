@@ -121,7 +121,7 @@ export function DicePanel({
             aria-pressed={sides === d}
             className="play-dice__face"
           >
-            <DieSvg sides={d} active={sides === d} size={34} accent={theme.accent} accentLight={theme.accentLight} accentDim={theme.accentDim} />
+            <DieSvg sides={d} active={sides === d} size={40} labelSize={32} accent={theme.accent} accentLight={theme.accentLight} accentDim={theme.accentDim} />
           </button>
         ))}
       </div>

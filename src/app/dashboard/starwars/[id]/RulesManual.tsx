@@ -96,7 +96,7 @@ function Guia() {
     <Sec title="Como usar a ficha">
       <div className="sws-prose">
         <p><strong>Ficha</strong>: o documento do personagem, só para ler. Atributos, recursos, armas em mãos, perícias, habilidades, poderes gerais, carga e história.</p>
-        <p><strong>Jogar</strong>: a ficha na mesa, uma linha por ação. No alto ficam Vida, Energia, Poder, dados e condições. Toque num atributo, perícia ou arma para rolar pela regra do sistema; usar uma habilidade rola o efeito, já na escala do nível, e desconta a Energia; poderes gerais descontam Poder.</p>
+        <p><strong>Jogar</strong>: a ficha na mesa, uma linha por ação. No alto ficam Vida, Energia, Poder, dados e condições. Clique ou toque num atributo, perícia ou arma para rolar pela regra do sistema; usar uma habilidade rola o efeito, já na escala do nível, e desconta a Energia; poderes gerais descontam Poder.</p>
         <p><strong>Editar</strong>: para consertar erros à mão, como nome, retrato, atributos, recursos, nível, XP, perícias e história. Não concede nada automaticamente.</p>
         <p><strong>Evoluir</strong>: o botão no topo abre o assistente de nível. Você escolhe qual classe recebe o nível (ou abre uma nova) e a evolução do momento: habilidade, grau de perícia ou atributo. Níveis múltiplos de 5 e de 10 pedem escolhas extras.</p>
       </div>

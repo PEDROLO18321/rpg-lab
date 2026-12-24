@@ -1,5 +1,6 @@
 import { auth } from "@/lib/auth";
-import { ButtonLink, Page, PageHead, Panel } from "@/components/kit";
+import { Page, PageHead, Panel } from "@/components/kit";
+import { PublicActions } from "@/components/ui/PublicActions";
 import { PublicBar } from "@/components/ui/PublicBar";
 import { SiteFooter } from "@/components/ui/SiteFooter";
 import "../licencas.css";
@@ -45,7 +46,7 @@ export default async function OglPage() {
   return (
     <>
       <PublicBar>
-        <ButtonLink href="/licencas" variant="secondary" size="sm">Todas as licenças</ButtonLink>
+        <PublicActions isAuthed={isAuthed} />
       </PublicBar>
       <main id="conteudo">
         <Page width="narrow">

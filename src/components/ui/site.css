@@ -1,6 +1,9 @@
 /* Peças compartilhadas das páginas sem login: tema, marca, barra do topo, rodapé.
    O fundo animado global aparece por trás; nada aqui pinta página inteira. */
 
+/* Largura única do conteúdo público: barra, rodapé, planos e guias alinham pela mesma borda. */
+:root { --site-max: 1168px; }
+
 /* ── Marca ──────────────────────────────────────────────────────────────── */
 .brandmark {
   --bm: 34px;
@@ -24,17 +27,28 @@
 /* ── Barra do topo ──────────────────────────────────────────────────────── */
 .pb { position: sticky; top: 0; z-index: 50; border-bottom: 1px solid transparent; transition: background var(--dur-base), border-color var(--dur-base); }
 .pb[data-scrolled] { background: var(--bg); border-color: var(--border); }
-.pb__in { max-width: 1168px; margin: 0 auto; min-height: 68px; padding: 0 var(--sp-6); display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); }
+.pb__in { max-width: var(--site-max, 1168px); margin: 0 auto; min-height: 68px; padding: 0 var(--sp-6); display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); }
 .pb__links { display: flex; gap: var(--sp-6); flex: 1; padding-left: var(--sp-6); }
 .pb__links a { padding: 8px 0; font-size: var(--fs-14); font-weight: 600; color: var(--text-muted); text-decoration: none; transition: color var(--dur-fast); }
 .pb__links a:hover { color: var(--text); }
 .pb__actions { display: flex; align-items: center; gap: var(--sp-2); flex-shrink: 0; }
-@media (max-width: 860px) { .pb__links { display: none; } }
-@media (max-width: 480px) { .pb__actions .k-btn--ghost { display: none; } .pb__in { padding: 0 var(--sp-4); } }
+/* Sem espaço para a linha toda, os atalhos descem para uma faixa que rola na horizontal. */
+@media (max-width: 860px) {
+  .pb__in { flex-wrap: wrap; row-gap: 0; }
+  .pb__links { order: 3; flex: 1 0 100%; gap: var(--sp-5); padding: 0 0 var(--sp-2); overflow-x: auto; scrollbar-width: none; }
+  .pb__links a { flex-shrink: 0; white-space: nowrap; }
+}
+/* "Entrar" e "Sair" continuam visíveis no celular, só mais compactos; o texto de "Permissões" cede lugar ao ícone. */
+@media (max-width: 480px) {
+  .pb__in { padding-left: var(--sp-4); padding-right: var(--sp-4); }
+  .pb__actions { gap: var(--sp-1); }
+  .pb__actions .k-btn--ghost { padding: 0 10px; }
+  .pb__txt { display: none; }
+}
 
 /* ── Rodapé ─────────────────────────────────────────────────────────────── */
 .sf { position: relative; z-index: 1; margin-top: var(--sp-18); border-top: 1px solid var(--border); background: var(--bg-alt); }
-.sf__in { max-width: 1168px; margin: 0 auto; padding: var(--sp-12) var(--sp-6) var(--sp-8); display: flex; flex-direction: column; gap: var(--sp-8); }
+.sf__in { max-width: var(--site-max, 1168px); margin: 0 auto; padding: var(--sp-12) var(--sp-6) var(--sp-8); display: flex; flex-direction: column; gap: var(--sp-8); }
 .sf__top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-8); flex-wrap: wrap; }
 .sf__brand { display: flex; flex-direction: column; gap: var(--sp-3); max-width: 380px; }
 .sf__brand p { font-size: var(--fs-14); line-height: var(--lh-body); color: var(--text-muted); }
@@ -46,6 +60,8 @@
 .sf__systems a { display: inline-flex; align-items: center; min-height: 32px; padding: 0 var(--sp-3); border-radius: var(--radius-full); background: rgba(255, 255, 255, 0.04); font-size: var(--fs-13); color: var(--text-muted); text-decoration: none; transition: color var(--dur-fast), background var(--dur-fast); }
 .sf__systems a:hover { color: var(--text); background: var(--accent-dim); }
 .sf__bottom { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--sp-2); padding-top: var(--sp-6); border-top: 1px solid var(--border); font-size: var(--fs-13); color: var(--text-subtle); }
-.sf__bottom a { color: var(--text-muted); text-decoration: underline; text-underline-offset: 3px; }
+.sf__bottom a { display: inline-flex; align-items: center; min-height: 32px; padding-block: 6px; color: var(--text-muted); text-decoration: underline; text-underline-offset: 3px; }
 .sf__bottom a:hover { color: var(--text); }
+.sf__here { display: inline-flex; align-items: center; min-height: 32px; color: var(--text-subtle); }
+.sf__cta .sf__here { min-height: 40px; padding: 0 var(--sp-4); border-radius: var(--radius-full); border: 1px solid var(--border); font-size: var(--fs-13); font-weight: 700; }
 .sf__legal { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); }

@@ -1,0 +1,18 @@
+/* Minha conta (prefixo ct-). */
+.ct { display: flex; flex-direction: column; gap: var(--sp-5); }
+.ct-form { display: flex; flex-direction: column; gap: var(--sp-4); }
+.ct-inline { display: flex; gap: var(--sp-2); }
+.ct-inline > :first-child { flex: 1; min-width: 0; }
+.ct-grid { display: grid; gap: var(--sp-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+.ct-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--sp-2); }
+.ct-actions > :first-child { margin-right: auto; }
+.ct-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.ct-list > li + li { border-top: 1px solid var(--border); }
+.ct-row { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3) 0; min-width: 0; }
+.ct-row__main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ct-row__icon { width: 40px; height: 40px; flex-shrink: 0; display: grid; place-items: center; border-radius: var(--r-md); background: var(--accent-dim); color: var(--accent-light); }
+.ct-row__icon svg { width: 20px; height: 20px; }
+.ct-email { overflow-wrap: anywhere; }
+.ct-box { margin-top: var(--sp-3); padding: var(--sp-4); border: 1px solid var(--border); border-radius: var(--r-lg); background: rgba(5, 7, 12, 0.35); }
+.ct-danger { border-color: color-mix(in srgb, var(--danger) 35%, var(--border)); }
+.ct-danger__body { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-4); }

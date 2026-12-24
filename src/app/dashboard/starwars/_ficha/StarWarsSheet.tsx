@@ -33,7 +33,7 @@ export function StarWarsSheet({ sh, started = true, live }: {
 
   return (
     <Paper live={!!live} system="starwars">
-      <PaperHead live={!!live} name={sh.name} portraitUrl={sh.portraitUrl} nameLabel="Viajante">
+      <PaperHead live={!!live} name={sh.name} portraitUrl={sh.portraitUrl}>
         <Line label="Espécie" value={sh.species ? SPECIES_BY_ID[sh.species]?.name ?? "" : ""} now={live?.part === "species"} />
         <Line label="Mundo natal" value={sh.planet ? PLANET_BY_ID[sh.planet]?.name ?? "" : ""} now={live?.part === "planet"} />
         <Line label="Classe" value={classNames} now={live?.part === "class"} />
@@ -109,7 +109,7 @@ export function StarWarsSheet({ sh, started = true, live }: {
               rows={skillTests(sh).map((t) => ({
                 id: t.skill.id, on: t.grade !== "inexperiente",
                 name: <span>{t.skill.name}<small>{t.skill.attrs.map((a) => ATTR_ABBR[a]).join("/")}</small></span>,
-                cells: [t.total ? signed(t.total) : "0", t.grade === "inexperiente" ? "" : t.gradeLabel, t.planet ? signed(t.planet) : ""],
+                cells: [signed(t.total), t.grade === "inexperiente" ? "" : t.gradeLabel, t.planet ? signed(t.planet) : ""],
               }))}
             />
           </Sec>

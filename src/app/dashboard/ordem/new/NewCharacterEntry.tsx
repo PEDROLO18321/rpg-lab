@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { ArrowRight, FileDown, PencilRuler, Sparkles } from "lucide-react";
+import { useState } from "react";
+import { FileDown, PencilRuler, Sparkles } from "lucide-react";
 import { Page, PageHead } from "@/components/kit";
+import { ForgeModes, type ForgeMode } from "@/components/creation/ForgeModes";
 import { ImportJsonForm } from "@/components/dashboard/ImportJsonForm";
 import { CharacterWizard } from "./CharacterWizard";
 import { AutoGenerateForm } from "./AutoGenerateForm";
@@ -10,13 +11,13 @@ import "./ordem-forge.css";
 
 type Mode = "choice" | "manual" | "auto" | "import";
 
-const ROUTES: { id: Exclude<Mode, "choice">; icon: ReactNode; title: string; text: string; cta: string }[] = [
+const ROUTES: ForgeMode<Exclude<Mode, "choice">>[] = [
   {
     id: "manual",
     icon: <PencilRuler />,
     title: "Forjar à mão",
     text: "Você decide tudo, etapa por etapa: atributos, origem, classe, perícias, equipamento e conceito. O caminho certo para um agente com a sua cara.",
-    cta: "Abrir a bancada",
+    cta: "Abrir a Forja",
   },
   {
     id: "auto",
@@ -30,7 +31,7 @@ const ROUTES: { id: Exclude<Mode, "choice">; icon: ReactNode; title: string; tex
     icon: <FileDown />,
     title: "Trazer uma ficha",
     text: "Já baixou uma ficha de Ordem Paranormal daqui? Envie o arquivo .json e o agente volta inteiro, do jeito que estava.",
-    cta: "Enviar arquivo",
+    cta: "Escolher arquivo",
   },
 ];
 
@@ -52,28 +53,13 @@ export function NewCharacterEntry() {
     );
 
   return (
-    <Page>
+    <Page width="wide">
       <PageHead
         eyebrow="Forja · Ordem Paranormal"
         title={<>Como nasce o seu <span className="k-hl">agente</span>?</>}
         lead="Três portas para o mesmo destino: uma ficha pronta para investigar o que a realidade esconde. Escolha a sua."
       />
-      <div className="of-modes k-stagger">
-        {ROUTES.map((r, i) => (
-          <button
-            key={r.id}
-            type="button"
-            className="k-panel k-panel--pad k-panel--link of-mode"
-            style={{ "--i": i } as React.CSSProperties}
-            onClick={() => setMode(r.id)}
-          >
-            <span className="of-mode__icon" aria-hidden>{r.icon}</span>
-            <span className="k-h2">{r.title}</span>
-            <span className="k-text">{r.text}</span>
-            <span className="of-mode__cta">{r.cta}<ArrowRight aria-hidden /></span>
-          </button>
-        ))}
-      </div>
+      <ForgeModes modes={ROUTES} onPick={setMode} />
     </Page>
   );
 }

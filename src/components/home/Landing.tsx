@@ -39,7 +39,7 @@ const STEPS = [
 
 const FACTS = [
   { value: String(SYSTEM_ORDER.length), label: "sistemas abertos" },
-  { value: "Auto", label: "cálculos da ficha" },
+  { value: "1 toque", label: "para rolar um dado" },
   { value: "3D", label: "dados na tela" },
   { value: "R$ 0", label: "para começar" },
 ];
@@ -47,7 +47,7 @@ const FACTS = [
 function Head({ eyebrow, title, lead, center }: { eyebrow: string; title: string; lead?: string; center?: boolean }) {
   return (
     <header className="lp-head" data-center={center || undefined}>
-      <p className="lp-eyebrow">{eyebrow}</p>
+      <p className="k-eyebrow">{eyebrow}</p>
       <h2 className="lp-h2">{title}</h2>
       {lead && <p className="lp-lead">{lead}</p>}
     </header>
@@ -121,7 +121,7 @@ export function Landing() {
       <section className="lp-wrap lp-sec">
         <div className="lp-end">
           <h2 className="lp-h2">Leve a ficha pronta para a próxima sessão</h2>
-          <p className="lp-lead">Leva menos de um minuto para criar a conta.</p>
+          <p className="lp-lead">Em menos de um minuto a conta está pronta.</p>
           <ButtonLink href="/register" variant="primary" size="lg" iconEnd={<ArrowRight />}>Criar conta grátis</ButtonLink>
         </div>
       </section>

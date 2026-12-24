@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { after } from "next/server";
 
 // ─── Envio de e-mail ─────────────────────────────────────────────────────────
 // SMTP do Gmail por padrão: é grátis e entrega para qualquer endereço, enquanto
@@ -24,32 +25,77 @@ export async function enviaEmail(para: string, { subject, text, html }: { subjec
     .sendMail({ from: { name: "RPG Lab", address: process.env.EMAIL_USER! }, to: para, subject, text, html });
 }
 
-/**
- * E-mail com o código de confirmação. Não leva o nome digitado no cadastro: quem
- * cadastra o e-mail de outra pessoa poderia usar o campo para mandar texto a ela.
- */
-export function emailDoCodigo(codigo: string, minutos: number) {
-  const aviso = `O código vale por ${minutos} minutos. Não passe este código para ninguém: a equipe do RPG Lab nunca vai pedir.`;
-  const ignore = "Se você não criou uma conta no RPG Lab, ignore este e-mail.";
-  return {
-    subject: `${codigo} é o seu código do RPG Lab`,
-    text: `Confirme seu e-mail\n\nDigite este código no site para ativar sua conta: ${codigo}\n\n${aviso}\n\n${ignore}`,
-    html: `<!doctype html>
+/** Para que serve o código: cada um tem texto próprio e não vale para os outros. */
+export type Proposito = "confirmar" | "senha" | "troca";
+
+const TEXTOS: Record<Proposito, { titulo: string; pedido: string; ignore: string }> = {
+  confirmar: {
+    titulo: "Confirme seu e-mail",
+    pedido: "Digite este código no site para ativar sua conta:",
+    ignore: "Se você não criou uma conta no RPG Lab, ignore este e-mail.",
+  },
+  senha: {
+    titulo: "Crie uma senha nova",
+    pedido: "Digite este código no site para criar uma senha nova:",
+    ignore: "Se você não pediu uma senha nova, ignore este e-mail: a sua senha continua a mesma.",
+  },
+  troca: {
+    titulo: "Confirme o seu novo e-mail",
+    pedido: "Digite este código no site para passar a usar este endereço na sua conta:",
+    ignore: "Se você não pediu essa troca, ignore este e-mail: nada muda.",
+  },
+};
+
+const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/** Molde dos e-mails: título, parágrafos, o código em destaque (se houver) e a nota final. */
+function molde(titulo: string, paragrafos: string[], nota: string, codigo?: string) {
+  const p = (t: string) => `<tr><td style="padding:10px 32px 0;text-align:center;font-size:15px;line-height:1.6;color:#aab4c4;">${esc(t)}</td></tr>`;
+  return `<!doctype html>
 <html lang="pt-BR">
 <body style="margin:0;padding:32px 16px;background:#080b12;font-family:Arial,Helvetica,sans-serif;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#111622;border:1px solid #4d3f1d;border-radius:16px;">
       <tr><td style="padding:32px 32px 0;text-align:center;font-family:Georgia,serif;font-size:20px;font-weight:bold;color:#e8b84b;">RPG Lab</td></tr>
-      <tr><td style="padding:20px 32px 0;text-align:center;font-size:24px;font-weight:bold;color:#f1f3f7;">Confirme seu e-mail</td></tr>
-      <tr><td style="padding:10px 32px 0;text-align:center;font-size:15px;line-height:1.6;color:#aab4c4;">Digite este código no site para ativar sua conta:</td></tr>
-      <tr><td style="padding:24px 32px;">
+      <tr><td style="padding:20px 32px 0;text-align:center;font-size:24px;font-weight:bold;color:#f1f3f7;">${esc(titulo)}</td></tr>
+      ${paragrafos.slice(0, 1).map(p).join("")}
+      ${codigo ? `<tr><td style="padding:24px 32px;">
         <div style="padding:18px 0;background:#1a2130;border:1px solid #4d3f1d;border-radius:12px;text-align:center;font-family:'Courier New',monospace;font-size:36px;font-weight:bold;letter-spacing:10px;text-indent:10px;color:#e8b84b;">${codigo}</div>
-      </td></tr>
-      <tr><td style="padding:0 32px;text-align:center;font-size:14px;line-height:1.6;color:#aab4c4;">${aviso}</td></tr>
-      <tr><td style="padding:20px 32px 32px;text-align:center;font-size:13px;line-height:1.6;color:#8896aa;">${ignore}</td></tr>
+      </td></tr>` : ""}
+      ${paragrafos.slice(1).map(p).join("")}
+      <tr><td style="padding:20px 32px 32px;text-align:center;font-size:13px;line-height:1.6;color:#8896aa;">${esc(nota)}</td></tr>
     </table>
   </td></tr></table>
 </body>
-</html>`,
+</html>`;
+}
+
+/**
+ * E-mail com um código de 6 dígitos. Não leva o nome digitado no cadastro: quem
+ * cadastra o e-mail de outra pessoa poderia usar o campo para mandar texto a ela.
+ */
+export function emailDoCodigo(codigo: string, minutos: number, proposito: Proposito = "confirmar") {
+  const t = TEXTOS[proposito];
+  const aviso = `O código vale por ${minutos} minutos. Não passe este código para ninguém: a equipe do RPG Lab nunca vai pedir.`;
+  return {
+    subject: `${codigo} é o seu código do RPG Lab`,
+    text: `${t.titulo}\n\n${t.pedido} ${codigo}\n\n${aviso}\n\n${t.ignore}`,
+    html: molde(t.titulo, [t.pedido, aviso], t.ignore, codigo),
   };
+}
+
+/** Aviso de segurança, sem código: avisa o dono quando a senha ou o e-mail da conta mudam. */
+export function emailDeAviso(titulo: string, texto: string) {
+  const nota = "Se não foi você, crie uma senha nova agora em Entrar → Esqueci minha senha, ou responda este e-mail.";
+  return {
+    subject: `${titulo} · RPG Lab`,
+    text: `${titulo}\n\n${texto}\n\n${nota}`,
+    html: molde(titulo, [texto], nota),
+  };
+}
+
+/** Manda o aviso depois de responder ao pedido, sem atrasar a tela; uma falha só vai para o log. */
+export function avisaDepois(para: string, titulo: string, texto: string) {
+  if (!emailAtivo()) return;
+  after(() => enviaEmail(para, emailDeAviso(titulo, texto)).catch((err) => console.error(`Falha ao enviar o aviso "${titulo}":`, err)));
 }

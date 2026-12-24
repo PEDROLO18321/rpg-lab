@@ -21,7 +21,7 @@ const SYSTEM_EMBLEM: Record<PlaySystem, EmblemTheme> = {
   cyberpunk: "cyber",
   starwars: "espaco",
 };
-const OWN_BACKDROP = new Set(["/", "/login", "/register"]);
+const OWN_BACKDROP = new Set(["/", "/login", "/register", "/esqueci-senha"]);
 
 function emblemFor(path: string, system: PlaySystem | undefined): EmblemTheme {
   if (system) return SYSTEM_EMBLEM[system];

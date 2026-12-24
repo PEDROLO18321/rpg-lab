@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
+import { PlaySkeleton } from "@/components/play/PlaySkeleton";
 import { Printer } from "lucide-react";
 import { parseJsonField } from "@/lib/characterTransfer";
 import { useBook } from "@/lib/dnd/bookContext";
@@ -24,7 +25,9 @@ import "./sheet.css";
 // imprimir, trocar de aba) e cada um arrasta uma fatia grande de dados de regra.
 const LevelUpButton = dynamic(() => import("@/components/dashboard/LevelUpDialog").then((m) => m.LevelUpButton), { ssr: false, loading: () => null });
 const DndPrintSheet = dynamic(() => import("./DndPrintSheet").then((m) => m.DndPrintSheet), { ssr: false, loading: () => null });
-const PlayMode = dynamic(() => import("./PlayMode").then((m) => m.PlayMode), { ssr: false, loading: () => null });
+// O chunk é pedido já ao passar o mouse na aba (preload) e, até chegar, o esqueleto ocupa o lugar.
+const preloadPlay = () => { void import("./PlayMode"); };
+const PlayMode = dynamic(() => import("./PlayMode").then((m) => m.PlayMode), { ssr: false, loading: () => <PlaySkeleton /> });
 import {
   ALIGNMENT_LABELS, HALF_CASTER_ABILITY, mod, parseDesc,
   type SheetRow, type SlotState,
@@ -201,6 +204,7 @@ export function SheetClient({ characterId, characterName, sheet: initial, notes,
   return (
     <>
       <SheetPage
+        preload={preloadPlay}
         mode={mode}
         onMode={setMode}
         name={characterName}

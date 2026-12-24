@@ -14,6 +14,7 @@ import { DAMAGE_TYPE_LABEL, GENERAL_GROUP_LABEL, GENERAL_ITEMS, PROTECTIONS, WEA
 import { ELEMENT_LABEL_PT, RITUAL_COST, RITUALS } from "@/lib/ordem/rituals";
 import { STORY_FIELDS } from "../_ficha/model";
 import { ATTR_COLUMN, attrsOf, type PackItem, type Save, type SheetState } from "../_ficha/state";
+import { SAVE_TEXT, type SaveState } from "@/components/ficha/saveStatus";
 
 const grid = (min: string) => ({ "--k-min": min } as CSSProperties);
 const DEGREES: TrainDegree[] = ["destreinado", "treinado", "veterano", "expert"];
@@ -47,7 +48,7 @@ function Catalog({ title, items, selected, onToggle }: { title: string; items: C
 
 export function SheetEdit({ s, save }: { s: SheetState; save: Save }) {
   const [d, setD] = useState(s);
-  const [status, setStatus] = useState<"dirty" | "saving" | "saved">("dirty");
+  const [status, setStatus] = useState<SaveState>("clean");
   const attrs = attrsOf(d);
 
   function set(patch: Partial<SheetState>) {
@@ -187,8 +188,8 @@ export function SheetEdit({ s, save }: { s: SheetState; save: Save }) {
       </Panel>
 
       <div className="k-dock">
-        <span className="k-small" role="status">{status === "saved" ? "Alterações salvas." : "Alterações ainda não salvas."}</span>
-        <Button variant="primary" icon={<SaveIcon />} onClick={saveAll} disabled={status === "saving"}>{status === "saving" ? "Salvando…" : "Salvar alterações"}</Button>
+        <span className="k-small" role="status">{SAVE_TEXT[status]}</span>
+        <Button variant="primary" icon={<SaveIcon />} onClick={saveAll} disabled={status === "clean" || status === "saving"}>{status === "saving" ? "Salvando…" : "Salvar alterações"}</Button>
       </div>
     </>
   );

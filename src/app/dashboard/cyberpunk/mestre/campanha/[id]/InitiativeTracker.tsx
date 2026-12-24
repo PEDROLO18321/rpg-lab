@@ -138,7 +138,7 @@ export function InitiativeTracker({ api }: { api: CyberpunkApi }) {
                       </span>
                       <Button size="sm" icon={<Dices />} onClick={() => reroll(c)}>Rolar iniciativa</Button>
                       {c.conditions.map((t) => (
-                        <Chip key={t} on title="Toque para remover" onClick={() => api.editChild("combatants", c.id, { conditions: c.conditions.filter((x) => x !== t) })}>{t}<X /></Chip>
+                        <Chip key={t} on title="Clique ou toque para remover" onClick={() => api.editChild("combatants", c.id, { conditions: c.conditions.filter((x) => x !== t) })}>{t}<X /></Chip>
                       ))}
                       <Input className="cpm-cond" aria-label={`Nova condição de ${c.name}`} value={cond[c.id] ?? ""} placeholder="+ condição" onChange={(e) => setCond((m) => ({ ...m, [c.id]: e.target.value }))} onKeyDown={(e) => { if (e.key === "Enter") addCondition(c); }} />
                     </div>

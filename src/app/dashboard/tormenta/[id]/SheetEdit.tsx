@@ -7,6 +7,7 @@ import { Button, Field, Input, Note, Panel, Textarea } from "@/components/kit";
 import { ATTR_KEYS, ATTR_LABEL } from "@/lib/tormenta/data";
 import { parseJsonField } from "@/lib/characterTransfer";
 import { STORY_FIELDS, type Story } from "../_ficha/model";
+import { SAVE_TEXT, type SaveState } from "@/components/ficha/saveStatus";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type AnyChar = any;
@@ -44,16 +45,16 @@ export function SheetEdit({ characterId, characterName, sheet, portraitUrl, setP
   });
   const [background, setBackground] = useState<Story>(() => parseJsonField<Story>(sheet.background, {}));
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [status, setStatus] = useState<SaveState>("clean");
   const [error, setError] = useState<string | null>(null);
 
   function setAttr(k: keyof typeof attrs, v: number) {
     setAttrs((a) => ({ ...a, [k]: v }));
-    setSaved(false);
+    setStatus("dirty");
   }
   function setVital(k: keyof typeof vitals, v: number) {
     setVitals((s) => ({ ...s, [k]: v }));
-    setSaved(false);
+    setStatus("dirty");
   }
 
   // Redimensiona a imagem escolhida (máx. 400px) e guarda como data URL — sem
@@ -75,7 +76,7 @@ export function SheetEdit({ characterId, characterName, sheet, portraitUrl, setP
         if (!ctx) return;
         ctx.drawImage(img, 0, 0, w, h);
         setPortrait(canvas.toDataURL("image/jpeg", 0.85));
-        setSaved(false);
+        setStatus("dirty");
       };
       img.src = reader.result as string;
     };
@@ -95,7 +96,7 @@ export function SheetEdit({ characterId, characterName, sheet, portraitUrl, setP
       });
       if (!res.ok) throw new Error("O servidor recusou as alterações.");
       setPortraitUrl(portrait);
-      setSaved(true);
+      setStatus("saved");
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Não foi possível salvar.");
@@ -118,13 +119,13 @@ export function SheetEdit({ characterId, characterName, sheet, portraitUrl, setP
             <input ref={fileRef} type="file" accept="image/*" onChange={onPickPhoto} className="tfi-hidden" aria-label="Escolher retrato" />
             <div className="k-row">
               <Button size="sm" icon={<Camera />} onClick={() => fileRef.current?.click()}>Trocar</Button>
-              {portrait && <Button size="sm" variant="ghost" icon={<Trash2 />} onClick={() => { setPortrait(null); setSaved(false); }}>Remover</Button>}
+              {portrait && <Button size="sm" variant="ghost" icon={<Trash2 />} onClick={() => { setPortrait(null); setStatus("dirty"); }}>Remover</Button>}
             </div>
             <p className="k-small">Quadrada rende melhor; é reduzida para 400px.</p>
           </div>
           <div style={{ flex: "1 1 240px", minWidth: 0 }}>
             <Field label="Nome do herói" htmlFor="tfi-name">
-              <Input id="tfi-name" value={name} onChange={(e) => { setName(e.target.value); setSaved(false); }} />
+              <Input id="tfi-name" value={name} onChange={(e) => { setName(e.target.value); setStatus("dirty"); }} />
             </Field>
           </div>
         </div>
@@ -145,7 +146,7 @@ export function SheetEdit({ characterId, characterName, sheet, portraitUrl, setP
           <NumField label="PM máximo" value={vitals.pmMax} onChange={(v) => setVital("pmMax", v)} />
           <NumField label="PM atual" value={vitals.pmCurrent} onChange={(v) => setVital("pmCurrent", v)} />
           <NumField label="Defesa" value={vitals.defense} onChange={(v) => setVital("defense", v)} />
-          <NumField label="Deslocamento" value={vitals.movement} onChange={(v) => setVital("movement", v)} />
+          <NumField label="Deslocamento (m)" value={vitals.movement} onChange={(v) => setVital("movement", v)} />
           <NumField label="Moedas (M$)" value={vitals.money} onChange={(v) => setVital("money", v)} />
         </div>
       </Panel>
@@ -154,7 +155,7 @@ export function SheetEdit({ characterId, characterName, sheet, portraitUrl, setP
         <div className="k-grid" style={{ "--k-min": "280px" } as CSSProperties}>
           {STORY_FIELDS.map(([k, label]) => (
             <Field key={k} label={label} htmlFor={`tfi-bg-${k}`}>
-              <Textarea id={`tfi-bg-${k}`} rows={4} value={background[k] ?? ""} onChange={(e) => { setBackground((b) => ({ ...b, [k]: e.target.value })); setSaved(false); }} />
+              <Textarea id={`tfi-bg-${k}`} rows={4} value={background[k] ?? ""} onChange={(e) => { setBackground((b) => ({ ...b, [k]: e.target.value })); setStatus("dirty"); }} />
             </Field>
           ))}
         </div>
@@ -162,9 +163,9 @@ export function SheetEdit({ characterId, characterName, sheet, portraitUrl, setP
 
       <div className="k-dock">
         <span className="tfi-hint" role="status">
-          {error ? error : saved ? "Alterações salvas." : "Alterações ainda não salvas."}
+          {error ? error : SAVE_TEXT[status]}
         </span>
-        <Button variant="primary" icon={<Save />} onClick={saveAll} disabled={saving}>{saving ? "Salvando…" : "Salvar alterações"}</Button>
+        <Button variant="primary" icon={<Save />} onClick={saveAll} disabled={saving || status === "clean"}>{saving ? "Salvando…" : "Salvar alterações"}</Button>
       </div>
     </>
   );

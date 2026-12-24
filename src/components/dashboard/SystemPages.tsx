@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BookOpen, Crown, Plus, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, Crown, Plus, Sparkles } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireFeature } from "@/lib/access/viewer";
 import { ButtonLink, Empty, Page, PageHead } from "@/components/kit";
@@ -60,7 +60,7 @@ export async function SystemBase({ system, userId }: { system: PlaySystem; userI
         <Section
           title={`Seus ${copy.nounPlural}`}
           action={characters.length > 0 && (
-            <ButtonLink href={`/dashboard/${system}/jogador`} variant="ghost" size="sm">
+            <ButtonLink href={`/dashboard/${system}/jogador`} variant="ghost" size="sm" iconEnd={<ArrowRight />}>
               {characters.length > featured.length ? `Ver todos (${characters.length})` : "Abrir lista"}
             </ButtonLink>
           )}
@@ -76,10 +76,6 @@ export async function SystemBase({ system, userId }: { system: PlaySystem; userI
           ) : (
             <div className="k-grid ds-min-250">
               {featured.map((c) => <CharacterTile key={c.id} c={c} />)}
-              <Link href={createHref} className="ds-newtile">
-                <span className="ds-newtile__plus"><Plus aria-hidden /></span>
-                {copy.create}
-              </Link>
             </div>
           )}
         </Section>
@@ -87,7 +83,7 @@ export async function SystemBase({ system, userId }: { system: PlaySystem; userI
         <div className="ds-side">
           <Section title={`Mesas como ${copy.master}`}>
             {mesas.length === 0 ? (
-              <p className="k-text">Você ainda não conduz nenhuma Mesa. Abra uma para guardar NPCs, pistas, combates e a agenda das sessões.</p>
+              <p className="k-text">Você ainda não conduz nenhuma mesa. Abra uma para guardar NPCs, pistas, combates e a agenda das sessões.</p>
             ) : (
               <ul className="ds-lines">
                 {mesas.map((m) => (
@@ -100,7 +96,7 @@ export async function SystemBase({ system, userId }: { system: PlaySystem; userI
               </ul>
             )}
             <ButtonLink href={`/dashboard/${system}/mestre`} variant="secondary" block icon={<Crown />}>
-              {mesas.length ? "Todas as Mesas" : "Abrir uma Mesa"}
+              {mesas.length ? "Todas as mesas" : "Abrir uma mesa"}
             </ButtonLink>
           </Section>
 
@@ -122,7 +118,7 @@ export async function SystemRoster({ system, userId }: { system: PlaySystem; use
       <PageHead
         title={`Seus ${copy.nounPlural}`}
         lead={characters.length > 0
-          ? `Toque numa ficha para jogar. Duplique para testar uma variação ou exclua o que não usa mais.`
+          ? `Abra uma ficha para jogar. Duplique para testar uma variação ou exclua o que não usa mais.`
           : `Aqui ficam todos os seus ${copy.nounPlural} de ${SYSTEM_NAME[system]}.`}
         actions={characters.length > 0 ? <ButtonLink href={createHref} variant="primary" size="lg" icon={<Plus />}>{copy.create}</ButtonLink> : undefined}
       />

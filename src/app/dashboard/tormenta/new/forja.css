@@ -43,20 +43,3 @@
 .tf-spell { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }
 .tf-spell__more { align-self: flex-start; }
 .tf-spell__body { font-size: var(--fs-13); line-height: 1.5; color: var(--text-muted); padding: var(--sp-3); border-radius: var(--r-md); background: rgba(5, 7, 12, 0.4); }
-
-/* ── Escolha do modo ───────────────────────────────────────────────────── */
-.tf-modes { display: grid; gap: var(--sp-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
-.tf-mode { display: flex !important; flex-direction: column; gap: var(--sp-3); width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; }
-.tf-mode__ico { width: 48px; height: 48px; display: grid; place-items: center; border-radius: var(--r-md); background: var(--accent-dim); color: var(--accent-light); border: 1px solid var(--border-accent); }
-.tf-mode__ico svg { width: 24px; height: 24px; }
-.tf-mode__cta { margin-top: auto; display: inline-flex; align-items: center; gap: var(--sp-2); font-weight: 700; font-size: var(--fs-14); color: var(--accent-light); }
-.tf-mode__cta svg { width: 16px; height: 16px; transition: transform var(--dur-base) var(--ease-out); }
-.tf-mode:hover .tf-mode__cta svg { }
-
-.tf-gen { display: grid; gap: var(--sp-6); grid-template-columns: minmax(0, 1fr) minmax(0, 380px); align-items: start; }
-@media (max-width: 900px) { .tf-gen { grid-template-columns: minmax(0, 1fr); } }
-.tf-steps { display: flex; flex-direction: column; gap: var(--sp-3); margin: 0; padding: 0; list-style: none; counter-reset: tf; }
-.tf-steps li { display: flex; gap: var(--sp-3); align-items: flex-start; counter-increment: tf; }
-.tf-steps li::before { content: counter(tf); flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-title), sans-serif; font-size: var(--fs-12); font-weight: 700; color: var(--accent-light); background: var(--accent-dim); border: 1px solid var(--border-accent); }
-.tf-steps b { display: block; font-size: var(--fs-14); color: var(--text); }
-.tf-steps span { font-size: var(--fs-13); color: var(--text-muted); line-height: 1.45; }

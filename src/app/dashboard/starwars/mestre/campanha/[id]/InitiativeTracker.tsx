@@ -169,7 +169,7 @@ export function InitiativeTracker({ api }: { api: StarWarsApi }) {
                     {conds.length > 0 && (
                       <div className="swm-tags">
                         {conds.map((cid) => (
-                          <Chip key={cid} on title={`${CONDITION_BY_ID[cid].desc} Toque para remover.`} onClick={() => toggleCondition(c, cid)}>
+                          <Chip key={cid} on title={`${CONDITION_BY_ID[cid].desc} Clique ou toque para remover.`} onClick={() => toggleCondition(c, cid)}>
                             {CONDITION_BY_ID[cid].name}<X />
                           </Chip>
                         ))}

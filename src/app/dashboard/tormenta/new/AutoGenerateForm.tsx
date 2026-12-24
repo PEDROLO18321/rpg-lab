@@ -1,15 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, Wand2 } from "lucide-react";
 import { CLASSES } from "@/lib/tormenta/classes";
 import { MAX_LEVEL, buildLevelUpPlan, nextAttributeIncreaseAmount, type ChosenPower } from "@/lib/tormenta/leveling";
 import { finalAttrsFor } from "@/lib/tormenta/creation";
 import { generateLevel1Build, pickLevelUpChoice, trainedFromBuild } from "@/lib/tormenta/autoGenerate";
 import { forgePreview } from "@/lib/tormenta/forgePreview";
 import type { TormentaAttrs } from "@/lib/tormenta/data";
-import { Button, Field, Input, Note, Page, PageHead, Panel, Select } from "@/components/kit";
-import { ForgeLoader } from "@/components/creation/ForgeLoader";
+import { Field, Input, Select } from "@/components/kit";
+import { GenerateShell } from "@/components/creation/GenerateShell";
 import { forgePhases } from "@/components/creation/forgePhases";
 import { useForge, type ForgeTell } from "@/components/creation/useForge";
 import "./forja.css";
@@ -86,55 +85,38 @@ export function AutoGenerateForm({ onBack }: Props) {
   }
 
   return (
-    <Page>
-      <PageHead
-        eyebrow="Forja · Sorteio"
-        title={<>Um herói <span className="k-hl">pronto</span> em segundos</>}
-        lead="O gerador monta um aventureiro pelas regras do sistema e o faz subir nível a nível até onde você pedir."
-        actions={<Button variant="ghost" icon={<ArrowLeft />} onClick={onBack} disabled={loading}>Outros caminhos</Button>}
-      />
-
-      <div className="tf-gen">
-        <Panel title="O que o gerador faz" pad="normal">
-          <ol className="tf-steps">
-            {phases.map((p) => (
-              <li key={p.id}><div><b>{p.title}</b><span>{p.rule}</span></div></li>
-            ))}
-          </ol>
-        </Panel>
-
-        <Panel title="Ajuste o sorteio" eyebrow="Campo em branco é sorteado" tone="glow" pad="normal">
-          <form className="k-stack" onSubmit={(e) => { e.preventDefault(); start(generate, "Não foi possível sortear o herói."); }}>
-            <Field label={`Nível (1 a ${MAX_LEVEL})`} htmlFor="tf-gen-nivel">
-              <Input
-                id="tf-gen-nivel"
-                numeric
-                type="number"
-                min={1}
-                max={MAX_LEVEL}
-                value={level}
-                onChange={(e) => setLevel(Math.max(1, Math.min(MAX_LEVEL, Number(e.target.value) || 1)))}
-                disabled={loading}
-              />
-            </Field>
-            <Field label="Nome (opcional)" htmlFor="tf-gen-nome">
-              <Input id="tf-gen-nome" placeholder="Deixe vazio para sortear" value={charName} onChange={(e) => setCharName(e.target.value)} disabled={loading} maxLength={60} />
-            </Field>
-            <Field label="Classe (opcional)" htmlFor="tf-gen-classe">
-              <Select id="tf-gen-classe" value={classId} onChange={(e) => setClassId(e.target.value)} disabled={loading}>
-                <option value="">Qualquer uma</option>
-                {CLASSES.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </Select>
-            </Field>
-            {error && <Note tone="bad">{error} Tente sortear de novo.</Note>}
-            <Button type="submit" variant="brand" size="lg" block icon={<Wand2 />} disabled={loading}>
-              {loading ? "Sorteando…" : "Sortear herói"}
-            </Button>
-          </form>
-        </Panel>
-      </div>
-
-      {run && <ForgeLoader system="tormenta" noun="herói" phases={phases} run={run} />}
-    </Page>
+    <GenerateShell
+      system="tormenta"
+      lead="O gerador monta um aventureiro pelas regras do sistema e o faz subir nível a nível até onde você pedir."
+      noun="herói"
+      cta="Sortear herói"
+      phases={phases}
+      run={run}
+      error={error && `${error} Tente sortear de novo.`}
+      onBack={onBack}
+      onGenerate={() => start(generate, "Não foi possível sortear o herói.")}
+    >
+      <Field label={`Nível (1 a ${MAX_LEVEL})`} htmlFor="tf-gen-nivel">
+        <Input
+          id="tf-gen-nivel"
+          numeric
+          type="number"
+          min={1}
+          max={MAX_LEVEL}
+          value={level}
+          onChange={(e) => setLevel(Math.max(1, Math.min(MAX_LEVEL, Number(e.target.value) || 1)))}
+          disabled={loading}
+        />
+      </Field>
+      <Field label="Nome (opcional)" htmlFor="tf-gen-nome">
+        <Input id="tf-gen-nome" placeholder="Deixe vazio para sortear" value={charName} onChange={(e) => setCharName(e.target.value)} disabled={loading} maxLength={60} />
+      </Field>
+      <Field label="Classe (opcional)" htmlFor="tf-gen-classe">
+        <Select id="tf-gen-classe" value={classId} onChange={(e) => setClassId(e.target.value)} disabled={loading}>
+          <option value="">Qualquer uma</option>
+          {CLASSES.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </Select>
+      </Field>
+    </GenerateShell>
   );
 }

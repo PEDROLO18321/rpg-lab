@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { PlaySkeleton } from "@/components/play/PlaySkeleton";
 import { useCallback, useState } from "react";
 import { TrendingUp } from "lucide-react";
 import { saveSheet } from "@/lib/saveSheet";
@@ -15,7 +16,9 @@ import { SheetEdit } from "./SheetEdit";
 import "./sheet.css";
 
 // Dinâmicos: só abrem por clique, e levam o dado 3D e os catálogos.
-const PlayMode = dynamic(() => import("./PlayMode").then((m) => m.PlayMode), { ssr: false, loading: () => null });
+// O chunk é pedido já ao passar o mouse na aba (preload) e, até chegar, o esqueleto ocupa o lugar.
+const preloadPlay = () => { void import("./PlayMode"); };
+const PlayMode = dynamic(() => import("./PlayMode").then((m) => m.PlayMode), { ssr: false, loading: () => <PlaySkeleton /> });
 const ImproveModal = dynamic(() => import("./ImproveModal").then((m) => m.ImproveModal), { ssr: false, loading: () => null });
 
 interface Props {
@@ -37,6 +40,7 @@ export function SheetClient({ character }: Props) {
 
   return (
     <SheetPage
+      preload={preloadPlay}
       mode={mode}
       onMode={setMode}
       name={sh.name}

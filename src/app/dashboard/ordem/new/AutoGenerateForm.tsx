@@ -1,15 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, Sparkles } from "lucide-react";
 import { CLASSES, NEX_VALUES, computeVitals, computeDefense, type ClassId } from "@/lib/ordem/data";
 import { emptyProgression } from "@/lib/ordem/leveling";
 import { generateLevel1Build, pickNexUpgrade, type OrdemSnapshot } from "@/lib/ordem/autoGenerate";
 import { forgePreview } from "@/lib/ordem/forgePreview";
-import { ForgeLoader } from "@/components/creation/ForgeLoader";
+import { GenerateShell } from "@/components/creation/GenerateShell";
 import { forgePhases } from "@/components/creation/forgePhases";
 import { useForge, type ForgeTell } from "@/components/creation/useForge";
-import { Page, PageHead, Panel, Field, Input, Select, Button, Note } from "@/components/kit";
+import { Field, Input, Select } from "@/components/kit";
 import "./ordem-forge.css";
 
 interface Props {
@@ -78,36 +77,31 @@ export function AutoGenerateForm({ onBack }: Props) {
   }
 
   return (
-    <Page width="narrow">
-      <PageHead
-        eyebrow="Forja · Sorteio"
-        title="Sortear um agente"
-        lead="Defina até onde o agente já foi no Outro Lado. Nome e classe são opcionais: o que ficar em branco o sorteio decide."
-        actions={<Button variant="ghost" icon={<ArrowLeft />} onClick={onBack} disabled={loading}>Voltar às opções</Button>}
-      />
-
-      <Panel tone="ring">
-        <div className="k-stack">
-          <Field label="NEX (Nível de Exposição Paranormal)" htmlFor="of-nex" hint="Em 5% o agente é um recruta; mais alto, ele já tem trilha, poderes e rituais.">
-            <Select id="of-nex" disabled={loading} value={nex} onChange={(e) => setNex(Number(e.target.value))}>
-              {NEX_VALUES.map((v) => <option key={v} value={v}>{v}%</option>)}
-            </Select>
-          </Field>
-          <Field label="Nome (opcional)" htmlFor="of-name" hint="Em branco, um nome é sorteado.">
-            <Input id="of-name" disabled={loading} type="text" maxLength={60} placeholder="Como o agente se chama?" value={charName} onChange={(e) => setCharName(e.target.value)} />
-          </Field>
-          <Field label="Classe (opcional)" htmlFor="of-class">
-            <Select id="of-class" disabled={loading} value={classId} onChange={(e) => setClassId(e.target.value)}>
-              <option value="">Qualquer uma</option>
-              {CLASSES.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </Select>
-          </Field>
-          {error && <Note tone="bad">{error}</Note>}
-          <Button variant="primary" size="lg" icon={<Sparkles />} onClick={() => start(generate, "O sorteio não deu certo. Veja sua conexão e tente de novo.")} disabled={loading}>Sortear agente</Button>
-        </div>
-      </Panel>
-
-      {run && <ForgeLoader system="ordem" noun="agente" phases={phases} run={run} />}
-    </Page>
+    <GenerateShell
+      system="ordem"
+      lead="Defina até onde o agente já foi no Outro Lado. Nome e classe são opcionais: o que ficar em branco o sorteio decide."
+      noun="agente"
+      cta="Sortear agente"
+      phases={phases}
+      run={run}
+      error={error}
+      onBack={onBack}
+      onGenerate={() => start(generate, "O sorteio não deu certo. Veja sua conexão e tente de novo.")}
+    >
+      <Field label="NEX (Nível de Exposição Paranormal)" htmlFor="of-nex" hint="Em 5% o agente é um recruta; mais alto, ele já tem trilha, poderes e rituais.">
+        <Select id="of-nex" disabled={loading} value={nex} onChange={(e) => setNex(Number(e.target.value))}>
+          {NEX_VALUES.map((v) => <option key={v} value={v}>{v}%</option>)}
+        </Select>
+      </Field>
+      <Field label="Nome (opcional)" htmlFor="of-name" hint="Em branco, um nome é sorteado.">
+        <Input id="of-name" disabled={loading} type="text" maxLength={60} placeholder="Como o agente se chama?" value={charName} onChange={(e) => setCharName(e.target.value)} />
+      </Field>
+      <Field label="Classe (opcional)" htmlFor="of-class">
+        <Select id="of-class" disabled={loading} value={classId} onChange={(e) => setClassId(e.target.value)}>
+          <option value="">Qualquer uma</option>
+          {CLASSES.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+        </Select>
+      </Field>
+    </GenerateShell>
   );
 }

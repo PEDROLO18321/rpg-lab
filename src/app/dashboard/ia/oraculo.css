@@ -2,7 +2,7 @@
 .or-pick { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; }
 .or-pick > svg { width: 22px; height: 22px; color: var(--accent-light); }
 .or-pick strong { font-size: var(--fs-16); color: var(--text); }
-.or-pick span { font-size: var(--fs-13); line-height: 1.4; color: var(--text-muted); }
+.or-pick span:not(.k-pick__check) { font-size: var(--fs-13); line-height: 1.4; color: var(--text-muted); }
 .or-sys { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .or-sys .k-chip { min-height: 40px; }
 .or-sys i { width: 10px; height: 10px; border-radius: 50%; background: var(--accent);  }
@@ -38,5 +38,13 @@
 .or-compose { display: flex; align-items: flex-end; gap: var(--sp-3); width: 100%; }
 .or-compose .k-input { flex: 1; min-width: 0; min-height: 48px; resize: none; }
 
+/* No celular o "Conectar" sobe para antes do Passo 1 (o aside some e seus filhos entram na coluna);
+   sem chave, ninguém deve preencher três passos para só então descobrir o passo zero. */
+@media (max-width: 960px) {
+  .or-split { display: flex; flex-direction: column; align-items: stretch; }
+  .or-side { display: contents; }
+  .or-conn-panel { order: -1; }
+  .or-split > *, .or-side > * { min-width: 0; }
+}
 @media (max-width: 900px) { .or-side { position: static; } }
 @media (prefers-reduced-motion: reduce) { .or-think svg { animation: none; } }

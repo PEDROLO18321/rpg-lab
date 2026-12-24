@@ -7,13 +7,14 @@ import { PortraitField } from "@/components/ficha/PortraitField";
 import { ATTR_LABELS, calcPM, getSkillBase, OCCUPATIONS, SKILLS } from "@/lib/cthulhu/data";
 import { ATTR_KEYS, skillTotal, STORY_FIELDS } from "../_ficha/model";
 import { ATTR_COLUMN, attrsOf, type Save, type SheetState } from "../_ficha/state";
+import { SAVE_TEXT, type SaveState } from "@/components/ficha/saveStatus";
 
 const grid = (min: string) => ({ "--k-min": min } as CSSProperties);
 const SORTED = [...SKILLS].sort((a, b) => a.name.localeCompare(b.name, "pt"));
 
 export function SheetEdit({ s, save }: { s: SheetState; save: Save }) {
   const [d, setD] = useState(s);
-  const [status, setStatus] = useState<"dirty" | "saving" | "saved">("dirty");
+  const [status, setStatus] = useState<SaveState>("clean");
   const attrs = attrsOf(d);
 
   function set(patch: Partial<SheetState>) {
@@ -114,8 +115,8 @@ export function SheetEdit({ s, save }: { s: SheetState; save: Save }) {
       </Panel>
 
       <div className="k-dock">
-        <span className="k-small" role="status">{status === "saved" ? "Alterações salvas." : "Alterações ainda não salvas."}</span>
-        <Button variant="primary" icon={<SaveIcon />} onClick={saveAll} disabled={status === "saving"}>{status === "saving" ? "Salvando…" : "Salvar alterações"}</Button>
+        <span className="k-small" role="status">{SAVE_TEXT[status]}</span>
+        <Button variant="primary" icon={<SaveIcon />} onClick={saveAll} disabled={status === "clean" || status === "saving"}>{status === "saving" ? "Salvando…" : "Salvar alterações"}</Button>
       </div>
     </>
   );

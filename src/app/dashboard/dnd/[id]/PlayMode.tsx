@@ -385,7 +385,7 @@ export function PlayMode({
 
         <Line label="Defesa">
           <Stat label="Armadura" value={sheet.armorClass} />
-          <Stat label="Iniciativa" value={signed(sheet.initiative)} />
+          <Stat label="Iniciativa" value={signed(dexMod)} />
           <Stat label="Deslocamento" value={`${String(sheet.speed).replace(".", ",")} m`} />
           <Chip on={inspiration} title="Alternar inspiração" onClick={() => { const v = !inspiration; setInspiration(v); patchSheet({ inspiration: v }); }}>
             {inspiration ? <Check /> : null}Inspiração
@@ -401,7 +401,7 @@ export function PlayMode({
           <RollHistory log={historico} onClear={() => setRollHistory([])} />
         </Line>
 
-        <Line label="Condições" hint="Toque para marcar ou tirar">
+        <Line label="Condições" hint="Clique ou toque para marcar ou tirar">
           <div className="k-row" role="group" aria-label="Condições" style={{ "--k-gap": "6px" } as React.CSSProperties}>
             {CONDITIONS.map((c) => <Chip key={c} on={conditions.includes(c)} onClick={() => toggleCondition(c)}>{c}</Chip>)}
           </div>
@@ -556,7 +556,7 @@ export function PlayMode({
                         onKeyDown={activateOnKey(() => setExpandedItemId(isExpanded ? null : item.id))}
                         onClick={() => setExpandedItemId(isExpanded ? null : item.id)}
                       >
-                        <Chip on={item.equipped} onClick={(e) => { e.stopPropagation(); toggleEquipped(item); }} title={item.equipped ? "Equipado: toque para guardar" : "Toque para equipar"}>
+                        <Chip on={item.equipped} onClick={(e) => { e.stopPropagation(); toggleEquipped(item); }} title={item.equipped ? "Equipado: clique ou toque para guardar" : "Clique ou toque para equipar"}>
                           {item.equipped ? <Check /> : null}{item.equipped ? "Equipado" : "Guardado"}
                         </Chip>
                         <span className="ds-grow">

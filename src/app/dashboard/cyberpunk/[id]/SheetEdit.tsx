@@ -10,6 +10,7 @@ import { hpMax, humanityMax } from "@/lib/cyberpunk/rules";
 import { humanityLossOf, RANGES } from "@/lib/cyberpunk/sheetInput";
 import { LIFE_FIELDS, relationsOf, skillGroups } from "../_ficha/model";
 import { clamp, type ArmorSlot, type Save, type SheetState } from "../_ficha/state";
+import { SAVE_TEXT, type SaveState } from "@/components/ficha/saveStatus";
 
 const grid = (min: string) => ({ "--k-min": min } as CSSProperties);
 const SPECIALISED = SKILLS.filter((s) => s.specialised);
@@ -17,7 +18,7 @@ const STORY = [["appearance", "Aparência"], ["history", "História"], ["notes",
 
 export function SheetEdit({ s, save }: { s: SheetState; save: Save }) {
   const [d, setD] = useState(s);
-  const [status, setStatus] = useState<"dirty" | "saving" | "saved">("dirty");
+  const [status, setStatus] = useState<SaveState>("clean");
   const [spBase, setSpBase] = useState(SPECIALISED[0].key);
   const [spName, setSpName] = useState("");
   const spKey = `${spBase}:${spName.trim().toLowerCase().replace(/[:\s]+/g, "")}`;
@@ -177,8 +178,8 @@ export function SheetEdit({ s, save }: { s: SheetState; save: Save }) {
       </Panel>
 
       <div className="k-dock">
-        <span className="k-small" role="status">{status === "saved" ? "Alterações salvas." : "Alterações ainda não salvas."}</span>
-        <Button variant="primary" icon={<SaveIcon />} onClick={saveAll} disabled={status === "saving"}>{status === "saving" ? "Salvando…" : "Salvar alterações"}</Button>
+        <span className="k-small" role="status">{SAVE_TEXT[status]}</span>
+        <Button variant="primary" icon={<SaveIcon />} onClick={saveAll} disabled={status === "clean" || status === "saving"}>{status === "saving" ? "Salvando…" : "Salvar alterações"}</Button>
       </div>
     </>
   );

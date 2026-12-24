@@ -20,6 +20,8 @@ interface Props {
   accent?: string;
   /** Cor do texto quando ativo e do resultado máximo. */
   accentLight?: string;
+  /** Tamanho do rótulo "d20" sem resultado; os seletores pequenos pedem maior para ler. */
+  labelSize?: number;
   /** Preenchimento quando ativo. */
   accentDim?: string;
 }
@@ -36,7 +38,7 @@ const SHAPE: Record<number, { outline: string; facets: string }> = {
 };
 
 export function DieSvg({
-  sides, size = 44, active = false, result,
+  sides, size = 44, active = false, result, labelSize,
   accent = "var(--accent)",
   accentLight = "var(--accent-light)",
   accentDim = "var(--accent-dim)",
@@ -47,7 +49,7 @@ export function DieSvg({
   const centerY = sides === 4 ? 66 : 57;
   const fontSize = result != null
     ? (result >= 100 ? 20 : result >= 10 ? 24 : 28)
-    : (sides === 100 ? 16 : 18);
+    : (labelSize ? (sides === 100 ? labelSize - 4 : labelSize) : (sides === 100 ? 16 : 18));
   const text = result != null ? String(result) : (sides === 100 ? "d%" : `d${sides}`);
   const textFill = result != null
     ? (result === sides ? accentLight : result === 1 && sides === 20 ? "#ff6b6b" : "var(--text)")

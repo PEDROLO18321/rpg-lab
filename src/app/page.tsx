@@ -5,6 +5,7 @@ import { HomeBackdrop } from "@/components/backdrop/HomeBackdrop";
 import { Landing } from "@/components/home/Landing";
 import { MemberHome } from "@/components/home/MemberHome";
 import { SignOutButton } from "@/components/home/SignOutButton";
+import { PublicActions } from "@/components/ui/PublicActions";
 import { PublicBar } from "@/components/ui/PublicBar";
 import { SiteFooter } from "@/components/ui/SiteFooter";
 
@@ -31,7 +32,7 @@ export default async function HomePage() {
       <>
         <HomeBackdrop />
         <PublicBar links={MEMBER_LINKS}>
-          {viewer.isMaster && <ButtonLink href="/dashboard/permissoes" variant="ghost" size="sm" icon={<ShieldCheck />}>Permissões</ButtonLink>}
+          {viewer.isMaster && <ButtonLink href="/dashboard/permissoes" variant="ghost" size="sm" icon={<ShieldCheck />} aria-label="Permissões"><span className="pb__txt">Permissões</span></ButtonLink>}
           <SignOutButton />
           <ButtonLink href="/dashboard" variant="secondary" size="sm">Salão</ButtonLink>
         </PublicBar>
@@ -45,8 +46,7 @@ export default async function HomePage() {
     <>
       <HomeBackdrop />
       <PublicBar links={VISITOR_LINKS}>
-        <ButtonLink href="/login" variant="ghost" size="sm">Entrar</ButtonLink>
-        <ButtonLink href="/register" variant="primary" size="sm">Criar conta</ButtonLink>
+        <PublicActions isAuthed={false} />
       </PublicBar>
       <Landing />
       <SiteFooter isAuthed={false} />

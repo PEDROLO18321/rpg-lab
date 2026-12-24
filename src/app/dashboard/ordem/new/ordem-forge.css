@@ -1,13 +1,5 @@
 /* Forja de agentes da Ordem. Prefixo of- para não colidir com o kit (k-). */
 
-/* Escolha do caminho */
-.of-modes { display: grid; gap: var(--sp-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
-.of-mode { display: flex; flex-direction: column; gap: var(--sp-3); text-align: left; font: inherit; cursor: pointer; width: 100%; }
-.of-mode__icon { width: 52px; height: 52px; display: grid; place-items: center; border-radius: var(--r-lg); color: var(--accent-light); background: var(--accent-dim); box-shadow: inset 0 0 0 1px var(--border-accent); }
-.of-mode__icon svg { width: 24px; height: 24px; }
-.of-mode__cta { margin-top: auto; display: inline-flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-14); font-weight: 800; color: var(--accent-light); }
-.of-mode__cta svg { width: 16px; height: 16px; transition: transform var(--dur-base) var(--ease-out); }
-
 /* Escolhas curtas */
 .of-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .of-chip__attr { font-size: 11px; opacity: 0.7; }

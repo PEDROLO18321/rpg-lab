@@ -4,6 +4,7 @@
 /* Espaçamentos e larguras nomeados: o kit lê variáveis, aqui só as fixamos. */
 .ds-gap-sm { --k-gap: var(--sp-2); }
 .ds-min-250 { --k-min: 250px; }
+.ds-min-340 { --k-min: 340px; }
 .ds-min-280 { --k-min: 280px; }
 .ds-aside-340 { --k-aside: 340px; }
 .ds-aside-360 { --k-aside: 360px; }
@@ -46,7 +47,7 @@
 .ds-tile__link:focus-visible { outline: none; }
 .ds-tile__link:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 2px; }
 .ds-tile__line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ds-tile__vitals { display: flex; flex-direction: column; gap: var(--sp-3); margin-top: auto; }
+.ds-tile__vitals { display: flex; flex-direction: column; gap: var(--sp-3); margin-top: var(--sp-4); }
 .ds-tile__menu { position: absolute; top: var(--sp-3); right: var(--sp-3); z-index: 2; }
 .ds-menu { position: absolute; top: calc(100% + 6px); right: 0; min-width: 190px; padding: var(--sp-1); border-radius: var(--r-md); background: var(--glass-strong); border: 1px solid var(--border-accent); box-shadow: var(--elev-3); display: flex; flex-direction: column; animation: k-pop 0.2s var(--ease-out) both; }
 .ds-menu__item { display: flex; align-items: center; gap: var(--sp-2); min-height: 40px; padding: 0 var(--sp-3); border: 0; border-radius: var(--r-sm); background: transparent; color: var(--text); font: inherit; font-size: var(--fs-14); font-weight: 600; text-align: left; text-decoration: none; cursor: pointer; }
@@ -55,21 +56,11 @@
 .ds-menu__item:disabled { opacity: 0.5; cursor: wait; }
 .ds-menu__item--danger, .ds-menu__item--danger svg { color: var(--danger); }
 .ds-menu__item--danger:hover { background: var(--danger-dim); }
-
-/* Cartão "novo" ao fim da grade. */
-.ds-newtile {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-3); min-height: 140px; padding: var(--sp-5);
-  border-radius: var(--r-md); border: 1px dashed var(--border-hover);
-  color: var(--accent-light); font-weight: 700; text-align: center; text-decoration: none;
-  transition: background var(--dur-base), transform var(--dur-base) var(--ease-out), border-color var(--dur-base);
-}
-.ds-newtile:hover { background: var(--accent-dim); border-style: solid; }
-.ds-newtile:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.ds-newtile__plus { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--accent-dim); }
-.ds-newtile__plus svg { width: 20px; height: 20px; }
+/* Alvo de toque de 44px no celular; no mouse o botão pequeno de 32px basta. */
+@media (pointer: coarse) { .ds-tile__menu .k-iconbtn { width: 44px; height: 44px; } .ds-tile__top { padding-right: 48px; } }
 
 /* ── Busca e ordem ─────────────────────────────────────────────────────── */
-.ds-toolbar { display: flex; align-items: flex-end; gap: var(--sp-4); flex-wrap: wrap; }
+.ds-toolbar { display: flex; align-items: flex-start; gap: var(--sp-4); flex-wrap: wrap; }
 .ds-toolbar__search { flex: 1 1 260px; }
 .ds-toolbar__order { display: flex; flex-direction: column; gap: 6px; }
 
@@ -94,9 +85,9 @@
 .ds-book span { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 2px; padding: var(--sp-4); }
 .ds-book b { font-size: var(--fs-14); font-weight: 700; line-height: 1.25; color: #fff; }
 .ds-book small { font-size: var(--fs-13); line-height: 1.3; color: #c9d1dc; }
-@media (max-width: 960px) { .ds-shelf { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); } .ds-book { height: 150px; } }
-@media (min-width: 481px) and (max-width: 960px) { .ds-book:last-child:nth-child(3n + 1) { grid-column: 1 / -1; } }
-@media (max-width: 480px) { .ds-shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ds-book:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+/* Sem esticar o último: com 7 sistemas ele ocupava uma linha inteira e virava um banner. */
+@media (max-width: 960px) { .ds-shelf { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } .ds-book { height: 150px; } }
+@media (max-width: 480px) { .ds-shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ── Barra de ações da ficha (DashboardNav enxuto) ─────────────────────── */
 
@@ -121,7 +112,7 @@
 .ds-who { display: flex; align-items: center; gap: var(--sp-3); }
 
 @media (prefers-reduced-motion: reduce) {
-  .ds-tile, .ds-newtile, .ds-book img { transition: none; }
+  .ds-tile, .ds-book img { transition: none; }
   .ds-book:hover img { transform: none; }
   .ds-menu { animation: none; }
 }

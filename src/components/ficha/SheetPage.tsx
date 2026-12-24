@@ -16,9 +16,11 @@ const TABS = [
 ];
 
 /** Página do personagem nos seis sistemas: três modos, ações à direita e o gerenciamento no fim. */
-export function SheetPage({ mode, onMode, actions, name, portraitUrl, subtitle, manage, children }: {
+export function SheetPage({ mode, onMode, preload, actions, name, portraitUrl, subtitle, manage, children }: {
   mode: SheetMode;
   onMode: (m: SheetMode) => void;
+  /** Pede o chunk da aba Jogar antes do clique (mouse ou foco na barra de abas). */
+  preload?: () => void;
   actions?: ReactNode;
   name: string;
   portraitUrl?: string | null;
@@ -30,7 +32,7 @@ export function SheetPage({ mode, onMode, actions, name, portraitUrl, subtitle, 
   const api = `/api/${manage.system}/characters/${manage.characterId}`;
   return (
     <Page width="wide" className="no-print">
-      <div className="dsh-bar">
+      <div className="dsh-bar" onPointerEnter={preload} onFocus={preload}>
         <Tabs items={TABS} value={mode} onChange={onMode} label="Modos da ficha" />
         <div className="dsh-bar__actions">{actions}</div>
       </div>

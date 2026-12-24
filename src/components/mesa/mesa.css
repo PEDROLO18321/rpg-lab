@@ -199,6 +199,8 @@
 /* ── Gaveta de dados do mestre ──────────────────────────────────────────── */
 .mesa-drawer { position: fixed; right: var(--sp-4); bottom: var(--sp-4); z-index: 60; display: flex; flex-direction: column; align-items: flex-end; gap: var(--sp-3); max-width: calc(100vw - 2 * var(--sp-4)); pointer-events: none; }
 .mesa-drawer > * { pointer-events: auto; }
+/* O botão flutuante não pode tapar o rodapé: reserva o espaço dele no fim da página. */
+body:has(.mesa-drawer) { padding-bottom: 80px; }
 .mesa-drawer__fab { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 48px; padding: 0 var(--sp-4); border: 1px solid var(--border-accent); border-radius: var(--radius-full); font: inherit; font-weight: 800; color: var(--on-accent); background: var(--accent);  cursor: pointer; transition: transform var(--dur-fast); }
 .mesa-drawer__fab:hover { }
 .mesa-drawer__fab:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { emailDoCodigo } from "@/lib/email";
+import { emailDeAviso, emailDoCodigo } from "@/lib/email";
+import { marcaDaSenha } from "@/lib/account";
 import { embaralha, novoCodigo } from "@/lib/emailCode";
 
 describe("código de confirmação do e-mail", () => {
@@ -20,5 +21,26 @@ describe("código de confirmação do e-mail", () => {
       expect(corpo).toContain("10 minutos");
       expect(corpo).toContain("ignore este e-mail");
     }
+  });
+});
+
+describe("códigos por uso e marca da senha", () => {
+  it("cada uso tem o próprio texto", () => {
+    expect(emailDoCodigo("111111", 10, "senha").text).toContain("senha nova");
+    expect(emailDoCodigo("111111", 10, "senha").text).not.toContain("ativar sua conta");
+    expect(emailDoCodigo("111111", 10, "troca").text).toContain("novo e-mail");
+  });
+
+  it("o aviso de segurança não leva código e escapa o HTML", () => {
+    const m = emailDeAviso("O e-mail da sua conta mudou", "Agora é <b>x@y.com</b>");
+    expect(m.html).toContain("&lt;b&gt;");
+    expect(m.text).toContain("Esqueci minha senha");
+  });
+
+  it("a marca muda quando a senha muda e não mostra o hash", () => {
+    expect(marcaDaSenha("hash-a")).toBe(marcaDaSenha("hash-a"));
+    expect(marcaDaSenha("hash-a")).not.toBe(marcaDaSenha("hash-b"));
+    expect(marcaDaSenha(null)).not.toBe(marcaDaSenha("hash-a"));
+    expect(marcaDaSenha("hash-a")).not.toContain("hash");
   });
 });

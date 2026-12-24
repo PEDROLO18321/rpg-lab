@@ -11,9 +11,10 @@ export const metadata = {
 export default function PrivacyPage() {
   return (
     <LegalPage
+      path="/privacidade"
       title="Política de Privacidade"
       lead="O que guardamos sobre você, por que guardamos e como apagar."
-      updated="17 de dezembro de 2026"
+      updated="23 de dezembro de 2026"
       sections={[
         {
           title: "O que guardamos",
@@ -43,6 +44,7 @@ export default function PrivacyPage() {
                 <li><b>Vercel:</b> hospeda o site e registra acessos técnicos, como o endereço IP.</li>
                 <li><b>Neon:</b> hospeda o banco de dados.</li>
                 <li><b>Google (Gmail):</b> entrega o e-mail com o código de confirmação.</li>
+                <li><b>Google (entrar com o Google):</b> se você escolher entrar assim, o Google nos envia o seu nome, e-mail e foto de perfil. Não recebemos a sua senha do Google.</li>
               </ul>
               <p>Esses serviços podem guardar dados fora do Brasil. Eles só os usam para prestar o serviço.</p>
             </>
@@ -70,7 +72,7 @@ export default function PrivacyPage() {
           body: (
             <>
               <p>A Lei Geral de Proteção de Dados garante que você possa ver, corrigir, levar embora e apagar os seus dados. Cada ficha já pode ser exportada pelo próprio site.</p>
-              <p>Para excluir a conta ou fazer qualquer outro pedido, fale com a gente: <a href={CONTACT.href}>{CONTACT.label}</a>. Respondemos em até 15 dias. Você também pode procurar a Autoridade Nacional de Proteção de Dados (ANPD).</p>
+              <p>Você mesmo pode trocar o nome, o e-mail e a senha, e excluir a conta, na página Minha conta (clique no seu nome no topo). Para qualquer outro pedido, fale com a gente: <a href={CONTACT.href}>{CONTACT.label}</a>. Respondemos em até 15 dias. Você também pode procurar a Autoridade Nacional de Proteção de Dados (ANPD).</p>
             </>
           ),
         },

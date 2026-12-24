@@ -176,7 +176,7 @@ export function PlayMode({ characterId, customItems, s, save }: { characterId: s
           />
         </Line>
         <Line label="Histórico"><RollHistory log={log} max={5} onClear={() => setLog([])} /></Line>
-        <Line label="Estados" hint="Toque para marcar ou tirar">
+        <Line label="Estados" hint="Clique ou toque para marcar ou tirar">
           <div className="k-row" role="group" aria-label="Estados" style={{ "--k-gap": "6px" } as CSSProperties}>
             {CTHULHU_STATES.map((st) => <Chip key={st.id} on={states.includes(st.id)} title={st.desc} onClick={() => setMind({ states: toggle(states, st.id) })}>{st.name}</Chip>)}
           </div>

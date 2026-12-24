@@ -1,13 +1,5 @@
 /* Forja de edgerunners (Cyberpunk RED). Prefixo cpf- para não colidir com o kit. */
 
-/* ── Entrada: como criar ─────────────────────────────────────────────────── */
-.cpf-mode { text-align: left; font: inherit; cursor: pointer; display: flex; flex-direction: column; gap: var(--sp-3); }
-.cpf-mode__icon { width: 52px; height: 52px; display: grid; place-items: center; border-radius: var(--r-lg); color: var(--accent-light); background: var(--accent-dim); box-shadow: inset 0 0 0 1px var(--border-accent); }
-.cpf-mode__icon svg { width: 24px; height: 24px; }
-.cpf-mode__go { margin-top: auto; display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-14); font-weight: 700; color: var(--accent-light); }
-.cpf-mode__go svg { width: 16px; height: 16px; transition: transform var(--dur-fast); }
-.cpf-mode:hover .cpf-mode__go svg { }
-
 /* ── Papéis ──────────────────────────────────────────────────────────────── */
 .cpf-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .cpf-inline { display: flex; align-items: flex-end; gap: var(--sp-3); flex-wrap: wrap; }

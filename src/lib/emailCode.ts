@@ -1,6 +1,6 @@
 import { createHmac, randomInt, randomUUID } from "node:crypto";
 import { prisma } from "@/lib/prisma";
-import { emailDoCodigo, enviaEmail } from "@/lib/email";
+import { emailDoCodigo, enviaEmail, type Proposito } from "@/lib/email";
 
 // ─── Código de confirmação do e-mail ─────────────────────────────────────────
 // Usa a tabela VerificationToken, que o NextAuth já trazia. O código é guardado
@@ -12,7 +12,14 @@ const INTERVALO_MS = 60_000;
 /** Seis dígitos só são seguros com poucas chances de errar. */
 const MAX_TENTATIVAS_HORA = 10;
 
-const chaveCodigo = (email: string) => `codigo:${email}`;
+/** Para que é o código e, na troca de e-mail, de quem é a conta. */
+export interface Uso { proposito?: Proposito; dono?: string }
+
+// "codigo:" é a chave antiga da confirmação; continua a mesma para não invalidar
+// códigos já enviados. Os outros usos têm chave própria: um código de senha nova
+// não confirma cadastro, e o da troca só vale para a conta que pediu.
+const chaveCodigo = (email: string, { proposito = "confirmar", dono = "" }: Uso = {}) =>
+  proposito === "confirmar" ? `codigo:${email}` : `${proposito}:${dono}:${email}`;
 const chaveTentativa = (email: string) => `tentativa:${email}`;
 
 export const novoCodigo = () => String(randomInt(1_000_000)).padStart(6, "0");
@@ -22,8 +29,8 @@ export function embaralha(email: string, codigo: string) {
 }
 
 /** Manda um código novo, a não ser que o último tenha saído há menos de um minuto. */
-export async function enviaCodigo(email: string) {
-  const identifier = chaveCodigo(email);
+export async function enviaCodigo(email: string, uso: Uso = {}) {
+  const identifier = chaveCodigo(email, uso);
   const recente = await prisma.verificationToken.findFirst({
     where: { identifier, expires: { gt: new Date(Date.now() + VALIDADE_MIN * 60_000 - INTERVALO_MS) } },
   });
@@ -31,7 +38,7 @@ export async function enviaCodigo(email: string) {
 
   const codigo = novoCodigo();
   // Envia antes de gravar: se o e-mail falhar, dá para tentar de novo na hora.
-  await enviaEmail(email, emailDoCodigo(codigo, VALIDADE_MIN));
+  await enviaEmail(email, emailDoCodigo(codigo, VALIDADE_MIN, uso.proposito));
   await prisma.$transaction([
     prisma.verificationToken.deleteMany({ where: { identifier } }),
     prisma.verificationToken.create({
@@ -40,7 +47,7 @@ export async function enviaCodigo(email: string) {
   ]);
 }
 
-export async function confereCodigo(email: string, codigo: string): Promise<"certo" | "errado" | "bloqueado"> {
+export async function confereCodigo(email: string, codigo: string, uso: Uso = {}): Promise<"certo" | "errado" | "bloqueado"> {
   const tentativa = chaveTentativa(email);
   const agora = new Date();
   // Conta no banco, e não na memória como o rateLimit, porque na Vercel cada
@@ -53,7 +60,7 @@ export async function confereCodigo(email: string, codigo: string): Promise<"cer
   if (feitas > MAX_TENTATIVAS_HORA) return "bloqueado";
 
   const { count } = await prisma.verificationToken.deleteMany({
-    where: { identifier: chaveCodigo(email), token: embaralha(email, codigo), expires: { gt: agora } },
+    where: { identifier: chaveCodigo(email, uso), token: embaralha(email, codigo), expires: { gt: agora } },
   });
   if (count === 0) return "errado";
 

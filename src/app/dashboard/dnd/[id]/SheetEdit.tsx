@@ -9,6 +9,7 @@ import type { AbilityKey } from "@/lib/dnd/races";
 import { Badge, Button, Empty, Field, IconButton, Input, Monogram, Note, Select, Textarea, Workspace } from "@/components/kit";
 import { CurrencyBox } from "./CurrencyBox";
 import { ItemPicker } from "./ItemPicker";
+import { SAVE_TEXT, type SaveState } from "@/components/ficha/saveStatus";
 import {
   ABILITIES, ABILITY_SHORT, ALIGNMENT_LABELS, mod, signed,
   type DescData, type SheetRow,
@@ -63,7 +64,7 @@ export function SheetEdit({
   const [portrait, setPortrait] = useState<string | null>(initialPortrait);
 
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [status, setStatus] = useState<SaveState>("clean");
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -110,7 +111,7 @@ export function SheetEdit({
     patchSheet(updates);
   }
 
-  const touch = () => setSaved(false);
+  const touch = () => setStatus("dirty");
   function setScore(k: AbilityKey, v: number) { setScores((s) => ({ ...s, [k]: v })); touch(); }
   function setCombatField(k: keyof typeof combat, v: number) { setCombat((c) => ({ ...c, [k]: v })); touch(); }
   function setDescField(k: keyof DescData, v: string) { setDesc((d) => ({ ...d, [k]: v })); touch(); }
@@ -134,7 +135,7 @@ export function SheetEdit({
         if (!ctx) return;
         ctx.drawImage(img, 0, 0, w, h);
         setPortrait(canvas.toDataURL("image/jpeg", 0.85));
-        setSaved(false);
+        setStatus("dirty");
       };
       img.src = reader.result as string;
     };
@@ -158,7 +159,7 @@ export function SheetEdit({
         body: JSON.stringify({ name, notes, portraitUrl: portrait }),
       });
       if (!sheetRes.ok || !charRes.ok) throw new Error("Não foi possível salvar. Confira a conexão e tente de novo.");
-      setSaved(true);
+      setStatus("saved");
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Não foi possível salvar. Tente de novo.");
@@ -245,7 +246,7 @@ export function SheetEdit({
                 {num("PV atual", combat.hpCurrent, (v) => setCombatField("hpCurrent", v))}
                 {num("Armadura", combat.armorClass, (v) => setCombatField("armorClass", v))}
                 {num("Iniciativa", combat.initiative, (v) => setCombatField("initiative", v))}
-                {num("Deslocamento", combat.speed, (v) => setCombatField("speed", v))}
+                {num("Deslocamento (m)", combat.speed, (v) => setCombatField("speed", v))}
                 {num("Nível", combat.level, (v) => setCombatField("level", v), undefined, 1)}
                 {num("XP", combat.xp, (v) => setCombatField("xp", v))}
               </div>
@@ -305,9 +306,9 @@ export function SheetEdit({
 
       <div className="k-dock">
         <span className="k-small" role="status">
-          {error ? <span className="ds-bad">{error}</span> : saved ? "Tudo salvo." : "Há alterações ainda não salvas."}
+          {error ? <span className="ds-bad">{error}</span> : SAVE_TEXT[status]}
         </span>
-        <Button variant="primary" icon={<Save />} onClick={save} disabled={saving}>{saving ? "Salvando…" : "Salvar alterações"}</Button>
+        <Button variant="primary" icon={<Save />} onClick={save} disabled={saving || status === "clean"}>{saving ? "Salvando…" : "Salvar alterações"}</Button>
       </div>
 
       <ItemPicker open={pickerOpen} onClose={() => setPickerOpen(false)} equipment={equipment} adding={addingItem} onAdd={addItemByName} />

@@ -17,9 +17,9 @@ export function Etapa({ titulo, lead, children }: { titulo: ReactNode; lead?: Re
   );
 }
 
-/** Bloco de decisão: título, contador "2/3" que fica verde ao completar e o conteúdo. */
-export function Bloco({ titulo, nota, atual, total, opcional, children }: {
-  titulo: ReactNode; nota?: ReactNode; atual?: number; total?: number; opcional?: boolean; children: ReactNode;
+/** Bloco de decisão: título, contador "2/3" que fica verde ao completar e o conteúdo. Campo único usa `obrigatorio` (selo "Obrigatório" → "Pronto"), que um "0/1" não diz nada. */
+export function Bloco({ titulo, nota, atual, total, opcional, obrigatorio, children }: {
+  titulo: ReactNode; nota?: ReactNode; atual?: number; total?: number; opcional?: boolean; obrigatorio?: boolean; children: ReactNode;
 }) {
   const feito = atual !== undefined && total !== undefined && atual >= total;
   return (
@@ -29,6 +29,7 @@ export function Bloco({ titulo, nota, atual, total, opcional, children }: {
       actions={
         <>
           {opcional && <Badge>Opcional</Badge>}
+          {obrigatorio !== undefined && <Badge tone={obrigatorio ? "accent" : "good"}>{obrigatorio ? "Obrigatório" : "Pronto"}</Badge>}
           {total !== undefined && <Badge tone={feito ? "good" : "accent"}>{atual}/{total}</Badge>}
         </>
       }

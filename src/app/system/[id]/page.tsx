@@ -6,6 +6,7 @@ import { PLAY_THEME, type PlaySystem } from "@/components/play/theme";
 import { ArrowRight } from "lucide-react";
 import { Badge, ButtonLink, Empty, Panel, Stat } from "@/components/kit";
 import { Telescope } from "lucide-react";
+import { PublicActions } from "@/components/ui/PublicActions";
 import { PublicBar } from "@/components/ui/PublicBar";
 import { SiteFooter } from "@/components/ui/SiteFooter";
 import "./guide.css";
@@ -69,7 +70,7 @@ const SYSTEMS: Record<string, SystemData> = {
             "\"Você não joga para ganhar. Você joga para descobrir o que acontece com o seu personagem.\"",
         },
         {
-          title: "Como Funciona: Mecânicas Básicas",
+          title: "Como funciona: mecânicas básicas",
           body:
             "Quando um personagem tenta algo com chance de falhar, o jogador rola um d20, soma o modificador do atributo (e o bônus de proficiência, se for treinado) e compara o total a uma Classe de Dificuldade (CD) definida pelo Mestre. Com vantagem ou desvantagem, rolam-se dois d20 e fica o maior ou o menor.\n\n• Atributos — Força, Destreza, Constituição, Inteligência, Sabedoria e Carisma.\n\n• Classes — Bárbaro, Bardo, Bruxo, Clérigo, Druida, Feiticeiro, Guerreiro, Ladino, Mago, Monge, Paladino e Patrulheiro, cada uma com a sua subclasse do SRD.\n\n• Raças — Anão, Draconato, Elfo, Gnomo, Halfling, Humano, Meio-Elfo, Meio-Orc e Tiefling.\n\n• Nível — os personagens vão do nível 1 ao 20, ganhando pontos de vida, características de classe e magias.\n\n• Pontos de vida e morte — com 0 PV o personagem cai inconsciente e faz testes de resistência contra a morte: três sucessos o estabilizam, três falhas o matam.\n\n• Combate por turnos — cada criatura age uma vez por rodada, na ordem da iniciativa.",
         },
@@ -91,7 +92,7 @@ const SYSTEMS: Record<string, SystemData> = {
   },
   cthulhu: {
     name: "Call of Cthulhu",
-    tagline: "Horror cósmico, investigação e a beira da loucura",
+    tagline: "Horror cósmico, investigação e à beira da loucura",
     orbColor: "rgba(107,122,58,0.22)",
     accentColor: "#6b7a3a",
     ctaHref: "/dashboard/cthulhu",
@@ -118,22 +119,22 @@ const SYSTEMS: Record<string, SystemData> = {
             "\"Os personagens mais poderosos de Call of Cthulhu ainda são apenas humanos. E humanos quebram.\"",
         },
         {
-          title: "O Universo: Os Mitos de Cthulhu",
+          title: "O universo: os mitos de Cthulhu",
           body:
             "O cenário de Call of Cthulhu é baseado nos Mitos de Cthulhu — o conjunto de histórias de horror cósmico escrito por H.P. Lovecraft entre os anos 1920 e 1930, expandido por autores como August Derleth, Clark Ashton Smith e Robert E. Howard.\n\nNo centro dos Mitos está uma ideia perturbadora: a humanidade não é especial. O universo é vasto, indiferente e habitado por entidades tão antigas e poderosas que sequer percebem nossa existência. Alguns exemplos:\n\n• Cthulhu — Uma entidade dormente nas profundezas do oceano Pacífico, na cidade submersa de R'lyeh. Seus sonhos influenciam mentes sensíveis ao redor do mundo. Sua forma: humanoide colossal com tentáculos no rosto e asas de morcego. Sua escala: maior que arranha-céus.\n\n• Nyarlathotep — O Mensageiro dos Deuses Exteriores. Diferente dos outros, ele interage com humanos — mas apenas para corromper, manipular e destruir. Assume mil formas.\n\n• Azathoth — O Caos Cego e Idiota. O deus supremo dos Mitos. Uma massa borbulhante no centro do universo, sem consciência ou propósito. A existência inteira é apenas um sonho de algo que não sabe que sonha.\n\n• Shub-Niggurath — A Cabra Negra dos Bosques com Mil Filhotes. Fertilidade e horror biológico. Seus cultistas praticam rituais que produzem criaturas chamadas Filhos Negros.\n\nAlém dessas entidades, os Mitos incluem raças alienígenas que habitaram a Terra muito antes dos humanos: os Mi-Go (fungos inteligentes de Plutão), os Profundos (seres aquáticos semi-humanos que não morrem de velhice) e os Grandes Antigos adormecidos em cidades subterrâneas e submarinas.",
         },
         {
-          title: "Ambientação: Os Anos 1920 e Além",
+          title: "Ambientação: os anos 1920 e além",
           body:
             "A ambientação padrão de Call of Cthulhu são os anos 1920 — a Era do Jazz nos Estados Unidos. É um período de contradições perfeito para horror: prosperidade superficial e tensão social profunda, ciência avançando mas superstição ainda presente, comunicação lenta o suficiente para que segredos se mantenham por décadas.\n\nOs investigadores típicos são jornalistas, professores, médicos, detetives particulares, antiquários e escritores — pessoas com acesso a informações e recursos, mas sem poder sobrenatural. Eles investigam casos que a polícia descarta: desaparecimentos em cidades costeiras, cultos em mansões antigas, artefatos que enlouquecem quem os toca.\n\nMas o sistema suporta outras épocas:\n\n• Gaslight (Era Vitoriana, 1890s) — Londres nebulosa, Jack o Estripador, espíritas e ocultistas de verdade.\n\n• Dias atuais — A mesma ameaça, agora com celular, câmera em todo canto e ninguém acreditando em vídeo nenhum.",
         },
         {
-          title: "Temática: O Horror que Está Além da Compreensão",
+          title: "Temática: o horror que está além da compreensão",
           body:
             "Call of Cthulhu não é sobre monstros que você mata. É sobre o momento em que você percebe que o monstro nem sabe que você existe — e isso, de alguma forma, é mais aterrorizante.\n\nO horror lovecraftiano tem características específicas que o diferenciam do horror convencional:\n\n• Indiferença cósmica — As entidades não são malignas da forma que entendemos. Elas simplesmente existem em uma escala onde humanos não são relevantes. Não há negociação, não há apelo à misericórdia.\n\n• Conhecimento como maldição — Aprender sobre os Mitos aumenta o poder do personagem, mas corrói sua sanidade. Quanto mais você sabe, mais perigoso você é — e mais próximo do colapso mental.\n\n• Cultos humanos — Muitas vezes, o verdadeiro vilão é um ser humano que escolheu servir às entidades em troca de poder. Pessoas comuns que cruzaram uma linha e não voltaram.\n\n• A investigação como tragédia — Mesmo quando os investigadores \"vencem\" — fecham o portal, destroem o culto, sobrevivem — o mundo continua igual. Os Grandes Antigos ainda existem. A próxima abertura está apenas adiada.",
         },
         {
-          title: "Como Funciona: Mecânicas da 7ª Edição",
+          title: "Como funciona: mecânicas da 7ª edição",
           body:
             "Call of Cthulhu usa um sistema percentual (d100): cada perícia tem um valor de 0 a 100, e o jogador precisa rolar igual ou abaixo desse valor para ter sucesso. Simples, intuitivo e brutal na hora em que importa.\n\n• Perícias — São o coração do jogo. Biblioteca (pesquisa), Medicina, Psicologia, Furtividade, Tiro, Mito de Cthulhu, Artes Marciais, Direção, Percepção e dezenas de outras. Definir bem as perícias do seu investigador define como ele aborda os problemas.\n\n• Sanidade — O recurso mais precioso. A Sanidade inicial é igual ao Poder do investigador. Cada encontro com o sobrenatural causa perda de SAN. Quando chega a zero, o personagem enlouquece permanentemente. Traumas temporários (fobia, delírio) ocorrem ao longo do caminho.\n\n• Rolagens com Sucesso Extremo/Difícil — A 7ª edição introduziu graus de sucesso: uma rolagem em metade do valor da perícia é Difícil; em um quinto, é Extremo. Esses graus determinam a qualidade do resultado.\n\n• Empurrar Rolagens — Se falhar numa rolagem, pode tentar de novo — mas as consequências de uma segunda falha são piores.\n\n• Combate como último recurso — Lutar contra cultistas é perigoso. Lutar contra criaturas dos Mitos é suicida. A maioria dos encontros com entidades termina em fuga, loucura ou morte.",
         },
@@ -303,24 +304,24 @@ const SYSTEMS: Record<string, SystemData> = {
             "\"Em Night City, estilo é tudo — mas é a sua reputação que mantém você vivo.\"",
         },
         {
-          title: "O Universo: Night City, 2045",
+          title: "O universo: Night City, 2045",
           body:
             "A Quarta Guerra Corporativa deixou cicatrizes: a antiga rede global foi derrubada, e o que restou dela é perigoso e isolado. Night City foi reconstruída entre bairros ricos e blocos de concreto onde a lei quase não chega. As corporações ainda controlam o dinheiro, a segurança e a informação; as gangues controlam as esquinas.\n\nÉ nesse cenário que a Era do Vermelho começa — uma época de recomeço frágil, onde cada comunidade luta para se manter de pé e cada trabalho pode mudar o equilíbrio de poder.",
         },
         {
-          title: "Os Papéis",
+          title: "Os papéis",
           body:
             "Cada personagem escolhe um papel, que define o que ele faz melhor e lhe dá uma habilidade exclusiva:\n\n• Roqueiro — artista que move multidões\n• Solo — especialista em combate e segurança\n• Netrunner — invasor da NET\n• Técnico — conserta, melhora e inventa\n• Médico — salva vidas nas ruas\n• Mídia — jornalista e formador de opinião\n• Executivo — peça de uma corporação\n• Policial — a lei, para o bem ou para o mal\n• Fixer — o intermediário que arranja de tudo\n• Nômade — família, estrada e veículos",
         },
         {
-          title: "Temática: Humanidade e Preço do Chrome",
+          title: "Temática: humanidade e preço do Chrome",
           body:
             "Ciberware dá força, velocidade e vantagens, mas cada implante consome Humanidade. Quanto menor ela fica, menos Empatia o personagem tem; no limite, ele perde o controle e vira um ciberpsicopata. O jogo propõe a pergunta central do gênero: até onde vale trocar o que você é por poder?\n\nOutros temas recorrentes: ganância corporativa, lealdade entre a equipe, liberdade contra controle e o custo de viver no limite.",
           highlight:
             "Cada upgrade tem um preço, e ele nunca é só em eurodólares.",
         },
         {
-          title: "Como Funciona: Mecânicas",
+          title: "Como funciona: mecânicas",
           body:
             "O teste básico soma um Atributo, o nível da Perícia e 1d10, e o total precisa superar uma Dificuldade (DV) definida pelo Mestre. Um 10 natural permite rolar de novo e somar; um 1 natural manda rolar de novo e subtrair.\n\n• Pontos de Vida — calculados a partir de Corpo e Vontade\n• Armadura — reduz o dano por local (cabeça e corpo) e vai se desgastando\n• Ferimentos — abaixo da metade do HP há penalidades; a zero, o personagem tem uma Salvaguarda contra a Morte\n• Ferimentos Críticos — dois seis nos dados de dano abrem uma tabela de lesões graves\n• Humanidade — cai com o ciberware e define a Empatia atual\n• Netrunning — a NET é um mapa de andares com defesas, programas e Black ICE",
         },
@@ -367,7 +368,7 @@ const SYSTEMS: Record<string, SystemData> = {
             "\"Quando o mapa acaba, a aventura começa.\"",
         },
         {
-          title: "O Universo: Além da Fronteira",
+          title: "O universo: além da fronteira",
           body:
             "A galáxia que conhecemos tem rotas, planetas catalogados e governos. As Regiões Desconhecidas são o oposto disso: faixas do espaço inexploradas, onde a fauna é imprevisível, as ruínas são antigas e a presença da Força pode ser mais forte do que em qualquer mundo civilizado.\n\nCada personagem vem de um dos 28 planetas de origem, e cada planeta concede uma Habilidade Natal, um bônus em perícias que reflete a criação do personagem. Por isso, um nativo de um mundo desértico e outro de uma metrópole planetária jogam de maneiras diferentes desde o primeiro nível.\n\nO Bestiário do Mestre reúne mais de uma centena de criaturas e NPCs: fauna de planetas conhecidos, Jedi, Sith, sensitivos de ordens antigas, mandalorianos, militares das grandes facções, mercenários, caçadores de recompensa e civis.",
         },
@@ -377,12 +378,12 @@ const SYSTEMS: Record<string, SystemData> = {
             "A criação segue uma ordem simples:\n\n• Espécie — são 35 espécies jogáveis. Cada uma concede perícias iniciais, um modificador de atributo e uma faixa de vida e energia.\n\n• Planeta de origem — define a Habilidade Natal.\n\n• Caminho — é a relação do personagem com a Força.\n\n• Classe — define o papel principal e a área de talento. São 18 classes, entre comuns, classes de Caminho e classes de Profecia, que só se abrem quando o personagem descobre a profecia correspondente.\n\nOs atributos são distribuídos com uma reserva de pontos inicial, e a ficha digital calcula vida, energia, pontos de poder e perícias treinadas a partir das escolhas feitas.",
         },
         {
-          title: "Como Funciona: Mecânicas",
+          title: "Como funciona: mecânicas",
           body:
             "O personagem tem seis atributos: Agilidade, Inteligência, Força, Vigor, Presença e Sensitividade. Há um conjunto de perícias, cada uma ligada a um ou dois atributos, e cada perícia tem um grau de treinamento que vai de Inexperiente a Mestre.\n\n• Arquétipos — toda classe pertence a um de três arquétipos: Marcial (combate físico), Especialista (conhecimento técnico, hacking, pilotagem, investigação) e Sensível à Força (poderes e Domínio da Força). O arquétipo define como crescem os pontos de vida e de energia.\n\n• Pontos de Poder — são o recurso gasto para usar poderes. Poderes instantâneos custam uma vez; poderes sustentados continuam custando enquanto durarem. Existe um limite de gasto por turno que cresce com o nível.\n\n• Poderes Gerais — uma lista de poderes que qualquer classe ou espécie pode aprender, divididos em básicos e avançados, estes com pré-requisito.",
         },
         {
-          title: "Progressão e Multiclasse",
+          title: "Progressão e multiclasse",
           body:
             "A progressão é muito mais longa do que na maioria dos sistemas: o personagem pode ir até o nível 2000. Cada classe tem seu próprio teto de 40 níveis, então para continuar crescendo é preciso combinar classes ou investir em níveis bônus, que contam para o nível total sem pertencer a nenhuma classe.\n\nAo subir de nível, vida, energia e pontos de poder aumentam automaticamente. As outras evoluções são escolhas do jogador: atributo, Poder Geral, habilidade de classe ou grau de perícia. A multiclasse tem uma janela livre no nível 2 e, depois dela, cada classe nova exige investimento em perícias.",
           highlight:
@@ -409,21 +410,21 @@ export default async function SystemPage({
   const sys = SYSTEMS[id];
   if (!sys) notFound();
   // O guia de um sistema fechado só existe para quem tem a liberação.
-  if (LOCKED.has(id as PlaySystem) && !(await getViewer())?.can(id as PlaySystem)) notFound();
+  const viewer = await getViewer();
+  if (LOCKED.has(id as PlaySystem) && !viewer?.can(id as PlaySystem)) notFound();
 
-  return sys.wiki ? <WikiPage id={id as PlaySystem} sys={sys} /> : <PlaceholderPage sys={sys} />;
+  return sys.wiki ? <WikiPage id={id as PlaySystem} sys={sys} isAuthed={!!viewer} /> : <PlaceholderPage sys={sys} isAuthed={!!viewer} />;
 }
 
 /** Guia em quatro blocos: capa, ficha rápida, leitura com sumário e convite final. */
-function WikiPage({ id, sys }: { id: PlaySystem; sys: SystemData }) {
+function WikiPage({ id, sys, isAuthed }: { id: PlaySystem; sys: SystemData; isAuthed: boolean }) {
   const w = sys.wiki!;
   const theme = PLAY_THEME[id];
 
   return (
     <div className="sg" style={systemVars(id)}>
       <PublicBar>
-        <ButtonLink href="/" variant="ghost" size="sm">Início</ButtonLink>
-        <ButtonLink href="/dashboard" variant="secondary" size="sm">Abrir o Salão</ButtonLink>
+        <PublicActions isAuthed={isAuthed} />
       </PublicBar>
 
       <main id="conteudo" className="sg__main">
@@ -467,7 +468,12 @@ function WikiPage({ id, sys }: { id: PlaySystem; sys: SystemData }) {
                 <span className="sg-sec__n k-num" aria-hidden>{String(i + 1).padStart(2, "0")}</span>
                 <h2 className="k-h2">{sec.title}</h2>
                 <div className="sg-sec__text">
-                  {sec.body.split("\n\n").map((para, j) => <p key={j}>{para}</p>)}
+                  {sec.body.split("\n\n").map((para, j) => {
+                    // Marcador digitado vira lista de verdade: recuo certo e leitor de tela anuncia os itens.
+                    const lines = para.split("\n");
+                    if (!lines.every((l) => l.startsWith("• "))) return <p key={j}>{para}</p>;
+                    return <ul key={j} className="sg-list">{lines.map((l) => <li key={l}>{l.slice(2)}</li>)}</ul>;
+                  })}
                 </div>
                 {sec.highlight && <blockquote className="sg-sec__quote">{sec.highlight}</blockquote>}
                 {sec.link && <Link href={sec.link.href} className="sg-sec__link">{sec.link.label} <ArrowRight aria-hidden /></Link>}
@@ -485,25 +491,25 @@ function WikiPage({ id, sys }: { id: PlaySystem; sys: SystemData }) {
         <FanFooterFor system={id} />
       </main>
 
-      <SiteFooter isAuthed={false} />
+      <SiteFooter isAuthed={isAuthed} />
     </div>
   );
 }
 
 /* ─── Sistemas sem guia completo ainda ───────────────────── */
 
-function PlaceholderPage({ sys }: { sys: SystemData }) {
+function PlaceholderPage({ sys, isAuthed }: { sys: SystemData; isAuthed: boolean }) {
   return (
     <>
       <PublicBar>
-        <ButtonLink href="/" variant="ghost" size="sm">Início</ButtonLink>
+        <PublicActions isAuthed={isAuthed} />
       </PublicBar>
       <main id="conteudo" className="sg__main">
         <Empty icon={<Telescope />} title={sys.name} action={<ButtonLink href="/dashboard" variant="primary">Abrir o Salão</ButtonLink>}>
           {sys.lore} O guia completo deste sistema ainda está em preparo.
         </Empty>
       </main>
-      <SiteFooter isAuthed={false} />
+      <SiteFooter isAuthed={isAuthed} />
     </>
   );
 }

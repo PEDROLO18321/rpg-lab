@@ -36,6 +36,7 @@ const SEGMENT_LABEL: Record<string, string> = {
   mapa: "Mapa tático",
   ia: "Oráculo",
   permissoes: "Permissões",
+  conta: "Minha conta",
 };
 
 const SECTIONS = [
@@ -146,7 +147,7 @@ export function AppShell({ userName, allowed, isMaster, children }: { userName: 
             {tools.map(link)}
           </nav>
           <div className="sh-user">
-            <span className="sh-user__name" title={userName}>{userName}</span>
+            <Link href="/dashboard/conta" className="sh-user__name" title="Minha conta" aria-current={pathname === "/dashboard/conta" ? "page" : undefined}>{userName}</Link>
             {isMaster && <ButtonLink href="/dashboard/permissoes" variant="ghost" size="sm" className="sh-user__out" icon={<ShieldCheck />}>Permissões</ButtonLink>}
             <Button variant="ghost" size="sm" className="sh-user__out" icon={<LogOut />} onClick={leave}>Sair</Button>
             <IconButton label="Abrir menu" className="sh-burger" aria-expanded={open} onClick={() => setOpen(true)}><Menu /></IconButton>
@@ -162,6 +163,7 @@ export function AppShell({ userName, allowed, isMaster, children }: { userName: 
             <>
               {SECTIONS.map(link)}
               {tools.map(link)}
+              {link({ href: "/dashboard/conta", label: "Minha conta" })}
               {isMaster && link({ href: "/dashboard/permissoes", label: "Permissões" })}
               {systemLinks.length > 0 && <span className="sh-drawer__label">Sistemas</span>}
               {systemLinks}

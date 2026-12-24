@@ -154,7 +154,7 @@ export function PlayMode({ characterId, customItems, s, save, model: m, onSkillA
           <DicePanel row theme={PLAY_THEME.ordem} features={{ qty: true }} onRoll={(r) => push({ label: r.label, total: r.total, detail: `[${r.rolls.join(", ")}]` }, r.sides)} />
         </Line>
         <Line label="Histórico"><RollHistory log={log} max={5} onClear={() => setLog([])} /></Line>
-        <Line label="Condições" hint="Toque para tirar">
+        <Line label="Condições" hint="Clique ou toque para tirar">
           {s.conditions.map((c) => <Chip key={c} on onClick={() => save({ conditions: s.conditions.filter((x) => x !== c) })}>{c}</Chip>)}
           <Select className="dl-select" value="" aria-label="Marcar condição" onChange={(e) => save({ conditions: [...s.conditions, e.target.value] })}>
             <option value="">Marcar condição…</option>

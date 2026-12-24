@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { auth } from "@/lib/auth";
-import { ButtonLink, Page, PageHead, Panel } from "@/components/kit";
+import { Page, PageHead, Panel } from "@/components/kit";
+import { PublicActions } from "@/components/ui/PublicActions";
 import { PublicBar } from "@/components/ui/PublicBar";
 import { SiteFooter } from "@/components/ui/SiteFooter";
 import { CONTACT } from "@/lib/contact";
@@ -156,7 +157,7 @@ export default async function LicencasPage() {
   return (
     <>
       <PublicBar>
-        <ButtonLink href={isAuthed ? "/dashboard" : "/login"} variant="secondary" size="sm">{isAuthed ? "Abrir o Salão" : "Entrar"}</ButtonLink>
+        <PublicActions isAuthed={isAuthed} />
       </PublicBar>
       <main id="conteudo">
         <Page width="narrow">
@@ -209,7 +210,7 @@ export default async function LicencasPage() {
           </section>
         </Page>
       </main>
-      <SiteFooter isAuthed={isAuthed} />
+      <SiteFooter isAuthed={isAuthed} current="/licencas" />
     </>
   );
 }

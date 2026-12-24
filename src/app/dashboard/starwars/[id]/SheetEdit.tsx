@@ -10,6 +10,7 @@ import { SKILLS } from "@/lib/starwars/skills";
 import { MAX_LEVEL } from "@/lib/starwars/leveling";
 import { FRONTIER_QUESTIONS, STORY_FIELDS } from "../_ficha/model";
 import { clamp, type Save, type SheetState } from "../_ficha/state";
+import { SAVE_TEXT, type SaveState } from "@/components/ficha/saveStatus";
 
 const grid = (min: string) => ({ "--k-min": min } as CSSProperties);
 const VITAL_MAX = 1_000_000;
@@ -18,7 +19,7 @@ type NumKey = AttrKey | "level" | "xp" | "pvClassSum" | "pvLevelGain" | "pvCurre
 
 export function SheetEdit({ s, save }: { s: SheetState; save: Save }) {
   const [d, setD] = useState(s);
-  const [status, setStatus] = useState<"dirty" | "saving" | "saved">("dirty");
+  const [status, setStatus] = useState<SaveState>("clean");
 
   function set(patch: Partial<SheetState>) {
     setD((prev) => ({ ...prev, ...patch }));
@@ -116,8 +117,8 @@ export function SheetEdit({ s, save }: { s: SheetState; save: Save }) {
       </Panel>
 
       <div className="k-dock">
-        <span className="k-small" role="status">{status === "saved" ? "Alterações salvas." : "Alterações ainda não salvas."}</span>
-        <Button variant="primary" icon={<SaveIcon />} onClick={saveAll} disabled={status === "saving"}>{status === "saving" ? "Salvando…" : "Salvar alterações"}</Button>
+        <span className="k-small" role="status">{SAVE_TEXT[status]}</span>
+        <Button variant="primary" icon={<SaveIcon />} onClick={saveAll} disabled={status === "clean" || status === "saving"}>{status === "saving" ? "Salvando…" : "Salvar alterações"}</Button>
       </div>
     </>
   );

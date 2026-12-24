@@ -65,11 +65,11 @@
 .mh-act small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ── Personagens e mesas ────────────────────────────────────────────────── */
-.mh-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); align-items: start; }
-.mh-panel { padding: var(--sp-6); }
+.mh-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); align-items: stretch; }
+.mh-panel { display: flex; flex-direction: column; padding: var(--sp-6); }
 .mh-panel .mh-list li:last-child { border-bottom: 0; }
 .mh-facts { margin-top: clamp(40px, 6vw, 72px); }
-.mh-none { padding: var(--sp-5) 0; font-size: var(--fs-14); line-height: var(--lh-body); color: var(--text-muted); }
+.mh-none { margin-block: auto; text-align: center; padding: var(--sp-5) 0; font-size: var(--fs-14); line-height: var(--lh-body); color: var(--text-muted); }
 .mh-list { list-style: none; }
 .mh-list li { border-bottom: 1px solid var(--border); }
 .mh-list a { display: flex; align-items: center; gap: var(--sp-4); min-height: 72px; padding: var(--sp-3) 0; text-decoration: none; }
@@ -108,6 +108,8 @@
   .mh-top, .mh-cols, .mh-hub { grid-template-columns: minmax(0, 1fr); }
   .mh-resume { min-height: 260px; }
   .mh-hub__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-right: 0; border-bottom: 1px solid var(--border); }
+  /* Sistema ímpar sobrando ocupa a linha toda, em vez de ficar sozinho e quebrar em duas linhas. */
+  .mh-hub__list > :last-child:nth-child(odd) { grid-column: span 2; }
   .mh-hub__art { min-height: 200px; }
 }
 @media (max-width: 480px) {

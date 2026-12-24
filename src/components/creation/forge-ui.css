@@ -1,19 +1,5 @@
 /* Forja da 5ª Edição (prefixo dfg-). Só o que o kit não cobre. */
 
-/* Entrada e escolha de caminho */
-.dfg-way { font: inherit; text-align: left; cursor: pointer; display: flex !important; flex-direction: column; align-items: flex-start; gap: var(--sp-3); color: var(--text); }
-.dfg-way__icon { width: 52px; height: 52px; display: grid; place-items: center; border-radius: var(--r-lg); color: var(--accent-light); background: var(--accent-dim); box-shadow: inset 0 0 0 1px var(--border-accent); }
-.dfg-way__icon svg { width: 24px; height: 24px; }
-.dfg-way__cta { margin-top: auto; display: inline-flex; align-items: center; gap: var(--sp-2); font-weight: 800; font-size: var(--fs-14); color: var(--accent-light); }
-.dfg-way__cta svg { width: 16px; height: 16px; transition: transform var(--dur-base) var(--ease-out); }
-.dfg-way:hover .dfg-way__cta svg { }
-
-.dfg-steps { list-style: none; display: flex; flex-direction: column; gap: var(--sp-3); padding: 0; margin: 0; }
-.dfg-steps li { display: flex; gap: var(--sp-3); align-items: flex-start; }
-.dfg-steps__n { flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: var(--fs-12); font-weight: 800; color: var(--accent-light); background: var(--accent-dim); }
-.dfg-steps strong { display: block; font-size: var(--fs-14); color: var(--text); }
-.dfg-steps small { display: block; font-size: var(--fs-12); color: var(--text-subtle); line-height: 1.4; }
-
 /* Trilha de etapas */
 .dfg-rail { list-style: none; display: flex; gap: var(--sp-2); overflow-x: auto; padding: 4px; margin: 0; scrollbar-width: none; }
 .dfg-rail::-webkit-scrollbar { display: none; }

@@ -10,6 +10,7 @@ export const metadata = {
 export default function TermsPage() {
   return (
     <LegalPage
+      path="/termos"
       title="Termos de Uso"
       lead="As regras da casa, em linguagem direta. Ao criar uma conta, você concorda com elas."
       updated="17 de dezembro de 2026"

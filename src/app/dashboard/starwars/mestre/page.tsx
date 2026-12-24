@@ -66,7 +66,7 @@ export default function StarWarsMesasPage() {
         eyebrow="Star Wars · Mestre"
         title="Suas mesas"
         lead="Cada mesa guarda a história, as ameaças e o combate de um grupo. Abra uma para mestrar ou comece uma nova."
-        actions={<Button variant="primary" size="lg" icon={<Plus />} onClick={() => { setError(null); setCreating(true); }}>Nova mesa</Button>}
+        actions={!loaded || mesas.length > 0 ? <Button variant="primary" size="lg" icon={<Plus />} onClick={() => { setError(null); setCreating(true); }}>Nova mesa</Button> : undefined}
       />
 
       {!loaded ? (
