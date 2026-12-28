@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import { useT } from "@/lib/i18n/client";
 import "./site.css";
 
 // Marca do Ficha Forge: d20 de linha num selo escuro com borda em gradiente arcano.
@@ -19,8 +22,9 @@ export function BrandMark({ size = 34 }: { size?: number }) {
 }
 
 export function BrandLink({ size = 34 }: { size?: number }) {
+  const t = useT();
   return (
-    <Link href="/" className="brandlink" aria-label="Ficha Forge, ir para o início">
+    <Link href="/" className="brandlink" aria-label={t({ pt: "Ficha Forge, ir para o início", en: "Ficha Forge, go to the home page" })}>
       <BrandMark size={size} />
       <span className="brandlink__word">Ficha<b>Forge</b></span>
     </Link>

@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import { ViewTransition, type ReactNode } from "react";
 import { Calculator, Cloud, Dices } from "lucide-react";
@@ -5,6 +7,7 @@ import { HomeBackdrop } from "@/components/backdrop/HomeBackdrop";
 import { Panel } from "@/components/kit";
 import { BrandLink } from "@/components/ui/BrandMark";
 import { GoogleButton } from "./GoogleButton";
+import { useT } from "@/lib/i18n/client";
 import "./auth.css";
 
 interface Props {
@@ -18,9 +21,9 @@ interface Props {
 }
 
 const PERKS = [
-  { icon: Calculator, text: "Contas automáticas" },
-  { icon: Dices, text: "Dados 3D" },
-  { icon: Cloud, text: "Salvo na nuvem" },
+  { icon: Calculator, text: { pt: "Contas automáticas", en: "Automatic maths" } },
+  { icon: Dices, text: { pt: "Dados 3D", en: "3D dice" } },
+  { icon: Cloud, text: { pt: "Salvo na nuvem", en: "Saved in the cloud" } },
 ];
 
 // Casca de /login, /register e da confirmação de e-mail: uma coluna centrada,
@@ -31,6 +34,7 @@ const PERKS = [
 // transition: o Next anima a navegação, o marcador desliza para a outra aba e o
 // cartão muda de tamanho enquanto um conteúdo vira o outro (CSS em auth.css).
 export function AuthShell({ title, subtitle, footer, mode, children }: Props) {
+  const t = useT();
   return (
     <main id="conteudo" className="au">
       <HomeBackdrop variant="auth" />
@@ -40,12 +44,12 @@ export function AuthShell({ title, subtitle, footer, mode, children }: Props) {
         <ViewTransition name="auth-card" share="auth-morph" default="none">
         <Panel pad="none" className="au__card">
           {mode && (
-            <nav className="k-tabs au__tabs" data-mode={mode} aria-label="Entrar ou criar conta">
+            <nav className="k-tabs au__tabs" data-mode={mode} aria-label={t({ pt: "Entrar ou criar conta", en: "Sign in or create account" })}>
               <ViewTransition name="auth-pill" share="auth-slide" default="none">
                 <span className="au__pill" aria-hidden />
               </ViewTransition>
-              <Link href="/login" className="k-tab" aria-current={mode === "login" ? "page" : undefined}>Entrar</Link>
-              <Link href="/register" className="k-tab" aria-current={mode === "register" ? "page" : undefined}>Criar conta</Link>
+              <Link href="/login" className="k-tab" aria-current={mode === "login" ? "page" : undefined}>{t({ pt: "Entrar", en: "Sign in" })}</Link>
+              <Link href="/register" className="k-tab" aria-current={mode === "register" ? "page" : undefined}>{t({ pt: "Criar conta", en: "Create account" })}</Link>
             </nav>
           )}
           <div className="au__body">
@@ -62,7 +66,7 @@ export function AuthShell({ title, subtitle, footer, mode, children }: Props) {
         <p className="au__foot">{footer}</p>
 
         <ul className="au__perks">
-          {PERKS.map((p) => <li key={p.text}><p.icon aria-hidden />{p.text}</li>)}
+          {PERKS.map((p) => <li key={p.text.pt}><p.icon aria-hidden />{t(p.text)}</li>)}
         </ul>
       </div>
     </main>

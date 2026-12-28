@@ -9,15 +9,17 @@ import { authError } from "@/components/auth/errors";
 import { VerifyEmail } from "@/components/auth/VerifyEmail";
 import { Button, Field, Input, Note, Skeleton } from "@/components/kit";
 import { isMaster } from "@/lib/access/features";
+import { useT } from "@/lib/i18n/client";
 
 function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
+  const t = useT();
   const callbackUrl = params.get("callbackUrl") ?? "/";
 
   const urlError = params.get("error");
   const [form, setForm]   = useState({ email: "", password: "" });
-  const [error, setError] = useState(urlError ? authError(urlError) : "");
+  const [error, setError] = useState(urlError ? authError(t.lang, urlError) : "");
   const [loading, setLoading] = useState(false);
   const [verifying, setVerifying] = useState(false);
 
@@ -41,7 +43,7 @@ function LoginForm() {
         return;
       }
       if (result?.error) {
-        setError(authError(result.code));
+        setError(authError(t.lang, result.code));
         return;
       }
 
@@ -62,17 +64,17 @@ function LoginForm() {
   return (
     <AuthShell
       mode="login"
-      title="Sua mesa está esperando"
-      subtitle="Entre para abrir suas fichas e continuar de onde parou."
-      footer={<>Primeira vez por aqui? <Link href="/register">Crie sua conta grátis</Link></>}
+      title={t({ pt: "Sua mesa está esperando", en: "Your table is waiting" })}
+      subtitle={t({ pt: "Entre para abrir suas fichas e continuar de onde parou.", en: "Sign in to open your sheets and pick up where you left off." })}
+      footer={<>{t({ pt: "Primeira vez por aqui?", en: "New here?" })} <Link href="/register">{t({ pt: "Crie sua conta grátis", en: "Create your free account" })}</Link></>}
     >
       <form onSubmit={handleSubmit} className="au__form" noValidate={asMaster}>
         {error && <Note tone="bad">{error}</Note>}
-        <Field label="E-mail" htmlFor="login-email">
+        <Field label={t({ pt: "E-mail", en: "Email" })} htmlFor="login-email">
           <Input
             id="login-email"
             type="email"
-            placeholder="voce@exemplo.com"
+            placeholder={t({ pt: "voce@exemplo.com", en: "you@example.com" })}
             value={form.email}
             onChange={set("email")}
             autoComplete="email"
@@ -80,14 +82,14 @@ function LoginForm() {
           />
         </Field>
         <Field
-          label="Senha"
+          label={t({ pt: "Senha", en: "Password" })}
           htmlFor="login-senha"
-          hint={<Link href={form.email.includes("@") ? `/esqueci-senha?email=${encodeURIComponent(form.email.trim())}` : "/esqueci-senha"}>Esqueci minha senha</Link>}
+          hint={<Link href={form.email.includes("@") ? `/esqueci-senha?email=${encodeURIComponent(form.email.trim())}` : "/esqueci-senha"}>{t({ pt: "Esqueci minha senha", en: "Forgot your password?" })}</Link>}
         >
           <Input
             id="login-senha"
             type="password"
-            placeholder="Sua senha"
+            placeholder={t({ pt: "Sua senha", en: "Your password" })}
             value={form.password}
             onChange={set("password")}
             autoComplete="current-password"
@@ -95,7 +97,7 @@ function LoginForm() {
           />
         </Field>
         <Button type="submit" variant="brand" size="lg" block disabled={loading}>
-          {loading ? "Abrindo a porta…" : "Entrar"}
+          {loading ? t({ pt: "Abrindo a porta…", en: "Opening the door…" }) : t({ pt: "Entrar", en: "Sign in" })}
         </Button>
       </form>
     </AuthShell>

@@ -67,3 +67,13 @@
 .sf__here { display: inline-flex; align-items: center; min-height: 32px; color: var(--text-subtle); }
 .sf__cta .sf__here { min-height: 40px; padding: 0 var(--sp-4); border-radius: var(--radius-full); border: 1px solid var(--border); font-size: var(--fs-13); font-weight: 700; }
 .sf__legal { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); }
+
+/* ── Botão de idioma (PT | EN) ──────────────────────────────────────────── */
+.lang-switch { display: inline-flex; align-items: center; padding: 2px; gap: 2px; border: 1px solid var(--border); border-radius: var(--radius-full); }
+.lang-switch button { min-width: 36px; min-height: 28px; padding: 0 8px; border: 0; border-radius: var(--radius-full); background: transparent; font: inherit; font-size: var(--fs-12); font-weight: 700; letter-spacing: 0.04em; color: var(--text-muted); cursor: pointer; transition: color var(--dur-fast), background var(--dur-fast); }
+.lang-switch button:hover { color: var(--text); }
+.lang-switch button[aria-pressed="true"] { background: var(--accent-dim); color: var(--accent-light); }
+/* Na barra, o PT | EN some no celular: lá ele fica só no rodapé. */
+@media (max-width: 480px) { .pb__lang { display: none; } }
+/* "Create account" é mais longo que "Criar conta": em inglês o selo fica sozinho um pouco antes. */
+@media (max-width: 400px) { html[lang="en"] .pb .brandlink__word { display: none; } }

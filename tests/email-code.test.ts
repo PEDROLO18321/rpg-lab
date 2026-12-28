@@ -37,6 +37,17 @@ describe("códigos por uso e marca da senha", () => {
     expect(m.text).toContain("Esqueci minha senha");
   });
 
+  it("o e-mail sai em inglês quando pedido", () => {
+    const m = emailDoCodigo("012345", 10, "senha", "en");
+    expect(m.subject).toBe("012345 is your Ficha Forge code");
+    expect(m.text).toContain("10 minutes");
+    expect(m.text).toContain("new password");
+    expect(m.html).toContain('<html lang="en">');
+    expect(m.text).not.toContain("código");
+    expect(emailDoCodigo("012345", 10).subject).toBe("012345 é o seu código do Ficha Forge");
+    expect(emailDeAviso("Your password was changed", "x", "en").text).toContain("Forgot your password?");
+  });
+
   it("a marca muda quando a senha muda e não mostra o hash", () => {
     expect(marcaDaSenha("hash-a")).toBe(marcaDaSenha("hash-a"));
     expect(marcaDaSenha("hash-a")).not.toBe(marcaDaSenha("hash-b"));

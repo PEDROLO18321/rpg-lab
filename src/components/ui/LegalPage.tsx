@@ -4,6 +4,7 @@ import { Page, PageHead, Panel } from "@/components/kit";
 import { PublicActions } from "./PublicActions";
 import { PublicBar } from "./PublicBar";
 import { SiteFooter } from "./SiteFooter";
+import { getT } from "@/lib/i18n/server";
 import "@/app/licencas/licencas.css";
 
 export interface LegalSection { title: string; body: ReactNode }
@@ -11,6 +12,7 @@ export interface LegalSection { title: string; body: ReactNode }
 /** Página de texto legal (Privacidade e Termos): data no topo e um painel por assunto. */
 export async function LegalPage({ title, lead, updated, sections, path }: { title: string; lead: string; updated: string; sections: LegalSection[]; path: string }) {
   const isAuthed = !!(await auth())?.user;
+  const t = await getT();
   return (
     <>
       <PublicBar>
@@ -18,7 +20,7 @@ export async function LegalPage({ title, lead, updated, sections, path }: { titl
       </PublicBar>
       <main id="conteudo">
         <Page width="narrow">
-          <PageHead eyebrow={`Atualizado em ${updated}`} title={title} lead={lead} />
+          <PageHead eyebrow={`${t({ pt: "Atualizado em", en: "Last updated" })} ${updated}`} title={title} lead={lead} />
           <div className="lic-sec">
             {sections.map((s) => (
               <Panel key={s.title} className="lic-card">

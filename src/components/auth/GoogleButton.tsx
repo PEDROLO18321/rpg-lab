@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { getProviders, signIn } from "next-auth/react";
+import { useT } from "@/lib/i18n/client";
 
 // Fica guardado entre as abas Entrar e Criar conta, para o botão não piscar.
 let googleOn: boolean | undefined;
@@ -9,6 +10,7 @@ let googleOn: boolean | undefined;
 /** "Continuar com Google" e a divisória "ou". Só aparece quando o servidor tem
  *  as chaves do Google (src/lib/auth.ts); sem elas, não ocupa espaço nenhum. */
 export function GoogleButton() {
+  const t = useT();
   const [on, setOn] = useState(googleOn ?? false);
   const [busy, setBusy] = useState(false);
 
@@ -37,9 +39,9 @@ export function GoogleButton() {
           <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
           <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
         </svg>
-        {busy ? "Abrindo o Google…" : "Continuar com Google"}
+        {busy ? t({ pt: "Abrindo o Google…", en: "Opening Google…" }) : t({ pt: "Continuar com Google", en: "Continue with Google" })}
       </button>
-      <p className="au__or"><span>ou com e-mail</span></p>
+      <p className="au__or"><span>{t({ pt: "ou com e-mail", en: "or with email" })}</span></p>
     </div>
   );
 }

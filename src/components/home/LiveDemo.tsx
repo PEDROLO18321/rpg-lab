@@ -7,6 +7,7 @@ import { PLAY_THEME } from "@/components/play/theme";
 import { TUMBLE_MS } from "@/components/three/diceConstants";
 import { RollResultDie, type DiceFxRoll } from "@/components/three/DiceRollFx";
 import { usePerformanceTier } from "@/components/three/usePerformanceTier";
+import { useT } from "@/lib/i18n/client";
 import { DEMO_CHARS, type DemoSkill } from "./demoData";
 
 // Demonstração sem cadastro, em três colunas lidas da esquerda para a direita:
@@ -31,6 +32,7 @@ export function LiveDemo() {
   const stage = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const tier = usePerformanceTier();
+  const t = useT();
   const has3d = tier === "high" || tier === "low";
 
   const stop = () => { if (timer.current) clearTimeout(timer.current); };
@@ -47,7 +49,7 @@ export function LiveDemo() {
     stop();
     const rolled = Array.from({ length: mode === "normal" ? 1 : 2 }, d20);
     const value = mode === "desvantagem" ? Math.min(...rolled) : Math.max(...rolled);
-    setRoll({ id: (roll?.id ?? 0) + 1, label: sk.name, dice: 20, total: value, isCrit: value === 20, isFumble: value === 1, mod: sk.mod, rolled, value });
+    setRoll({ id: (roll?.id ?? 0) + 1, label: t(sk.name), dice: 20, total: value, isCrit: value === 20, isFumble: value === 1, mod: sk.mod, rolled, value });
     setRolling(has3d);
     if (has3d) timer.current = setTimeout(() => setRolling(false), TUMBLE_MS);
   }
@@ -59,33 +61,33 @@ export function LiveDemo() {
     setRolling(false);
   }
 
-  const note = roll?.isCrit ? "Crítico!" : roll?.isFumble ? "Falha crítica" : null;
+  const note = roll?.isCrit ? t({ pt: "Crítico!", en: "Critical hit!" }) : roll?.isFumble ? t({ pt: "Falha crítica", en: "Critical fail" }) : null;
 
   return (
     <div className="lp-demo">
       <div className="lp-demo__col" role="group" aria-labelledby="demo-char">
-        <h3 id="demo-char" className="lp-demo__h">Personagem</h3>
+        <h3 id="demo-char" className="lp-demo__h">{t({ pt: "Personagem", en: "Character" })}</h3>
         {DEMO_CHARS.map((c, i) => (
-          <button key={c.name} type="button" className="lp-demo__row" aria-pressed={i === idx} onClick={() => pick(i)}>
-            <span><b>{c.name}</b><small>{c.subtitle}</small></span>
+          <button key={c.name.pt} type="button" className="lp-demo__row" aria-pressed={i === idx} onClick={() => pick(i)}>
+            <span><b>{t(c.name)}</b><small>{t(c.subtitle)}</small></span>
           </button>
         ))}
       </div>
 
       <div className="lp-demo__col" role="group" aria-labelledby="demo-skill">
-        <h3 id="demo-skill" className="lp-demo__h">Perícia</h3>
+        <h3 id="demo-skill" className="lp-demo__h">{t({ pt: "Perícia", en: "Skill" })}</h3>
         {DEMO_CHARS[idx].skills.map((sk) => (
-          <button key={sk.name} type="button" className="lp-demo__row" data-on={roll?.label === sk.name || undefined} onClick={() => rollSkill(sk)}>
-            <b>{sk.name}</b><span className="lp-demo__mod">{fmt(sk.mod)}</span>
+          <button key={sk.name.pt} type="button" className="lp-demo__row" data-on={roll?.label === t(sk.name) || undefined} onClick={() => rollSkill(sk)}>
+            <b>{t(sk.name)}</b><span className="lp-demo__mod">{fmt(sk.mod)}</span>
           </button>
         ))}
         <div className="lp-demo__mode">
-          <Segmented label="Tipo de rolagem" value={mode} onChange={setMode} options={[{ id: "normal", label: "Normal" }, { id: "vantagem", label: "Vantagem" }, { id: "desvantagem", label: "Desvantagem" }]} />
+          <Segmented label={t({ pt: "Tipo de rolagem", en: "Roll type" })} value={mode} onChange={setMode} options={[{ id: "normal", label: "Normal" }, { id: "vantagem", label: t({ pt: "Vantagem", en: "Advantage" }) }, { id: "desvantagem", label: t({ pt: "Desvantagem", en: "Disadvantage" }) }]} />
         </div>
       </div>
 
       <div className="lp-demo__col lp-demo__out" aria-live="polite" aria-busy={rolling || undefined}>
-        <h3 className="lp-demo__h">Resultado</h3>
+        <h3 className="lp-demo__h">{t({ pt: "Resultado", en: "Result" })}</h3>
         <div className="lp-demo__res">
           <div ref={stage} className="lp-demo__die" aria-hidden>
             {/* Parado, o mesmo contorno apagado nos dois tamanhos de tela; o 3D fica montado por baixo, escondido, para o primeiro giro não perder o estado. */}
@@ -107,12 +109,12 @@ export function LiveDemo() {
           </div>
           <div className="lp-demo__text">
             {!roll ? (
-              <p>Toque numa perícia para rolar.</p>
+              <p>{t({ pt: "Toque numa perícia para rolar.", en: "Tap a skill to roll." })}</p>
             ) : rolling ? (
-              <p>Rolando {roll.label}…</p>
+              <p>{t({ pt: "Rolando", en: "Rolling" })} {roll.label}…</p>
             ) : (
               <>
-                <p>{roll.label}: {roll.rolled.length > 1 ? `[${roll.rolled.join(", ")}] fica ${roll.value}` : roll.value} {fmt(roll.mod)} = <b>{roll.value + roll.mod}</b></p>
+                <p>{roll.label}: {roll.rolled.length > 1 ? `[${roll.rolled.join(", ")}] ${t({ pt: "fica", en: "keeps" })} ${roll.value}` : roll.value} {fmt(roll.mod)} = <b>{roll.value + roll.mod}</b></p>
                 {note && <strong className="lp-demo__note">{note}</strong>}
               </>
             )}

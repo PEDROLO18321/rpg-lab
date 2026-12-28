@@ -1,6 +1,7 @@
 import type { StaticImageData } from "next/image";
 import { ALL_SYSTEMS, type PlaySystem } from "@/components/play/theme";
 import { LOCKED } from "@/lib/access/features";
+import type { Lang } from "@/lib/i18n";
 
 import dndImg       from "@/assets/systems/D&D.webp";
 import tormentaImg  from "@/assets/systems/FantasiaEpica.webp";
@@ -31,6 +32,20 @@ export const SYSTEM_NAME: Record<PlaySystem, string> = {
   cyberpunk: "Cyberpunk RED",
   starwars: "Star Wars: Além da Fronteira",
 };
+
+/** Nomes em inglês; Ordem Paranormal mantém o nome original. */
+export const SYSTEM_NAME_EN: Record<PlaySystem, string> = {
+  dnd: "5th Edition (SRD)",
+  dnd5: "D&D 5",
+  cthulhu: "Call of Cthulhu",
+  ordem: "Ordem Paranormal",
+  tormenta: "Epic Fantasy",
+  cyberpunk: "Cyberpunk RED",
+  starwars: "Star Wars: Beyond the Frontier",
+};
+
+/** Nome do sistema no idioma da tela. */
+export const systemName = (id: PlaySystem, lang: Lang) => (lang === "en" ? SYSTEM_NAME_EN : SYSTEM_NAME)[id];
 
 /** Sistemas das telas públicas: todos, menos os que dependem de liberação. */
 export const SYSTEM_ORDER = ALL_SYSTEMS.filter((s) => !LOCKED.has(s));

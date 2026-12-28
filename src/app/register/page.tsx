@@ -8,9 +8,11 @@ import { AuthShell } from "@/components/auth/AuthShell";
 import { authError } from "@/components/auth/errors";
 import { VerifyEmail } from "@/components/auth/VerifyEmail";
 import { Button, Field, Input, Note } from "@/components/kit";
+import { useT } from "@/lib/i18n/client";
 
 export default function RegisterPage() {
   const router = useRouter();
+  const t = useT();
   const [form, setForm]       = useState({ name: "", email: "", password: "" });
   const [error, setError]     = useState("");
   const [verifying, setVerifying] = useState(false);
@@ -33,7 +35,7 @@ export default function RegisterPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error ?? "Não foi possível criar a conta. Tente de novo em instantes.");
+        setError(data.error ?? t({ pt: "Não foi possível criar a conta. Tente de novo em instantes.", en: "We couldn't create your account. Please try again shortly." }));
         return;
       }
 
@@ -44,7 +46,7 @@ export default function RegisterPage() {
         return;
       }
       if (result?.error) {
-        setError(authError(result.code));
+        setError(authError(t.lang, result.code));
         return;
       }
       router.push("/");
@@ -61,39 +63,39 @@ export default function RegisterPage() {
   return (
     <AuthShell
       mode="register"
-      title="Monte sua conta de aventureiro"
-      subtitle="Grátis para começar e sem cartão. Leva menos de um minuto."
-      footer={<>Já tem conta? <Link href="/login">Entre por aqui</Link></>}
+      title={t({ pt: "Monte sua conta de aventureiro", en: "Set up your adventurer account" })}
+      subtitle={t({ pt: "Grátis para começar e sem cartão. Leva menos de um minuto.", en: "Free to start, no card needed. It takes less than a minute." })}
+      footer={<>{t({ pt: "Já tem conta?", en: "Already have an account?" })} <Link href="/login">{t({ pt: "Entre por aqui", en: "Sign in here" })}</Link></>}
     >
       <form onSubmit={handleSubmit} className="au__form">
         {error && <Note tone="bad">{error}</Note>}
-        <Field label="Como devemos chamar você?" htmlFor="reg-nome">
+        <Field label={t({ pt: "Como devemos chamar você?", en: "What should we call you?" })} htmlFor="reg-nome">
           <Input
             id="reg-nome"
             type="text"
-            placeholder="Seu nome ou apelido"
+            placeholder={t({ pt: "Seu nome ou apelido", en: "Your name or nickname" })}
             value={form.name}
             onChange={set("name")}
             autoComplete="name"
             required
           />
         </Field>
-        <Field label="E-mail" htmlFor="reg-email" hint="Enviaremos um código para confirmar este endereço.">
+        <Field label={t({ pt: "E-mail", en: "Email" })} htmlFor="reg-email" hint={t({ pt: "Enviaremos um código para confirmar este endereço.", en: "We'll send a code to confirm this address." })}>
           <Input
             id="reg-email"
             type="email"
-            placeholder="voce@exemplo.com"
+            placeholder={t({ pt: "voce@exemplo.com", en: "you@example.com" })}
             value={form.email}
             onChange={set("email")}
             autoComplete="email"
             required
           />
         </Field>
-        <Field label="Senha" htmlFor="reg-senha" hint="Use pelo menos 8 caracteres.">
+        <Field label={t({ pt: "Senha", en: "Password" })} htmlFor="reg-senha" hint={t({ pt: "Use pelo menos 8 caracteres.", en: "Use at least 8 characters." })}>
           <Input
             id="reg-senha"
             type="password"
-            placeholder="Crie uma senha"
+            placeholder={t({ pt: "Crie uma senha", en: "Create a password" })}
             value={form.password}
             onChange={set("password")}
             autoComplete="new-password"
@@ -101,10 +103,12 @@ export default function RegisterPage() {
           />
         </Field>
         <Button type="submit" variant="brand" size="lg" block disabled={loading}>
-          {loading ? "Forjando a conta…" : "Criar conta"}
+          {loading ? t({ pt: "Forjando a conta…", en: "Forging your account…" }) : t({ pt: "Criar conta", en: "Create account" })}
         </Button>
         <p className="k-small">
-          Ao criar a conta, você aceita os <Link href="/termos">Termos de Uso</Link> e a <Link href="/privacidade">Política de Privacidade</Link>.
+          {t.lang === "en"
+            ? <>By creating an account, you agree to the <Link href="/termos">Terms of Use</Link> and the <Link href="/privacidade">Privacy Policy</Link>.</>
+            : <>Ao criar a conta, você aceita os <Link href="/termos">Termos de Uso</Link> e a <Link href="/privacidade">Política de Privacidade</Link>.</>}
         </p>
       </form>
     </AuthShell>

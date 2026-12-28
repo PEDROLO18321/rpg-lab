@@ -1,31 +1,34 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { SYSTEM_ART, SYSTEM_NAME, SYSTEM_ORDER } from "@/components/ui/systemArt";
+import { SYSTEM_ART, SYSTEM_ORDER, systemName } from "@/components/ui/systemArt";
 import { systemVars } from "@/components/ui/systemTheme";
 import type { PlaySystem } from "@/components/play/theme";
+import type { Texto } from "@/lib/i18n";
+import { getT } from "@/lib/i18n/server";
 
 // Os sistemas públicos em cartões, cada um levando ao seu guia.
 
-const GENRE: Record<PlaySystem, string> = {
-  dnd: "Fantasia heroica",
-  dnd5: "Fantasia heroica",
-  cthulhu: "Horror investigativo",
-  ordem: "Investigação paranormal",
-  tormenta: "Heróis, deuses e magia",
-  cyberpunk: "Futuro sombrio",
-  starwars: "Aventura espacial",
+const GENRE: Record<PlaySystem, Texto> = {
+  dnd: { pt: "Fantasia heroica", en: "Heroic fantasy" },
+  dnd5: { pt: "Fantasia heroica", en: "Heroic fantasy" },
+  cthulhu: { pt: "Horror investigativo", en: "Investigative horror" },
+  ordem: { pt: "Investigação paranormal", en: "Paranormal investigation" },
+  tormenta: { pt: "Heróis, deuses e magia", en: "Heroes, gods and magic" },
+  cyberpunk: { pt: "Futuro sombrio", en: "Dark future" },
+  starwars: { pt: "Aventura espacial", en: "Space adventure" },
 };
 
-export function SystemShelf() {
+export async function SystemShelf() {
+  const t = await getT();
   return (
-    <nav id="sistemas" className="lp-wrap lp-shelf" aria-label="Guias dos sistemas">
+    <nav id="sistemas" className="lp-wrap lp-shelf" aria-label={t({ pt: "Guias dos sistemas", en: "System guides" })}>
       {SYSTEM_ORDER.map((id, i) => (
         <Link key={id} href={`/system/${id}`} className="lp-book" style={systemVars(id)}>
           <Image src={SYSTEM_ART[id]} alt="" fill priority={i < 2} sizes="(max-width: 860px) 50vw, 240px" />
           <span className="lp-book__label">
-            <span>{GENRE[id]}</span>
-            <strong>{SYSTEM_NAME[id]}</strong>
+            <span>{t(GENRE[id])}</span>
+            <strong>{systemName(id, t.lang)}</strong>
           </span>
           <ArrowUpRight className="lp-book__go" aria-hidden />
         </Link>

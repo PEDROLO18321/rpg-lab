@@ -2,10 +2,14 @@
 // inglês de cada um é o da política, sem alteração além de preencher o
 // colchete do título. Eles aparecem em /licencas e no rodapé de toda página
 // do sistema correspondente. Não mexer nos textos em inglês.
+// Componente de cliente porque também aparece dentro de telas de cliente (Oráculo);
+// na versão inglesa do site, a tradução em português dos avisos some.
+"use client";
 
 import Image from "next/image";
 import Link from "next/link";
 import selo from "@/assets/systems/selo-licenca-ordem.webp";
+import { useT } from "@/lib/i18n/client";
 
 /** Alvo de toque mínimo (WCAG 2.5.8) para os links miúdos do rodapé. */
 const TOQUE = { display: "inline-block", lineHeight: "24px" } as const;
@@ -43,6 +47,7 @@ const ORDEM_URL = "https://ordemparanormal.com.br/licenca";
  * total: por isso a largura é em porcentagem e nada aqui pode clarear a imagem.
  */
 export function OrdemSeal() {
+  const t = useT();
   return (
     <a
       href={ORDEM_URL}
@@ -51,7 +56,7 @@ export function OrdemSeal() {
     >
       <Image
         src={selo}
-        alt="Selo da Licença da Comunidade de Ordem Paranormal: não oficial, não canônico"
+        alt={t({ pt: "Selo da Licença da Comunidade de Ordem Paranormal: não oficial, não canônico", en: "Ordem Paranormal Community Licence seal: unofficial, non-canonical" })}
         sizes="128px"
         style={{ display: "block", width: "100%", height: "auto" }}
       />
@@ -70,35 +75,38 @@ export function OrdemLicenseNotice({ className }: { className?: string }) {
 
 /** Aviso completo da Chaosium, com tradução. Usado em /licencas. */
 export function ChaosiumFanNotice({ className }: { className?: string }) {
+  const t = useT();
   return (
     <>
       <blockquote lang="en" className={className}>{CHAOSIUM_EN}</blockquote>
-      <p>
+      {t.lang === "pt" && <p>
         Tradução: este site usa marcas e/ou direitos autorais da Chaosium Inc/Moon Design Publications LLC,
         sob a Política de Material de Fã da Chaosium Inc. Somos expressamente proibidos de cobrar pelo uso ou
         acesso a este conteúdo. Este site não é publicado, endossado nem especificamente aprovado pela
         Chaosium Inc. Para conhecer os produtos da Chaosium Inc, visite{" "}
         <a href="https://www.chaosium.com">www.chaosium.com</a>.
-      </p>
+      </p>}
     </>
   );
 }
 
 /** Aviso completo da R. Talsorian, com tradução. Usado em /licencas. */
 export function RtgHomebrewNotice({ className }: { className?: string }) {
+  const t = useT();
   return (
     <>
       <blockquote lang="en" className={className}>{RTG_EN}</blockquote>
-      <p>
+      {t.lang === "pt" && <p>
         Tradução: a área de Cyberpunk RED do Ficha Forge é conteúdo não oficial, oferecido sob a Política de
         Conteúdo Homebrew da R. Talsorian Games, e não é aprovada nem endossada pela RTG. Este conteúdo faz
         referência a materiais que pertencem à R. Talsorian Games e aos seus licenciados.
-      </p>
+      </p>}
     </>
   );
 }
 
 function FanFooter({ notice, anchor, compact }: { notice: string; anchor: string; compact?: boolean }) {
+  const t = useT();
   return (
     <footer
       lang="en"
@@ -109,8 +117,8 @@ function FanFooter({ notice, anchor, compact }: { notice: string; anchor: string
       }}
     >
       <p>{notice}</p>
-      <p lang="pt-BR" style={{ marginTop: compact ? 2 : 6 }}>
-        Conteúdo de fã, gratuito e não oficial. <Link href={`/licencas#${anchor}`} style={TOQUE}>Licenças</Link>
+      <p lang={t({ pt: "pt-BR", en: "en" })} style={{ marginTop: compact ? 2 : 6 }}>
+        {t({ pt: "Conteúdo de fã, gratuito e não oficial.", en: "Free, unofficial fan content." })} <Link href={`/licencas#${anchor}`} style={TOQUE}>{t({ pt: "Licenças", en: "Licences" })}</Link>
       </p>
     </footer>
   );
@@ -128,6 +136,7 @@ export function RtgHomebrewFooter({ compact }: { compact?: boolean }) {
 
 /** Rodapé das páginas de Ordem Paranormal. */
 export function OrdemLicenseFooter({ compact }: { compact?: boolean }) {
+  const t = useT();
   return (
     <footer
       style={{
@@ -137,7 +146,7 @@ export function OrdemLicenseFooter({ compact }: { compact?: boolean }) {
       }}
     >
       <p>
-        {ORDEM_PT} <a href={ORDEM_URL} style={TOQUE}>Ver a licença</a> · <Link href="/licencas#ordem-paranormal" style={TOQUE}>Licenças</Link>
+        <span lang="pt-BR">{ORDEM_PT}</span> <a href={ORDEM_URL} style={TOQUE}>{t({ pt: "Ver a licença", en: "View the licence" })}</a> · <Link href="/licencas#ordem-paranormal" style={TOQUE}>{t({ pt: "Licenças", en: "Licences" })}</Link>
       </p>
     </footer>
   );
@@ -145,6 +154,7 @@ export function OrdemLicenseFooter({ compact }: { compact?: boolean }) {
 
 /** Rodapé das páginas de Fantasia Épica: regras abertas sob a Open Game License. */
 export function OglFooter({ compact }: { compact?: boolean }) {
+  const t = useT();
   return (
     <footer
       style={{
@@ -154,8 +164,8 @@ export function OglFooter({ compact }: { compact?: boolean }) {
       }}
     >
       <p>
-        As regras desta área são Conteúdo Open Game, usadas sob a Open Game License v1.0a.{" "}
-        <Link href="/licencas/ogl" style={TOQUE}>Ler a licença completa</Link>
+        {t({ pt: "As regras desta área são Conteúdo Open Game, usadas sob a Open Game License v1.0a.", en: "The rules in this area are Open Game Content, used under the Open Game License v1.0a." })}{" "}
+        <Link href="/licencas/ogl" style={TOQUE}>{t({ pt: "Ler a licença completa", en: "Read the full licence" })}</Link>
       </p>
     </footer>
   );

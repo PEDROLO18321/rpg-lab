@@ -3,12 +3,19 @@ import { Page, PageHead, Panel } from "@/components/kit";
 import { PublicActions } from "@/components/ui/PublicActions";
 import { PublicBar } from "@/components/ui/PublicBar";
 import { SiteFooter } from "@/components/ui/SiteFooter";
+import { getT } from "@/lib/i18n/server";
 import "../licencas.css";
 
-export const metadata = {
-  title: "Open Game License · Ficha Forge",
-  description: "Texto completo da Open Game License v1.0a, usada nas regras da área de Fantasia Épica do Ficha Forge.",
-};
+export async function generateMetadata() {
+  const t = await getT();
+  return {
+    title: "Open Game License · Ficha Forge",
+    description: t({
+      pt: "Texto completo da Open Game License v1.0a, usada nas regras da área de Fantasia Épica do Ficha Forge.",
+      en: "Full text of the Open Game License v1.0a, used for the rules in Ficha Forge's Epic Fantasy area.",
+    }),
+  };
+}
 
 // Texto integral da licença, em inglês, como a seção 10 exige. Não editar.
 const LICENSE_TEXT = [
@@ -33,15 +40,25 @@ const LICENSE_TEXT = [
 // nossa no fim. Os nomes só podem aparecer aqui, nunca como propaganda (seções 7 e 11).
 // Conferido em 18/12/2026 com a página 393 da 2ª edição (Jogo do Ano): o livro declara
 // aberto todo o texto de regras, menos a Introdução, o Capítulo 9 e os termos do cenário.
-const COPYRIGHT_NOTICE = [
-  "Open Game License v 1.0, Copyright 2000, Wizards of the Coast, Inc.",
-  "System Reference Document, Copyright 2000, Wizards of the Coast, Inc. Autores Jonathan Tweet, Monte Cook e Skip Willians, baseado em material original de E. Gary Gygax e Dave Arneson.",
-  "Tormenta20, 2ª edição, Copyright 2022, Jambô Editora. Autores Álvaro Freitas, Felipe Della Corte, Guilherme Dei Svaldi, J.M. Trevisan, Leonel Caldela, Marcelo Cassaro, Rafael Dei Svaldi, Rogerio Saladino e Thiago Rosa. Tormenta é Copyright © 1999-2023 Leonel Caldela, Marcelo Cassaro, Guilherme Dei Svaldi, Rafael Dei Svaldi e J. M. Trevisan.",
-  "Fantasia Épica, Copyright 2026, Ficha Forge.",
-];
+// Na versão inglesa, os mesmos avisos com a ligação traduzida (nomes e datas iguais).
+const COPYRIGHT_NOTICE = {
+  pt: [
+    "Open Game License v 1.0, Copyright 2000, Wizards of the Coast, Inc.",
+    "System Reference Document, Copyright 2000, Wizards of the Coast, Inc. Autores Jonathan Tweet, Monte Cook e Skip Willians, baseado em material original de E. Gary Gygax e Dave Arneson.",
+    "Tormenta20, 2ª edição, Copyright 2022, Jambô Editora. Autores Álvaro Freitas, Felipe Della Corte, Guilherme Dei Svaldi, J.M. Trevisan, Leonel Caldela, Marcelo Cassaro, Rafael Dei Svaldi, Rogerio Saladino e Thiago Rosa. Tormenta é Copyright © 1999-2023 Leonel Caldela, Marcelo Cassaro, Guilherme Dei Svaldi, Rafael Dei Svaldi e J. M. Trevisan.",
+    "Fantasia Épica, Copyright 2026, Ficha Forge.",
+  ],
+  en: [
+    "Open Game License v 1.0, Copyright 2000, Wizards of the Coast, Inc.",
+    "System Reference Document, Copyright 2000, Wizards of the Coast, Inc. Authors Jonathan Tweet, Monte Cook and Skip Willians, based on original material by E. Gary Gygax and Dave Arneson.",
+    "Tormenta20, 2nd edition, Copyright 2022, Jambô Editora. Authors Álvaro Freitas, Felipe Della Corte, Guilherme Dei Svaldi, J.M. Trevisan, Leonel Caldela, Marcelo Cassaro, Rafael Dei Svaldi, Rogerio Saladino and Thiago Rosa. Tormenta is Copyright © 1999-2023 Leonel Caldela, Marcelo Cassaro, Guilherme Dei Svaldi, Rafael Dei Svaldi and J. M. Trevisan.",
+    "Fantasia Épica (Epic Fantasy), Copyright 2026, Ficha Forge.",
+  ],
+};
 
 export default async function OglPage() {
   const isAuthed = !!(await auth())?.user;
+  const t = await getT();
 
   return (
     <>
@@ -51,28 +68,29 @@ export default async function OglPage() {
       <main id="conteudo">
         <Page width="narrow">
           <PageHead
-            eyebrow="Licenças"
+            eyebrow={t({ pt: "Licenças", en: "Licences" })}
             title="Open Game License"
-            lead="A licença que permite usar as regras da área de Fantasia Épica, e o que é aberto nela."
+            lead={t({
+              pt: "A licença que permite usar as regras da área de Fantasia Épica, e o que é aberto nela.",
+              en: "The licence that allows the rules in the Epic Fantasy area to be used, and what is open under it.",
+            })}
           />
 
           <Panel className="lic-card">
-            <h2 className="k-h3">O que é Conteúdo Open Game aqui</h2>
-            <p>
-              As regras da área de Fantasia Épica: testes, perícias, atributos, características de raças e classes,
-              origens, poderes, magias, condições, equipamento e estatísticas de criaturas. Você pode copiar e
-              adaptar essas regras seguindo a licença abaixo.
-            </p>
-            <h2 className="k-h3">O que é Identidade do Produto aqui</h2>
-            <p>
-              O nome e a marca Ficha Forge, o visual e as ilustrações do site, e o cenário da Fantasia Épica: nomes e
-              descrições das divindades, da Ruína, das famílias de criaturas e dos geradores de nomes e tramas. As
-              outras áreas do site não usam esta licença.
-            </p>
-            <p>
-              Esta área não usa cenário, personagens nem ilustrações dos livros citados na seção 15, e não tem
-              vínculo, parceria nem aprovação das suas editoras.
-            </p>
+            <h2 className="k-h3">{t({ pt: "O que é Conteúdo Open Game aqui", en: "What is Open Game Content here" })}</h2>
+            <p>{t({
+              pt: "As regras da área de Fantasia Épica: testes, perícias, atributos, características de raças e classes, origens, poderes, magias, condições, equipamento e estatísticas de criaturas. Você pode copiar e adaptar essas regras seguindo a licença abaixo.",
+              en: "The rules in the Epic Fantasy area: tests, skills, attributes, race and class features, origins, powers, spells, conditions, equipment and creature statistics. You may copy and adapt these rules in accordance with the licence below.",
+            })}</p>
+            <h2 className="k-h3">{t({ pt: "O que é Identidade do Produto aqui", en: "What is Product Identity here" })}</h2>
+            <p>{t({
+              pt: "O nome e a marca Ficha Forge, o visual e as ilustrações do site, e o cenário da Fantasia Épica: nomes e descrições das divindades, da Ruína, das famílias de criaturas e dos geradores de nomes e tramas. As outras áreas do site não usam esta licença.",
+              en: "The Ficha Forge name and brand, the site's look and illustrations, and the Epic Fantasy setting: the names and descriptions of the deities, the Ruin, the creature families and the name and plot generators. The site's other areas do not use this licence.",
+            })}</p>
+            <p>{t({
+              pt: "Esta área não usa cenário, personagens nem ilustrações dos livros citados na seção 15, e não tem vínculo, parceria nem aprovação das suas editoras.",
+              en: "This area does not use the setting, characters or illustrations of the books listed in section 15, and has no affiliation, partnership or approval from their publishers.",
+            })}</p>
           </Panel>
 
           <Panel className="lic-card">
@@ -81,8 +99,8 @@ export default async function OglPage() {
               {LICENSE_TEXT.map((p) => <p key={p.slice(0, 24)}>{p}</p>)}
               <p>15. COPYRIGHT NOTICE</p>
             </div>
-            <div className="lic-full">
-              {COPYRIGHT_NOTICE.map((p) => <p key={p}>{p}</p>)}
+            <div lang={t({ pt: "pt-BR", en: "en" })} className="lic-full">
+              {t(COPYRIGHT_NOTICE).map((p) => <p key={p}>{p}</p>)}
             </div>
           </Panel>
         </Page>

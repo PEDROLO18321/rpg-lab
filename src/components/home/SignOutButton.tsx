@@ -3,7 +3,9 @@
 import { signOut } from "next-auth/react";
 import { LogOut } from "lucide-react";
 import { Button } from "@/components/kit";
+import { useT } from "@/lib/i18n/client";
 
 export function SignOutButton() {
-  return <Button variant="ghost" size="sm" icon={<LogOut />} onClick={() => signOut({ callbackUrl: "/" })}>Sair</Button>;
+  const t = useT();
+  return <Button variant="ghost" size="sm" icon={<LogOut />} onClick={() => signOut({ callbackUrl: "/" })}>{t({ pt: "Sair", en: "Sign out" })}</Button>;
 }

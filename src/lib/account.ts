@@ -1,4 +1,5 @@
 import { createHmac } from "node:crypto";
+import { pick, type Lang } from "@/lib/i18n";
 
 // ─── Peças comuns da conta (senha, e-mail) ──────────────────────────────────
 
@@ -9,9 +10,11 @@ export const SENHA_MIN = 8;
 export const SENHA_MAX = 200;
 
 /** Mensagem de erro da senha nova, ou null quando ela serve. */
-export function problemaDaSenha(senha: unknown): string | null {
-  if (typeof senha !== "string" || senha.length < SENHA_MIN) return `A senha deve ter no mínimo ${SENHA_MIN} caracteres.`;
-  if (senha.length > SENHA_MAX) return "A senha é longa demais.";
+export function problemaDaSenha(senha: unknown, lang: Lang = "pt"): string | null {
+  if (typeof senha !== "string" || senha.length < SENHA_MIN) {
+    return pick(lang, { pt: `A senha deve ter no mínimo ${SENHA_MIN} caracteres.`, en: `Your password must be at least ${SENHA_MIN} characters.` });
+  }
+  if (senha.length > SENHA_MAX) return pick(lang, { pt: "A senha é longa demais.", en: "That password is too long." });
   return null;
 }
 

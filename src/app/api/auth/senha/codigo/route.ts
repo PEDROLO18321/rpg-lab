@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getT } from "@/lib/i18n/server";
 import { prisma } from "@/lib/prisma";
 import { emailAtivo } from "@/lib/email";
 import { enviaCodigo } from "@/lib/emailCode";
@@ -14,13 +15,14 @@ const LIMITE = { max: 10, janelaSeg: 3600 };
  * exista a conta ou não, para ninguém descobrir quem tem cadastro.
  */
 export async function POST(req: NextRequest) {
+  const t = await getT();
   if (!emailAtivo()) {
-    return NextResponse.json({ error: "A recuperação por e-mail está indisponível agora." }, { status: 503 });
+    return NextResponse.json({ error: t({ pt: "A recuperação por e-mail está indisponível agora.", en: "Email recovery is unavailable right now." }) }, { status: 503 });
   }
   const porta = registraTentativa(`senha:${identificaOrigem(req)}`, LIMITE);
   if (!porta.permitido) {
     return NextResponse.json(
-      { error: "Muitos pedidos deste endereço. Tente de novo mais tarde." },
+      { error: t({ pt: "Muitos pedidos deste endereço. Tente de novo mais tarde.", en: "Too many requests from this address. Please try again later." }) },
       { status: 429, headers: { "Retry-After": String(porta.esperaSeg) } },
     );
   }
@@ -28,13 +30,13 @@ export async function POST(req: NextRequest) {
   const { email } = (await req.json().catch(() => null)) ?? {};
   const normalizado = typeof email === "string" ? email.toLowerCase().trim() : "";
   if (!EMAIL_VALIDO.test(normalizado) || normalizado.length > 254) {
-    return NextResponse.json({ error: "Digite um e-mail válido." }, { status: 400 });
+    return NextResponse.json({ error: t({ pt: "Digite um e-mail válido.", en: "Enter a valid email address." }) }, { status: 400 });
   }
 
   const user = await prisma.user.findUnique({ where: { email: normalizado }, select: { id: true } });
   if (user && !isMaster(normalizado)) {
     try {
-      await enviaCodigo(normalizado, { proposito: "senha" });
+      await enviaCodigo(normalizado, { proposito: "senha", lang: t.lang });
     } catch (err) {
       // Responder erro aqui contaria que a conta existe.
       console.error("Falha ao enviar o código de senha nova:", err);

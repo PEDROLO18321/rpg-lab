@@ -1,70 +1,119 @@
 import Link from "next/link";
 import { LegalPage } from "@/components/ui/LegalPage";
 import { CONTACT } from "@/lib/contact";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata = {
-  title: "Termos de Uso · Ficha Forge",
-  description: "As regras para usar o Ficha Forge: conta, conteúdo, planos e limites.",
-};
+export async function generateMetadata() {
+  const t = await getT();
+  return {
+    title: t({ pt: "Termos de Uso · Ficha Forge", en: "Terms of Use · Ficha Forge" }),
+    description: t({
+      pt: "As regras para usar o Ficha Forge: conta, conteúdo, planos e limites.",
+      en: "The rules for using Ficha Forge: your account, content, plans and limits.",
+    }),
+  };
+}
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const t = await getT();
+  // Sem e-mail configurado, o contato é a página do GitHub, com rótulo em português.
+  const contactLabel = CONTACT.href.startsWith("mailto:") ? CONTACT.label : t({ pt: CONTACT.label, en: "the project's contact page on GitHub" });
   return (
     <LegalPage
       path="/termos"
-      title="Termos de Uso"
-      lead="As regras da casa, em linguagem direta. Ao criar uma conta, você concorda com elas."
-      updated="17 de dezembro de 2026"
+      title={t({ pt: "Termos de Uso", en: "Terms of Use" })}
+      lead={t({
+        pt: "As regras da casa, em linguagem direta. Ao criar uma conta, você concorda com elas.",
+        en: "The house rules, in plain language. By creating an account, you agree to them.",
+      })}
+      updated={t({ pt: "17 de dezembro de 2026", en: "17 December 2026" })}
       sections={[
         {
-          title: "O que é o Ficha Forge",
-          body: <p>Um site para criar fichas de personagem e conduzir mesas de RPG. Ele ajuda nas contas e na organização, mas não substitui os livros dos jogos.</p>,
+          title: t({ pt: "O que é o Ficha Forge", en: "What Ficha Forge is" }),
+          body: <p>{t({
+            pt: "Um site para criar fichas de personagem e conduzir mesas de RPG. Ele ajuda nas contas e na organização, mas não substitui os livros dos jogos.",
+            en: "A website for creating character sheets and running tabletop RPG games. It helps with the maths and the organisation, but it does not replace the games' rulebooks.",
+          })}</p>,
         },
         {
-          title: "A sua conta",
-          body: <p>Use um e-mail seu, guarde bem a senha e avise se notar algum acesso estranho. Menores de 18 anos precisam da autorização de um responsável.</p>,
+          title: t({ pt: "A sua conta", en: "Your account" }),
+          body: <p>{t({
+            pt: "Use um e-mail seu, guarde bem a senha e avise se notar algum acesso estranho. Menores de 18 anos precisam da autorização de um responsável.",
+            en: "Use an email address of your own, keep your password safe and let us know if you notice any suspicious access. Anyone under 18 needs permission from a parent or guardian.",
+          })}</p>,
         },
         {
-          title: "O que você cria é seu",
+          title: t({ pt: "O que você cria é seu", en: "What you create is yours" }),
           body: (
             <>
-              <p>Personagens, histórias, mapas e imagens continuam sendo seus. Você só nos autoriza a guardá-los e a mostrá-los para você e para quem receber um link seu.</p>
-              <p>Não publique conteúdo ilegal, que ofenda ou exponha pessoas, ou que copie obra de terceiros sem permissão. Podemos remover esse conteúdo e, se repetir, encerrar a conta.</p>
+              <p>{t({
+                pt: "Personagens, histórias, mapas e imagens continuam sendo seus. Você só nos autoriza a guardá-los e a mostrá-los para você e para quem receber um link seu.",
+                en: "Characters, stories, maps and images remain yours. You only authorise us to store them and to show them to you and to anyone who receives a link from you.",
+              })}</p>
+              <p>{t({
+                pt: "Não publique conteúdo ilegal, que ofenda ou exponha pessoas, ou que copie obra de terceiros sem permissão. Podemos remover esse conteúdo e, se repetir, encerrar a conta.",
+                en: "Do not publish content that is illegal, that offends or exposes people, or that copies someone else's work without permission. We may remove such content and, if it happens again, close the account.",
+              })}</p>
             </>
           ),
         },
         {
-          title: "Conteúdo dos sistemas de jogo",
+          title: t({ pt: "Conteúdo dos sistemas de jogo", en: "Game system content" }),
           body: (
             <>
-              <p>Cada sistema segue uma licença própria, explicada em <Link href="/licencas">Licenças e atribuições</Link>. Não copie o conteúdo do site para vender nem para montar outro catálogo fora do que cada licença permite.</p>
-              <p>As áreas de Call of Cthulhu e Cyberpunk RED são conteúdo de fã. Elas são gratuitas para todos, e nenhum plano pago vende acesso a elas.</p>
+              {t({
+                pt: <p>Cada sistema segue uma licença própria, explicada em <Link href="/licencas">Licenças e atribuições</Link>. Não copie o conteúdo do site para vender nem para montar outro catálogo fora do que cada licença permite.</p>,
+                en: <p>Each system follows its own licence, explained in <Link href="/licencas">Licences and credits</Link>. Do not copy the site&apos;s content to sell it or to build another catalogue beyond what each licence allows.</p>,
+              })}
+              <p>{t({
+                pt: "As áreas de Call of Cthulhu e Cyberpunk RED são conteúdo de fã. Elas são gratuitas para todos, e nenhum plano pago vende acesso a elas.",
+                en: "The Call of Cthulhu and Cyberpunk RED areas are fan content. They are free for everyone, and no paid plan sells access to them.",
+              })}</p>
             </>
           ),
         },
         {
-          title: "Oráculo",
-          body: <p>As respostas do Oráculo são geradas por inteligência artificial, com a sua chave e por sua conta. Elas podem trazer erros. Revise antes de usar na mesa e siga as regras do provedor da chave.</p>,
+          title: t({ pt: "Oráculo", en: "Oracle" }),
+          body: <p>{t({
+            pt: "As respostas do Oráculo são geradas por inteligência artificial, com a sua chave e por sua conta. Elas podem trazer erros. Revise antes de usar na mesa e siga as regras do provedor da chave.",
+            en: "The Oracle's answers are generated by artificial intelligence, using your own key and at your own expense. They may contain mistakes. Check them before using them at the table and follow the rules of the key's provider.",
+          })}</p>,
         },
         {
-          title: "Planos",
+          title: t({ pt: "Planos", en: "Plans" }),
           body: (
             <>
-              <p>O plano gratuito dá um personagem em cada sistema. Os planos pagos vendem espaços extras para personagens, não o conteúdo dos jogos. As assinaturas ainda não abriram. Quando abrirem, preço, renovação, cancelamento e direito de arrependimento de 7 dias aparecerão antes da compra.</p>
-              <p>Se você deixar de assinar, nada do que criou será apagado.</p>
+              <p>{t({
+                pt: "O plano gratuito dá um personagem em cada sistema. Os planos pagos vendem espaços extras para personagens, não o conteúdo dos jogos. As assinaturas ainda não abriram. Quando abrirem, preço, renovação, cancelamento e direito de arrependimento de 7 dias aparecerão antes da compra.",
+                en: "The free plan gives you one character in each system. Paid plans sell extra character slots, not the games' content. Subscriptions are not open yet. When they open, the price, renewal, cancellation and the 7-day right of withdrawal will be shown before purchase.",
+              })}</p>
+              <p>{t({
+                pt: "Se você deixar de assinar, nada do que criou será apagado.",
+                en: "If you stop subscribing, nothing you have created will be deleted.",
+              })}</p>
             </>
           ),
         },
         {
-          title: "Disponibilidade",
-          body: <p>Trabalhamos para o site ficar no ar e para os dados não se perderem, mas falhas acontecem. Exporte as fichas importantes de vez em quando. Nada aqui afasta os direitos que a lei garante ao consumidor.</p>,
+          title: t({ pt: "Disponibilidade", en: "Availability" }),
+          body: <p>{t({
+            pt: "Trabalhamos para o site ficar no ar e para os dados não se perderem, mas falhas acontecem. Exporte as fichas importantes de vez em quando. Nada aqui afasta os direitos que a lei garante ao consumidor.",
+            en: "We work to keep the site online and to make sure data is not lost, but failures happen. Export your important character sheets from time to time. Nothing here removes the rights that the law guarantees to consumers.",
+          })}</p>,
         },
         {
-          title: "Pedido de remoção",
-          body: <p>Você é titular de um direito e encontrou aqui algo que não deveria estar? Escreva para <a href={CONTACT.href}>{CONTACT.label}</a> dizendo qual é a obra e em que página ela aparece. Tiramos do ar enquanto avaliamos.</p>,
+          title: t({ pt: "Pedido de remoção", en: "Takedown requests" }),
+          body: t({
+            pt: <p>Você é titular de um direito e encontrou aqui algo que não deveria estar? Escreva para <a href={CONTACT.href}>{contactLabel}</a> dizendo qual é a obra e em que página ela aparece. Tiramos do ar enquanto avaliamos.</p>,
+            en: <p>Do you hold a right and have found something here that should not be? Write to <a href={CONTACT.href}>{contactLabel}</a> stating which work it is and on which page it appears. We take it down while we assess the request.</p>,
+          }),
         },
         {
-          title: "Encerramento, mudanças e lei",
-          body: <p>Você pode pedir o encerramento da conta quando quiser. Se os termos mudarem, avisaremos no site antes de a mudança valer. Estes termos seguem as leis do Brasil.</p>,
+          title: t({ pt: "Encerramento, mudanças e lei", en: "Closure, changes and governing law" }),
+          body: <p>{t({
+            pt: "Você pode pedir o encerramento da conta quando quiser. Se os termos mudarem, avisaremos no site antes de a mudança valer. Estes termos seguem as leis do Brasil.",
+            en: "You can ask for your account to be closed at any time. If these terms change, we will give notice on the site before the change takes effect. These terms are governed by the laws of Brazil.",
+          })}</p>,
         },
       ]}
     />

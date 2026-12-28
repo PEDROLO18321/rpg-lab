@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getT } from "@/lib/i18n/server";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { emailAtivo } from "@/lib/email";
@@ -21,11 +22,12 @@ const LIMITE = { max: 20, janelaSeg: 3600 };
 const EMAIL = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/;
 
 export async function POST(req: NextRequest) {
+  const t = await getT();
   try {
     const porta = registraTentativa(`cadastro:${identificaOrigem(req)}`, LIMITE);
     if (!porta.permitido) {
       return NextResponse.json(
-        { error: "Muitas contas criadas deste endereço. Tente novamente mais tarde." },
+        { error: t({ pt: "Muitas contas criadas deste endereço. Tente novamente mais tarde.", en: "Too many accounts created from this address. Please try again later." }) },
         { status: 429, headers: { "Retry-After": String(porta.esperaSeg) } },
       );
     }
@@ -35,20 +37,20 @@ export async function POST(req: NextRequest) {
     if (typeof name !== "string" || typeof email !== "string" || typeof password !== "string"
       || !name.trim() || !email.trim() || !password) {
       return NextResponse.json(
-        { error: "Preencha todos os campos." },
+        { error: t({ pt: "Preencha todos os campos.", en: "Please fill in all the fields." }) },
         { status: 400 },
       );
     }
 
     if (password.length < 8) {
       return NextResponse.json(
-        { error: "A senha deve ter no mínimo 8 caracteres." },
+        { error: t({ pt: "A senha deve ter no mínimo 8 caracteres.", en: "Your password must be at least 8 characters." }) },
         { status: 400 },
       );
     }
 
     if (name.length > 80 || email.length > 254 || password.length > 200) {
-      return NextResponse.json({ error: "Um dos campos é longo demais." }, { status: 400 });
+      return NextResponse.json({ error: t({ pt: "Um dos campos é longo demais.", en: "One of the fields is too long." }) }, { status: 400 });
     }
 
     // Normaliza antes de consultar: o email é gravado em minúsculas, então a
@@ -57,7 +59,7 @@ export async function POST(req: NextRequest) {
     const normalizedEmail = email.toLowerCase().trim();
 
     if (!EMAIL.test(normalizedEmail)) {
-      return NextResponse.json({ error: "Digite um email válido." }, { status: 400 });
+      return NextResponse.json({ error: t({ pt: "Digite um email válido.", en: "Enter a valid email address." }) }, { status: 400 });
     }
 
     const existing = await prisma.user.findUnique({
@@ -70,7 +72,7 @@ export async function POST(req: NextRequest) {
       && existing._count.characters + existing._count.campaigns === 0;
     if (existing && !pendente) {
       return NextResponse.json(
-        { error: "Este email já está cadastrado." },
+        { error: t({ pt: "Este email já está cadastrado.", en: "This email is already registered." }) },
         { status: 409 },
       );
     }
@@ -85,7 +87,7 @@ export async function POST(req: NextRequest) {
       });
       return count > 0
         ? NextResponse.json({ ok: true }, { status: 201 })
-        : NextResponse.json({ error: "Este email já está cadastrado." }, { status: 409 });
+        : NextResponse.json({ error: t({ pt: "Este email já está cadastrado.", en: "This email is already registered." }) }, { status: 409 });
     }
 
     try {
@@ -96,7 +98,7 @@ export async function POST(req: NextRequest) {
       // Corrida entre duas requisições simultâneas com o mesmo email.
       if (typeof err === "object" && err !== null && "code" in err && err.code === "P2002") {
         return NextResponse.json(
-          { error: "Este email já está cadastrado." },
+          { error: t({ pt: "Este email já está cadastrado.", en: "This email is already registered." }) },
           { status: 409 },
         );
       }
@@ -106,7 +108,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true }, { status: 201 });
   } catch {
     return NextResponse.json(
-      { error: "Erro interno. Tente novamente." },
+      { error: t({ pt: "Erro interno. Tente novamente.", en: "Internal error. Please try again." }) },
       { status: 500 },
     );
   }

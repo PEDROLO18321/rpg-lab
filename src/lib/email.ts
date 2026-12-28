@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 import { after } from "next/server";
+import { htmlLang, pick, type Lang, type Texto } from "@/lib/i18n";
 
 // ─── Envio de e-mail ─────────────────────────────────────────────────────────
 // SMTP do Gmail por padrão: é grátis e entrega para qualquer endereço, enquanto
@@ -28,31 +29,31 @@ export async function enviaEmail(para: string, { subject, text, html }: { subjec
 /** Para que serve o código: cada um tem texto próprio e não vale para os outros. */
 export type Proposito = "confirmar" | "senha" | "troca";
 
-const TEXTOS: Record<Proposito, { titulo: string; pedido: string; ignore: string }> = {
+const TEXTOS: Record<Proposito, Record<"titulo" | "pedido" | "ignore", Texto>> = {
   confirmar: {
-    titulo: "Confirme seu e-mail",
-    pedido: "Digite este código no site para ativar sua conta:",
-    ignore: "Se você não criou uma conta no Ficha Forge, ignore este e-mail.",
+    titulo: { pt: "Confirme seu e-mail", en: "Confirm your email" },
+    pedido: { pt: "Digite este código no site para ativar sua conta:", en: "Enter this code on the site to activate your account:" },
+    ignore: { pt: "Se você não criou uma conta no Ficha Forge, ignore este e-mail.", en: "If you didn't create a Ficha Forge account, please ignore this email." },
   },
   senha: {
-    titulo: "Crie uma senha nova",
-    pedido: "Digite este código no site para criar uma senha nova:",
-    ignore: "Se você não pediu uma senha nova, ignore este e-mail: a sua senha continua a mesma.",
+    titulo: { pt: "Crie uma senha nova", en: "Create a new password" },
+    pedido: { pt: "Digite este código no site para criar uma senha nova:", en: "Enter this code on the site to create a new password:" },
+    ignore: { pt: "Se você não pediu uma senha nova, ignore este e-mail: a sua senha continua a mesma.", en: "If you didn't ask for a new password, please ignore this email: your password stays the same." },
   },
   troca: {
-    titulo: "Confirme o seu novo e-mail",
-    pedido: "Digite este código no site para passar a usar este endereço na sua conta:",
-    ignore: "Se você não pediu essa troca, ignore este e-mail: nada muda.",
+    titulo: { pt: "Confirme o seu novo e-mail", en: "Confirm your new email" },
+    pedido: { pt: "Digite este código no site para passar a usar este endereço na sua conta:", en: "Enter this code on the site to start using this address for your account:" },
+    ignore: { pt: "Se você não pediu essa troca, ignore este e-mail: nada muda.", en: "If you didn't ask for this change, please ignore this email: nothing will change." },
   },
 };
 
 const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /** Molde dos e-mails: título, parágrafos, o código em destaque (se houver) e a nota final. */
-function molde(titulo: string, paragrafos: string[], nota: string, codigo?: string) {
+function molde(titulo: string, paragrafos: string[], nota: string, codigo?: string, lang: Lang = "pt") {
   const p = (t: string) => `<tr><td style="padding:10px 32px 0;text-align:center;font-size:15px;line-height:1.6;color:#aab4c4;">${esc(t)}</td></tr>`;
   return `<!doctype html>
-<html lang="pt-BR">
+<html lang="${htmlLang(lang)}">
 <body style="margin:0;padding:32px 16px;background:#080b12;font-family:Arial,Helvetica,sans-serif;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#111622;border:1px solid #4d3f1d;border-radius:16px;">
@@ -74,28 +75,37 @@ function molde(titulo: string, paragrafos: string[], nota: string, codigo?: stri
  * E-mail com um código de 6 dígitos. Não leva o nome digitado no cadastro: quem
  * cadastra o e-mail de outra pessoa poderia usar o campo para mandar texto a ela.
  */
-export function emailDoCodigo(codigo: string, minutos: number, proposito: Proposito = "confirmar") {
-  const t = TEXTOS[proposito];
-  const aviso = `O código vale por ${minutos} minutos. Não passe este código para ninguém: a equipe do Ficha Forge nunca vai pedir.`;
+export function emailDoCodigo(codigo: string, minutos: number, proposito: Proposito = "confirmar", lang: Lang = "pt") {
+  const { titulo, pedido, ignore } = TEXTOS[proposito];
+  const t = { titulo: pick(lang, titulo), pedido: pick(lang, pedido), ignore: pick(lang, ignore) };
+  const aviso = pick(lang, {
+    pt: `O código vale por ${minutos} minutos. Não passe este código para ninguém: a equipe do Ficha Forge nunca vai pedir.`,
+    en: `The code is valid for ${minutes(minutos)}. Don't share it with anyone: the Ficha Forge team will never ask for it.`,
+  });
   return {
-    subject: `${codigo} é o seu código do Ficha Forge`,
+    subject: pick(lang, { pt: `${codigo} é o seu código do Ficha Forge`, en: `${codigo} is your Ficha Forge code` }),
     text: `${t.titulo}\n\n${t.pedido} ${codigo}\n\n${aviso}\n\n${t.ignore}`,
-    html: molde(t.titulo, [t.pedido, aviso], t.ignore, codigo),
+    html: molde(t.titulo, [t.pedido, aviso], t.ignore, codigo, lang),
   };
 }
 
+const minutes = (n: number) => `${n} minute${n === 1 ? "" : "s"}`;
+
 /** Aviso de segurança, sem código: avisa o dono quando a senha ou o e-mail da conta mudam. */
-export function emailDeAviso(titulo: string, texto: string) {
-  const nota = "Se não foi você, crie uma senha nova agora em Entrar → Esqueci minha senha, ou responda este e-mail.";
+export function emailDeAviso(titulo: string, texto: string, lang: Lang = "pt") {
+  const nota = pick(lang, {
+    pt: "Se não foi você, crie uma senha nova agora em Entrar → Esqueci minha senha, ou responda este e-mail.",
+    en: "If this wasn't you, create a new password now via Sign in → Forgot your password?, or reply to this email.",
+  });
   return {
     subject: `${titulo} · Ficha Forge`,
     text: `${titulo}\n\n${texto}\n\n${nota}`,
-    html: molde(titulo, [texto], nota),
+    html: molde(titulo, [texto], nota, undefined, lang),
   };
 }
 
 /** Manda o aviso depois de responder ao pedido, sem atrasar a tela; uma falha só vai para o log. */
-export function avisaDepois(para: string, titulo: string, texto: string) {
+export function avisaDepois(para: string, titulo: string, texto: string, lang: Lang = "pt") {
   if (!emailAtivo()) return;
-  after(() => enviaEmail(para, emailDeAviso(titulo, texto)).catch((err) => console.error(`Falha ao enviar o aviso "${titulo}":`, err)));
+  after(() => enviaEmail(para, emailDeAviso(titulo, texto, lang)).catch((err) => console.error(`Falha ao enviar o aviso "${titulo}":`, err)));
 }

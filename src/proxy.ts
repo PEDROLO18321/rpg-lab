@@ -1,13 +1,40 @@
 import NextAuth from "next-auth";
+import { NextResponse, type NextRequest } from "next/server";
 import { authConfig } from "@/lib/auth.config";
+import { LANG_COOKIE, LANG_HEADER, fromAcceptLanguage, isLang, stripLang } from "@/lib/i18n";
 
 const { auth } = NextAuth(authConfig);
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function proxy(request: any) {
-  return auth(request);
+/**
+ * Idioma: /en na frente do endereço vale inglês (e fica salvo no cookie); sem
+ * prefixo, vale o cookie e, na primeira visita, o idioma do navegador. A página
+ * recebe a escolha no cabeçalho x-lang. O /en some antes de chegar às rotas, então
+ * as mesmas telas servem os dois idiomas.
+ */
+function withLang(request: NextRequest) {
+  const { lang: fromPath, path } = stripLang(request.nextUrl.pathname);
+  const saved = request.cookies.get(LANG_COOKIE)?.value;
+  const lang = fromPath ?? (isLang(saved) ? saved : fromAcceptLanguage(request.headers.get("accept-language")));
+
+  const headers = new Headers(request.headers);
+  headers.set(LANG_HEADER, lang);
+
+  let res: NextResponse;
+  if (fromPath) {
+    const url = request.nextUrl.clone();
+    url.pathname = path;
+    res = NextResponse.rewrite(url, { request: { headers } });
+  } else {
+    res = NextResponse.next({ request: { headers } });
+  }
+  if (saved !== lang) res.cookies.set(LANG_COOKIE, lang, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+  return res;
 }
 
+// O `authorized` de auth.config barra /dashboard (e /en/dashboard) sem sessão antes de chegar aqui.
+export const proxy = auth((request) => withLang(request));
+
 export const config = {
-  matcher: ["/dashboard/:path*"],
+  // Páginas, não API nem arquivos estáticos.
+  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|.*\\.[a-zA-Z0-9]+$).*)"],
 };

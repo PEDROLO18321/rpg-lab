@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n/client";
 import "./auth.css";
 
 export const CODE_LENGTH = 6;
@@ -16,6 +17,7 @@ export function CodeField({ value, onChange, onComplete, busy, autoFocus = true 
   busy?: boolean;
   autoFocus?: boolean;
 }) {
+  const t = useT();
   function change(raw: string) {
     const digits = raw.replace(/\D/g, "").slice(0, CODE_LENGTH);
     onChange(digits);
@@ -24,7 +26,7 @@ export function CodeField({ value, onChange, onComplete, busy, autoFocus = true 
   return (
     <div className="au-code">
       <input
-        aria-label="Código de 6 dígitos"
+        aria-label={t({ pt: "Código de 6 dígitos", en: "6-digit code" })}
         value={value}
         onChange={(e) => change(e.target.value)}
         inputMode="numeric"

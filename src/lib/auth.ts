@@ -9,6 +9,7 @@ import { emailAtivo } from "@/lib/email";
 import { confereCodigo, enviaCodigo } from "@/lib/emailCode";
 import { registraTentativa, limpaTentativas } from "@/lib/rateLimit";
 import { marcaDaSenha } from "@/lib/account";
+import { getLang } from "@/lib/i18n/server";
 
 class InvalidCredentials extends CredentialsSignin {
   code = "invalid_credentials";
@@ -76,7 +77,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (emailAtivo() && !user.emailVerified) {
           if (!credentials.code) {
             try {
-              await enviaCodigo(email);
+              await enviaCodigo(email, { lang: await getLang() });
             } catch (err) {
               console.error("Falha ao enviar o código por e-mail:", err);
               throw new EmailNaoSaiu();

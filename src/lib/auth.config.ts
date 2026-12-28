@@ -15,7 +15,7 @@ export const authConfig: NextAuthConfig = {
   callbacks: {
     authorized({ auth, request: { nextUrl } }) {
       const isLoggedIn  = !!auth?.user;
-      const isProtected = nextUrl.pathname.startsWith("/dashboard");
+      const isProtected = /^(\/en)?\/dashboard(\/|$)/.test(nextUrl.pathname);
       if (isProtected && !isLoggedIn) return false;
       return true;
     },

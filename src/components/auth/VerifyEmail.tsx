@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { authError } from "@/components/auth/errors";
 import { Button, Note } from "@/components/kit";
+import { useT } from "@/lib/i18n/client";
 import { CODE_LENGTH as LENGTH, CodeField } from "./CodeField";
 
 const RESEND_SECONDS = 60;
@@ -21,6 +22,7 @@ export function VerifyEmail({ email, password, callbackUrl, onBack }: {
   onBack: () => void;
 }) {
   const router = useRouter();
+  const t = useT();
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -40,14 +42,14 @@ export function VerifyEmail({ email, password, callbackUrl, onBack }: {
     try {
       const result = await signIn("credentials", { email, password, code: value, redirect: false });
       if (result?.error) {
-        setError(authError(result.code));
+        setError(authError(t.lang, result.code));
         setCode("");
         return;
       }
       router.push(callbackUrl);
       router.refresh();
     } catch {
-      setError(authError());
+      setError(authError(t.lang));
     } finally {
       setLoading(false);
     }
@@ -59,15 +61,17 @@ export function VerifyEmail({ email, password, callbackUrl, onBack }: {
     setWait(RESEND_SECONDS);
     // Entrar sem código faz o servidor mandar outro.
     const result = await signIn("credentials", { email, password, redirect: false });
-    if (result?.code === "email_not_verified") setNotice("Mandamos um código novo. O anterior deixou de valer.");
-    else setError(authError(result?.code));
+    if (result?.code === "email_not_verified") setNotice(t({ pt: "Mandamos um código novo. O anterior deixou de valer.", en: "We've sent a new code. The previous one no longer works." }));
+    else setError(authError(t.lang, result?.code));
   }
 
   return (
     <AuthShell
-      title="Falta só um código"
-      subtitle={<>Enviamos seis dígitos para <b>{email}</b>. Não chegou? Olhe a caixa de spam.</>}
-      footer={<>Digitou o e-mail errado? <button type="button" onClick={onBack}>Voltar e corrigir</button></>}
+      title={t({ pt: "Falta só um código", en: "Just one code to go" })}
+      subtitle={t.lang === "en"
+        ? <>We&apos;ve sent six digits to <b>{email}</b>. Not there? Check your spam folder.</>
+        : <>Enviamos seis dígitos para <b>{email}</b>. Não chegou? Olhe a caixa de spam.</>}
+      footer={<>{t({ pt: "Digitou o e-mail errado?", en: "Wrong email address?" })} <button type="button" onClick={onBack}>{t({ pt: "Voltar e corrigir", en: "Go back and fix it" })}</button></>}
     >
       <form onSubmit={(e) => { e.preventDefault(); verify(code); }} className="au__form">
         {notice && <Note tone="good">{notice}</Note>}
@@ -76,10 +80,10 @@ export function VerifyEmail({ email, password, callbackUrl, onBack }: {
         <CodeField value={code} onChange={setCode} onComplete={verify} busy={loading} />
 
         <Button type="submit" variant="brand" size="lg" block disabled={code.length < LENGTH || loading}>
-          {loading ? "Conferindo…" : "Confirmar código"}
+          {loading ? t({ pt: "Conferindo…", en: "Checking…" }) : t({ pt: "Confirmar código", en: "Confirm code" })}
         </Button>
         <Button variant="ghost" block onClick={resend} disabled={wait > 0 || loading}>
-          {wait > 0 ? `Pedir outro código em ${wait}s` : "Pedir outro código"}
+          {wait > 0 ? t({ pt: `Pedir outro código em ${wait}s`, en: `Request another code in ${wait}s` }) : t({ pt: "Pedir outro código", en: "Request another code" })}
         </Button>
       </form>
     </AuthShell>

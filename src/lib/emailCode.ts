@@ -1,6 +1,7 @@
 import { createHmac, randomInt, randomUUID } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { emailDoCodigo, enviaEmail, type Proposito } from "@/lib/email";
+import type { Lang } from "@/lib/i18n";
 
 // ─── Código de confirmação do e-mail ─────────────────────────────────────────
 // Usa a tabela VerificationToken, que o NextAuth já trazia. O código é guardado
@@ -12,8 +13,8 @@ const INTERVALO_MS = 60_000;
 /** Seis dígitos só são seguros com poucas chances de errar. */
 const MAX_TENTATIVAS_HORA = 10;
 
-/** Para que é o código e, na troca de e-mail, de quem é a conta. */
-export interface Uso { proposito?: Proposito; dono?: string }
+/** Para que é o código, na troca de e-mail de quem é a conta, e o idioma do e-mail. */
+export interface Uso { proposito?: Proposito; dono?: string; lang?: Lang }
 
 // "codigo:" é a chave antiga da confirmação; continua a mesma para não invalidar
 // códigos já enviados. Os outros usos têm chave própria: um código de senha nova
@@ -38,7 +39,7 @@ export async function enviaCodigo(email: string, uso: Uso = {}) {
 
   const codigo = novoCodigo();
   // Envia antes de gravar: se o e-mail falhar, dá para tentar de novo na hora.
-  await enviaEmail(email, emailDoCodigo(codigo, VALIDADE_MIN, uso.proposito));
+  await enviaEmail(email, emailDoCodigo(codigo, VALIDADE_MIN, uso.proposito, uso.lang));
   await prisma.$transaction([
     prisma.verificationToken.deleteMany({ where: { identifier } }),
     prisma.verificationToken.create({
