@@ -6,7 +6,6 @@ import { Calculator, Cloud, Dices } from "lucide-react";
 import { HomeBackdrop } from "@/components/backdrop/HomeBackdrop";
 import { Panel } from "@/components/kit";
 import { BrandLink } from "@/components/ui/BrandMark";
-import { GoogleButton } from "./GoogleButton";
 import { useT } from "@/lib/i18n/client";
 import "./auth.css";
 
@@ -57,7 +56,6 @@ export function AuthShell({ title, subtitle, footer, mode, children }: Props) {
               <h1 className="k-h1 au__title">{title}</h1>
               <p className="k-text">{subtitle}</p>
             </header>
-            {mode && <GoogleButton />}
             {children}
           </div>
         </Panel>

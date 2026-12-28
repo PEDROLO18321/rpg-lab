@@ -31,8 +31,8 @@ DB_USER="$(jq -r .username <<<"$DB_SECRET")"
 DB_PASS="$(jq -r '.password | @uri' <<<"$DB_SECRET")"
 DB_BASE="postgresql://${DB_USER}:${DB_PASS}@${DB_HOST}:${DB_PORT}/${DB_NAME}"
 
-# Parâmetros do app em /rpg-lab/prod/* (AUTH_SECRET obrigatório; EMAIL_* e
-# AUTH_GOOGLE_* opcionais). Aspas simples: o compose lê o valor literal.
+# Parâmetros do app em /rpg-lab/prod/* (AUTH_SECRET obrigatório; EMAIL_*
+# opcionais). Aspas simples: o compose lê o valor literal.
 PARAMS="$(aws ssm get-parameters-by-path --region "$AWS_REGION" \
   --path "$PARAM_PREFIX" --with-decryption --recursive \
   --query 'Parameters[].[Name,Value]' --output json)"

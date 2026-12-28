@@ -15,8 +15,6 @@ interface Props {
   email: string;
   verified: boolean;
   hasPassword: boolean;
-  google: boolean;
-  googleOn: boolean;
   emailOn: boolean;
   isMaster: boolean;
   since: string;
@@ -174,9 +172,8 @@ function TrocaEmail({ email, hasPassword }: { email: string; hasPassword: boolea
   );
 }
 
-function Acesso({ email, hasPassword, google, googleOn, emailOn, isMaster }: Props) {
+function Acesso({ email, hasPassword, emailOn, isMaster }: Props) {
   const t = useT();
-  const [busy, setBusy] = useState(false);
   const criarSenha = `/esqueci-senha?email=${encodeURIComponent(email)}`;
   return (
     <Panel title={t({ pt: "Como você entra", en: "How you sign in", es: "Cómo inicias sesión", zh: "登录方式" })}>
@@ -186,17 +183,6 @@ function Acesso({ email, hasPassword, google, googleOn, emailOn, isMaster }: Pro
           <div className="ct-row__main"><b>{t({ pt: "E-mail e senha", en: "Email and password", es: "Correo y contraseña", zh: "邮箱和密码" })}</b><span className="k-small">{hasPassword ? t({ pt: "Você entra com o seu e-mail e a sua senha.", en: "You sign in with your email and password.", es: "Inicias sesión con tu correo y contraseña.", zh: "你使用邮箱和密码登录。" }) : t({ pt: "Sua conta ainda não tem senha.", en: "Your account doesn't have a password yet.", es: "Tu cuenta todavía no tiene contraseña.", zh: "你的账户还没有设置密码。" })}</span></div>
           {hasPassword ? <Badge tone="good">{t({ pt: "Ativo", en: "Active", es: "Activo", zh: "已启用" })}</Badge> : emailOn && !isMaster && <ButtonLink href={criarSenha} variant="secondary" size="sm">{t({ pt: "Criar senha", en: "Create password", es: "Crear contraseña", zh: "设置密码" })}</ButtonLink>}
         </li>
-        {(googleOn || google) && (
-          <li className="ct-row">
-            <span className="ct-row__icon" aria-hidden><GoogleMark /></span>
-            <div className="ct-row__main"><b>Google</b><span className="k-small">{google ? t({ pt: "Conectado: você pode entrar com a conta Google.", en: "Connected: you can sign in with your Google account.", es: "Conectado: puedes iniciar sesión con tu cuenta de Google.", zh: "已关联：你可以使用 Google 账户登录。" }) : t({ pt: "Entre com um clique, sem senha.", en: "Sign in with one click, no password.", es: "Inicia sesión con un clic, sin contraseña.", zh: "一键登录，无需密码。" })}</span></div>
-            {google ? <Badge tone="good">{t({ pt: "Conectado", en: "Connected", es: "Conectado", zh: "已关联" })}</Badge> : (
-              <Button variant="secondary" size="sm" disabled={busy} onClick={() => { setBusy(true); signIn("google", { redirectTo: "/dashboard/conta" }); }}>
-                {busy ? t({ pt: "Abrindo…", en: "Opening…", es: "Abriendo…", zh: "正在打开…" }) : t({ pt: "Conectar", en: "Connect", es: "Conectar", zh: "关联" })}
-              </Button>
-            )}
-          </li>
-        )}
       </ul>
     </Panel>
   );
@@ -303,16 +289,5 @@ function Excluir({ hasPassword, characters, campaigns }: Props) {
         </div>
       </Dialog>
     </Panel>
-  );
-}
-
-function GoogleMark() {
-  return (
-    <svg viewBox="0 0 48 48">
-      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
-      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
-      <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
-      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
-    </svg>
   );
 }

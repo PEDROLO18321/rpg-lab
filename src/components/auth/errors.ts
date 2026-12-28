@@ -22,22 +22,6 @@ const ERROR_MESSAGES: Record<string, Texto> = {
     en: "We couldn't send the email just now. Please try again in a few minutes.",
     es: "No pudimos enviar el correo ahora. Inténtalo de nuevo en unos minutos.", zh: "暂时无法发送邮件，请几分钟后再试。",
   },
-  // Entrar com o Google (o Auth.js volta para /login?error=...).
-  AccessDenied: {
-    pt: "O Google não liberou a entrada. Use uma conta Google com e-mail confirmado ou entre com e-mail e senha.",
-    en: "Google didn't allow the sign-in. Use a Google account with a verified email, or sign in with email and password.",
-    es: "Google no permitió el inicio de sesión. Usa una cuenta de Google con correo confirmado o inicia sesión con correo y contraseña.", zh: "Google 未允许登录。请使用已验证邮箱的 Google 账户，或使用邮箱和密码登录。",
-  },
-  OAuthAccountNotLinked: {
-    pt: "Esse e-mail já está ligado a outra forma de entrar. Use e-mail e senha.",
-    en: "This email is already linked to another sign-in method. Use your email and password.",
-    es: "Este correo ya está vinculado a otra forma de iniciar sesión. Usa tu correo y contraseña.", zh: "此邮箱已关联其他登录方式，请使用邮箱和密码登录。",
-  },
-  Configuration: {
-    pt: "A entrada com o Google está indisponível agora. Use e-mail e senha.",
-    en: "Google sign-in is unavailable right now. Use your email and password.",
-    es: "El inicio de sesión con Google no está disponible ahora. Usa tu correo y contraseña.", zh: "Google 登录暂时不可用，请使用邮箱和密码登录。",
-  },
 };
 
 const FALLBACK: Texto = {

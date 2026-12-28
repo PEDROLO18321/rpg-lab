@@ -10,7 +10,7 @@ import { limpaTentativas, registraTentativa } from "@/lib/rateLimit";
 /**
  * Troca a senha sabendo a atual. A marca da senha muda e todos os logins caem
  * (src/lib/auth.ts); a tela entra de novo com a senha nova logo em seguida.
- * Conta sem senha (entrou só pelo Google) cria uma pelo "Esqueci minha senha".
+ * Conta sem senha cria uma pelo "Esqueci minha senha".
  */
 export async function POST(req: NextRequest) {
   const t = await getT();

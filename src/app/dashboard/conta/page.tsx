@@ -2,7 +2,6 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { Page, PageHead } from "@/components/kit";
 import { getViewer } from "@/lib/access/viewer";
-import { googleAtivo } from "@/lib/auth";
 import { emailAtivo } from "@/lib/email";
 import { getT } from "@/lib/i18n/server";
 import { ContaClient } from "./ContaClient";
@@ -20,7 +19,6 @@ export default async function ContaPage() {
     where: { id: viewer.id },
     select: {
       name: true, email: true, emailVerified: true, password: true, createdAt: true,
-      accounts: { select: { provider: true } },
       _count: { select: { characters: true, campaigns: true } },
     },
   });
@@ -39,8 +37,6 @@ export default async function ContaPage() {
         email={user.email}
         verified={!!user.emailVerified}
         hasPassword={!!user.password}
-        google={user.accounts.some((a) => a.provider === "google")}
-        googleOn={googleAtivo()}
         emailOn={emailAtivo()}
         isMaster={viewer.isMaster}
         since={user.createdAt.toISOString()}

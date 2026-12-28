@@ -20,7 +20,7 @@ workflow [`.github/workflows/deploy-aws.yml`](../.github/workflows/deploy-aws.ym
                      RDS PostgreSQL 18   subnets privadas, sem acesso de fora
                      senha no Secrets Manager, backup automático, disco cifrado
 
-  Parameter Store: AUTH_SECRET, EMAIL_*, AUTH_GOOGLE_*   CloudWatch Logs: /rpg-lab/app
+  Parameter Store: AUTH_SECRET, EMAIL_*                  CloudWatch Logs: /rpg-lab/app
 ```
 
 | Peça | Serviço | Por quê |
@@ -94,12 +94,9 @@ Create parameter**, tipo **SecureString**. Assim a senha não passa pela linha d
 |---|---|
 | `/rpg-lab/prod/EMAIL_USER` | Gmail que envia o código de confirmação |
 | `/rpg-lab/prod/EMAIL_PASSWORD` | senha de app do Google |
-| `/rpg-lab/prod/AUTH_GOOGLE_ID` | login com Google (opcional) |
-| `/rpg-lab/prod/AUTH_GOOGLE_SECRET` | login com Google (opcional) |
 
 Cada parâmetro em `/rpg-lab/prod/` vira uma variável de ambiente do app com o
-mesmo nome. Se usar o login com Google, cadastre no Google Cloud o redirect
-`<SiteUrl>/api/auth/callback/google`.
+mesmo nome.
 
 ### 3. Ligar o deploy no GitHub
 

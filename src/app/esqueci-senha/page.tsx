@@ -25,8 +25,7 @@ async function post(url: string, body: unknown): Promise<{ ok: boolean; error?: 
 const FALHA: Texto = { pt: "Algo deu errado do nosso lado. Tente de novo em instantes.", en: "Something went wrong on our side. Please try again shortly.", es: "Algo salió mal de nuestro lado. Inténtalo de nuevo en un momento.", zh: "我们这边出了点问题，请稍后再试。" };
 
 // Esqueci minha senha: 1) e-mail; 2) código de 6 dígitos e a senha nova. Ao
-// salvar, já entra na conta. Também serve para quem só entrava pelo Google
-// criar uma senha.
+// salvar, já entra na conta. Também serve para conta sem senha criar uma.
 function ForgotForm() {
   const router = useRouter();
   const params = useSearchParams();

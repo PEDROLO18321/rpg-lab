@@ -26,7 +26,7 @@ export default async function PrivacyPage() {
       path="/privacidade"
       title={t({ pt: "Política de Privacidade", en: "Privacy Policy", es: "Política de privacidad", zh: "隐私政策" })}
       lead={t({ pt: "O que guardamos sobre você, por que guardamos e como apagar.", en: "What we keep about you, why we keep it and how to delete it.", es: "Qué guardamos sobre ti, por qué lo guardamos y cómo borrarlo.", zh: "我们保存了你的哪些信息、为什么保存，以及如何删除。" })}
-      updated={t({ pt: "23 de dezembro de 2026", en: "23 December 2026", es: "23 de diciembre de 2026", zh: "2026年12月23日" })}
+      updated={t({ pt: "28 de dezembro de 2026", en: "28 December 2026", es: "28 de diciembre de 2026", zh: "2026年12月28日" })}
       sections={[
         {
           title: t({ pt: "O que guardamos", en: "What we keep", es: "Qué guardamos", zh: "我们保存什么" }),
@@ -94,7 +94,6 @@ export default async function PrivacyPage() {
                     <li><b>Vercel:</b> hospeda o site e registra acessos técnicos, como o endereço IP.</li>
                     <li><b>Neon:</b> hospeda o banco de dados.</li>
                     <li><b>Google (Gmail):</b> entrega o e-mail com o código de confirmação.</li>
-                    <li><b>Google (entrar com o Google):</b> se você escolher entrar assim, o Google nos envia o seu nome, e-mail e foto de perfil. Não recebemos a sua senha do Google.</li>
                   </ul>
                 ),
                 en: (
@@ -102,7 +101,6 @@ export default async function PrivacyPage() {
                     <li><b>Vercel:</b> hosts the site and records technical access logs, such as your IP address.</li>
                     <li><b>Neon:</b> hosts the database.</li>
                     <li><b>Google (Gmail):</b> delivers the email with the confirmation code.</li>
-                    <li><b>Google (sign in with Google):</b> if you choose to sign in this way, Google sends us your name, email address and profile picture. We do not receive your Google password.</li>
                   </ul>
                 ),
                 es: (
@@ -110,7 +108,6 @@ export default async function PrivacyPage() {
                     <li><b>Vercel:</b> aloja el sitio y registra accesos técnicos, como la dirección IP.</li>
                     <li><b>Neon:</b> aloja la base de datos.</li>
                     <li><b>Google (Gmail):</b> entrega el correo con el código de confirmación.</li>
-                    <li><b>Google (iniciar sesión con Google):</b> si eliges iniciar sesión así, Google nos envía tu nombre, correo electrónico y foto de perfil. No recibimos tu contraseña de Google.</li>
                   </ul>
                 ),
                 zh: (
@@ -118,7 +115,6 @@ export default async function PrivacyPage() {
                     <li><b>Vercel：</b>托管网站，并记录技术访问日志，例如 IP 地址。</li>
                     <li><b>Neon：</b>托管数据库。</li>
                     <li><b>Google（Gmail）：</b>发送含有验证码的电子邮件。</li>
-                    <li><b>Google（使用 Google 登录）：</b>如果你选择以这种方式登录，Google 会向我们发送你的姓名、电子邮箱和头像。我们不会收到你的 Google 密码。</li>
                   </ul>
                 ),
               })}
