@@ -1,7 +1,7 @@
 ﻿// ─── Mestre IA: chamada aos provedores ───────────────────────────────────────
 // A chamada sai do navegador direto para o provedor, com a chave do próprio
 // usuário. Escolha deliberada:
-//   - a chave nunca passa pelo servidor do RPG Lab, não vai para log nem banco;
+//   - a chave nunca passa pelo servidor do Ficha Forge, não vai para log nem banco;
 //   - a resposta longa não esbarra no limite de tempo das funções da Vercel;
 //   - o custo é de quem tem a chave, não do projeto.
 // O preço é o aviso de sempre: a chave fica visível para quem tem acesso a este

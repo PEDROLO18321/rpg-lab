@@ -146,7 +146,7 @@ export function DndPrintSheet(props: Props) {
       <div className="dp-sheet">
         <header className="dp-head">
           <div>
-            <div className="dp-label">RPG Lab · {edition.name}</div>
+            <div className="dp-label">Ficha Forge · {edition.name}</div>
             <h1>{characterName}</h1>
           </div>
           <div className="dp-head__side">
@@ -313,7 +313,7 @@ export function DndPrintSheet(props: Props) {
           </section>
         )}
 
-        <footer className="dp-foot">RPG Lab · ficha gerada digitalmente</footer>
+        <footer className="dp-foot">Ficha Forge · ficha gerada digitalmente</footer>
       </div>
     </div>
   );

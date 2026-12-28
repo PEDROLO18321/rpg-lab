@@ -11,7 +11,7 @@ Enviar pelo contato indicado na [Fan Material Policy](https://www.chaosium.com/f
 >
 > Hello,
 >
-> I run RPG Lab ([site address]), a Brazilian website with character sheets and game master tools for several tabletop RPGs. Its Call of Cthulhu area is fan material: it is free for everyone, carries your required notice on every page, and uses our own wording. It has no Chaosium art, logos, rules text or creature statistics.
+> I run Ficha Forge ([site address]), a Brazilian website with character sheets and game master tools for several tabletop RPGs. Its Call of Cthulhu area is fan material: it is free for everyone, carries your required notice on every page, and uses our own wording. It has no Chaosium art, logos, rules text or creature statistics.
 >
 > We plan to sell extra character slots for other game systems. Call of Cthulhu would stay free and unlimited, with or without a paid plan. Before opening any paid plan, I would like your written answer to these questions:
 >
@@ -34,7 +34,7 @@ Enviar pelo contato indicado na [Homebrew Content Policy](https://rtalsoriangame
 >
 > Hello,
 >
-> I run RPG Lab ([site address]), a Brazilian website with character sheets and game master tools for several tabletop RPGs. Its Cyberpunk RED area is free for everyone and carries your legal notice on every page. It fills in weapon, armor, cyberware and gear values and gives short summaries in our own words. It has no art, logos or official NPC and Black ICE stat blocks.
+> I run Ficha Forge ([site address]), a Brazilian website with character sheets and game master tools for several tabletop RPGs. Its Cyberpunk RED area is free for everyone and carries your legal notice on every page. It fills in weapon, armor, cyberware and gear values and gives short summaries in our own words. It has no art, logos or official NPC and Black ICE stat blocks.
 >
 > We plan to sell extra character slots for other game systems. Cyberpunk RED would stay free and unlimited, with or without a paid plan. Before opening any paid plan, I would like your written answer to these questions:
 >
@@ -56,7 +56,7 @@ Enviar por https://ordemparanormal.com.br/contato.
 >
 > Olá,
 >
-> Mantenho o RPG Lab ([endereço do site]), um site de fichas e ferramentas de mesa para vários RPGs. A área de Ordem Paranormal segue a Licença da Comunidade, versão 1.0: tem o selo e a frase obrigatória, textos próprios, nenhum personagem ou lugar do cânone e nenhuma imagem dos livros.
+> Mantenho o Ficha Forge ([endereço do site]), um site de fichas e ferramentas de mesa para vários RPGs. A área de Ordem Paranormal segue a Licença da Comunidade, versão 1.0: tem o selo e a frase obrigatória, textos próprios, nenhum personagem ou lugar do cânone e nenhuma imagem dos livros.
 >
 > Pretendemos vender espaços extras para personagens, inclusive nesta área. Antes disso, gostaria de confirmar por escrito:
 >

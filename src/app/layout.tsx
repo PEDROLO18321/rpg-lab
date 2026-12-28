@@ -21,9 +21,9 @@ const brand = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "RPG Lab — Laboratório de Fichas",
+  title: "Ficha Forge — Fichas e mesas de RPG",
   description:
-    "Laboratório digital de fichas de personagem para múltiplos sistemas de RPG. 5ª Edição (SRD, compatível com a 5ª edição), Call of Cthulhu, Ordem Paranormal, Fantasia Épica e Cyberpunk RED.",
+    "Fichas digitais de personagem para múltiplos sistemas de RPG. 5ª Edição (SRD, compatível com a 5ª edição), Call of Cthulhu, Ordem Paranormal, Fantasia Épica e Cyberpunk RED.",
 };
 
 // Cor da barra do navegador no celular: a mesma do fundo (--bg).

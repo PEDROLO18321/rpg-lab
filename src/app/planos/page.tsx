@@ -6,7 +6,7 @@ import { PublicActions } from "@/components/ui/PublicActions";
 import { PublicBar } from "@/components/ui/PublicBar";
 import { SiteFooter } from "@/components/ui/SiteFooter";
 
-export const metadata = { title: "Planos · RPG Lab" };
+export const metadata = { title: "Planos · Ficha Forge" };
 
 export default async function PlansPage() {
   const session = await auth();

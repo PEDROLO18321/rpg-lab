@@ -79,7 +79,7 @@ describe.skipIf(!PORTA)("conta: código por e-mail, senha nova e Minha conta", (
     const n = smtp.caixa.length;
     expect(await a.login(EMAIL, SENHA)).toBeNull();
     const carta = await smtp.espera(EMAIL, n);
-    expect(carta.assunto).toMatch(/^\d{6} é o seu código do RPG Lab$/);
+    expect(carta.assunto).toMatch(/^\d{6} é o seu código do Ficha Forge$/);
     expect(carta.corpo).toContain("ativar");
     // Sem sessão, a área logada manda para o login.
     const dash = await a.fetch("/dashboard");

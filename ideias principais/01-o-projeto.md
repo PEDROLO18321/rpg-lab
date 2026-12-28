@@ -1,10 +1,10 @@
-# RPG Lab: o que é o projeto
+# Ficha Forge: o que é o projeto
 
 Atualizado em 11/12/2026.
 
 ## Em uma frase
 
-O RPG Lab é um site para jogar RPG de mesa. Nele cada pessoa cria e usa as fichas
+O Ficha Forge é um site para jogar RPG de mesa. Nele cada pessoa cria e usa as fichas
 de personagem, o Mestre organiza a campanha, e todo mundo rola dados e joga no
 navegador, em vários sistemas de RPG no mesmo lugar.
 

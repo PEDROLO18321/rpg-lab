@@ -1,4 +1,4 @@
-# RPG Lab: o que mudar para regularizar Tormenta20, Ordem Paranormal, Cyberpunk RED e Call of Cthulhu
+# Ficha Forge: o que mudar para regularizar Tormenta20, Ordem Paranormal, Cyberpunk RED e Call of Cthulhu
 
 Levantamento de 17/12/2026, feito sobre o commit `135aa91` (branch `master`). As correções que dependiam só do código foram feitas no mesmo dia; a situação atual está na seção 11. As seções 1 a 10 são o levantamento original.
 

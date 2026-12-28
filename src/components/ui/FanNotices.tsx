@@ -25,7 +25,7 @@ const CHAOSIUM_EN =
  * 22/03/2021): https://rtalsoriangames.com/homebrew-content-policy/
  */
 const RTG_EN =
-  "The Cyberpunk RED area of RPG Lab is unofficial content provided under the Homebrew Content Policy of " +
+  "The Cyberpunk RED area of Ficha Forge is unofficial content provided under the Homebrew Content Policy of " +
   "R. Talsorian Games and is not approved or endorsed by RTG. This content references materials that are " +
   "the property of R. Talsorian Games and its licensees.";
 
@@ -90,7 +90,7 @@ export function RtgHomebrewNotice({ className }: { className?: string }) {
     <>
       <blockquote lang="en" className={className}>{RTG_EN}</blockquote>
       <p>
-        Tradução: a área de Cyberpunk RED do RPG Lab é conteúdo não oficial, oferecido sob a Política de
+        Tradução: a área de Cyberpunk RED do Ficha Forge é conteúdo não oficial, oferecido sob a Política de
         Conteúdo Homebrew da R. Talsorian Games, e não é aprovada nem endossada pela RTG. Este conteúdo faz
         referência a materiais que pertencem à R. Talsorian Games e aos seus licenciados.
       </p>

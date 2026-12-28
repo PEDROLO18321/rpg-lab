@@ -1,7 +1,7 @@
-# RPG Lab: explicação completa do projeto
+# Ficha Forge: explicação completa do projeto
 
 > **Documento histórico.** Retrata o projeto em 16/11/2026, quando ainda era um TCC, e
-> não é mais atualizado. Desde então o RPG Lab virou produto comercial, o visual foi
+> não é mais atualizado. Desde então o Ficha Forge virou produto comercial, o visual foi
 > refeito, Tormenta virou "Fantasia Épica" (sem marca nem cenário), a 5ª Edição pública
 > passou a ter só o SRD, e D&D completo e Star Wars ficaram fechados por
 > padrão. Para o estado atual: [README](README.md) e
@@ -18,7 +18,7 @@
 
 ## Sumário
 
-1. [O que é o RPG Lab, em uma frase](#1-o-que-é-o-rpg-lab-em-uma-frase)
+1. [O que é o Ficha Forge, em uma frase](#1-o-que-é-o-ficha-forge-em-uma-frase)
 2. [O problema e a motivação](#2-o-problema-e-a-motivação)
 3. [O projeto em números](#3-o-projeto-em-números)
 4. [O que o usuário consegue fazer](#4-o-que-o-usuário-consegue-fazer)
@@ -48,9 +48,9 @@
 
 ---
 
-## 1. O que é o RPG Lab, em uma frase
+## 1. O que é o Ficha Forge, em uma frase
 
-**O RPG Lab é um laboratório digital de fichas de RPG de mesa:** num único
+**O Ficha Forge é um laboratório digital de fichas de RPG de mesa:** num único
 site, o jogador cria e usa fichas de personagem interativas, e o mestre
 organiza a campanha, para **seis sistemas de RPG diferentes**, com as regras de
 cada um calculadas automaticamente.
@@ -98,7 +98,7 @@ Disso saem as duas exigências que guiaram toda a arquitetura:
 
 ### Por que vários sistemas num lugar só
 
-Os sites existentes costumam atender um sistema só. O RPG Lab mostra que dá para
+Os sites existentes costumam atender um sistema só. O Ficha Forge mostra que dá para
 ter **uma moldura comum** (login, lista de personagens, ficha, área de jogo,
 área do mestre) e **plugar regras diferentes** dentro dela. Esse é o argumento
 técnico central do trabalho: separar o que é comum do que é específico.
@@ -751,7 +751,7 @@ responder em português, falar só de RPG e não copiar texto dos livros. São
 funções puras, testadas sem chave e sem internet.
 
 **Segurança da chave:** a chamada sai do navegador direto para o provedor. A
-chave não passa pelo servidor do RPG Lab, não vai para log nem para o banco, e
+chave não passa pelo servidor do Ficha Forge, não vai para log nem para o banco, e
 fica no `sessionStorage` (some ao fechar a aba), a menos que a pessoa marque
 "lembrar neste navegador". O uso é cobrado na conta dela.
 

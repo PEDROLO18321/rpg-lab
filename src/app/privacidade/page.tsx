@@ -3,8 +3,8 @@ import { LegalPage } from "@/components/ui/LegalPage";
 import { CONTACT } from "@/lib/contact";
 
 export const metadata = {
-  title: "Política de Privacidade · RPG Lab",
-  description: "Quais dados o RPG Lab guarda, para quê, com quem passam e como pedir a exclusão.",
+  title: "Política de Privacidade · Ficha Forge",
+  description: "Quais dados o Ficha Forge guarda, para quê, com quem passam e como pedir a exclusão.",
 };
 
 // Ao mudar o que o site coleta ou um fornecedor, atualize aqui e a data.
@@ -78,7 +78,7 @@ export default function PrivacyPage() {
         },
         {
           title: "Menores de idade",
-          body: <p>Quem tem menos de 18 anos deve usar o RPG Lab com a autorização de um responsável. Crianças com menos de 12 anos só podem ter conta criada pelo responsável.</p>,
+          body: <p>Quem tem menos de 18 anos deve usar o Ficha Forge com a autorização de um responsável. Crianças com menos de 12 anos só podem ter conta criada pelo responsável.</p>,
         },
         {
           title: "Mudanças",

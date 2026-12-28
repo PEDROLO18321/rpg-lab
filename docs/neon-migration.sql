@@ -1,5 +1,5 @@
 -- ============================================================================
---  RPG Lab — migração das colunas JSON (texto -> jsonb)
+--  Ficha Forge — migração das colunas JSON (texto -> jsonb)
 --  Para colar no SQL Editor do Neon Console.
 --
 --  SEGURO DE RODAR MAIS DE UMA VEZ: cada coluna só é convertida se ainda

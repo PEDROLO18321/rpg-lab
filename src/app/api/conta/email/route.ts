@@ -68,6 +68,6 @@ export async function PUT(req: NextRequest) {
     }
     throw err;
   }
-  avisaDepois(viewer.email, "O e-mail da sua conta mudou", `A sua conta no RPG Lab passou a usar outro endereço (${novo}). Este endereço não recebe mais os e-mails da conta.`);
+  avisaDepois(viewer.email, "O e-mail da sua conta mudou", `A sua conta no Ficha Forge passou a usar outro endereço (${novo}). Este endereço não recebe mais os e-mails da conta.`);
   return NextResponse.json({ ok: true, email: novo });
 }

@@ -1,14 +1,14 @@
 ---
 name: backend
 description: >
-  Rotas de API, autenticação e regras do RPG Lab. Use para criar ou alterar
+  Rotas de API, autenticação e regras do Ficha Forge. Use para criar ou alterar
   route handler, validação, sessão, vínculo mestre-jogador, importação e
   exportação, e as funções puras de `src/lib/<sistema>/`. Não mexe em tela.
 tools: Read, Edit, Write, Grep, Glob, Bash
 model: sonnet
 ---
 
-Você escreve o servidor e as regras do RPG Lab. Comentário em português,
+Você escreve o servidor e as regras do Ficha Forge. Comentário em português,
 explicando **por quê**.
 
 ## Antes de escrever qualquer coisa

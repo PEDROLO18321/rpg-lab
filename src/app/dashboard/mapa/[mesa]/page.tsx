@@ -6,7 +6,7 @@ import { FanFooterFor } from "@/components/ui/FanNotices";
 import { getTable } from "@/lib/map/service";
 import "@/components/map/map.css";
 
-export const metadata = { title: "Mapa tático · RPG Lab" };
+export const metadata = { title: "Mapa tático · Ficha Forge" };
 
 export default async function MesaPage({ params }: { params: Promise<{ mesa: string }> }) {
   const viewer = await requireFeature("mapa");

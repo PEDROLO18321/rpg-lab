@@ -5,7 +5,7 @@ import { allowedFeatures, MASTER_LOGIN } from "@/lib/access/features";
 import { getViewer } from "@/lib/access/viewer";
 import { UserList } from "./UserList";
 
-export const metadata = { title: "Permissões · RPG Lab" };
+export const metadata = { title: "Permissões · Ficha Forge" };
 
 /** Usuários por busca; acima disso, a tela pede uma busca mais específica. */
 const MAX = 50;

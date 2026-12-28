@@ -1,4 +1,4 @@
-# Arquitetura do RPG Lab
+# Arquitetura do Ficha Forge
 
 Documento de referência técnica do projeto. Cobre as decisões de projeto, o modelo
 de dados, o fluxo de criação de ficha e **como as regras de cada sistema de RPG
@@ -378,7 +378,7 @@ Implementado fielmente:
 
 Construída sobre as regras declaradas Conteúdo Open Game, sob a Open Game License
 v1.0a. Marca, deuses, lugares, povos e personagens do cenário original são Identidade
-do Produto e saíram; os que aparecem são criação do RPG Lab. A licença, com a seção 15,
+do Produto e saíram; os que aparecem são criação do Ficha Forge. A licença, com a seção 15,
 está em `/licencas/ogl`, e `tests/tormenta-sem-cenario.test.ts` impede a volta dos
 nomes antigos.
 
@@ -975,7 +975,7 @@ cena, e o jogador rola os dados na própria tela).
 | Tela | `src/app/dashboard/ia/` | Formulário, conversa, dados e um renderizador de Markdown mínimo que só cria nós de texto do React (sem `innerHTML`). |
 
 **Decisão central: a chamada sai do navegador, não do servidor.** A chave
-nunca passa pelo backend do RPG Lab, não entra em log nem no banco; a resposta
+nunca passa pelo backend do Ficha Forge, não entra em log nem no banco; a resposta
 longa não esbarra no limite de tempo das funções da Vercel; e o custo é de
 quem tem a chave. A chave fica no `sessionStorage` (some ao fechar a aba) e só
 vai para o `localStorage` se o usuário marcar "lembrar neste navegador". O

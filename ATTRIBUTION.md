@@ -1,6 +1,6 @@
 # Atribuição de conteúdo
 
-O código do RPG Lab é licenciado sob MIT (ver [LICENSE](LICENSE)). O **conteúdo
+O código do Ficha Forge é licenciado sob MIT (ver [LICENSE](LICENSE)). O **conteúdo
 de regras** transcrito em `src/lib/<sistema>/` tem origem própria por sistema, e
 este documento registra cada uma delas.
 
@@ -20,7 +20,7 @@ referência durante o desenvolvimento não são versionados (ver `.gitignore`).
 > available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
 O conteúdo de regras da 5ª Edição foi traduzido e adaptado do original em inglês
-pelo RPG Lab. O RPG Lab é compatível com a 5ª edição. A mesma atribuição aparece
+pelo Ficha Forge. O Ficha Forge é compatível com a 5ª edição. A mesma atribuição aparece
 no app, na página `/licencas`.
 
 Arquivos derivados do SRD 5.1: `src/lib/dnd/races.ts`, `classes.ts`,
@@ -39,7 +39,7 @@ no livro de origem, sob a Open Game License v1.0a.
 - **Fora:** marca, deuses, lugares, personagens, fenômenos e ilustrações do cenário
   original, que são Identidade do Produto, e o texto dos suplementos *Ameaças de
   Arton* e *Heróis de Arton*, que não são conteúdo aberto.
-- **No lugar:** divindades, povos, nomes e a ameaça central são criação do RPG Lab.
+- **No lugar:** divindades, povos, nomes e a ameaça central são criação do Ficha Forge.
 - **Sem marca:** o app não usa o nome do jogo original nem diz ser compatível com ele
   (seção 7). Ele só aparece na seção 15 da licença, onde é obrigatório.
 - **Licença completa**, com a seção 15 e a indicação do que é aberto: `/licencas/ogl`,
@@ -53,7 +53,7 @@ O teste `tests/tormenta-sem-cenario.test.ts` impede a volta dos nomes do cenári
 ## Ordem Paranormal
 
 A área de Ordem Paranormal segue a [Licença da Comunidade de Ordem Paranormal](https://ordemparanormal.com.br/licenca)
-(v1.0, 28/06/2026). O que ela exige e como o RPG Lab cumpre:
+(v1.0, 28/06/2026). O que ela exige e como o Ficha Forge cumpre:
 
 - **Regras sim, texto não.** Usa atributos, PV, PE, Sanidade, NEX, classes,
   trilhas, origens, perícias, poderes, rituais, elementos, Membrana, Outro Lado
@@ -125,7 +125,7 @@ A área de Cyberpunk RED segue a [Homebrew Content Policy da R. Talsorian Games]
 Aviso exigido pela política, exibido em `/licencas` e no rodapé de toda página
 de Cyberpunk RED (`src/components/ui/FanNotices.tsx`):
 
-> The Cyberpunk RED area of RPG Lab is unofficial content provided under the
+> The Cyberpunk RED area of Ficha Forge is unofficial content provided under the
 > Homebrew Content Policy of R. Talsorian Games and is not approved or endorsed
 > by RTG. This content references materials that are the property of
 > R. Talsorian Games and its licensees.

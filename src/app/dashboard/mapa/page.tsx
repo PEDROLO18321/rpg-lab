@@ -8,7 +8,7 @@ import { systemVars } from "@/components/ui/systemTheme";
 import { FREE_TABLE, listTables } from "@/lib/map/service";
 import "@/components/map/map.css";
 
-export const metadata = { title: "Mapa tático · RPG Lab" };
+export const metadata = { title: "Mapa tático · Ficha Forge" };
 
 const scenes = (n: number) => (n === 0 ? "Nenhuma cena criada" : n === 1 ? "1 cena" : `${n} cenas`);
 

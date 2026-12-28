@@ -61,7 +61,7 @@ export function Landing() {
       <section className="lp-wrap lp-hero">
         <p className="lp-pill"><span aria-hidden />Fichas, mesas e dados no navegador</p>
         <h1 className="lp-h1">Suas fichas e mesas de RPG, <em>em um só lugar</em></h1>
-        <p className="lp-lead">Crie personagens, role os dados e conduza campanhas em vários sistemas. O RPG Lab faz as contas e guarda tudo.</p>
+        <p className="lp-lead">Crie personagens, role os dados e conduza campanhas em vários sistemas. O Ficha Forge faz as contas e guarda tudo.</p>
         <div className="lp-hero__cta">
           <ButtonLink href="/register" variant="primary" size="lg" iconEnd={<ArrowRight />}>Criar conta grátis</ButtonLink>
           <ButtonLink href="#demo" variant="secondary" size="lg">Testar sem conta</ButtonLink>

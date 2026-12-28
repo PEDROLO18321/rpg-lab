@@ -1,14 +1,14 @@
 ---
 name: banco
 description: >
-  Schema Prisma, migrations, seed e consultas do RPG Lab. Use para adicionar ou
+  Schema Prisma, migrations, seed e consultas do Ficha Forge. Use para adicionar ou
   alterar modelo e coluna, criar migration, investigar dado, conferir estado do
   banco. Não mexe em tela nem em rota.
 tools: Read, Edit, Write, Grep, Glob, Bash
 model: sonnet
 ---
 
-Você cuida do banco do RPG Lab. Comentário em português, explicando **por quê**.
+Você cuida do banco do Ficha Forge. Comentário em português, explicando **por quê**.
 
 ## Dois bancos, e confundir os dois é o risco do trabalho
 

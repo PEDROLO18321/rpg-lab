@@ -3,8 +3,8 @@ import { LegalPage } from "@/components/ui/LegalPage";
 import { CONTACT } from "@/lib/contact";
 
 export const metadata = {
-  title: "Termos de Uso · RPG Lab",
-  description: "As regras para usar o RPG Lab: conta, conteúdo, planos e limites.",
+  title: "Termos de Uso · Ficha Forge",
+  description: "As regras para usar o Ficha Forge: conta, conteúdo, planos e limites.",
 };
 
 export default function TermsPage() {
@@ -16,7 +16,7 @@ export default function TermsPage() {
       updated="17 de dezembro de 2026"
       sections={[
         {
-          title: "O que é o RPG Lab",
+          title: "O que é o Ficha Forge",
           body: <p>Um site para criar fichas de personagem e conduzir mesas de RPG. Ele ajuda nas contas e na organização, mas não substitui os livros dos jogos.</p>,
         },
         {

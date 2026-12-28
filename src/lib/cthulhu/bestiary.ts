@@ -1,4 +1,4 @@
-// Ameaças para a mesa do Guardião. Textos e boa parte das criaturas são do RPG Lab.
+// Ameaças para a mesa do Guardião. Textos e boa parte das criaturas são do Ficha Forge.
 // De propósito não há estatísticas: a Fan Material Policy da Chaosium não cobre
 // copiar números dos livros. O Guardião usa os do livro dele ou inventa os seus.
 export interface CthulhuCreature {

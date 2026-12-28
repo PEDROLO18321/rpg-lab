@@ -10,8 +10,8 @@ import { ChaosiumFanNotice, OrdemLicenseNotice, RtgHomebrewNotice } from "@/comp
 import "./licencas.css";
 
 export const metadata = {
-  title: "Licenças · RPG Lab",
-  description: "Atribuição do conteúdo de regras, das fontes e das bibliotecas de código aberto usadas no RPG Lab.",
+  title: "Licenças · Ficha Forge",
+  description: "Atribuição do conteúdo de regras, das fontes e das bibliotecas de código aberto usadas no Ficha Forge.",
 };
 
 const SRD_URL = "https://dnd.wizards.com/resources/systems-reference-document";
@@ -37,7 +37,7 @@ const CONTEUDO: { id: string; title: string; body: ReactNode }[] = [
     body: (
       <>
         <SrdAttribution />
-        <p>O conteúdo de regras da 5ª Edição foi traduzido e adaptado do original em inglês pelo RPG Lab.</p>
+        <p>O conteúdo de regras da 5ª Edição foi traduzido e adaptado do original em inglês pelo Ficha Forge.</p>
         <p>Compatível com a 5ª edição.</p>
       </>
     ),
@@ -51,7 +51,7 @@ const CONTEUDO: { id: string; title: string; body: ReactNode }[] = [
         <p>
           A área de Call of Cthulhu é um projeto de fã, gratuito para todos e fora de qualquer plano pago. Ela
           traz só o necessário para a ficha e a mesa — atributos, perícias, Sanidade, Sorte e afins —, com
-          textos escritos pelo RPG Lab. Para jogar, use os livros da Chaosium.
+          textos escritos pelo Ficha Forge. Para jogar, use os livros da Chaosium.
         </p>
         <p>Call of Cthulhu e Chaosium são marcas da Chaosium Inc.</p>
       </>
@@ -66,7 +66,7 @@ const CONTEUDO: { id: string; title: string; body: ReactNode }[] = [
         <p>
           A área de Cyberpunk RED é conteúdo de fã, gratuita para todos e fora de qualquer plano pago, feita sob a
           Homebrew Content Policy da R. Talsorian Games. Ela preenche a ficha com os valores de armas, armaduras,
-          ciberware e equipamento e traz só resumos curtos das regras, escritos pelo RPG Lab. Os modelos de
+          ciberware e equipamento e traz só resumos curtos das regras, escritos pelo Ficha Forge. Os modelos de
           ameaça do Mestre são criações nossas; as fichas oficiais de NPCs e de Black ICE ficam no livro básico.
         </p>
         <p>Cyberpunk RED é marca da R. Talsorian Games; Cyberpunk é marca registrada da CD PROJEKT S.A.</p>
@@ -98,7 +98,7 @@ const CONTEUDO: { id: string; title: string; body: ReactNode }[] = [
       <>
         <p>
           As regras desta área são Conteúdo Open Game, usadas sob a Open Game License v1.0a. Os nomes das
-          divindades, a Ruína e os demais textos de cenário são criação do RPG Lab.
+          divindades, a Ruína e os demais textos de cenário são criação do Ficha Forge.
         </p>
         <p><Link href="/licencas/ogl">Ler a licença completa e os avisos de copyright</Link></p>
       </>
@@ -164,7 +164,7 @@ export default async function LicencasPage() {
           <PageHead
             eyebrow="Licenças"
             title="De onde vem cada regra"
-            lead="Aqui estão as atribuições do conteúdo de regras do RPG Lab, das fontes e das bibliotecas de código aberto que usamos."
+            lead="Aqui estão as atribuições do conteúdo de regras do Ficha Forge, das fontes e das bibliotecas de código aberto que usamos."
           />
           <nav className="lic-nav" aria-label="Nesta página">
             {ATALHOS.map((a) => <a key={a.href} href={a.href} className="lic-nav__a">{a.label}</a>)}

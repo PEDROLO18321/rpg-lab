@@ -18,7 +18,7 @@ const VISITOR_LINKS = [
 
 const MEMBER_LINKS = [
   { href: "#sistemas", label: "Sistemas" },
-  { href: "#seus", label: "Personagens e mesas" },
+  { href: "#seus", label: "Personagens" },
   { href: "#ferramentas", label: "Ferramentas" },
   { href: "/planos", label: "Planos" },
 ];

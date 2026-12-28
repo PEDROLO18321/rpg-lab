@@ -1,6 +1,6 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Description: >-
-  RPG Lab em produção na AWS: EC2 (Docker + Caddy com HTTPS) e RDS Postgres numa
+  Ficha Forge em produção na AWS: EC2 (Docker + Caddy com HTTPS) e RDS Postgres numa
   VPC própria, imagens no ECR, logs no CloudWatch e deploy pelo GitHub Actions
   via OIDC + SSM (sem chave de acesso e sem SSH). Ver docs/DEPLOY-AWS.md.
 
@@ -132,7 +132,7 @@ Resources:
   AppSecurityGroup:
     Type: AWS::EC2::SecurityGroup
     Properties:
-      GroupDescription: RPG Lab - HTTP/HTTPS publico (sem SSH; acesso por Session Manager)
+      GroupDescription: Ficha Forge - HTTP/HTTPS publico (sem SSH; acesso por Session Manager)
       VpcId: !Ref Vpc
       SecurityGroupIngress:
         - { IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 0.0.0.0/0, Description: HTTP (redireciona para HTTPS e valida o certificado) }
@@ -143,7 +143,7 @@ Resources:
   DbSecurityGroup:
     Type: AWS::EC2::SecurityGroup
     Properties:
-      GroupDescription: RPG Lab - Postgres so a partir da EC2
+      GroupDescription: Ficha Forge - Postgres so a partir da EC2
       VpcId: !Ref Vpc
       SecurityGroupIngress:
         - { IpProtocol: tcp, FromPort: 5432, ToPort: 5432, SourceSecurityGroupId: !Ref AppSecurityGroup, Description: App }
@@ -153,7 +153,7 @@ Resources:
   DbSubnetGroup:
     Type: AWS::RDS::DBSubnetGroup
     Properties:
-      DBSubnetGroupDescription: RPG Lab - subnets privadas
+      DBSubnetGroupDescription: Ficha Forge - subnets privadas
       SubnetIds: [!Ref PrivateSubnetA, !Ref PrivateSubnetB]
 
   Database:

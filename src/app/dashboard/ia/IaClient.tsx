@@ -211,7 +211,7 @@ export function IaClient({ systems }: { systems: PlaySystem[] }) {
           Onde consigo uma chave?<ExternalLink aria-hidden />
         </a>
         <Note tone="good">
-          A chave viaja do seu navegador direto ao provedor. Ela não passa pelo servidor do RPG Lab e não é gravada no banco.
+          A chave viaja do seu navegador direto ao provedor. Ela não passa pelo servidor do Ficha Forge e não é gravada no banco.
         </Note>
       </div>
     </Panel>

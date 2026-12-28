@@ -28,7 +28,7 @@ Ela não cobre, e não concede nenhum direito sobre:
 - regras, tabelas, nomes e textos de jogos de RPG em `src/lib/<sistema>/`;
 - marcas, logotipos e selos de terceiros;
 - imagens em `src/assets/` e `public/`;
-- o nome e a marca RPG Lab.
+- o nome e a marca Ficha Forge.
 
 O conteúdo de cada sistema segue a licença ou a política da sua editora, descrita
 em ATTRIBUTION.md. Parte dele proíbe uso comercial.

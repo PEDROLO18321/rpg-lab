@@ -6,8 +6,8 @@ import { SiteFooter } from "@/components/ui/SiteFooter";
 import "../licencas.css";
 
 export const metadata = {
-  title: "Open Game License · RPG Lab",
-  description: "Texto completo da Open Game License v1.0a, usada nas regras da área de Fantasia Épica do RPG Lab.",
+  title: "Open Game License · Ficha Forge",
+  description: "Texto completo da Open Game License v1.0a, usada nas regras da área de Fantasia Épica do Ficha Forge.",
 };
 
 // Texto integral da licença, em inglês, como a seção 10 exige. Não editar.
@@ -37,7 +37,7 @@ const COPYRIGHT_NOTICE = [
   "Open Game License v 1.0, Copyright 2000, Wizards of the Coast, Inc.",
   "System Reference Document, Copyright 2000, Wizards of the Coast, Inc. Autores Jonathan Tweet, Monte Cook e Skip Willians, baseado em material original de E. Gary Gygax e Dave Arneson.",
   "Tormenta20, 2ª edição, Copyright 2022, Jambô Editora. Autores Álvaro Freitas, Felipe Della Corte, Guilherme Dei Svaldi, J.M. Trevisan, Leonel Caldela, Marcelo Cassaro, Rafael Dei Svaldi, Rogerio Saladino e Thiago Rosa. Tormenta é Copyright © 1999-2023 Leonel Caldela, Marcelo Cassaro, Guilherme Dei Svaldi, Rafael Dei Svaldi e J. M. Trevisan.",
-  "Fantasia Épica, Copyright 2026, RPG Lab.",
+  "Fantasia Épica, Copyright 2026, Ficha Forge.",
 ];
 
 export default async function OglPage() {
@@ -65,7 +65,7 @@ export default async function OglPage() {
             </p>
             <h2 className="k-h3">O que é Identidade do Produto aqui</h2>
             <p>
-              O nome e a marca RPG Lab, o visual e as ilustrações do site, e o cenário da Fantasia Épica: nomes e
+              O nome e a marca Ficha Forge, o visual e as ilustrações do site, e o cenário da Fantasia Épica: nomes e
               descrições das divindades, da Ruína, das famílias de criaturas e dos geradores de nomes e tramas. As
               outras áreas do site não usam esta licença.
             </p>

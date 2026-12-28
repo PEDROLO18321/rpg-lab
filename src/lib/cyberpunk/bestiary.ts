@@ -1,5 +1,5 @@
 // ─── CYBERPUNK RED — modelos de ameaça do Mestre ─────────────────────────────
-// Modelos ORIGINAIS do RPG Lab, não as fichas do livro. A Homebrew Content
+// Modelos ORIGINAIS do Ficha Forge, não as fichas do livro. A Homebrew Content
 // Policy da R. Talsorian proíbe, em apps, fichas completas de monstros, NPCs e
 // defesas tiradas dos produtos deles "in any form". Por isso nomes, atributos
 // e níveis de perícia aqui são nossos; o PV segue a fórmula de personagem

@@ -1,4 +1,4 @@
-// Gerador de nomes de fantasia, com sonoridades inventadas para o RPG Lab.
+// Gerador de nomes de fantasia, com sonoridades inventadas para o Ficha Forge.
 
 const MALE = [
   "Aldren", "Borvak", "Caelis", "Darion", "Edrik", "Fenor", "Garrick", "Hadren", "Iskal", "Jorund", "Kelmor",

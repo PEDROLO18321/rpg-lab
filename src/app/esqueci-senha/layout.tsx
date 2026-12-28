@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 
-export const metadata = { title: "Esqueci minha senha · RPG Lab" };
+export const metadata = { title: "Esqueci minha senha · Ficha Forge" };
 
 // Quem já entrou não vê a tela de entrada de novo: vai direto ao início.
 export default async function Layout({ children }: { children: ReactNode }) {

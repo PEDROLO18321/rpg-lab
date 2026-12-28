@@ -1,4 +1,4 @@
-# Até onde ia a ideia do RPG Lab
+# Até onde ia a ideia do Ficha Forge
 
 Atualizado em 11/12/2026. Junta o que foi pedido e construído ao longo do
 projeto, do TCC até a virada comercial.

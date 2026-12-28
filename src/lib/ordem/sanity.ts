@@ -1,6 +1,6 @@
 // ─── ORDEM PARANORMAL — Sanidade & Insanidade (Cap. 4 e 5) ───────────────────
 
-// Efeitos de insanidade, escritos para o RPG Lab. Rolados quando o personagem fica
+// Efeitos de insanidade, escritos para o Ficha Forge. Rolados quando o personagem fica
 // perturbado (SAN < metade) pela primeira vez em uma cena. Sem efeito mecânico
 // direto — alteram a interpretação.
 export const INSANITY_EFFECTS: string[] = [

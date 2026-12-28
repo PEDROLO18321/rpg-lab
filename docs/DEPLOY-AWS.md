@@ -1,6 +1,6 @@
 # Deploy na AWS
 
-Como o RPG Lab sai da Vercel + Neon (fase beta) e passa a rodar inteiro na AWS.
+Como o Ficha Forge sai da Vercel + Neon (fase beta) e passa a rodar inteiro na AWS.
 Tudo que a AWS precisa está versionado em [`deploy/aws/`](../deploy/aws/) e no
 workflow [`.github/workflows/deploy-aws.yml`](../.github/workflows/deploy-aws.yml).
 

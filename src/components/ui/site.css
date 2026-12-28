@@ -34,7 +34,7 @@
 .pb__actions { display: flex; align-items: center; gap: var(--sp-2); flex-shrink: 0; }
 /* Sem espaço para a linha toda, os atalhos descem para uma faixa que rola na horizontal. */
 @media (max-width: 860px) {
-  .pb__in { flex-wrap: wrap; row-gap: 0; }
+  .pb__in { flex-wrap: wrap; row-gap: 0; padding-top: var(--sp-3); }
   .pb__links { order: 3; flex: 1 0 100%; gap: var(--sp-5); padding: 0 0 var(--sp-2); overflow-x: auto; scrollbar-width: none; }
   .pb__links a { flex-shrink: 0; white-space: nowrap; }
 }
@@ -45,6 +45,8 @@
   .pb__actions .k-btn--ghost { padding: 0 10px; }
   .pb__txt { display: none; }
 }
+/* "Ficha Forge" é mais longo que a barra estreita comporta ao lado das ações: fica só o selo. */
+@media (max-width: 360px) { .pb .brandlink__word { display: none; } }
 
 /* ── Rodapé ─────────────────────────────────────────────────────────────── */
 .sf { position: relative; z-index: 1; margin-top: var(--sp-18); border-top: 1px solid var(--border); background: var(--bg-alt); }

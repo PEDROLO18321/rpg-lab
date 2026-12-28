@@ -70,7 +70,7 @@ const CONDUTA = [
 /** Instrução de sistema: quem a IA é, em que sistema está e como responder. */
 export function montaSistema(p: IaPedido): string {
   const sys = IA_SYSTEMS[p.system];
-  const base = `Você é o assistente de Mestre do RPG Lab, especialista em ${sys.name}.\nRegras do sistema: ${sys.regras}\n${CONDUTA}`;
+  const base = `Você é o assistente de Mestre do Ficha Forge, especialista em ${sys.name}.\nRegras do sistema: ${sys.regras}\n${CONDUTA}`;
 
   switch (p.mode) {
     case "campanha":

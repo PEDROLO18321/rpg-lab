@@ -20,7 +20,7 @@ interface Props {
 }
 
 /**
- * Ficha da 5ª Edição do RPG Lab, num documento só. Cada atributo carrega o
+ * Ficha da 5ª Edição do Ficha Forge, num documento só. Cada atributo carrega o
  * próprio teste de resistência e as próprias perícias, em vez de três listas
  * separadas. Usada na Forja (ao vivo) e na aba Ficha do personagem salvo.
  */

@@ -1,6 +1,6 @@
 // ─── Raças jogáveis ───────────────────────────────────────────────────────────
 // Mecânica aberta sob a OGL 1.0a (texto em /licencas/ogl); nomes e descrições
-// de cenário são do RPG Lab. Os `id` não mudam: as fichas salvas apontam para eles.
+// de cenário são do Ficha Forge. Os `id` não mudam: as fichas salvas apontam para eles.
 //
 // O VALOR do atributo é usado direto (sem modificador), então "+1 Des, −1 Con"
 // soma/subtrai do valor. Esta lib é pura, sem I/O.

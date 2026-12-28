@@ -1,5 +1,5 @@
 // Divindades do catálogo. Nomes, símbolos, crenças e descrições são criações
-// próprias do RPG Lab; a mecânica (poderes concedidos, canal de energia, arma,
+// próprias do Ficha Forge; a mecânica (poderes concedidos, canal de energia, arma,
 // obrigações) é conteúdo aberto sob a OGL 1.0a (texto em /licencas/ogl).
 // Os `id` são antigos e continuam iguais porque as fichas salvas apontam para
 // eles. Sem I/O: só dados e regras puras. Fonte única do vínculo deus<->poder:

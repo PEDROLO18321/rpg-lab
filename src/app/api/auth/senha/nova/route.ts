@@ -39,6 +39,6 @@ export async function POST(req: NextRequest) {
     where: { id: user.id },
     data: { password: await bcrypt.hash(password as string, 12), emailVerified: user.emailVerified ?? new Date() },
   });
-  avisaDepois(normalizado, "Sua senha foi trocada", "A senha da sua conta no RPG Lab acabou de ser trocada pelo código enviado a este e-mail. Os aparelhos que estavam conectados precisam entrar de novo.");
+  avisaDepois(normalizado, "Sua senha foi trocada", "A senha da sua conta no Ficha Forge acabou de ser trocada pelo código enviado a este e-mail. Os aparelhos que estavam conectados precisam entrar de novo.");
   return NextResponse.json({ ok: true });
 }

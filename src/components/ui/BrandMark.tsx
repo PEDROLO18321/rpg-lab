@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import "./site.css";
 
-// Marca do RPG Lab: d20 de linha num selo escuro com borda em gradiente arcano.
+// Marca do Ficha Forge: d20 de linha num selo escuro com borda em gradiente arcano.
 // É desenhada (sem emoji nem fonte) e usa o gradiente global, não o accent do
 // sistema: a marca é a mesma em qualquer lugar. O tamanho entra por variável
 // CSS para a marca ficar toda em folha de estilo, sem estilo inline de visual.
@@ -20,9 +20,9 @@ export function BrandMark({ size = 34 }: { size?: number }) {
 
 export function BrandLink({ size = 34 }: { size?: number }) {
   return (
-    <Link href="/" className="brandlink" aria-label="RPG Lab, ir para o início">
+    <Link href="/" className="brandlink" aria-label="Ficha Forge, ir para o início">
       <BrandMark size={size} />
-      <span className="brandlink__word">RPG<b>Lab</b></span>
+      <span className="brandlink__word">Ficha<b>Forge</b></span>
     </Link>
   );
 }

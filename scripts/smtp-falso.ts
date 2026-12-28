@@ -72,5 +72,5 @@ export function smtpFalso(porta: number) {
   };
 }
 
-/** Os 6 dígitos do assunto ("123456 é o seu código do RPG Lab"). */
+/** Os 6 dígitos do assunto ("123456 é o seu código do Ficha Forge"). */
 export const codigoDe = (c: Carta) => /^(\d{6}) /.exec(c.assunto)?.[1] ?? "";

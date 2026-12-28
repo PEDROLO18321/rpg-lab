@@ -6,7 +6,7 @@ import { googleAtivo } from "@/lib/auth";
 import { emailAtivo } from "@/lib/email";
 import { ContaClient } from "./ContaClient";
 
-export const metadata = { title: "Minha conta · RPG Lab" };
+export const metadata = { title: "Minha conta · Ficha Forge" };
 
 export default async function ContaPage() {
   const viewer = await getViewer();

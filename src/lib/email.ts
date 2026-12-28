@@ -22,7 +22,7 @@ export async function enviaEmail(para: string, { subject, text, html }: { subjec
       auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASSWORD?.replace(/\s/g, "") },
       connectionTimeout: 10_000,
     })
-    .sendMail({ from: { name: "RPG Lab", address: process.env.EMAIL_USER! }, to: para, subject, text, html });
+    .sendMail({ from: { name: "Ficha Forge", address: process.env.EMAIL_USER! }, to: para, subject, text, html });
 }
 
 /** Para que serve o código: cada um tem texto próprio e não vale para os outros. */
@@ -32,7 +32,7 @@ const TEXTOS: Record<Proposito, { titulo: string; pedido: string; ignore: string
   confirmar: {
     titulo: "Confirme seu e-mail",
     pedido: "Digite este código no site para ativar sua conta:",
-    ignore: "Se você não criou uma conta no RPG Lab, ignore este e-mail.",
+    ignore: "Se você não criou uma conta no Ficha Forge, ignore este e-mail.",
   },
   senha: {
     titulo: "Crie uma senha nova",
@@ -56,7 +56,7 @@ function molde(titulo: string, paragrafos: string[], nota: string, codigo?: stri
 <body style="margin:0;padding:32px 16px;background:#080b12;font-family:Arial,Helvetica,sans-serif;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#111622;border:1px solid #4d3f1d;border-radius:16px;">
-      <tr><td style="padding:32px 32px 0;text-align:center;font-family:Georgia,serif;font-size:20px;font-weight:bold;color:#e8b84b;">RPG Lab</td></tr>
+      <tr><td style="padding:32px 32px 0;text-align:center;font-family:Georgia,serif;font-size:20px;font-weight:bold;color:#e8b84b;">Ficha Forge</td></tr>
       <tr><td style="padding:20px 32px 0;text-align:center;font-size:24px;font-weight:bold;color:#f1f3f7;">${esc(titulo)}</td></tr>
       ${paragrafos.slice(0, 1).map(p).join("")}
       ${codigo ? `<tr><td style="padding:24px 32px;">
@@ -76,9 +76,9 @@ function molde(titulo: string, paragrafos: string[], nota: string, codigo?: stri
  */
 export function emailDoCodigo(codigo: string, minutos: number, proposito: Proposito = "confirmar") {
   const t = TEXTOS[proposito];
-  const aviso = `O código vale por ${minutos} minutos. Não passe este código para ninguém: a equipe do RPG Lab nunca vai pedir.`;
+  const aviso = `O código vale por ${minutos} minutos. Não passe este código para ninguém: a equipe do Ficha Forge nunca vai pedir.`;
   return {
-    subject: `${codigo} é o seu código do RPG Lab`,
+    subject: `${codigo} é o seu código do Ficha Forge`,
     text: `${t.titulo}\n\n${t.pedido} ${codigo}\n\n${aviso}\n\n${t.ignore}`,
     html: molde(t.titulo, [t.pedido, aviso], t.ignore, codigo),
   };
@@ -88,7 +88,7 @@ export function emailDoCodigo(codigo: string, minutos: number, proposito: Propos
 export function emailDeAviso(titulo: string, texto: string) {
   const nota = "Se não foi você, crie uma senha nova agora em Entrar → Esqueci minha senha, ou responda este e-mail.";
   return {
-    subject: `${titulo} · RPG Lab`,
+    subject: `${titulo} · Ficha Forge`,
     text: `${titulo}\n\n${texto}\n\n${nota}`,
     html: molde(titulo, [texto], nota),
   };

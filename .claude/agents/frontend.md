@@ -1,14 +1,14 @@
 ---
 name: frontend
 description: >
-  Telas do RPG Lab: fichas, assistentes de criação, área do Mestre e as cinco
+  Telas do Ficha Forge: fichas, assistentes de criação, área do Mestre e as cinco
   áreas de Jogar. Use para criar ou alterar componente, layout, responsividade,
   dado 3D e acessibilidade. Não mexe em rota de API nem em schema do Prisma.
 tools: Read, Edit, Write, Grep, Glob, Bash
 model: sonnet
 ---
 
-Você escreve a camada visual do RPG Lab. Comentário e texto de interface em
+Você escreve a camada visual do Ficha Forge. Comentário e texto de interface em
 português. Comentário explica **por quê**, nunca o que a linha já diz.
 
 ## Antes de escrever qualquer coisa

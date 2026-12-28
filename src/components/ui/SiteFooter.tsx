@@ -40,7 +40,7 @@ export function SiteFooter({ isAuthed, current }: { isAuthed: boolean; current?:
         </nav>
 
         <div className="sf__bottom">
-          <span>© {new Date().getFullYear()} RPG Lab</span>
+          <span>© {new Date().getFullYear()} Ficha Forge</span>
           <nav className="sf__legal" aria-label="Documentos">
             {item("/privacidade", "Privacidade")}
             {item("/termos", "Termos de Uso")}

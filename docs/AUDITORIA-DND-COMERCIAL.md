@@ -1,6 +1,6 @@
 # Auditoria: o que pode e o que não pode no D&D para vender
 
-Data: 09/12/2026. Escopo: tudo que o RPG Lab entrega do sistema de 5ª edição
+Data: 09/12/2026. Escopo: tudo que o Ficha Forge entrega do sistema de 5ª edição
 (dados em `src/lib/dnd/`, telas, área do Mestre, páginas públicas, Mestre IA,
 imagens, fontes e dependências).
 
@@ -32,7 +32,7 @@ duas permitem **uso comercial**:
 
 | | SRD 5.1 | SRD 5.2.1 |
 |---|---|---|
-| Regras | 5ª edição de 2014 (a que o RPG Lab usa hoje) | revisão de 2024 |
+| Regras | 5ª edição de 2014 (a que o Ficha Forge usa hoje) | revisão de 2024 |
 | Classes | 12, **uma subclasse cada** (Berserker, Lore, Life, Land, Champion, Open Hand, Devotion, Hunter, Thief, Draconic Bloodline, Fiend, Evocation) | 12, uma subclasse cada (mesmas, com nomes de 2024) |
 | Raças/espécies | 9 raças; sub-raças só Anão da Colina, Alto Elfo, Halfling Pés-Leves, Gnomo das Rochas | 9 espécies, incluindo Golias e Orc |
 | Antecedentes | 1 (Acólito) | 4 (Acólito, Criminoso, Sábio, Soldado) |
@@ -120,7 +120,7 @@ Na prática:
 | `src/app/layout.tsx:22` | Metadata de SEO de todas as páginas com "D&D 5e". |
 | `src/components/home/HomeClient.tsx` | "D&D 5e" nos destaques; frase "O Dungeon Master sorri"; ficha de vitrine com "O Grande Antigo" e "Círculo da Lua" (subclasses fechadas). |
 | `src/app/dashboard/page.tsx`, `dashboard/dnd/**` | Rótulos "Dungeons & Dragons · 5ª Edição", "Dungeon Master", "ficha de D&D 5e". |
-| `DndPrintSheet.tsx:161` | "RPG Lab · D&D 5e" sai no PDF exportado. |
+| `DndPrintSheet.tsx:161` | "Ficha Forge · D&D 5e" sai no PDF exportado. |
 | `PlayMode.tsx:809`, `SpellbookPanel.tsx:312` | "consulte o Livro do Jogador". |
 | `CampaignGuide.tsx` | Título "Guia do Mestre", cita capítulo do Livro do Jogador, regras de clima do Guia do Mestre. |
 | `prisma/seed.ts:12` | `name: "Dungeons & Dragons"` no banco. |
@@ -136,7 +136,7 @@ como marca para o usuário e podem ficar. Trocar exigiria migração de banco se
 
 ### Decisão 1: qual SRD usar
 
-**Recomendado: SRD 5.1.** O motor do RPG Lab segue as regras de 2014. Misturar
+**Recomendado: SRD 5.1.** O motor do Ficha Forge segue as regras de 2014. Misturar
 com 5.2.1 junta duas edições com mecânicas diferentes: o *Hex* de 2024 não é o
 de 2014, e os antecedentes de 2024 dão atributos e talento. Uma ficha "5E 2024"
 pode vir depois como modo separado, com a atribuição do 5.2.1.

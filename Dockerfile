@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# ─── Imagem de produção do RPG Lab (AWS) ─────────────────────────────────────
+# ─── Imagem de produção do Ficha Forge (AWS) ─────────────────────────────────────
 # Dois alvos finais:
 #   runner   → o site (servidor standalone do Next, sem node_modules inteiro)
 #   migrator → aplica as migrations do Prisma e roda o seed; sobe e morre

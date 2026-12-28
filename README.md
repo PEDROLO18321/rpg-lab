@@ -1,4 +1,4 @@
-# RPG Lab
+# Ficha Forge
 
 Laboratório digital de fichas de RPG de mesa. Reúne, numa única plataforma, fichas de personagem interativas e áreas de mestre completas para múltiplos sistemas de RPG.
 
@@ -44,7 +44,7 @@ citações de personagem, narrativa de sabor) **não é distribuída**.
   > available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
   O conteúdo de regras da 5ª Edição foi traduzido e adaptado do original em
-  inglês pelo RPG Lab. A mesma atribuição aparece no app, em `/licencas`.
+  inglês pelo Ficha Forge. A mesma atribuição aparece no app, em `/licencas`.
 - **Fantasia Épica** (`src/lib/tormenta/`) — só as regras declaradas Conteúdo Open
   Game, sob a Open Game License v1.0a. Marca, deuses, lugares e personagens do
   cenário original são Identidade do Produto e não entram: os nossos são próprios.

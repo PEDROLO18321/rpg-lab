@@ -51,7 +51,7 @@ const SYSTEMS: Record<string, SystemData> = {
     lore: "Em terras onde dragões voam sobre montanhas nevadas e magos travam batalhas cósmicas, heróis comuns forjam lendas com aço, magia e coragem.",
     wiki: {
       intro:
-        "A 5ª Edição (SRD) é o sistema de fantasia heroica do RPG Lab, compatível com a 5ª edição. Ele usa as regras abertas do SRD 5.1 (System Reference Document 5.1), que podem ser usadas livremente, inclusive em produtos comerciais, sob a licença Creative Commons Attribution 4.0. Heróis de várias raças e classes exploram masmorras, enfrentam monstros e crescem do nível 1 ao 20, com um d20 decidindo cada momento de risco.",
+        "A 5ª Edição (SRD) é o sistema de fantasia heroica do Ficha Forge, compatível com a 5ª edição. Ele usa as regras abertas do SRD 5.1 (System Reference Document 5.1), que podem ser usadas livremente, inclusive em produtos comerciais, sob a licença Creative Commons Attribution 4.0. Heróis de várias raças e classes exploram masmorras, enfrentam monstros e crescem do nível 1 ao 20, com um d20 decidindo cada momento de risco.",
       quickFacts: [
         { label: "Compatível com",  value: "5ª edição" },
         { label: "Regras",          value: "SRD 5.1" },
@@ -75,7 +75,7 @@ const SYSTEMS: Record<string, SystemData> = {
             "Quando um personagem tenta algo com chance de falhar, o jogador rola um d20, soma o modificador do atributo (e o bônus de proficiência, se for treinado) e compara o total a uma Classe de Dificuldade (CD) definida pelo Mestre. Com vantagem ou desvantagem, rolam-se dois d20 e fica o maior ou o menor.\n\n• Atributos — Força, Destreza, Constituição, Inteligência, Sabedoria e Carisma.\n\n• Classes — Bárbaro, Bardo, Bruxo, Clérigo, Druida, Feiticeiro, Guerreiro, Ladino, Mago, Monge, Paladino e Patrulheiro, cada uma com a sua subclasse do SRD.\n\n• Raças — Anão, Draconato, Elfo, Gnomo, Halfling, Humano, Meio-Elfo, Meio-Orc e Tiefling.\n\n• Nível — os personagens vão do nível 1 ao 20, ganhando pontos de vida, características de classe e magias.\n\n• Pontos de vida e morte — com 0 PV o personagem cai inconsciente e faz testes de resistência contra a morte: três sucessos o estabilizam, três falhas o matam.\n\n• Combate por turnos — cada criatura age uma vez por rodada, na ordem da iniciativa.",
         },
         {
-          title: "O que o RPG Lab oferece",
+          title: "O que o Ficha Forge oferece",
           body:
             "• Ficha digital — atributos, perícias, testes de resistência, CA, iniciativa e espaços de magia calculados sozinhos, com um modo Jogar para rolar os dados direto da ficha.\n\n• Criação de personagem — um assistente passo a passo (raça, classe, antecedente, atributos, equipamento e magias) ou o gerador que monta um personagem completo e válido no nível que você escolher.\n\n• Subida de nível — pontos de vida, características de classe, Melhoria de Valor de Habilidade e novas magias aplicados pela regra de cada classe.\n\n• Magias — o grimório do personagem com as magias do SRD: nível, escola, tempo de conjuração, alcance, componentes e duração.\n\n• Bestiário — as criaturas do SRD com CA, PV, atributos, ações e nível de desafio, prontas para o combate.\n\n• Área do Mestre — campanhas, NPCs, iniciativa, sessões, pistas, relógios, recompensas e as fichas dos jogadores vinculadas.",
           highlight:
@@ -84,7 +84,7 @@ const SYSTEMS: Record<string, SystemData> = {
         {
           title: "Conteúdo aberto e licença",
           body:
-            "O conteúdo de regras deste sistema — classes, raças, magias, monstros e itens — vem do SRD 5.1, publicado sob a licença Creative Commons Attribution 4.0 International (CC BY 4.0). O texto em português foi traduzido e adaptado do original em inglês pelo RPG Lab.\n\nO RPG Lab é um produto independente, compatível com a 5ª edição. Cenários, personagens e livros que não fazem parte do SRD não estão incluídos.",
+            "O conteúdo de regras deste sistema — classes, raças, magias, monstros e itens — vem do SRD 5.1, publicado sob a licença Creative Commons Attribution 4.0 International (CC BY 4.0). O texto em português foi traduzido e adaptado do original em inglês pelo Ficha Forge.\n\nO Ficha Forge é um produto independente, compatível com a 5ª edição. Cenários, personagens e livros que não fazem parte do SRD não estão incluídos.",
           link: { href: "/licencas", label: "Ver a atribuição completa e as licenças" },
         },
       ],
@@ -141,12 +141,12 @@ const SYSTEMS: Record<string, SystemData> = {
         {
           title: "Por que jogar Call of Cthulhu?",
           body:
-            "Call of Cthulhu oferece consequências reais. Personagens morrem. Personagens enlouquecem. Vitórias são parciais e têm custo. É daí que vem a tensão.\n\nPara grupos que gostam de narrativa, investigação e roleplay — mais do que combate e progressão de poder — é uma boa escolha. Não há nível 20. Não há poderes que transformem seu investigador em um semideus. Há apenas pessoas tentando entender um mundo que não foi feito para ser entendido.\n\nO jogo funciona em mistérios de uma noite e em campanhas longas, em que cada resposta custa mais do que a anterior.\n\nNo RPG Lab, a ficha digital de Call of Cthulhu cuida das perícias percentuais, cálculos de Sanidade, Sorte e Pontos de Vida — para que você pense apenas em como seu investigador vai sobreviver à próxima sessão.",
+            "Call of Cthulhu oferece consequências reais. Personagens morrem. Personagens enlouquecem. Vitórias são parciais e têm custo. É daí que vem a tensão.\n\nPara grupos que gostam de narrativa, investigação e roleplay — mais do que combate e progressão de poder — é uma boa escolha. Não há nível 20. Não há poderes que transformem seu investigador em um semideus. Há apenas pessoas tentando entender um mundo que não foi feito para ser entendido.\n\nO jogo funciona em mistérios de uma noite e em campanhas longas, em que cada resposta custa mais do que a anterior.\n\nNo Ficha Forge, a ficha digital de Call of Cthulhu cuida das perícias percentuais, cálculos de Sanidade, Sorte e Pontos de Vida — para que você pense apenas em como seu investigador vai sobreviver à próxima sessão.",
         },
         {
           title: "Conteúdo de fã e licença",
           body:
-            "A área de Call of Cthulhu do RPG Lab é um projeto de fã, gratuito para todos e fora de qualquer plano pago, feito sob a Fan Material Policy da Chaosium. Ela não é publicada, endossada nem aprovada pela Chaosium Inc.\n\nA ficha e as ferramentas trazem só o necessário para jogar, com textos próprios. As regras completas estão nos livros da Chaosium. Call of Cthulhu e Chaosium são marcas da Chaosium Inc.",
+            "A área de Call of Cthulhu do Ficha Forge é um projeto de fã, gratuito para todos e fora de qualquer plano pago, feito sob a Fan Material Policy da Chaosium. Ela não é publicada, endossada nem aprovada pela Chaosium Inc.\n\nA ficha e as ferramentas trazem só o necessário para jogar, com textos próprios. As regras completas estão nos livros da Chaosium. Call of Cthulhu e Chaosium são marcas da Chaosium Inc.",
           link: { href: "/licencas#call-of-cthulhu", label: "Ver o aviso completo da Chaosium" },
         },
       ],
@@ -202,12 +202,12 @@ const SYSTEMS: Record<string, SystemData> = {
         {
           title: "Por que jogar?",
           body:
-            "Combina com grupos que gostam de mistério, de clima pesado e de personagens que podem falhar. Funciona bem em histórias curtas, de um caso só, e em campanhas em que cada resposta abre outra pergunta.\n\nNo RPG Lab, a ficha calcula PV, PE, Sanidade, Defesa e perícias, guarda rituais e itens e acompanha a subida de NEX. A área do Mestre cuida de pistas, relógios, iniciativa e ameaças.",
+            "Combina com grupos que gostam de mistério, de clima pesado e de personagens que podem falhar. Funciona bem em histórias curtas, de um caso só, e em campanhas em que cada resposta abre outra pergunta.\n\nNo Ficha Forge, a ficha calcula PV, PE, Sanidade, Defesa e perícias, guarda rituais e itens e acompanha a subida de NEX. A área do Mestre cuida de pistas, relógios, iniciativa e ameaças.",
         },
         {
           title: "Conteúdo não oficial e licença",
           body:
-            "Este é um conteúdo não oficial, publicado sob a Licença da Comunidade de Ordem Paranormal. Ele não é canônico e não tem parceria, aprovação nem endosso do licenciante.\n\nOs textos foram escritos para o RPG Lab. O livro oficial continua necessário para jogar.",
+            "Este é um conteúdo não oficial, publicado sob a Licença da Comunidade de Ordem Paranormal. Ele não é canônico e não tem parceria, aprovação nem endosso do licenciante.\n\nOs textos foram escritos para o Ficha Forge. O livro oficial continua necessário para jogar.",
           link: { href: "/licencas#ordem-paranormal", label: "Ver o aviso completo" },
         },
       ],
@@ -222,7 +222,7 @@ const SYSTEMS: Record<string, SystemData> = {
     lore: "Reinos em disputa, deuses que se metem em tudo e uma corrupção que veio de fora do mundo. Alguém vai ter de resolver.",
     wiki: {
       intro:
-        "Fantasia Épica é a área de fantasia medieval do RPG Lab. Ela usa regras publicadas como conteúdo aberto sob a Open Game License e um cenário próprio: os deuses, os povos e a ameaça central foram escritos para este site.",
+        "Fantasia Épica é a área de fantasia medieval do Ficha Forge. Ela usa regras publicadas como conteúdo aberto sob a Open Game License e um cenário próprio: os deuses, os povos e a ameaça central foram escritos para este site.",
       quickFacts: [
         { label: "Gênero", value: "Fantasia medieval" },
         { label: "Regras", value: "Abertas (OGL 1.0a)" },
@@ -264,12 +264,12 @@ const SYSTEMS: Record<string, SystemData> = {
         {
           title: "Por que jogar?",
           body:
-            "É para quem gosta de muitas opções na ficha e de heróis que crescem a cada nível. Serve tanto para exploração de masmorras quanto para intrigas de corte.\n\nNo RPG Lab, a ficha soma os bônus de raça, classe, poderes e equipamento, controla vida e mana e guarda o grimório. O Mestre tem bestiário, iniciativa e geradores.",
+            "É para quem gosta de muitas opções na ficha e de heróis que crescem a cada nível. Serve tanto para exploração de masmorras quanto para intrigas de corte.\n\nNo Ficha Forge, a ficha soma os bônus de raça, classe, poderes e equipamento, controla vida e mana e guarda o grimório. O Mestre tem bestiário, iniciativa e geradores.",
         },
         {
           title: "Licença das regras",
           body:
-            "As regras desta área são Conteúdo Open Game, usadas sob a Open Game License v1.0a. Nomes próprios, divindades e textos de cenário são criação do RPG Lab.",
+            "As regras desta área são Conteúdo Open Game, usadas sob a Open Game License v1.0a. Nomes próprios, divindades e textos de cenário são criação do Ficha Forge.",
           link: { href: "/licencas/ogl", label: "Ler a licença completa" },
         },
       ],
@@ -328,12 +328,12 @@ const SYSTEMS: Record<string, SystemData> = {
         {
           title: "Por que jogar Cyberpunk RED?",
           body:
-            "O sistema é rápido e letal, com combates tensos em que quem acerta primeiro costuma vencer, e recompensa planejamento, estilo e trabalho em equipe. Ele serve bem tanto para quem curte ação e tiroteios quanto para quem prefere intriga, investigação e drama pessoal.\n\nO RPG Lab cuida das contas — HP, armadura por local, perda de Humanidade, rolagens com d10 que explode e implode — para você se concentrar na história.",
+            "O sistema é rápido e letal, com combates tensos em que quem acerta primeiro costuma vencer, e recompensa planejamento, estilo e trabalho em equipe. Ele serve bem tanto para quem curte ação e tiroteios quanto para quem prefere intriga, investigação e drama pessoal.\n\nO Ficha Forge cuida das contas — HP, armadura por local, perda de Humanidade, rolagens com d10 que explode e implode — para você se concentrar na história.",
         },
         {
           title: "Conteúdo de fã e licença",
           body:
-            "A área de Cyberpunk RED do RPG Lab é conteúdo de fã, gratuita para todos e fora de qualquer plano pago, feita sob a Homebrew Content Policy da R. Talsorian Games. Ela não é aprovada nem endossada pela RTG.\n\nA ficha preenche os valores de armas, armaduras, ciberware e equipamento e traz só resumos curtos das regras. As regras completas, as fichas oficiais de NPCs e o Black ICE estão no livro básico. Cyberpunk RED é marca da R. Talsorian Games.",
+            "A área de Cyberpunk RED do Ficha Forge é conteúdo de fã, gratuita para todos e fora de qualquer plano pago, feita sob a Homebrew Content Policy da R. Talsorian Games. Ela não é aprovada nem endossada pela RTG.\n\nA ficha preenche os valores de armas, armaduras, ciberware e equipamento e traz só resumos curtos das regras. As regras completas, as fichas oficiais de NPCs e o Black ICE estão no livro básico. Cyberpunk RED é marca da R. Talsorian Games.",
           link: { href: "/licencas#cyberpunk-red", label: "Ver o aviso completo da R. Talsorian" },
         },
       ],
@@ -348,7 +348,7 @@ const SYSTEMS: Record<string, SystemData> = {
     lore: "Numa galáxia em que Anakin Skywalker nunca existiu, a história tomou outro rumo. Além dos mapas conhecidos, as Regiões Desconhecidas esperam por quem tiver coragem de atravessar a fronteira.",
     wiki: {
       intro:
-        "Star Wars: Além da Fronteira é um sistema de RPG de mesa autoral, feito para este laboratório e inspirado na estrutura de Ordem Paranormal. A história acontece numa linha do tempo alternativa, em que Anakin Skywalker nunca existiu, e o foco está em explorar as Regiões Desconhecidas: territórios sem mapa, cheios de criaturas, ruínas, facções e segredos ligados à Força. Não é um produto oficial da Lucasfilm; é um jogo de fã com regras próprias.",
+        "Star Wars: Além da Fronteira é um sistema de RPG de mesa autoral, feito para o Ficha Forge e inspirado na estrutura de Ordem Paranormal. A história acontece numa linha do tempo alternativa, em que Anakin Skywalker nunca existiu, e o foco está em explorar as Regiões Desconhecidas: territórios sem mapa, cheios de criaturas, ruínas, facções e segredos ligados à Força. Não é um produto oficial da Lucasfilm; é um jogo de fã com regras próprias.",
       quickFacts: [
         { label: "Tipo",              value: "Sistema autoral" },
         { label: "Cenário",           value: "Linha do tempo alternativa" },
@@ -392,7 +392,7 @@ const SYSTEMS: Record<string, SystemData> = {
         {
           title: "Por que jogar?",
           body:
-            "É um sistema para quem quer a galáxia de Star Wars sem o peso de uma história já escrita. A linha do tempo alternativa dá liberdade ao Mestre, e a exploração das Regiões Desconhecidas favorece campanhas de descoberta, em que cada sessão pode revelar um lugar novo.\n\nNo RPG Lab, a ficha digital cuida das contas, do progresso de nível e da rolagem de dados, e a área do Mestre traz o bestiário, a iniciativa e o controle da campanha, para você se concentrar na história.",
+            "É um sistema para quem quer a galáxia de Star Wars sem o peso de uma história já escrita. A linha do tempo alternativa dá liberdade ao Mestre, e a exploração das Regiões Desconhecidas favorece campanhas de descoberta, em que cada sessão pode revelar um lugar novo.\n\nNo Ficha Forge, a ficha digital cuida das contas, do progresso de nível e da rolagem de dados, e a área do Mestre traz o bestiário, a iniciativa e o controle da campanha, para você se concentrar na história.",
         },
       ],
     },

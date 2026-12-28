@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
   await prisma.user.update({ where: { id: viewer.id }, data: { password: await bcrypt.hash(nova as string, 12) } });
   limpaTentativas(chave);
   if (!viewer.isMaster) {
-    avisaDepois(viewer.email, "Sua senha foi trocada", "A senha da sua conta no RPG Lab acabou de ser trocada na página Minha conta. Os outros aparelhos conectados precisam entrar de novo.");
+    avisaDepois(viewer.email, "Sua senha foi trocada", "A senha da sua conta no Ficha Forge acabou de ser trocada na página Minha conta. Os outros aparelhos conectados precisam entrar de novo.");
   }
   return NextResponse.json({ ok: true });
 }
