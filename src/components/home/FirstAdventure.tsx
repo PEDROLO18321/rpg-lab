@@ -6,10 +6,11 @@ import Link from "next/link";
 import { ArrowRight, Check, Crown, Dices } from "lucide-react";
 import type { PlaySystem } from "@/components/play/theme";
 import { useT } from "@/lib/i18n/client";
+import { RollResultDie, type DiceFxRoll } from "@/components/three/DiceRollFx";
+import { TUMBLE_MS } from "@/components/three/diceConstants";
 
 export interface AdventureSystem { id: PlaySystem; name: string; art: string }
 
-const TICKS = 14;
 
 /**
  * Quadro de quem ainda não tem personagem: um d20 sorteia o sistema (ou a pessoa
@@ -21,6 +22,7 @@ export function FirstAdventure({ systems, mesaDone }: { systems: AdventureSystem
   const [pick, setPick] = useState<number | null>(null);
   const [face, setFace] = useState(20);
   const [rolling, setRolling] = useState(false);
+  const [fx, setFx] = useState<DiceFxRoll | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
@@ -29,18 +31,19 @@ export function FirstAdventure({ systems, mesaDone }: { systems: AdventureSystem
     if (rolling || systems.length === 0) return;
     const target = Math.floor(Math.random() * systems.length);
     const final = 1 + Math.floor(Math.random() * 20);
+    // O dado 3D gira por TUMBLE_MS e só então mostra o número.
+    setFx({ id: Date.now(), label: "d20", dice: 20, total: final, isCrit: final === 20, isFumble: final === 1 });
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setPick(target); setFace(final); return;
     }
     setRolling(true);
-    let i = 0;
+    const start = performance.now();
     const step = () => {
-      i++;
-      if (i >= TICKS) { setPick(target); setFace(final); setRolling(false); return; }
+      const left = TUMBLE_MS - (performance.now() - start);
+      if (left <= 0) { setPick(target); setFace(final); setRolling(false); return; }
       setPick((p) => ((p ?? 0) + 1) % systems.length);
-      setFace(1 + Math.floor(Math.random() * 20));
-      // Desacelera como um dado que perde força na mesa.
-      timer.current = setTimeout(step, 45 + i * i * 2.2);
+      // Os nomes passam rápido e desaceleram junto com o dado.
+      timer.current = setTimeout(step, Math.min(left, 60 + (1 - left / TUMBLE_MS) ** 2 * 260));
     };
     step();
   }
@@ -66,19 +69,26 @@ export function FirstAdventure({ systems, mesaDone }: { systems: AdventureSystem
       <div className="fa-stage" data-rolling={rolling || undefined} data-crit={crit || undefined}>
         <button type="button" className="fa-die" onClick={roll} disabled={rolling}
           aria-label={t({ pt: "Rolar o d20 para sortear um sistema", en: "Roll the d20 to pick a system", es: "Tirar el d20 para elegir un sistema", zh: "掷 d20 随机选择系统" })}>
-          <svg viewBox="0 0 64 64" aria-hidden>
-            <polygon className="fa-die__out" points="32,3 57,17.5 57,46.5 32,61 7,46.5 7,17.5" />
-            <polygon className="fa-die__in" points="32,16 46.5,41 17.5,41" />
-            <path className="fa-die__edge" d="M32 3 32 16M57 17.5 46.5 41M7 17.5 17.5 41M32 61 46.5 41M32 61 17.5 41M57 46.5 46.5 41M7 46.5 17.5 41M57 17.5 32 16 7 17.5" />
-          </svg>
-          <span className="fa-die__num k-num">{face}</span>
+          <RollResultDie
+            sides={20}
+            size={112}
+            roll={fx}
+            fallback={
+              <svg viewBox="0 0 64 64" aria-hidden className="fa-die__svg">
+                <polygon className="fa-die__out" points="32,3 57,17.5 57,46.5 32,61 7,46.5 7,17.5" />
+                <polygon className="fa-die__in" points="32,16 46.5,41 17.5,41" />
+                <path className="fa-die__edge" d="M32 3 32 16M57 17.5 46.5 41M7 17.5 17.5 41M32 61 46.5 41M32 61 17.5 41M57 46.5 46.5 41M7 46.5 17.5 41M57 17.5 32 16 7 17.5" />
+                <text x="32" y="38" textAnchor="middle" className="fa-die__num">{fx ? face : "d20"}</text>
+              </svg>
+            }
+          />
         </button>
 
         <div className="fa-result" aria-live="polite">
           {chosen ? (
             <>
-              <span className="fa-result__art"><Image src={chosen.art} alt="" fill sizes="96px" /></span>
-              <span className="fa-result__text">
+              <span className="fa-result__art" key={`art-${chosen.id}-${rolling}`}><Image src={chosen.art} alt="" fill sizes="96px" /></span>
+              <span className="fa-result__text" key={`txt-${chosen.id}-${rolling}`}>
                 <small>{rolling
                   ? t({ pt: "Rolando…", en: "Rolling…", es: "Tirando…", zh: "掷骰中…" })
                   : crit

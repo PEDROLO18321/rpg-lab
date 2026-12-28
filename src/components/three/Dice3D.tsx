@@ -26,6 +26,7 @@ function DieMesh({
   const lastToken = useRef(0);
   const tumbleLeft = useRef(0); // segundos restantes de tumble
   const axis = useRef(new THREE.Vector3(1, 1, 0).normalize());
+  const idle = useRef(1); // 0 logo depois de assentar → 1: o giro parado volta aos poucos
 
   // geometria trocada (sides) ou desmontada → libera GPU
   useEffect(() => () => geometry.dispose(), [geometry]);
@@ -46,18 +47,23 @@ function DieMesh({
     if (tumbleLeft.current > 0) {
       tumbleLeft.current = Math.max(0, tumbleLeft.current - dt);
       const p = tumbleLeft.current / (TUMBLE_MS / 1000); // 1 → 0
-      const speed = 4 + 18 * p * p; // desaceleração quadrática
+      const t = 1 - p; // 0 → 1
+      // Giro forte no começo que perde força como um dado de verdade.
+      const speed = 2.5 + 24 * p * p * p;
       m.rotateOnAxis(axis.current, speed * dt);
-      // Arco do pulo: sobe e assenta junto com o fim do giro.
-      const arc = Math.sin(Math.PI * (1 - p));
-      m.position.y = arc * 0.32;
-      m.scale.setScalar(1 + arc * 0.1);
+      // Pulo alto, depois um quique pequeno antes de parar.
+      const y = t < 0.72 ? Math.sin((Math.PI * t) / 0.72) * 0.42 : Math.sin((Math.PI * (t - 0.72)) / 0.28) * 0.09;
+      m.position.y = y;
+      m.scale.setScalar(1 + y * 0.28);
+      idle.current = 0;
     } else {
       m.position.y *= 0.8;
       m.scale.setScalar(1);
-      // idle: rotação lenta e constante
-      m.rotation.y += dt * 0.5;
-      m.rotation.x += dt * 0.18;
+      // idle: rotação lenta, que volta suave depois da rolagem
+      idle.current = Math.min(1, idle.current + dt * 0.8);
+      const ease = idle.current * idle.current;
+      m.rotation.y += dt * 0.5 * ease;
+      m.rotation.x += dt * 0.18 * ease;
     }
   });
 
@@ -65,14 +71,14 @@ function DieMesh({
     <mesh ref={mesh} geometry={geometry}>
       <meshPhysicalMaterial
         color={color}
-        metalness={0.35}
-        roughness={0.3}
-        clearcoat={0.8}
-        clearcoatRoughness={0.25}
+        metalness={0.4}
+        roughness={0.26}
+        clearcoat={1}
+        clearcoatRoughness={0.18}
         emissive={emissive}
         flatShading
       />
-      <Edges threshold={10} color={edgeColor} />
+      <Edges threshold={10} color={edgeColor} lineWidth={1.8} transparent opacity={0.95} />
     </mesh>
   );
 }
@@ -106,6 +112,8 @@ export default function Dice3D({
         <ambientLight intensity={0.7} />
         <directionalLight position={[3, 5, 4]} intensity={1.4} />
         <pointLight position={[-3, -2, 2]} intensity={0.5} color={edgeColor} />
+        {/* Luz de contorno atrás: separa o dado do fundo escuro. */}
+        <directionalLight position={[-2, 1, -4]} intensity={0.9} color={edgeColor} />
         <DieMesh sides={sides} rollToken={rollToken} color={color} edgeColor={edgeColor} emissive={emissive} />
       </Canvas>
     </div>

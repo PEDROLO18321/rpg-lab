@@ -3,16 +3,22 @@
 
 .dfx-die { position: relative; }
 .dfx-die__face { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
-.dfx-idle { font-family: var(--font-title), sans-serif; font-weight: 700; opacity: 0.9; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8); }
+/* Rótulo do dado parado: claro com contorno escuro, legível sobre qualquer cor de dado. */
+.dfx-idle {
+  font-family: var(--font-title), sans-serif; font-weight: 800; letter-spacing: 0.02em; line-height: 1;
+  color: #fffaf0 !important; -webkit-text-stroke: 0.06em rgba(20, 12, 2, 0.55); paint-order: stroke fill;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35), 0 0 14px rgba(0, 0, 0, 0.55);
+}
 
 .dfx-total {
   font-family: var(--font-title), sans-serif; font-weight: 800; line-height: 1; color: #fff;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85), 0 0 24px rgba(0, 0, 0, 0.6);
-  animation: dfx-pop 0.45s var(--ease-spring) both;
+  -webkit-text-stroke: 0.05em rgba(20, 12, 2, 0.6); paint-order: stroke fill;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.35), 0 0 18px rgba(0, 0, 0, 0.7);
+  animation: dfx-pop 0.55s var(--ease-spring) both;
 }
-.dfx-total[data-kind="crit"] { color: var(--gold); }
+.dfx-total[data-kind="crit"] { color: var(--gold); text-shadow: 0 3px 0 rgba(0, 0, 0, 0.35), 0 0 22px var(--gold); }
 .dfx-total[data-kind="fumble"] { color: var(--danger); }
-@keyframes dfx-pop { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: none; } }
+@keyframes dfx-pop { 0% { opacity: 0; transform: scale(0.3) rotate(-12deg); } 60% { opacity: 1; transform: scale(1.18) rotate(3deg); } 100% { opacity: 1; transform: none; } }
 
 /* Anel que abre uma vez quando o dado assenta num crítico ou numa falha. */
 .dfx-ring {
