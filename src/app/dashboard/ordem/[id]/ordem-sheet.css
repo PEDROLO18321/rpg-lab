@@ -6,7 +6,8 @@
 .ox-trauma { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); font-size: var(--fs-14); line-height: 1.5; }
 
 /* Editar */
-.ox-scroll { max-height: 420px; overflow-y: auto; padding: 4px; }
+.ox-scroll { max-height: 420px; overflow-y: auto; padding: 4px; scroll-snap-type: y mandatory; scroll-padding-block: 4px; }
+.ox-scroll > * { scroll-snap-align: start; }
 .ox-edit-skill { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: var(--sp-3); align-items: center; font-size: var(--fs-14); }
 .ox-edit-skill small { font-size: var(--fs-12); color: var(--text-subtle); }
 .ox-edit-skill .k-select { min-height: 38px; padding-block: 4px; }

@@ -90,7 +90,7 @@ export function ShareSheetButton({ characterId }: { characterId: string }) {
   return (
     <>
       <Button
-        className="no-print" size="sm" icon={<Share2 />} onClick={() => setOpen(true)}
+        className="no-print" icon={<Share2 />} onClick={() => setOpen(true)}
         aria-haspopup="dialog" aria-label="Compartilhar esta ficha com o mestre" title="Compartilhar esta ficha com o mestre"
       >
         Compartilhar

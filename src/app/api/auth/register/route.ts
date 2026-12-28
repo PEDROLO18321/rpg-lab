@@ -24,7 +24,7 @@ const EMAIL = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/;
 export async function POST(req: NextRequest) {
   const t = await getT();
   try {
-    const porta = registraTentativa(`cadastro:${identificaOrigem(req)}`, LIMITE);
+    const porta = await registraTentativa(`cadastro:${identificaOrigem(req)}`, LIMITE);
     if (!porta.permitido) {
       return NextResponse.json(
         { error: t({ pt: "Muitas contas criadas deste endereço. Tente novamente mais tarde.", en: "Too many accounts created from this address. Please try again later.", es: "Se crearon demasiadas cuentas desde esta dirección. Inténtalo de nuevo más tarde.", zh: "此地址创建的账户过多，请稍后再试。" }) },

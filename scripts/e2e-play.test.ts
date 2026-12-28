@@ -185,6 +185,11 @@ beforeAll(async () => {
     where: { email: { contains: MARCA } },
     data: { permissions: Object.fromEntries([...LOCKED].map((f) => [f, true])) },
   });
+  // Os testes abaixo criam várias fichas por sistema; o limite tem teste próprio.
+  await prisma.user.updateMany({
+    where: { email: `jogador.${MARCA}@example.com` },
+    data: { permissions: { ...Object.fromEntries([...LOCKED].map((f) => [f, true])), semLimite: true } },
+  });
 }, 120_000);
 
 afterAll(async () => {
@@ -491,5 +496,31 @@ describe("a ficha de outro dono não revela que existe", () => {
     const inexistente = await jogador.fetch("/dashboard/dnd/clw000000000000000000000");
     const alheia = await estranho.fetch(`/dashboard/dnd/${fichas.dnd}`);
     expect(alheia.status).toBe(inexistente.status);
+  });
+});
+
+describe("limite de personagens", () => {
+  it("conta sem espaço livre recebe 403 ao criar, importar ou duplicar; com espaço extra, cria", async () => {
+    // O estranho tem 0 fichas: a primeira de Cthulhu entra, a segunda não.
+    const cria = () => estranho.fetch("/api/cthulhu/characters", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: `Limite ${MARCA}`, occupation: "antiquario" }),
+    });
+    const primeira = await cria();
+    expect(primeira.status).toBe(201);
+    const { id } = await primeira.json();
+    expect((await cria()).status).toBe(403);
+    expect((await estranho.fetch(`/api/cthulhu/characters/${id}/duplicate`, { method: "POST" })).status).toBe(403);
+
+    // Espaço extra não vale em Cthulhu: o limite continua 1.
+    const exp = await estranho.fetch(`/api/cthulhu/characters/${id}/export`);
+    const envelope = await exp.json();
+    const importa = () => estranho.fetch("/api/cthulhu/characters/import", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ payload: envelope }),
+    });
+    expect((await importa()).status).toBe(403);
+    await prisma.user.updateMany({ where: { email: `estranho.${MARCA}@example.com` }, data: { extraSlots: 3 } });
+    expect((await importa()).status).toBe(403);
+    expect((await cria()).status).toBe(403);
   });
 });

@@ -81,6 +81,11 @@
 .ds-book { position: relative; display: flex; align-items: flex-end; height: 200px; overflow: hidden; border-radius: var(--r-md); background: var(--surface); text-decoration: none; }
 .ds-book img { object-fit: cover; filter: saturate(0.8) brightness(0.75); transition: filter 0.4s, transform 0.6s var(--ease-out); }
 .ds-book:is(:hover, :focus-visible) img { filter: none; transform: scale(1.04); }
+/* O D&D 5 usa a mesma arte da edição SRD: espelhada, avermelhada e com selo para não parecerem o mesmo cartão. */
+.ds-book--full { box-shadow: inset 0 0 0 1px var(--border-accent); }
+.ds-book--full img { transform: scaleX(-1); filter: hue-rotate(-40deg) saturate(1.2) brightness(0.7); }
+.ds-book--full:is(:hover, :focus-visible) img { transform: scale(-1.04, 1.04); filter: hue-rotate(-40deg) saturate(1.2); }
+.ds-book em { position: absolute; z-index: 1; top: var(--sp-3); left: var(--sp-3); padding: 3px 10px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: var(--fs-12); font-style: normal; font-weight: 700; white-space: nowrap; }
 .ds-book::after { content: ""; position: absolute; inset: 25% 0 0; background: linear-gradient(transparent, rgba(5, 6, 10, 0.92)); }
 .ds-book span { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 2px; padding: var(--sp-4); }
 .ds-book b { font-size: var(--fs-14); font-weight: 700; line-height: 1.25; color: #fff; }

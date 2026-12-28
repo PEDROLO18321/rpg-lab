@@ -205,6 +205,8 @@ button.k-orb:hover { border-color: var(--border-accent); }
   .k-ws { grid-template-columns: minmax(0, 1fr); }
   .k-ws__nav { position: static; flex-direction: row; overflow-x: auto; scrollbar-width: none; }
   .k-ws__item { flex-shrink: 0; }
+  /* Respiro no fim da faixa; preso à direita, o degradê avisa que há mais abas. */
+  .k-ws__nav::after { content: ""; flex: 0 0 var(--sp-6); position: sticky; right: calc(-1 * var(--sp-2)); background: linear-gradient(90deg, transparent, var(--bg)); pointer-events: none; }
   .k-ws__item[aria-selected="true"] { box-shadow: inset 0 -3px 0 var(--accent); }
 }
 

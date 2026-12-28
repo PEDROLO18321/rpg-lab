@@ -6,7 +6,9 @@ export const LANGS: readonly Lang[] = ["pt", "en", "es", "zh"];
 
 /** Como cada idioma aparece no botão de troca. */
 export const LANG_LABEL: Record<Lang, string> = { pt: "PT", en: "EN", es: "ES", zh: "中文" };
-export const LANG_COOKIE = "lang";
+// Nome trocado em 28/12/2026: o antigo "lang" era gravado pelo idioma do navegador,
+// e quem caiu em inglês ficaria preso sem o botão, que agora só a conta principal vê.
+export const LANG_COOKIE = "ff_lang";
 export const LANG_HEADER = "x-lang";
 
 /**

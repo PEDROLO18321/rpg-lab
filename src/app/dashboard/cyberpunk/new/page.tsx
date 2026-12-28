@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { NewCharacterEntry } from "./NewCharacterEntry";
+import { QuotaGate } from "@/components/dashboard/QuotaGate";
 
 export default async function NewEdgerunnerPage() {
   const session = await auth();
@@ -10,5 +11,5 @@ export default async function NewEdgerunnerPage() {
   const system = await prisma.system.findUnique({ where: { slug: "cyberpunk" } });
   if (!system) redirect("/dashboard/cyberpunk");
 
-  return <NewCharacterEntry />;
+  return <QuotaGate system="cyberpunk"><NewCharacterEntry /></QuotaGate>;
 }

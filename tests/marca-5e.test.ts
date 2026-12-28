@@ -116,7 +116,8 @@ describe("marca do sistema 5E", () => {
       varreFonte(relative(SRC, f).split(sep).join("/"), readFileSync(f, "utf8")));
     const relatorio = achados.map((a) => `${a.arquivo}:${a.linha} [${a.termo}] …${a.trecho}…`);
     expect(relatorio).toEqual([]);
-  });
+    // Lê todo o src: com a bateria inteira rodando em paralelo, passava dos 5 s padrão.
+  }, 30_000);
 
   it("as exceções continuam necessárias (lista pequena e sem sobra)", () => {
     for (const [rel, { termos }] of Object.entries(EXCECOES)) {

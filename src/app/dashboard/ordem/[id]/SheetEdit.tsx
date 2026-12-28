@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { RotateCcw, Save as SaveIcon } from "lucide-react";
 import { Button, Field, Input, Note, Panel, Pick, Select, Textarea } from "@/components/kit";
 import { PortraitField } from "@/components/ficha/PortraitField";
@@ -28,11 +28,29 @@ function Catalog({ title, items, selected, onToggle }: { title: string; items: C
   const [q, setQ] = useState("");
   const [opened] = useState(() => new Set(selected));
   const list = items.filter((i) => i.name.toLowerCase().includes(q.trim().toLowerCase()));
+  const box = useRef<HTMLDivElement>(null);
+  // Os cartões têm alturas diferentes, então o CSS não sabe onde termina uma linha:
+  // a caixa encolhe até a última que cabe inteira.
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const fit = () => {
+      el.style.maxHeight = "";
+      if (el.scrollHeight <= el.clientHeight) return;
+      const top = el.getBoundingClientRect().top - el.scrollTop;
+      const ends = Array.from(el.children, (c) => c.getBoundingClientRect().bottom - top).filter((b) => b <= el.clientHeight);
+      if (ends.length) el.style.maxHeight = `${Math.ceil(Math.max(...ends)) + 4}px`;
+    };
+    fit();
+    const watch = new ResizeObserver(fit);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [q]);
   return (
     <Panel title={title} actions={<span className="k-small">{selected.length} na ficha</span>}>
       <div className="k-stack">
         {items.length > 8 && <Input aria-label={`Buscar em ${title}`} placeholder="Buscar pelo nome…" value={q} onChange={(e) => setQ(e.target.value)} />}
-        <div className="k-grid ox-scroll" style={grid("230px")}>
+        <div ref={box} className="k-grid ox-scroll" style={grid("230px")}>
           {[...list.filter((i) => opened.has(i.id)), ...list.filter((i) => !opened.has(i.id))].map((i) => (
             <Pick key={i.id} selected={selected.includes(i.id)} onClick={() => onToggle(i.id)}>
               <span className="k-h3">{i.name}</span>

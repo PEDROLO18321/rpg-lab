@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { Page, PageHead } from "@/components/kit";
+import { getQuota } from "@/lib/access/quota";
+import { SlotsPanel } from "./SlotsPanel";
 import { getViewer } from "@/lib/access/viewer";
 import { emailAtivo } from "@/lib/email";
 import { getT } from "@/lib/i18n/server";
@@ -24,6 +26,7 @@ export default async function ContaPage() {
   });
   if (!user) redirect("/login");
   const t = await getT();
+  const quota = await getQuota(viewer.id);
 
   return (
     <Page width="narrow">
@@ -42,6 +45,7 @@ export default async function ContaPage() {
         since={user.createdAt.toISOString()}
         characters={user._count.characters}
         campaigns={user._count.campaigns}
+        slots={<SlotsPanel quota={quota} allowed={viewer.allowed} />}
       />
     </Page>
   );

@@ -2,7 +2,7 @@
 
 import { Icon } from "@/components/ui/Icon";
 import { Button } from "@/components/kit";
-import { ArrowUp } from "lucide-react";
+import { TrendingUp } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -111,7 +111,7 @@ export function LevelUpButton({
 
   return (
     <>
-      <Button variant="primary" icon={<ArrowUp />} onClick={() => setOpen(true)}>
+      <Button variant="brand" icon={<TrendingUp />} onClick={() => setOpen(true)}>
         Evoluir para o nível {currentLevel + 1}
       </Button>
 

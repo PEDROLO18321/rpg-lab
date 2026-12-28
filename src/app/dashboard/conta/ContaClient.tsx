@@ -20,6 +20,8 @@ interface Props {
   since: string;
   characters: number;
   campaigns: number;
+  /** Painel de espaços de personagem, montado no servidor. */
+  slots?: React.ReactNode;
 }
 
 const FALHA: Texto = { pt: "Algo deu errado do nosso lado. Tente de novo em instantes.", en: "Something went wrong on our side. Please try again shortly.", es: "Algo salió mal de nuestro lado. Inténtalo de nuevo en un momento.", zh: "我们这边出了点问题，请稍后再试。" };
@@ -43,6 +45,7 @@ export function ContaClient(p: Props) {
     <div className="ct">
       <Perfil {...p} />
       <Acesso {...p} />
+      {p.slots}
       {p.hasPassword && <TrocaSenha email={p.email} />}
       {!p.isMaster && <Excluir {...p} />}
     </div>

@@ -1,20 +1,22 @@
 import NextAuth from "next-auth";
 import { NextResponse, type NextRequest } from "next/server";
 import { authConfig } from "@/lib/auth.config";
-import { LANG_COOKIE, LANG_HEADER, fromAcceptLanguage, isLang, stripLang } from "@/lib/i18n";
+import { LANG_COOKIE, LANG_HEADER, isLang, stripLang } from "@/lib/i18n";
 
 const { auth } = NextAuth(authConfig);
 
 /**
  * Idioma: /en, /es ou /zh na frente do endereço vale esse idioma (e fica salvo no cookie); sem
- * prefixo, vale o cookie e, na primeira visita, o idioma do navegador. A página
+ * prefixo, vale o cookie e, sem cookie, português. Enquanto a tradução não cobre o
+ * painel e as fichas, o idioma do navegador não é usado e o botão de idioma só
+ * aparece para a conta principal (components/ui/LangSwitch.tsx). A página
  * recebe a escolha no cabeçalho x-lang. O prefixo some antes de chegar às rotas, então
  * as mesmas telas servem os dois idiomas.
  */
 function withLang(request: NextRequest) {
   const { lang: fromPath, path } = stripLang(request.nextUrl.pathname);
   const saved = request.cookies.get(LANG_COOKIE)?.value;
-  const lang = fromPath ?? (isLang(saved) ? saved : fromAcceptLanguage(request.headers.get("accept-language")));
+  const lang = fromPath ?? (isLang(saved) ? saved : "pt");
 
   const headers = new Headers(request.headers);
   headers.set(LANG_HEADER, lang);
@@ -27,7 +29,7 @@ function withLang(request: NextRequest) {
   } else {
     res = NextResponse.next({ request: { headers } });
   }
-  if (saved !== lang) res.cookies.set(LANG_COOKIE, lang, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+  if (fromPath && saved !== lang) res.cookies.set(LANG_COOKIE, lang, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
   return res;
 }
 

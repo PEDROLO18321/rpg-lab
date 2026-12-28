@@ -342,7 +342,7 @@ export const SYSTEMS_PT: Record<string, SystemData> = {
         { label: "Atributos",         value: "6 (AGI, INT, FOR, VIG, PRE, SEN)" },
         { label: "Espécies",          value: "35" },
         { label: "Planetas de origem", value: "28" },
-        { label: "Classes",           value: "25" },
+        { label: "Classes",           value: "18" },
         { label: "Nível máximo",      value: "2000" },
       ],
       sections: [
@@ -632,7 +632,7 @@ export const SYSTEMS_EN: Record<string, SystemData> = {
         { label: "Attributes",     value: "6 (AGI, INT, STR, VIG, PRE, SEN)" },
         { label: "Species",        value: "35" },
         { label: "Home planets",   value: "28" },
-        { label: "Classes",        value: "25" },
+        { label: "Classes",        value: "18" },
         { label: "Maximum level",  value: "2000" },
       ],
       sections: [
@@ -922,7 +922,7 @@ export const SYSTEMS_ES: Record<string, SystemData> = {
         { label: "Atributos",       value: "6 (AGI, INT, FUE, VIG, PRE, SEN)" },
         { label: "Especies",        value: "35" },
         { label: "Planetas natales", value: "28" },
-        { label: "Clases",          value: "25" },
+        { label: "Clases",          value: "18" },
         { label: "Nivel máximo",    value: "2000" },
       ],
       sections: [
@@ -1214,7 +1214,7 @@ export const SYSTEMS_ZH: Record<string, SystemData> = {
         { label: "属性",     value: "6项（敏捷、智力、力量、活力、风度、感应）" },
         { label: "物种",     value: "35" },
         { label: "母星",     value: "28" },
-        { label: "职业",     value: "25" },
+        { label: "职业",     value: "18" },
         { label: "最高等级", value: "2000" },
       ],
       sections: [

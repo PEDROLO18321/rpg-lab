@@ -7,8 +7,6 @@ import { TrendingUp } from "lucide-react";
 import { saveSheet } from "@/lib/saveSheet";
 import { Button } from "@/components/kit";
 import { SheetPage, type SheetMode } from "@/components/ficha/SheetPage";
-import { ShareSheetButton } from "@/components/party/ShareSheetButton";
-import { useSheetAccess } from "@/components/party/SheetAccess";
 import { getRole } from "@/lib/cyberpunk/data";
 import { CyberpunkSheet } from "../_ficha/CyberpunkSheet";
 import { openSheet, type Save, type SheetState } from "../_ficha/state";
@@ -26,7 +24,6 @@ interface Props {
 }
 
 export function SheetClient({ character }: Props) {
-  const editor = useSheetAccess()?.editor;
   const [mode, setMode] = useState<SheetMode>("ficha");
   const [improving, setImproving] = useState(false);
   const closeImprove = useCallback(() => setImproving(false), []);
@@ -50,7 +47,6 @@ export function SheetClient({ character }: Props) {
       actions={
         <>
           <Button variant="brand" icon={<TrendingUp />} onClick={() => setImproving(true)}>Evoluir com IP</Button>
-          {!editor && <ShareSheetButton characterId={character.id} />}
         </>
       }
     >

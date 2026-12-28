@@ -46,25 +46,25 @@ const LICENSE_TEXT = [
 const COPYRIGHT_NOTICE = {
   pt: [
     "Open Game License v 1.0, Copyright 2000, Wizards of the Coast, Inc.",
-    "System Reference Document, Copyright 2000, Wizards of the Coast, Inc. Autores Jonathan Tweet, Monte Cook e Skip Willians, baseado em material original de E. Gary Gygax e Dave Arneson.",
+    "System Reference Document, Copyright 2000, Wizards of the Coast, Inc. Autores Jonathan Tweet, Monte Cook e Skip Williams, baseado em material original de E. Gary Gygax e Dave Arneson.",
     "Tormenta20, 2ª edição, Copyright 2022, Jambô Editora. Autores Álvaro Freitas, Felipe Della Corte, Guilherme Dei Svaldi, J.M. Trevisan, Leonel Caldela, Marcelo Cassaro, Rafael Dei Svaldi, Rogerio Saladino e Thiago Rosa. Tormenta é Copyright © 1999-2023 Leonel Caldela, Marcelo Cassaro, Guilherme Dei Svaldi, Rafael Dei Svaldi e J. M. Trevisan.",
     "Fantasia Épica, Copyright 2026, Ficha Forge.",
   ],
   en: [
     "Open Game License v 1.0, Copyright 2000, Wizards of the Coast, Inc.",
-    "System Reference Document, Copyright 2000, Wizards of the Coast, Inc. Authors Jonathan Tweet, Monte Cook and Skip Willians, based on original material by E. Gary Gygax and Dave Arneson.",
+    "System Reference Document, Copyright 2000, Wizards of the Coast, Inc. Authors Jonathan Tweet, Monte Cook and Skip Williams, based on original material by E. Gary Gygax and Dave Arneson.",
     "Tormenta20, 2nd edition, Copyright 2022, Jambô Editora. Authors Álvaro Freitas, Felipe Della Corte, Guilherme Dei Svaldi, J.M. Trevisan, Leonel Caldela, Marcelo Cassaro, Rafael Dei Svaldi, Rogerio Saladino and Thiago Rosa. Tormenta is Copyright © 1999-2023 Leonel Caldela, Marcelo Cassaro, Guilherme Dei Svaldi, Rafael Dei Svaldi and J. M. Trevisan.",
     "Fantasia Épica (Epic Fantasy), Copyright 2026, Ficha Forge.",
   ],
   es: [
     "Open Game License v 1.0, Copyright 2000, Wizards of the Coast, Inc.",
-    "System Reference Document, Copyright 2000, Wizards of the Coast, Inc. Autores Jonathan Tweet, Monte Cook y Skip Willians, basado en material original de E. Gary Gygax y Dave Arneson.",
+    "System Reference Document, Copyright 2000, Wizards of the Coast, Inc. Autores Jonathan Tweet, Monte Cook y Skip Williams, basado en material original de E. Gary Gygax y Dave Arneson.",
     "Tormenta20, 2.ª edición, Copyright 2022, Jambô Editora. Autores Álvaro Freitas, Felipe Della Corte, Guilherme Dei Svaldi, J.M. Trevisan, Leonel Caldela, Marcelo Cassaro, Rafael Dei Svaldi, Rogerio Saladino y Thiago Rosa. Tormenta es Copyright © 1999-2023 Leonel Caldela, Marcelo Cassaro, Guilherme Dei Svaldi, Rafael Dei Svaldi y J. M. Trevisan.",
     "Fantasia Épica (Fantasía Épica), Copyright 2026, Ficha Forge.",
   ],
   zh: [
     "Open Game License v 1.0, Copyright 2000, Wizards of the Coast, Inc.",
-    "System Reference Document, Copyright 2000, Wizards of the Coast, Inc. 作者：Jonathan Tweet、Monte Cook 和 Skip Willians，基于 E. Gary Gygax 和 Dave Arneson 的原始素材。",
+    "System Reference Document, Copyright 2000, Wizards of the Coast, Inc. 作者：Jonathan Tweet、Monte Cook 和 Skip Williams，基于 E. Gary Gygax 和 Dave Arneson 的原始素材。",
     "Tormenta20，第2版，Copyright 2022, Jambô Editora. 作者：Álvaro Freitas、Felipe Della Corte、Guilherme Dei Svaldi、J.M. Trevisan、Leonel Caldela、Marcelo Cassaro、Rafael Dei Svaldi、Rogerio Saladino 和 Thiago Rosa。Tormenta 的版权：Copyright © 1999-2023 Leonel Caldela、Marcelo Cassaro、Guilherme Dei Svaldi、Rafael Dei Svaldi 和 J. M. Trevisan。",
     "Fantasia Épica（史诗奇幻），Copyright 2026, Ficha Forge.",
   ],

@@ -10,8 +10,6 @@ import { SPECIES_BY_ID } from "@/lib/starwars/species";
 import { MAX_LEVEL } from "@/lib/starwars/leveling";
 import { Button } from "@/components/kit";
 import { SheetPage, type SheetMode } from "@/components/ficha/SheetPage";
-import { ShareSheetButton } from "@/components/party/ShareSheetButton";
-import { useSheetAccess } from "@/components/party/SheetAccess";
 import { StarWarsSheet } from "../_ficha/StarWarsSheet";
 import { classLine } from "../_ficha/model";
 import { openSheet, type Save, type SheetState } from "../_ficha/state";
@@ -31,7 +29,6 @@ interface Props {
 
 export function SheetClient({ character }: Props) {
   const router = useRouter();
-  const editor = useSheetAccess()?.editor;
   const [mode, setMode] = useState<SheetMode>("ficha");
   // O sistema é da casa e não tem livro à venda: o manual mora junto da ficha.
   const [manual, setManual] = useState(false);
@@ -60,11 +57,10 @@ export function SheetClient({ character }: Props) {
       portraitUrl={sh.portraitUrl}
       subtitle={[sh.species && SPECIES_BY_ID[sh.species]?.name, classLine(sh), `Nível ${sh.level}`].filter(Boolean).join(" · ")}
       manage={{ characterId: character.id, system: "starwars", redirectTo: "/dashboard/starwars/jogador" }}
+      rules={<Button variant="secondary" icon={<BookMarked />} aria-pressed={manual} onClick={() => setManual((v) => !v)}>{manual ? "Fechar regras" : "Regras"}</Button>}
       actions={
         <>
           {sh.level < MAX_LEVEL && <Button variant="brand" icon={<TrendingUp />} onClick={() => setEvolving(true)}>Evoluir para o nível {sh.level + 1}</Button>}
-          <Button size="sm" icon={<BookMarked />} aria-pressed={manual} onClick={() => setManual((v) => !v)}>{manual ? "Fechar regras" : "Regras"}</Button>
-          {!editor && <ShareSheetButton characterId={character.id} />}
         </>
       }
     >

@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { getSystemId } from "@/lib/campaign/ownership";
 import { systemFromSlug } from "@/components/dashboard/systemCopy";
 import { BLOCKED_MESSAGE, canUseSystemOf, getViewer } from "@/lib/access/viewer";
+import { quotaBlock } from "@/lib/access/quota";
 
 export type SystemSlug = "dnd" | "dnd5" | "tormenta20" | "ordem" | "cthulhu" | "starwars" | "cyberpunk";
 
@@ -17,7 +18,10 @@ export type AuthedContext =
 export const dndEdition = (req: Request): SystemSlug =>
   new URL(req.url).searchParams.get("system") === "dnd5" ? "dnd5" : "dnd";
 
-/** Sessão, permissão e id do sistema, todos resolvidos no servidor. */
+/**
+ * Sessão, permissão, limite de personagens e id do sistema, todos resolvidos no
+ * servidor. Só as rotas que criam ficha (criação e importação) chamam isto.
+ */
 export async function authedSystemContext(slug: SystemSlug): Promise<AuthedContext> {
   const viewer = await getViewer();
   if (!viewer) return { ok: false, error: "Unauthorized", status: 401 };
@@ -26,6 +30,9 @@ export async function authedSystemContext(slug: SystemSlug): Promise<AuthedConte
 
   const systemId = await getSystemId(slug);
   if (!systemId) return { ok: false, error: "Sistema não encontrado.", status: 500 };
+
+  const full = await quotaBlock(viewer.id, systemId);
+  if (full) return { ok: false, error: full, status: 403 };
 
   return { ok: true, userId: viewer.id, systemId };
 }

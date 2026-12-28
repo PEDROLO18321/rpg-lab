@@ -7,8 +7,6 @@ import { TrendingUp } from "lucide-react";
 import { saveSheet } from "@/lib/saveSheet";
 import { Button } from "@/components/kit";
 import { SheetPage, type SheetMode } from "@/components/ficha/SheetPage";
-import { ShareSheetButton } from "@/components/party/ShareSheetButton";
-import { useSheetAccess } from "@/components/party/SheetAccess";
 import { calcPM } from "@/lib/cthulhu/data";
 import { CthulhuSheet } from "../_ficha/CthulhuSheet";
 import { buildOf, damageBonusOf, eraName, linesOf, mindOf, occupationName, storyOf, type CthulhuModel } from "../_ficha/model";
@@ -24,7 +22,6 @@ const PlayMode = dynamic(() => import("./PlayMode").then((m) => m.PlayMode), { s
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function SheetClient({ character }: { character: any }) {
-  const editor = useSheetAccess()?.editor;
   const [mode, setMode] = useState<SheetMode>("ficha");
   const [improving, setImproving] = useState(false);
   const closeImprove = useCallback(() => setImproving(false), []);
@@ -74,7 +71,6 @@ export function SheetClient({ character }: { character: any }) {
       actions={
         <>
           <Button variant="brand" icon={<TrendingUp />} onClick={() => setImproving(true)}>Melhorar perícias</Button>
-          {!editor && <ShareSheetButton characterId={character.id} />}
         </>
       }
     >

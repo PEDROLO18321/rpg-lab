@@ -7,3 +7,13 @@
 /* Editar: retrato à esquerda, campos à direita */
 .dsh-ident { display: flex; gap: var(--sp-6); align-items: flex-start; flex-wrap: wrap; }
 .dsh-ident > .k-grid { flex: 1 1 260px; min-width: 0; }
+
+/* Quatro botões não cabem numa linha no celular: dividem a largura em vez de sobrar buraco. */
+@media (max-width: 640px) { .dsh-bar__actions { width: 100%; } .dsh-bar__actions > .k-btn { flex: 1 1 auto; padding-inline: var(--sp-3); } }
+
+/* Imprimir pela aba Ficha: só o papel, com as tintas que o navegador apagaria. */
+@media print {
+  .sh > :not(.sh-main), .dsh-print > .dsh-bar, .dsh-print > :last-child { display: none !important; }
+  .dsh-print { max-width: none; padding: 0; }
+  .dsh-print .fx { box-shadow: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

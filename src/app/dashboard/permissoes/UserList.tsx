@@ -9,7 +9,7 @@ import { SYSTEM_NAME } from "@/components/ui/systemArt";
 import type { Feature } from "@/lib/access/features";
 import "./permissoes.css";
 
-interface UserRow { id: string; name: string; email: string; allowed: Feature[] }
+interface UserRow { id: string; name: string; email: string; allowed: Feature[]; extraSlots: number; unlimited: boolean }
 
 const GROUPS: { title: string; items: { id: Feature; label: string }[] }[] = [
   { title: "Sistemas", items: ALL_SYSTEMS.map((id) => ({ id, label: SYSTEM_NAME[id] })) },
@@ -76,6 +76,34 @@ function UserItem({ user }: { user: UserRow }) {
     if (!res?.ok) { set(feature, !on); setFailed(true); }
   }
 
+  const [slots, setSlots] = useState(String(user.extraSlots));
+  const [saved, setSaved] = useState(user.extraSlots);
+  const [unlimited, setUnlimited] = useState(user.unlimited);
+
+  async function toggleUnlimited(on: boolean) {
+    setUnlimited(on);
+    setFailed(false);
+    const res = await fetch(`/api/permissoes/${user.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ unlimited: on }),
+    }).catch(() => null);
+    if (!res?.ok) { setUnlimited(!on); setFailed(true); }
+  }
+
+  async function saveSlots() {
+    const n = Number(slots);
+    if (!Number.isInteger(n) || n < 0 || n > 999) { setSlots(String(saved)); return; }
+    if (n === saved) return;
+    setFailed(false);
+    const res = await fetch(`/api/permissoes/${user.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ extraSlots: n }),
+    }).catch(() => null);
+    if (res?.ok) setSaved(n); else { setSlots(String(saved)); setFailed(true); }
+  }
+
   return (
     <li>
       <details className="pm-user">
@@ -98,6 +126,18 @@ function UserItem({ user }: { user: UserRow }) {
               ))}
             </fieldset>
           ))}
+          <fieldset className="pm-group pm-slots">
+            <legend>Espaços de personagem</legend>
+            <label className="pm-switch">
+              <span>Sem limite, em todos os sistemas</span>
+              <input type="checkbox" role="switch" checked={unlimited} onChange={(e) => toggleUnlimited(e.target.checked)} />
+            </label>
+            <Field label="Espaços extras" htmlFor={`pm-slots-${user.id}`} hint="Além do 1 grátis por sistema. Valem em 5ª Edição (SRD), Fantasia Épica e Ordem.">
+              <Input id={`pm-slots-${user.id}`} numeric type="number" min={0} max={999} step={1} value={slots}
+                onChange={(e) => setSlots(e.target.value)} onBlur={saveSlots}
+                onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />
+            </Field>
+          </fieldset>
         </div>
       </details>
     </li>

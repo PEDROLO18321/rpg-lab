@@ -145,7 +145,8 @@ async function main() {
   // Sistemas fechados por padrão também entram no teste.
   await prisma.user.updateMany({
     where: { email: { contains: MARCA } },
-    data: { permissions: Object.fromEntries([...LOCKED].map((f) => [f, true])) },
+    // semLimite: a conta já tem uma ficha de cada sistema e ainda abre a criação.
+    data: { permissions: { ...Object.fromEntries([...LOCKED].map((f) => [f, true])), semLimite: true } },
   });
 
   const ids: Record<string, string> = {};

@@ -7,8 +7,6 @@ import { TrendingUp } from "lucide-react";
 import { saveSheet } from "@/lib/saveSheet";
 import { Button } from "@/components/kit";
 import { SheetPage, type SheetMode } from "@/components/ficha/SheetPage";
-import { ShareSheetButton } from "@/components/party/ShareSheetButton";
-import { useSheetAccess } from "@/components/party/SheetAccess";
 import { CLASS_BY_ID, ELEMENT_LABEL, patenteForPP, peLimit, SKILL_BY_ID, type AttrKey, type Element } from "@/lib/ordem/data";
 import { ORIGIN_BY_ID } from "@/lib/ordem/origins";
 import { TRAIL_BY_ID } from "@/lib/ordem/abilities";
@@ -28,7 +26,6 @@ const LevelUpModal = dynamic(() => import("./LevelUpModal").then((m) => m.LevelU
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function SheetClient({ character }: { character: any }) {
-  const editor = useSheetAccess()?.editor;
   const [mode, setMode] = useState<SheetMode>("ficha");
   const [evolving, setEvolving] = useState(false);
   const closeEvolve = useCallback(() => setEvolving(false), []);
@@ -111,7 +108,6 @@ export function SheetClient({ character }: { character: any }) {
       actions={
         <>
           {nextNex !== null && <Button variant="brand" icon={<TrendingUp />} onClick={() => setEvolving(true)}>Evoluir para NEX {nextNex}%</Button>}
-          {!editor && <ShareSheetButton characterId={character.id} />}
         </>
       }
     >

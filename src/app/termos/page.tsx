@@ -30,7 +30,7 @@ export default async function TermsPage() {
         es: "Las reglas de la casa, en lenguaje directo. Al crear una cuenta, aceptas estas reglas.",
         zh: "本站规则，用直白的语言写成。创建账号即表示你同意这些规则。",
       })}
-      updated={t({ pt: "17 de dezembro de 2026", en: "17 December 2026", es: "17 de diciembre de 2026", zh: "2026年12月17日" })}
+      updated={t({ pt: "28 de dezembro de 2026", en: "28 December 2026", es: "28 de diciembre de 2026", zh: "2026年12月28日" })}
       sections={[
         {
           title: t({ pt: "O que é o Ficha Forge", en: "What Ficha Forge is", es: "Qué es Ficha Forge", zh: "Ficha Forge 是什么" }),
@@ -102,16 +102,16 @@ export default async function TermsPage() {
           body: (
             <>
               <p>{t({
-                pt: "O plano gratuito dá um personagem em cada sistema. Os planos pagos vendem espaços extras para personagens, não o conteúdo dos jogos. As assinaturas ainda não abriram. Quando abrirem, preço, renovação, cancelamento e direito de arrependimento de 7 dias aparecerão antes da compra.",
-                en: "The free plan gives you one character in each system. Paid plans sell extra character slots, not the games' content. Subscriptions are not open yet. When they open, the price, renewal, cancellation and the 7-day right of withdrawal will be shown before purchase.",
-                es: "El plan gratuito da un personaje en cada sistema. Los planes de pago venden espacios extra para personajes, no el contenido de los juegos. Las suscripciones todavía no están abiertas. Cuando se abran, el precio, la renovación, la cancelación y el derecho de desistimiento de 7 días aparecerán antes de la compra.",
-                zh: "免费套餐在每个系统中提供一个角色。付费套餐出售的是额外的角色栏位，而不是游戏内容。订阅尚未开放。开放后，价格、续订、取消以及7天无理由撤销权都会在购买前展示。",
+                pt: "Cada conta tem um personagem grátis em cada sistema. Os pacotes pagos vendem espaços extras para personagens, não o conteúdo dos jogos, e valem em 5ª Edição (SRD), Fantasia Épica e Ordem Paranormal. Call of Cthulhu e Cyberpunk RED ficam sempre grátis, com um personagem por conta. O pagamento é único e o espaço não expira. Você pode desistir em até 7 dias da compra e recebe o valor inteiro de volta. A compra ainda não abriu.",
+                en: "Every account has one free character in each system. Paid packs sell extra character slots, not the games' content, and apply to 5th Edition (SRD), Epic Fantasy and Ordem Paranormal. Call of Cthulhu and Cyberpunk RED always stay free, with one character per account. Payment is one-off and slots do not expire. You may withdraw within 7 days of purchase and get the full amount back. Purchases are not open yet.",
+                es: "Cada cuenta tiene un personaje gratis en cada sistema. Los paquetes de pago venden espacios extra para personajes, no el contenido de los juegos, y valen en 5.ª Edición (SRD), Fantasía Épica y Ordem Paranormal. Call of Cthulhu y Cyberpunk RED siempre son gratis, con un personaje por cuenta. El pago es único y el espacio no vence. Puedes desistir hasta 7 días después de la compra y recibes el importe completo. La compra todavía no está abierta.",
+                zh: "每个账户在每个系统中可免费拥有一个角色。付费套餐出售的是额外的角色位，而不是游戏内容，适用于第五版（SRD）、史诗奇幻和 Ordem Paranormal。克苏鲁的呼唤和赛博朋克 RED 始终免费，每个账户一个角色。一次性付款，角色位不会过期。购买后 7 天内可撤销并获得全额退款。购买功能尚未开放。",
               })}</p>
               <p>{t({
-                pt: "Se você deixar de assinar, nada do que criou será apagado.",
-                en: "If you stop subscribing, nothing you have created will be deleted.",
-                es: "Si dejas de suscribirte, no se borrará nada de lo que hayas creado.",
-                zh: "如果你停止订阅，你创作的任何内容都不会被删除。",
+                pt: "Se um limite mudar, nada do que você já criou será apagado.",
+                en: "If a limit changes, nothing you have already created will be deleted.",
+                es: "Si un límite cambia, no se borrará nada de lo que ya hayas creado.",
+                zh: "如果上限发生变化，你已创建的任何内容都不会被删除。",
               })}</p>
             </>
           ),

@@ -53,8 +53,9 @@ export default async function SalaoPage() {
 
       <nav className="ds-shelf" aria-label="Sistemas">
         {systems.map((id) => (
-          <Link key={id} href={`/dashboard/${id}`} className="ds-book">
+          <Link key={id} href={`/dashboard/${id}`} className={id === "dnd5" ? "ds-book ds-book--full" : "ds-book"}>
             <Image src={SYSTEM_ART[id]} alt="" fill sizes="(max-width: 960px) 33vw, 360px" />
+            {id === "dnd5" && <em>Completo</em>}
             <span><b>{SYSTEM_NAME[id]}</b><small>{countOf(id)}</small></span>
           </Link>
         ))}

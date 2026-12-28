@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
   if (!emailAtivo()) {
     return NextResponse.json({ error: t({ pt: "A recuperação por e-mail está indisponível agora.", en: "Email recovery is unavailable right now.", es: "La recuperación por correo no está disponible ahora.", zh: "邮箱找回功能暂时不可用。" }) }, { status: 503 });
   }
-  const porta = registraTentativa(`senha:${identificaOrigem(req)}`, LIMITE);
+  const porta = await registraTentativa(`senha:${identificaOrigem(req)}`, LIMITE);
   if (!porta.permitido) {
     return NextResponse.json(
       { error: t({ pt: "Muitos pedidos deste endereço. Tente de novo mais tarde.", en: "Too many requests from this address. Please try again later.", es: "Demasiadas solicitudes desde esta dirección. Inténtalo de nuevo más tarde.", zh: "此地址的请求过多，请稍后再试。" }) },

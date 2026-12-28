@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
   if (!viewer) return NextResponse.json({ error: t({ pt: "Entre na sua conta.", en: "Please sign in to your account.", es: "Inicia sesión en tu cuenta.", zh: "请登录你的账户。" }) }, { status: 401 });
 
   const chave = `troca-senha:${viewer.id}`;
-  const porta = registraTentativa(chave, { max: 10, janelaSeg: 900 });
+  const porta = await registraTentativa(chave, { max: 10, janelaSeg: 900 });
   if (!porta.permitido) return NextResponse.json({ error: t({ pt: "Você tentou vezes demais. Espere alguns minutos.", en: "Too many attempts. Please wait a few minutes.", es: "Lo intentaste demasiadas veces. Espera unos minutos.", zh: "尝试次数过多，请等几分钟。" }) }, { status: 429 });
 
   const { atual, nova } = (await req.json().catch(() => null)) ?? {};
@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
   if (nova === atual) return NextResponse.json({ error: t({ pt: "A senha nova precisa ser diferente da atual.", en: "Your new password must be different from the current one.", es: "La contraseña nueva tiene que ser distinta de la actual.", zh: "新密码必须与当前密码不同。" }) }, { status: 400 });
 
   await prisma.user.update({ where: { id: viewer.id }, data: { password: await bcrypt.hash(nova as string, 12) } });
-  limpaTentativas(chave);
+  await limpaTentativas(chave);
   if (!viewer.isMaster) {
     avisaDepois(
       viewer.email,

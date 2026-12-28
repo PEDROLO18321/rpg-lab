@@ -54,7 +54,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         // Medido antes de existir: 20 senhas erradas seguidas passavam sem um
         // único bloqueio. A chave é o email, não o IP — um ataque distribuído
         // troca de endereço, mas continua mirando a mesma conta.
-        const porta = registraTentativa(`login:${email}`, LIMITE_LOGIN);
+        const porta = await registraTentativa(`login:${email}`, LIMITE_LOGIN);
         if (!porta.permitido) throw new ExcessoDeTentativas();
 
         const user = await prisma.user.findUnique({ where: { email } });
@@ -87,7 +87,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         // Acertou: zera a contagem, senão um usuário que erra nove vezes e
         // acerta na décima continuaria perto do bloqueio pelo resto da janela.
-        limpaTentativas(`login:${email}`);
+        await limpaTentativas(`login:${email}`);
         return user;
       },
     }),

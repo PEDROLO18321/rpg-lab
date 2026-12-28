@@ -1,0 +1,61 @@
+# Cópia de segurança diária do banco de produção.
+# O arquivo sai cifrado (AES-256, gpg) e fica guardado como artifact por 30 dias.
+# O repositório é público: sem a frase-senha, o arquivo não serve para nada.
+#
+# Segredos (GitHub → Settings → Secrets and variables → Actions):
+#   BACKUP_DATABASE_URL  endereço do banco (o mesmo DATABASE_URL da Vercel)
+#   BACKUP_PASSPHRASE    frase-senha longa; guarde-a fora do GitHub
+#
+# Restaurar: baixe o artifact, depois
+#   gpg --decrypt backup.dump.gpg > backup.dump
+#   pg_restore --no-owner --clean --if-exists -d "<endereço do banco>" backup.dump
+name: Backup do banco
+
+on:
+  schedule:
+    - cron: "17 6 * * *" # 03:17 em Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Conferir segredos
+        id: check
+        env:
+          URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$URL" ] || [ -z "$PASS" ]; then
+            echo "Faltam os segredos BACKUP_DATABASE_URL e BACKUP_PASSPHRASE; nada a fazer."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Copiar e cifrar
+        if: steps.check.outputs.ok == 'true'
+        env:
+          URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          # pg_dump novo lê servidor mais antigo; o contrário falha.
+          docker run --rm -e URL postgres:18 sh -c 'pg_dump --format=custom --no-owner --no-privileges "$URL"' > backup.dump
+          test -s backup.dump
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$PASS" --symmetric --cipher-algo AES256 -o backup.dump.gpg backup.dump
+          rm backup.dump
+          ls -lh backup.dump.gpg
+
+      - name: Guardar
+        if: steps.check.outputs.ok == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: banco-${{ github.run_id }}
+          path: backup.dump.gpg
+          retention-days: 30
+          if-no-files-found: error

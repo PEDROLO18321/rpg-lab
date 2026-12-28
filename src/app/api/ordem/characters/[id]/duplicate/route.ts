@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { canUseSystemOf } from "@/lib/access/viewer";
+import { quotaBlock } from "@/lib/access/quota";
 import { jsonIn } from "@/lib/characterTransfer";
 
 export async function POST(
@@ -21,6 +22,8 @@ export async function POST(
     return NextResponse.json({ error: "Esse agente pertence a outra pessoa." }, { status: 403 });
 
   const s = original.ordemSheet;
+  const full = await quotaBlock(original.userId, original.systemId);
+  if (full) return NextResponse.json({ error: full }, { status: 403 });
 
   const copy = await prisma.character.create({
     data: {

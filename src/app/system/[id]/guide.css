@@ -11,7 +11,9 @@
 .sg-cover__tag { font-size: var(--fs-18); font-weight: 600; color: var(--accent-light); }
 .sg__intro { max-width: 78ch; font-size: var(--fs-16); line-height: 1.8; color: var(--text-muted); }
 
-.sg-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--sp-3); }
+/* Flex, não grade: o quadro do dado cresce até o texto caber numa linha só. */
+.sg-facts { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+.sg-facts > * { flex: 1 1 220px; min-width: max-content; }
 .sg-facts__v { display: block; font-size: var(--fs-14); line-height: 1.3; }
 
 .sg-read { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--sp-8); align-items: start; scroll-margin-top: 90px; }
@@ -45,7 +47,7 @@
 @media (max-width: 480px) {
   .sg-cover__body .k-row { flex-direction: column; align-self: stretch; }
   .sg-cover__body .k-row > * { width: 100%; }
-  .sg-facts > :last-child:nth-child(odd) { grid-column: span 2; }
+  .sg-facts > * { flex-basis: 140px; }
 }
 
 /* Celular: o selo de Ordem fica no canto de cima; o texto desce para não passar por baixo dele. */

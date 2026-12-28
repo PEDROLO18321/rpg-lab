@@ -8,8 +8,6 @@ import { saveSheet } from "@/lib/saveSheet";
 import { Button } from "@/components/kit";
 import { SheetPage, type SheetMode } from "@/components/ficha/SheetPage";
 import type { Trait } from "@/components/ficha/paper";
-import { ShareSheetButton } from "@/components/party/ShareSheetButton";
-import { useSheetAccess } from "@/components/party/SheetAccess";
 import type { AttrKey } from "@/lib/tormenta/data";
 import { MAX_LEVEL, type ChosenPower } from "@/lib/tormenta/leveling";
 import { parseJsonField } from "@/lib/characterTransfer";
@@ -47,7 +45,6 @@ export interface SheetLabels {
 
 export function SheetClient({ character, labels }: { character: AnyChar; labels: SheetLabels }) {
   const sheet = character.tormentaSheet;
-  const editor = useSheetAccess()?.editor;
 
   const [mode, setMode] = useState<SheetMode>("ficha");
   const [portraitUrl, setPortraitUrl] = useState<string | null>(character.portraitUrl ?? null);
@@ -121,8 +118,7 @@ export function SheetClient({ character, labels }: { character: AnyChar; labels:
       manage={{ characterId: character.id, system: "tormenta", redirectTo: "/dashboard/tormenta/jogador" }}
       actions={
         <>
-          {sheet.level < MAX_LEVEL && <Button variant="brand" icon={<TrendingUp />} onClick={() => setLevelingUp(true)}>Evoluir</Button>}
-          {!editor && <ShareSheetButton characterId={character.id} />}
+          {sheet.level < MAX_LEVEL && <Button variant="brand" icon={<TrendingUp />} onClick={() => setLevelingUp(true)}>Evoluir para o nível {sheet.level + 1}</Button>}
         </>
       }
     >

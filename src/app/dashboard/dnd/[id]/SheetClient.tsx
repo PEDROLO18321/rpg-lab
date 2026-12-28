@@ -3,7 +3,6 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import { PlaySkeleton } from "@/components/play/PlaySkeleton";
-import { Printer } from "lucide-react";
 import { parseJsonField } from "@/lib/characterTransfer";
 import { useBook } from "@/lib/dnd/bookContext";
 import { backgroundLabel } from "@/lib/dnd/backgrounds";
@@ -14,10 +13,7 @@ import { saveSheet } from "@/lib/saveSheet";
 import type { AbilityKey } from "@/lib/dnd/races";
 import { WEAPONS } from "@/lib/dnd/items";
 import { casterId, isThirdCaster, proficiencyBonus, getMaxSlots, getMulticlassSlots } from "@/lib/dnd/leveling";
-import { Button } from "@/components/kit";
 import { SheetPage, type SheetMode } from "@/components/ficha/SheetPage";
-import { ShareSheetButton } from "@/components/party/ShareSheetButton";
-import { useSheetAccess } from "@/components/party/SheetAccess";
 import { SheetView } from "./SheetView";
 import { SheetEdit } from "./SheetEdit";
 import "./sheet.css";
@@ -70,7 +66,6 @@ function parseSlots(raw: unknown, maxPerLevel: Record<string, number>): SlotStat
 
 export function SheetClient({ characterId, characterName, sheet: initial, notes, portraitUrl, userName, customItems }: Props) {
   const [mode, setMode] = useState<SheetMode>("ficha");
-  const editor = useSheetAccess()?.editor;
   const edition = useDndEdition();
   const book = useBook();
   const desc = parseDesc(notes);
@@ -211,6 +206,7 @@ export function SheetClient({ characterId, characterName, sheet: initial, notes,
         portraitUrl={portraitUrl}
         subtitle={[raceName, classDisplay, bgName, `nível ${initial.level}`].filter(Boolean).join(" · ")}
         manage={{ characterId, system: "dnd", redirectTo: edition.base }}
+        ownPrint
         actions={
           <>
             {initial.classes.length > 0 && (
@@ -223,8 +219,6 @@ export function SheetClient({ characterId, characterName, sheet: initial, notes,
                 knownSpellNames={spells.map((s) => s.spellName)}
               />
             )}
-            {!editor && <ShareSheetButton characterId={characterId} />}
-            <Button variant="secondary" icon={<Printer />} onClick={() => window.print()}>Imprimir</Button>
           </>
         }
       >

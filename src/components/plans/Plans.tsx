@@ -1,12 +1,12 @@
 import { Check } from "lucide-react";
 import { Badge, ButtonLink, Button, Note, Panel } from "@/components/kit";
 import { getT } from "@/lib/i18n/server";
+import { PURCHASE_OPEN, SLOT_PACKS } from "@/lib/billing/packs";
 import "./plans.css";
 
-// Só vitrine: nenhum limite é aplicado e nada é cobrado ainda.
-// O que se vende é espaço para personagem, nunca conteúdo de jogo. Ao aplicar
-// limites, NÃO contar nem bloquear nada (fichas, mesas, Oráculo) de Call of
-// Cthulhu e de Cyberpunk RED: são conteúdo de fã e não podem ser cobrados.
+// Os preços vêm de lib/billing/packs.ts. O limite já vale (lib/access/quota.ts);
+// a compra ainda não abriu. O que se vende é espaço para personagem, nunca
+// conteúdo de jogo: Call of Cthulhu e Cyberpunk RED não entram nos pacotes.
 
 type Face = [points: string, opacity: number];
 
@@ -26,11 +26,16 @@ const D20: Face[] = [
 
 type T = Awaited<ReturnType<typeof getT>>;
 
-const plans = (t: T) => [
-  { id: "free", name: t({ pt: "Aventureiro", en: "Adventurer", es: "Aventurero", zh: "冒险者" }), die: D4, pitch: t({ pt: "Para criar e jogar.", en: "To create and play.", es: "Para crear y jugar.", zh: "用来创建角色、开团。" }), price: "0", slots: "1", unit: t({ pt: "personagem em cada sistema", en: "character in every system", es: "personaje en cada sistema", zh: "个角色（每个系统）" }) },
-  { id: "silver", name: t({ pt: "Prata", en: "Silver", es: "Plata", zh: "白银" }), die: D8, pitch: t({ pt: "Para quem joga em várias mesas.", en: "For players in several campaigns.", es: "Para quienes juegan en varias campañas.", zh: "适合同时参加多个战役的玩家。" }), price: t({ pt: "14,90", en: "14.90", es: "14,90", zh: "14.90" }), slots: "+10", unit: t({ pt: "espaços para usar no sistema que quiser", en: "slots to use in any system you like", es: "espacios para usar en el sistema que quieras", zh: "个名额，可用于任意系统" }) },
-  { id: "gold", name: t({ pt: "Ouro", en: "Gold", es: "Oro", zh: "黄金" }), die: D20, pitch: t({ pt: "Para quem coleciona personagens.", en: "For character collectors.", es: "Para quienes coleccionan personajes.", zh: "适合收集角色的玩家。" }), price: t({ pt: "29,90", en: "29.90", es: "29,90", zh: "29.90" }), slots: t({ pt: "Sem limite", en: "Unlimited", es: "Sin límite", zh: "无限" }), unit: t({ pt: "de personagens", en: "characters", es: "de personajes", zh: "角色数量" }) },
-];
+const brl = (cents: number, lang: string) => (cents / 100).toFixed(2).replace(".", lang === "en" || lang === "zh" ? "." : ",");
+
+const plans = (t: T) => {
+  const [pack5, unlimited] = SLOT_PACKS;
+  return [
+    { id: "free", name: t({ pt: "Aventureiro", en: "Adventurer", es: "Aventurero", zh: "冒险者" }), die: D4, pitch: t({ pt: "Para criar e jogar.", en: "To create and play.", es: "Para crear y jugar.", zh: "用来创建角色、开团。" }), price: "0", slots: "1", unit: t({ pt: "personagem em cada sistema", en: "character in every system", es: "personaje en cada sistema", zh: "个角色（每个系统）" }) },
+    { id: pack5.id, name: t({ pt: "Prata", en: "Silver", es: "Plata", zh: "白银" }), die: D8, pitch: t({ pt: "Para quem joga em várias mesas.", en: "For players in several campaigns.", es: "Para quienes juegan en varias campañas.", zh: "适合同时参加多个战役的玩家。" }), price: brl(pack5.priceBRL, t.lang), slots: `+${pack5.slots}`, unit: t({ pt: "espaços, para usar onde quiser", en: "slots, to use wherever you like", es: "espacios, para usar donde quieras", zh: "个角色位，随意使用" }) },
+    { id: unlimited.id, name: t({ pt: "Ouro", en: "Gold", es: "Oro", zh: "黄金" }), die: D20, pitch: t({ pt: "Para quem coleciona personagens.", en: "For character collectors.", es: "Para quienes coleccionan personajes.", zh: "适合收集角色的玩家。" }), price: brl(unlimited.priceBRL, t.lang), slots: t({ pt: "Sem limite", en: "Unlimited", es: "Sin límite", zh: "无限" }), unit: t({ pt: "de personagens", en: "characters", es: "de personajes", zh: "角色数量" }) },
+  ];
+};
 
 const included = (t: T) => [
   t({ pt: "Contas automáticas", en: "Automatic calculations", es: "Cálculos automáticos", zh: "自动计算" }), t({ pt: "Dados 3D", en: "3D dice", es: "Dados 3D", zh: "3D 骰子" }), t({ pt: "Mesas do mestre, sem limite", en: "Unlimited GM campaigns", es: "Campañas del DJ sin límite", zh: "GM 战役不限数量" }),
@@ -51,19 +56,19 @@ export async function Plans({ isAuthed }: { isAuthed: boolean }) {
     <div className="pl">
       <div className="pl-grid">
         {plans(t).map((p) => {
-          const featured = p.id === "silver";
+          const featured = p.id === "unlimited";
           return (
             <Panel key={p.id} as="article" className={`pl-card${featured ? " pl-card--featured" : ""}`}>
               <div className="pl-card__head">
                 <PlanDie faces={p.die} />
                 <div>
-                  {featured && <Badge tone="accent">{t({ pt: "Mais escolhido", en: "Most popular", es: "Más elegido", zh: "最受欢迎" })}</Badge>}
+                  {featured && <Badge tone="accent">{t({ pt: "Melhor custo", en: "Best value", es: "Mejor precio", zh: "最划算" })}</Badge>}
                   <h3 className="k-h2">{p.name}</h3>
                   <p className="k-small">{p.pitch}</p>
                 </div>
               </div>
               <p className="pl-price">
-                <span>R$</span><b className="k-num">{p.price}</b><span>{t({ pt: "/mês", en: "/month", es: "/mes", zh: "/月" })}</span>
+                <span>R$</span><b className="k-num">{p.price}</b>{p.price !== "0" && <span>{t({ pt: "uma vez", en: "once", es: "una vez", zh: "一次性" })}</span>}
               </p>
               <p className="pl-quota">
                 <b className="k-num">{p.slots}</b>
@@ -71,7 +76,7 @@ export async function Plans({ isAuthed }: { isAuthed: boolean }) {
               </p>
               {p.price === "0"
                 ? <ButtonLink href={isAuthed ? "/dashboard" : "/register"} variant="primary" size="lg" block>{isAuthed ? t({ pt: "Abrir o Salão", en: "Open the Hall", es: "Abrir el Salón", zh: "打开大厅" }) : t({ pt: "Começar de graça", en: "Start for free", es: "Empezar gratis", zh: "免费开始" })}</ButtonLink>
-                : <Button variant="secondary" size="lg" block disabled>{t({ pt: "Em breve", en: "Coming soon", es: "Próximamente", zh: "即将推出" })}</Button>}
+                : !PURCHASE_OPEN && <Button variant="secondary" size="lg" block disabled>{t({ pt: "Em breve", en: "Coming soon", es: "Próximamente", zh: "即将推出" })}</Button>}
             </Panel>
           );
         })}
@@ -83,14 +88,26 @@ export async function Plans({ isAuthed }: { isAuthed: boolean }) {
         </ul>
       </Panel>
 
-      <Note>
-        {t({
-          pt: "O plano pago vende espaço para mais personagens, não o conteúdo dos jogos. Call of Cthulhu e Cyberpunk RED são conteúdo de fã: ficam gratuitos e sem limite para todo mundo, com ou sem plano. As assinaturas ainda não abriram, então por enquanto o uso é livre em tudo.",
-          en: "Paid plans sell room for more characters, not the game content. Call of Cthulhu and Cyberpunk RED are fan content: they stay free and unlimited for everyone, with or without a plan. Subscriptions haven't opened yet, so for now everything is free to use.",
-          es: "Los planes pagos venden espacio para más personajes, no el contenido de los juegos. Call of Cthulhu y Cyberpunk RED son contenido de fans: siguen gratis y sin límite para todos, con o sin plan. Las suscripciones todavía no abrieron, así que por ahora todo es de uso libre.",
-          zh: "付费套餐卖的是更多角色的名额，而不是游戏内容。克苏鲁的呼唤和赛博朋克 RED 属于同人内容：无论有没有套餐，对所有人都免费且不限量。订阅尚未开放，所以目前所有功能都可免费使用。",
-        })}
-      </Note>
+      <Panel title={t({ pt: "Como funciona", en: "How it works", es: "Cómo funciona", zh: "说明" })} pad="normal">
+        <ul className="pl-incl pl-rules">
+          <li><Check aria-hidden />{t({ pt: "Pagamento único. O espaço é seu para sempre: sem assinatura, sem renovação.", en: "One-off payment. The slots are yours for good: no subscription, no renewal.", es: "Pago único. El espacio es tuyo para siempre: sin suscripción ni renovación.", zh: "一次性付款，角色位永久归你：无需订阅，无需续费。" })}</li>
+          <li><Check aria-hidden />{t({ pt: "Os espaços valem em 5ª Edição (SRD), Fantasia Épica e Ordem Paranormal, divididos como você quiser.", en: "Slots apply to 5th Edition (SRD), Epic Fantasy and Ordem Paranormal, shared however you like.", es: "Los espacios valen en 5.ª Edición (SRD), Fantasía Épica y Ordem Paranormal, repartidos como quieras.", zh: "角色位适用于第五版（SRD）、史诗奇幻和 Ordem Paranormal，可自由分配。" })}</li>
+          <li><Check aria-hidden />{t({ pt: "Call of Cthulhu e Cyberpunk RED são conteúdo de fã: continuam grátis, com 1 personagem por conta, e não entram nos pacotes.", en: "Call of Cthulhu and Cyberpunk RED are fan content: they stay free, with 1 character per account, and aren't part of the packs.", es: "Call of Cthulhu y Cyberpunk RED son contenido de fans: siguen gratis, con 1 personaje por cuenta, y no entran en los paquetes.", zh: "克苏鲁的呼唤和赛博朋克 RED 属于同人内容：保持免费，每个账户 1 个角色，不包含在角色位套餐中。" })}</li>
+          <li><Check aria-hidden />{t({ pt: "Mudou de ideia? Em até 7 dias da compra, devolvemos o valor inteiro.", en: "Changed your mind? Within 7 days of purchase, we refund the full amount.", es: "¿Cambiaste de idea? Hasta 7 días después de la compra, devolvemos el importe completo.", zh: "改变主意了？购买后 7 天内可全额退款。" })}</li>
+          <li><Check aria-hidden />{t({ pt: "Quem já tinha mais personagens não perde nenhum.", en: "If you already had more characters, you keep them all.", es: "Si ya tenías más personajes, no pierdes ninguno.", zh: "已有的角色超过上限也不会丢失。" })}</li>
+        </ul>
+      </Panel>
+
+      {!PURCHASE_OPEN && (
+        <Note>
+          {t({
+            pt: "A compra de espaços abre em breve. Até lá, cada conta tem 1 personagem grátis por sistema.",
+            en: "Slot purchases open soon. Until then, each account has 1 free character per system.",
+            es: "La compra de espacios abre pronto. Hasta entonces, cada cuenta tiene 1 personaje gratis por sistema.",
+            zh: "角色位购买即将开放。在此之前，每个账户在每个系统可免费拥有 1 个角色。",
+          })}
+        </Note>
+      )}
     </div>
   );
 }
