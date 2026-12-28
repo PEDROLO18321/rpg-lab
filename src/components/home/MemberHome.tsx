@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, CalendarClock, Check, Map as MapIcon, Sparkles } from "lucide-react";
+import { ArrowRight, CalendarClock, Map as MapIcon, Sparkles } from "lucide-react";
 import { ScrollOrnaments } from "@/components/backdrop/ScrollOrnaments";
 import { ButtonLink, Monogram } from "@/components/kit";
 import { loadCharacterSummaries, timeAgo } from "@/components/dashboard/characterSummaries";
@@ -12,6 +12,7 @@ import type { Feature } from "@/lib/access/features";
 import { intlLocale } from "@/lib/i18n";
 import { getT } from "@/lib/i18n/server";
 import { prisma } from "@/lib/prisma";
+import { FirstAdventure } from "./FirstAdventure";
 import { QuickRoll } from "./QuickRoll";
 import { SystemHub, type HubSystem } from "./SystemHub";
 import "./home.css";
@@ -68,11 +69,6 @@ export async function MemberHome({ userId, firstName, allowed }: { userId: strin
     characters.length > 0 && count(characters.length, t({ pt: "personagem", en: "character", es: "personaje", zh: "个角色" }), t({ pt: "personagens", en: "characters", es: "personajes", zh: "个角色" })),
     mesas.length > 0 && count(mesas.length, t({ pt: "mesa", en: "campaign", es: "campaña", zh: "个战役" }), t({ pt: "mesas", en: "campaigns", es: "campañas", zh: "个战役" })),
   ].filter(Boolean);
-  const steps = [
-    { done: true, title: t({ pt: "Criar a conta", en: "Create your account", es: "Crear la cuenta", zh: "注册账户" }), text: t({ pt: "Pronto, você já está dentro.", en: "Done, you're in.", es: "Listo, ya estás dentro.", zh: "完成，你已经登录了。" }) },
-    { done: characters.length > 0, title: t({ pt: "Montar um personagem", en: "Build a character", es: "Crear un personaje", zh: "创建一个角色" }), text: t({ pt: "Escolha o sistema logo abaixo e siga a criação guiada.", en: "Pick a system below and follow the guided creation.", es: "Elige un sistema aquí abajo y sigue la creación guiada.", zh: "在下方选择系统，跟着引导完成创建。" }) },
-    { done: mesas.length > 0, title: t({ pt: "Abrir uma mesa", en: "Start a campaign", es: "Abrir una campaña", zh: "开一个战役" }), text: t({ pt: "Se você mestra, junte o grupo e prepare a sessão.", en: "If you're the Game Master, gather the group and prep the session.", es: "Si diriges, reúne al grupo y prepara la sesión.", zh: "如果你当 GM，就召集队伍，准备跑团。" }) },
-  ];
 
   return (
     <main id="conteudo" className="lp mh">
@@ -109,17 +105,7 @@ export async function MemberHome({ userId, firstName, allowed }: { userId: strin
             </span>
           </Link>
         ) : (
-          <div className="mh-steps">
-            <h2>{t({ pt: "Primeiros passos", en: "First steps", es: "Primeros pasos", zh: "新手步骤" })}</h2>
-            <ol>
-              {steps.map((s) => (
-                <li key={s.title} data-done={s.done || undefined}>
-                  <span className="mh-steps__mark" aria-hidden>{s.done && <Check />}</span>
-                  <span><b>{s.title}{s.done && <span className="sr-only"> {t({ pt: "(feito)", en: "(done)", es: "(hecho)", zh: "（已完成）" })}</span>}</b><small>{s.text}</small></span>
-                </li>
-              ))}
-            </ol>
-          </div>
+          <FirstAdventure systems={systems.map((id) => ({ id, name: sysName(id), art: SYSTEM_ART[id].src }))} mesaDone={mesas.length > 0} />
         )}
       </section>
 
