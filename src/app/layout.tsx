@@ -23,8 +23,21 @@ const brand = localFont({
 });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const en = (await getLang()) === "en";
-  return en
+  const lang = await getLang();
+  if (lang === "zh") {
+    return {
+      title: "Ficha Forge — 跑团角色卡与战役",
+      description: "多种桌面角色扮演游戏的数字角色卡：第五版（SRD，兼容5e）、克苏鲁的呼唤、史诗奇幻与赛博朋克RED。",
+    };
+  }
+  if (lang === "es") {
+    return {
+      title: "Ficha Forge — Hojas de personaje y campañas de rol",
+      description:
+        "Hojas de personaje digitales para varios sistemas de rol de mesa: 5.ª Edición (SRD, compatible con 5e), Call of Cthulhu, Fantasía Épica y Cyberpunk RED.",
+    };
+  }
+  return lang === "en"
     ? {
         title: "Ficha Forge — RPG character sheets and campaigns",
         description:
@@ -50,7 +63,7 @@ export default async function RootLayout({
         {/* Primeiro elemento focável: leva direto ao conteúdo, pulando a
             navegação repetida em toda página (WCAG 2.4.1). Só aparece ao
             receber foco pelo teclado. */}
-        <a href="#conteudo" className="skip-link">{lang === "en" ? "Skip to content" : "Pular para o conteúdo"}</a>
+        <a href="#conteudo" className="skip-link">{lang === "en" ? "Skip to content" : lang === "es" ? "Saltar al contenido" : lang === "zh" ? "跳到正文" : "Pular para o conteúdo"}</a>
         <ArcaneBackdrop />
         <Providers lang={lang}>{children}</Providers>
       </body>

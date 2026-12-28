@@ -6,9 +6,9 @@ import { LANG_COOKIE, LANG_HEADER, fromAcceptLanguage, isLang, stripLang } from 
 const { auth } = NextAuth(authConfig);
 
 /**
- * Idioma: /en na frente do endereço vale inglês (e fica salvo no cookie); sem
+ * Idioma: /en, /es ou /zh na frente do endereço vale esse idioma (e fica salvo no cookie); sem
  * prefixo, vale o cookie e, na primeira visita, o idioma do navegador. A página
- * recebe a escolha no cabeçalho x-lang. O /en some antes de chegar às rotas, então
+ * recebe a escolha no cabeçalho x-lang. O prefixo some antes de chegar às rotas, então
  * as mesmas telas servem os dois idiomas.
  */
 function withLang(request: NextRequest) {
@@ -31,7 +31,7 @@ function withLang(request: NextRequest) {
   return res;
 }
 
-// O `authorized` de auth.config barra /dashboard (e /en/dashboard) sem sessão antes de chegar aqui.
+// O `authorized` de auth.config barra /dashboard (e com prefixo de idioma) sem sessão antes de chegar aqui.
 export const proxy = auth((request) => withLang(request));
 
 export const config = {

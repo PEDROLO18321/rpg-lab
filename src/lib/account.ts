@@ -12,9 +12,9 @@ export const SENHA_MAX = 200;
 /** Mensagem de erro da senha nova, ou null quando ela serve. */
 export function problemaDaSenha(senha: unknown, lang: Lang = "pt"): string | null {
   if (typeof senha !== "string" || senha.length < SENHA_MIN) {
-    return pick(lang, { pt: `A senha deve ter no mínimo ${SENHA_MIN} caracteres.`, en: `Your password must be at least ${SENHA_MIN} characters.` });
+    return pick(lang, { pt: `A senha deve ter no mínimo ${SENHA_MIN} caracteres.`, en: `Your password must be at least ${SENHA_MIN} characters.`, es: `La contraseña debe tener al menos ${SENHA_MIN} caracteres.`, zh: `密码至少需要 ${SENHA_MIN} 个字符。` });
   }
-  if (senha.length > SENHA_MAX) return pick(lang, { pt: "A senha é longa demais.", en: "That password is too long." });
+  if (senha.length > SENHA_MAX) return pick(lang, { pt: "A senha é longa demais.", en: "That password is too long.", es: "La contraseña es demasiado larga.", zh: "密码过长。" });
   return null;
 }
 

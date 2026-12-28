@@ -1,11 +1,11 @@
 "use client";
 
-import { LANG_COOKIE, stripLang, type Lang } from "@/lib/i18n";
+import { LANG_COOKIE, LANGS, LANG_LABEL, htmlLang, langPrefix, stripLang, type Lang } from "@/lib/i18n";
 import { useLang } from "@/lib/i18n/client";
 
 /**
- * Botão PT | EN. Grava a escolha no cookie e recarrega o mesmo endereço no outro
- * idioma (inglês com /en na frente). Recarregar inteiro garante que servidor e
+ * Botão PT | EN | ES | 中文. Grava a escolha no cookie e recarrega o mesmo endereço no outro
+ * idioma (inglês com /en, espanhol com /es, chinês com /zh na frente). Recarregar inteiro garante que servidor e
  * cliente mudem juntos.
  */
 function saveLang(next: Lang) {
@@ -19,15 +19,16 @@ export function LangSwitch({ className }: { className?: string }) {
     if (next === lang) return;
     saveLang(next);
     const { path } = stripLang(window.location.pathname);
-    const target = next === "en" ? (path === "/" ? "/en" : `/en${path}`) : path;
+    const prefix = langPrefix(next);
+    const target = prefix ? (path === "/" ? prefix : `${prefix}${path}`) : path;
     window.location.assign(target + window.location.search + window.location.hash);
   }
 
   return (
-    <div className={`lang-switch${className ? ` ${className}` : ""}`} role="group" aria-label={lang === "en" ? "Language" : "Idioma"}>
-      {(["pt", "en"] as const).map((l) => (
-        <button key={l} type="button" lang={l === "en" ? "en" : "pt-BR"} aria-pressed={lang === l} onClick={() => go(l)}>
-          {l.toUpperCase()}
+    <div className={`lang-switch${className ? ` ${className}` : ""}`} role="group" aria-label={lang === "en" ? "Language" : lang === "zh" ? "语言" : "Idioma"}>
+      {LANGS.map((l) => (
+        <button key={l} type="button" lang={htmlLang(l)} aria-pressed={lang === l} onClick={() => go(l)}>
+          {LANG_LABEL[l]}
         </button>
       ))}
     </div>

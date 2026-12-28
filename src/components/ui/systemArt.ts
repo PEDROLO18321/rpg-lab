@@ -44,8 +44,31 @@ export const SYSTEM_NAME_EN: Record<PlaySystem, string> = {
   starwars: "Star Wars: Beyond the Frontier",
 };
 
+/** Nomes em espanhol; Ordem Paranormal mantém o nome original. */
+export const SYSTEM_NAME_ES: Record<PlaySystem, string> = {
+  dnd: "5.ª Edición (SRD)",
+  dnd5: "D&D 5",
+  cthulhu: "Call of Cthulhu",
+  ordem: "Ordem Paranormal",
+  tormenta: "Fantasía Épica",
+  cyberpunk: "Cyberpunk RED",
+  starwars: "Star Wars: Más allá de la Frontera",
+};
+
+/** Nomes em chinês simplificado; Ordem Paranormal mantém o nome original. */
+export const SYSTEM_NAME_ZH: Record<PlaySystem, string> = {
+  dnd: "第五版（SRD）",
+  dnd5: "D&D 5",
+  cthulhu: "克苏鲁的呼唤",
+  ordem: "Ordem Paranormal",
+  tormenta: "史诗奇幻",
+  cyberpunk: "赛博朋克 RED",
+  starwars: "星球大战：边境之外",
+};
+
 /** Nome do sistema no idioma da tela. */
-export const systemName = (id: PlaySystem, lang: Lang) => (lang === "en" ? SYSTEM_NAME_EN : SYSTEM_NAME)[id];
+const SYSTEM_NAMES: Partial<Record<Lang, Record<PlaySystem, string>>> = { pt: SYSTEM_NAME, en: SYSTEM_NAME_EN, es: SYSTEM_NAME_ES, zh: SYSTEM_NAME_ZH };
+export const systemName = (id: PlaySystem, lang: Lang) => (SYSTEM_NAMES[lang] ?? SYSTEM_NAME_EN)[id];
 
 /** Sistemas das telas públicas: todos, menos os que dependem de liberação. */
 export const SYSTEM_ORDER = ALL_SYSTEMS.filter((s) => !LOCKED.has(s));

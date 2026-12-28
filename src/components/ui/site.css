@@ -28,12 +28,13 @@
 .pb { position: sticky; top: 0; z-index: 50; border-bottom: 1px solid transparent; transition: background var(--dur-base), border-color var(--dur-base); }
 .pb[data-scrolled] { background: var(--bg); border-color: var(--border); }
 .pb__in { max-width: var(--site-max, 1168px); margin: 0 auto; min-height: 68px; padding: 0 var(--sp-6); display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); }
-.pb__links { display: flex; gap: var(--sp-6); flex: 1; padding-left: var(--sp-6); }
+.pb__links { display: flex; gap: var(--sp-6); flex: 1; min-width: 0; padding-left: var(--sp-6); overflow-x: auto; scrollbar-width: none; }
+.pb__links a { flex-shrink: 0; white-space: nowrap; }
 .pb__links a { padding: 8px 0; font-size: var(--fs-14); font-weight: 600; color: var(--text-muted); text-decoration: none; transition: color var(--dur-fast); }
 .pb__links a:hover { color: var(--text); }
 .pb__actions { display: flex; align-items: center; gap: var(--sp-2); flex-shrink: 0; }
-/* Sem espaço para a linha toda, os atalhos descem para uma faixa que rola na horizontal. */
-@media (max-width: 860px) {
+/* Sem espaço para a linha toda, os atalhos descem para uma faixa que rola na horizontal (em espanhol, com o seletor de 4 idiomas, a linha pede ~970px). */
+@media (max-width: 1000px) {
   .pb__in { flex-wrap: wrap; row-gap: 0; padding-top: var(--sp-3); }
   .pb__links { order: 3; flex: 1 0 100%; gap: var(--sp-5); padding: 0 0 var(--sp-2); overflow-x: auto; scrollbar-width: none; }
   .pb__links a { flex-shrink: 0; white-space: nowrap; }
@@ -73,7 +74,9 @@
 .lang-switch button { min-width: 36px; min-height: 28px; padding: 0 8px; border: 0; border-radius: var(--radius-full); background: transparent; font: inherit; font-size: var(--fs-12); font-weight: 700; letter-spacing: 0.04em; color: var(--text-muted); cursor: pointer; transition: color var(--dur-fast), background var(--dur-fast); }
 .lang-switch button:hover { color: var(--text); }
 .lang-switch button[aria-pressed="true"] { background: var(--accent-dim); color: var(--accent-light); }
-/* Na barra, o PT | EN some no celular: lá ele fica só no rodapé. */
-@media (max-width: 480px) { .pb__lang { display: none; } }
+/* Na barra, o seletor de idioma (PT EN ES 中文) some até 640px: lá ele fica só no rodapé. Com ele, marca e ações em espanhol pedem ~615px. */
+@media (max-width: 640px) { .pb__lang { display: none; } }
 /* "Create account" é mais longo que "Criar conta": em inglês o selo fica sozinho um pouco antes. */
 @media (max-width: 400px) { html[lang="en"] .pb .brandlink__word { display: none; } }
+/* "Iniciar sesión" e "Crear cuenta" são ainda mais longos: em espanhol o selo fica sozinho até 460px. */
+@media (max-width: 460px) { html[lang="es"] .pb .brandlink__word { display: none; } }

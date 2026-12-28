@@ -3,7 +3,7 @@
 // colchete do título. Eles aparecem em /licencas e no rodapé de toda página
 // do sistema correspondente. Não mexer nos textos em inglês.
 // Componente de cliente porque também aparece dentro de telas de cliente (Oráculo);
-// na versão inglesa do site, a tradução em português dos avisos some.
+// na versão inglesa do site, a tradução em português dos avisos some; na espanhola e na chinesa, vira tradução no idioma.
 "use client";
 
 import Image from "next/image";
@@ -56,7 +56,7 @@ export function OrdemSeal() {
     >
       <Image
         src={selo}
-        alt={t({ pt: "Selo da Licença da Comunidade de Ordem Paranormal: não oficial, não canônico", en: "Ordem Paranormal Community Licence seal: unofficial, non-canonical" })}
+        alt={t({ pt: "Selo da Licença da Comunidade de Ordem Paranormal: não oficial, não canônico", en: "Ordem Paranormal Community Licence seal: unofficial, non-canonical", es: "Sello de la Licencia de la Comunidad de Ordem Paranormal: no oficial, no canónico", zh: "Ordem Paranormal 社区许可标志：非官方、非正史" })}
         sizes="128px"
         style={{ display: "block", width: "100%", height: "auto" }}
       />
@@ -86,6 +86,17 @@ export function ChaosiumFanNotice({ className }: { className?: string }) {
         Chaosium Inc. Para conhecer os produtos da Chaosium Inc, visite{" "}
         <a href="https://www.chaosium.com">www.chaosium.com</a>.
       </p>}
+      {t.lang === "es" && <p lang="es">
+        Traducción: este sitio usa marcas y/o derechos de autor de Chaosium Inc/Moon Design Publications LLC,
+        bajo la Política de Material de Fans de Chaosium Inc. Tenemos expresamente prohibido cobrarte por usar o
+        acceder a este contenido. Este sitio no está publicado, respaldado ni específicamente aprobado por
+        Chaosium Inc. Para conocer los productos de Chaosium Inc, visita{" "}
+        <a href="https://www.chaosium.com">www.chaosium.com</a>.
+      </p>}
+      {t.lang === "zh" && <p lang="zh-CN">
+        译文：本网站使用 Chaosium Inc/Moon Design Publications LLC 拥有的商标和/或版权，依据 Chaosium Inc 的同人素材政策（Fan Material Policy）使用。我们被明确禁止向你收取使用或访问本内容的费用。本网站并非由 Chaosium Inc 出版，也未获其背书或特别批准。如需了解 Chaosium Inc 的产品，请访问{" "}
+        <a href="https://www.chaosium.com">www.chaosium.com</a>。
+      </p>}
     </>
   );
 }
@@ -100,6 +111,14 @@ export function RtgHomebrewNotice({ className }: { className?: string }) {
         Tradução: a área de Cyberpunk RED do Ficha Forge é conteúdo não oficial, oferecido sob a Política de
         Conteúdo Homebrew da R. Talsorian Games, e não é aprovada nem endossada pela RTG. Este conteúdo faz
         referência a materiais que pertencem à R. Talsorian Games e aos seus licenciados.
+      </p>}
+      {t.lang === "es" && <p lang="es">
+        Traducción: el área de Cyberpunk RED de Ficha Forge es contenido no oficial, ofrecido bajo la Política de
+        Contenido Homebrew de R. Talsorian Games, y no está aprobada ni respaldada por RTG. Este contenido hace
+        referencia a materiales que pertenecen a R. Talsorian Games y a sus licenciatarios.
+      </p>}
+      {t.lang === "zh" && <p lang="zh-CN">
+        译文：Ficha Forge 的赛博朋克 RED 专区是依据 R. Talsorian Games 自制内容政策（Homebrew Content Policy）提供的非官方内容，未经 RTG 批准或背书。本内容引用了属于 R. Talsorian Games 及其被许可方的素材。
       </p>}
     </>
   );
@@ -117,8 +136,8 @@ function FanFooter({ notice, anchor, compact }: { notice: string; anchor: string
       }}
     >
       <p>{notice}</p>
-      <p lang={t({ pt: "pt-BR", en: "en" })} style={{ marginTop: compact ? 2 : 6 }}>
-        {t({ pt: "Conteúdo de fã, gratuito e não oficial.", en: "Free, unofficial fan content." })} <Link href={`/licencas#${anchor}`} style={TOQUE}>{t({ pt: "Licenças", en: "Licences" })}</Link>
+      <p lang={t({ pt: "pt-BR", en: "en", es: "es", zh: "zh-CN" })} style={{ marginTop: compact ? 2 : 6 }}>
+        {t({ pt: "Conteúdo de fã, gratuito e não oficial.", en: "Free, unofficial fan content.", es: "Contenido de fans, gratuito y no oficial.", zh: "免费、非官方的同人内容。" })} <Link href={`/licencas#${anchor}`} style={TOQUE}>{t({ pt: "Licenças", en: "Licences", es: "Licencias", zh: "许可" })}</Link>
       </p>
     </footer>
   );
@@ -146,7 +165,7 @@ export function OrdemLicenseFooter({ compact }: { compact?: boolean }) {
       }}
     >
       <p>
-        <span lang="pt-BR">{ORDEM_PT}</span> <a href={ORDEM_URL} style={TOQUE}>{t({ pt: "Ver a licença", en: "View the licence" })}</a> · <Link href="/licencas#ordem-paranormal" style={TOQUE}>{t({ pt: "Licenças", en: "Licences" })}</Link>
+        <span lang="pt-BR">{ORDEM_PT}</span> <a href={ORDEM_URL} style={TOQUE}>{t({ pt: "Ver a licença", en: "View the licence", es: "Ver la licencia", zh: "查看许可" })}</a> · <Link href="/licencas#ordem-paranormal" style={TOQUE}>{t({ pt: "Licenças", en: "Licences", es: "Licencias", zh: "许可" })}</Link>
       </p>
     </footer>
   );
@@ -164,8 +183,8 @@ export function OglFooter({ compact }: { compact?: boolean }) {
       }}
     >
       <p>
-        {t({ pt: "As regras desta área são Conteúdo Open Game, usadas sob a Open Game License v1.0a.", en: "The rules in this area are Open Game Content, used under the Open Game License v1.0a." })}{" "}
-        <Link href="/licencas/ogl" style={TOQUE}>{t({ pt: "Ler a licença completa", en: "Read the full licence" })}</Link>
+        {t({ pt: "As regras desta área são Conteúdo Open Game, usadas sob a Open Game License v1.0a.", en: "The rules in this area are Open Game Content, used under the Open Game License v1.0a.", es: "Las reglas de esta área son Contenido Open Game, usado bajo la Open Game License v1.0a.", zh: "本专区的规则属于开放游戏内容（Open Game Content），依据 Open Game License v1.0a 使用。" })}{" "}
+        <Link href="/licencas/ogl" style={TOQUE}>{t({ pt: "Ler a licença completa", en: "Read the full licence", es: "Leer la licencia completa", zh: "阅读完整许可" })}</Link>
       </p>
     </footer>
   );

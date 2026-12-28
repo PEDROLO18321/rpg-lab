@@ -21,9 +21,9 @@ interface Props {
 }
 
 const PERKS = [
-  { icon: Calculator, text: { pt: "Contas automáticas", en: "Automatic maths" } },
-  { icon: Dices, text: { pt: "Dados 3D", en: "3D dice" } },
-  { icon: Cloud, text: { pt: "Salvo na nuvem", en: "Saved in the cloud" } },
+  { icon: Calculator, text: { pt: "Contas automáticas", en: "Automatic maths", es: "Cálculos automáticos", zh: "自动计算" } },
+  { icon: Dices, text: { pt: "Dados 3D", en: "3D dice", es: "Dados 3D", zh: "3D 骰子" } },
+  { icon: Cloud, text: { pt: "Salvo na nuvem", en: "Saved in the cloud", es: "Guardado en la nube", zh: "云端保存" } },
 ];
 
 // Casca de /login, /register e da confirmação de e-mail: uma coluna centrada,
@@ -44,12 +44,12 @@ export function AuthShell({ title, subtitle, footer, mode, children }: Props) {
         <ViewTransition name="auth-card" share="auth-morph" default="none">
         <Panel pad="none" className="au__card">
           {mode && (
-            <nav className="k-tabs au__tabs" data-mode={mode} aria-label={t({ pt: "Entrar ou criar conta", en: "Sign in or create account" })}>
+            <nav className="k-tabs au__tabs" data-mode={mode} aria-label={t({ pt: "Entrar ou criar conta", en: "Sign in or create account", es: "Inicia sesión o crea tu cuenta", zh: "登录或注册" })}>
               <ViewTransition name="auth-pill" share="auth-slide" default="none">
                 <span className="au__pill" aria-hidden />
               </ViewTransition>
-              <Link href="/login" className="k-tab" aria-current={mode === "login" ? "page" : undefined}>{t({ pt: "Entrar", en: "Sign in" })}</Link>
-              <Link href="/register" className="k-tab" aria-current={mode === "register" ? "page" : undefined}>{t({ pt: "Criar conta", en: "Create account" })}</Link>
+              <Link href="/login" className="k-tab" aria-current={mode === "login" ? "page" : undefined}>{t({ pt: "Entrar", en: "Sign in", es: "Iniciar sesión", zh: "登录" })}</Link>
+              <Link href="/register" className="k-tab" aria-current={mode === "register" ? "page" : undefined}>{t({ pt: "Criar conta", en: "Create account", es: "Crear cuenta", zh: "注册" })}</Link>
             </nav>
           )}
           <div className="au__body">

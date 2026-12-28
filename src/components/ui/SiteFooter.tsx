@@ -20,23 +20,23 @@ export async function SiteFooter({ isAuthed, current }: { isAuthed: boolean; cur
         <div className="sf__top">
           <div className="sf__brand">
             <BrandLink />
-            <p>{t({ pt: "Fichas que fazem as contas, mesas que cabem na aba do navegador e dados que rolam de verdade.", en: "Sheets that do the maths, tables that fit in a browser tab and dice that really roll." })}</p>
+            <p>{t({ pt: "Fichas que fazem as contas, mesas que cabem na aba do navegador e dados que rolam de verdade.", en: "Sheets that do the maths, tables that fit in a browser tab and dice that really roll.", es: "Fichas que hacen las cuentas, mesas que caben en una pestaña del navegador y dados que ruedan de verdad.", zh: "会自动计算的角色卡，装得进一个浏览器标签页的团，还有真正滚动的骰子。" })}</p>
           </div>
-          <nav className="sf__cta" aria-label={t({ pt: "Conta", en: "Account" })}>
+          <nav className="sf__cta" aria-label={t({ pt: "Conta", en: "Account", es: "Cuenta", zh: "账户" })}>
             {isAuthed ? (
-              <Link href="/dashboard">{t({ pt: "Abrir o Salão", en: "Open the Hall" })}</Link>
+              <Link href="/dashboard">{t({ pt: "Abrir o Salão", en: "Open the Hall", es: "Abrir el Salón", zh: "打开大厅" })}</Link>
             ) : (
               <>
-                <Link href="/login">{t({ pt: "Entrar", en: "Sign in" })}</Link>
-                <Link href="/register">{t({ pt: "Criar conta", en: "Create account" })}</Link>
+                <Link href="/login">{t({ pt: "Entrar", en: "Sign in", es: "Iniciar sesión", zh: "登录" })}</Link>
+                <Link href="/register">{t({ pt: "Criar conta", en: "Create account", es: "Crear cuenta", zh: "注册" })}</Link>
               </>
             )}
-            {item("/planos", t({ pt: "Planos", en: "Plans" }))}
+            {item("/planos", t({ pt: "Planos", en: "Plans", es: "Planes", zh: "套餐" }))}
           </nav>
         </div>
 
-        <nav className="sf__systems" aria-label={t({ pt: "Guias dos sistemas", en: "System guides" })}>
-          <span className="sf__label">{t({ pt: "Guias", en: "Guides" })}</span>
+        <nav className="sf__systems" aria-label={t({ pt: "Guias dos sistemas", en: "System guides", es: "Guías de los sistemas", zh: "系统指南" })}>
+          <span className="sf__label">{t({ pt: "Guias", en: "Guides", es: "Guías", zh: "指南" })}</span>
           {SYSTEM_ORDER.map((id) => (
             <Link key={id} href={`/system/${id}`}>{systemName(id, t.lang)}</Link>
           ))}
@@ -45,10 +45,10 @@ export async function SiteFooter({ isAuthed, current }: { isAuthed: boolean; cur
         <div className="sf__bottom">
           <span>© {new Date().getFullYear()} Ficha Forge</span>
           <LangSwitch />
-          <nav className="sf__legal" aria-label={t({ pt: "Documentos", en: "Documents" })}>
-            {item("/privacidade", t({ pt: "Privacidade", en: "Privacy" }))}
-            {item("/termos", t({ pt: "Termos de Uso", en: "Terms of Use" }))}
-            {item("/licencas", t({ pt: "Licenças e atribuições", en: "Licences and credits" }))}
+          <nav className="sf__legal" aria-label={t({ pt: "Documentos", en: "Documents", es: "Documentos", zh: "文件" })}>
+            {item("/privacidade", t({ pt: "Privacidade", en: "Privacy", es: "Privacidad", zh: "隐私" }))}
+            {item("/termos", t({ pt: "Termos de Uso", en: "Terms of Use", es: "Términos de uso", zh: "使用条款" }))}
+            {item("/licencas", t({ pt: "Licenças e atribuições", en: "Licences and credits", es: "Licencias y créditos", zh: "许可与致谢" }))}
           </nav>
         </div>
       </div>

@@ -24,7 +24,7 @@ export function BrandMark({ size = 34 }: { size?: number }) {
 export function BrandLink({ size = 34 }: { size?: number }) {
   const t = useT();
   return (
-    <Link href="/" className="brandlink" aria-label={t({ pt: "Ficha Forge, ir para o início", en: "Ficha Forge, go to the home page" })}>
+    <Link href="/" className="brandlink" aria-label={t({ pt: "Ficha Forge, ir para o início", en: "Ficha Forge, go to the home page", es: "Ficha Forge, ir al inicio", zh: "Ficha Forge，返回首页" })}>
       <BrandMark size={size} />
       <span className="brandlink__word">Ficha<b>Forge</b></span>
     </Link>

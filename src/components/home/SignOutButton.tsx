@@ -7,5 +7,5 @@ import { useT } from "@/lib/i18n/client";
 
 export function SignOutButton() {
   const t = useT();
-  return <Button variant="ghost" size="sm" icon={<LogOut />} onClick={() => signOut({ callbackUrl: "/" })}>{t({ pt: "Sair", en: "Sign out" })}</Button>;
+  return <Button variant="ghost" size="sm" icon={<LogOut />} onClick={() => signOut({ callbackUrl: "/" })}>{t({ pt: "Sair", en: "Sign out", es: "Cerrar sesión", zh: "退出登录" })}</Button>;
 }

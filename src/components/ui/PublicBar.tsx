@@ -19,7 +19,7 @@ export function PublicBar({ links, children }: { links?: PublicLink[]; children?
       <div className="pb__in">
         <BrandLink size={30} />
         {links && links.length > 0 && (
-          <nav className="pb__links" aria-label={t({ pt: "Seções da página", en: "Page sections" })}>
+          <nav className="pb__links" aria-label={t({ pt: "Seções da página", en: "Page sections", es: "Secciones de la página", zh: "页面导航" })}>
             {links.map((l) => <a key={l.href} href={l.href}>{l.label}</a>)}
           </nav>
         )}

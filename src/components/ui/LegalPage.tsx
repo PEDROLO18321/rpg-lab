@@ -20,7 +20,7 @@ export async function LegalPage({ title, lead, updated, sections, path }: { titl
       </PublicBar>
       <main id="conteudo">
         <Page width="narrow">
-          <PageHead eyebrow={`${t({ pt: "Atualizado em", en: "Last updated" })} ${updated}`} title={title} lead={lead} />
+          <PageHead eyebrow={`${t({ pt: "Atualizado em", en: "Last updated", es: "Actualizado el", zh: "更新于" })} ${updated}`} title={title} lead={lead} />
           <div className="lic-sec">
             {sections.map((s) => (
               <Panel key={s.title} className="lic-card">

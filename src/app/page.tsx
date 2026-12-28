@@ -14,8 +14,8 @@ import { getT } from "@/lib/i18n/server";
 export default async function HomePage() {
   const viewer = await getViewer();
   const t = await getT();
-  const plans = t({ pt: "Planos", en: "Plans" });
-  const systems = t({ pt: "Sistemas", en: "Systems" });
+  const plans = t({ pt: "Planos", en: "Plans", es: "Planes", zh: "套餐" });
+  const systems = t({ pt: "Sistemas", en: "Systems", es: "Sistemas", zh: "系统" });
 
   if (viewer) {
     return (
@@ -23,13 +23,13 @@ export default async function HomePage() {
         <HomeBackdrop />
         <PublicBar links={[
           { href: "#sistemas", label: systems },
-          { href: "#seus", label: t({ pt: "Personagens", en: "Characters" }) },
-          { href: "#ferramentas", label: t({ pt: "Ferramentas", en: "Tools" }) },
+          { href: "#seus", label: t({ pt: "Personagens", en: "Characters", es: "Personajes", zh: "角色" }) },
+          { href: "#ferramentas", label: t({ pt: "Ferramentas", en: "Tools", es: "Herramientas", zh: "工具" }) },
           { href: "/planos", label: plans },
         ]}>
-          {viewer.isMaster && <ButtonLink href="/dashboard/permissoes" variant="ghost" size="sm" icon={<ShieldCheck />} aria-label={t({ pt: "Permissões", en: "Permissions" })}><span className="pb__txt">{t({ pt: "Permissões", en: "Permissions" })}</span></ButtonLink>}
+          {viewer.isMaster && <ButtonLink href="/dashboard/permissoes" variant="ghost" size="sm" icon={<ShieldCheck />} aria-label={t({ pt: "Permissões", en: "Permissions", es: "Permisos", zh: "权限" })}><span className="pb__txt">{t({ pt: "Permissões", en: "Permissions", es: "Permisos", zh: "权限" })}</span></ButtonLink>}
           <SignOutButton />
-          <ButtonLink href="/dashboard" variant="secondary" size="sm">{t({ pt: "Salão", en: "Hall" })}</ButtonLink>
+          <ButtonLink href="/dashboard" variant="secondary" size="sm">{t({ pt: "Salão", en: "Hall", es: "Salón", zh: "大厅" })}</ButtonLink>
         </PublicBar>
         <MemberHome userId={viewer.id} firstName={(viewer.name?.trim() || viewer.email).split(/[\s@]/)[0]} allowed={viewer.allowed} />
         <SiteFooter isAuthed />
@@ -42,8 +42,8 @@ export default async function HomePage() {
       <HomeBackdrop />
       <PublicBar links={[
         { href: "#sistemas", label: systems },
-        { href: "#recursos", label: t({ pt: "Recursos", en: "Features" }) },
-        { href: "#demo", label: t({ pt: "Demonstração", en: "Demo" }) },
+        { href: "#recursos", label: t({ pt: "Recursos", en: "Features", es: "Funciones", zh: "功能" }) },
+        { href: "#demo", label: t({ pt: "Demonstração", en: "Demo", es: "Demostración", zh: "演示" }) },
         { href: "#planos", label: plans },
       ]}>
         <PublicActions isAuthed={false} />

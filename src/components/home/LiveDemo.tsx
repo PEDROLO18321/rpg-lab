@@ -61,12 +61,12 @@ export function LiveDemo() {
     setRolling(false);
   }
 
-  const note = roll?.isCrit ? t({ pt: "Crítico!", en: "Critical hit!" }) : roll?.isFumble ? t({ pt: "Falha crítica", en: "Critical fail" }) : null;
+  const note = roll?.isCrit ? t({ pt: "Crítico!", en: "Critical hit!", es: "¡Crítico!", zh: "大成功！" }) : roll?.isFumble ? t({ pt: "Falha crítica", en: "Critical fail", es: "Fallo crítico", zh: "大失败" }) : null;
 
   return (
     <div className="lp-demo">
       <div className="lp-demo__col" role="group" aria-labelledby="demo-char">
-        <h3 id="demo-char" className="lp-demo__h">{t({ pt: "Personagem", en: "Character" })}</h3>
+        <h3 id="demo-char" className="lp-demo__h">{t({ pt: "Personagem", en: "Character", es: "Personaje", zh: "角色" })}</h3>
         {DEMO_CHARS.map((c, i) => (
           <button key={c.name.pt} type="button" className="lp-demo__row" aria-pressed={i === idx} onClick={() => pick(i)}>
             <span><b>{t(c.name)}</b><small>{t(c.subtitle)}</small></span>
@@ -75,19 +75,19 @@ export function LiveDemo() {
       </div>
 
       <div className="lp-demo__col" role="group" aria-labelledby="demo-skill">
-        <h3 id="demo-skill" className="lp-demo__h">{t({ pt: "Perícia", en: "Skill" })}</h3>
+        <h3 id="demo-skill" className="lp-demo__h">{t({ pt: "Perícia", en: "Skill", es: "Habilidad", zh: "技能" })}</h3>
         {DEMO_CHARS[idx].skills.map((sk) => (
           <button key={sk.name.pt} type="button" className="lp-demo__row" data-on={roll?.label === t(sk.name) || undefined} onClick={() => rollSkill(sk)}>
             <b>{t(sk.name)}</b><span className="lp-demo__mod">{fmt(sk.mod)}</span>
           </button>
         ))}
         <div className="lp-demo__mode">
-          <Segmented label={t({ pt: "Tipo de rolagem", en: "Roll type" })} value={mode} onChange={setMode} options={[{ id: "normal", label: "Normal" }, { id: "vantagem", label: t({ pt: "Vantagem", en: "Advantage" }) }, { id: "desvantagem", label: t({ pt: "Desvantagem", en: "Disadvantage" }) }]} />
+          <Segmented label={t({ pt: "Tipo de rolagem", en: "Roll type", es: "Tipo de tirada", zh: "掷骰方式" })} value={mode} onChange={setMode} options={[{ id: "normal", label: t({ pt: "Normal", en: "Normal", es: "Normal", zh: "普通" }) }, { id: "vantagem", label: t({ pt: "Vantagem", en: "Advantage", es: "Ventaja", zh: "优势" }) }, { id: "desvantagem", label: t({ pt: "Desvantagem", en: "Disadvantage", es: "Desventaja", zh: "劣势" }) }]} />
         </div>
       </div>
 
       <div className="lp-demo__col lp-demo__out" aria-live="polite" aria-busy={rolling || undefined}>
-        <h3 className="lp-demo__h">{t({ pt: "Resultado", en: "Result" })}</h3>
+        <h3 className="lp-demo__h">{t({ pt: "Resultado", en: "Result", es: "Resultado", zh: "结果" })}</h3>
         <div className="lp-demo__res">
           <div ref={stage} className="lp-demo__die" aria-hidden>
             {/* Parado, o mesmo contorno apagado nos dois tamanhos de tela; o 3D fica montado por baixo, escondido, para o primeiro giro não perder o estado. */}
@@ -109,12 +109,12 @@ export function LiveDemo() {
           </div>
           <div className="lp-demo__text">
             {!roll ? (
-              <p>{t({ pt: "Toque numa perícia para rolar.", en: "Tap a skill to roll." })}</p>
+              <p>{t({ pt: "Toque numa perícia para rolar.", en: "Tap a skill to roll.", es: "Toca una habilidad para tirar.", zh: "点一个技能来掷骰。" })}</p>
             ) : rolling ? (
-              <p>{t({ pt: "Rolando", en: "Rolling" })} {roll.label}…</p>
+              <p>{t({ pt: "Rolando", en: "Rolling", es: "Tirando", zh: "正在掷骰" })} {roll.label}…</p>
             ) : (
               <>
-                <p>{roll.label}: {roll.rolled.length > 1 ? `[${roll.rolled.join(", ")}] ${t({ pt: "fica", en: "keeps" })} ${roll.value}` : roll.value} {fmt(roll.mod)} = <b>{roll.value + roll.mod}</b></p>
+                <p>{roll.label}: {roll.rolled.length > 1 ? `[${roll.rolled.join(", ")}] ${t({ pt: "fica", en: "keeps", es: "queda", zh: "取" })} ${roll.value}` : roll.value} {fmt(roll.mod)} = <b>{roll.value + roll.mod}</b></p>
                 {note && <strong className="lp-demo__note">{note}</strong>}
               </>
             )}

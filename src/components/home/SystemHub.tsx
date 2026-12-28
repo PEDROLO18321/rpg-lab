@@ -17,10 +17,10 @@ export interface HubSystem { characters: number; mesas: number; last: { id: stri
 
 const summary = ({ characters: c, mesas: m }: HubSystem, t: ReturnType<typeof useT>) =>
   c + m === 0
-    ? t({ pt: "Ainda não jogou", en: "Not played yet" })
+    ? t({ pt: "Ainda não jogou", en: "Not played yet", es: "Aún no has jugado", zh: "还没玩过" })
     : [
-        c && `${c} ${c === 1 ? t({ pt: "ficha", en: "sheet" }) : t({ pt: "fichas", en: "sheets" })}`,
-        m && `${m} ${m === 1 ? t({ pt: "mesa", en: "campaign" }) : t({ pt: "mesas", en: "campaigns" })}`,
+        c && `${c} ${c === 1 ? t({ pt: "ficha", en: "sheet", es: "ficha", zh: "张角色卡" }) : t({ pt: "fichas", en: "sheets", es: "fichas", zh: "张角色卡" })}`,
+        m && `${m} ${m === 1 ? t({ pt: "mesa", en: "campaign", es: "campaña", zh: "个战役" }) : t({ pt: "mesas", en: "campaigns", es: "campañas", zh: "个战役" })}`,
       ].filter(Boolean).join(", ");
 
 export function SystemHub({ order, systems, initial }: { order: PlaySystem[]; systems: Record<PlaySystem, HubSystem>; initial: PlaySystem }) {
@@ -31,16 +31,16 @@ export function SystemHub({ order, systems, initial }: { order: PlaySystem[]; sy
   const base = `/dashboard/${id}`;
 
   const actions = [
-    ...(mine.last ? [{ href: `${base}/${mine.last.id}`, icon: <Swords />, title: t({ pt: "Continuar jogando", en: "Keep playing" }), text: mine.last.name }] : []),
-    { href: `${base}/new`, icon: <Plus />, title: copy.create, text: t({ pt: "Passo a passo ou ficha pronta", en: "Step by step or a ready-made sheet" }) },
-    { href: `${base}/jogador`, icon: <UserRound />, title: t({ pt: "Personagens", en: "Characters" }), text: mine.characters ? t({ pt: `${mine.characters} na sua conta`, en: `${mine.characters} on your account` }) : t({ pt: "Sua lista, ainda vazia", en: "Your list, still empty" }) },
-    { href: `${base}/mestre`, icon: <UsersRound />, title: t({ pt: "Mesas", en: "Campaigns" }), text: mine.mesas ? t({ pt: `${mine.mesas} em andamento`, en: `${mine.mesas} in progress` }) : t({ pt: `Conduza como ${copy.master}`, en: "Run one as Game Master" }) },
-    { href: copy.guideHref, icon: <BookOpen />, title: t({ pt: "Guia do sistema", en: "System guide" }), text: t({ pt: "Entenda como se joga", en: "Learn how to play" }) },
+    ...(mine.last ? [{ href: `${base}/${mine.last.id}`, icon: <Swords />, title: t({ pt: "Continuar jogando", en: "Keep playing", es: "Seguir jugando", zh: "继续游戏" }), text: mine.last.name }] : []),
+    { href: `${base}/new`, icon: <Plus />, title: copy.create, text: t({ pt: "Passo a passo ou ficha pronta", en: "Step by step or a ready-made sheet", es: "Paso a paso o ficha lista", zh: "一步步创建或现成角色卡" }) },
+    { href: `${base}/jogador`, icon: <UserRound />, title: t({ pt: "Personagens", en: "Characters", es: "Personajes", zh: "角色" }), text: mine.characters ? t({ pt: `${mine.characters} na sua conta`, en: `${mine.characters} on your account`, es: `${mine.characters} en tu cuenta`, zh: `账户里有 ${mine.characters} 个` }) : t({ pt: "Sua lista, ainda vazia", en: "Your list, still empty", es: "Tu lista, todavía vacía", zh: "你的列表，还是空的" }) },
+    { href: `${base}/mestre`, icon: <UsersRound />, title: t({ pt: "Mesas", en: "Campaigns", es: "Campañas", zh: "战役" }), text: mine.mesas ? t({ pt: `${mine.mesas} em andamento`, en: `${mine.mesas} in progress`, es: `${mine.mesas} en curso`, zh: `${mine.mesas} 个进行中` }) : t({ pt: `Conduza como ${copy.master}`, en: "Run one as Game Master", es: "Dirige una como Director de juego", zh: "以主持人（GM）身份开团" }) },
+    { href: copy.guideHref, icon: <BookOpen />, title: t({ pt: "Guia do sistema", en: "System guide", es: "Guía del sistema", zh: "系统指南" }), text: t({ pt: "Entenda como se joga", en: "Learn how to play", es: "Aprende cómo se juega", zh: "了解玩法" }) },
   ];
 
   return (
     <div className="mh-hub" style={systemVars(id)}>
-      <div className="mh-hub__list" role="group" aria-label={t({ pt: "Sistemas", en: "Systems" })}>
+      <div className="mh-hub__list" role="group" aria-label={t({ pt: "Sistemas", en: "Systems", es: "Sistemas", zh: "系统" })}>
         {order.map((s) => (
           <button key={s} type="button" aria-pressed={s === id} onClick={() => setId(s)} style={systemVars(s)}>
             <Image src={SYSTEM_ART[s]} alt="" width={96} height={96} />

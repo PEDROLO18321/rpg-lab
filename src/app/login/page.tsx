@@ -64,17 +64,17 @@ function LoginForm() {
   return (
     <AuthShell
       mode="login"
-      title={t({ pt: "Sua mesa está esperando", en: "Your table is waiting" })}
-      subtitle={t({ pt: "Entre para abrir suas fichas e continuar de onde parou.", en: "Sign in to open your sheets and pick up where you left off." })}
-      footer={<>{t({ pt: "Primeira vez por aqui?", en: "New here?" })} <Link href="/register">{t({ pt: "Crie sua conta grátis", en: "Create your free account" })}</Link></>}
+      title={t({ pt: "Sua mesa está esperando", en: "Your table is waiting", es: "Tu mesa te espera", zh: "你的牌桌在等你" })}
+      subtitle={t({ pt: "Entre para abrir suas fichas e continuar de onde parou.", en: "Sign in to open your sheets and pick up where you left off.", es: "Inicia sesión para abrir tus fichas y seguir donde lo dejaste.", zh: "登录后即可打开你的角色卡，从上次中断的地方继续。" })}
+      footer={<>{t({ pt: "Primeira vez por aqui?", en: "New here?", es: "¿Eres nuevo aquí?", zh: "第一次来？" })} <Link href="/register">{t({ pt: "Crie sua conta grátis", en: "Create your free account", es: "Crea tu cuenta gratis", zh: "免费注册账户" })}</Link></>}
     >
       <form onSubmit={handleSubmit} className="au__form" noValidate={asMaster}>
         {error && <Note tone="bad">{error}</Note>}
-        <Field label={t({ pt: "E-mail", en: "Email" })} htmlFor="login-email">
+        <Field label={t({ pt: "E-mail", en: "Email", es: "Correo electrónico", zh: "邮箱" })} htmlFor="login-email">
           <Input
             id="login-email"
             type="email"
-            placeholder={t({ pt: "voce@exemplo.com", en: "you@example.com" })}
+            placeholder={t({ pt: "voce@exemplo.com", en: "you@example.com", es: "tu@ejemplo.com", zh: "you@example.com" })}
             value={form.email}
             onChange={set("email")}
             autoComplete="email"
@@ -82,14 +82,14 @@ function LoginForm() {
           />
         </Field>
         <Field
-          label={t({ pt: "Senha", en: "Password" })}
+          label={t({ pt: "Senha", en: "Password", es: "Contraseña", zh: "密码" })}
           htmlFor="login-senha"
-          hint={<Link href={form.email.includes("@") ? `/esqueci-senha?email=${encodeURIComponent(form.email.trim())}` : "/esqueci-senha"}>{t({ pt: "Esqueci minha senha", en: "Forgot your password?" })}</Link>}
+          hint={<Link href={form.email.includes("@") ? `/esqueci-senha?email=${encodeURIComponent(form.email.trim())}` : "/esqueci-senha"}>{t({ pt: "Esqueci minha senha", en: "Forgot your password?", es: "¿Olvidaste tu contraseña?", zh: "忘记密码？" })}</Link>}
         >
           <Input
             id="login-senha"
             type="password"
-            placeholder={t({ pt: "Sua senha", en: "Your password" })}
+            placeholder={t({ pt: "Sua senha", en: "Your password", es: "Tu contraseña", zh: "你的密码" })}
             value={form.password}
             onChange={set("password")}
             autoComplete="current-password"
@@ -97,7 +97,7 @@ function LoginForm() {
           />
         </Field>
         <Button type="submit" variant="brand" size="lg" block disabled={loading}>
-          {loading ? t({ pt: "Abrindo a porta…", en: "Opening the door…" }) : t({ pt: "Entrar", en: "Sign in" })}
+          {loading ? t({ pt: "Abrindo a porta…", en: "Opening the door…", es: "Abriendo la puerta…", zh: "正在开门…" }) : t({ pt: "Entrar", en: "Sign in", es: "Iniciar sesión", zh: "登录" })}
         </Button>
       </form>
     </AuthShell>

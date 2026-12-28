@@ -48,6 +48,26 @@ describe("códigos por uso e marca da senha", () => {
     expect(emailDeAviso("Your password was changed", "x", "en").text).toContain("Forgot your password?");
   });
 
+  it("o e-mail sai em espanhol quando pedido", () => {
+    const m = emailDoCodigo("012345", 10, "confirmar", "es");
+    expect(m.subject).toBe("012345 es tu código de Ficha Forge");
+    expect(m.text).toContain("10 minutos");
+    expect(m.text).toContain("activar tu cuenta");
+    expect(m.html).toContain('<html lang="es">');
+    expect(emailDeAviso("Tu contraseña fue cambiada", "x", "es").text).toContain("¿Olvidaste tu contraseña?");
+  });
+
+  it("o e-mail sai em chinês quando pedido", () => {
+    const m = emailDoCodigo("012345", 10, "troca", "zh");
+    expect(m.subject).toBe("012345 是你的 Ficha Forge 验证码");
+    expect(m.text).toContain("10 分钟");
+    expect(m.text).toContain("新邮箱");
+    expect(m.html).toContain('<html lang="zh-CN">');
+    expect(m.html).toContain("Microsoft YaHei");
+    expect(emailDoCodigo("012345", 10, "troca", "es").html).not.toContain("Microsoft YaHei");
+    expect(emailDeAviso("你的密码已更改", "x", "zh").text).toContain("忘记密码？");
+  });
+
   it("a marca muda quando a senha muda e não mostra o hash", () => {
     expect(marcaDaSenha("hash-a")).toBe(marcaDaSenha("hash-a"));
     expect(marcaDaSenha("hash-a")).not.toBe(marcaDaSenha("hash-b"));

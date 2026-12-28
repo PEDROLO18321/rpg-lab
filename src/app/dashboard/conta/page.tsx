@@ -9,7 +9,7 @@ import { ContaClient } from "./ContaClient";
 
 export async function generateMetadata() {
   const t = await getT();
-  return { title: t({ pt: "Minha conta · Ficha Forge", en: "My account · Ficha Forge" }) };
+  return { title: t({ pt: "Minha conta · Ficha Forge", en: "My account · Ficha Forge", es: "Mi cuenta · Ficha Forge", zh: "我的账户 · Ficha Forge" }) };
 }
 
 export default async function ContaPage() {
@@ -30,9 +30,9 @@ export default async function ContaPage() {
   return (
     <Page width="narrow">
       <PageHead
-        eyebrow={t({ pt: "Conta", en: "Account" })}
-        title={t({ pt: "Minha conta", en: "My account" })}
-        lead={t({ pt: "Seus dados, as formas de entrar e a senha. Tudo o que muda aqui vale na hora.", en: "Your details, how you sign in and your password. Any change here takes effect straight away." })}
+        eyebrow={t({ pt: "Conta", en: "Account", es: "Cuenta", zh: "账户" })}
+        title={t({ pt: "Minha conta", en: "My account", es: "Mi cuenta", zh: "我的账户" })}
+        lead={t({ pt: "Seus dados, as formas de entrar e a senha. Tudo o que muda aqui vale na hora.", en: "Your details, how you sign in and your password. Any change here takes effect straight away.", es: "Tus datos, cómo inicias sesión y tu contraseña. Cualquier cambio aquí se aplica de inmediato.", zh: "你的资料、登录方式和密码。在此所做的更改会立即生效。" })}
       />
       <ContaClient
         name={user.name ?? ""}

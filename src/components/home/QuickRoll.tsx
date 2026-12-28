@@ -36,9 +36,9 @@ export function QuickRoll() {
         />
       </div>
       <div className="mh-roll__side">
-        <b>{t({ pt: "Rolagem rápida", en: "Quick roll" })}</b>
-        <small>{t({ pt: "Toque num dado para rolar.", en: "Tap a die to roll." })}</small>
-        <div className="mh-roll__dice" role="group" aria-label={t({ pt: "Dados", en: "Dice" })}>
+        <b>{t({ pt: "Rolagem rápida", en: "Quick roll", es: "Tirada rápida", zh: "快速掷骰" })}</b>
+        <small>{t({ pt: "Toque num dado para rolar.", en: "Tap a die to roll.", es: "Toca un dado para tirar.", zh: "点一个骰子来掷。" })}</small>
+        <div className="mh-roll__dice" role="group" aria-label={t({ pt: "Dados", en: "Dice", es: "Dados", zh: "骰子" })}>
           {DICE_SIDES.map((s) => (
             <button key={s} type="button" data-on={roll?.dice === s || undefined} onClick={() => throwDie(s)}>{nameOf(s)}</button>
           ))}

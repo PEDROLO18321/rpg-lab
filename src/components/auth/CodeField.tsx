@@ -26,7 +26,7 @@ export function CodeField({ value, onChange, onComplete, busy, autoFocus = true 
   return (
     <div className="au-code">
       <input
-        aria-label={t({ pt: "Código de 6 dígitos", en: "6-digit code" })}
+        aria-label={t({ pt: "Código de 6 dígitos", en: "6-digit code", es: "Código de 6 dígitos", zh: "6 位验证码" })}
         value={value}
         onChange={(e) => change(e.target.value)}
         inputMode="numeric"
