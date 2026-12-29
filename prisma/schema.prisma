@@ -20,6 +20,8 @@ model User {
   extraSlots    Int       @default(0) // espaços de personagem além do grátis (lib/access/quota.ts)
   friendCode    String?   @unique // código curto para pedir amizade, criado na primeira visita a Amigos
   friendToken   String?   @unique // link de amizade; trocar invalida o antigo (lib/friends/service.ts)
+  handle        String?   @unique // apelido único, minúsculo, sem @ (lib/friends/handle.ts); criado no primeiro acesso
+  lastSeenAt    DateTime? // última consulta do chat, para "online" (só amigos veem)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
@@ -35,6 +37,47 @@ model User {
   chatReads    ChatRead[]
   friendsSent     Friendship[] @relation("FriendFrom")
   friendsReceived Friendship[] @relation("FriendTo")
+  blocking        Block[]      @relation("Blocker")
+  blockedBy       Block[]      @relation("Blocked")
+  reportsMade     Report[]     @relation("Reporter")
+  reportsAgainst  Report[]     @relation("ReportTarget")
+}
+
+// Bloqueio: some a amizade, nenhum dos dois pede de novo, o privado some e as
+// mensagens de quem foi bloqueado deixam de aparecer para quem bloqueou.
+// Vale até desbloquear. Com allowRequests, a pessoa bloqueada ainda abre o
+// perfil e manda pedido de amizade; aceitar o pedido desfaz o bloqueio.
+model Block {
+  blockerId     String
+  blockedId     String
+  createdAt     DateTime @default(now())
+  allowRequests Boolean  @default(false)
+
+  blocker User @relation("Blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked User @relation("Blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@id([blockerId, blockedId])
+  @@index([blockedId])
+}
+
+// Denúncia de uma pessoa (pelo perfil) ou de uma mensagem (pelo chat). Guarda
+// uma cópia do que foi denunciado, para a conta principal ver mesmo se mudar.
+model Report {
+  id         String    @id @default(cuid())
+  reporterId String
+  targetId   String
+  reason     String // ofensa | assedio | spam | outro (lib/friends/report.ts)
+  note       String    @default("")
+  messageId  String?
+  excerpt    String    @default("") // texto da mensagem, ou nome e apelido da pessoa
+  status     String    @default("open") // open | done
+  createdAt  DateTime  @default(now())
+  resolvedAt DateTime?
+
+  reporter User @relation("Reporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  target   User @relation("ReportTarget", fields: [targetId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
 }
 
 // Amizade: nasce como pedido (accepted = false) de "from" para "to" e vira

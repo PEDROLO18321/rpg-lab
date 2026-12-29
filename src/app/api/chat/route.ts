@@ -6,7 +6,11 @@ import { getViewer } from "@/lib/access/viewer";
 import { registraTentativa } from "@/lib/rateLimit";
 import { cleanBody, parseContext } from "@/lib/chat/rules";
 import { buildAttachment, type Attachment } from "@/lib/chat/attach";
-import { pendingCount } from "@/lib/friends/service";
+import { blockedBy, pendingCount, touchSeen } from "@/lib/friends/service";
+import { reportMessage } from "@/lib/friends/report";
+import { isReportReason } from "@/lib/friends/rules";
+import { GENERIC } from "@/lib/friends/messages";
+import { getT } from "@/lib/i18n/server";
 import { channelsFor, inbox, markRead, messages, send, type ChatMessageView } from "@/lib/chat/service";
 
 const date = (v: unknown) => {
@@ -23,8 +27,20 @@ export async function POST(req: Request) {
 
   const me = { id: viewer.id, allowed: viewer.allowed, mapa: viewer.can("mapa") };
   const ctx = parseContext(body);
-  const slots = await channelsFor(me, ctx);
+  // Cada consulta do chat conta como "está no site" (online para os amigos).
+  const [slots, hide] = await Promise.all([channelsFor(me, ctx), blockedBy(viewer.id), touchSeen(viewer.id)]);
   const open = typeof body.open === "string" && slots.some((s) => s.channel === body.open) ? body.open : null;
+
+  // Denúncia de uma mensagem da conversa aberta.
+  if (body.report !== undefined) {
+    const t = await getT();
+    const r = body.report as Record<string, unknown> | null;
+    if (!open || !r || typeof r.messageId !== "string" || !isReportReason(r.reason)) return NextResponse.json({ error: t(GENERIC.invalid) }, { status: 400 });
+    const limit = await registraTentativa(`denuncia:${viewer.id}`, { max: 10, janelaSeg: 3600 });
+    if (!limit.permitido) return NextResponse.json({ error: t(GENERIC.tooManyReports) }, { status: 429 });
+    if (!(await reportMessage(viewer.id, open, r.messageId, r.reason, r.note))) return NextResponse.json({ error: t(GENERIC.invalid) }, { status: 404 });
+    return NextResponse.json({ reported: true });
+  }
 
   if (body.send !== undefined || body.attach !== undefined) {
     // Com cartão anexado, o texto pode ficar vazio.
@@ -48,13 +64,13 @@ export async function POST(req: Request) {
   let more = false;
   if (open) {
     const after = date(body.after);
-    const page = await messages(open, { after, before: date(body.before) });
+    const page = await messages(open, { after, before: date(body.before), hide });
     list = page.list;
     more = page.more;
     // Abriu agora ou chegou coisa nova: está lido. Página antiga não muda nada.
     if (!body.before && (!after || list.some((m) => new Date(m.at) > after))) await markRead(viewer.id, open);
   }
 
-  const [items, requests] = await Promise.all([inbox(viewer.id, slots), ctx.global ? pendingCount(viewer.id) : 0]);
+  const [items, requests] = await Promise.all([inbox(viewer.id, slots, hide), ctx.global ? pendingCount(viewer.id) : 0]);
   return NextResponse.json({ me: viewer.id, inbox: items, open, messages: list, more, requests });
 }

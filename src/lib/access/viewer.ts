@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { systemFromSlug } from "@/components/dashboard/systemCopy";
+import { ensureHandle } from "@/lib/friends/service";
 import { allowedFeatures, isMaster, type Feature } from "./features";
 
 const ACCESS = { email: true, permissions: true } as const;
@@ -12,11 +13,13 @@ const ACCESS = { email: true, permissions: true } as const;
 /** null sem login ou quando a conta da sessão não existe mais. */
 export const getViewer = cache(async () => {
   const id = (await auth())?.user?.id;
-  const user = id ? await prisma.user.findUnique({ where: { id }, select: { id: true, name: true, ...ACCESS } }) : null;
+  const user = id ? await prisma.user.findUnique({ where: { id }, select: { id: true, name: true, handle: true, ...ACCESS } }) : null;
   if (!user) return null;
   const allowed = allowedFeatures(user);
+  // Conta sem apelido (criada antes dele existir) ganha um no primeiro acesso.
+  const handle = user.handle ?? (await ensureHandle(user));
   return {
-    id: user.id, name: user.name, email: user.email,
+    id: user.id, name: user.name, handle, email: user.email,
     isMaster: isMaster(user.email),
     allowed,
     can: (f: Feature) => allowed.includes(f),

@@ -28,6 +28,8 @@ export interface ChatState {
   /** Anexo: a ficha ou a mesa escolhida, montada no servidor. */
   send: (text: string, attach?: AttachRequest) => Promise<boolean>;
   loadOlder: () => Promise<void>;
+  /** Denuncia uma mensagem da conversa aberta; erro vira exceção com o texto. */
+  report: (messageId: string, reason: string, note: string) => Promise<void>;
 }
 
 const PACE = { reading: 2000, list: 5000, closed: 12000 };
@@ -145,6 +147,12 @@ export function useChat(ctx: ChatContext, active: boolean): ChatState {
     }
   };
 
+  const report = async (messageId: string, reason: string, note: string) => {
+    const asked = openRef.current;
+    if (!asked) return;
+    await call({ ...ctx, open: asked, report: { messageId, reason, note } });
+  };
+
   const unread = inbox.reduce((n, i) => n + (i.channel === open && active ? 0 : i.unread), 0);
-  return { me, inbox, unread, open, setOpen, messages, more, loading, error, requests, send, loadOlder };
+  return { me, inbox, unread, open, setOpen, messages, more, loading, error, requests, send, loadOlder, report };
 }

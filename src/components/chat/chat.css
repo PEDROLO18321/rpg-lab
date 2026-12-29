@@ -18,7 +18,7 @@
 .ch-row__preview { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-13); color: var(--text-muted); }
 .ch-row[data-unread] .ch-row__preview { color: var(--text); }
 
-.ch-avatar { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; font-weight: 800; color: #10151f; background: var(--who, var(--accent)); }
+.ch-avatar { position: relative; flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; font-weight: 800; color: #10151f; background: var(--who, var(--accent)); }
 .ch-avatar--group { color: var(--accent-light); background: var(--surface-2); border: 1px solid var(--border); }
 .ch-avatar svg { width: 18px; height: 18px; }
 .ch-count { flex: none; display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; font-size: var(--fs-12); font-weight: 800; color: var(--on-accent); background: var(--accent); }
@@ -95,3 +95,13 @@ body:has(.ch-dock) { padding-bottom: 80px; }
 .ch-attach__item:hover { background: var(--surface); }
 .ch-attach__item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .ch-attach__item svg { flex: none; width: 16px; height: 16px; color: var(--accent-light); }
+/* Online (só amigos) e denúncia de mensagem */
+.ch-dot { position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px; border: 2px solid var(--surface, #15181f); border-radius: 50%; background: #3fbf6f; }
+.ch-online { color: #6fd99a; }
+.ch-flag { position: absolute; top: 2px; right: -30px; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--text-muted); cursor: pointer; opacity: 0; transition: opacity var(--dur-fast, .15s); }
+.ch-flag svg { width: 14px; height: 14px; }
+.ch-msg:hover .ch-flag, .ch-flag:focus-visible { opacity: 1; }
+.ch-flag:hover { color: var(--text); background: var(--surface-2); }
+.ch-flag:focus-visible { outline: 2px solid var(--accent); }
+@media (hover: none) { .ch-flag { opacity: 0.55; } }
+.ch-quote { margin: 0 0 var(--sp-3); padding: var(--sp-2) var(--sp-3); border-left: 3px solid var(--border-accent); background: var(--surface-2); white-space: pre-wrap; overflow-wrap: anywhere; }

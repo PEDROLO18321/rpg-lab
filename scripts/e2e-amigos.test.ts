@@ -1,6 +1,6 @@
 // ─── Teste ponta a ponta de amigos ───────────────────────────────────────────
-// Pedido por código, aceite, link de amizade, chat entre amigos e os cartões de
-// ficha e de convite de mesa.
+// Pedido por código, aceite, link de amizade, chat entre amigos, os cartões de
+// ficha e de convite de mesa, apelido, online, amigos em comum, bloqueio e denúncia.
 //
 // Fora da suíte normal: exige servidor no ar (porta 3100) e banco real.
 //   npx vitest run scripts/e2e-amigos.test.ts --config vitest.e2e.config.mts
@@ -12,8 +12,8 @@ const BASE = "http://localhost:3100";
 const SENHA = "senha-de-teste-123";
 const MARCA = "e2e-amigos";
 
-interface Item { channel: string; kind: string; title: string; last: { body: string } | null }
-interface Msg { body: string; attachment: { kind: string; token: string; name: string; canEdit?: boolean } | null }
+interface Item { channel: string; kind: string; title: string; online?: boolean; last: { body: string } | null }
+interface Msg { id: string; authorId: string; body: string; attachment: { kind: string; token: string; name: string; canEdit?: boolean } | null }
 
 class Sessao {
   private cookies = new Map<string, string>();
@@ -160,5 +160,108 @@ describe("amigos", () => {
     expect((await bia.chat({ open: c, send: "volta" })).status).toBe(404);
     expect(await prisma.chatMessage.count({ where: { channel: c } })).toBe(4);
     expect((await ana.json(`/api/friends/${bia.id}`, "GET")).data.status).toBe("none");
+  });
+});
+
+describe("apelido, online e amigos em comum", () => {
+  it("toda conta ganha apelido sozinha e pode trocar por um que ninguém usa", async () => {
+    expect((await ana.amigos()).data.handle).toMatch(/^ana(\d{4})?$/);
+    const meu = `bia_${Date.now().toString(36).slice(-6)}`;
+    expect((await bia.amigos({ action: "handle", handle: `@${meu.toUpperCase()}` })).data.handle).toBe(meu);
+    expect((await caio.amigos({ action: "handle", handle: meu })).status).toBe(400);
+    expect((await caio.amigos({ action: "handle", handle: "a" })).status).toBe(400);
+    expect((await caio.amigos({ action: "handle", handle: "publicus_real" })).status).toBe(400);
+    expect((await ana.json(`/api/friends/${bia.id}`, "GET")).data.handle).toBe(meu);
+  });
+
+  it("amigo vê quem está online; quem não é amigo não vê", async () => {
+    await caio.chat({});
+    const lista = (await ana.amigos()).data.friends as { id: string; online: boolean }[];
+    expect(lista.find((f) => f.id === caio.id)?.online).toBe(true);
+    expect((await ana.chat({})).inbox.find((i) => i.channel === canal(ana, caio))?.online).toBe(true);
+    expect((await bia.json(`/api/friends/${caio.id}`, "GET")).data.online).toBeNull();
+  });
+
+  it("mostra amigos em comum a todos e a lista inteira só aos amigos", async () => {
+    const { code } = (await caio.amigos()).data;
+    await bia.amigos({ action: "request", code });
+    await caio.amigos({ action: "accept", userId: bia.id });
+    // Bia não é amiga da Ana, mas as duas têm o Caio.
+    const visto = (await bia.json(`/api/friends/${ana.id}`, "GET")).data;
+    expect(visto).toMatchObject({ status: "none", mutualCount: 1, friends: null });
+    expect(visto.mutual.map((p: { name: string }) => p.name)).toEqual(["Caio"]);
+    const amigo = (await caio.json(`/api/friends/${ana.id}`, "GET")).data;
+    expect(amigo.friends.map((p: { name: string }) => p.name)).toEqual(["Caio"]);
+  });
+});
+
+describe("bloqueio e denúncia", () => {
+  it("denuncia uma mensagem da campanha e uma pessoa; só a conta principal resolve", async () => {
+    await prisma.campaignCharacter.create({ data: { campaignId: campanhaAna, characterId: fichaBia } });
+    const c = `campaign:${campanhaAna}`;
+    const msg = (await bia.chat({ open: c, send: "mensagem feia" })).messages!.at(-1)!;
+    expect((await ana.chat({ open: c, report: { messageId: msg.id, reason: "ofensa", note: "não gostei" } })).status).toBe(200);
+    // Não dá para denunciar a própria mensagem nem mensagem de outro canal.
+    expect((await bia.chat({ open: c, report: { messageId: msg.id, reason: "spam" } })).status).toBe(404);
+    expect((await ana.chat({ open: canal(ana, caio), report: { messageId: msg.id, reason: "spam" } })).status).toBe(404);
+    expect((await ana.amigos({ action: "report", userId: bia.id, reason: "assedio" })).status).toBe(200);
+    expect((await ana.amigos({ action: "report", userId: bia.id, reason: "qualquer" })).status).toBe(400);
+    const salvas = await prisma.report.findMany({ where: { reporterId: ana.id }, orderBy: { createdAt: "asc" } });
+    expect(salvas.map((r) => [r.reason, r.excerpt.startsWith("mensagem feia") || r.excerpt.startsWith("Bia")])).toEqual([["ofensa", true], ["assedio", true]]);
+    expect((await ana.json("/api/permissoes/denuncias", "POST", { id: salvas[0].id, action: "done" })).status).toBe(403);
+  });
+
+  it("bloquear desfaz a amizade, impede pedido, fecha o privado e esconde as mensagens", async () => {
+    const c = `campaign:${campanhaAna}`;
+    const dm = `dm:${ana.id}:${bia.id}`;
+    expect((await ana.chat({})).inbox.some((i) => i.channel === dm)).toBe(true);
+    expect((await caio.amigos({ action: "block", userId: bia.id })).data.status).toBe("blocked");
+    expect((await caio.amigos()).data.friends.some((f: { id: string }) => f.id === bia.id)).toBe(false);
+    expect((await caio.amigos()).data.blocked.map((p: { name: string }) => p.name)).toEqual(["Bia"]);
+
+    expect((await ana.amigos({ action: "block", userId: bia.id })).data.status).toBe("blocked");
+    expect((await bia.amigos({ action: "request", userId: ana.id })).status).toBe(403);
+    expect((await ana.amigos({ action: "request", userId: bia.id })).status).toBe(409);
+    expect((await bia.json(`/api/friends/${ana.id}`, "GET")).status).toBe(404);
+    expect((await ana.json(`/api/friends/${bia.id}`, "GET")).data.status).toBe("blocked");
+    // Privado de mesa some para os dois; na campanha, a Ana não vê mais a Bia.
+    expect((await ana.chat({})).inbox.some((i) => i.channel === dm)).toBe(false);
+    expect((await bia.chat({})).inbox.some((i) => i.kind === "dm")).toBe(false);
+    await bia.chat({ open: c, send: "ainda aqui" });
+    const visto = await ana.chat({ open: c });
+    expect(visto.messages!.some((m) => m.authorId === bia.id)).toBe(false);
+    expect(visto.inbox.find((i) => i.channel === c)?.last?.body).not.toBe("ainda aqui");
+    // A Bia continua vendo a própria mensagem.
+    expect((await bia.chat({ open: c })).messages!.at(-1)?.body).toBe("ainda aqui");
+  });
+
+  it("desbloquear devolve tudo, menos a amizade", async () => {
+    expect((await ana.amigos({ action: "unblock", userId: bia.id })).data.status).toBe("none");
+    expect((await ana.chat({ open: `campaign:${campanhaAna}` })).messages!.some((m) => m.body === "ainda aqui")).toBe(true);
+    expect((await bia.amigos({ action: "request", userId: ana.id })).data.status).toBe("outgoing");
+  });
+});
+
+describe("bloquear deixando pedir amizade", () => {
+  it("quem foi bloqueado assim abre o perfil e pede; aceitar desfaz o bloqueio", async () => {
+    const r = await caio.amigos({ action: "block", userId: ana.id, allowRequests: true });
+    expect(r.data).toMatchObject({ status: "blocked", blockAllowsRequests: true });
+    expect((await caio.amigos()).data.blocked.find((p: { id: string }) => p.id === ana.id)?.allowRequests).toBe(true);
+    // Sem privado nem mensagem para quem bloqueou, mas o perfil abre e o pedido vai.
+    expect((await ana.json(`/api/friends/${caio.id}`, "GET")).status).toBe(200);
+    expect((await ana.amigos({ action: "request", userId: caio.id })).data.status).toBe("outgoing");
+    expect((await caio.amigos()).data.incoming.map((p: { name: string }) => p.name)).toContain("Ana");
+    expect((await caio.json(`/api/friends/${ana.id}`, "GET")).data).toMatchObject({ status: "incoming", blockAllowsRequests: true });
+    expect((await caio.amigos({ action: "accept", userId: ana.id })).data.status).toBe("friends");
+    expect(await prisma.block.count({ where: { blockerId: caio.id, blockedId: ana.id } })).toBe(0);
+    expect((await caio.json(`/api/friends/${ana.id}`, "GET")).data).toMatchObject({ status: "friends", blockAllowsRequests: null });
+  });
+
+  it("sem marcar a opção, o pedido não vai e o perfil some", async () => {
+    expect((await caio.amigos({ action: "block", userId: ana.id })).data.blockAllowsRequests).toBe(false);
+    expect((await ana.amigos({ action: "request", userId: caio.id })).status).toBe(403);
+    expect((await ana.json(`/api/friends/${caio.id}`, "GET")).status).toBe(404);
+    expect((await caio.amigos({ action: "unblock", userId: ana.id })).data.status).toBe("none");
+    expect(await prisma.block.count({ where: { blockerId: caio.id, blockedId: ana.id } })).toBe(0);
   });
 });

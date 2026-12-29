@@ -5,12 +5,14 @@
 // campo de escrever embaixo. Dá para anexar uma ficha ou o convite de uma mesa.
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent } from "react";
 import Link from "next/link";
-import { ArrowLeft, FileText, Map as MapIcon, MessagesSquare, Paperclip, SendHorizontal, UserPlus, Users, X } from "lucide-react";
-import { Button, Chip, IconButton, Note, Segmented } from "@/components/kit";
+import { ArrowLeft, FileText, Flag, Map as MapIcon, MessagesSquare, Paperclip, SendHorizontal, UserPlus, Users, X } from "lucide-react";
+import { Button, Chip, Dialog, IconButton, Note, Segmented } from "@/components/kit";
+import { useT } from "@/lib/i18n/client";
 import type { ChatItem } from "@/lib/chat/service";
 import type { Attachment } from "@/lib/chat/attach";
 import { MAX_BODY } from "@/lib/chat/rules";
 import { PersonButton } from "@/components/friends/PersonButton";
+import { ReportForm } from "@/components/friends/ReportForm";
 import { colorOf } from "./people";
 import type { AttachRequest, ChatState, ShownMessage } from "./useChat";
 import "./chat.css";
@@ -31,7 +33,12 @@ const person = (i: ChatItem) => i.kind === "dm" || i.kind === "friend";
 
 function Avatar({ item }: { item: ChatItem }) {
   if (person(item)) {
-    return <span className="ch-avatar" style={{ "--who": colorOf(item.who ?? item.channel) } as CSSProperties} aria-hidden>{item.title.slice(0, 1).toUpperCase()}</span>;
+    return (
+      <span className="ch-avatar" style={{ "--who": colorOf(item.who ?? item.channel) } as CSSProperties} aria-hidden>
+        {item.title.slice(0, 1).toUpperCase()}
+        {item.online && <i className="ch-dot" />}
+      </span>
+    );
   }
   return <span className="ch-avatar ch-avatar--group" aria-hidden>{item.kind === "scene" ? <MapIcon /> : <Users />}</span>;
 }
@@ -111,6 +118,8 @@ function Conversation({ chat, item }: { chat: ChatState; item: ChatItem }) {
   const keep = useRef<number | null>(null);
   const [text, setText] = useState("");
   const [attaching, setAttaching] = useState(false);
+  const [reporting, setReporting] = useState<ShownMessage | null>(null);
+  const t = useT();
 
   // Mensagem nova desce a conversa, a menos que a pessoa tenha subido para ler.
   // Ao trazer as antigas, a tela fica parada onde estava.
@@ -153,7 +162,7 @@ function Conversation({ chat, item }: { chat: ChatState; item: ChatItem }) {
         <Avatar item={item} />
         <span className="ch-head__text">
           {person(item) && item.who ? <PersonButton id={item.who} name={item.title}><strong>{item.title}</strong></PersonButton> : <strong>{item.title}</strong>}
-          <small>{item.master ? "Mestre da mesa · só vocês dois" : ABOUT[item.kind]}</small>
+          <small>{item.master ? "Mestre da mesa · só vocês dois" : item.online ? <OnlineNow /> : ABOUT[item.kind]}</small>
         </span>
       </header>
 
@@ -166,10 +175,16 @@ function Conversation({ chat, item }: { chat: ChatState; item: ChatItem }) {
         {!chat.loading && chat.messages.length === 0 && (
           <p className="ch-empty"><MessagesSquare aria-hidden />Nenhuma mensagem ainda. Escreva a primeira.</p>
         )}
-        {chat.messages.map((m, i) => <Bubble key={m.id} m={m} prev={chat.messages[i - 1]} me={chat.me} />)}
+        {chat.messages.map((m, i) => <Bubble key={m.id} m={m} prev={chat.messages[i - 1]} me={chat.me} onReport={setReporting} />)}
       </div>
 
       {chat.error && <Note tone="bad">{chat.error}</Note>}
+      {reporting && (
+        <Dialog open onClose={() => setReporting(null)} title={t({ pt: "Denunciar mensagem", en: "Report message", es: "Denunciar mensaje", zh: "举报消息" })}>
+          <blockquote className="ch-quote">{reporting.body || reporting.attachment?.name}</blockquote>
+          <ReportForm what="message" onCancel={() => setReporting(null)} onSend={(reason, note) => chat.report(reporting.id, reason, note)} />
+        </Dialog>
+      )}
       {attaching && <AttachMenu onPick={attach} onClose={() => setAttaching(false)} />}
       <form className="ch-compose" onSubmit={submit}>
         <IconButton label="Anexar ficha ou convite de mesa" aria-expanded={attaching} onClick={() => setAttaching(!attaching)}><Paperclip /></IconButton>
@@ -183,7 +198,13 @@ function Conversation({ chat, item }: { chat: ChatState; item: ChatItem }) {
   );
 }
 
-function Bubble({ m, prev, me }: { m: ShownMessage; prev?: ShownMessage; me: string | null }) {
+function OnlineNow() {
+  const t = useT();
+  return <span className="ch-online">{t({ pt: "Online agora", en: "Online now", es: "En línea ahora", zh: "当前在线" })}</span>;
+}
+
+function Bubble({ m, prev, me, onReport }: { m: ShownMessage; prev?: ShownMessage; me: string | null; onReport: (m: ShownMessage) => void }) {
+  const t = useT();
   const mine = m.authorId === me;
   const newDay = !prev || day(prev.at) !== day(m.at);
   const named = !mine && (newDay || prev?.authorId !== m.authorId);
@@ -195,6 +216,11 @@ function Bubble({ m, prev, me }: { m: ShownMessage; prev?: ShownMessage; me: str
         {m.attachment && <Card a={m.attachment} />}
         {m.body && <p>{m.body}</p>}
         <time dateTime={m.at}>{m.pending ? "enviando…" : time(m.at)}</time>
+        {!mine && !m.pending && (
+          <button type="button" className="ch-flag" onClick={() => onReport(m)} aria-label={t({ pt: `Denunciar mensagem de ${m.author}`, en: `Report message from ${m.author}`, es: `Denunciar mensaje de ${m.author}`, zh: `举报 ${m.author} 的消息` })}>
+            <Flag aria-hidden />
+          </button>
+        )}
       </div>
     </Fragment>
   );

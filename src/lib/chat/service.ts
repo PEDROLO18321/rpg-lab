@@ -6,7 +6,8 @@ import { sceneAccess } from "@/lib/map/share";
 import { channelKey, contactsOf, inCampaign, type Viewer } from "./access";
 import { MAX_CAMPAIGNS, type ChatContext } from "./rules";
 import { attachmentLabel, readAttachment, type Attachment } from "./attach";
-import { friendChannel } from "@/lib/friends/service";
+import { blockedEither, friendChannel } from "@/lib/friends/service";
+import { isOnline } from "@/lib/friends/rules";
 
 export const PAGE = 200;
 
@@ -20,6 +21,8 @@ export interface ChatItem {
   who?: string;
   /** Do lado do jogador, a conversa é com o mestre. */
   master?: boolean;
+  /** Só nos amigos: está no site agora. */
+  online?: boolean;
   last: { author: string; body: string; at: string } | null;
   unread: number;
 }
@@ -61,12 +64,20 @@ export async function channelsFor(viewer: Viewer, ctx: ChatContext): Promise<Slo
   for (const id of (ctx.campaigns ?? []).slice(0, MAX_CAMPAIGNS)) await addCampaign(id);
   if (ctx.global) await addGlobal(viewer.id, slots, dms);
 
+  // Com bloqueio de qualquer lado, o privado de mesa some para os dois.
+  const cut = await blockedEither(viewer.id);
+  const openDms = dms.filter((d) => !cut.has(d.mine ? d.player : d.master));
   const friendIds = slots.filter((s) => s.kind === "friend").map((s) => s.who!);
-  const names = await namesOf([...dms.map((d) => (d.mine ? d.player : d.master)), ...friendIds]);
-  for (const s of slots) if (s.kind === "friend") s.title = names.get(s.who!) ?? "Amigo";
-  for (const d of dms) {
+  const people = await peopleOf([...openDms.map((d) => (d.mine ? d.player : d.master)), ...friendIds]);
+  for (const s of slots) {
+    if (s.kind !== "friend") continue;
+    const p = people.get(s.who!);
+    s.title = p?.name ?? "Amigo";
+    s.online = isOnline(p?.lastSeenAt);
+  }
+  for (const d of openDms) {
     const other = d.mine ? d.player : d.master;
-    slots.push({ channel: channelKey({ kind: "dm", ...d }), kind: "dm", title: names.get(other) ?? "Jogador", who: other, ...(!d.mine && { master: true }) });
+    slots.push({ channel: channelKey({ kind: "dm", ...d }), kind: "dm", title: people.get(other)?.name ?? "Jogador", who: other, ...(!d.mine && { master: true }) });
   }
   const seen = new Set<string>();
   return slots.filter((s) => !seen.has(s.channel) && seen.add(s.channel));
@@ -105,14 +116,14 @@ async function addGlobal(me: string, slots: Slot[], dms: { master: string; playe
   }
 }
 
-async function namesOf(ids: string[]): Promise<Map<string, string>> {
+async function peopleOf(ids: string[]): Promise<Map<string, { name: string; lastSeenAt: Date | null }>> {
   if (!ids.length) return new Map();
-  const users = await prisma.user.findMany({ where: { id: { in: [...new Set(ids)] } }, select: { id: true, name: true } });
-  return new Map(users.map((u) => [u.id, u.name ?? "Sem nome"]));
+  const users = await prisma.user.findMany({ where: { id: { in: [...new Set(ids)] } }, select: { id: true, name: true, lastSeenAt: true } });
+  return new Map(users.map((u) => [u.id, { name: u.name ?? "Sem nome", lastSeenAt: u.lastSeenAt }]));
 }
 
-/** Última mensagem e não lidas de cada conversa, em duas consultas. */
-export async function inbox(viewerId: string, slots: Slot[]): Promise<ChatItem[]> {
+/** Última mensagem e não lidas de cada conversa, em duas consultas. `hide`: quem esta pessoa bloqueou. */
+export async function inbox(viewerId: string, slots: Slot[], hide: string[]): Promise<ChatItem[]> {
   const keys = slots.map((s) => s.channel);
   if (!keys.length) return [];
   const [counts, lasts] = await Promise.all([
@@ -120,13 +131,13 @@ export async function inbox(viewerId: string, slots: Slot[]): Promise<ChatItem[]
       SELECT m."channel", COUNT(*)::int AS "unread"
       FROM "ChatMessage" m
       LEFT JOIN "ChatRead" r ON r."channel" = m."channel" AND r."userId" = ${viewerId}
-      WHERE m."channel" = ANY(${keys}) AND m."authorId" <> ${viewerId}
+      WHERE m."channel" = ANY(${keys}) AND m."authorId" <> ${viewerId} AND m."authorId" <> ALL(${hide}::text[])
         AND (r."readAt" IS NULL OR m."createdAt" > r."readAt")
       GROUP BY m."channel"`,
     prisma.$queryRaw<{ channel: string; body: string; attachment: unknown; createdAt: Date; author: string | null }[]>`
       SELECT DISTINCT ON (m."channel") m."channel", m."body", m."attachment", m."createdAt", u."name" AS "author"
       FROM "ChatMessage" m JOIN "User" u ON u."id" = m."authorId"
-      WHERE m."channel" = ANY(${keys})
+      WHERE m."channel" = ANY(${keys}) AND m."authorId" <> ALL(${hide}::text[])
       ORDER BY m."channel", m."createdAt" DESC`,
   ]);
   const unread = new Map(counts.map((c) => [c.channel, c.unread]));
@@ -141,11 +152,12 @@ export async function inbox(viewerId: string, slots: Slot[]): Promise<ChatItem[]
 /**
  * Mensagens de uma conversa, da mais antiga para a mais nova. Sem `after` nem
  * `before`: as últimas PAGE. `after` traz as novas (inclui o instante, o
- * cliente descarta as repetidas); `before`, a página anterior.
+ * cliente descarta as repetidas); `before`, a página anterior. `hide`: autores
+ * que esta pessoa bloqueou, cujas mensagens não chegam a ela.
  */
-export async function messages(channel: string, { after, before }: { after?: Date; before?: Date }) {
+export async function messages(channel: string, { after, before, hide = [] }: { after?: Date; before?: Date; hide?: string[] }) {
   const rows = await prisma.chatMessage.findMany({
-    where: { channel, createdAt: after ? { gte: after } : before ? { lt: before } : undefined },
+    where: { channel, createdAt: after ? { gte: after } : before ? { lt: before } : undefined, ...(hide.length && { authorId: { notIn: hide } }) },
     orderBy: { createdAt: after ? "asc" : "desc" },
     take: PAGE,
     select: { id: true, authorId: true, body: true, attachment: true, createdAt: true, author: { select: { name: true } } },
