@@ -4,7 +4,7 @@ import { ButtonLink } from "@/components/kit";
 import { HomeBackdrop } from "@/components/backdrop/HomeBackdrop";
 import { Landing } from "@/components/home/Landing";
 import { MemberHome } from "@/components/home/MemberHome";
-import { SignOutButton } from "@/components/home/SignOutButton";
+import { UserMenu } from "@/components/home/UserMenu";
 import { PublicActions } from "@/components/ui/PublicActions";
 import { PublicBar } from "@/components/ui/PublicBar";
 import { SiteFooter } from "@/components/ui/SiteFooter";
@@ -28,8 +28,8 @@ export default async function HomePage() {
           { href: "/planos", label: plans },
         ]}>
           {viewer.isMaster && <ButtonLink href="/dashboard/permissoes" variant="ghost" size="sm" icon={<ShieldCheck />} aria-label={t({ pt: "Permissões", en: "Permissions", es: "Permisos", zh: "权限" })}><span className="pb__txt">{t({ pt: "Permissões", en: "Permissions", es: "Permisos", zh: "权限" })}</span></ButtonLink>}
-          <SignOutButton />
-          <ButtonLink href="/dashboard" variant="secondary" size="sm">{t({ pt: "Salão", en: "Hall", es: "Salón", zh: "大厅" })}</ButtonLink>
+          <ButtonLink href="/dashboard" variant="ghost" size="sm">{t({ pt: "Salão", en: "Hall", es: "Salón", zh: "大厅" })}</ButtonLink>
+          <UserMenu userId={viewer.id} name={viewer.name?.trim() || viewer.email.split("@")[0]} />
         </PublicBar>
         <MemberHome userId={viewer.id} firstName={(viewer.name?.trim() || viewer.email).split(/[\s@]/)[0]} allowed={viewer.allowed} />
         <SiteFooter isAuthed />

@@ -47,7 +47,7 @@ function PersonDialog({ id, name, onClose }: { id: string; name: string; onClose
           <>
             <p className="k-small">No Ficha Forge desde {new Date(p.since).toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}</p>
             <PersonActions id={id} me={p.me} name={p.name} status={p.status} onStatus={(status) => setP({ ...p, status })} />
-            <ButtonLink href={p.status === "self" ? "/dashboard/amigos" : `/dashboard/perfil/${id}`} variant="ghost" size="sm" onClick={onClose}>
+            <ButtonLink href={`/dashboard/perfil/${id}`} variant="ghost" size="sm" onClick={onClose}>
               {p.status === "self" ? "Abrir meu perfil" : "Ver perfil"}
             </ButtonLink>
           </>

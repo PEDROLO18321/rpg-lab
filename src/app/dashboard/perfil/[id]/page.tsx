@@ -1,5 +1,5 @@
 // Perfil de outra conta, visível a quem está logado: nome, desde quando usa o
-// site e os botões de amizade. O próprio perfil é a página Amigos.
+// site e os botões de amizade. O próprio perfil mostra como os outros o veem.
 import { notFound, redirect } from "next/navigation";
 import { Page, PageHead } from "@/components/kit";
 import { getViewer } from "@/lib/access/viewer";
@@ -12,7 +12,6 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
   const viewer = await getViewer();
   if (!viewer) redirect("/login");
   const { id } = await params;
-  if (id === viewer.id) redirect("/dashboard/amigos");
   const p = await profile(viewer.id, id);
   if (!p) notFound();
   const since = new Date(p.since).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
