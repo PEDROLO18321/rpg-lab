@@ -58,6 +58,8 @@ export interface PartySheet {
   portraitUrl: string | null;
   system: SystemKey;
   ownerName: string;
+  /** Conta do jogador, para o nome abrir o perfil. */
+  ownerId: string;
   linkedAt: string;
   /** Linha de identidade: "Anão · Guerreiro 3 · Nível 3". */
   subtitle: string;
@@ -76,7 +78,7 @@ export interface PartySheet {
 /** Parte da ficha que depende do sistema; o resto vem do Character. */
 type SystemPart = Omit<
   PartySheet,
-  "id" | "name" | "portraitUrl" | "system" | "ownerName" | "linkedAt" | "lists"
+  "id" | "name" | "portraitUrl" | "system" | "ownerName" | "ownerId" | "linkedAt" | "lists"
 > & { lists?: PartyList[] };
 
 // As colunas variam por sistema e o acesso é guiado pelo mapa BUILDERS. Como
@@ -492,6 +494,7 @@ export function toPartySheet(system: SystemKey, character: Row, linkedAt: Date):
     portraitUrl: character.portraitUrl ?? null,
     system,
     ownerName: character.user?.name ?? character.user?.email ?? "Jogador",
+    ownerId: character.userId,
     linkedAt: linkedAt.toISOString(),
     lists: [],
     ...build(sheet),

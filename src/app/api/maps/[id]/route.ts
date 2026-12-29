@@ -1,16 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { deleteScene, getScene, updateScene } from "@/lib/map/service";
-import { guardMap } from "../guard";
+import { guardMap, guardScene } from "../guard";
 
 type Params = { params: Promise<{ id: string }> };
 
 const notFound = () => NextResponse.json({ error: "Cena não encontrada." }, { status: 404 });
 
-export async function GET(_req: NextRequest, { params }: Params) {
-  const g = await guardMap();
+export async function GET(req: NextRequest, { params }: Params) {
+  const g = await guardScene(req, (await params).id);
   if (!g.ok) return g.response;
-  const scene = await getScene((await params).id, g.userId);
-  return scene ? NextResponse.json({ scene }) : notFound();
+  const scene = await getScene(g.access.sceneId);
+  return scene ? NextResponse.json({ scene, role: g.access.role }) : notFound();
 }
 
 export async function PATCH(req: NextRequest, { params }: Params) {

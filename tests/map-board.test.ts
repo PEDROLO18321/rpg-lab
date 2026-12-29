@@ -8,7 +8,7 @@ const token = (data: Partial<MapToken> = {}) => ({
 
 describe("cleanBoard", () => {
   it("completa um tabuleiro vazio", () => {
-    expect(cleanBoard(null)).toEqual({ cols: 24, rows: 16, terrain: "masmorra", grid: true, tokens: [], strokes: [], shapes: [], floors: [], walls: [] });
+    expect(cleanBoard(null)).toEqual({ cols: 24, rows: 16, terrain: "masmorra", grid: true, tokens: [], strokes: [], shapes: [], floors: [], walls: [], initiative: { round: 1, turn: null, list: [] } });
   });
 
   it("não muda um tabuleiro válido", () => {
@@ -18,6 +18,7 @@ describe("cleanBoard", () => {
       shapes: [{ id: "c", kind: "circle", color: "#60a5fa", filled: false, x: 1.5, y: 2, w: 4, h: 4 }],
       floors: [{ id: "f", terrain: "neve", x: 1, y: 2, w: 3, h: 4 }],
       walls: [{ id: "w", style: "porta", x: 1, y: 2, w: 3, h: 0 }],
+      initiative: { round: 3, turn: "a", list: [{ token: "a", value: 14 }] },
     };
     expect(cleanBoard(board)).toEqual(board);
   });

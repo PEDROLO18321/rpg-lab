@@ -8,6 +8,7 @@ import Image from "next/image";
 import { ArrowLeft, ChevronDown, ChevronRight, LogOut, Menu, ShieldCheck, X } from "lucide-react";
 import { SYSTEM_COPY } from "@/components/dashboard/systemCopy";
 import { Button, ButtonLink, IconButton } from "@/components/kit";
+import { ChatDock } from "@/components/chat/ChatDock";
 import { ALL_SYSTEMS, type PlaySystem } from "@/components/play/theme";
 import { BrandLink } from "@/components/ui/BrandMark";
 import { SYSTEM_ART, SYSTEM_NAME } from "@/components/ui/systemArt";
@@ -33,10 +34,13 @@ const SEGMENT_LABEL: Record<string, string> = {
   campanha: "Mesa",
   operacao: "Mesa",
   cenario: "Mesa",
+  link: "Mesa compartilhada",
   mapa: "Mapa tático",
   ia: "Oráculo",
   permissoes: "Permissões",
   conta: "Minha conta",
+  amigos: "Meu perfil",
+  perfil: "Perfil",
 };
 
 const SECTIONS = [
@@ -63,12 +67,16 @@ function crumbsFor(pathname: string, allowed: Feature[]): Crumb[] {
     if (SYSTEMS.has(p)) out.push({ label: SYSTEM_NAME[p as PlaySystem], href });
     else if (SEGMENT_LABEL[p]) {
       // "campanha" sozinho não é página; o id seguinte é.
-      if (p === "campanha" || p === "operacao" || p === "cenario") continue;
+      if (p === "campanha" || p === "operacao" || p === "cenario" || p === "link" || p === "perfil") continue;
       out.push({ label: SEGMENT_LABEL[p], href });
     } else {
       const prev = parts[i - 1];
       const isSheet = SYSTEMS.has(prev);
-      out.push({ label: isSheet ? "Ficha" : "Mesa", href });
+      const label = isSheet ? "Ficha"
+        : prev === "perfil" ? SEGMENT_LABEL.perfil
+        : prev === "link" ? (parts[i - 2] === "amigos" ? "Convite de amizade" : SEGMENT_LABEL.link)
+        : "Mesa";
+      out.push({ label, href });
     }
   }
   return out;
@@ -147,7 +155,7 @@ export function AppShell({ userName, allowed, isMaster, children }: { userName: 
             {tools.map(link)}
           </nav>
           <div className="sh-user">
-            <Link href="/dashboard/conta" className="sh-user__name" title="Minha conta" aria-current={pathname === "/dashboard/conta" ? "page" : undefined}>{userName}</Link>
+            <Link href="/dashboard/amigos" className="sh-user__name" title="Meu perfil e amigos" aria-current={pathname === "/dashboard/amigos" ? "page" : undefined}>{userName}</Link>
             {isMaster && <ButtonLink href="/dashboard/permissoes" variant="ghost" size="sm" className="sh-user__out" icon={<ShieldCheck />}>Permissões</ButtonLink>}
             <Button variant="ghost" size="sm" className="sh-user__out" icon={<LogOut />} onClick={leave}>Sair</Button>
             <IconButton label="Abrir menu" className="sh-burger" aria-expanded={open} onClick={() => setOpen(true)}><Menu /></IconButton>
@@ -163,6 +171,7 @@ export function AppShell({ userName, allowed, isMaster, children }: { userName: 
             <>
               {SECTIONS.map(link)}
               {tools.map(link)}
+              {link({ href: "/dashboard/amigos", label: "Meu perfil e amigos" })}
               {link({ href: "/dashboard/conta", label: "Minha conta" })}
               {isMaster && link({ href: "/dashboard/permissoes", label: "Permissões" })}
               {systemLinks.length > 0 && <span className="sh-drawer__label">Sistemas</span>}
@@ -187,6 +196,7 @@ export function AppShell({ userName, allowed, isMaster, children }: { userName: 
         </ol>
       )}
       <main id="conteudo" className="sh-main">{children}</main>
+      <ChatDock />
     </div>
   );
 }

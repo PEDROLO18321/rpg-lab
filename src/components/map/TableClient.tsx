@@ -1,12 +1,15 @@
 "use client";
 
 // Mapa tático: cenas em abas no topo, o tabuleiro com a barra de ferramentas
-// flutuando embaixo e, ao lado, a gaveta com peças, ajustes da cena e a peça
-// escolhida. Todo movimento é salvo sozinho.
-import { useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from "react";
+// flutuando embaixo e, ao lado, a gaveta com peças, ajustes da cena, iniciativa
+// e a peça escolhida. Todo movimento é salvo sozinho e sincronizado com quem
+// mais estiver na mesa pelo link (dono, quem edita e quem só vê).
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { BrickWall, Circle, Dices, Eraser, Map as MapIcon, MousePointer2, PaintBucket, PaintRoller, PanelRight, Pencil, Plus, Ruler, Square, Undo2, X } from "lucide-react";
+import { BrickWall, Circle, Dices, Eraser, Map as MapIcon, MessageCircle, MousePointer2, PaintBucket, PaintRoller, PanelRight, Pencil, Plus, Ruler, Square, Undo2, X } from "lucide-react";
 import { Badge, Button, Chip, Empty, Note, Skeleton, Tabs } from "@/components/kit";
+import type { ShareScope } from "@/lib/map/share";
+import type { Presence } from "@/lib/map/sync";
 import { systemVars } from "@/components/ui/systemTheme";
 import type { SystemKey } from "@/lib/campaign/registry";
 import {
@@ -15,15 +18,21 @@ import {
 } from "@/lib/map/board";
 import { angleOf, turnTo } from "@/lib/map/objects";
 import type { MapScene, MapTable } from "@/lib/map/service";
+import { colorOf } from "@/components/chat/people";
+import { ChatPanel } from "@/components/chat/ChatPanel";
+import { useChat } from "@/components/chat/useChat";
+import { PersonButton } from "@/components/friends/PersonButton";
 import { Board, type BoardHandle, type Brush, type Tool } from "./Board";
 import { Colors } from "./Colors";
 import { KIND_COLOR, useContent } from "./content";
 import { ContentPanel, type ContentTab } from "./ContentPanel";
+import { InitiativePanel } from "./InitiativePanel";
 import { MapDice } from "./MapDice";
 import { ObjectCard } from "./ObjectCard";
 import { ScenePanel } from "./ScenePanel";
+import { ShareMapButton } from "./ShareMapButton";
 import { TokenCard } from "./TokenCard";
-import { callMaps, useAutosave } from "./useAutosave";
+import { callMaps, useSceneSync, type MyPresence } from "./useAutosave";
 import "./map.css";
 
 const TOOLS: { id: Tool; icon: ReactNode; label: string }[] = [
@@ -42,62 +51,93 @@ const FIRST_TERRAIN: Record<SystemKey, Terrain> = {
 };
 const SAVE_TEXT = { saved: "Tudo salvo", saving: "Salvando…", error: "Não salvou" };
 
-export function TableClient({ table }: { table: MapTable }) {
+const DOING: Record<string, string> = {
+  move: "movendo", spin: "girando", select: "com a peça", draw: "desenhando", floor: "pintando o piso", wall: "erguendo paredes",
+  square: "marcando uma área", circle: "marcando uma área de efeito", erase: "apagando", measure: "medindo distância",
+};
+
+/** "movendo Kael", "desenhando", ou nada quando a pessoa só está olhando. */
+function doing(p: Presence, board: MapBoard | null): string {
+  const verb = DOING[p.action];
+  if (!verb) return "";
+  const token = p.tokenId ? board?.tokens.find((t) => t.id === p.tokenId)?.name : null;
+  if (p.action === "select") return token ? `olhando ${token}` : "";
+  return token && ["move", "spin"].includes(p.action) ? `${verb} ${token}` : verb;
+}
+
+/** Quem entrou pelo link: o que pode fazer e de quem é a mesa. */
+export interface Guest { role: "edit" | "view"; token: string; scope: ShareScope; ownerName: string }
+
+type Side = "content" | "scene" | "initiative" | "chat" | "piece";
+
+export function TableClient({ table, guest }: { table: MapTable; guest?: Guest }) {
   const router = useRouter();
   const board = useRef<BoardHandle>(null);
-  const { status, queue, flush } = useAutosave();
+  const owner = !guest;
+  const editable = !guest || guest.role === "edit";
   const [scenes, setScenes] = useState(table.scenes);
   const [sceneId, setSceneId] = useState(table.current);
-  const [scene, setScene] = useState<MapScene | null>(null);
-  const [past, setPast] = useState<MapBoard[]>([]);
+  const [follow, setFollow] = useState(true);
+  const sync = useSceneSync(sceneId, guest?.token ?? null);
+  const { status, presence, players, mine, setScene, flush } = sync;
+  const scene = sync.scene;
   const [selected, setSelected] = useState<string | null>(null);
+  const picked = useRef<string | null>(null);
   const [tool, setTool] = useState<Tool>("move");
   const [color, setColor] = useState<string>(COLORS[5]);
   const [filled, setFilled] = useState(true);
   const [brush, setBrush] = useState<Brush>({ terrain: "grama", wall: "pedra", walled: false });
   const [dice, setDice] = useState(false);
   const [panelOpen, setPanelOpen] = useState(true);
-  const [side, setSide] = useState<"content" | "scene" | "piece">("content");
+  const [side, setSide] = useState<Side>(editable ? "content" : "initiative");
   const [tab, setTab] = useState<ContentTab>("hero");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const entries = useContent(table, tab === "beast");
+  const entries = useContent(table, tab === "beast", !owner);
   const byRef = useMemo(() => new Map(entries.map((e) => [e.ref, e])), [entries]);
   const open = scene?.id === sceneId ? scene : null;
   const token = open?.board.tokens.find((t) => t.id === selected);
-  // A aba "Peça" só existe com uma peça escolhida; sem ela, a gaveta volta às peças.
-  const view = side === "piece" && !token ? "content" : side;
+  const canMove = (t: MapToken) => editable || mine.includes(t.ref);
+
+  // Link da mesa inteira: as cenas vêm da sincronia, e quem entrou segue a cena do dono.
+  const list = guest?.scope === "table" && sync.table ? sync.table.scenes : scenes;
+  const ownerScene = sync.table?.ownerScene ?? null;
+  const [seenOwner, setSeenOwner] = useState(ownerScene);
+  if (ownerScene !== seenOwner) {
+    setSeenOwner(ownerScene);
+    if (follow && ownerScene && ownerScene !== sceneId) jump(ownerScene);
+  }
+  // A cena aberta foi apagada pelo dono: vai para a primeira que sobrou.
+  if (guest && sync.table && sceneId && !list.some((s) => s.id === sceneId)) jump(list[0]?.id ?? null);
+
+  const tabs: Side[] = [...(editable ? ["content" as const] : []), ...(owner ? ["scene" as const] : []), "initiative", "chat", ...(token && editable ? ["piece" as const] : [])];
+  // A aba "Peça" só existe com uma peça escolhida; sem ela, a gaveta volta à primeira.
+  const view = tabs.includes(side) ? side : tabs[0];
+
+  const share = guest?.token ?? null;
+  const chatCtx = useMemo(() => ({ scene: sceneId, share }), [sceneId, share]);
+  const chat = useChat(chatCtx, panelOpen && view === "chat");
+  // Trocou de cena com o chat geral aberto: passa para o chat da cena nova.
+  const [chatScene, setChatScene] = useState(sceneId);
+  if (chatScene !== sceneId) {
+    setChatScene(sceneId);
+    if (chat.open?.startsWith("scene:")) chat.setOpen(sceneId ? `scene:${sceneId}` : null);
+  }
 
   function select(id: string | null) {
     setSelected(id);
-    if (id) { setSide("piece"); setPanelOpen(true); }
+    picked.current = id;
+    sync.point({ action: id ? "select" : "", tokenId: id });
+    if (id && editable) { setSide("piece"); setPanelOpen(true); }
   }
 
-  useEffect(() => {
-    if (!sceneId) return;
-    let alive = true;
-    flush()
-      .then(() => callMaps<{ scene: MapScene }>(`/${sceneId}`, "GET"))
-      .then((data) => { if (alive) { setScene(data.scene); setPast([]); } })
-      .catch((e: Error) => { if (alive) setError(e.message); });
-    return () => { alive = false; };
-  }, [sceneId, flush]);
+  /** O gesto que termina volta a mostrar a peça escolhida, se houver. */
+  const point = (p: Partial<MyPresence>) =>
+    sync.point(p.action === "" ? { ...p, action: picked.current ? "select" : "", tokenId: picked.current } : p);
 
-  function change(next: MapBoard) {
-    if (!open) return;
-    setPast([...past.slice(-39), open.board]);
-    setScene((s) => s && { ...s, board: next });
-    queue(open.id, next);
-  }
-
-  function undo() {
-    const last = past[past.length - 1];
-    if (!open || !last) return;
-    setPast(past.slice(0, -1));
-    setScene((s) => s && { ...s, board: last });
-    queue(open.id, last);
-  }
+  const change = (next: MapBoard) => { if (open) sync.change(next); };
+  const undo = sync.undo;
 
   const edit = (id: string, data: Partial<MapToken>) =>
     // Uma peça que cresce na borda volta para dentro do mapa.
@@ -134,6 +174,7 @@ export function TableClient({ table }: { table: MapTable }) {
       select(here.id);
       return;
     }
+    if (!editable) return;
     if (open.board.tokens.length >= MAX_TOKENS) { setError(`Esta cena já chegou ao limite de ${MAX_TOKENS} peças. Tire alguma para colocar outra.`); return; }
     const corner = { x: near.x - size / 2, y: near.y - h / 2 };
     // Objeto e peça não disputam lugar: o herói anda no tapete e o baú fica em cima dele.
@@ -162,10 +203,21 @@ export function TableClient({ table }: { table: MapTable }) {
 
   // ── Cenas ──────────────────────────────────────────────────────────────────
 
-  function show(id: string | null) {
+  function jump(id: string | null) {
     setSceneId(id);
     setSelected(null);
     setError("");
+  }
+
+  function show(id: string | null) {
+    jump(id);
+    picked.current = null;
+  }
+
+  /** Escolher outra cena à mão para de seguir o dono. */
+  function choose(id: string) {
+    if (guest && id !== ownerScene) setFollow(false);
+    show(id);
   }
 
   async function addScene() {
@@ -210,58 +262,88 @@ export function TableClient({ table }: { table: MapTable }) {
     setScene((s) => (s?.id === target.id ? { ...s, image } : s));
   }
 
-  const sceneTabs = scenes.map((s) => ({ id: s.id, label: s.name }));
-  const panelTabs = [
-    { id: "content" as const, label: "Peças" },
-    { id: "scene" as const, label: "Cena" },
-    ...(token ? [{ id: "piece" as const, label: "Peça" }] : []),
-  ];
+  const sceneTabs = list.map((s) => ({ id: s.id, label: s.name }));
+  const TAB_LABEL: Record<Side, string> = { content: "Peças", scene: "Cena", initiative: "Iniciativa", chat: "Chat", piece: "Peça" };
+  const panelTabs = tabs.map((id) => ({ id, label: TAB_LABEL[id], ...(id === "chat" && chat.unread > 0 && { count: chat.unread }) }));
+  const tools = editable ? TOOLS : TOOLS.filter((t) => t.id === "move" || t.id === "measure");
+  const turnName = open?.board.initiative.turn ? open.board.tokens.find((t) => t.id === open.board.initiative.turn)?.name : null;
 
   return (
     <div className="mt" style={table.system ? systemVars(table.system) : undefined}>
       <div className="mt-bar">
         <div className="mt-scenes">
-          {scenes.length > 0 && <Tabs label="Cenas da mesa" items={sceneTabs} value={sceneId ?? scenes[0].id} onChange={show} />}
-          {scenes.length > 0 && <Button size="sm" icon={<Plus />} disabled={busy} onClick={addScene}>Nova cena</Button>}
+          {list.length > (guest ? 1 : 0) && <Tabs label="Cenas da mesa" items={sceneTabs} value={sceneId ?? list[0].id} onChange={choose} />}
+          {owner && scenes.length > 0 && <Button size="sm" icon={<Plus />} disabled={busy} onClick={addScene}>Nova cena</Button>}
+          {guest?.scope === "table" && list.length > 1 && (
+            <Chip on={follow} onClick={() => { setFollow(!follow); if (!follow && ownerScene) show(ownerScene); }}>Seguir o mestre</Chip>
+          )}
         </div>
         {open && (
           <div className="mt-bar__end">
             {status === "error"
-              ? <Button variant="danger" size="sm" onClick={flush}>Falhou ao salvar. Tentar de novo</Button>
+              ? <Button variant="danger" size="sm" onClick={sync.retry}>Falhou ao salvar. Tentar de novo</Button>
               : <span role="status"><Badge tone={status === "saved" ? "good" : "neutral"}>{SAVE_TEXT[status]}</Badge></span>}
+            {owner && <ShareMapButton table={table.id} scene={{ id: open.id, name: open.name }} />}
             <Button size="sm" aria-pressed={panelOpen} icon={<PanelRight />} onClick={() => setPanelOpen(!panelOpen)}>{panelOpen ? "Esconder gaveta" : "Mostrar gaveta"}</Button>
+            {!panelOpen && chat.unread > 0 && (
+              <Button size="sm" variant="primary" icon={<MessageCircle />} onClick={() => { setSide("chat"); setPanelOpen(true); }}>{chat.unread} no chat</Button>
+            )}
           </div>
         )}
       </div>
 
-      {error && (
+      {open && (guest || presence.length > 0) && (
+        <div className="mt-people" aria-live="polite" aria-label="Quem está na mesa">
+          {guest && <span className="k-small">Mesa de {guest.ownerName} · {guest.role === "edit" ? "você pode editar" : "você pode ver e mover o seu personagem"}</span>}
+          <span className="mt-person" style={{ "--who": "var(--accent)" } as CSSProperties}><i>Eu</i>Você</span>
+          {presence.map((p) => {
+            const what = doing(p, open.board);
+            return (
+              <span key={p.userId} className="mt-person" data-busy={what || undefined} style={{ "--who": colorOf(p.userId) } as CSSProperties}>
+                <i aria-hidden>{p.name.slice(0, 1).toUpperCase()}</i>
+                <PersonButton id={p.userId} name={p.name} />{p.owner && <small>mestre</small>}{what && <small>· {what}</small>}
+              </span>
+            );
+          })}
+          {turnName && <Badge tone="accent">Vez de {turnName}</Badge>}
+        </div>
+      )}
+
+      {(error || sync.error) && (
         <div className="k-row" style={{ alignItems: "flex-start" }}>
-          <div style={{ flex: 1 }}><Note tone="bad">{error}</Note></div>
+          <div style={{ flex: 1 }}><Note tone="bad">{error || sync.error}</Note></div>
           <Button size="sm" variant="ghost" icon={<X />} onClick={() => setError("")}>Dispensar</Button>
         </div>
       )}
 
       {!sceneId ? (
         <div className="mt-center">
-          <Empty
-            icon={<MapIcon />} title="Sua mesa ainda está vazia"
-            action={<Button variant="primary" icon={<Plus />} disabled={busy} onClick={addScene}>Criar a primeira cena</Button>}
-          >
-            Uma taverna, uma masmorra, uma estrada. Crie a cena e arraste os personagens para dentro dela.
-          </Empty>
+          {guest ? (
+            <Empty icon={<MapIcon />} title="Nenhuma cena por aqui ainda">
+              {guest.ownerName} ainda não criou uma cena nesta mesa. Recarregue a página quando a cena estiver pronta.
+            </Empty>
+          ) : (
+            <Empty
+              icon={<MapIcon />} title="Sua mesa ainda está vazia"
+              action={<Button variant="primary" icon={<Plus />} disabled={busy} onClick={addScene}>Criar a primeira cena</Button>}
+            >
+              Uma taverna, uma masmorra, uma estrada. Crie a cena e arraste os personagens para dentro dela.
+            </Empty>
+          )}
         </div>
       ) : !open ? (
-        <div className="mt-center">{!error && <Skeleton h={320} w="100%" />}</div>
+        <div className="mt-center">{!error && !sync.error && <Skeleton h={320} w="100%" />}</div>
       ) : (
         <div className="mt-work" data-closed={!panelOpen || undefined}>
           <div className="mt-stage">
             <Board
               key={open.id} ref={board} board={open.board} image={open.image} entries={byRef} meters={table.system === "cyberpunk" ? 2 : 1.5}
               tool={tool} color={color} filled={filled} brush={brush} selected={selected} onSelect={select} onChange={change} onDropEntry={place}
+              others={presence} players={players} turn={open.board.initiative.turn} colorOf={colorOf} canMove={canMove} editable={editable} onPresence={point}
             />
 
             {dice && <MapDice />}
-            {open.board.tokens.length === 0 && tool === "move" && <p className="mt-tip">Arraste uma peça da gaveta até aqui, ou toque nela para colocar no centro.</p>}
+            {open.board.tokens.length === 0 && tool === "move" && editable && <p className="mt-tip">Arraste uma peça da gaveta até aqui, ou toque nela para colocar no centro.</p>}
 
             {["floor", "wall", "draw", "square", "circle"].includes(tool) && (
               <div className="mt-float mt-options" role="group" aria-label="Opções da ferramenta">
@@ -287,11 +369,11 @@ export function TableClient({ table }: { table: MapTable }) {
             )}
 
             <div className="mt-float mt-dock" role="toolbar" aria-label="Ferramentas do mapa">
-              {TOOLS.map((t) => (
+              {tools.map((t) => (
                 <button key={t.id} type="button" className="mt-tool" aria-pressed={tool === t.id} aria-label={t.label} title={t.label} onClick={() => setTool(t.id)}>{t.icon}</button>
               ))}
               <hr />
-              <button type="button" className="mt-tool" aria-label="Desfazer" title="Desfazer (Ctrl+Z)" disabled={past.length === 0} onClick={undo}><Undo2 aria-hidden /></button>
+              <button type="button" className="mt-tool" aria-label="Desfazer" title="Desfazer (Ctrl+Z)" disabled={!sync.canUndo} onClick={undo}><Undo2 aria-hidden /></button>
               <button type="button" className="mt-tool" aria-pressed={dice} aria-label="Bandeja de dados" title="Bandeja de dados" onClick={() => setDice(!dice)}><Dices aria-hidden /></button>
             </div>
           </div>
@@ -312,6 +394,15 @@ export function TableClient({ table }: { table: MapTable }) {
                     onImage={(image) => setImage(open, image)} onDelete={() => removeScene(open)}
                   />
                 )}
+                {view === "initiative" && (
+                  <InitiativePanel
+                    board={open.board} entries={byRef} players={players} editable={editable}
+                    campaign={owner && table.system ? { system: table.system, id: table.id } : null}
+                    onChange={(initiative) => change({ ...open.board, initiative })}
+                    onPick={(id) => setSelected(id)}
+                  />
+                )}
+                {view === "chat" && <ChatPanel chat={chat} />}
                 {view === "piece" && token?.kind === "object" && (
                   <ObjectCard
                     token={token} onEdit={(data) => edit(token.id, data)} onDuplicate={() => duplicate(token)}

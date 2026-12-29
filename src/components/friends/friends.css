@@ -1,0 +1,21 @@
+/* ─── Amigos ───────────────────────────────────────────────────────────────── */
+.fr-name { padding: 0; border: 0; font: inherit; color: inherit; background: none; cursor: pointer; text-align: inherit; }
+.fr-name:hover { text-decoration: underline; text-underline-offset: 2px; }
+.fr-name:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+
+.fr-card { display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); text-align: center; }
+.fr-card .fr-actions { align-items: center; }
+.fr-actions { display: flex; flex-direction: column; gap: var(--sp-2); }
+.fr-face { flex: none; display: inline-grid; place-items: center; overflow: hidden; border-radius: 50%; font-weight: 800; color: #10151f; background: var(--who, var(--accent)); }
+
+.fr-page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-5); align-items: start; }
+@media (max-width: 860px) { .fr-page { grid-template-columns: minmax(0, 1fr); } }
+.fr-box { display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-4); border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--glass); min-width: 0; }
+.fr-code { font-family: var(--font-title), monospace; font-size: var(--fs-24, 24px); font-weight: 800; letter-spacing: 0.08em; color: var(--accent-light); }
+.fr-copy { display: flex; gap: var(--sp-2); align-items: center; min-width: 0; }
+.fr-copy > :first-child { flex: 1; min-width: 0; }
+.fr-list { display: flex; flex-direction: column; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.fr-row { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; padding: var(--sp-2); border-radius: var(--r-md); background: var(--surface-2); }
+.fr-row > .fr-name { flex: 1 1 7em; min-width: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fr-row .k-row { flex-wrap: wrap; }
+.fr-profile { display: flex; align-items: center; gap: var(--sp-4); flex-wrap: wrap; }

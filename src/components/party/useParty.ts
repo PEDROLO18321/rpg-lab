@@ -16,6 +16,7 @@ export interface PartySheet {
   name: string;
   portraitUrl: string | null;
   ownerName: string;
+  ownerId: string;
   linkedAt: string;
   canEdit: boolean;
   subtitle: string;

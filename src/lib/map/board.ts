@@ -53,6 +53,16 @@ export interface MapWall extends Area { id: string; style: WallStyle }
 /** Quadrado ou círculo pintado no chão; o círculo ocupa a caixa inteira. */
 export interface MapShape extends Area { id: string; kind: "square" | "circle"; color: string; filled: boolean }
 
+export interface InitiativeEntry { token: string; value: number }
+
+/** Ordem de turno da cena. Só entram peças que estão no mapa; a peça que sai, sai da lista. */
+export interface Initiative {
+  round: number;
+  /** Peça da vez; null antes de começar. */
+  turn: string | null;
+  list: InitiativeEntry[];
+}
+
 export interface MapBoard {
   cols: number;
   rows: number;
@@ -63,6 +73,7 @@ export interface MapBoard {
   shapes: MapShape[];
   floors: MapFloor[];
   walls: MapWall[];
+  initiative: Initiative;
 }
 
 export const SIDE = { min: 5, max: 80 } as const;
@@ -90,29 +101,32 @@ function area(v: Bag, { cols, rows }: Sides): Area {
 }
 const color = (v: unknown) => (COLORS as readonly unknown[]).includes(v) ? (v as string) : COLORS[0];
 
+/** Iniciativa limpa: sem repetidos, só com peças (não objetos) que estão no mapa. */
+export function cleanInitiative(raw: unknown, tokens: MapToken[]): Initiative {
+  const v = bag(raw);
+  const onMap = new Set(tokens.filter((t) => t.kind !== "object").map((t) => t.id));
+  const seen = new Set<string>();
+  const entries = list(v.list).map(bag).flatMap((e) => {
+    const token = text(e.token, 40);
+    if (!onMap.has(token) || seen.has(token)) return [];
+    seen.add(token);
+    return [{ token, value: Math.round(num(e.value, -99, 999, 0)) }];
+  });
+  const turn = typeof v.turn === "string" && seen.has(v.turn) ? v.turn : null;
+  return { round: Math.round(num(v.round, 1, 9999, 1)), turn, list: entries };
+}
+
 /** Tabuleiro sempre completo e dentro dos limites, venha do banco ou do pedido. */
 export function cleanBoard(raw: unknown): MapBoard {
   const b = bag(raw);
   const cols = Math.round(num(b.cols, SIDE.min, SIDE.max, 24));
   const rows = Math.round(num(b.rows, SIDE.min, SIDE.max, 16));
+  const tokens = cleanTokens(b.tokens, { cols, rows });
   return {
     cols, rows,
     terrain: terrain(b.terrain),
     grid: b.grid !== false,
-    tokens: list(b.tokens).slice(0, MAX_TOKENS).map((raw) => {
-      const t = bag(raw);
-      const ref = text(t.ref, 80);
-      const object = t.kind === "object" && objectId(ref) !== null;
-      const size = Math.round(num(t.size, 1, object ? MAX_SIDE : 6, 1));
-      const h = object ? Math.round(num(t.h, 1, MAX_SIDE, size)) : size;
-      return {
-        id: text(t.id, 40), ref,
-        kind: KINDS.find((k) => k === t.kind && (k !== "object" || object)) ?? "marker",
-        name: text(t.name, 80), detail: text(t.detail, 200),
-        ...inside({ x: num(t.x, 0, SIDE.max, 0), y: num(t.y, 0, SIDE.max, 0) }, size, { cols, rows }, h),
-        size, h, turn: object ? Math.round(num(t.turn, 0, 3, 0)) : 0, tilt: object ? Math.round(num(t.tilt, -45, 45, 0)) : 0, color: color(t.color), hp: life(t.hp), hpMax: life(t.hpMax),
-      };
-    }),
+    tokens,
     strokes: list(b.strokes).slice(-MAX_STROKES).map((raw) => {
       const s = bag(raw);
       return {
@@ -134,7 +148,25 @@ export function cleanBoard(raw: unknown): MapBoard {
       .map((v) => ({
         id: text(v.id, 40), style: (Object.keys(WALL_STYLES) as WallStyle[]).find((s) => s === v.style) ?? "pedra", ...area(v, { cols, rows }),
       })).filter((v) => !v.w !== !v.h),
+    initiative: cleanInitiative(b.initiative, tokens),
   };
+}
+
+function cleanTokens(raw: unknown, sides: Sides): MapToken[] {
+  return list(raw).slice(0, MAX_TOKENS).map((raw) => {
+    const t = bag(raw);
+    const ref = text(t.ref, 80);
+    const object = t.kind === "object" && objectId(ref) !== null;
+    const size = Math.round(num(t.size, 1, object ? MAX_SIDE : 6, 1));
+    const h = object ? Math.round(num(t.h, 1, MAX_SIDE, size)) : size;
+    return {
+      id: text(t.id, 40), ref,
+      kind: KINDS.find((k) => k === t.kind && (k !== "object" || object)) ?? "marker",
+      name: text(t.name, 80), detail: text(t.detail, 200),
+      ...inside({ x: num(t.x, 0, SIDE.max, 0), y: num(t.y, 0, SIDE.max, 0) }, size, sides, h),
+      size, h, turn: object ? Math.round(num(t.turn, 0, 3, 0)) : 0, tilt: object ? Math.round(num(t.tilt, -45, 45, 0)) : 0, color: color(t.color), hp: life(t.hp), hpMax: life(t.hpMax),
+    };
+  });
 }
 
 type Sides = Pick<MapBoard, "cols" | "rows">;

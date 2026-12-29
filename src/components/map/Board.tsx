@@ -9,7 +9,9 @@ import {
   type Area, type MapBoard, type MapFloor, type MapShape, type MapToken, type Point, type Terrain, type WallStyle,
 } from "@/lib/map/board";
 import { angleOf, artSides, objectId, OBJECTS, turnTo, type MapObject } from "@/lib/map/objects";
+import type { Presence } from "@/lib/map/sync";
 import type { Entry } from "./content";
+import type { MyPresence } from "./useAutosave";
 import { Face } from "./Face";
 import { ObjectArt } from "./objectArt";
 import { Walls } from "./wallArt";
@@ -41,6 +43,18 @@ interface Props {
   onSelect: (id: string | null) => void;
   onChange: (board: MapBoard) => void;
   onDropEntry: (ref: string, at: Point) => void;
+  /** Quem mais está na cena: cursor, gesto e peça na mão. */
+  others: Presence[];
+  /** Jogador de cada personagem: ref → nome. */
+  players: Record<string, string>;
+  /** Peça da vez na iniciativa. */
+  turn: string | null;
+  colorOf: (userId: string) => string;
+  /** Esta pessoa pode arrastar a peça? */
+  canMove: (token: MapToken) => boolean;
+  /** Pode apagar peças pelo teclado. */
+  editable: boolean;
+  onPresence: (p: Partial<MyPresence>) => void;
 }
 
 type Gesture =
@@ -102,7 +116,10 @@ function Shape({ shape: s, id }: { shape: Omit<MapShape, "id">; id?: string }) {
     : <rect x={s.x} y={s.y} width={s.w} height={s.h} {...paint} />;
 }
 
-export function Board({ ref, board, image, entries, meters, tool, color, filled, brush, selected, onSelect, onChange, onDropEntry }: Props) {
+export function Board({
+  ref, board, image, entries, meters, tool, color, filled, brush, selected, onSelect, onChange, onDropEntry,
+  others, players, turn, colorOf, canMove, editable, onPresence,
+}: Props) {
   const view = useRef<HTMLDivElement>(null);
   const gesture = useRef<Gesture | null>(null);
   const pointers = useRef(new Map<number, Point>());
@@ -202,20 +219,32 @@ export function Board({ ref, board, image, entries, meters, tool, color, filled,
     const id = (e.target as Element).closest("[data-token]")?.getAttribute("data-token");
     const token = board.tokens.find((t) => t.id === id);
 
-    if (token && tool === "move" && (e.target as Element).closest("[data-spin]")) {
+    if (token && tool === "move" && canMove(token) && (e.target as Element).closest("[data-spin]")) {
       gesture.current = { type: "spin", token };
+      onPresence({ action: "spin", tokenId: token.id });
     } else if (e.button === 1 || (tool === "move" && !token)) {
       gesture.current = { type: "pan", from: at, camera, moved: e.button === 1 };
     } else if (tool === "move" && token) {
       onSelect(token.id);
-      gesture.current = { type: "token", token, from: at, start: square, moved: false };
+      // Peça de outro jogador: dá para ver o cartão, não para arrastar.
+      gesture.current = canMove(token)
+        ? { type: "token", token, from: at, start: square, moved: false }
+        : { type: "pan", from: at, camera, moved: true };
     } else if (tool === "erase") {
       gesture.current = { type: "erase" };
+      onPresence({ action: "erase" });
       eraseAt(e);
     } else if (tool !== "move") {
       gesture.current = { type: tool, start: square };
+      onPresence({ action: tool });
       setLive(tool === "draw" ? { points: [square.x, square.y] } : tool === "measure" ? {} : areaLive(tool, square, square));
     }
+  }
+
+  /** O cursor vai junto na próxima volta da sincronia, mesmo sem gesto. */
+  function onHover(e: PointerEvent<HTMLDivElement>) {
+    if (e.pointerType === "mouse" || gesture.current) onPresence(toSquare(local(e)));
+    onPointerMove(e);
   }
 
   function onPointerMove(e: PointerEvent<HTMLDivElement>) {
@@ -240,6 +269,7 @@ export function Board({ ref, board, image, entries, meters, tool, color, filled,
         const { token } = g;
         const middle = (p: Point) => ({ x: p.x + token.size / 2, y: p.y + token.h / 2 });
         const to = { x: token.x + square.x - g.start.x, y: token.y + square.y - g.start.y };
+        onPresence({ action: "move", tokenId: token.id, drag: inside(to, token.size, board, token.h) });
         setLive({
           token: { id: token.id, ...to },
           ...(token.kind !== "object" && { ruler: [middle(token), middle(inside(to, token.size, board))] }),
@@ -268,6 +298,7 @@ export function Board({ ref, board, image, entries, meters, tool, color, filled,
     if (!pointers.current.delete(e.pointerId)) return;
     const g = gesture.current;
     gesture.current = null;
+    onPresence({ action: "", drag: null });
     if (!g || e.type === "pointercancel") { setLive({}); return; }
 
     if (g.type === "measure") return; // a medida fica até a próxima
@@ -294,8 +325,8 @@ export function Board({ ref, board, image, entries, meters, tool, color, filled,
 
   function onTokenKey(e: KeyboardEvent, token: MapToken) {
     const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
-    if (step) moveToken(token, { x: token.x + step[0], y: token.y + step[1] });
-    else if (e.key === "Delete" || e.key === "Backspace") {
+    if (step && canMove(token)) moveToken(token, { x: token.x + step[0], y: token.y + step[1] });
+    else if ((e.key === "Delete" || e.key === "Backspace") && editable) {
       onChange({ ...board, tokens: board.tokens.filter((t) => t.id !== token.id) });
     } else if (e.key === "Enter" || e.key === " ") onSelect(token.id);
     else return;
@@ -311,12 +342,19 @@ export function Board({ ref, board, image, entries, meters, tool, color, filled,
 
   const zoom = camera?.zoom ?? 1;
   const ruler = tool === "measure" || live.token || live.shape ? live.ruler : undefined;
+  // Peça na mão de outra pessoa: mostra onde ela está agora e de quem é a mão.
+  const held = new Map(others.filter((p) => p.tokenId && p.action).map((p) => [p.tokenId!, p]));
+  const hand = (t: MapToken) => {
+    const p = held.get(t.id);
+    return p ? { "data-held": p.name, style: { "--who": colorOf(p.userId) } as CSSProperties } : {};
+  };
 
   return (
     <div className="mt-board">
       <div
         ref={view} className="mt-view" data-tool={tool}
-        onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}
+        onPointerDown={onPointerDown} onPointerMove={onHover} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}
+        onPointerLeave={() => { if (!gesture.current) onPresence({ x: null, y: null }); }}
         onDragOver={(e) => { if (e.dataTransfer.types.includes(DRAG_TYPE)) e.preventDefault(); }} onDrop={onDrop}
       >
         <div
@@ -352,7 +390,9 @@ export function Board({ ref, board, image, entries, meters, tool, color, filled,
 
           {board.tokens.map((t) => {
             const entry = entries.get(t.ref);
-            const at = live.token?.id === t.id ? live.token : t;
+            const remote = held.get(t.id)?.drag;
+            const at = live.token?.id === t.id ? live.token : remote ? { ...t, ...remote } : t;
+            const mark = hand(t);
             const object = t.kind === "object" ? objectId(t.ref) : null;
             if (object) {
               const { w, h } = artSides(t);
@@ -360,32 +400,43 @@ export function Board({ ref, board, image, entries, meters, tool, color, filled,
                 <div
                   key={t.id} role="button" tabIndex={0} data-token={t.id} data-erase={t.id} data-flat={(OBJECTS[object] as MapObject).flat}
                   aria-pressed={selected === t.id} aria-label={t.name} className="mt-object" onKeyDown={(e) => onTokenKey(e, t)}
-                  style={{ left: at.x * CELL, top: at.y * CELL, width: t.size * CELL, height: t.h * CELL }}
+                  data-held={mark["data-held"]} style={{ ...mark.style, left: at.x * CELL, top: at.y * CELL, width: t.size * CELL, height: t.h * CELL }}
                 >
                   <span style={{ width: w * CELL, height: h * CELL, ...spun(live.spin?.id === t.id ? live.spin.angle : angleOf(t)) }}>
                     <ObjectArt id={object} w={w} h={h} />
-                    {selected === t.id && tool === "move" && <i data-spin title="Arraste para girar"><RotateCw aria-hidden /></i>}
+                    {selected === t.id && tool === "move" && canMove(t) && <i data-spin title="Arraste para girar"><RotateCw aria-hidden /></i>}
                   </span>
                   {live.spin?.id === t.id && <output className="mt-object__angle">{live.spin.angle}°</output>}
+                  {mark["data-held"] && <span className="mt-hand">{mark["data-held"]}</span>}
                 </div>
               );
             }
             // Ficha vinculada manda a vida ao vivo; as outras peças têm a própria.
             const { hp, hpMax } = t.kind === "hero" && entry?.hpMax ? entry : t;
             const down = !!hpMax && (hp ?? 0) <= 0;
+            const player = players[t.ref];
             return (
               <div
                 key={t.id} role="button" tabIndex={0} data-token={t.id} data-kind={t.kind} data-down={down || undefined}
-                aria-pressed={selected === t.id} aria-label={`${t.name}${hpMax ? `, ${hp} de ${hpMax} de vida` : ""}`}
+                data-turn={turn === t.id || undefined} data-held={mark["data-held"]}
+                aria-pressed={selected === t.id} aria-label={`${t.name}${player ? `, de ${player}` : ""}${hpMax ? `, ${hp} de ${hpMax} de vida` : ""}${turn === t.id ? ", na vez" : ""}`}
                 className="mt-token" onKeyDown={(e) => onTokenKey(e, t)}
-                style={{ left: at.x * CELL, top: at.y * CELL, width: t.size * CELL, height: t.size * CELL, "--token": t.color, "--size": t.size } as CSSProperties}
+                style={{ ...mark.style, left: at.x * CELL, top: at.y * CELL, width: t.size * CELL, height: t.size * CELL, "--token": t.color, "--size": t.size } as CSSProperties}
               >
                 <span className="mt-token__face"><Face name={t.name} portrait={entry?.portrait} icon={entry?.icon} /></span>
                 {!!hpMax && <span className="mt-token__life"><i style={{ width: `${clamp(((hp ?? 0) / hpMax) * 100, 0, 100)}%` }} /></span>}
-                <span className="mt-token__name">{t.name}</span>
+                <span className="mt-token__name">{t.name}{player && <small>{player}</small>}</span>
+                {mark["data-held"] && <span className="mt-hand">{mark["data-held"]}</span>}
               </div>
             );
           })}
+
+          {others.map((p) => p.x !== null && p.y !== null && (
+            <div key={p.userId} className="mt-cursor" style={{ left: p.x * CELL, top: p.y * CELL, "--who": colorOf(p.userId) } as CSSProperties} aria-hidden>
+              <svg viewBox="0 0 16 16"><path d="M1 1l5.5 13 1.8-5.2L13.5 7z" /></svg>
+              <span>{p.name}</span>
+            </div>
+          ))}
 
           {ruler && (
             <>

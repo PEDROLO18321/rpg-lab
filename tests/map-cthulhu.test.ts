@@ -4,14 +4,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const db = vi.hoisted(() => ({
   campaign: { findMany: vi.fn(), findFirst: vi.fn(), findUnique: vi.fn() },
-  mapScene: { count: vi.fn(), findMany: vi.fn(), findFirst: vi.fn(), create: vi.fn(), updateMany: vi.fn() },
+  mapScene: { count: vi.fn(), findMany: vi.fn(), findFirst: vi.fn(), findUnique: vi.fn(), create: vi.fn(), updateMany: vi.fn() },
+  mapShare: { findUnique: vi.fn() },
   character: { findMany: vi.fn() },
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: db }));
 vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
 
 import { FEATURES } from "@/lib/access/features";
-import { createScene, getScene, getTable, listTables, updateScene } from "@/lib/map/service";
+import { createScene, getTable, listTables, updateScene } from "@/lib/map/service";
+import { sceneAccess } from "@/lib/map/share";
 
 const TUDO = [...FEATURES];
 const slug = (s: string) => ({ system: { slug: s } });
@@ -52,10 +54,12 @@ describe("Mapa sem Call of Cthulhu", () => {
   });
 
   it("cena antiga de Cthulhu não é lida nem alterada, e nada é apagado", async () => {
-    await getScene("x", "u");
+    db.mapScene.findUnique.mockResolvedValue({ ownerId: "u", campaignId: "c1", campaign: slug("cthulhu") });
+    db.mapShare.findUnique.mockResolvedValue({ ownerId: "u", target: "table:c1", canEdit: true });
+    expect(await sceneAccess("x", "u", TUDO)).toBeNull();
+    expect(await sceneAccess("x", "outro", TUDO, "token")).toBeNull();
     await updateScene("x", "u", { name: "novo" });
     const filtro = { OR: [{ campaignId: null }, { campaign: { system: { slug: { notIn: ["cthulhu"] } } } }] };
-    expect(db.mapScene.findFirst.mock.calls[0][0].where).toMatchObject(filtro);
     expect(db.mapScene.updateMany.mock.calls[0][0].where).toMatchObject(filtro);
   });
 });

@@ -122,7 +122,12 @@ function fromCampaign(c: Campaign): Entry[] {
 
 // ── Junção ───────────────────────────────────────────────────────────────────
 
-export function useContent({ id, system, sheets }: MapTable, withBestiary: boolean) {
+/**
+ * `limited`: convidado do link. Só as fichas dele, marcadores e objetos; nada
+ * da campanha do mestre (NPCs, pistas e bestiário podem ser segredo).
+ */
+export function useContent({ id, system: tableSystem, sheets }: MapTable, withBestiary: boolean, limited = false) {
+  const system = limited ? null : tableSystem;
   const { party } = useParty(system, id);
   const [campaign, setCampaign] = useState<Entry[]>([]);
   const [beasts, setBeasts] = useState<Entry[]>([]);

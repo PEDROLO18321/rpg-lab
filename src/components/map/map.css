@@ -180,3 +180,34 @@
 }
 @media (pointer: coarse) { .mt-tool--sm { width: 40px; height: 40px; } }
 @media (prefers-reduced-motion: reduce) { .mt-dice svg { animation: none; } .mt-token, .mt-object { transition: none; } }
+
+/* ── Mesa compartilhada: quem está mexendo em quê ───────────────────────── */
+.mt-token[data-held], .mt-object[data-held] { z-index: 6; transition: left 0.45s linear, top 0.45s linear; }
+.mt-token[data-held] .mt-token__face { box-shadow: 0 0 0 3px var(--who), 0 0 20px 2px var(--who); }
+.mt-object[data-held] > span { outline: 2px solid var(--who); outline-offset: 3px; border-radius: 4px; }
+.mt-hand { position: absolute; bottom: calc(100% + 4px); left: 50%; padding: 1px 8px; font-size: 12px; font-weight: 700; line-height: 1.4; white-space: nowrap; color: #0b0d12; pointer-events: none; background: var(--who); border-radius: 999px; transform: translateX(-50%) scale(var(--label)); transform-origin: bottom; }
+.mt-token__name small { display: block; font-size: 11px; font-weight: 600; text-align: center; color: var(--accent); }
+.mt-token[data-turn] .mt-token__face { animation: mt-turn 1.6s ease-in-out infinite; }
+.mt-token[data-turn]::before { content: ""; position: absolute; inset: -6px; border: 3px dashed var(--accent); border-radius: 50%; pointer-events: none; }
+@keyframes mt-turn { 50% { box-shadow: 0 0 0 4px var(--accent), 0 0 26px 6px var(--accent); } }
+.mt-cursor { position: absolute; z-index: 8; pointer-events: none; transition: left 0.9s linear, top 0.9s linear; }
+.mt-cursor svg { width: 22px; height: 22px; fill: var(--who); stroke: #0b0d12; stroke-width: 1.2; transform: scale(var(--label)); transform-origin: top left; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6)); }
+.mt-cursor span { position: absolute; top: 18px; left: 14px; padding: 1px 8px; font-size: 12px; font-weight: 700; white-space: nowrap; color: #0b0d12; background: var(--who); border-radius: 999px; transform: scale(var(--label)); transform-origin: top left; }
+.mt-people { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.mt-person { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; font-size: 13px; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; }
+.mt-person > i { display: grid; place-items: center; width: 22px; height: 22px; font-size: 11px; font-style: normal; font-weight: 800; color: #0b0d12; background: var(--who); border-radius: 50%; }
+.mt-person small { color: var(--text-muted); }
+.mt-person[data-busy] { border-color: var(--who); }
+.mt-init { display: grid; gap: var(--sp-3); }
+.mt-init__bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.mt-init__round { margin-right: auto; font-size: 13px; color: var(--text-muted); }
+.mt-init__round b { font-size: 20px; color: var(--text); }
+.mt-init ol { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.mt-init li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--sp-2); padding: 6px 8px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-sm); }
+.mt-init li[data-turn] { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.mt-init li > button:first-of-type { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; padding: 0; font: inherit; text-align: left; color: inherit; background: none; border: 0; cursor: pointer; }
+.mt-init li b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mt-init li small { display: block; font-size: 12px; color: var(--text-muted); }
+.mt-init input { width: 68px; padding-inline: 6px; text-align: center; }
+.mt-init .mt-face { width: 30px; height: 30px; flex: none; }
+@media (prefers-reduced-motion: reduce) { .mt-cursor, .mt-token[data-held], .mt-object[data-held] { transition: none; } .mt-token[data-turn] .mt-token__face { animation: none; } }

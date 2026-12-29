@@ -11,6 +11,7 @@ import { Badge, Button, Empty, Meter, Monogram, Note, Panel, Skeleton } from "@/
 import { AddToInitiative } from "./AddToInitiative";
 import type { InitiativeApi } from "./initiative";
 import { useParty, type PartySheet } from "./useParty";
+import { PersonButton } from "@/components/friends/PersonButton";
 import "./party.css";
 
 interface Props {
@@ -42,7 +43,7 @@ function SheetCard({
         <div className="pt-card__who">
           <h3 className="pt-card__name">{sheet.name}</h3>
           <p className="k-text">{sheet.subtitle}</p>
-          <p className="k-small">Jogado por {sheet.ownerName} · seu acesso: {sheet.canEdit ? "editor" : "só leitura"}</p>
+          <p className="k-small">Jogado por <PersonButton id={sheet.ownerId} name={sheet.ownerName} /> · seu acesso: {sheet.canEdit ? "editor" : "só leitura"}</p>
         </div>
         <div className="pt-card__acts">
           {sheet.canEdit && (
